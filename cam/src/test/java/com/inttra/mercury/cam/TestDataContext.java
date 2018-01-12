@@ -3,6 +3,9 @@ package com.inttra.mercury.cam;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.google.common.collect.ImmutableMap;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.google.inject.Module;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
@@ -21,6 +24,7 @@ import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.TradeLane;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
+import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -29,13 +33,13 @@ import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
+import com.inttra.mercury.cam.guice.ElasticSearchStubModule;
+import com.inttra.mercury.cam.guice.GuiceTestModule;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import org.junit.After;
 import org.junit.Before;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -52,11 +56,8 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
 
 public abstract class TestDataContext {
-
-    protected MutableClock clock = new MutableClock(Clock.fixed(Instant.parse("2017-10-09T10:15:30.00Z"), ZoneOffset.UTC));
 
     protected static final String USNYC_UNLOCODE = "USNYC";
     protected static final String CNNGB_UNLOCODE = "CNNGB";
@@ -78,11 +79,6 @@ public abstract class TestDataContext {
     protected static final int YEARANDWEEK = 201747;
     public final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
     private final DynamoDBMapper dbMapper = createDynamoDBMapper();
-    protected User user = createUser();
-
-    protected NetworkParticipantServiceClient networkParticipantClientMock = mock(NetworkParticipantServiceClient.class);
-    protected CarrierServiceServiceClient carrierServiceClientMock = mock(CarrierServiceServiceClient.class);
-    protected GeographyClient geographyClientMock = mock(GeographyClient.class);
 
     protected SupplyDao supplyDao = new SupplyDao(dbMapper);
     protected ContractDao contractDao = new ContractDao(dbMapper);
@@ -90,6 +86,26 @@ public abstract class TestDataContext {
     protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(dbMapper);
     protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(dbMapper);
     protected CustomerDao customerDao = new CustomerDao(dbMapper);
+    protected User user = createUser();
+
+    protected Injector injector = createDependencyInjector();
+
+    protected final NetworkParticipantServiceClient networkParticipantClientMock = injector.getInstance(NetworkParticipantServiceClient.class);
+    protected final CarrierServiceServiceClient carrierServiceClientMock = injector.getInstance(CarrierServiceServiceClient.class);
+    protected final GeographyClient geographyClientMock = injector.getInstance(GeographyClient.class);
+    protected final ElasticSearchRepository elasticSearchRepository = injector.getInstance(ElasticSearchRepository.class);
+    protected final MutableClock clock = injector.getInstance(MutableClock.class);
+
+    private Injector createDependencyInjector() {
+        ArrayList<Module> modules = new ArrayList<>();
+        modules.add(new GuiceTestModule(user, dbMapper));
+        modules.addAll(getAdditionalModules());
+        return Guice.createInjector(modules);
+    }
+
+    protected List<Module> getAdditionalModules() {
+        return singletonList(new ElasticSearchStubModule());
+    }
 
     @Before
     public void setUp() throws Exception {
@@ -105,7 +121,7 @@ public abstract class TestDataContext {
         dynamoDB.stop();
     }
 
-    private DynamoDBMapper createDynamoDBMapper() {
+    protected DynamoDBMapper createDynamoDBMapper() {
         dynamoDB.start();
         AmazonDynamoDB amazonDynamoDB = dynamoDB.getAmazonDynamoDB();
         final DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(amazonDynamoDB, "test_");

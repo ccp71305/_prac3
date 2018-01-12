@@ -1,14 +1,23 @@
 package com.inttra.mercury.cam.forecast;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
+import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.forecast.resources.ForecastResource;
+import io.dropwizard.auth.AuthValueFactoryProvider;
+import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
+import io.dropwizard.testing.junit.ResourceTestRule;
+import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
@@ -17,6 +26,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
@@ -25,7 +35,19 @@ import static com.inttra.mercury.cam.TestUtil.readFile;
 import static com.inttra.mercury.cam.TestUtil.toJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class ForecastFunctionalTest extends ForecastTestFixture {
+public class ForecastFunctionalTest extends TestDataContext {
+
+    @Rule
+    public final ResourceTestRule resources = ResourceTestRule.builder()
+            .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
+            .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
+            .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
+                    .setAuthenticator(credentials -> Optional.of(user))
+                    .setPrefix("Bearer")
+                    .buildAuthFilter())
+            .addResource(injector.getInstance(ForecastResource.class))
+            .build();
+
     @Before
     public void setUp() throws Exception {
         super.setUp();
@@ -219,6 +241,7 @@ public class ForecastFunctionalTest extends ForecastTestFixture {
     }
 
     private void setUpCustomer() {
+        CustomerService customerService = injector.getInstance(CustomerService.class);
         customerService.addCustomer(Customer.builder()
                 .customerKey(CUSTOMER_1_KEY)
                 .name(CUSTOMER_1_NAME)

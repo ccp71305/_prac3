@@ -1,7 +1,9 @@
 package com.inttra.mercury.cam.supply;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
+import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.Audit;
@@ -12,12 +14,20 @@ import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
+import com.inttra.mercury.cam.supply.resources.SupplyResource;
+import com.inttra.mercury.cam.supply.service.SupplyService;
+import io.dropwizard.auth.AuthValueFactoryProvider;
+import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
+import io.dropwizard.testing.junit.ResourceTestRule;
+import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
+import org.junit.Rule;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
@@ -27,7 +37,20 @@ import static com.inttra.mercury.cam.TestUtil.toJson;
 import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class SupplyFunctionalTest extends SupplyTestFixture {
+public class SupplyFunctionalTest extends TestDataContext {
+
+    @Rule
+    public final ResourceTestRule resources = ResourceTestRule.builder()
+            .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
+            .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
+            .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
+                    .setAuthenticator(credentials -> Optional.of(user))
+                    .setPrefix("Bearer")
+                    .buildAuthFilter())
+            .addResource(injector.getInstance(SupplyResource.class))
+            .build();
+
+    private SupplyService supplyService = injector.getInstance(SupplyService.class);
 
     public static final String TEST_COMMENTS = "Süd is good comment.";
 

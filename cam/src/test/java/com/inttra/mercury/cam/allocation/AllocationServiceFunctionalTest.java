@@ -1,30 +1,58 @@
 package com.inttra.mercury.cam.allocation;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
+import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.allocation.model.AllocationDetails;
+import com.inttra.mercury.cam.allocation.resources.AllocationResource;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
+import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
+import com.inttra.mercury.cam.supply.service.SupplyService;
+import io.dropwizard.auth.AuthValueFactoryProvider;
+import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
+import io.dropwizard.testing.junit.ResourceTestRule;
+import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class AllocationServiceFunctionalTest extends AllocationServiceTestFixture {
+public class AllocationServiceFunctionalTest extends TestDataContext {
+
+    @Rule
+    public final ResourceTestRule resources = ResourceTestRule.builder()
+            .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
+            .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
+            .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
+                    .setAuthenticator(credentials -> Optional.of(user))
+                    .setPrefix("Bearer")
+                    .buildAuthFilter())
+            .addResource(injector.getInstance(AllocationResource.class))
+            .build();
+
+    private ForecastService forecastService = injector.getInstance(ForecastService.class);
+    private SupplyService supplyService = injector.getInstance(SupplyService.class);
+    private CustomerService customerService = injector.getInstance(CustomerService.class);
+
     @Before
     public void setUp() throws Exception {
         super.setUp();

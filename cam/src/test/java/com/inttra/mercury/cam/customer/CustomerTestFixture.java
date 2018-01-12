@@ -1,19 +1,14 @@
 package com.inttra.mercury.cam.customer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Charsets;
 import com.google.common.io.Resources;
+import com.google.inject.Module;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
-import com.inttra.mercury.cam.core.InttraSecurityContext;
-import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchNodeRule;
-import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
-import com.inttra.mercury.cam.customer.service.CustomerSearchService;
-import com.inttra.mercury.cam.customer.service.CustomerService;
+import com.inttra.mercury.cam.guice.ElasticSearchModule;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
-import io.dropwizard.jackson.Jackson;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
@@ -24,16 +19,12 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Optional;
 
-public class CustomerTestFixture extends TestDataContext {
-    private InttraSecurityContext userContext = new InttraSecurityContext(() -> user);
-    private AuditService auditService = new AuditService(clock, userContext);
-    protected final ObjectMapper objectMapper = Jackson.newObjectMapper();
-    private final ElasticSearchRepository repository = new ElasticSearchRepository(NODE_RULE.client(), objectMapper);
-    final CustomerService customerService = new CustomerService(customerDao, networkParticipantClientMock, auditService, userContext, repository);
-    final CustomerSearchService customerSearchService = new CustomerSearchService(networkParticipantClientMock, repository, userContext);
+import static java.util.Collections.singletonList;
 
+public class CustomerTestFixture extends TestDataContext {
     @ClassRule
     public static ElasticSearchNodeRule NODE_RULE = new ElasticSearchNodeRule()
             .addAction(CustomerTestFixture::createIndex)
@@ -47,8 +38,13 @@ public class CustomerTestFixture extends TestDataContext {
                     .setAuthenticator(credentials -> Optional.of(user))
                     .setPrefix("Bearer")
                     .buildAuthFilter())
-            .addResource(new CustomerResource(customerService, customerSearchService))
+            .addResource(injector.getInstance(CustomerResource.class))
             .build();
+
+    @Override
+    protected List<Module> getAdditionalModules() {
+        return singletonList(new ElasticSearchModule(NODE_RULE.client()));
+    }
 
     private static void putMapping(JestClient jestClient) {
         try {

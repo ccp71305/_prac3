@@ -1,10 +1,12 @@
 package com.inttra.mercury.cam.customer;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
-import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerSearchService;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -20,6 +22,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
 public class CustomerFunctionalTest extends CustomerTestFixture {
+
+    private CustomerSearchService customerSearchService = injector.getInstance(CustomerSearchService.class);
+    private CustomerService customerService = injector.getInstance(CustomerService.class);
+    private ObjectMapper objectMapper = injector.getInstance(ObjectMapper.class);
+
     @Before
     public void setUp() {
         setUpNetworkParticipantService();
