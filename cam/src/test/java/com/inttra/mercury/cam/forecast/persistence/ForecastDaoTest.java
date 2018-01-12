@@ -2,16 +2,7 @@ package com.inttra.mercury.cam.forecast.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
-import com.amazonaws.services.dynamodbv2.document.Index;
-import com.amazonaws.services.dynamodbv2.document.Table;
-import com.amazonaws.services.dynamodbv2.model.AttributeDefinition;
-import com.amazonaws.services.dynamodbv2.model.CreateGlobalSecondaryIndexAction;
-import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexDescription;
-import com.amazonaws.services.dynamodbv2.model.Projection;
-import com.amazonaws.services.dynamodbv2.model.ProjectionType;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
-import com.amazonaws.services.dynamodbv2.model.ScalarAttributeType;
-import com.amazonaws.services.dynamodbv2.model.TableDescription;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.core.model.Audit;
@@ -98,28 +89,6 @@ public class ForecastDaoTest {
 
     private void createTable() throws InterruptedException {
         tableMapper.createTableIfNotExists(new ProvisionedThroughput(3L, 3L));
-
-//        // The default creation only allows KEYS_ONLY projection. Have to drop and recreate the GSI with ALL projection
-//        TableDescription tableDescription = tableMapper.createTable(new ProvisionedThroughput(3L, 3L));
-//        GlobalSecondaryIndexDescription globalSecondaryIndexDescription = tableDescription.getGlobalSecondaryIndexes().get(0);
-//
-//        // Delete index
-//        Table table = dynamoDB.getDynamoDB().getTable(tableDescription.getTableName());
-//        Index index = table.getIndex(globalSecondaryIndexDescription.getIndexName());
-//        index.deleteGSI();
-//        index.waitForDelete();
-//
-//        // Create index
-//        CreateGlobalSecondaryIndexAction createGlobalSecondaryIndexAction = new CreateGlobalSecondaryIndexAction()
-//                .withIndexName(globalSecondaryIndexDescription.getIndexName())
-//                .withProjection(new Projection().withProjectionType(ProjectionType.ALL))
-//                .withKeySchema(globalSecondaryIndexDescription.getKeySchema())
-//                .withProvisionedThroughput(new ProvisionedThroughput(3L, 3L));
-//        Index newIndex = table.createGSI(createGlobalSecondaryIndexAction,
-//                new AttributeDefinition("globalParticipantId", ScalarAttributeType.N),
-//                new AttributeDefinition("yearAndWeek", ScalarAttributeType.N));
-//        newIndex.waitForActive();
-
     }
 
     @Test
