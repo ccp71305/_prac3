@@ -39,14 +39,13 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
         return optionalForecast;
     }
 
-    // TODO : need to optimize by projecting ALL attributes for GSI
-//    @Override
-//    public List<Forecast> query(final DynamoDBQueryExpression<Forecast> queryExpression) {
-//        // override query to make GSI to return ALL attribute
-//        final PaginatedQueryList<Forecast> queryResult = tableMapper.query(queryExpression);
-//        queryResult.loadAllResults();
-//        return new ArrayList<>(queryResult);
-//    }
+    @Override
+    public List<Forecast> query(final DynamoDBQueryExpression<Forecast> queryExpression) {
+        // override query to make GSI to return ALL attribute
+        final PaginatedQueryList<Forecast> queryResult = tableMapper.query(queryExpression);
+        queryResult.loadAllResults();
+        return new ArrayList<>(queryResult);
+    }
 
     /**
      * NOTE: This can be optimized by using lower level api to reduce number of requests to one

@@ -13,6 +13,7 @@ import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.model.TypedEntity;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
+import com.inttra.mercury.cam.forecast.model.Forecast;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,7 +27,7 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @EqualsAndHashCode(of = {"supplyId", "forecastId"})
-@DynamoDBTable(tableName = "forecast_allocations")
+@DynamoDBTable(tableName = Forecast.TABLE_NAME)
 @JsonIgnoreProperties({"distinguishedName", "entityType"})
 public class Allocation implements Auditable, TypedEntity {
 

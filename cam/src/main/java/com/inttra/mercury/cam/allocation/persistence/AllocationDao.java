@@ -53,14 +53,13 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
         return Optional.ofNullable(allocation);
     }
 
-    // TODO : need to optimize by projecting ALL attributes for GSI
-//    @Override
-//    public List<Allocation> query(final DynamoDBQueryExpression<Allocation> queryExpression) {
-//        // override query() to make GSI to return ALL attribute
-//        final PaginatedQueryList<Allocation> queryResult = tableMapper.query(queryExpression);
-//        queryResult.loadAllResults();
-//        return new ArrayList<>(queryResult);
-//    }
+    @Override
+    public List<Allocation> query(final DynamoDBQueryExpression<Allocation> queryExpression) {
+        // override query() to make GSI to return ALL attribute
+        final PaginatedQueryList<Allocation> queryResult = tableMapper.query(queryExpression);
+        queryResult.loadAllResults();
+        return new ArrayList<>(queryResult);
+    }
 
     @Override
     public Allocation save(final Allocation allocation) {

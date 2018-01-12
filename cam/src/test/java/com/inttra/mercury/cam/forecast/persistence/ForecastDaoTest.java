@@ -2,6 +2,10 @@ package com.inttra.mercury.cam.forecast.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
+import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
+import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
+import com.amazonaws.services.dynamodbv2.model.Projection;
+import com.amazonaws.services.dynamodbv2.model.ProjectionType;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
@@ -88,7 +92,17 @@ public class ForecastDaoTest {
     }
 
     private void createTable() throws InterruptedException {
-        tableMapper.createTableIfNotExists(new ProvisionedThroughput(3L, 3L));
+        // Customized code to project ALL fields for GSI
+        ProvisionedThroughput provisionedThroughput = new ProvisionedThroughput(3L, 3L);
+        CreateTableRequest createTableRequest = mapper.generateCreateTableRequest(Forecast.class);
+        createTableRequest.setProvisionedThroughput(provisionedThroughput);
+        if (createTableRequest.getGlobalSecondaryIndexes() != null) {
+            for (final GlobalSecondaryIndex gsi : createTableRequest.getGlobalSecondaryIndexes()) {
+                gsi.setProvisionedThroughput(provisionedThroughput);
+                gsi.setProjection(new Projection().withProjectionType(ProjectionType.ALL));
+            }
+        }
+        dynamoDB.getDynamoDB().createTable(createTableRequest);
     }
 
     @Test
