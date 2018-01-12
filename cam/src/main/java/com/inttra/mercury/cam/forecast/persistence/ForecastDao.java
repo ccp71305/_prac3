@@ -39,13 +39,14 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
         return optionalForecast;
     }
 
-    @Override
-    public List<Forecast> query(final DynamoDBQueryExpression<Forecast> queryExpression) {
-        // override query to make GSI to return ALL attribute
-        final PaginatedQueryList<Forecast> queryResult = tableMapper.query(queryExpression);
-        queryResult.loadAllResults();
-        return new ArrayList<>(queryResult);
-    }
+    // TODO : need to optimize by projecting ALL attributes for GSI
+//    @Override
+//    public List<Forecast> query(final DynamoDBQueryExpression<Forecast> queryExpression) {
+//        // override query to make GSI to return ALL attribute
+//        final PaginatedQueryList<Forecast> queryResult = tableMapper.query(queryExpression);
+//        queryResult.loadAllResults();
+//        return new ArrayList<>(queryResult);
+//    }
 
     /**
      * NOTE: This can be optimized by using lower level api to reduce number of requests to one
@@ -73,15 +74,16 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
     }
 
     public List<Forecast> findAllocatedForecasts(final int globalParticipantId, final YearAndWeek from, final YearAndWeek to) {
-        List<Allocation> allocations = this.allocationDao.findAllocations(globalParticipantId, from, to);
-        List<Forecast> forecastToLoad = allocations.stream()
+        final List<Allocation> allocations = this.allocationDao.findAllocations(globalParticipantId, from, to);
+        final List<Forecast> forecastToLoad = allocations.stream()
                 .map(a -> {
                     Forecast forecast = new Forecast();
                     forecast.setUniqueId(a.getForecastId());
                     return forecast;
                 })
                 .collect(Collectors.toList());
-        return this.tableMapper.batchLoad(forecastToLoad);
+        final List<Forecast> forecasts = this.tableMapper.batchLoad(forecastToLoad);
+        return this.enrichForecastWithAllocations(forecasts, allocations);
     }
 
     private List<Forecast> enrichForecastWithAllocations(final List<Forecast> forecasts,

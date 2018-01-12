@@ -1,26 +1,22 @@
 package com.inttra.mercury.cam.allocation.persistence;
 
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClient;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperTableModel;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.dynamodbv2.document.PrimaryKey;
 import com.amazonaws.services.dynamodbv2.document.Table;
+import com.amazonaws.services.dynamodbv2.document.UpdateItemOutcome;
 import com.amazonaws.services.dynamodbv2.document.spec.UpdateItemSpec;
 import com.amazonaws.services.dynamodbv2.document.utils.ValueMap;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.cam.allocation.model.Allocation;
-import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.TypedEntity;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
 import com.inttra.mercury.cam.forecast.exception.AllocationIndexValueMissingException;
-import com.inttra.mercury.cam.forecast.model.Forecast;
 
 import javax.inject.Inject;
 import javax.ws.rs.NotSupportedException;
@@ -57,13 +53,14 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
         return Optional.ofNullable(allocation);
     }
 
-    @Override
-    public List<Allocation> query(final DynamoDBQueryExpression<Allocation> queryExpression) {
-        // override query() to make GSI to return ALL attribute
-        final PaginatedQueryList<Allocation> queryResult = tableMapper.query(queryExpression);
-        queryResult.loadAllResults();
-        return new ArrayList<>(queryResult);
-    }
+    // TODO : need to optimize by projecting ALL attributes for GSI
+//    @Override
+//    public List<Allocation> query(final DynamoDBQueryExpression<Allocation> queryExpression) {
+//        // override query() to make GSI to return ALL attribute
+//        final PaginatedQueryList<Allocation> queryResult = tableMapper.query(queryExpression);
+//        queryResult.loadAllResults();
+//        return new ArrayList<>(queryResult);
+//    }
 
     @Override
     public Allocation save(final Allocation allocation) {
