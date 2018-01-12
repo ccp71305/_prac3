@@ -4,7 +4,6 @@ package com.inttra.mercury.cam.forecast.service;
 import com.google.common.base.Preconditions;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;

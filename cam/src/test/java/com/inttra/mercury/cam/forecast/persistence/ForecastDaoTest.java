@@ -28,7 +28,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
-import org.mockito.Mock;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -36,6 +35,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 public class ForecastDaoTest {
     @ClassRule
@@ -45,8 +45,7 @@ public class ForecastDaoTest {
     private DynamoDBMapper mapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
     private DynamoDBTableMapper<Forecast, String, ?> tableMapper = mapper.newTableMapper(Forecast.class);
 
-    @Mock
-    AllocationDao allocationDao;
+    private AllocationDao allocationDao = mock(AllocationDao.class);
 
     private ForecastDao forecastDao = new ForecastDao(mapper, allocationDao);
 
@@ -98,26 +97,28 @@ public class ForecastDaoTest {
     }
 
     private void createTable() throws InterruptedException {
-        // The default creation only allows KEYS_ONLY projection. Have to drop and recreate the GSI with ALL projection
-        TableDescription tableDescription = tableMapper.createTable(new ProvisionedThroughput(3L, 3L));
-        GlobalSecondaryIndexDescription globalSecondaryIndexDescription = tableDescription.getGlobalSecondaryIndexes().get(0);
+        tableMapper.createTableIfNotExists(new ProvisionedThroughput(3L, 3L));
 
-        // Delete index
-        Table table = dynamoDB.getDynamoDB().getTable(tableDescription.getTableName());
-        Index index = table.getIndex(globalSecondaryIndexDescription.getIndexName());
-        index.deleteGSI();
-        index.waitForDelete();
-
-        // Create index
-        CreateGlobalSecondaryIndexAction createGlobalSecondaryIndexAction = new CreateGlobalSecondaryIndexAction()
-                .withIndexName(globalSecondaryIndexDescription.getIndexName())
-                .withProjection(new Projection().withProjectionType(ProjectionType.ALL))
-                .withKeySchema(globalSecondaryIndexDescription.getKeySchema())
-                .withProvisionedThroughput(new ProvisionedThroughput(3L, 3L));
-        Index newIndex = table.createGSI(createGlobalSecondaryIndexAction,
-                new AttributeDefinition("globalParticipantId", ScalarAttributeType.N),
-                new AttributeDefinition("yearAndWeek", ScalarAttributeType.N));
-        newIndex.waitForActive();
+//        // The default creation only allows KEYS_ONLY projection. Have to drop and recreate the GSI with ALL projection
+//        TableDescription tableDescription = tableMapper.createTable(new ProvisionedThroughput(3L, 3L));
+//        GlobalSecondaryIndexDescription globalSecondaryIndexDescription = tableDescription.getGlobalSecondaryIndexes().get(0);
+//
+//        // Delete index
+//        Table table = dynamoDB.getDynamoDB().getTable(tableDescription.getTableName());
+//        Index index = table.getIndex(globalSecondaryIndexDescription.getIndexName());
+//        index.deleteGSI();
+//        index.waitForDelete();
+//
+//        // Create index
+//        CreateGlobalSecondaryIndexAction createGlobalSecondaryIndexAction = new CreateGlobalSecondaryIndexAction()
+//                .withIndexName(globalSecondaryIndexDescription.getIndexName())
+//                .withProjection(new Projection().withProjectionType(ProjectionType.ALL))
+//                .withKeySchema(globalSecondaryIndexDescription.getKeySchema())
+//                .withProvisionedThroughput(new ProvisionedThroughput(3L, 3L));
+//        Index newIndex = table.createGSI(createGlobalSecondaryIndexAction,
+//                new AttributeDefinition("globalParticipantId", ScalarAttributeType.N),
+//                new AttributeDefinition("yearAndWeek", ScalarAttributeType.N));
+//        newIndex.waitForActive();
 
     }
 
