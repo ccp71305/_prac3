@@ -7,6 +7,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
+import com.inttra.mercury.cam.config.DynamoDbUtilities;
 import com.inttra.mercury.cam.config.ElasticSearchConfig;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.model.Alias;
@@ -54,7 +55,7 @@ public class CustomersMigration implements Migration {
         if (appConfig.isMigrateExistingCustomers()) {
             log.info("Created write service.");
             int chunk = 100;
-            int wcu = get90PercentOfCustomerWCU(client, config);
+            int wcu = DynamoDbUtilities.get90PercentOfWCUFor(Customer.class, client, config);
             log.info("Using WCU: " + wcu);
             log.info("Using chunks: " + chunk);
 
@@ -73,15 +74,6 @@ public class CustomersMigration implements Migration {
 
         new ForecastCustomerKeyMigration(customerService, serviceClient).migrate(client, dynamoDBMapper, config);
         new ContractCustomerKeyMigration(customerService, serviceClient).migrate(client, dynamoDBMapper, config);
-    }
-
-    private int get90PercentOfCustomerWCU(AmazonDynamoDB client, DynamoDbConfig config) {
-        String tableName = config.getTableName(Customer.class);
-        Long writeCapacityUnits = client.describeTable(tableName)
-                .getTable().getProvisionedThroughput()
-                .getWriteCapacityUnits();
-        int floor = (int) (Math.floor(writeCapacityUnits * 0.9));
-        return floor == 0 ? 1 : floor;
     }
 
     private void saveCustomers(List<Customer> customers, int wcu) {
