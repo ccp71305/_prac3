@@ -84,5 +84,3 @@ elasticSearchServiceConfig:
   endpointUrl: https://search-inttra2-qa-es-cfast-oz5acsroenp77oqw22mbf4c2mq.us-east-1.es.amazonaws.com
   region: us-east-1
   service: es
-
-migrateExistingCustomers: true
