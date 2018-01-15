@@ -44,10 +44,13 @@ public class PortNameSplitMigration implements Migration {
 
     @Override
     public void migrate(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDbConfig config) {
-        log.info("Started migration " + this.getClass().getSimpleName() + ".");
+        log.info("Started migration of forecasts.");
         migrateForecasts(client, dynamoDBMapper, config);
+        log.info("Finished migration of forecats.");
+
+        log.info("Started migration of supplies.");
         migrateSupplies(client, dynamoDBMapper, config);
-        log.info("Finished migration " + this.getClass().getSimpleName() + ".");
+        log.info("Finished migration of supplies.");
     }
 
     private void migrateForecasts(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDbConfig config) {
@@ -58,7 +61,9 @@ public class PortNameSplitMigration implements Migration {
                 String portOfLoadLocationName = forecast.getDetails().getPortOfLoad().getLocationName();
                 String portOfDischargeLocationName = forecast.getDetails().getPortOfDischarge().getLocationName();
                 if ((portOfLoadLocationName != null && !portOfLoadLocationName.isEmpty()) &&
-                        (portOfDischargeLocationName != null && !portOfDischargeLocationName.isEmpty())) break;
+                        (portOfDischargeLocationName != null && !portOfDischargeLocationName.isEmpty())) continue;
+
+                log.info("Migrating forecast " + forecast.getUniqueId() + ".");
 
                 updateSeaport(forecast.getDetails().getPortOfLoad());
                 updateSeaport(forecast.getDetails().getPortOfDischarge());
@@ -77,7 +82,9 @@ public class PortNameSplitMigration implements Migration {
         for (Supply supply : scan) {
             try {
                 if (supply.getDetails().getSupplyBy() != SupplyBy.PORT) continue;
-                if (supply.getPort().getLocationName() != null && !supply.getPort().getLocationName().isEmpty()) break;
+                if (supply.getPort().getLocationName() != null && !supply.getPort().getLocationName().isEmpty()) continue;
+
+                log.info("Migrating supply " + supply.getUniqueId() + ".");
 
                 updateSeaport(supply.getPort());
                 dynamoDBMapper.save(supply);
