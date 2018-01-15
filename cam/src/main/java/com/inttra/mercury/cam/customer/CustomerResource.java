@@ -15,6 +15,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -86,5 +87,19 @@ public class CustomerResource {
     @Path("/alias/{alias}")
     public Optional<Customer> getCustomerByAlias(@PathParam("alias") String alias) {
         return customerService.getByAlias(alias);
+    }
+
+    @GET
+    @Timed
+    @Path("/{customerKey}/deletable")
+    public Boolean isDeletable(@PathParam("customerKey") String customerKey) {
+        return true;
+    }
+
+    @DELETE
+    @Timed
+    @Path("/{customerKey}")
+    public void deleteCustomer(@PathParam("customerKey") String customerKey) {
+
     }
 }
