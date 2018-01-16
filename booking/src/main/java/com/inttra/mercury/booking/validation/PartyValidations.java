@@ -30,17 +30,48 @@ public class PartyValidations {
 
   public List<ValidationError> checkPartyRoleCount(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
-    List<BRTransactionParty> parties = ((BookingRequestContract) contract).getPartyList();
-    for (PartyRole partyRole : PartyRole.values()) {
-      if (getPartyCount(parties, partyRole) > 1) {
+    BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
+    List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
+
+    // if state is not cancel check all parties
+    if (bookingRequestContract.getBookingState() != BookingRequestStateType.BookingCancellation) {
+      for (PartyRole partyRole : PartyRole.values()) {
+        if (getPartyCount(parties, partyRole) > 1) {
+          errors.add(
+              new ValidationError(
+                  "PV-1",
+                  messages.resolveMessage(
+                      "PV-1",
+                      MessageSupport.newELContext("partyRole", partyRole, "context", context))));
+        }
+      }
+    }
+
+    // if state is cancel, the Rule applies only to booker and carrier
+    if (bookingRequestContract.getBookingState() == BookingRequestStateType.BookingCancellation) {
+      // check booker occurrence
+      if (getPartyCount(parties, PartyRole.Booker) > 1) {
         errors.add(
             new ValidationError(
                 "PV-1",
                 messages.resolveMessage(
                     "PV-1",
-                    MessageSupport.newELContext("partyRole", partyRole, "context", context))));
+                    MessageSupport.newELContext(
+                        "partyRole", PartyRole.Booker, "context", context))));
+      }
+
+      // check Carrier occurrence
+      if (getPartyCount(parties, PartyRole.Carrier) > 1) {
+        errors.add(
+            new ValidationError(
+                "PV-1",
+                messages.resolveMessage(
+                    "PV-1",
+                    MessageSupport.newELContext(
+                        "partyRole", PartyRole.Carrier, "context", context))));
       }
     }
+
     return errors;
   }
 
