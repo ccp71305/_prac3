@@ -12,6 +12,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,28 +22,30 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
 @RunWith(MockitoJUnitRunner.class)
-public class ExternalConfirmBookingAllocationRuleTest {
+public class ExternalConfirmBookingRequestAllocationRuleTest {
 
-    BookingNotice ExternalRequestBookingNotice = BookingNotice.builder()
+    private BookingNotice ExternalRequestBookingNotice = BookingNotice.builder()
             .createdDateTimeUTC(LocalDateTime.now())
             .source("External")
             .state("Request")
-            .containers(Arrays.asList(new Container("22G0", 2)))
+            .allocationId("123456")
+            .containers(Collections.singletonList(new Container("22G0", 2)))
             .build();
-    BookingNotice ExternalConfirmBookingNotice = BookingNotice.builder()
+    private BookingNotice ExternalConfirmBookingNotice = BookingNotice.builder()
             .createdDateTimeUTC(LocalDateTime.now())
             .source("External")
             .state("Confirm")
             .build();
-    BookingNotice INTTRAConfirmBookingNotice = BookingNotice.builder()
+    private BookingNotice INTTRAConfirmBookingNotice = BookingNotice.builder()
             .createdDateTimeUTC(LocalDateTime.now())
             .source("INTTRA")
             .state("Confirm")
             .build();
+
     @Mock
     private ContainerTypeService containerTypeService;
     @InjectMocks
-    private ExternalConfirmBookingAllocationRule externalConfirmBookingAllocationRule;
+    private ExternalConfirmRequestBookingAllocationRule externalConfirmBookingAllocationRule;
 
     @Test
     public void shouldReturnConfirmedStateWithTeus() {
@@ -60,19 +63,19 @@ public class ExternalConfirmBookingAllocationRuleTest {
     }
 
     @Test
-    public void shouldReturnNoAllocation() {
+    public void shouldReturnNoAllocation_NoConfirm() {
         //given
-        List<BookingNotice> bookingNotices = Arrays.asList(ExternalRequestBookingNotice);
+        List<BookingNotice> bookingNotices = Collections.singletonList(ExternalRequestBookingNotice);
 
         //when
         Optional<BookingAllocation> bookingAllocation = externalConfirmBookingAllocationRule.getBookingAllocation(bookingNotices);
 
         //then
-        assertThat(bookingAllocation.isPresent() == false);
+        assertThat(bookingAllocation.isPresent()).isFalse();
     }
 
     @Test
-    public void shouldIgnoreINTTRABookingAllocation() {
+    public void shouldReturnNoAllocation_INTTRAConfirm() {
         //given
         List<BookingNotice> bookingNotices = Arrays.asList(ExternalRequestBookingNotice, INTTRAConfirmBookingNotice);
 
@@ -80,9 +83,8 @@ public class ExternalConfirmBookingAllocationRuleTest {
         Optional<BookingAllocation> bookingAllocation = externalConfirmBookingAllocationRule.getBookingAllocation(bookingNotices);
 
         //then
-        assertThat(bookingAllocation.isPresent() == false);
+        assertThat(bookingAllocation.isPresent()).isFalse();
     }
-
 
 }
 

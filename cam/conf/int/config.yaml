@@ -91,4 +91,6 @@ bookingNoticePollerConfig:
 # Companies filter for booking import
 parentCompanyInttraIds: [834286]
 
-migrateExistingCustomers: true
+# TODO: remove after data migration
+skipAllMigrations: true
+resetElasticSearchIndex: false

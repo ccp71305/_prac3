@@ -7,17 +7,19 @@
   "details": {
     "customerKey" : "customerHashKey1",
     "customerName": "INTTRA",
-    "portOfLoad": {
-      "locationId": 1,
-      "unlocCode": "USNYC",
-      "portName": "New York, NY, United States (USNYC)",
-      "countryId" : 100
+    "portOfLoad" : {
+      "locationId" : 1,
+      "unlocCode" : "USNYC",
+      "countryId" : 100,
+      "locationName" : "New York",
+      "subdivisionName" : "NY",
+      "countryName" : "United States"
     },
-    "portOfDischarge": {
-      "locationId": 2,
-      "unlocCode": "CNNGB",
-      "portName": "Ningbo Lishe International Apt (CNNGB)",
-      "countryId" : 200
+    "portOfDischarge" : {
+      "locationId" : 2,
+      "unlocCode" : "CNNGB",
+      "countryId" : 200,
+      "locationName" : "Ningbo Lishe International Apt"
     },
     "containerType": "42R1",
     "containerTypeDescription": "40 Reefer",

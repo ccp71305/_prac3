@@ -9,6 +9,8 @@ import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransac
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+
+import java.util.List;
 import java.util.Optional;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -116,5 +118,12 @@ public class BookingRequestContract implements Contract {
     @JsonIgnore
     public String getShipmentId() {
         return this.properties.getShipmentId();
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public List<BRTransactionParty> getPartyList()
+    {
+        return this.transaction.getParties();
     }
 }

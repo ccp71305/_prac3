@@ -7,6 +7,8 @@ import java.util.List;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 
 @Data
@@ -14,8 +16,11 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class Contact {
 
+    @NotNull
+    @Size(max = 35)
     private String name;
 
+    @NotNull
     private ContactType contactType;
 
     private List<String> phones = new ArrayList<String>();

@@ -69,12 +69,7 @@ public class SupplyExternalDataCollector {
     private void populateSeaport(Integer portLocationId, List<Seaport> seaports) {
         Optional<Geography> geographyOptional = geographyClient.getGeographyById(portLocationId);
         geographyOptional.ifPresent(geography -> {
-            Seaport seaport = new Seaport();
-            seaport.setPortName(geography.getFormattedName());
-            seaport.setLocationId(geography.getLocationId());
-            seaport.setCountryId(geography.getCountryId());
-            seaport.setUnlocCode(geography.getUnLocode());
-            seaports.add(seaport);
+            seaports.add(new Seaport(geography));
         });
     }
 

@@ -4,13 +4,18 @@ import com.amazonaws.auth.AWSCredentialsProvider;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.google.common.base.Charsets;
+import com.google.common.io.Resources;
 import com.google.common.util.concurrent.Uninterruptibles;
+import com.google.gson.JsonObject;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
+import com.inttra.mercury.cam.config.DynamoDbUtilities;
 import com.inttra.mercury.cam.config.ElasticSearchConfig;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.es.ElasticSearchIndex;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.AuthClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -20,13 +25,20 @@ import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.elasticsearch.JestClientBuilder;
 import com.inttra.mercury.rest.ServiceLocator;
 import io.dropwizard.jackson.Jackson;
+import io.searchbox.action.GenericResultAbstractAction;
 import io.searchbox.client.JestClient;
+import io.searchbox.client.JestResult;
+import io.searchbox.indices.CreateIndex;
+import io.searchbox.indices.DeleteIndex;
+import io.searchbox.indices.aliases.GetAliases;
+import io.searchbox.indices.mapping.PutMapping;
 import lombok.extern.slf4j.Slf4j;
 import vc.inreach.aws.request.AWSSigner;
 import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
+import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -38,6 +50,7 @@ public class CustomersMigration implements Migration {
     private final ContainerAllocationConfig appConfig;
     private final NetworkParticipantServiceClient serviceClient;
     private CustomerService customerService;
+    private JestClient jestClient;
 
     public CustomersMigration(ContainerAllocationConfig appConfig) {
         this.appConfig = appConfig;
@@ -49,12 +62,17 @@ public class CustomersMigration implements Migration {
 
     @Override
     public void migrate(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDbConfig config) {
-        customerService = getCustomerService(dynamoDBMapper);
+        initServices(dynamoDBMapper);
 
-        if (appConfig.isMigrateExistingCustomers()) {
+        if (appConfig.isResetElasticSearchIndex()) {
+            resetElasticSearch();
+        }
+
+        log.info("Skipping: " + appConfig.isSkipAllMigrations());
+        if (!appConfig.isSkipAllMigrations()) {
             log.info("Created write service.");
             int chunk = 100;
-            int wcu = get90PercentOfCustomerWCU(client, config);
+            int wcu = DynamoDbUtilities.get90PercentOfWCUFor(Customer.class, client, config);
             log.info("Using WCU: " + wcu);
             log.info("Using chunks: " + chunk);
 
@@ -69,19 +87,59 @@ public class CustomersMigration implements Migration {
                 saveCustomers(customers, wcu);
             }
             log.info("Complete.");
-        }
 
-        new ForecastCustomerKeyMigration(customerService, serviceClient).migrate(client, dynamoDBMapper, config);
-        new ContractCustomerKeyMigration(customerService, serviceClient).migrate(client, dynamoDBMapper, config);
+            new ForecastCustomerKeyMigration(customerService, serviceClient).migrate(client, dynamoDBMapper, config);
+            new ContractCustomerKeyMigration(customerService, serviceClient).migrate(client, dynamoDBMapper, config);
+        }
     }
 
-    private int get90PercentOfCustomerWCU(AmazonDynamoDB client, DynamoDbConfig config) {
-        String tableName = config.getTableName(Customer.class);
-        Long writeCapacityUnits = client.describeTable(tableName)
-                .getTable().getProvisionedThroughput()
-                .getWriteCapacityUnits();
-        int floor = (int) (Math.floor(writeCapacityUnits * 0.9));
-        return floor == 0 ? 1 : floor;
+    private void resetElasticSearch() {
+        GetAliases getAliases = new GetAliases.Builder().build();
+        JestResult result = jestExecute(getAliases);
+        JsonObject customerIndex = result.getJsonObject().getAsJsonObject(ElasticSearchIndex.CUSTOMER.getIndexName());
+        log.info("Customers index exists: " + customerIndex);
+        if (customerIndex != null) {
+            log.info("Deleting existing index");
+            DeleteIndex cleanIndex = new DeleteIndex.Builder(ElasticSearchIndex.CUSTOMER.getIndexName())
+                    .build();
+            JestResult indexCleanupResult = jestExecute(cleanIndex);
+            log.info("Existing index removed: " + indexCleanupResult.isSucceeded());
+        }
+
+        log.info("Creating index");
+        CreateIndex createIndex = new CreateIndex.Builder(ElasticSearchIndex.CUSTOMER.getIndexName())
+                .build();
+        JestResult createIndexResult = jestExecute(createIndex);
+        log.info("Index created: " + createIndexResult.isSucceeded());
+
+
+        log.info("Create mapping");
+        String mapping = getMappingStr();
+        PutMapping putMapping = new PutMapping.Builder(ElasticSearchIndex.CUSTOMER.getIndexName(),
+                ElasticSearchIndex.CUSTOMER.getIndexType(),
+                mapping).build();
+        JestResult mappingResult = jestExecute(putMapping);
+        log.info("Mapping created." + mappingResult.isSucceeded());
+    }
+
+    private String getMappingStr() {
+        try {
+            return Resources.toString(Resources.getResource("es/customer-type-mapping.json"), Charsets.UTF_8);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private JestResult jestExecute(GenericResultAbstractAction action) {
+        try {
+            JestResult execute = jestClient.execute(action);
+            if (!execute.isSucceeded()) {
+                throw new RuntimeException("Jest op is not successful: " + execute.getErrorMessage());
+            }
+            return execute;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private void saveCustomers(List<Customer> customers, int wcu) {
@@ -105,7 +163,7 @@ public class CustomersMigration implements Migration {
         }
     }
 
-    private CustomerService getCustomerService(DynamoDBMapper dynamoDBMapper) {
+    private void initServices(DynamoDBMapper dynamoDBMapper) {
         CustomerDao dao = new CustomerDao(dynamoDBMapper);
 
         InttraSecurityContext securityContext = new InttraSecurityContext(() -> null);
@@ -116,9 +174,9 @@ public class CustomersMigration implements Migration {
                 elasticSearchServiceConfig.getService(), () -> LocalDateTime.now(clock));
         final AWSSigningRequestInterceptor requestInterceptor =
                 new AWSSigningRequestInterceptor(awsSigner);
-        JestClient jestClient = new JestClientBuilder(requestInterceptor, elasticSearchServiceConfig.
+        jestClient = new JestClientBuilder(requestInterceptor, elasticSearchServiceConfig.
                 getEndpointUrl()).getJestClient();
         ElasticSearchRepository elasticSearchRepository = new ElasticSearchRepository(jestClient, Jackson.newObjectMapper());
-        return new CustomerService(dao, serviceClient, new AuditService(clock, securityContext), securityContext, elasticSearchRepository);
+        customerService = new CustomerService(dao, serviceClient, new AuditService(clock, securityContext), securityContext, elasticSearchRepository);
     }
 }

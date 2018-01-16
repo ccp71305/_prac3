@@ -4,14 +4,15 @@ import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
 import static com.inttra.mercury.cam.bookingnotice.service.BookingAllocationStateType.Confirmed;
 
-public class ExternalConfirmBookingAllocationRule extends AbstractActivatingStateBookingAllocationRule {
+public class ExternalConfirmAmendBookingAllocationRule extends AbstractActivatingStateBookingAllocationRule {
     @Inject
-    public ExternalConfirmBookingAllocationRule(ContainerTypeService containerTypeService) {
+    public ExternalConfirmAmendBookingAllocationRule(ContainerTypeService containerTypeService) {
         super(containerTypeService);
     }
 
@@ -20,13 +21,15 @@ public class ExternalConfirmBookingAllocationRule extends AbstractActivatingStat
         Optional<BookingNotice> bookingNotice = bookingNotices.stream()
                 .filter(this::isExternalSource)
                 .filter(this::isConfirm)
-                .findFirst();
+                .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
 
         if (bookingNotice.isPresent()) {
             return bookingNotices.stream()
                     .filter(this::isExternalSource)
-                    .filter(this::isRequest)
-                    .findFirst()
+                    .filter(this::isAmend)
+                    .filter(bNotice ->  (bNotice.getCreatedDateTimeUTC().isBefore(bookingNotice.get().getCreatedDateTimeUTC()) ||
+                                         bNotice.getCreatedDateTimeUTC().isEqual(bookingNotice.get().getCreatedDateTimeUTC())))
+                    .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC))
                     .map(bNotice -> new BookingAllocation(super.calculateTotalTEU(bNotice.getContainers()), Confirmed));
         }
         return Optional.empty();

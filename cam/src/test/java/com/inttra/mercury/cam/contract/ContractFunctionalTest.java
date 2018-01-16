@@ -1,12 +1,22 @@
 package com.inttra.mercury.cam.contract;
 
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
+import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.resources.ContractResource;
 import com.inttra.mercury.cam.customer.model.Customer;
-import org.junit.Before;
+import com.inttra.mercury.cam.customer.service.CustomerService;
+import io.dropwizard.auth.AuthValueFactoryProvider;
+import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
+import io.dropwizard.testing.junit.ResourceTestRule;
+import org.glassfish.jersey.media.multipart.MultiPartFeature;
+import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
+import org.junit.Rule;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
+import java.util.Optional;
 
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
@@ -14,7 +24,23 @@ import static com.inttra.mercury.cam.TestUtil.readFile;
 import static com.inttra.mercury.cam.TestUtil.toJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class ContractFunctionalTest extends ContractTestFixture {
+public class ContractFunctionalTest extends TestDataContext {
+
+    @Rule
+    public final ResourceTestRule resources = ResourceTestRule.builder()
+            .setClientConfigurator(client -> client.register(MultiPartFeature.class))
+            .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
+            .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
+            .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
+                    .setAuthenticator(credentials -> Optional.of(user))
+                    .setPrefix("Bearer")
+                    .buildAuthFilter())
+            .addProvider(MultiPartFeature.class)
+            .addResource(injector.getInstance(ContractResource.class))
+            .build();
+
+    private CustomerService customerService = injector.getInstance(CustomerService.class);
+
     @Test
     public void shouldCreateContract() throws Exception {
         // given

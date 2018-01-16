@@ -1,13 +1,22 @@
 package com.inttra.mercury.cam.contract.upload;
 
 import com.google.common.collect.ImmutableMap;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
-import com.inttra.mercury.cam.contract.ContractTestFixture;
+import com.inttra.mercury.cam.TestDataContext;
+import com.inttra.mercury.cam.contract.resources.ContractImportResource;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerService;
+import io.dropwizard.auth.AuthValueFactoryProvider;
+import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
+import io.dropwizard.testing.junit.ResourceTestRule;
 import org.glassfish.jersey.media.multipart.FormDataBodyPart;
 import org.glassfish.jersey.media.multipart.FormDataMultiPart;
+import org.glassfish.jersey.media.multipart.MultiPartFeature;
+import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
@@ -23,7 +32,23 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
-public class ContractImportFunctionalTest extends ContractTestFixture {
+public class ContractImportFunctionalTest extends TestDataContext {
+
+    @Rule
+    public final ResourceTestRule resources = ResourceTestRule.builder()
+            .setClientConfigurator(client -> client.register(MultiPartFeature.class))
+            .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
+            .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
+            .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
+                    .setAuthenticator(credentials -> Optional.of(user))
+                    .setPrefix("Bearer")
+                    .buildAuthFilter())
+            .addProvider(MultiPartFeature.class)
+            .addResource(injector.getInstance(ContractImportResource.class))
+            .build();
+
+    private CustomerService customerService = injector.getInstance(CustomerService.class);
+
     @Before
     public void setUp() throws Exception {
         super.setUp();

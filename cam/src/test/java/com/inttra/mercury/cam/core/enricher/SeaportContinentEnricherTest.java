@@ -24,7 +24,12 @@ public class SeaportContinentEnricherTest {
     @Test
     public void shouldEnrichSeaportWithContinent() {
         //given
-        Seaport seaport = new Seaport(1, "unloc", "name", 100, null);
+        Seaport seaport = Seaport.builder()
+                .locationId(1)
+                .unlocCode("unloc")
+                .locationName("name")
+                .countryId(100)
+                .build();
         given(countryToContinentService.getContinentByCountry(100))
             .willReturn("AS");
 

@@ -30,11 +30,7 @@ public class Geography {
 
     private List<LocationFunction> functions;
 
-    @JsonIgnore
-    public String getFormattedName() {
-        return (StringUtils.isNotBlank(locationName) ? locationName.trim() : "")
-                + (StringUtils.isNotBlank(subdivisionName) ? ", " + subdivisionName.trim() : "")
-                + (StringUtils.isNotBlank(countryName) ? ", " + countryName.trim() : "")
-                + (StringUtils.isNotBlank(unLocode) ? " (" + unLocode.trim() + ")" : "");
-    }
+    private List<LocationIdentifier> identifiers;
+
+    private List<LocationIdentifierAssociation> identifierAssociations;
 }

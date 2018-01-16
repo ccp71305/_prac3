@@ -8,6 +8,7 @@ import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
+import com.inttra.mercury.cam.config.DynamoDbUtilities;
 import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -32,16 +33,9 @@ public class ForecastCustomerKeyMigration implements Migration {
     @Override
     public void migrate(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDbConfig config) {
         PaginatedScanList<Forecast> scan = dynamoDBMapper.scan(Forecast.class,
-                new DynamoDBScanExpression()
-                        .withExpressionAttributeNames(
-                                ImmutableMap.of("#details", "details",
-                                        "#customerKey", "customerKey"))
-                        .withFilterExpression("attribute_not_exists(#details.#customerKey)"));
+                new DynamoDBScanExpression());
 
-        scan.loadAllResults();
-        log.info("Found " + scan.size() + " forecasts.");
-
-        int wcu = get90PercentOfCustomerWCU(client, config);
+        int wcu = DynamoDbUtilities.get90PercentOfWCUFor(Forecast.class, client, config);
 
         for (Forecast forecast : scan) {
             try {
@@ -75,14 +69,5 @@ public class ForecastCustomerKeyMigration implements Migration {
         } catch (RuntimeException e) {
             log.error("Unable to migrate forecast: " + forecast.getUniqueId(), e);
         }
-    }
-
-    private int get90PercentOfCustomerWCU(AmazonDynamoDB client, DynamoDbConfig config) {
-        String tableName = config.getTableName(Forecast.class);
-        Long writeCapacityUnits = client.describeTable(tableName)
-                .getTable().getProvisionedThroughput()
-                .getWriteCapacityUnits();
-        int floor = (int) (Math.floor(writeCapacityUnits * 0.9));
-        return floor == 0 ? 1 : floor;
     }
 }

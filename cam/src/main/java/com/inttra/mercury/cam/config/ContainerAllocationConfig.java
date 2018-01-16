@@ -34,5 +34,6 @@ public class ContainerAllocationConfig extends ApplicationConfiguration {
     private ElasticSearchConfig elasticSearchServiceConfig;
 
     //Remove once customer migration is complete
-    private boolean migrateExistingCustomers;
+    private boolean skipAllMigrations;
+    private boolean resetElasticSearchIndex;
 }

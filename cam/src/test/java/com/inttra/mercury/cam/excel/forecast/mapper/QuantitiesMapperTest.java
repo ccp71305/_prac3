@@ -108,6 +108,23 @@ public class QuantitiesMapperTest {
         assertThat(actual.getErrors()).containsExactly(NO_CONTAINERS_SCHEDULED);
     }
 
+    @Test
+    public void shouldProduceErrorOnInvalidQuantityFormat() {
+        //given
+        given(weeklyQuantityValidatorMock.isQuantityValid(any())).willReturn(true);
+        given(weeklyQuantityValidatorMock.isValidPeriod(any())).willReturn(true);
+
+        ExcelRow headers = createRow("WK 5, 2017", "WK 6, 2017");
+        ExcelRow rowCells = createRow("1", "ab");
+
+        //when
+        Result<List<WeeklyQuantity>> actual = mapper.map(rowCells, headers, userMock);
+
+        //then
+        assertThat(actual.isFailure()).isTrue();
+        assertThat(actual.getErrors()).containsExactly(CONTAINER_QUANTITY_INVALID);
+    }
+
     private ExcelRow createRow(String... values) {
         List<Cell> emptyCells = Stream.generate(Cell::new)
                 .limit(ExcelColumn.WEEK_YEAR_QUANTITY)

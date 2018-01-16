@@ -80,4 +80,6 @@ metrics:
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
 
-migrateExistingCustomers: true
+# TODO: remove after data migration
+skipAllMigrations: false
+resetElasticSearchIndex: true

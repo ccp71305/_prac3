@@ -44,17 +44,13 @@ public class ForecastEnricher {
         final Seaport portOfLoad = details.getPortOfLoad();
         final Geography portOfLoadExternal = data.getPortOfLoad();
         if (portOfLoad != null && portOfLoadExternal != null) {
-            portOfLoad.setUnlocCode(portOfLoadExternal.getUnLocode());
-            portOfLoad.setCountryId(portOfLoadExternal.getCountryId());
-            portOfLoad.setPortName(portOfLoadExternal.getFormattedName());
+            portOfLoad.updateWith(portOfLoadExternal);
         }
 
         final Seaport portOfDischarge = details.getPortOfDischarge();
         final Geography portOfDischargeExternal = data.getPortOfDischarge();
         if (portOfDischarge != null && portOfDischargeExternal != null) {
-            portOfDischarge.setUnlocCode(portOfDischargeExternal.getUnLocode());
-            portOfDischarge.setCountryId(portOfDischargeExternal.getCountryId());
-            portOfDischarge.setPortName(portOfDischargeExternal.getFormattedName());
+            portOfDischarge.updateWith(portOfDischargeExternal);
         }
     }
 

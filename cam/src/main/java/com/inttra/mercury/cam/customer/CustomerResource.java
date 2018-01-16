@@ -15,15 +15,18 @@ import javax.validation.Valid;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.Optional;
 
 @Path("/customers")
 @Slf4j
@@ -70,5 +73,33 @@ public class CustomerResource {
         return Response.ok(customers.getItems())
                 .header(COUNT_HEADER, String.valueOf(customers.getCount()))
                 .build();
+    }
+
+    @GET
+    @Timed
+    @Path("/{customerKey}")
+    public Optional<Customer> getCustomerByKey(@PathParam("customerKey") String customerKey) {
+        return customerService.getByKey(customerKey);
+    }
+
+    @GET
+    @Timed
+    @Path("/alias/{alias}")
+    public Optional<Customer> getCustomerByAlias(@PathParam("alias") String alias) {
+        return customerService.getByAlias(alias);
+    }
+
+    @GET
+    @Timed
+    @Path("/{customerKey}/deletable")
+    public Boolean isDeletable(@PathParam("customerKey") String customerKey) {
+        return true;
+    }
+
+    @DELETE
+    @Timed
+    @Path("/{customerKey}")
+    public void deleteCustomer(@PathParam("customerKey") String customerKey) {
+
     }
 }

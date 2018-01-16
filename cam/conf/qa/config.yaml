@@ -85,4 +85,6 @@ elasticSearchServiceConfig:
   region: us-east-1
   service: es
 
-migrateExistingCustomers: true
+# TODO: remove after data migration
+skipAllMigrations: false
+resetElasticSearchIndex: false

@@ -50,8 +50,24 @@ public class ForecastDaoTest {
 
     private void prepareData() {
         ForecastDetails details = new ForecastDetails();
-        details.setPortOfLoad(new Seaport(123213, "USGNS", "Gulfport, Mississippi, UNITED STATES", 1, "AS"));
-        details.setPortOfDischarge(new Seaport(435323, "CNNNG", "Newport News, Virginia, UNITED STATES", 1, "AS"));
+        details.setPortOfLoad(Seaport.builder()
+                .locationId(123213)
+                .unlocCode("USGNS")
+                .locationName("Gulfport")
+                .subdivisionName("Mississippi")
+                .countryName("UNITED STATES")
+                .countryId(1)
+                .continent("AS")
+                .build());
+        details.setPortOfDischarge(Seaport.builder()
+                .locationId(435323)
+                .unlocCode("CNNNG")
+                .locationName("Newport News")
+                .subdivisionName("Virginia")
+                .countryName("UNITED STATES")
+                .countryId(1)
+                .continent("AS")
+                .build());
 
         MultiForecast multiForecast = new MultiForecast();
         multiForecast.setDetails(details);
@@ -151,8 +167,24 @@ public class ForecastDaoTest {
                 .build();
         forecast.setDetails(ForecastDetails.builder()
                                     .customerParticipantId(18)
-                                    .portOfLoad(new Seaport(1234324, "USNGG", "Gulfport, Mississippi, UNITED STATES", 1, "AS"))
-                                    .portOfDischarge(new Seaport(12335465, "CNNNG", "Newport News, Virginia, UNITED STATES", 1, "AS"))
+                                    .portOfLoad(Seaport.builder()
+                                            .locationId(1234324)
+                                            .unlocCode("USNGG")
+                                            .locationName("Gulfport")
+                                            .subdivisionName("Mississippi")
+                                            .countryName("UNITED STATES")
+                                            .countryId(1)
+                                            .continent("AS")
+                                            .build())
+                                    .portOfDischarge(Seaport.builder()
+                                            .locationId(12335465)
+                                            .unlocCode("CNNNG")
+                                            .locationName("Newport News")
+                                            .subdivisionName("Virginia")
+                                            .countryName("UNITED STATES")
+                                            .countryId(1)
+                                            .continent("AS")
+                                            .build())
                                     .comments("No comments.")
                                     .containerType("P5G0")
                                     .allocationPreferences(ImmutableList.of(allocationPreference))

@@ -7,14 +7,10 @@
     "customerKey" : "customerHashKey1",
     "customerName": "INTTRA",
     "portOfLoad": {
-      "locationId": 1,
-      "unlocCode": "USNYC",
-      "portName": "New York"
+      "locationId": 1
     },
     "portOfDischarge": {
-      "locationId": 2,
-      "unlocCode": "CNNGB",
-      "portName": "Ningbo Lishe International Apt"
+      "locationId": 2
     },
     "containerType": "42R1",
     "comments": "2134",

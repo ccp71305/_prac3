@@ -38,5 +38,9 @@ public class ConnectionsDao {
     public List<MigrationCustomer> fetchCustomers(Integer from, Integer size) {
         return connectionsMapper.fetchMigrationCustomers(from, size);
     }
+
+    public void delete(ConnectionDetails connectionDetails) {
+        connectionsMapper.delete(connectionDetails);
+    }
 }
 

@@ -1,0 +1,14 @@
+{
+  "customerKey": "get_customer_by_alias_source",
+  "name": "ILNY1",
+  "alias": "FIREWAX-ALIA$",
+  "globalParent": false,
+  "address": {
+    "street1": "386 Conselyea Street",
+    "city": "Lindisfarne",
+    "subdivision": "Louisiana",
+    "country": "USA",
+    "postalCode": "90219",
+    "geoLocationId": 198887
+  }
+}

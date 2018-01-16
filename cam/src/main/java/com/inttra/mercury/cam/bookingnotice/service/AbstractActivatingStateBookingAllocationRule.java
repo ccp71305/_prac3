@@ -13,6 +13,7 @@ import java.util.Optional;
 
 import static com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSourceType.External;
 import static com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSourceType.INTTRA;
+import static com.inttra.mercury.cam.redshift.model.BookingState.AMEND;
 import static com.inttra.mercury.cam.redshift.model.BookingState.CONFIRM;
 import static com.inttra.mercury.cam.redshift.model.BookingState.REQUEST;
 
@@ -45,6 +46,10 @@ public abstract class AbstractActivatingStateBookingAllocationRule implements Bo
 
     protected boolean isConfirm(BookingNotice bookingNotice) {
         return CONFIRM == BookingState.getByCode(bookingNotice.getState());
+    }
+
+    protected boolean isAmend(BookingNotice bookingNotice) {
+        return AMEND == BookingState.getByCode(bookingNotice.getState());
     }
 
     protected boolean isINTTRASource(BookingNotice bookingNotice) {

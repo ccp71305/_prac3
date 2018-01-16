@@ -23,6 +23,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -36,7 +37,7 @@ public class AllocationServiceMatchingTest {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @Mock
-    AuditService auditService;
+    private AuditService auditService;
 
     @Mock
     private SupplyDao supplyDao;
@@ -87,8 +88,8 @@ public class AllocationServiceMatchingTest {
                 120,
                 "Contract #2",
                 201747,
-                304030,
-                302842,
+                Collections.singletonList("USNYC"),
+                Collections.singletonList("USMIA"),
                 teu,
                 190,
                 834286,
@@ -117,8 +118,9 @@ public class AllocationServiceMatchingTest {
     public void shouldNotFindAllocationSupplyPortMatch() throws Exception {
         //given
         supply.getDetails().setSupplyBy(SupplyBy.PORT);
-        supply.getPort().setLocationId(304031);
+        supply.getPort().setUnlocCode("SGSIN");
         forecast.getDetails().getPortOfLoad().setLocationId(0);
+        forecast.getDetails().getPortOfLoad().setUnlocCode("USBAL");
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when
@@ -132,8 +134,8 @@ public class AllocationServiceMatchingTest {
     public void shouldFindAllocationForecastPortMatch() throws Exception {
         //given
         supply.getDetails().setSupplyBy(SupplyBy.SERVICE);
-        supply.getPort().setLocationId(304031);
-        forecast.getDetails().getPortOfLoad().setLocationId(304030);
+        supply.getPort().setUnlocCode("SGSIN");
+        forecast.getDetails().getPortOfLoad().setUnlocCode("USNYC");
         AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
 
         //when

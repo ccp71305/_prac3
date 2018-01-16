@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.model.AllocationDetails;
 import com.inttra.mercury.cam.allocation.model.RichAllocation;
 import com.inttra.mercury.cam.allocation.model.RichAllocationToAllocationDetailsMapper;
+import com.inttra.mercury.cam.allocation.search.PortOfDischargePredicate;
 import com.inttra.mercury.cam.allocation.search.PortOfLoadPredicate;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -149,14 +150,14 @@ public class AllocationService {
 
     private List<Allocation> filterAllocationByPOL(AllocationSearchCriteria searchCriteria, List<RichAllocation> richAllocations) {
         return richAllocations.stream()
-                .filter(new PortOfLoadPredicate(searchCriteria.getPortOfLoadLocationId(), false))
+                .filter(new PortOfLoadPredicate(searchCriteria.getPortOfLoadLocationCodes(), false))
                 .map(RichAllocation::getAllocation).collect(toList());
     }
 
     private List<Forecast> filterByForecast(AllocationSearchCriteria searchCriteria, List<Forecast> forecasts) {
         return forecasts.stream()
                 .filter(forecast -> filterByParties(searchCriteria, forecast))
-                .filter(forecast -> searchCriteria.getPortOfDischargeLocationId().equals(forecast.getDetails().getPortOfDischarge().getLocationId()))
+                .filter(new PortOfDischargePredicate(searchCriteria.getPortOfDischargeLocationCodes(), false))
                 .collect(toList());
     }
 

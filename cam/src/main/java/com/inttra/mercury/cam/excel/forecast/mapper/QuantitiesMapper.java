@@ -19,6 +19,7 @@ import static com.inttra.mercury.cam.core.validation.ErrorMessages.NO_CONTAINERS
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED;
 import static com.inttra.mercury.cam.excel.ExcelDataParseUtil.parseYearAndWeek;
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.WEEK_YEAR_HEADER_INVALID;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
@@ -39,10 +40,16 @@ public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
             String weekYearStr = headers.getColumnValue(i);
             String quantityStr = row.getColumnValue(i);
 
+            Result<Integer> quantityResult = toIntegerQuantity(quantityStr);
+
+            if (quantityResult.isFailure()) {
+                errors.addAll(quantityResult.getErrors());
+            }
+
             try {
                 YearAndWeek yearAndWeek = parseYearAndWeek(weekYearStr);
-                if (isNotBlank(quantityStr)) {
-                    weeklyQuantities.add(new WeeklyQuantity(yearAndWeek.toInt(), Integer.valueOf(quantityStr)));
+                if (isNotBlank(quantityStr) && quantityResult.isPresent()) {
+                    weeklyQuantities.add(new WeeklyQuantity(yearAndWeek.toInt(), quantityResult.get()));
                 }
             } catch (RuntimeException e) {
                 errors.add(String.format(WEEK_YEAR_HEADER_INVALID, weekYearStr));
@@ -76,5 +83,19 @@ public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
         } else {
             return Result.failure(errors);
         }
+    }
+
+    private Result<Integer> toIntegerQuantity(String quantityStr) {
+        if (isBlank(quantityStr)) {
+            return Result.success();
+        }
+
+        Integer quantity;
+        try {
+            quantity = Integer.valueOf(quantityStr);
+        } catch (NumberFormatException e) {
+            return Result.failure(CONTAINER_QUANTITY_INVALID);
+        }
+        return Result.success(quantity);
     }
 }

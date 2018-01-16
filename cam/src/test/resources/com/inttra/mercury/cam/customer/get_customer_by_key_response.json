@@ -1,0 +1,24 @@
+{
+  "address": {
+    "city": "Lindisfarne",
+    "country": "USA",
+    "geoLocationId": 198887,
+    "postalCode": "90219",
+    "street1": "386 Conselyea Street",
+    "subdivision": "Louisiana"
+  },
+  "alias": "FIREWAX1",
+  "audit": {
+    "createdBy": "Somename Somelastname",
+    "createdDateUtc": "2017-10-09T10:15:30",
+    "lastModifiedBy": "Somename Somelastname",
+    "lastModifiedDateUtc": "2017-10-09T10:15:30"
+  },
+  "customerKey": "get_customer_by_key_source",
+  "globalManagingParticipantId": 190,
+  "globalParent": false,
+  "managingParticipantId": 100,
+  "managingParticipantName": "TEST me",
+  "name": "ILNY1",
+  "version": 1
+}
