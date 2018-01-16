@@ -41,8 +41,8 @@ public class ValidationPlanFactory {
         rules.add(partyValidations::checkPartyRoleCount);
         rules.add(partyValidations::checkContact);
         rules.add(partyValidations::checkShipperFreightForwarder);
-        rules.add(headerLocationValidations::comparePlaceofReceiptPlaceofDelivery_200031);
-        rules.add(headerLocationValidations::checkLocationTypeCount_221020);
+        rules.add(headerLocationValidations::comparePlaceOfReceiptPlaceOfDelivery);
+        rules.add(headerLocationValidations::checkLocationTypeCount);
 
         //party Entity validations -- Ends
 

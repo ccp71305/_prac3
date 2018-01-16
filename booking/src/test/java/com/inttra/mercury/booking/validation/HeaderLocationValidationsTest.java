@@ -67,7 +67,7 @@ public class HeaderLocationValidationsTest {
         brTransaction.setTransactionLocations(brTransactionLocations);
         bookingRequestContract.setTransaction(brTransaction);
         List<ValidationError> errors =
-                validations.comparePlaceofReceiptPlaceofDelivery_200031(bookingRequestContract,validationContext);
+                validations.comparePlaceOfReceiptPlaceOfDelivery(bookingRequestContract,validationContext);
             Assert.assertNotNull(errors);
             Assert.assertEquals(errors.size(), 1);
             Assert.assertEquals(errors.get(0).getKey(), "LV-1");
@@ -91,7 +91,7 @@ public class HeaderLocationValidationsTest {
         brTransaction.setTransactionLocations(brTransactionLocations);
         bookingRequestContract.setTransaction(brTransaction);
         List<ValidationError> errors =
-                validations.checkLocationTypeCount_221020(bookingRequestContract,validationContext);
+                validations.checkLocationTypeCount(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getKey(), "LV-2");
