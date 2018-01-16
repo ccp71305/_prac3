@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
+import static com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionLocationType.*;
 
 public class HeaderLocationValidations {
     private static final MessageSupport messages = new MessageSupport("LocationValidations");
@@ -27,8 +28,8 @@ public class HeaderLocationValidations {
     public List<ValidationError> comparePlaceOfReceiptPlaceOfDelivery(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
         List<BRTransactionLocation> brTransactionLocations = ((BookingRequestContract) contract).getTransaction().getTransactionLocations();
-        String placeOfReceipt = getSpecificLocationType(brTransactionLocations,BRTransactionLocationType.PlaceOfReceipt);
-        String placeOfDelivery = getSpecificLocationType(brTransactionLocations,BRTransactionLocationType.PlaceOfDelivery);
+        String placeOfReceipt = getSpecificLocationType(brTransactionLocations,PlaceOfReceipt);
+        String placeOfDelivery = getSpecificLocationType(brTransactionLocations,PlaceOfDelivery);
             if (placeOfReceipt.equals(placeOfDelivery)){
                 errors.add(
                         new ValidationError(
@@ -44,8 +45,8 @@ public class HeaderLocationValidations {
         List<ValidationError> errors = new ArrayList<>();
         List<BRTransactionLocation> brTransactionLocations = ((BookingRequestContract) contract).getTransaction().getTransactionLocations();
         for (BRTransactionLocationType brTransactionLocationType : BRTransactionLocationType.values()) {
-            if(!(BRTransactionLocationType.ProhibitedTransshipmentLocation == brTransactionLocationType)
-                    && !(BRTransactionLocationType.RequestedTransshipmentLocation == brTransactionLocationType)) {
+            if(!(ProhibitedTransshipmentLocation == brTransactionLocationType)
+                    && !(RequestedTransshipmentLocation == brTransactionLocationType)) {
                 if (getLocationTypeCount(brTransactionLocations, brTransactionLocationType) > 1) {
                     errors.add(
                             new ValidationError(
