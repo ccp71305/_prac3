@@ -23,8 +23,8 @@ public class HeaderLocationValidations {
     public HeaderLocationValidations(BookingDao bookingDao) {
         this.bookingDao = bookingDao;
     }
-
-    public List<ValidationError> comparePlaceofReceiptPlaceofDelivery_200031(Contract contract, ValidationContext context) {
+    //200031 -- Error Code
+    public List<ValidationError> comparePlaceOfReceiptPlaceOfDelivery(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
         List<BRTransactionLocation> brTransactionLocations = ((BookingRequestContract) contract).getTransaction().getTransactionLocations();
         String placeOfReceipt = getSpecificLocationType(brTransactionLocations,BRTransactionLocationType.PlaceOfReceipt);
@@ -39,8 +39,8 @@ public class HeaderLocationValidations {
             }
         return errors;
     }
-
-    public List<ValidationError> checkLocationTypeCount_221020(Contract contract, ValidationContext context) {
+    //221020 -- Error Code
+    public List<ValidationError> checkLocationTypeCount(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
         List<BRTransactionLocation> brTransactionLocations = ((BookingRequestContract) contract).getTransaction().getTransactionLocations();
         for (BRTransactionLocationType brTransactionLocationType : BRTransactionLocationType.values()) {
