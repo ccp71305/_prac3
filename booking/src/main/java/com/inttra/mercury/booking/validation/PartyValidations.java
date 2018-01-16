@@ -1,33 +1,31 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.dao.BookingDao;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.util.MessageSupport;
-
-import java.awt.print.Book;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
+
 import javax.inject.Inject;
 import javax.inject.Singleton;
+
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.service.BookingLocator;
+import com.inttra.mercury.booking.util.MessageSupport;
 
 @Singleton
 public class PartyValidations {
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
-  private BookingDao bookingDao;
+  private BookingLocator bookingLocator;
 
   @Inject
-  public PartyValidations(BookingDao bookingDao) {
-    this.bookingDao = bookingDao;
+  public PartyValidations(BookingLocator bookingLocator) {
+    this.bookingLocator = bookingLocator;
   }
 
   public List<ValidationError> checkPartyRoleCount(Contract contract, ValidationContext context) {

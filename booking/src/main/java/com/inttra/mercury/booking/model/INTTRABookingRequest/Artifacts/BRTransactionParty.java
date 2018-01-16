@@ -46,4 +46,10 @@ public class BRTransactionParty extends BaseParty implements Party {
     public PartyRole getPartyRole() {
         return this.role.getValue();
     }
+    
+    public BRTransactionParty(String inttraCompanyId, BRTransactionPartyRole role) {
+    	super();
+    	this.setPartyINTTRACompanyId(inttraCompanyId);
+    	this.setRole(role);
+    }
 }

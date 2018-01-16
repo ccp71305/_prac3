@@ -1,27 +1,29 @@
 package com.inttra.mercury.booking.validation;
 
+import java.util.List;
+
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.dao.BookingDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.util.CollectionSupport;
-import java.util.List;
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 public class BookerValidationsTest {
 
     @Test
     public void testCarrierReferenceNumberMustMatch() throws Exception {
 
-        BookingDao bookingDao = Mockito.mock(BookingDao.class);
+        BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
 
-        BookerValidations validations = new BookerValidations(bookingDao);
+        BookerValidations validations = new BookerValidations(bookingLocator);
 
         // neither input nor booking has carrier reference number
 
@@ -84,15 +86,15 @@ public class BookerValidationsTest {
         Booking booking = Mockito.mock(Booking.class);
         Mockito.when(booking.getCarrierId()).thenReturn(carrierId);
         Mockito.when(booking.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
-        Mockito.when(booking.getState()).thenReturn(BookingState.PENDING);
+        Mockito.when(booking.calcState()).thenReturn(BookingState.PENDING);
 
-        BookingDao bookingDao = Mockito.mock(BookingDao.class);
+        BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
         Mockito.when(
-            bookingDao.findByCarrierIdAndCarrierReferenceNumber(
+            bookingLocator.findByCarrierIdAndCarrierReferenceNumber(
                 Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber)))
             .thenReturn(CollectionSupport.list(booking));
 
-        BookerValidations validations = new BookerValidations(bookingDao);
+        BookerValidations validations = new BookerValidations(bookingLocator);
 
         Contract input = Mockito.mock(BookingRequestContract.class);
         Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);

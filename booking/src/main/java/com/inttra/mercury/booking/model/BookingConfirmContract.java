@@ -64,12 +64,19 @@ public class BookingConfirmContract implements Contract {
 
     @Override
     public String getBookingId() {
-        return properties.getBookingId();
+    	if (properties != null) {
+    		return properties.getBookingId();
+    	}
+    	else {
+    		return null;
+    	}
     }
 
     @Override
     public void setBookingId(String bookingId) {
-        this.properties.setBookingId(bookingId);
+    	if (properties != null) {
+    		this.properties.setBookingId(bookingId);
+    	}
     }
 
     public Party getBooker() {
@@ -82,16 +89,31 @@ public class BookingConfirmContract implements Contract {
 
     @Override
     public BookingState getBookingStateValue() {
-        return this.bookingState.getValue();
+    	if (bookingState != null) {
+    		return bookingState.getValue();
+    	}
+    	else {
+    		return null;
+    	}
     }
 
     @Override
     public String getCarrierReferenceNumber() {
-        return getProperties().getCarrierReferenceNumber();
+    	if (properties != null) {
+    		return getProperties().getCarrierReferenceNumber();
+    	}
+    	else {
+    		return null;
+    	}
     }
 
     @Override
     public String getShipmentId() {
-        return getProperties().getShipmentId();
+    	if (properties != null) {
+    		return getProperties().getShipmentId();
+    	}
+    	else {
+    		return null;
+    	}
     }
 }
