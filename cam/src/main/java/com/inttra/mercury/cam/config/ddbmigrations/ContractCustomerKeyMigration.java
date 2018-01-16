@@ -34,9 +34,6 @@ public class ContractCustomerKeyMigration implements Migration {
         PaginatedScanList<Contract> scan = dynamoDBMapper.scan(Contract.class,
                 new DynamoDBScanExpression());
 
-        scan.loadAllResults();
-        log.info("Found " + scan.size() + " items.");
-
         int wcu = get90PercentOfCustomerWCU(client, config);
 
         for (Contract contract : scan) {

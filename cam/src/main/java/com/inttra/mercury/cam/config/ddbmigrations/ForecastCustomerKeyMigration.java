@@ -33,14 +33,7 @@ public class ForecastCustomerKeyMigration implements Migration {
     @Override
     public void migrate(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDbConfig config) {
         PaginatedScanList<Forecast> scan = dynamoDBMapper.scan(Forecast.class,
-                new DynamoDBScanExpression()
-                        .withExpressionAttributeNames(
-                                ImmutableMap.of("#details", "details",
-                                        "#customerKey", "customerKey"))
-                        .withFilterExpression("attribute_not_exists(#details.#customerKey)"));
-
-        scan.loadAllResults();
-        log.info("Found " + scan.size() + " forecasts.");
+                new DynamoDBScanExpression());
 
         int wcu = DynamoDbUtilities.get90PercentOfWCUFor(Forecast.class, client, config);
 
