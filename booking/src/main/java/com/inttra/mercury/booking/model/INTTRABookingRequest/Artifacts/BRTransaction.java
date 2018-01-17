@@ -1,9 +1,13 @@
 package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import java.util.ArrayList;
 import java.util.List;
+
+import javax.validation.Valid;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -20,18 +24,25 @@ public class BRTransaction {
 
     private List<String> routingInstructions = new ArrayList<String>();
 
+    @Valid
     private List<BRTransactionLocation> transactionLocations = new ArrayList<BRTransactionLocation>();
 
+    @Valid
     private List<BRCharge> charges = new ArrayList<BRCharge>();
 
+    @Valid
     private List<BRReference> references = new ArrayList<BRReference>();
 
+    @Valid
     private List<BRTransactionParty> parties = new ArrayList<BRTransactionParty>();
 
+    @Valid
     private List<BRLeg> transportLegs = new ArrayList<BRLeg>();
 
+    @Valid
     private List<CargoLine> cargoLines = new ArrayList<CargoLine>();
 
+    @Valid
     private List<BREquipment> equipments = new ArrayList<BREquipment>();
 
     public void addGeneralComment(String comment) {

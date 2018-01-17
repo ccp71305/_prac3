@@ -105,7 +105,7 @@
 					"street02" : "STREET02_SVCo17O",
 					"city" : "CITY_dY4VxH",
 					"state" : "STATE_Uhhln",
-					"postalCode" : "POSTALCODE_FYOHH5D",
+					"postalCode" : "POSTALCODE_FY",
 					"country" : {
 						"countryCodeType" : "ISO",
 						"country" : "COUNTRY_w91GuuL"
@@ -156,7 +156,7 @@
 					"street02" : "STREET02_pb1pj2y52",
 					"city" : "CITY_T7iDbWHA",
 					"state" : "STATE_MZqFElNS",
-					"postalCode" : "POSTALCODE_xQ47QQ4Nd",
+					"postalCode" : "POSTALCODE_xQ",
 					"country" : {
 						"countryCodeType" : "ISO",
 						"country" : "COUNTRY_qo2iwtUO"
@@ -216,7 +216,7 @@
 				"street02" : "STREET02_Hy94vP",
 				"city" : "CITY_KUlSt3Ru",
 				"state" : "STATE_7p1mJklQb",
-				"postalCode" : "POSTALCODE_dQ9iIxmm",
+				"postalCode" : "POSTALCODE_dQ",
 				"country" : {
 					"countryCodeType" : "ISO",
 					"country" : "COUNTRY_xiPDZ97Ib"
@@ -254,7 +254,7 @@
 			"dunsNumber" : "DUNSNUMBER_lD6cYt",
 			"passThroughCode" : "PASSTHROUGHCODE_k24uoIqG2",
 			"address" : {
-				"unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_YQZls0",
+			    "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_YQZls0",
 				"unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_QPuHulckj",
 				"unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_y0RYk",
 				"unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_mRtAJGoPj",
@@ -262,7 +262,7 @@
 				"street02" : "STREET02_BKDIZk",
 				"city" : "CITY_dESFc",
 				"state" : "STATE_7ZaGO",
-				"postalCode" : "POSTALCODE_y4986Pq2",
+				"postalCode" : "POSTALCODE_y49",
 				"country" : {
 					"countryCodeType" : "ISO",
 					"country" : "COUNTRY_2iA5WFz"
@@ -308,7 +308,7 @@
             "street02" : "STREET02_BKDIZk",
             "city" : "CITY_dESFc",
             "state" : "STATE_7ZaGO",
-            "postalCode" : "POSTALCODE_y4986Pq2",
+            "postalCode" : "POSTALCODE_y49",
             "country" : {
               "countryCodeType" : "ISO",
               "country" : "COUNTRY_2iA5WFz"
@@ -3487,7 +3487,7 @@
 						"street02" : "STREET02_OWG1iS39",
 						"city" : "CITY_9Q9Q7axoC",
 						"state" : "STATE_Giw4g",
-						"postalCode" : "POSTALCODE_O1v8kN",
+						"postalCode" : "POSTALCODE_O1",
 						"country" : {
 							"countryCodeType" : "ISO",
 							"country" : "COUNTRY_JNWjf"
@@ -3551,7 +3551,7 @@
 							"street02" : "STREET02_2GlDr",
 							"city" : "CITY_ZLy5F",
 							"state" : "STATE_p7WO55",
-							"postalCode" : "POSTALCODE_BMEY6uLFZ",
+							"postalCode" : "POSTALCODE_BM",
 							"country" : {
 								"countryCodeType" : "ISO",
 								"country" : "COUNTRY_7GgqLl"
@@ -3597,7 +3597,7 @@
 							"street02" : "STREET02_f7Hfs",
 							"city" : "CITY_QQ1nelW",
 							"state" : "STATE_5Dd7s",
-							"postalCode" : "POSTALCODE_7nawbVr5o",
+							"postalCode" : "POSTALCODE_7n",
 							"country" : {
 								"countryCodeType" : "ISO",
 								"country" : "COUNTRY_mm9FP2GFn"
@@ -3705,7 +3705,7 @@
 						"street02" : "STREET02_B9XFE3",
 						"city" : "CITY_VUvCg",
 						"state" : "STATE_glQzj",
-						"postalCode" : "POSTALCODE_bK8Mmh4e4",
+						"postalCode" : "POSTALCODE_bK",
 						"country" : {
 							"countryCodeType" : "ISO",
 							"country" : "COUNTRY_viM0oWiP7"
@@ -3769,7 +3769,7 @@
 							"street02" : "STREET02_EoVgW04",
 							"city" : "CITY_YDM8E",
 							"state" : "STATE_WX7XJild",
-							"postalCode" : "POSTALCODE_5W5Xe",
+							"postalCode" : "POSTALCODE_5W",
 							"country" : {
 								"countryCodeType" : "ISO",
 								"country" : "COUNTRY_6r7IaTF51"
@@ -3815,7 +3815,7 @@
 							"street02" : "STREET02_VTRfNrIz",
 							"city" : "CITY_HQL0b",
 							"state" : "STATE_OMsslt",
-							"postalCode" : "POSTALCODE_ICSYh",
+							"postalCode" : "POSTALCODE_IC",
 							"country" : {
 								"countryCodeType" : "ISO",
 								"country" : "COUNTRY_bi0zx"

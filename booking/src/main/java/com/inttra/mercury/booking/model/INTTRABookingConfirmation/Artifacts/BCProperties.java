@@ -1,18 +1,20 @@
 package com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts;
 
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.validation.Valid;
+
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Types.BCPendingReasonType;
 import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Types.BCSplitReason;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PartyIdentifier;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -31,6 +33,7 @@ public class BCProperties {
 
     private Date creationDate;
 
+    @Valid
     private List<PartyIdentifier> partiesWithAccess = new ArrayList<PartyIdentifier>();
 
     private String inttraReference;
@@ -49,6 +52,7 @@ public class BCProperties {
 
     private Date siDueDate;
 
+    @Valid
     private Contact transactionContact;
 
     private Boolean cargoHazardousIndicator;
@@ -75,6 +79,7 @@ public class BCProperties {
 
     private String pendingDescription;
 
+    @Valid
     private ManifestFiler complianceDetails;
 
     public void addPartyWithAccess(PartyIdentifier partyIdentifier) {

@@ -1,17 +1,16 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import javax.validation.Valid;
+import javax.validation.constraints.Size;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
-import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import javax.validation.constraints.Size;
 
 @Data
 @NoArgsConstructor
@@ -30,6 +29,7 @@ public class Location {
     @Size(max = 70)
     private String subdivision;
 
+    @Valid
     private Country country;
 
     private String locationSystemLiteral;

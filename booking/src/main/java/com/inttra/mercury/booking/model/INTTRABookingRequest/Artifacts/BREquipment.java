@@ -1,5 +1,10 @@
 package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.validation.Valid;
+
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
@@ -11,8 +16,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ReeferDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSupplierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
-import java.util.ArrayList;
-import java.util.List;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -29,26 +33,35 @@ public class BREquipment {
 
     private String identifierValue;
 
+    @Valid
     private EquipmentSizeCode equipmentSizeCode;
 
-    @DynamoDBTypeConvertedEnum private EquipmentSupplierType supplierType;
+    @DynamoDBTypeConvertedEnum 
+    private EquipmentSupplierType supplierType;
 
-    @DynamoDBTypeConvertedEnum private ServiceType serviceType;
+    @DynamoDBTypeConvertedEnum 
+    private ServiceType serviceType;
 
     private Boolean fullIndicator;
 
+    @Valid
     private Weight netWeight;
 
+    @Valid
     private Volume netVolume;
 
+    @Valid
     private List<EquipmentReference> references = new ArrayList<EquipmentReference>();
 
     private List<String> commments = new ArrayList<String>();
 
+    @Valid
     private ReeferDetails reeferDetails;
 
+    @Valid
     private SpecialServices specialServices;
 
+    @Valid
     private OutOfGaugeDetails equipmentOutOfGaugeDetails;
 
     private BREquipmentHaulage haulage;

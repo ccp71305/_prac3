@@ -1,8 +1,12 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import java.util.ArrayList;
 import java.util.List;
+
+import javax.validation.Valid;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -11,8 +15,10 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class InnerPackage {
 
+	@Valid
     private PackageDetails packageDetails;
 
+	@Valid
     private List<PackageDetails> innerinnerPackageList = new ArrayList<PackageDetails>();
 
     public void addInnerInnerPackage(PackageDetails packageDetails) {

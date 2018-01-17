@@ -12,7 +12,8 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class ControlledAtmosphereSetting {
 
-    @DynamoDBTypeConvertedEnum private ControlledAtmosphereGasType gasType;
+    @DynamoDBTypeConvertedEnum 
+    private ControlledAtmosphereGasType gasType;
 
     private ControlledAtmosphereSettingType controlledAtmosphereSettingType;
 

@@ -12,9 +12,11 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class GoodsReference {
 
-    @DynamoDBTypeConvertedEnum private GoodsReferenceType type;
+    @DynamoDBTypeConvertedEnum 
+    private GoodsReferenceType type;
 
-    @DynamoDBTypeConvertedEnum private DateFormat dateFormat;
+    @DynamoDBTypeConvertedEnum 
+    private DateFormat dateFormat;
 
     private String value;
 

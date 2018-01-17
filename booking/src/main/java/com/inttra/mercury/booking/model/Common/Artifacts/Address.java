@@ -1,12 +1,12 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
+import javax.validation.Valid;
+import javax.validation.constraints.Size;
+
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Size;
 
 @Data
 @NoArgsConstructor
@@ -40,5 +40,6 @@ public class Address {
     @Size(max = 17)
     private String postalCode;
 
+    @Valid
     private Country country;
 }
