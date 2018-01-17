@@ -20,15 +20,12 @@ public class ForecastDataMigration implements Migration {
     @Override
     public void migrate(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDbConfig config) {
         final PaginatedScanList<Forecast> newTableScan = dynamoDBMapper.scan(Forecast.class, new DynamoDBScanExpression());
-        if (newTableScan.size() > 0) {
-            log.error("Found {} items in new table. The migration script should not trigger in new table that already have data", newTableScan.size());
+        if (!newTableScan.isEmpty()) {
+            log.error("The migration script should not trigger in new table that already have data");
             return;
         }
 
         final PaginatedScanList<ForecastOld> scan = dynamoDBMapper.scan(ForecastOld.class, new DynamoDBScanExpression());
-
-        scan.loadAllResults();
-        log.info("Found items.", scan.size());
 
         for (ForecastOld oldForecast : scan) {
             Forecast migratedForecast = Forecast.builder()
