@@ -86,5 +86,5 @@ elasticSearchServiceConfig:
   service: es
 
 # TODO: remove after data migration
-skipAllMigrations: false
+skipAllMigrations: true
 resetElasticSearchIndex: false
