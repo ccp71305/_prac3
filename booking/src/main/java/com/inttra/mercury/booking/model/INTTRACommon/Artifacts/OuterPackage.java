@@ -10,15 +10,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @DynamoDBDocument
 public class OuterPackage {
-
     private PackageDetails packageDetails;
-    
-    private List<InnerPackage> innerPackages = new ArrayList<InnerPackage>();
-
-    public void addInnerPackage(InnerPackage innerPackage) {
-        if (this.innerPackages == null) {
-            this.innerPackages = new ArrayList<InnerPackage>();
-        }
-        this.innerPackages.add(innerPackage);
-    }
 }
