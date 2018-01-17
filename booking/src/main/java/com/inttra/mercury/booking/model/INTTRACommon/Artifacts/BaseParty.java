@@ -1,18 +1,20 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.validation.Valid;
+import javax.validation.constraints.Size;
+
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import java.util.ArrayList;
-import java.util.List;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Size;
 
 @DynamoDBDocument
 @Data
@@ -43,8 +45,10 @@ public abstract class BaseParty {
     @Size(max = 35)
     private String passThroughCode;
 
+    @Valid
     private Address address;
 
+    @Valid
     private List<Contact> contacts = new ArrayList<Contact>();
 
     @JsonIgnore

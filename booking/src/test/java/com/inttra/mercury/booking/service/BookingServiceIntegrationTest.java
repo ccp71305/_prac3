@@ -59,6 +59,40 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(detail.getExpiresOn(), booking.getExpiresOn());
         Assert.assertNotNull(detail.getAudit());
     }
+    
+    @Test(groups = { "integration" })
+    public void testInvalidRequest() throws Exception {
+    	
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+
+        // this file contains a structural validation error (country name too long)
+        // and a business validation error (two shipper parties)
+        
+        Contract request = TestSupport.getJsonResource("request_bad.json", BookingRequestContract.class);
+
+        BookingService bookingService = newBookingService();
+
+        BookingResult res = bookingService.handle(actor, request);
+
+        Assert.assertNotNull(res);
+        Assert.assertEquals(res.getDisposition(), BookingDisposition.REJECTED);
+        Assert.assertNotNull(res.getErrors());
+        Assert.assertEquals(res.getErrors().size(), 2);
+        
+        for (int i = 0, len = res.getErrors().size(); i < len; i++) {
+        	if (res.getErrors().get(i).getKey().equals("PV-1")) {
+        		Assert.assertEquals(res.getErrors().get(i).getMessage(), "Only one occurrence of Party Type 'Shipper' is allowed.");
+        	}
+        	else if (res.getErrors().get(i).getKey().equals("javax.validation.constraints.Size.message")) {
+                Assert.assertTrue(res.getErrors().get(0).getMessage().endsWith("must be between 0 and 70"));
+        	}
+        	else {
+        		Assert.fail(String.format("Unexpected ValidationError: %s", res.getErrors().get(i)));
+        	}
+        }
+        
+        
+    }
 
     @Test(groups = {"integration"})
     public void testRequest() throws Exception {

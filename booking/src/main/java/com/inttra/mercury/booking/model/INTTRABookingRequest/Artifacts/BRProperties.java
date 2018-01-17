@@ -1,5 +1,11 @@
 package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
 
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.validation.Valid;
+
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -10,9 +16,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PartyIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -43,18 +47,22 @@ public class BRProperties {
 
     private String shipmentId;
 
+    @Valid
     private Contact transactionContact;
 
     private String contractVersion;
 
+    @Valid
     private List<PartyIdentifier> partiesWithAccess = new ArrayList<PartyIdentifier>();
 
     private BigInteger totalEquipmentCount;
 
     private BigInteger totalPackageCount;
 
+    @Valid
     private Weight totalGrossWeight;
 
+    @Valid
     private Volume totalGrossVolume;
 
     private Boolean cargoHazardousIndicator;
@@ -65,10 +73,13 @@ public class BRProperties {
 
     private Boolean cargoOutofGaugeIndicator;
 
-    @DynamoDBTypeConvertedEnum private MoveType moveType;
+    @DynamoDBTypeConvertedEnum 
+    private MoveType moveType;
 
-    @DynamoDBTypeConvertedEnum private ServiceType serviceType;
+    @DynamoDBTypeConvertedEnum 
+    private ServiceType serviceType;
 
+    @Valid
     private ManifestFiler complianceDetails;
 
     public void addPartyWithAccess(PartyIdentifier partyIdentifier) {

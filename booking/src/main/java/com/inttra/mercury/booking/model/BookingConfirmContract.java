@@ -1,5 +1,9 @@
 package com.inttra.mercury.booking.model;
 
+import java.util.Optional;
+
+import javax.validation.Valid;
+
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
@@ -8,7 +12,7 @@ import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts.BCTr
 import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts.BCTransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import java.util.Optional;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -19,8 +23,10 @@ public class BookingConfirmContract implements Contract {
 
     @DynamoDBTypeConvertedEnum private BookingConfirmationStateType bookingState;
 
+    @Valid
     private BCProperties properties;
 
+    @Valid
     private BCTransaction transaction;
 
     @DynamoDBIgnore

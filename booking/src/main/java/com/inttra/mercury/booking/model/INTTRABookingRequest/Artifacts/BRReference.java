@@ -14,7 +14,8 @@ import lombok.NoArgsConstructor;
 @JsonPropertyOrder({"referenceType", "dateFormat", "issueDate", "expiryDate"})
 public class BRReference {
 
-    @DynamoDBTypeConvertedEnum private BRReferenceType referenceType;
+    @DynamoDBTypeConvertedEnum 
+    private BRReferenceType referenceType;
 
     private DateFormat dateFormat;
 

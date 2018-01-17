@@ -15,7 +15,8 @@ import lombok.NoArgsConstructor;
 @JsonPropertyOrder({"equipmentReferenceType", "equipmentReferenceValue"})
 public class EquipmentReference {
 
-    @DynamoDBTypeConvertedEnum private EquipmentReferenceType equipmentReferenceType;
+    @DynamoDBTypeConvertedEnum 
+    private EquipmentReferenceType equipmentReferenceType;
 
     private String equipmentReferenceValue;
 }
