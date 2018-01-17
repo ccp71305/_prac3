@@ -32,7 +32,7 @@ public class ValidationPlanFactoryTest {
         List<ValidationRule> rules = vp.getRules();
 
         Assert.assertNotNull(rules);
-        Assert.assertEquals(rules.size(), 6);
+        Assert.assertEquals(rules.size(), 8);
 
         List<ValidationError> errors = vp.apply(input, context);
 
