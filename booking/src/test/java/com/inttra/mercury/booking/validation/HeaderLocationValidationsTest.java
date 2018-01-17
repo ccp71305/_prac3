@@ -24,6 +24,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import static com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionLocationType.PlaceOfDelivery;
+import static com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionLocationType.PlaceOfReceipt;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.UNLOC;
 import static org.junit.Assert.*;
 
 public class HeaderLocationValidationsTest {
@@ -53,13 +56,13 @@ public class HeaderLocationValidationsTest {
     public void comparePlaceofReceiptPlaceofDelivery_200031() {
         BRTransactionLocation brTransactionLocation1 = new BRTransactionLocation();
         List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
-        brTransactionLocation1.setLocationType(BRTransactionLocationType.PlaceOfReceipt);
-        brTransactionLocation1.setIdentifierType(LocationIdentifierType.UNLOC);
+        brTransactionLocation1.setLocationType(PlaceOfReceipt);
+        brTransactionLocation1.setIdentifierType(UNLOC);
         brTransactionLocation1.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation1);
         BRTransactionLocation brTransactionLocation2 = new BRTransactionLocation();
-        brTransactionLocation2.setLocationType(BRTransactionLocationType.PlaceOfDelivery);
-        brTransactionLocation2.setIdentifierType(LocationIdentifierType.UNLOC);
+        brTransactionLocation2.setLocationType(PlaceOfDelivery);
+        brTransactionLocation2.setIdentifierType(UNLOC);
         brTransactionLocation2.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation2);
 
@@ -78,13 +81,13 @@ public class HeaderLocationValidationsTest {
     public void checkLocationTypeCount_221020() {
         BRTransactionLocation brTransactionLocation1 = new BRTransactionLocation();
         List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
-        brTransactionLocation1.setLocationType(BRTransactionLocationType.PlaceOfReceipt);
-        brTransactionLocation1.setIdentifierType(LocationIdentifierType.UNLOC);
+        brTransactionLocation1.setLocationType(PlaceOfReceipt);
+        brTransactionLocation1.setIdentifierType(UNLOC);
         brTransactionLocation1.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation1);
         BRTransactionLocation brTransactionLocation2 = new BRTransactionLocation();
-        brTransactionLocation2.setLocationType(BRTransactionLocationType.PlaceOfReceipt);
-        brTransactionLocation2.setIdentifierType(LocationIdentifierType.UNLOC);
+        brTransactionLocation2.setLocationType(PlaceOfReceipt);
+        brTransactionLocation2.setIdentifierType(UNLOC);
         brTransactionLocation2.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation2);
         BRTransaction brTransaction = new BRTransaction();
