@@ -1,21 +1,16 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.dao.BookingDao;
-import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionLocation;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionLocationType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
-
-import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
@@ -26,15 +21,16 @@ import java.util.Set;
 
 import static com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionLocationType.PlaceOfDelivery;
 import static com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionLocationType.PlaceOfReceipt;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingCancellation;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingRequest;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.UNLOC;
-import static org.junit.Assert.*;
 
 public class HeaderLocationValidationsTest {
 
     private Validator validator;
     private MessageSupport messages;
     private HeaderLocationValidations validations;
-    private BookingDao bookingDao;
+    private BookingDetailDao bookingDetailDao;
     private BookingRequestContract bookingRequestContract;
     private ValidationContext validationContext;
 
@@ -43,8 +39,8 @@ public class HeaderLocationValidationsTest {
         ValidatorFactory validatorFactory = Validation.buildDefaultValidatorFactory();
         validator = validatorFactory.getValidator();
         messages = new MessageSupport("LocationValidations");
-        bookingDao = Mockito.mock(BookingDao.class);
-        validations = new HeaderLocationValidations(bookingDao);
+        bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        validations = new HeaderLocationValidations(bookingDetailDao);
         bookingRequestContract = new BookingRequestContract();
         validationContext = Mockito.mock(ValidationContext.class);
     }
@@ -53,7 +49,7 @@ public class HeaderLocationValidationsTest {
     public void tearDown() {}
 
     @Test
-    public void comparePlaceofReceiptPlaceofDelivery_200031() {
+    public void comparePlaceOfReceiptPlaceOfDelivery() {
         BRTransactionLocation brTransactionLocation1 = new BRTransactionLocation();
         List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
         brTransactionLocation1.setLocationType(PlaceOfReceipt);
@@ -78,7 +74,7 @@ public class HeaderLocationValidationsTest {
         }
 
     @Test
-    public void checkLocationTypeCount_221020() {
+    public void checkLocationTypeCount() {
         BRTransactionLocation brTransactionLocation1 = new BRTransactionLocation();
         List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
         brTransactionLocation1.setLocationType(PlaceOfReceipt);
@@ -100,5 +96,51 @@ public class HeaderLocationValidationsTest {
         Assert.assertEquals(errors.get(0).getKey(), "LV-2");
         System.out.println(errors.iterator().next().getMessage());
 
+    }
+
+    @Test
+    public void checkEmptyPlaceOfReceipt() {
+        BRTransactionLocation brTransactionLocation = new BRTransactionLocation();
+        List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
+        brTransactionLocations.add(brTransactionLocation);
+        BRTransaction brTransaction = BRTransaction.builder()
+                .transactionLocations(brTransactionLocations).build();
+        bookingRequestContract.setTransaction(brTransaction);
+        bookingRequestContract.setBookingState(BookingRequest);
+        List<ValidationError> errors =
+                validations.placeOfReceiptIsRequired(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getKey(), "LV-3");
+        System.out.println(errors.iterator().next().getMessage());
+
+        bookingRequestContract.setBookingState(BookingCancellation);
+        errors = validations.placeOfReceiptIsRequired(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 0);
+        System.out.println("Place of Receipt is not required for Booking Cancellation");
+    }
+
+    @Test
+    public void checkEmptyPlaceOfDelivery() {
+        BRTransactionLocation brTransactionLocation = new BRTransactionLocation();
+        List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
+        brTransactionLocations.add(brTransactionLocation);
+        BRTransaction brTransaction = BRTransaction.builder()
+                .transactionLocations(brTransactionLocations).build();
+        bookingRequestContract.setTransaction(brTransaction);
+        bookingRequestContract.setBookingState(BookingRequest);
+        List<ValidationError> errors =
+                validations.placeOfDeliveryIsRequired(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getKey(), "LV-4");
+        System.out.println(errors.iterator().next().getMessage());
+
+        bookingRequestContract.setBookingState(BookingCancellation);
+        errors = validations.placeOfDeliveryIsRequired(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 0);
+        System.out.println("Place of Delivery is not required for Booking Cancellation");
     }
 }

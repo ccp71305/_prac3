@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -14,6 +15,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
+@Builder
 public class BRTransaction {
 
     private List<String> generalComments = new ArrayList<String>();
