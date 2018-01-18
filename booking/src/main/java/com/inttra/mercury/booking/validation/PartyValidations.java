@@ -150,22 +150,18 @@ public class PartyValidations {
     for (BRTransactionParty party : parties) {
 
       // validate party
-      errors = validateParty(party, errors);
+      errors = validateParty(party, errors,context);
 
       // validate Contacts
       errors = validateContacts(party, errors);
+
     }
     return errors;
   }
 
   // validate party
   private List<ValidationError> validateParty(
-      BRTransactionParty brTransactionParty, List<ValidationError> errors) {
-
-    // Rule - 221033 -- booker ID validation / alias resolution
-    if (brTransactionParty.getPartyRole() != PartyRole.Booker) {
-      errors = checkBookerPartyIdentifier(brTransactionParty, errors);
-    }
+      BRTransactionParty brTransactionParty, List<ValidationError> errors,ValidationContext context) {
 
     if (brTransactionParty.getPartyRole() != PartyRole.Booker
         && brTransactionParty.getPartyRole() != PartyRole.Carrier) {
@@ -173,8 +169,15 @@ public class PartyValidations {
       // Rule - 215066
       errors = checkPartyIdentifierExists(brTransactionParty, errors);
 
-      // Rule - 215067 -- validate other parties  /Alias resolve
-      errors = checkOtherPartyInttraCompanyId(brTransactionParty, errors);
+      // Rule - 215067 -- validate other parties INTTRA company id
+      if (!brTransactionParty.getPartyINTTRACompanyId().isEmpty()) {
+        errors = checkOtherPartyInttraCompanyId(brTransactionParty, errors);
+      }
+
+      //Rule - 221037 -- validate other parties  /Alias resolve
+      if (!brTransactionParty.getPartyAlias().isEmpty()) {
+        errors = checkOtherPartyAlias(brTransactionParty, errors, context);
+      }
     }
 
     return errors;
@@ -191,48 +194,6 @@ public class PartyValidations {
       errors.add(
           new ValidationError(
               "PV-11", messages.resolveMessage("PV-11", MessageSupport.newELContext())));
-    }
-
-    return errors;
-  }
-
-  // check carrier party id is valid or not
-  private List<ValidationError> checkBookerPartyIdentifier(
-      BRTransactionParty brTransactionParty, List<ValidationError> errors) {
-
-    if (!brTransactionParty.getPartyINTTRACompanyId().isEmpty()) {
-      try {
-        NetworkParticipant networkParticipant =
-            networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(
-                brTransactionParty.getPartyINTTRACompanyId());
-
-        this.BOOKER_NETWORK_PARTICIPANT_ID = networkParticipant.getId();
-      } catch (Exception ex) {
-        errors.add(
-            new ValidationError(
-                "PV-12",
-                messages.resolveMessage(
-                    "PV-12",
-                    MessageSupport.newELContext(
-                        "partyId", brTransactionParty.getPartyINTTRACompanyId()))));
-      }
-
-    } else {
-      try {
-        Alias alias =
-            networkParticipantServiceClient.getAlias(
-                this.INTTRA_NETWORK_PARTICIPANT_ID, brTransactionParty.getPartyAlias());
-
-        this.BOOKER_NETWORK_PARTICIPANT_ID = alias.getRefId();
-
-      } catch (Exception ex) {
-        errors.add(
-            new ValidationError(
-                "PV-12",
-                messages.resolveMessage(
-                    "PV-12",
-                    MessageSupport.newELContext("partyId", brTransactionParty.getPartyAlias()))));
-      }
     }
 
     return errors;
@@ -264,11 +225,11 @@ public class PartyValidations {
   // validate Party Alias and resolve to network participant ID
   // other than booker and carrier
   private List<ValidationError> checkOtherPartyAlias(
-      BRTransactionParty brTransactionParty, List<ValidationError> errors) {
+      BRTransactionParty brTransactionParty, List<ValidationError> errors,ValidationContext context) {
     try {
       Alias alias =
-          networkParticipantServiceClient.getAlias(
-              this.BOOKER_NETWORK_PARTICIPANT_ID.toString(), brTransactionParty.getPartyAlias());
+          networkParticipantServiceClient.getAlias( context.getBooker().getPartyId()
+              , brTransactionParty.getPartyAlias());
     } catch (Exception ex) {
       errors.add(
           new ValidationError(
