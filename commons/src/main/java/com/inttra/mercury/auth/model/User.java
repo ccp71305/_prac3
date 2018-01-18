@@ -5,9 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
-import java.security.Principal;
 import java.util.Set;
 
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
@@ -26,10 +24,15 @@ public class User extends InttraPrincipal {
     private String primaryPhone;
     private String emailAddress;
     private String secondaryEmailAddress;
+    private String taxId;
+    private String vatId;
+    private Address address;
     private Set<String> roles;
 
-    public User(Integer userId, String firstName, String surName, String companyName, Integer networkParticipantId, Integer companyId,
-                String loginName, String primaryPhone, String emailAddress, String secondaryEmailAddress, Set<String> roles) {
+    public User() {
+    }
+
+    public User(Integer userId, String firstName, String surName, String companyName, Integer networkParticipantId, Integer companyId, String loginName, String primaryPhone, String emailAddress, String secondaryEmailAddress, String taxId, String vatId, Address address, Set<String> roles) {
         this.userId = userId;
         this.firstName = firstName;
         this.surName = surName;
@@ -40,10 +43,10 @@ public class User extends InttraPrincipal {
         this.primaryPhone = primaryPhone;
         this.emailAddress = emailAddress;
         this.secondaryEmailAddress = secondaryEmailAddress;
+        this.taxId = taxId;
+        this.vatId = vatId;
+        this.address = address;
         this.roles = roles;
-    }
-
-    public User() {
     }
 
     /**

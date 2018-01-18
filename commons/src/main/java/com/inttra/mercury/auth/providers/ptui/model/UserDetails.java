@@ -7,7 +7,7 @@ import lombok.Data;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UserDetails {
     private String dbUpdateDate;
-    private Object companyAddress;
+    private CompanyAddress companyAddress;
     private String countryName;
     private String legalAgreementId;
     private String sessionTimeOut;

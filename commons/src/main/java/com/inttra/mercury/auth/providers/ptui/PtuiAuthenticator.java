@@ -2,6 +2,8 @@ package com.inttra.mercury.auth.providers.ptui;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.Address;
+import com.inttra.mercury.auth.providers.ptui.model.CompanyAddress;
 import com.inttra.mercury.auth.providers.ptui.model.ResponseContent;
 import com.inttra.mercury.auth.providers.ptui.model.UserDetails;
 import com.inttra.mercury.auth.model.User;
@@ -57,6 +59,19 @@ public class PtuiAuthenticator {
             roles.add("NETWORK_USER");
             roles.add("OCEANSCHEDULE_USER");
 
+            Address address = null;
+            if (null != userDetails.getCompanyAddress()) {
+                CompanyAddress companyAddress = userDetails.getCompanyAddress();
+                address = Address.builder().street1(companyAddress.getAddressLine1())
+                        .street2(companyAddress.getAddressLine2())
+                        .street3(companyAddress.getAddressLine3())
+                        .city(companyAddress.getCityName())
+                        .state(companyAddress.getStateName())
+                        .country(companyAddress.getStateName())
+                        .zip(companyAddress.getPostalCode())
+                        .build();
+            }
+
             return User.builder()
                   .userId(authServiceResponse.getUserDetails().getUserId())
                   .loginName(userDetails.getLoginName())
@@ -66,6 +81,7 @@ public class PtuiAuthenticator {
                   .companyName(userDetails.getCompanyName())
                   .emailAddress(userDetails.getEmailAddress())
                   .primaryPhone(userDetails.getPrimaryPhone())
+                  .address(address)
                   .roles(roles)
                   .build();
         } else {

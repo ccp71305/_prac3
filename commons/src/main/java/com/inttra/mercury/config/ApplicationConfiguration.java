@@ -3,7 +3,6 @@ package com.inttra.mercury.config;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.dropwizard.Configuration;
 import io.dropwizard.client.JerseyClientConfiguration;
-import io.dropwizard.db.DataSourceFactory;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -22,7 +21,7 @@ public class ApplicationConfiguration extends Configuration {
     @JsonProperty("securityResources")
     private SecurityResources securityResources;
 
-    private PartnerDetails partnerDetails;
+    private List<PartnerDetail> partnerDetails;
 
     @Valid
     @JsonProperty
@@ -44,14 +43,6 @@ public class ApplicationConfiguration extends Configuration {
 
     public void setSecurityResources(SecurityResources securityResources) {
         this.securityResources = securityResources;
-    }
-
-    public PartnerDetails getPartnerDetails() {
-        return partnerDetails;
-    }
-
-    public void setPartnerDetails(PartnerDetails partnerDetails) {
-        this.partnerDetails = partnerDetails;
     }
 
     public List<ServiceDefinition> getServiceDefinitions() {
@@ -83,6 +74,14 @@ public class ApplicationConfiguration extends Configuration {
 
     public void setMailConfig(MailConfig mailConfig) {
         this.mailConfig = mailConfig;
+    }
+
+    public List<PartnerDetail> getPartnerDetails() {
+        return partnerDetails;
+    }
+
+    public void setPartnerDetails(List<PartnerDetail> partnerDetails) {
+        this.partnerDetails = partnerDetails;
     }
 
 }
