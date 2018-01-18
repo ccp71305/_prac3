@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransactionInfo;
 
 public interface Contract {
 
@@ -36,4 +37,7 @@ public interface Contract {
 
 	@JsonIgnore
     public Party getBooker();
+
+    @JsonIgnore
+    TransactionInfo getTransaction();
 }

@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransactionInfo;
 import com.inttra.mercury.booking.model.Party;
 import lombok.Data;
 
@@ -27,4 +28,9 @@ public class TestContract implements Contract {
     private String carrierReferenceNumber;
 
     private Party booker;
+
+    @Override
+    public TransactionInfo getTransaction() {
+        return null;
+    }
 }

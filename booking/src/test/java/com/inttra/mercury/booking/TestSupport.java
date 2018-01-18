@@ -13,7 +13,18 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HumidityPercentageType;
 import com.inttra.mercury.util.JsonSupport;
 import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
 import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
 import java.util.Random;
 
 public final class TestSupport {
@@ -98,5 +109,115 @@ public final class TestSupport {
         return new HumidityPercentage(
             getRandomEnumValue(HumidityPercentageType.class),
             BigDecimal.valueOf(TestSupport.getRandomDoubleValue()));
+    }
+
+    public static Object getObject(Class objectClass) throws Exception {
+
+        Method setMethod;
+        String setMethodName;
+        Object resultObj = null;
+        Object object = null;
+        String fieldName = "";
+
+        try {
+            if (objectClass.equals(String.class)
+                || objectClass.equals(Integer.class)
+                || objectClass.isEnum()
+                || objectClass.equals(BigInteger.class)
+                || objectClass.equals(BigDecimal.class)
+                || objectClass.equals(Boolean.class)) {
+                resultObj = getData(objectClass, "");
+                return resultObj;
+            } else {
+                object = objectClass.getConstructor().newInstance();
+                List<Field> allFields = new ArrayList<Field>();
+                for (Field field : getAllFields(allFields, objectClass)) {
+                    setMethodName = getSetMethodName(field.getName());
+                    setMethod = objectClass.getMethod(setMethodName, field.getType());
+                    fieldName = field.getName();
+
+                    try {
+                        if (field.getType().equals(String.class)
+                            || field.getType().isEnum()
+                            || field.getType().equals(Integer.class)
+                            || field.getType().equals(BigInteger.class)
+                            || field.getType().equals(BigDecimal.class)
+                            || field.getType().equals(Boolean.class)) {
+                            resultObj = getData(field.getType(), field.getName());
+                        } else if (field.getType().equals(List.class)) {
+                            resultObj = getListObject(field);
+                        } else if (field.getType().getName().contains("com.inttra.mercury.booking.model")) {
+                            resultObj = getObject(field.getType());
+                        }
+
+                    } catch (Exception ex) {
+                        System.out.println("Error1: " + ex.getMessage());
+                    }
+                    setMethod.invoke(object, resultObj);
+                }
+            }
+        } catch (Exception ex) {
+            System.out.println("Error2: " + fieldName + " : " + ex.getMessage());
+        }
+
+        return object;
+    }
+
+    private static List<Field> getAllFields(List<Field> fields, Class<?> type) {
+        fields.addAll(Arrays.asList(type.getDeclaredFields()));
+
+        if (type.getSuperclass() != null) {
+            getAllFields(fields, type.getSuperclass());
+        }
+
+        return fields;
+    }
+
+    private static Object getData(Class classObject, String fieldName) {
+        Object resultObj = null;
+        if (classObject.equals(String.class)) {
+            if (fieldName.toLowerCase().contains("datevalue")) {
+                DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
+                java.util.Date date = new Date();
+                resultObj = dateFormat.format(date).toString();
+            } else {
+                resultObj = TestSupport.genRandomString(fieldName.toUpperCase() + "_");
+            }
+        } else if (classObject.isEnum()) {
+            resultObj = TestSupport.getRandomEnumValue(classObject);
+        } else if (classObject.equals(Integer.class)) {
+            resultObj = TestSupport.getRandomNumber();
+        } else if (classObject.equals(BigInteger.class)) {
+            resultObj = BigInteger.valueOf(TestSupport.getRandomNumber());
+        } else if (classObject.equals(BigDecimal.class)) {
+            resultObj = BigDecimal.valueOf(TestSupport.getRandomDoubleValue());
+        } else if (classObject.equals(Boolean.class)) {
+            resultObj = true;
+        } else if (classObject.equals(List.class)) {
+            resultObj = null;
+        } else if (classObject.getName().contains("com.inttra.mercury.booking.model")) {
+            resultObj = null;
+        }
+
+        return resultObj;
+    }
+
+    private static Object getListObject(Field field) throws Exception {
+        ParameterizedType pt = (ParameterizedType) field.getGenericType();
+        Type type = pt.getActualTypeArguments()[0];
+        Class clazz = Class.forName("java.util.ArrayList");
+        Object result = clazz.newInstance();
+        Method addMethod = result.getClass().getMethod("add", Object.class);
+
+        addMethod.invoke(result, getObject(Class.forName(type.getTypeName())));
+        addMethod.invoke(result, getObject(Class.forName(type.getTypeName())));
+
+        return result;
+    }
+
+    private static String getSetMethodName(String fieldName) {
+        return "set"
+            + fieldName.substring(0, 1).toUpperCase()
+            + fieldName.substring(1, fieldName.length());
     }
 }
