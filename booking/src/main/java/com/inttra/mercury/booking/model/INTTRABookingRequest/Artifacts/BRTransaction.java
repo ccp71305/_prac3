@@ -117,6 +117,6 @@ public class BRTransaction implements TransactionInfo {
     public List<LocationIdentifier> getTransactionLocationIdentifiers() {
         if(this.transactionLocations == null)
             return null;
-        return this.transactionLocations.stream().map(trn -> new LocationIdentifier(trn.getIdentifierType(),trn.getIdentifierValue())).collect(Collectors.toList());
+        return this.transactionLocations.stream().map(trn -> new LocationIdentifier(trn.getLocationType().getLocationType(), trn.getIdentifierType(),trn.getIdentifierValue())).collect(Collectors.toList());
     }
 }

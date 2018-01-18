@@ -28,7 +28,7 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
     }
 
     @Override
-    public List<LocationAdditionalInfo> enrich(Contract contract) {
+    public List<LocationAdditionalInfo> enrichTransactionLocation(Contract contract) {
 
         // Get Booker Party.
         BookerLocator bookerLocator = new BookerLocator(platformService);
@@ -54,16 +54,14 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
             NetworkLocation networkLocation =
                 platformLocationService.getLocationFromUNCLocationCode(locationIdentifier.getIdentifierValue());
             if (networkLocation != null) {
-                return new LocationAdditionalInfo(
-                    locationIdentifier.getIdentifierValue(), networkLocation.getLocationId());
+                return new LocationAdditionalInfo(locationIdentifier.getLocationType(), networkLocation.getLocationId());
             }
         } else if (locationIdentifier.getIdentifierType().equals(LocationIdentifierType.PartnerAlias)) {
 
             LocationAlias locationAlias =
                 platformLocationService.getAliasForLocation(locationIdentifier.getIdentifierValue(), ownerId);
             if (locationAlias != null) {
-                return new LocationAdditionalInfo(
-                    locationIdentifier.getIdentifierValue(), locationAlias.getRefId());
+                return new LocationAdditionalInfo(locationIdentifier.getLocationType(), locationAlias.getRefId());
             }
         }
 

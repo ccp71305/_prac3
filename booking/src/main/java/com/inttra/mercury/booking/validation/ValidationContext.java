@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.service.BookingService;
@@ -19,15 +20,19 @@ public class ValidationContext {
 
     private Set<Party> resolvedParties = new HashSet<Party>();
 
+    private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<LocationAdditionalInfo>();
+
     public ValidationContext(
         BookingService bookingService,
         InttraPrincipal actor,
         Booking booking,
-        Set<Party> resolvedParties) {
+        Set<Party> resolvedParties,
+        Set<LocationAdditionalInfo> transactionLocationAddInfoList) {
         this.bookingService = bookingService;
         this.actor = actor;
         this.booking = booking;
         this.resolvedParties = resolvedParties;
+        this.transactionLocationAddInfoList = transactionLocationAddInfoList;
     }
 
     public BookingService getBookingService() {
@@ -68,5 +73,9 @@ public class ValidationContext {
             .filter(x -> x.getPartyId().equals(String.valueOf(actor.getCompanyId())))
             .findFirst()
             .isPresent();
+    }
+
+    public Set<LocationAdditionalInfo> getTransactionLocationAddInfoList(){
+        return this.transactionLocationAddInfoList;
     }
 }

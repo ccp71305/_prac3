@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.service;
 
+import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.HashSet;
@@ -54,6 +56,10 @@ public class BookingService {
 
     private BookingAuthorizer authorizer;
 
+    private PlatformLocationService platformLocationService;
+
+    private LocationEnrichment locationEnrichment;
+
     @Inject
     public BookingService(
         PlatformService platformService,
@@ -63,7 +69,8 @@ public class BookingService {
         BookingLocator bookingLocator,
         BookingEventRelay relay,
         ValidationPlanFactory validationPlanFactory,
-        BookingAuthorizer authorizer) {
+        BookingAuthorizer authorizer,
+        PlatformLocationService platformLocationService) {
         this.platformService = platformService;
         this.bookingDetailDao = bookingDetailDao;
         this.carrierLocator = carrierLocator;
@@ -72,6 +79,9 @@ public class BookingService {
         this.relay = relay;
         this.validationPlanFactory = validationPlanFactory;
         this.authorizer = authorizer;
+        this.platformLocationService = platformLocationService;
+        this.locationEnrichment = new LocationEnrichment(this.platformLocationService,this.platformService);
+
     }
 
     /** 
@@ -339,7 +349,10 @@ public class BookingService {
                 new SimpleParty(PartyRole.Booker, booking.getBookerId(), booking.getBookerName()));
         }
 
-        ValidationContext context = new ValidationContext(this, actor, booking, resolvedParties);
+        Set<LocationAdditionalInfo> locationAdditionalInfoSet =
+            new HashSet<LocationAdditionalInfo>(this.locationEnrichment.enrichTransactionLocation(contract));
+
+        ValidationContext context = new ValidationContext(this, actor, booking, resolvedParties,locationAdditionalInfoSet);
 
         authorizer.checkAccess(context, contract);
 
@@ -416,5 +429,17 @@ public class BookingService {
 
     BookingEventRelay getBookingEventRelay() {
         return relay;
+    }
+
+    PlatformLocationService getPlatformLocationService(){
+        return this.platformLocationService;
+    }
+
+    LocationEnrichment getLocationEnrichment(){
+        return this.locationEnrichment;
+    }
+
+    void setLocationEnrichment(LocationEnrichment locationEnrichment){
+        this.locationEnrichment = locationEnrichment;
     }
 }

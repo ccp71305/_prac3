@@ -2,7 +2,9 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.service.BookingService;
@@ -21,6 +23,8 @@ public class ValidationContextTest {
 
         Booking booking = Mockito.mock(Booking.class);
 
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.BookingOffice,12345);
+
         Set<Party> resolvedParties =
             CollectionSupport.set(
                 new SimpleParty(PartyRole.Shipper, "999999", "Cormorant Inc."),
@@ -34,7 +38,7 @@ public class ValidationContextTest {
             Mockito.when(actor.getCompanyId()).thenReturn(partyId);
 
             ValidationContext context =
-                new ValidationContext(bookingService, actor, booking, resolvedParties);
+                new ValidationContext(bookingService, actor, booking, resolvedParties,CollectionSupport.set(tranLocation1));
 
             Assert.assertTrue(context.isActorAssociatedWithCounterParty());
         }

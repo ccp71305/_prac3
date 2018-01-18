@@ -18,7 +18,6 @@ public class NetworkLocationServiceClientTest extends AbstractIntegrationTest {
       Assert.assertEquals(networkLocation.getLocationId().toString(), "206152");
   }
 
-    @Test(groups = {"integration"})
   public void testGetAlias() throws Exception {
       NetworkLocationServiceClient client = getInstance(NetworkLocationServiceClient.class);
       LocationAlias locationAlias = client.getAlias(1234,"ABCD");

@@ -63,7 +63,7 @@ public class LocationEnrichmentTest {
       Mockito.when(platformLocationService.getLocationFromUNCLocationCode(Mockito.eq(uncLocationCode))).thenReturn(networkLocation);
 
       LocationEnrichment enrichment = new LocationEnrichment(platformLocationService,platformService);
-      List<LocationAdditionalInfo> resultList =  enrichment.enrich(bookingRequest);
+      List<LocationAdditionalInfo> resultList =  enrichment.enrichTransactionLocation(bookingRequest);
 
       Assert.assertNotNull(resultList);
       Assert.assertSame(resultList.get(0).getNetworkLocationId(),networkLocationID);

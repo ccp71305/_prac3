@@ -1,5 +1,9 @@
 package com.inttra.mercury.booking.service;
 
+import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.util.CollectionSupport;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Date;
@@ -30,6 +34,7 @@ public class BookingServiceTest {
     BookingService newBookingServiceWithMocks() {
 
         PlatformService platformService = Mockito.mock(PlatformService.class);
+        PlatformLocationService platformLocationService = Mockito.mock(PlatformLocationService.class);
         BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
         CarrierLocator carrierLocator = Mockito.mock(CarrierLocator.class);
         BookerLocator bookerLocator = Mockito.mock(BookerLocator.class);
@@ -46,7 +51,8 @@ public class BookingServiceTest {
                 bookingLocator,
                 relay,
                 validationPlanFactory,
-                authorizer);
+                authorizer,
+                platformLocationService);
 
         return bookingService;
     }
@@ -127,6 +133,11 @@ public class BookingServiceTest {
                     }
                 });
 
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin,12345);
+        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        bookingService.setLocationEnrichment(locationEnrichment);
+        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input))).thenReturn(CollectionSupport.list(tranLocation1));
+
         ValidationContext context = bookingService.buildValidationContext(actor, input);
 
         BookingResult res =
@@ -206,6 +217,11 @@ public class BookingServiceTest {
             .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));
         Mockito.when(bookingService.getBookerLocator().getParty(Mockito.eq(input)))
             .thenReturn(new SimpleParty(PartyRole.Booker, bookerId, bookerId));
+
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin,12345);
+        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        bookingService.setLocationEnrichment(locationEnrichment);
+        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input))).thenReturn(CollectionSupport.list(tranLocation1));
 
         ValidationContext context = bookingService.buildValidationContext(actor, input);
 
@@ -419,6 +435,10 @@ public class BookingServiceTest {
         Mockito.when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input)))
             .thenReturn(booking);
 
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin,12345);
+        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        bookingService.setLocationEnrichment(locationEnrichment);
+        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input))).thenReturn(CollectionSupport.list(tranLocation1));
         ValidationContext context = bookingService.buildValidationContext(actor, input);
 
         BookingResult res = null;
