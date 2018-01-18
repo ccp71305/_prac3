@@ -39,14 +39,21 @@ public class ValidationPlanFactory {
         //party Entity validations -- starts
 
         rules.add(partyValidations::checkPartyRoleCount);
-        rules.add(partyValidations::checkContact);
-        rules.add(partyValidations::checkShipperFreightForwarder);
+        rules.add(partyValidations::checkShipperFreightForwarderExists);
+        rules.add(partyValidations::checkShipperFreightForwarderPartyId);
+        rules.add(partyValidations::checkParties);
+
+        //party Entity validations -- Ends
+
+        //Header Location Validations - starts
+
         rules.add(headerLocationValidations::comparePlaceOfReceiptPlaceOfDelivery);
         rules.add(headerLocationValidations::checkLocationTypeCount);
         rules.add(headerLocationValidations::placeOfReceiptIsRequired);
         rules.add(headerLocationValidations::placeOfDeliveryIsRequired);
 
-        //party Entity validations -- Ends
+        //Header Location Validations - ends
+
 
         if (contract.getBookingStateValue() == BookingState.REQUEST) {
             rules.add(carrierValidations::bookingMustNotExist);
