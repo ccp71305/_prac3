@@ -36,7 +36,7 @@ public class CORSCustomFilter implements ContainerResponseFilter {
         log.info("Header Parameters: " + headers);
 
         if ((!Strings.isNullOrEmpty(originHeader)) && originHeader.toLowerCase().matches(
-                "(.*).inttra.com(.*)")) {
+                "(.*).inttra.com")) {
             headers.add(ACCESS_CONTROL_ALLOW_ORIGIN, originHeader);
             headers.add(ACCESS_CONTROL_ALLOW_HEADERS,
                     "origin, content-type, accept, authorization, " +
