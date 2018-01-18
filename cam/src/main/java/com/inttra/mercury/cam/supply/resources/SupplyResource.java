@@ -2,7 +2,6 @@ package com.inttra.mercury.cam.supply.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.core.HttpStatus;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
@@ -14,6 +13,7 @@ import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.service.SupplyImportService;
 import com.inttra.mercury.cam.supply.service.SupplyService;
+import com.inttra.mercury.resources.HttpStatus;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;

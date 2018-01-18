@@ -2,13 +2,13 @@ package com.inttra.mercury.cam.customer;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.mercury.cam.core.HttpStatus;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.exceptions.NoInttraPrincipalInContextException;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerSearchService;
 import com.inttra.mercury.cam.customer.service.CustomerService;
+import com.inttra.mercury.resources.HttpStatus;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.Valid;
