@@ -84,31 +84,31 @@ public final class TestSupport {
     public static final Weight genRandomWeight() {
         return new Weight(
             getRandomEnumValue(WeightType.class),
-            BigDecimal.valueOf(TestSupport.getRandomDoubleValue()));
+            TestSupport.getRandomDoubleValue());
     }
 
     public static final Volume genRandomVolume() {
         return new Volume(
             getRandomEnumValue(VolumeType.class),
-            BigDecimal.valueOf(TestSupport.getRandomDoubleValue()));
+                TestSupport.getRandomDoubleValue());
     }
 
     public static final Temperature genRandomTemperature() {
         return new Temperature(
             getRandomEnumValue(TemperatureType.class),
-            BigDecimal.valueOf(TestSupport.getRandomDoubleValue()));
+                TestSupport.getRandomDoubleValue());
     }
 
     public static final AirFlow genRandomAirFlowValue() {
         return new AirFlow(
             getRandomEnumValue(AirFlowType.class),
-            BigDecimal.valueOf(TestSupport.getRandomDoubleValue()));
+                TestSupport.getRandomDoubleValue());
     }
 
     public static final HumidityPercentage genRandomHumidityPercentage() {
         return new HumidityPercentage(
             getRandomEnumValue(HumidityPercentageType.class),
-            BigDecimal.valueOf(TestSupport.getRandomDoubleValue()));
+                TestSupport.getRandomDoubleValue());
     }
 
     public static Object getObject(Class objectClass) throws Exception {

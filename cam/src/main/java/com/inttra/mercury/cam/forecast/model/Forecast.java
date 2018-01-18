@@ -20,6 +20,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 @Data
@@ -59,6 +61,8 @@ public class Forecast implements Versioned, Auditable {
     @DynamoDBAttribute
     private float teuQuantity;
 
+    @Valid
+    @NotNull
     @DynamoDBAttribute
     private ForecastDetails details;
 

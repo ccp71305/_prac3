@@ -2,7 +2,6 @@ package com.inttra.mercury.cam.forecast.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.core.HttpStatus;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
@@ -14,6 +13,7 @@ import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.service.ForecastImportService;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
+import com.inttra.mercury.resources.HttpStatus;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;

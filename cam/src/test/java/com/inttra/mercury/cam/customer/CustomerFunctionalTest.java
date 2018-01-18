@@ -4,9 +4,11 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerSearchService;
 import com.inttra.mercury.cam.customer.service.CustomerService;
+import com.inttra.mercury.resources.HttpStatus;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -144,6 +146,31 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         String expectedResult = readFile("get_customer_by_alias_response.json", getClass());
         assertThat(toJson(customerByKey))
                 .isEqualTo(expectedResult);
+    }
+
+    @Test
+    public void shouldFailAddingSameAliasCustomers() throws Exception {
+        //given
+        Customer customer = Customer.builder()
+                .alias("SAME ALIAS")
+                .name("NAME")
+                .address(Address.builder()
+                        .street1("Street1")
+                        .city("NY")
+                        .country("USA")
+                        .build())
+                .build();
+        customerService.addCustomer(customer);
+
+        //when
+        HttpResponse submitResponse = executeRequest(() -> resources.target("/customers").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(customer)));
+        NODE_RULE.refresh();
+
+        //then
+        assertThat(submitResponse.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(submitResponse.getBody()).contains("Alias already exists.");
     }
 
     private void setUpNetworkParticipantService() {
