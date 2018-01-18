@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
-import java.math.BigInteger;
-
 import javax.validation.Valid;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
@@ -14,7 +12,7 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class CargoLine {
 
-    private BigInteger lineNumber;
+    private long lineNumber;
 
     @Valid
     private OuterPackage outerPackage;

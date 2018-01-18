@@ -80,12 +80,11 @@ public class GenerateBookingSampleFiles {
         String fieldName = "";
 
         try {
-            if (objectClass.equals(String.class)
-                || objectClass.equals(Integer.class)
+            if (objectClass.isPrimitive()
+                || objectClass.equals(String.class)
                 || objectClass.isEnum()
                 || objectClass.equals(BigInteger.class)
-                || objectClass.equals(BigDecimal.class)
-                || objectClass.equals(Boolean.class)) {
+                || objectClass.equals(BigDecimal.class)) {
                 resultObj = getData(objectClass, "");
                 return resultObj;
             } else {
@@ -97,12 +96,11 @@ public class GenerateBookingSampleFiles {
                     fieldName = field.getName();
 
                     try {
-                        if (field.getType().equals(String.class)
+                        if (field.getType().isPrimitive()
+                            || field.getType().equals(String.class)
                             || field.getType().isEnum()
-                            || field.getType().equals(Integer.class)
                             || field.getType().equals(BigInteger.class)
-                            || field.getType().equals(BigDecimal.class)
-                            || field.getType().equals(Boolean.class)) {
+                            || field.getType().equals(BigDecimal.class)) {
                             resultObj = getData(field.getType(), field.getName());
                         } else if (field.getType().equals(List.class)) {
                             resultObj = getListObject(field);
@@ -151,6 +149,10 @@ public class GenerateBookingSampleFiles {
             resultObj = BigInteger.valueOf(TestSupport.getRandomNumber());
         } else if (classObject.equals(BigDecimal.class)) {
             resultObj = BigDecimal.valueOf(TestSupport.getRandomDoubleValue());
+        } else if (classObject.equals(Long.class)) {
+            resultObj = Long.valueOf(TestSupport.getRandomNumber());
+        } else if (classObject.equals(Double.class)) {
+            resultObj = TestSupport.getRandomDoubleValue();
         } else if (classObject.equals(Boolean.class)) {
             resultObj = true;
         } else if (classObject.equals(List.class)) {

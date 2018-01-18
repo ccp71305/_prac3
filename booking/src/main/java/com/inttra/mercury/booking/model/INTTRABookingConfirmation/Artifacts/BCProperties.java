@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts;
 
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,7 +39,7 @@ public class BCProperties {
 
     private String currentVersionIdentifier;
 
-    private BigInteger transactionSequence;
+    private long transactionSequence;
 
     private BookingResponseType bookingResponseType;
 

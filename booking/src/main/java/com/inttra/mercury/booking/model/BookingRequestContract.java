@@ -32,6 +32,8 @@ public class BookingRequestContract implements Contract {
     @Valid
     private BRTransaction transaction;
 
+    private boolean perContainerReleaseFlag;
+
     @DynamoDBIgnore
     @JsonIgnore
     public Optional<BRTransactionParty> getSinglePartyOfType(PartyRole pr) {
