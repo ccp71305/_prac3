@@ -32,6 +32,7 @@ public class ElasticSearchRepositoryTest {
     public void testDocumentSubmit() throws IOException {
         //given
         Customer customer = createCustomer();
+        customer.setCustomerKey("someKey");
 
         //when
         repository.submit(INDEX_NAME, INDEX_TYPE, customer);
@@ -58,8 +59,8 @@ public class ElasticSearchRepositoryTest {
     private Customer createCustomer() {
         return Customer.builder()
                 .globalManagingParticipantId(10)
-                .name("Nike NJ")
-                .alias("NIKENJ")
+                .name("Mitsubishi JP")
+                .alias("MITSUBISHIJP")
                 .globalManagingParticipantId(10)
                 .managingParticipantId(100)
                 .managingParticipantName("Controlling branch")
