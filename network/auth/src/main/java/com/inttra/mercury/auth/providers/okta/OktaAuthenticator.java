@@ -76,7 +76,7 @@ public class OktaAuthenticator {
     private User buildUserFromOktaSession(Response response) {
         OktaSession oktaSession = response.readEntity(OktaSession.class);
         User user = User.builder().firstName(oktaSession.get_embedded().getUser().getProfile().getFirstName())
-              .surName(oktaSession.get_embedded().getUser().getProfile().getLastName()).build();
+              .surName(oktaSession.get_embedded().getUser().getProfile().getLastName()).loginName(oktaSession.get_embedded().getUser().getProfile().getLogin()).build();
         return user;
     }
 

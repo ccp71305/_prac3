@@ -108,9 +108,14 @@ public class AuthResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
+        clientService.validateCredentials(authRequest.getClientId(), authRequest.getClientSecret(), PASSWORD);
+
         User user = oktaAuthenticator.loginUser(authRequest.getUsername(), authRequest.getPassword());
-        Client client = clientService.validateCredentials(authRequest.getClientId(), authRequest.getClientSecret(), PASSWORD);
-        return tokenService.generateToken(client, PASSWORD, getUserJson(user));
+
+        User inttraUser = userService.getUser(user.getLoginName());
+        Token token = tokenService.generateToken(inttraUser, PASSWORD, getUserJson(user));
+        token.setScope(Joiner.on(" ").join(inttraUser.getRoles()));
+        return token;
     }
 
     @GET
