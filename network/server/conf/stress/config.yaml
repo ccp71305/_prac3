@@ -43,8 +43,12 @@ logging:
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
 
 partnerDetails:
-  partnerName: odex
-  partnerURL: https://testvgm.odex.co/inttra.do
+  - partnerName: odex
+    partnerURL: https://testvgm.odex.co/inttra.do
+    responseType: simple
+  - partnerName: shop
+    partnerURL: https://shop.inttra.com/inttra.do
+    responseType: all
 
 jerseyClient:
   minThreads: 32

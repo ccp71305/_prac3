@@ -15,9 +15,9 @@ import com.inttra.mercury.auth.providers.inttra.UserService;
 import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.PartnerDetail;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.annotation.security.RolesAllowed;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.Consumes;
@@ -29,9 +29,9 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import javax.ws.rs.core.UriBuilder;
 import java.io.IOException;
-import java.net.URI;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * {@inheritDoc}
@@ -43,14 +43,14 @@ import java.net.URI;
 @Slf4j
 public class AuthResource {
 
-    public static final String CLIENT_CREDENTIALS = "client_credentials";
-    public static final String SESSION_KEY = "session_key";
-    public static final String PASSWORD = "password";
-    public static final String PARTNER_ODEX = "odex";
+    private static final String CLIENT_CREDENTIALS = "client_credentials";
+    private static final String SESSION_KEY = "session_key";
+    private static final String PASSWORD = "password";
 
-    public static final String ONE_TIME_USE = "OneTimeUse";
+    private static final String USER_RESPONSE_TYPE_SIMPLE = "simple";
+    private static final String ONE_TIME_USE = "OneTimeUse";
 
-    private final URI odexRedirectURL;
+    private final List<PartnerDetail> partnerDetails;
     private final ClientService clientService;
     private final TokenService tokenService;
     private final PtuiAuthenticator ptuiAuthenticator;
@@ -64,9 +64,9 @@ public class AuthResource {
         this.tokenService = tokenService;
         this.ptuiAuthenticator = ptuiAuthenticator;
         this.oktaAuthenticator = oktaAuthenticator;
-        this.odexRedirectURL = UriBuilder.fromUri(applicationConfiguration.getPartnerDetails().getPartnerURL()).build();
         this.entitlementsService = entitlementsService;
         this.userService = userService;
+        this.partnerDetails = applicationConfiguration.getPartnerDetails();
     }
 
     @GET
@@ -77,23 +77,26 @@ public class AuthResource {
                               @HeaderParam("password") String password,
                               @NotNull @HeaderParam("grant_type") String grant_type,
                               @HeaderParam("code") String code){
-        if (grant_type.equals(CLIENT_CREDENTIALS)) {
-            Client client = clientService.validateCredentials(client_id, client_secret, grant_type);
-            Token token = tokenService.generateToken(client, CLIENT_CREDENTIALS,null);
-            if (client.getRoles() != null) {
-                token.setScope(Joiner.on(" ").join(client.getRoles()));
+        switch (grant_type) {
+            case CLIENT_CREDENTIALS: {
+                Client client = clientService.validateCredentials(client_id, client_secret, grant_type);
+                Token token = tokenService.generateToken(client, CLIENT_CREDENTIALS, null);
+                if (client.getRoles() != null) {
+                    token.setScope(Joiner.on(" ").join(client.getRoles()));
+                }
+                return token;
             }
-            return token;
-        } else if (grant_type.equals(SESSION_KEY)) {
-            if (Strings.isNullOrEmpty(code)) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            case SESSION_KEY: {
+                if (Strings.isNullOrEmpty(code)) {
+                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                }
+                User user = ptuiAuthenticator.authenticate(code);
+                Token token = tokenService.generateToken(user, SESSION_KEY, getUserJson(user));
+                token.setScope(Joiner.on(" ").join(user.getRoles()));
+                return token;
             }
-            User user = ptuiAuthenticator.authenticate(code);
-            Token token = tokenService.generateToken(user, SESSION_KEY, getUserJson(user));
-            token.setScope(Joiner.on(" ").join(user.getRoles()));
-            return token;
-        } else {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            default:
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
     }
 
@@ -166,7 +169,8 @@ public class AuthResource {
         Client client = clientService.validateCredentials(partner, null, "");
         if (null != client && client.getStatus().equals("Active")) {
             Token oneTimeToken = tokenService.generateToken(client, SESSION_KEY, token.getUserDetails());
-            return "{\"partnerUrl\": \"" + odexRedirectURL + "?authcode=" + oneTimeToken.getAccessToken() + "\"}";
+            final String redirectURL = partnerDetails.stream().filter(partnerDetail -> partner.equals(partnerDetail.getPartnerName())).findFirst().get().getPartnerURL();
+            return "{\"partnerUrl\": \"" + redirectURL + "?authcode=" + oneTimeToken.getAccessToken() + "\"}";
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
@@ -203,11 +207,13 @@ public class AuthResource {
         try {
             if (token.getUserDetails() != null) {
                 User user = new ObjectMapper().readValue(token.getUserDetails(), User.class);
-                if (PARTNER_ODEX.equals(token.getClientId())) {
-                    return mapOdexUserResponse(user);
-                } else {
-                    return user;
+                if (null != token.getClientId()) {
+                    Optional<PartnerDetail> partnerDetail = partnerDetails.stream().filter(partnerDet -> token.getClientId().equals(partnerDet.getPartnerName())).findAny();
+                    if (partnerDetail.isPresent()) {
+                        return getPartnerSpecificResponse(user, partnerDetail.get());
+                    }
                 }
+                return user;
             } else {
                 throw new WebApplicationException(Response.Status.NO_CONTENT);
             }
@@ -217,9 +223,13 @@ public class AuthResource {
         }
     }
 
-    private User mapOdexUserResponse(User user) {
-        return User.builder().companyId(user.getCompanyId()).firstName(user.getFirstName()).surName(user.getSurName())
-              .primaryPhone(user.getPrimaryPhone()).emailAddress(user.getEmailAddress()).build();
+    private User getPartnerSpecificResponse(User user, PartnerDetail partnerDetail) {
+        if (USER_RESPONSE_TYPE_SIMPLE.equals(partnerDetail.getResponseType())) {
+            return User.builder().companyId(user.getCompanyId()).firstName(user.getFirstName()).surName(user.getSurName())
+                    .primaryPhone(user.getPrimaryPhone()).emailAddress(user.getEmailAddress()).build();
+        } else {
+            return user;
+        }
     }
 
     private String getUserJson(User user) {
