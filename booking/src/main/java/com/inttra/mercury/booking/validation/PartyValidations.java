@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
-
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -128,10 +127,14 @@ public class PartyValidations {
             .orElse(null);
     if (bookingRequestContract.getBookingState() != BookingRequestStateType.BookingCancellation) {
       if ((shipper != null
-              && (shipper.getPartyINTTRACompanyId().isEmpty() && shipper.getPartyAlias().isEmpty()))
+              && ((shipper.getPartyINTTRACompanyId() == null
+                  || shipper.getPartyINTTRACompanyId().isEmpty()
+                      && (shipper.getPartyAlias() == null || shipper.getPartyAlias().isEmpty())))
           || (forwarder != null
-              && (forwarder.getPartyINTTRACompanyId().isEmpty()
-                  && forwarder.getPartyAlias().isEmpty()))) {
+              && ((forwarder.getPartyINTTRACompanyId() == null
+                      || forwarder.getPartyINTTRACompanyId().isEmpty())
+                  && (forwarder.getPartyAlias() == null
+                      || forwarder.getPartyAlias().isEmpty()))))) {
         errors.add(
             new ValidationError(
                 "PV-10", messages.resolveMessage("PV-10", MessageSupport.newELContext())));
@@ -147,18 +150,19 @@ public class PartyValidations {
     for (BRTransactionParty party : parties) {
 
       // validate party
-      errors = validateParty(party, errors,context);
+      errors = validateParty(party, errors, context);
 
       // validate Contacts
       errors = validateContacts(party, errors);
-
     }
     return errors;
   }
 
   // validate party
   private List<ValidationError> validateParty(
-      BRTransactionParty brTransactionParty, List<ValidationError> errors,ValidationContext context) {
+      BRTransactionParty brTransactionParty,
+      List<ValidationError> errors,
+      ValidationContext context) {
 
     if (brTransactionParty.getPartyRole() != PartyRole.Booker
         && brTransactionParty.getPartyRole() != PartyRole.Carrier) {
@@ -167,12 +171,14 @@ public class PartyValidations {
       errors = checkPartyIdentifierExists(brTransactionParty, errors);
 
       // Rule - 215067 -- validate other parties INTTRA company id
-      if (!brTransactionParty.getPartyINTTRACompanyId().isEmpty()) {
+      if (brTransactionParty.getPartyINTTRACompanyId() != null
+          && !brTransactionParty.getPartyINTTRACompanyId().isEmpty()) {
         errors = checkOtherPartyInttraCompanyId(brTransactionParty, errors);
       }
 
-      //Rule - 221037 -- validate other parties  /Alias resolve
-      if (!brTransactionParty.getPartyAlias().isEmpty()) {
+      // Rule - 221037 -- validate other parties  /Alias resolve
+      if (brTransactionParty.getPartyAlias() != null
+          && !brTransactionParty.getPartyAlias().isEmpty()) {
         errors = checkOtherPartyAlias(brTransactionParty, errors, context);
       }
     }
@@ -181,13 +187,17 @@ public class PartyValidations {
   }
 
   // check party identifiers exists and party name exists
-  private List<ValidationError> checkPartyIdentifierExists(
+  public List<ValidationError> checkPartyIdentifierExists(
       BRTransactionParty brTransactionParty, List<ValidationError> errors) {
-    if (brTransactionParty.getPartyAlias().trim().isEmpty()
-        && brTransactionParty.getPartyINTTRACompanyId().trim().isEmpty()
-        && brTransactionParty.getDunsNumber().trim().isEmpty()
-        && brTransactionParty.getPassThroughCode().trim().isEmpty()
-        && brTransactionParty.getPartyName().trim().isEmpty()) {
+    if ((brTransactionParty.getPartyAlias() == null || brTransactionParty.getPartyAlias().isEmpty())
+        && (brTransactionParty.getPartyINTTRACompanyId() == null
+            || brTransactionParty.getPartyINTTRACompanyId().isEmpty())
+        && (brTransactionParty.getDunsNumber() == null
+            || brTransactionParty.getDunsNumber().isEmpty())
+        && (brTransactionParty.getPassThroughCode() == null
+            || brTransactionParty.getPassThroughCode().isEmpty())
+        && (brTransactionParty.getPartyName() == null
+            || brTransactionParty.getPartyName().isEmpty())) {
       errors.add(
           new ValidationError(
               "PV-11", messages.resolveMessage("PV-11", MessageSupport.newELContext())));
@@ -222,11 +232,13 @@ public class PartyValidations {
   // validate Party Alias and resolve to network participant ID
   // other than booker and carrier
   private List<ValidationError> checkOtherPartyAlias(
-      BRTransactionParty brTransactionParty, List<ValidationError> errors,ValidationContext context) {
+      BRTransactionParty brTransactionParty,
+      List<ValidationError> errors,
+      ValidationContext context) {
     try {
       Alias alias =
-          networkParticipantServiceClient.getAlias( context.getBooker().getPartyId()
-              , brTransactionParty.getPartyAlias());
+          networkParticipantServiceClient.getAlias(
+              context.getBooker().getPartyId(), brTransactionParty.getPartyAlias());
     } catch (Exception ex) {
       errors.add(
           new ValidationError(
@@ -289,7 +301,7 @@ public class PartyValidations {
     return errors;
   }
 
-  private List<ValidationError> checkPhone(
+  public List<ValidationError> checkPhone(
       List<ValidationError> errors, List<String> phones, PartyRole partyRole, String name) {
     for (String phoneNumber : phones) {
 
@@ -325,7 +337,7 @@ public class PartyValidations {
     return errors;
   }
 
-  private List<ValidationError> checkEmail(
+  public List<ValidationError> checkEmail(
       List<ValidationError> errors,
       List<String> emails,
       PartyRole partyRole,
@@ -348,13 +360,13 @@ public class PartyValidations {
                         "name",
                         name,
                         "actualLength",
-                        email))));
+                        email.length()))));
       }
     }
     return errors;
   }
 
-  private List<ValidationError> checkFax(
+  public List<ValidationError> checkFax(
       List<ValidationError> errors, List<String> faxes, PartyRole partyRole, String name) {
     for (String fax : faxes) {
 
@@ -380,10 +392,11 @@ public class PartyValidations {
   }
 
   // validation rule - 200132 and 200140
-  private List<ValidationError> checkAnyOneContactExists(
+  public List<ValidationError> checkAnyOneContactExists(
       List<ValidationError> errors, Contact contact, PartyRole partyRole, String key) {
 
-    if (!contact.getName().isEmpty()
+    if (contact.getName() != null
+        && !contact.getName().isEmpty()
         && contact.getFaxes().size() == 0
         && contact.getEmails().size() == 0
         && contact.getPhones().size() == 0) {
