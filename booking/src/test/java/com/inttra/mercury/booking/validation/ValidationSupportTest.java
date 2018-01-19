@@ -8,7 +8,6 @@ import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
-import lombok.extern.slf4j.Slf4j;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -22,7 +21,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-@Slf4j
 public class ValidationSupportTest {
 
     @Test
@@ -57,7 +55,7 @@ public class ValidationSupportTest {
         Assert.assertNotNull(errorsTooShort);
         Assert.assertEquals(errorsTooShort.size(), 1);
         Assert.assertEquals(
-                errorsTooShort.get(0).getKey(), "javax.validation.constraints.Size.message");
+            errorsTooShort.get(0).getKey(), "javax.validation.constraints.Size.message");
         Assert.assertTrue(errorsTooShort.get(0).getMessage().endsWith("between 5 and 10"));
 
         TestSize contractTooLong = new TestSize();
@@ -97,10 +95,10 @@ public class ValidationSupportTest {
         Assert.assertEquals(errorsTooLarge.get(0).getKey(), "javax.validation.constraints.Max.message");
         Assert.assertTrue(errorsTooLarge.get(0).getMessage().endsWith("must be no more than 20"));
     }
-
+    
     @Test
     public void testNested() throws Exception {
-
+    	
         ValidationContext validationContext = Mockito.mock(ValidationContext.class);
 
         ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
@@ -108,28 +106,27 @@ public class ValidationSupportTest {
         Address addressInvalid = new Address();
         addressInvalid.setCity(TestSupport.genRandomString("CITY_", 99)); // exceeds 35 char max
         addressInvalid.setCountry(new Country(CountryCodeType.ISO, TestSupport.genRandomString("COUNTRY_", 99))); // exceeds 70 char max
-
+        
         TestNested contractInvalid = new TestNested(addressInvalid);
-
+        
         List<ValidationError> errorsInvalid = rule.apply(contractInvalid, validationContext);
 
         Assert.assertNotNull(errorsInvalid);
         Assert.assertEquals(errorsInvalid.size(), 2);
-
+        
         // order of validation errors is not guaranteed
         for (int i = 0, len = errorsInvalid.size(); i < len; i++) {
-            log.info(errorsInvalid.get(i).getMessage());
-            if (errorsInvalid.get(i).getMessage().contains("country")) {
+        	if (errorsInvalid.get(i).getMessage().contains("country")) {
                 Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size.message");
                 Assert.assertTrue(errorsInvalid.get(i).getMessage().endsWith("must be between 0 and 70"));
-            }
-            else if (errorsInvalid.get(i).getMessage().contains("city")) {
+        	}
+        	else if (errorsInvalid.get(i).getMessage().contains("city")) {
                 Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size.message");
                 Assert.assertTrue(errorsInvalid.get(i).getMessage().endsWith("must be between 0 and 35"));
-            }
-            else {
-                Assert.fail(String.format("Unexpected ValidationError: %s", errorsInvalid.get(i)));
-            }
+        	}
+        	else {
+        		Assert.fail(String.format("Unexpected ValidationError: %s", errorsInvalid.get(i)));
+        	}
         }
 
     }
@@ -156,13 +153,13 @@ public class ValidationSupportTest {
         @Max(20)
         private int minMax;
     }
-
+    
     @Data
     @EqualsAndHashCode(callSuper = true)
     @AllArgsConstructor
     private static final class TestNested extends TestContract {
-
-        @Valid
-        private Address address;
+    	
+    	@Valid
+    	private Address address;
     }
 }
