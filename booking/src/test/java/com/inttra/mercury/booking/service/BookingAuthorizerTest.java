@@ -4,7 +4,9 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -64,6 +66,8 @@ public class BookingAuthorizerTest {
         Party submitter = new SimpleParty(PartyRole.Booker, "999999", "Cormorant Inc.");
         Party forwarder = new SimpleParty(PartyRole.Forwarder, "999999", "Cormorant Inc.");
 
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin,12345);
+
         BookingService bookingService = Mockito.mock(BookingService.class);
 
         PlatformService platformService = Mockito.mock(PlatformService.class);
@@ -78,7 +82,7 @@ public class BookingAuthorizerTest {
 
         ValidationContext context =
             new ValidationContext(
-                bookingService, actor, booking, CollectionSupport.set(carrier, submitter, forwarder));
+                bookingService, actor, booking, CollectionSupport.set(carrier, submitter, forwarder),CollectionSupport.set(tranLocation1));
 
         Contract input = Mockito.mock(Contract.class);
         Mockito.when(input.getBookingStateValue()).thenReturn(action);

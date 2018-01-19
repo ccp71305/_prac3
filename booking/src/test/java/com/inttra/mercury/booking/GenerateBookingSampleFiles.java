@@ -64,124 +64,13 @@ public class GenerateBookingSampleFiles {
 
     private BookingRequestContract getBookingMaxRequest2() throws Exception {
 
-        return (BookingRequestContract) getObject(BookingRequestContract.class);
+        return (BookingRequestContract) TestSupport.getObject(BookingRequestContract.class);
     }
 
     private BookingConfirmContract getBookingMaxConfirm() throws Exception {
-        return (BookingConfirmContract) getObject(BookingConfirmContract.class);
+        return (BookingConfirmContract) TestSupport.getObject(BookingConfirmContract.class);
     }
 
-    private Object getObject(Class objectClass) throws Exception {
-
-        Method setMethod;
-        String setMethodName;
-        Object resultObj = null;
-        Object object = null;
-        String fieldName = "";
-
-        try {
-            if (objectClass.isPrimitive()
-                || objectClass.equals(String.class)
-                || objectClass.isEnum()
-                || objectClass.equals(BigInteger.class)
-                || objectClass.equals(BigDecimal.class)) {
-                resultObj = getData(objectClass, "");
-                return resultObj;
-            } else {
-                object = objectClass.getConstructor().newInstance();
-                List<Field> allFields = new ArrayList<Field>();
-                for (Field field : getAllFields(allFields, objectClass)) {
-                    setMethodName = getSetMethodName(field.getName());
-                    setMethod = objectClass.getMethod(setMethodName, field.getType());
-                    fieldName = field.getName();
-
-                    try {
-                        if (field.getType().isPrimitive()
-                            || field.getType().equals(String.class)
-                            || field.getType().isEnum()
-                            || field.getType().equals(BigInteger.class)
-                            || field.getType().equals(BigDecimal.class)) {
-                            resultObj = getData(field.getType(), field.getName());
-                        } else if (field.getType().equals(List.class)) {
-                            resultObj = getListObject(field);
-                        } else if (field.getType().getName().contains("com.inttra.mercury.booking.model")) {
-                            resultObj = getObject(field.getType());
-                        }
-
-                    } catch (Exception ex) {
-                        System.out.println("Error1: " + ex.getMessage());
-                    }
-                    setMethod.invoke(object, resultObj);
-                }
-            }
-        } catch (Exception ex) {
-            System.out.println("Error2: " + fieldName + " : " + ex.getMessage());
-        }
-
-        return object;
-    }
-
-    private List<Field> getAllFields(List<Field> fields, Class<?> type) {
-        fields.addAll(Arrays.asList(type.getDeclaredFields()));
-
-        if (type.getSuperclass() != null) {
-            getAllFields(fields, type.getSuperclass());
-        }
-
-        return fields;
-    }
-
-    private Object getData(Class classObject, String fieldName) {
-        Object resultObj = null;
-        if (classObject.equals(String.class)) {
-            if (fieldName.toLowerCase().contains("datevalue")) {
-                DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
-                java.util.Date date = new Date();
-                resultObj = dateFormat.format(date).toString();
-            } else {
-                resultObj = TestSupport.genRandomString(fieldName.toUpperCase() + "_");
-            }
-        } else if (classObject.isEnum()) {
-            resultObj = TestSupport.getRandomEnumValue(classObject);
-        } else if (classObject.equals(Integer.class)) {
-            resultObj = TestSupport.getRandomNumber();
-        } else if (classObject.equals(BigInteger.class)) {
-            resultObj = BigInteger.valueOf(TestSupport.getRandomNumber());
-        } else if (classObject.equals(BigDecimal.class)) {
-            resultObj = BigDecimal.valueOf(TestSupport.getRandomDoubleValue());
-        } else if (classObject.equals(Long.class)) {
-            resultObj = Long.valueOf(TestSupport.getRandomNumber());
-        } else if (classObject.equals(Double.class)) {
-            resultObj = TestSupport.getRandomDoubleValue();
-        } else if (classObject.equals(Boolean.class)) {
-            resultObj = true;
-        } else if (classObject.equals(List.class)) {
-            resultObj = null;
-        } else if (classObject.getName().contains("com.inttra.mercury.booking.model")) {
-            resultObj = null;
-        }
-
-        return resultObj;
-    }
-
-    private Object getListObject(Field field) throws Exception {
-        ParameterizedType pt = (ParameterizedType) field.getGenericType();
-        Type type = pt.getActualTypeArguments()[0];
-        Class clazz = Class.forName("java.util.ArrayList");
-        Object result = clazz.newInstance();
-        Method addMethod = result.getClass().getMethod("add", Object.class);
-
-        addMethod.invoke(result, getObject(Class.forName(type.getTypeName())));
-        addMethod.invoke(result, getObject(Class.forName(type.getTypeName())));
-
-        return result;
-    }
-
-    private String getSetMethodName(String fieldName) {
-        return "set"
-            + fieldName.substring(0, 1).toUpperCase()
-            + fieldName.substring(1, fieldName.length());
-    }
 
     // region Obsolete methods
   /*

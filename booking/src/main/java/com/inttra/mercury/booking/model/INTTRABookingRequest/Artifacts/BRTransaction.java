@@ -1,33 +1,32 @@
 package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.validation.Valid;
-
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
-
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransactionInfo;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+import javax.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
 @Builder
-public class BRTransaction {
+public class BRTransaction implements TransactionInfo {
 
     private List<String> generalComments = new ArrayList<String>();
 
     private List<String> routingInstructions = new ArrayList<String>();
 
     @Valid
-    private List<BRTransactionLocation> transactionLocations = new ArrayList<BRTransactionLocation>();
+    private List<BRTransactionLocation> transactionLocations
+        = new ArrayList<BRTransactionLocation>();
 
     @Valid
     private List<BRCharge> charges = new ArrayList<BRCharge>();
@@ -108,5 +107,21 @@ public class BRTransaction {
             this.transactionLocations = new ArrayList<BRTransactionLocation>();
         }
         this.transactionLocations.add(brTransactionLocation);
+    }
+
+    @Override
+    public List<LocationIdentifier> getTransactionLocationIdentifiers() {
+        if (this.transactionLocations == null) {
+            return null;
+        }
+        return this.transactionLocations
+            .stream()
+            .map(
+                trn ->
+                    new LocationIdentifier(
+                        trn.getLocationType().getLocationType(),
+                        trn.getIdentifierType(),
+                        trn.getIdentifierValue()))
+            .collect(Collectors.toList());
     }
 }
