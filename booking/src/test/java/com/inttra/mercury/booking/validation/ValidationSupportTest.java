@@ -128,7 +128,6 @@ public class ValidationSupportTest {
         		Assert.fail(String.format("Unexpected ValidationError: %s", errorsInvalid.get(i)));
         	}
         }
-
     }
 
     @Data
