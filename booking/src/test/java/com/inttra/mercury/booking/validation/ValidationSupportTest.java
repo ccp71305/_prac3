@@ -8,6 +8,7 @@ import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
+import lombok.extern.slf4j.Slf4j;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -21,6 +22,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+@Slf4j
 public class ValidationSupportTest {
 
     @Test
@@ -116,13 +118,15 @@ public class ValidationSupportTest {
         
         // order of validation errors is not guaranteed
         for (int i = 0, len = errorsInvalid.size(); i < len; i++) {
+            log.info(errorsInvalid.get(i).getMessage());
         	if (errorsInvalid.get(i).getMessage().contains("country")) {
-                Assert.assertEquals(errorsInvalid.get(1).getKey(), "javax.validation.constraints.Size.message");
-                Assert.assertTrue(errorsInvalid.get(1).getMessage().endsWith("must be between 0 and 70"));
+                Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size.message");
+                Assert.assertTrue(errorsInvalid.get(i).getMessage().endsWith("must be between 0 and 70"));
+
         	}
         	else if (errorsInvalid.get(i).getMessage().contains("city")) {
-                Assert.assertEquals(errorsInvalid.get(0).getKey(), "javax.validation.constraints.Size.message");
-                Assert.assertTrue(errorsInvalid.get(0).getMessage().endsWith("must be between 0 and 35"));
+                Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size.message");
+                Assert.assertTrue(errorsInvalid.get(i).getMessage().endsWith("must be between 0 and 35"));
         	}
         	else {
         		Assert.fail(String.format("Unexpected ValidationError: %s", errorsInvalid.get(i)));
