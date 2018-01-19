@@ -118,18 +118,18 @@ public class ValidationSupportTest {
 
         // order of validation errors is not guaranteed
         for (int i = 0, len = errorsInvalid.size(); i < len; i++) {
-           log.info(errorsInvalid.get(i).getMessage());
-           if (errorsInvalid.get(i).getMessage().contains("country")) {
+            log.info(errorsInvalid.get(i).getMessage());
+            if (errorsInvalid.get(i).getMessage().contains("country")) {
                 Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size.message");
                 Assert.assertTrue(errorsInvalid.get(i).getMessage().endsWith("must be between 0 and 70"));
-           }
-           else if (errorsInvalid.get(i).getMessage().contains("city")) {
+            }
+            else if (errorsInvalid.get(i).getMessage().contains("city")) {
                 Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size.message");
                 Assert.assertTrue(errorsInvalid.get(i).getMessage().endsWith("must be between 0 and 35"));
-           }
-           else {
+            }
+            else {
                 Assert.fail(String.format("Unexpected ValidationError: %s", errorsInvalid.get(i)));
-           }
+            }
         }
 
     }
