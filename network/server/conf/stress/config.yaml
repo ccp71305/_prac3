@@ -61,9 +61,9 @@ jerseyClient:
 
 securityResources:
   ptuiAuthenticationUri: https://www.gamma.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://mercury-api.gamma.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.gamma.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://mercury-api.gamma.inttra.com/network/auth/principal
+  oauthTokenValidationUri: https://api-gamma.inttra.com/network/auth/validate
+  userInfoUri: https://api-gamma.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://api-gamma.inttra.com/network/auth/principal
 
 oktaConfig:
   oktaUrl: https://dev-369520.oktapreview.com
