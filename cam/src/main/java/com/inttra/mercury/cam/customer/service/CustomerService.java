@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchIndex;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
+import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
@@ -16,6 +17,8 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.Objects;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient.getGlobalParticipantId;
+
 @Singleton
 public class CustomerService {
     private final CustomerDao customerDao;
@@ -23,14 +26,16 @@ public class CustomerService {
     private final AuditService auditService;
     private final ElasticSearchRepository elasticSearchRepository;
     private final InttraSecurityContext userContext;
+    private final CachingCompanyToParticipantResolver companyToParticipantResolver;
 
     @Inject
-    public CustomerService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, AuditService auditService, InttraSecurityContext userContext, ElasticSearchRepository elasticSearchRepository) {
+    public CustomerService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, AuditService auditService, InttraSecurityContext userContext, ElasticSearchRepository elasticSearchRepository, CachingCompanyToParticipantResolver companyToParticipantResolver) {
         this.customerDao = customerDao;
         this.participantServiceClient = participantServiceClient;
         this.auditService = auditService;
         this.userContext = userContext;
         this.elasticSearchRepository = elasticSearchRepository;
+        this.companyToParticipantResolver = companyToParticipantResolver;
     }
 
     public Customer addCustomer(Customer customer) {
@@ -60,7 +65,7 @@ public class CustomerService {
         Optional<Integer> companyIdOptional = userContext.tryGetCompanyId();
         if (companyIdOptional.isPresent()) {
             final Integer companyId = companyIdOptional.get();
-            final Integer globalParticipantId = participantServiceClient.getGlobalParticipantId(companyId);
+            final Integer globalParticipantId = companyToParticipantResolver.getGlobalParticipantId(companyId);
             return getByAlias(globalParticipantId, alias);
         }
         return Optional.empty();
@@ -74,7 +79,7 @@ public class CustomerService {
         Optional<Integer> companyIdOptional = userContext.tryGetCompanyId();
         if (companyIdOptional.isPresent()) {
             final Integer companyId = companyIdOptional.get();
-            final Integer globalParticipantId = participantServiceClient.getGlobalParticipantId(companyId);
+            final Integer globalParticipantId = companyToParticipantResolver.getGlobalParticipantId(companyId);
             return customerDao.findOne(customerKey)
                     .filter(customer -> Objects.equals(customer.getGlobalManagingParticipantId(), globalParticipantId));
         }
@@ -104,7 +109,7 @@ public class CustomerService {
         NetworkParticipant currentUserBranch = null;
         if (companyIdOptional.isPresent()) {
             final Integer companyId = companyIdOptional.get();
-            currentUserBranch = participantServiceClient.getNetworkParticipantByInttraCompanyId(companyId)
+            currentUserBranch = companyToParticipantResolver.getNetworkParticipantByInttraCompanyId(companyId)
                     .orElseThrow(() -> new NetworkParticipantNotFoundException(companyId));
             if (customer.getManagingParticipantId() == null || customer.getManagingParticipantId() == currentUserBranch.getId()) {
                 return currentUserBranch;
@@ -124,10 +129,6 @@ public class CustomerService {
             throw new CannotAddCustomerException("Current user branch and controlling branch are not in the same organization.");
         }
         return controllingBranch;
-    }
-
-    private int getGlobalParticipantId(NetworkParticipant networkParticipant) {
-        return networkParticipant.getGlobalParentId() != null ? networkParticipant.getGlobalParentId() : networkParticipant.getId();
     }
 
     public static class CannotAddCustomerException extends RuntimeException {

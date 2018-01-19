@@ -74,7 +74,7 @@ public class ForecastImportServiceTest {
     @Test
     public void shouldNotProceedIfUserHasNoGlobalParticipantAssigned() {
         //given
-        given(networkParticipantClientMock.getGlobalParticipantId(any())).willThrow(new NotFoundException());
+        given(networkParticipantClientMock.getGlobalParticipantId(any(Integer.class))).willThrow(new NotFoundException());
 
         //when
         ImportResult importResult = forecastImportService.importForecasts(createFilledWorkbook(), userMock);

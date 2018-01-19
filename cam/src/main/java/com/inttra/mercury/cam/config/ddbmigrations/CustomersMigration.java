@@ -18,6 +18,7 @@ import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchIndex;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.AuthClient;
+import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
@@ -177,6 +178,6 @@ public class CustomersMigration implements Migration {
         jestClient = new JestClientBuilder(requestInterceptor, elasticSearchServiceConfig.
                 getEndpointUrl()).getJestClient();
         ElasticSearchRepository elasticSearchRepository = new ElasticSearchRepository(jestClient, Jackson.newObjectMapper());
-        customerService = new CustomerService(dao, serviceClient, new AuditService(clock, securityContext), securityContext, elasticSearchRepository);
+        customerService = new CustomerService(dao, serviceClient, new AuditService(clock, securityContext), securityContext, elasticSearchRepository, new CachingCompanyToParticipantResolver(serviceClient));
     }
 }

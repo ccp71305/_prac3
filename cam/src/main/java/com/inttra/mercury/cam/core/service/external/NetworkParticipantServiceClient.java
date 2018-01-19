@@ -226,8 +226,11 @@ public class NetworkParticipantServiceClient {
         final NetworkParticipant networkParticipant = getNetworkParticipantByInttraCompanyId(
                 inttraCompanyId)
                 .orElseThrow(() -> new NetworkParticipantNotFoundException(inttraCompanyId));
+        return getGlobalParticipantId(networkParticipant);
+    }
+
+    public static int getGlobalParticipantId(NetworkParticipant networkParticipant) {
         final Integer globalParentId = networkParticipant.getGlobalParentId();
         return globalParentId != null ? globalParentId : networkParticipant.getId();
     }
-
 }

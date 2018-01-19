@@ -4,6 +4,7 @@ import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
+import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -39,6 +40,8 @@ public class CustomerServiceTest {
     private InttraSecurityContext userContext;
     @Mock
     private ElasticSearchRepository elasticSearchRepository;
+    @Mock
+    private CachingCompanyToParticipantResolver resolver;
 
     @InjectMocks
     private CustomerService customerService;
@@ -171,7 +174,7 @@ public class CustomerServiceTest {
         networkParticipant.setId(PARTICIPANT_ID);
         networkParticipant.setName(JAS_NJ);
         networkParticipant.setGlobalParentId(GLOBAL_PARENT_ID);
-        given(participantServiceClient.getNetworkParticipantByInttraCompanyId(COMPANY_ID))
+        given(resolver.getNetworkParticipantByInttraCompanyId(COMPANY_ID))
                 .willReturn(Optional.of(networkParticipant));
     }
 }
