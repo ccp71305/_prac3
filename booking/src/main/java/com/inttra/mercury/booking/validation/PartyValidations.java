@@ -28,9 +28,6 @@ public class PartyValidations {
   private BookingLocator bookingLocator;
   private NetworkParticipantServiceClient networkParticipantServiceClient;
 
-  private final String INTTRA_NETWORK_PARTICIPANT_ID = "1000";
-  private Integer BOOKER_NETWORK_PARTICIPANT_ID;
-
   @Inject
   public PartyValidations(
       BookingLocator bookingLocator,
