@@ -4,47 +4,212 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.service.BookingLocator;
+import com.inttra.mercury.booking.util.MessageSupport;
 import org.junit.After;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.Mockito;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class PartyValidationsTest {
 
   private Validator validator;
+  private MessageSupport messages;
+  private PartyValidations validations;
+  private BookingLocator bookingLocator;
+  private BookingRequestContract bookingRequestContract;
+  private ValidationContext validationContext;
+  private NetworkParticipantServiceClient networkParticipantServiceClient;
 
   @Before
   public void setUp() throws Exception {
     ValidatorFactory validatorFactory = Validation.buildDefaultValidatorFactory();
     validator = validatorFactory.getValidator();
+    messages = new MessageSupport("PartyValidations");
+    bookingLocator = Mockito.mock(BookingLocator.class);
+    networkParticipantServiceClient = Mockito.mock(NetworkParticipantServiceClient.class);
+    validations = new PartyValidations(bookingLocator, networkParticipantServiceClient);
+    bookingRequestContract = new BookingRequestContract();
+    validationContext = Mockito.mock(ValidationContext.class);
   }
 
   @After
   public void tearDown() throws Exception {}
 
   @Test
-  public void checkPartyRoleCount() {}
+  public void checkPartyRoleCount() {
+    List<BRTransactionParty> brTransactionParties = new ArrayList<>();
+    BRTransactionParty booker2 = new BRTransactionParty();
+    booker2.setRole(BRTransactionPartyRole.Booker);
+    booker2.setPartyName("TestBooker2");
+    brTransactionParties.add(booker2);
 
-  @Test
-  public void checkInformationContactLength() {
+    BRTransactionParty booker1 = new BRTransactionParty();
+    booker1.setRole(BRTransactionPartyRole.Booker);
+    booker1.setPartyName("TestBooker1");
+    brTransactionParties.add(booker1);
 
-      /*Booking booking = Mockito.mock(Booking.class);
-      BookingDao bookingDao = Mockito.mock(BookingDao.class);
-      PartyValidations partyValidations = Mockito.mock(PartyValidations.class);
-      Contract input = Mockito.mock(BookingRequestContract.class);
-    Contact contact = new Contact();
-    contact.setContactType(ContactType.InformationContact);
-    List<String> phones = new ArrayList<>();
-    phones.add(TestSupport.genRandomString("",513));
-    phones.add(TestSupport.genRandomString("",513));
-    phones.add(TestSupport.genRandomString("",513));
-    contact.setPhones(phones);
-    Set<ConstraintViolation<Contact>> constraintViolations = validator.validate(contact);
-    Assert.assertEquals(1,constraintViolations.size());*/
+    BRTransaction brTransaction = new BRTransaction();
+    brTransaction.setParties(brTransactionParties);
+    bookingRequestContract.setTransaction(brTransaction);
+
+    List<ValidationError> errors =
+        validations.checkPartyRoleCount(bookingRequestContract, validationContext);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getKey(), "PV-1");
   }
 
   @Test
-  public void checkInformationContactEmailLength() {}
+  public void checkShipperFreightForwarderExists() {
+    List<BRTransactionParty> brTransactionParties = new ArrayList<>();
+    BRTransactionParty booker = new BRTransactionParty();
+    booker.setRole(BRTransactionPartyRole.Booker);
+    booker.setPartyName("TestBooker2");
+    brTransactionParties.add(booker);
+
+    BRTransactionParty carrier = new BRTransactionParty();
+    carrier.setRole(BRTransactionPartyRole.Carrier);
+    carrier.setPartyName("TestCarrier1");
+    brTransactionParties.add(carrier);
+
+    BRTransaction brTransaction = new BRTransaction();
+    brTransaction.setParties(brTransactionParties);
+    bookingRequestContract.setTransaction(brTransaction);
+    bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+
+    List<ValidationError> errors =
+        validations.checkShipperFreightForwarderExists(bookingRequestContract, validationContext);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getKey(), "PV-5");
+  }
 
   @Test
-  public void checkShipperFreightForwarder() {}
+  public void checkShipperFreightForwarderPartyId() {
+    List<BRTransactionParty> brTransactionParties = new ArrayList<>();
+    BRTransactionParty shipper = new BRTransactionParty();
+    shipper.setRole(BRTransactionPartyRole.Shipper);
+    shipper.setPartyName("TestShipper");
+    brTransactionParties.add(shipper);
+
+    BRTransactionParty forwarder = new BRTransactionParty();
+    forwarder.setRole(BRTransactionPartyRole.Forwarder);
+    forwarder.setPartyName("TestForwarder");
+    brTransactionParties.add(forwarder);
+
+    BRTransaction brTransaction = new BRTransaction();
+    brTransaction.setParties(brTransactionParties);
+    bookingRequestContract.setTransaction(brTransaction);
+    bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+
+    List<ValidationError> errors =
+        validations.checkShipperFreightForwarderPartyId(bookingRequestContract, validationContext);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getKey(), "PV-10");
+  }
+
+  @Test
+  public void checkPartyIdentifierExists() {
+    BRTransactionParty shipper = new BRTransactionParty();
+    shipper.setRole(BRTransactionPartyRole.Shipper);
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkPartyIdentifierExists(shipper, errors);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getKey(), "PV-11");
+  }
+
+  @Test
+  public void checkPhone() {
+
+    List<String> phoneNumbers = new ArrayList<>();
+    phoneNumbers.add(TestSupport.genRandomString("phone1_", 520));
+    phoneNumbers.add(".");
+    phoneNumbers.add(TestSupport.genRandomString("phone3_", 20));
+
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.InformationContact);
+    contact.setPhones(phoneNumbers);
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkPhone(errors, phoneNumbers, PartyRole.Shipper, "TestShipper");
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 2);
+    Assert.assertEquals(errors.get(0).getKey(), "PV-2");
+    Assert.assertEquals(errors.get(1).getKey(), "PV-8");
+  }
+
+  @Test
+  public void checkFax() {
+
+    List<String> faxes = new ArrayList<>();
+    faxes.add(TestSupport.genRandomString("phone1_", 520));
+    faxes.add(TestSupport.genRandomString("phone3_", 10));
+    faxes.add(TestSupport.genRandomString("phone3_", 20));
+
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.InformationContact);
+    contact.setFaxes(faxes);
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkFax(errors, faxes, PartyRole.Shipper, "TestShipper");
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getKey(), "PV-4");
+  }
+
+  @Test
+  public void checkEmails() {
+
+    List<String> Emails = new ArrayList<>();
+    Emails.add(TestSupport.genRandomString("phone1_", 520));
+    Emails.add(TestSupport.genRandomString("phone3_", 10));
+    Emails.add(TestSupport.genRandomString("phone3_", 20));
+
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.InformationContact);
+    contact.setFaxes(Emails);
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkEmail(errors, Emails, PartyRole.Shipper, "TestShipper", "PV-3");
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertTrue(errors.get(0).getMessage().contains("Information Contact Email Address"));
+  }
+
+  @Test
+  public void checkAnyOneContactExists() {
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.InformationContact);
+    contact.setName("TestContact");
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkAnyOneContactExists(errors, contact, PartyRole.Shipper, "PV-7");
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertTrue(
+        errors
+            .get(0)
+            .getMessage()
+            .contains(
+                "Information Contact Phone Number, Email Address or Fax Numbers should be provided"));
+  }
 }
