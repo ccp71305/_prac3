@@ -14,7 +14,9 @@ import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.inject.Inject;
@@ -185,8 +187,8 @@ public class PartyValidations {
     return errors;
   }
 
-  private List<PartyRole> acceptedParties() {
-    List<PartyRole> acceptedPartyRoles = new ArrayList<>();
+  private Set<PartyRole> acceptedParties() {
+    Set<PartyRole> acceptedPartyRoles = new HashSet<>();
     acceptedPartyRoles.add(Carrier);
     acceptedPartyRoles.add(Consignee);
     acceptedPartyRoles.add(Shipper);
@@ -239,7 +241,7 @@ public class PartyValidations {
   public List<ValidationError> checkPartyRole(
       BRTransactionParty brTransactionParty,
       List<ValidationError> errors,
-      List<PartyRole> acceptedPartyRoles) {
+      Set<PartyRole> acceptedPartyRoles) {
 
     if (!acceptedPartyRoles.contains(brTransactionParty.getPartyRole())) {
       errors.add(

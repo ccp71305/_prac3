@@ -24,7 +24,9 @@ import org.junit.Test;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
@@ -142,9 +144,9 @@ public class PartyValidationsTest {
     Assert.assertEquals(errors.get(0).getKey(), "PV-19");
   }
 
-    private List<PartyRole> acceptedParties()
+    private Set<PartyRole> acceptedParties()
     {
-        List<PartyRole> acceptedPartyRoles = new ArrayList<>();
+        Set<PartyRole> acceptedPartyRoles = new HashSet<>();
         acceptedPartyRoles.add(Carrier);
         acceptedPartyRoles.add(Consignee);
         acceptedPartyRoles.add(Shipper);
