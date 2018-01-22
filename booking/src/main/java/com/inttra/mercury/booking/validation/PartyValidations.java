@@ -26,6 +26,8 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
 public class PartyValidations {
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
+  private final String dotRegex = "^[\\.]*$";
+
   private BookingLocator bookingLocator;
   private NetworkParticipantServiceClient networkParticipantServiceClient;
 
@@ -64,9 +66,7 @@ public class PartyValidations {
             new ValidationError(
                 "PV-1",
                 messages.resolveMessage(
-                    "PV-1",
-                    MessageSupport.newELContext(
-                        "partyRole", Booker, "context", context))));
+                    "PV-1", MessageSupport.newELContext("partyRole", Booker, "context", context))));
       }
 
       // check Carrier occurrence
@@ -76,8 +76,7 @@ public class PartyValidations {
                 "PV-1",
                 messages.resolveMessage(
                     "PV-1",
-                    MessageSupport.newELContext(
-                        "partyRole", Carrier, "context", context))));
+                    MessageSupport.newELContext("partyRole", Carrier, "context", context))));
       }
     }
 
@@ -144,17 +143,9 @@ public class PartyValidations {
 
     List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
     BRTransactionParty shipper =
-        parties
-            .stream()
-            .filter(f -> f.getPartyRole() == Shipper)
-            .findFirst()
-            .orElse(null);
+        parties.stream().filter(f -> f.getPartyRole() == Shipper).findFirst().orElse(null);
     BRTransactionParty forwarder =
-        parties
-            .stream()
-            .filter(f -> f.getPartyRole() == Forwarder)
-            .findFirst()
-            .orElse(null);
+        parties.stream().filter(f -> f.getPartyRole() == Forwarder).findFirst().orElse(null);
     if (bookingRequestContract.getBookingState() != BookingRequestStateType.BookingCancellation) {
       if ((shipper != null
               && ((shipper.getPartyINTTRACompanyId() == null
@@ -401,7 +392,7 @@ public class PartyValidations {
       }
 
       // Rule 200134
-      if (phoneNumber.matches("^[\\.]*$")) {
+      if (phoneNumber.matches(dotRegex)) {
         errors.add(
             new ValidationError(
                 "PV-8",
@@ -514,7 +505,8 @@ public class PartyValidations {
     if (party.getPartyRole() == MessageRecipient
         && party
             .getContacts()
-            .stream().noneMatch(f -> f.getContactType() == ContactType.NotificationContact)) {
+            .stream()
+            .noneMatch(f -> f.getContactType() == ContactType.NotificationContact)) {
       errors.add(
           new ValidationError(
               "PV-15", messages.resolveMessage("PV-15", MessageSupport.newELContext())));
@@ -526,7 +518,7 @@ public class PartyValidations {
   // Rule - 200131
   public List<ValidationError> checkContactName(
       List<ValidationError> errors, Contact contact, PartyRole partyRole) {
-    if (contact.getName().matches("^[\\.]*$")) {
+    if (contact.getName().matches(dotRegex)) {
       errors.add(
           new ValidationError(
               "PV-16",
