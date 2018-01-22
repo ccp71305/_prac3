@@ -6,6 +6,7 @@ import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.resources.ContractImportResource;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
@@ -70,6 +71,7 @@ public class ContractImportFunctionalTest extends TestDataContext {
         customerService.addCustomer(Customer.builder()
                 .customerKey("customerHashKey")
                 .alias("Nike Global")
+                .address(Address.builder().build())
                 .name("Nike Inc.")
                 .build());
     }

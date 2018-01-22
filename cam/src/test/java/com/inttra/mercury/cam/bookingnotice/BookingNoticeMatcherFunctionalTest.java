@@ -12,6 +12,7 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -79,6 +80,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
                 .globalManagingParticipantId(190)
                 .name("RWMC")
                 .alias("RWMC")
+                .address(Address.builder().build())
                 .build());
     }
 

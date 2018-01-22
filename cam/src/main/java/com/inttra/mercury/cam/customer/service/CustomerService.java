@@ -4,12 +4,15 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchIndex;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
+import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import org.apache.commons.lang3.StringUtils;
@@ -27,15 +30,17 @@ public class CustomerService {
     private final ElasticSearchRepository elasticSearchRepository;
     private final InttraSecurityContext userContext;
     private final CachingCompanyToParticipantResolver companyToParticipantResolver;
+    private final GeographyClient geographyClient;
 
     @Inject
-    public CustomerService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, AuditService auditService, InttraSecurityContext userContext, ElasticSearchRepository elasticSearchRepository, CachingCompanyToParticipantResolver companyToParticipantResolver) {
+    public CustomerService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, AuditService auditService, InttraSecurityContext userContext, ElasticSearchRepository elasticSearchRepository, CachingCompanyToParticipantResolver companyToParticipantResolver, GeographyClient geographyClient) {
         this.customerDao = customerDao;
         this.participantServiceClient = participantServiceClient;
         this.auditService = auditService;
         this.userContext = userContext;
         this.elasticSearchRepository = elasticSearchRepository;
         this.companyToParticipantResolver = companyToParticipantResolver;
+        this.geographyClient = geographyClient;
     }
 
     public Customer addCustomer(Customer customer) {
@@ -49,6 +54,8 @@ public class CustomerService {
             customer.setParentCustomerName(parentCustomer.getName());
         }
 
+        checkGeoLocation(customer.getAddress());
+
         customer.setGlobalManagingParticipantId(globalParticipantId);
         customer.setManagingParticipantId(controllingBranch.getId());
         customer.setManagingParticipantName(controllingBranch.getName());
@@ -59,6 +66,16 @@ public class CustomerService {
                 ElasticSearchIndex.CUSTOMER.getIndexType(),
                 customer);
         return customer;
+    }
+
+    private void checkGeoLocation(Address address) {
+        final Integer geoLocationId = address.getGeoLocationId();
+        if (geoLocationId != null) {
+            Optional<Geography> geographyById = geographyClient.getGeographyById(geoLocationId);
+            if (!geographyById.isPresent()) {
+                throw new CannotAddCustomerException(String.format("Location id=%d is invalid.", geoLocationId));
+            }
+        }
     }
 
     public Optional<Customer> getByAlias(String alias) {

@@ -9,6 +9,7 @@ import com.inttra.mercury.cam.allocation.resources.AllocationResource;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
@@ -114,6 +115,7 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
                 .customerKey(CUSTOMER_1_KEY)
                 .name(CUSTOMER_1_NAME)
                 .alias("my_customer_1")
+                .address(Address.builder().build())
                 .build());
     }
 

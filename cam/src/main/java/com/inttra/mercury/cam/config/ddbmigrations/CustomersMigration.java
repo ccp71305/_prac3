@@ -19,6 +19,7 @@ import com.inttra.mercury.cam.core.service.es.ElasticSearchIndex;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.AuthClient;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
+import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
@@ -50,6 +51,7 @@ import java.util.concurrent.TimeUnit;
 public class CustomersMigration implements Migration {
     private final ContainerAllocationConfig appConfig;
     private final NetworkParticipantServiceClient serviceClient;
+    private final GeographyClient geographyClient;
     private CustomerService customerService;
     private JestClient jestClient;
 
@@ -59,6 +61,7 @@ public class CustomersMigration implements Migration {
         Client client = ClientBuilder.newClient();
         AuthClient authClient = new AuthClient(client, serviceLocator);
         serviceClient = new NetworkParticipantServiceClient(client, serviceLocator, authClient);
+        geographyClient = new GeographyClient(client, serviceLocator, authClient);
     }
 
     @Override
@@ -178,6 +181,6 @@ public class CustomersMigration implements Migration {
         jestClient = new JestClientBuilder(requestInterceptor, elasticSearchServiceConfig.
                 getEndpointUrl()).getJestClient();
         ElasticSearchRepository elasticSearchRepository = new ElasticSearchRepository(jestClient, Jackson.newObjectMapper());
-        customerService = new CustomerService(dao, serviceClient, new AuditService(clock, securityContext), securityContext, elasticSearchRepository, new CachingCompanyToParticipantResolver(serviceClient));
+        customerService = new CustomerService(dao, serviceClient, new AuditService(clock, securityContext), securityContext, elasticSearchRepository, new CachingCompanyToParticipantResolver(serviceClient), geographyClient);
     }
 }

@@ -8,7 +8,7 @@ import com.inttra.mercury.cam.core.exceptions.NoInttraPrincipalInContextExceptio
 import com.inttra.mercury.cam.core.model.PaginatedResult;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchIndex;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
-import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.customer.model.Customer;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -21,13 +21,13 @@ import org.elasticsearch.search.sort.SortOrder;
 @Singleton
 @Slf4j
 public class CustomerSearchService {
-    private final NetworkParticipantServiceClient participantServiceClient;
+    private final CachingCompanyToParticipantResolver companyToParticipantResolver;
     private final ElasticSearchRepository elasticSearchRepository;
     private final InttraSecurityContext userContext;
 
     @Inject
-    public CustomerSearchService(NetworkParticipantServiceClient participantServiceClient, ElasticSearchRepository elasticSearchRepository, InttraSecurityContext userContext) {
-        this.participantServiceClient = participantServiceClient;
+    public CustomerSearchService(CachingCompanyToParticipantResolver companyToParticipantResolver, ElasticSearchRepository elasticSearchRepository, InttraSecurityContext userContext) {
+        this.companyToParticipantResolver = companyToParticipantResolver;
         this.userContext = userContext;
         this.elasticSearchRepository = elasticSearchRepository;
     }
@@ -35,7 +35,7 @@ public class CustomerSearchService {
     public PaginatedResult<Customer> findCustomers(String input, boolean onlyGlobalCustomers, Integer from, Integer size) {
         InttraPrincipal user = userContext.tryGetCurrentPrincipal()
                 .orElseThrow(NoInttraPrincipalInContextException::new);
-        final int globalParticipantId = participantServiceClient.getGlobalParticipantId(user.getCompanyId());
+        final int globalParticipantId = companyToParticipantResolver.getGlobalParticipantId(user.getCompanyId());
 
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
 

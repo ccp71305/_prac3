@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.customer;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.cam.HttpResponse;
+import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -111,6 +112,8 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         //given
         String customersJson = readFile("get_customer_by_key_source.json", getClass());
         Customer customer = objectMapper.readValue(customersJson, Customer.class);
+        given(geographyClientMock.getGeographyById(customer.getAddress().getGeoLocationId()))
+                .willReturn(Optional.of(new Geography()));
         customerService.addCustomer(customer);
 
         //when
@@ -132,6 +135,8 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         //given
         String customersJson = readFile("get_customer_by_alias_source.json", getClass());
         Customer customer = objectMapper.readValue(customersJson, Customer.class);
+        given(geographyClientMock.getGeographyById(customer.getAddress().getGeoLocationId()))
+                .willReturn(Optional.of(new Geography()));
         customerService.addCustomer(customer);
 
         //when

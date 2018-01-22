@@ -5,6 +5,7 @@ import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
+import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
@@ -48,6 +49,7 @@ public class ContractFunctionalTest extends TestDataContext {
                 .customerKey("accountHashKey")
                 .name("My Customer")
                 .alias("The Customer")
+                .address(Address.builder().build())
                 .globalManagingParticipantId(GLOBAL_PARTICIPANT_ID)
                 .build());
         String request = readFile("post_contract_request.json", getClass());

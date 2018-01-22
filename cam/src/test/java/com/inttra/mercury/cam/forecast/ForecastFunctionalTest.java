@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.excel.ImportResult;
@@ -246,12 +247,14 @@ public class ForecastFunctionalTest extends TestDataContext {
                 .customerKey(CUSTOMER_1_KEY)
                 .name(CUSTOMER_1_NAME)
                 .alias("my_customer_1")
+                .address(Address.builder().build())
                 .build());
 
         customerService.addCustomer(Customer.builder()
                 .customerKey(CUSTOMER_2_KEY)
                 .name(CUSTOMER_2_NAME)
                 .alias("my_customer_2")
+                .address(Address.builder().build())
                 .build());
     }
 }
