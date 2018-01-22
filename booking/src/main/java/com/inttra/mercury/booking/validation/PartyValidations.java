@@ -86,6 +86,34 @@ public class PartyValidations {
     return parties.stream().filter(p -> p.getPartyRole() == partyRole).count();
   }
 
+  // Rule - 221030
+  public List<ValidationError> checkBookerExists(Contract contract, ValidationContext context) {
+    List<ValidationError> errors = new ArrayList<>();
+    BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
+
+    List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
+    if (parties.stream().noneMatch(f -> f.getPartyRole() == PartyRole.Booker)) {
+      errors.add(
+          new ValidationError(
+              "PV-17", messages.resolveMessage("PV-17", MessageSupport.newELContext())));
+    }
+    return errors;
+  }
+
+  // Rule - 215053
+  public List<ValidationError> checkCarrierExists(Contract contract, ValidationContext context) {
+    List<ValidationError> errors = new ArrayList<>();
+    BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
+
+    List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
+    if (parties.stream().noneMatch(f -> f.getPartyRole() == PartyRole.Carrier)) {
+      errors.add(
+          new ValidationError(
+              "PV-18", messages.resolveMessage("PV-18", MessageSupport.newELContext())));
+    }
+    return errors;
+  }
+
   public List<ValidationError> checkShipperFreightForwarderExists(
       Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
@@ -147,7 +175,24 @@ public class PartyValidations {
   public List<ValidationError> checkParties(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     List<BRTransactionParty> parties = ((BookingRequestContract) contract).getPartyList();
+
+    List<PartyRole> acceptedPartyRoles = new ArrayList<>();
+    acceptedPartyRoles.add(PartyRole.Carrier);
+    acceptedPartyRoles.add(PartyRole.Consignee);
+    acceptedPartyRoles.add(PartyRole.Shipper);
+    acceptedPartyRoles.add(PartyRole.ContractParty);
+    acceptedPartyRoles.add(PartyRole.FreightPayer);
+    acceptedPartyRoles.add(PartyRole.Forwarder);
+    acceptedPartyRoles.add(PartyRole.MessageRecipient);
+    acceptedPartyRoles.add(PartyRole.MainNotifyParty);
+    acceptedPartyRoles.add(PartyRole.FirstAdditionalNotifyParty);
+    acceptedPartyRoles.add(PartyRole.SecondAdditionalNotifyParty);
+    acceptedPartyRoles.add(PartyRole.Booker);
+
     for (BRTransactionParty party : parties) {
+
+      // check party Enumeration
+      errors = checkPartyRole(party, errors, acceptedPartyRoles);
 
       // validate party
       errors = validateParty(party, errors, context);
@@ -181,6 +226,29 @@ public class PartyValidations {
           && !brTransactionParty.getPartyAlias().isEmpty()) {
         errors = checkOtherPartyAlias(brTransactionParty, errors, context);
       }
+    }
+
+    // Rule - 200407 - check notification contact exists for MessageRecipient party
+    if (brTransactionParty.getPartyRole() == PartyRole.MessageRecipient) {
+      errors = checkMessageRecipientPartyNotificationContact(errors, brTransactionParty);
+    }
+
+    return errors;
+  }
+
+  // Rule - 228003 -- validate party Enumeration
+  public List<ValidationError> checkPartyRole(
+      BRTransactionParty brTransactionParty,
+      List<ValidationError> errors,
+      List<PartyRole> acceptedPartyRoles) {
+
+    if (!acceptedPartyRoles.contains(brTransactionParty.getPartyRole())) {
+      errors.add(
+          new ValidationError(
+              "PV-19",
+              messages.resolveMessage(
+                  "PV-19",
+                  MessageSupport.newELContext("partyRole", brTransactionParty.getPartyRole()))));
     }
 
     return errors;
@@ -267,8 +335,14 @@ public class PartyValidations {
               .filter(f -> f.getContactType() == ContactType.InformationContact)
               .collect(Collectors.toList())) {
 
+        // check Contact name exists or not
+        errors = checkContactNameExists(errors, contact, party.getPartyRole());
+
         // at least one email/phone/fax should present is name exists
         errors = checkAnyOneContactExists(errors, contact, party.getPartyRole(), "PV-7");
+
+        // name cannot be empty or only '.'
+        errors = checkContactName(errors, contact, party.getPartyRole());
 
         // check Phone number Rules
         errors = checkPhone(errors, contact.getPhones(), party.getPartyRole(), contact.getName());
@@ -290,7 +364,7 @@ public class PartyValidations {
               .collect(Collectors.toList())) {
 
         // check email exists or not
-        checkAnyOneContactExists(errors, contact, party.getPartyRole(), "PV-9");
+        checkAnyOneEmailExists(errors, contact, party.getPartyRole(), "PV-9");
 
         // check Email Address length is below 512 or not
         errors =
@@ -301,6 +375,7 @@ public class PartyValidations {
     return errors;
   }
 
+  // Rule - 200133 & 200134
   public List<ValidationError> checkPhone(
       List<ValidationError> errors, List<String> phones, PartyRole partyRole, String name) {
     for (String phoneNumber : phones) {
@@ -337,6 +412,7 @@ public class PartyValidations {
     return errors;
   }
 
+  // Rule - 200135
   public List<ValidationError> checkEmail(
       List<ValidationError> errors,
       List<String> emails,
@@ -366,6 +442,7 @@ public class PartyValidations {
     return errors;
   }
 
+  // Rule - 200138 , 200137
   public List<ValidationError> checkFax(
       List<ValidationError> errors, List<String> faxes, PartyRole partyRole, String name) {
     for (String fax : faxes) {
@@ -391,7 +468,7 @@ public class PartyValidations {
     return errors;
   }
 
-  // validation rule - 200132 and 200140
+  // validation rule - 200132
   public List<ValidationError> checkAnyOneContactExists(
       List<ValidationError> errors, Contact contact, PartyRole partyRole, String key) {
 
@@ -408,6 +485,72 @@ public class PartyValidations {
                   MessageSupport.newELContext(
                       "partyRole", partyRole, "contactName", contact.getName()))));
     }
+    return errors;
+  }
+
+  // validation rule - 200140
+  public List<ValidationError> checkAnyOneEmailExists(
+      List<ValidationError> errors, Contact contact, PartyRole partyRole, String key) {
+
+    if (contact.getName() != null
+        && !contact.getName().isEmpty()
+        && contact.getEmails().size() == 0) {
+      errors.add(
+          new ValidationError(
+              key,
+              messages.resolveMessage(
+                  key,
+                  MessageSupport.newELContext(
+                      "partyRole", partyRole, "contactName", contact.getName()))));
+    }
+    return errors;
+  }
+
+  // Rule - 200407
+  public List<ValidationError> checkMessageRecipientPartyNotificationContact(
+      List<ValidationError> errors, BRTransactionParty party) {
+    if (party.getPartyRole() == PartyRole.MessageRecipient
+        && party
+            .getContacts()
+            .stream().noneMatch(f -> f.getContactType() == ContactType.NotificationContact)) {
+      errors.add(
+          new ValidationError(
+              "PV-15", messages.resolveMessage("PV-15", MessageSupport.newELContext())));
+    }
+
+    return errors;
+  }
+
+  // Rule - 200131
+  public List<ValidationError> checkContactName(
+      List<ValidationError> errors, Contact contact, PartyRole partyRole) {
+    if (contact.getName().matches("^[\\.]*$")) {
+      errors.add(
+          new ValidationError(
+              "PV-16",
+              messages.resolveMessage(
+                  "PV-16",
+                  MessageSupport.newELContext(
+                      "partyRole", partyRole, "contactName", contact.getName()))));
+    }
+    return errors;
+  }
+
+  // Rule -200130
+  public List<ValidationError> checkContactNameExists(
+      List<ValidationError> errors, Contact contact, PartyRole partyRole) {
+
+    if ((contact.getPhones().size() > 0
+            || contact.getEmails().size() > 0
+            || contact.getFaxes().size() > 0)
+        && (contact.getName() == null || contact.getName().isEmpty())) {
+      errors.add(
+          new ValidationError(
+              "PV-20",
+              messages.resolveMessage(
+                  "PV-20", MessageSupport.newELContext("partyRole", partyRole))));
+    }
+
     return errors;
   }
 }
