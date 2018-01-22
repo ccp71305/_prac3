@@ -48,6 +48,7 @@ public class ElasticSearchRepository {
             Index index = new Index.Builder(json)
                     .index(indexName)
                     .type(indexType)
+                    .id(Index.getIdFromSource(object))
                     .build();
 
             DocumentResult result = (DocumentResult) retryer.call(() -> jestClient.execute(index));
