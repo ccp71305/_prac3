@@ -1,7 +1,7 @@
-package com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts;
+package com.inttra.mercury.booking.model.bookingconfirmation.artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Types.BCHaulagePartyType;
+import com.inttra.mercury.booking.model.bookingconfirmation.types.BCTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.BaseParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
@@ -13,11 +13,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @DynamoDBDocument
-public class BCHaulageParty extends BaseParty implements Party {
-    private BCHaulagePartyType role;
+public class BCTransactionParty extends BaseParty implements Party {
+    private BCTransactionPartyRole role;
 
     @Override
     public PartyRole getPartyRole() {
-        return role.getValue();
+        return this.role.getValue();
     }
 }

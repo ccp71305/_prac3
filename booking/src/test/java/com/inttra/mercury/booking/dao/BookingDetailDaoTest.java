@@ -16,7 +16,7 @@ import com.inttra.mercury.booking.model.BookingConfirmContract;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts.BCProperties;
+import com.inttra.mercury.booking.model.bookingconfirmation.artifacts.BCProperties;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRProperties;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;

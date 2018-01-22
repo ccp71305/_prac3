@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.model.INTTRABookingConfirmation.Artifacts;
+package com.inttra.mercury.booking.model.bookingconfirmation.artifacts;
 
 import javax.validation.Valid;
 

@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.model.INTTRABookingConfirmation.Types;
+package com.inttra.mercury.booking.model.bookingconfirmation.types;
 
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
