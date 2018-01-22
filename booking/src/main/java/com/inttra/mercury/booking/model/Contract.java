@@ -38,6 +38,5 @@ public interface Contract {
 	@JsonIgnore
     public Party getBooker();
 
-    @JsonIgnore
     TransactionInfo getTransaction();
 }
