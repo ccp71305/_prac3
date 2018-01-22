@@ -45,6 +45,11 @@ serviceDefinitions:
     clientSecret: UltraSecretKey
   - name: network-participant
     uri: http://localhost:8095
+  - name: geography
+    uri: https://mercury-api.alpha.inttra.com
+  - name: alias
+    uri: https://mercury-api.alpha.inttra.com
+
 
 
 # set this specify a prefix for DynamoDB tables of the form <acct>_<env>_booking, e.g:
