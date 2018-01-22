@@ -26,6 +26,9 @@ import org.mockito.Mockito;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+
 public class PartyValidationsTest {
 
   private Validator validator;
@@ -129,28 +132,33 @@ public class PartyValidationsTest {
   public void checkPartyRole() {
     List<ValidationError> errors = new ArrayList<>();
 
-    List<PartyRole> acceptedPartyRoles = new ArrayList<>();
-    acceptedPartyRoles.add(PartyRole.Carrier);
-    acceptedPartyRoles.add(PartyRole.Consignee);
-    acceptedPartyRoles.add(PartyRole.Shipper);
-    acceptedPartyRoles.add(PartyRole.ContractParty);
-    acceptedPartyRoles.add(PartyRole.FreightPayer);
-    acceptedPartyRoles.add(PartyRole.Forwarder);
-    acceptedPartyRoles.add(PartyRole.MessageRecipient);
-    acceptedPartyRoles.add(PartyRole.MainNotifyParty);
-    acceptedPartyRoles.add(PartyRole.FirstAdditionalNotifyParty);
-    acceptedPartyRoles.add(PartyRole.SecondAdditionalNotifyParty);
-    acceptedPartyRoles.add(PartyRole.Booker);
-
     BRTransactionParty exporter = new BRTransactionParty();
     exporter.setRole(BRTransactionPartyRole.Exporter);
     exporter.setPartyName("TestExporter");
 
-    errors = validations.checkPartyRole(exporter, errors, acceptedPartyRoles);
+    errors = validations.checkPartyRole(exporter, errors, acceptedParties());
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertEquals(errors.get(0).getKey(), "PV-19");
   }
+
+    private List<PartyRole> acceptedParties()
+    {
+        List<PartyRole> acceptedPartyRoles = new ArrayList<>();
+        acceptedPartyRoles.add(Carrier);
+        acceptedPartyRoles.add(Consignee);
+        acceptedPartyRoles.add(Shipper);
+        acceptedPartyRoles.add(ContractParty);
+        acceptedPartyRoles.add(FreightPayer);
+        acceptedPartyRoles.add(Forwarder);
+        acceptedPartyRoles.add(MessageRecipient);
+        acceptedPartyRoles.add(MainNotifyParty);
+        acceptedPartyRoles.add(FirstAdditionalNotifyParty);
+        acceptedPartyRoles.add(SecondAdditionalNotifyParty);
+        acceptedPartyRoles.add(Booker);
+
+        return acceptedPartyRoles;
+    }
 
   @Test
   public void checkPartyIdentifierExists() {

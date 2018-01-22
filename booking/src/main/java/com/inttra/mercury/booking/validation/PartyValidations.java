@@ -26,7 +26,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
 public class PartyValidations {
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
-  private final String dotRegex = "^[\\.]*$";
+  private final String dotRegex = "^[\\.]*$"; //checks only '.' and spaces
 
   private BookingLocator bookingLocator;
   private NetworkParticipantServiceClient networkParticipantServiceClient;
@@ -169,6 +169,23 @@ public class PartyValidations {
     List<ValidationError> errors = new ArrayList<>();
     List<BRTransactionParty> parties = ((BookingRequestContract) contract).getPartyList();
 
+
+
+    for (BRTransactionParty party : parties) {
+
+      // check party Enumeration
+      errors = checkPartyRole(party, errors, acceptedParties());
+
+      // validate party
+      errors = validateParty(party, errors, context);
+
+      // validate Contacts
+      errors = validateContacts(party, errors);
+    }
+    return errors;
+  }
+
+  private List<PartyRole> acceptedParties() {
     List<PartyRole> acceptedPartyRoles = new ArrayList<>();
     acceptedPartyRoles.add(Carrier);
     acceptedPartyRoles.add(Consignee);
@@ -182,18 +199,7 @@ public class PartyValidations {
     acceptedPartyRoles.add(SecondAdditionalNotifyParty);
     acceptedPartyRoles.add(Booker);
 
-    for (BRTransactionParty party : parties) {
-
-      // check party Enumeration
-      errors = checkPartyRole(party, errors, acceptedPartyRoles);
-
-      // validate party
-      errors = validateParty(party, errors, context);
-
-      // validate Contacts
-      errors = validateContacts(party, errors);
-    }
-    return errors;
+    return acceptedPartyRoles;
   }
 
   // validate party
@@ -523,8 +529,7 @@ public class PartyValidations {
           new ValidationError(
               "PV-16",
               messages.resolveMessage(
-                  "PV-16",
-                  MessageSupport.newELContext(
+                  "PV-16",                  MessageSupport.newELContext(
                       "partyRole", partyRole, "contactName", contact.getName()))));
     }
     return errors;
