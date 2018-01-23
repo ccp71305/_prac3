@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.model.bookingconfirmation.types;
+package com.inttra.mercury.booking.model.confirmation.types;
 
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 

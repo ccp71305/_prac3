@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.model.bookingconfirmation.artifacts;
+package com.inttra.mercury.booking.model.confirmation.artifacts;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -7,8 +7,8 @@ import javax.validation.Valid;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.bookingconfirmation.types.BCPendingReasonType;
-import com.inttra.mercury.booking.model.bookingconfirmation.types.BCSplitReason;
+import com.inttra.mercury.booking.model.confirmation.types.BCPendingReasonType;
+import com.inttra.mercury.booking.model.confirmation.types.BCSplitReason;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PartyIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;

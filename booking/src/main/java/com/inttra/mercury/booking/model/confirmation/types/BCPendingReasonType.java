@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.model.bookingconfirmation.types;
+package com.inttra.mercury.booking.model.confirmation.types;
 
 public enum BCPendingReasonType {
     EquipmentAvailabilityVerification,

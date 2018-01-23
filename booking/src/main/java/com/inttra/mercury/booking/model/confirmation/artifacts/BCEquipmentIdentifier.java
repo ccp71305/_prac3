@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.model.bookingconfirmation.artifacts;
+package com.inttra.mercury.booking.model.confirmation.artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import lombok.Data;

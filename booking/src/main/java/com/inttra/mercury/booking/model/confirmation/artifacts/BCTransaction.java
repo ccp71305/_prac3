@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.model.bookingconfirmation.artifacts;
+package com.inttra.mercury.booking.model.confirmation.artifacts;
 
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
