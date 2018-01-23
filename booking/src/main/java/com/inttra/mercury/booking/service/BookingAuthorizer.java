@@ -1,10 +1,15 @@
 package com.inttra.mercury.booking.service;
 
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import javax.inject.Inject;
+
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
-import javax.inject.Inject;
 
 public class BookingAuthorizer {
 
@@ -32,10 +37,30 @@ public class BookingAuthorizer {
 
     void checkCarrierAccess(ValidationContext context, Contract contract) throws SecurityException {}
 
+    public boolean isActorAssociatedWithCounterParty(ValidationContext context) {
+
+    	Set<String> actorOrgIds = platformService.getOrganizations(context.getActor())
+    			.stream()
+    			.map(x -> x.getInttraCompanyId())
+    			.collect(Collectors.toSet());
+    	
+    	Set<String> counterPartyOrgIds = context.getResolvedParties()
+    			.stream()
+                .filter(x -> x.getPartyRole() == PartyRole.Shipper || x.getPartyRole() == PartyRole.Forwarder || x.getPartyRole() == PartyRole.Booker)
+                .map(x -> x.getPartyId())
+                .collect(Collectors.toSet());
+    	
+    	actorOrgIds.retainAll(counterPartyOrgIds);
+    	
+    	return !actorOrgIds.isEmpty();
+    	
+    }
+
     void checkCounterpartyAccess(ValidationContext context, Contract contract)
         throws SecurityException {
-
+    	
         switch (contract.getBookingStateValue()) {
+        
             case REQUEST:
 
                 // #285: booker needs to be activated to submit bookings to the carrier
@@ -51,10 +76,10 @@ public class BookingAuthorizer {
 
                 // #287: An amendment may only be submitted by one of the Booker Party, The Shipper Party or
                 // the Forwarder Party as established in the Booking Request.
-                if (!context.isActorAssociatedWithCounterParty()) {
+                if (!isActorAssociatedWithCounterParty(context)) {
                     throw new SecurityException(
                         messages.resolveMessage(
-                            "287", MessageSupport.newELContext("context", context, "input", contract)));
+                            "221009", MessageSupport.newELContext("context", context, "input", contract)));
                 }
                 break;
 
@@ -62,10 +87,10 @@ public class BookingAuthorizer {
 
                 // #288: A cancellation may only be submitted by one of the Booker Party, The Shipper Party
                 // or the Forwarder Party as established in the Booking Request
-                if (!context.isActorAssociatedWithCounterParty()) {
+                if (!isActorAssociatedWithCounterParty(context)) {
                     throw new SecurityException(
                         messages.resolveMessage(
-                            "288", MessageSupport.newELContext("context", context, "input", contract)));
+                            "221010", MessageSupport.newELContext("context", context, "input", contract)));
                 }
                 break;
 

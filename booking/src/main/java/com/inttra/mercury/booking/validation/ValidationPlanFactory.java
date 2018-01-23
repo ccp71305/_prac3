@@ -36,26 +36,31 @@ public class ValidationPlanFactory {
 
         rules.add(ValidationSupport::mustBeJsr303Valid);
 
-        //party Entity validations -- starts
-
-        rules.add(partyValidations::checkPartyRoleCount);
-        rules.add(partyValidations::checkShipperFreightForwarderExists);
-        rules.add(partyValidations::checkShipperFreightForwarderPartyId);
-        rules.add(partyValidations::checkParties);
-
-        //party Entity validations -- Ends
-
-        //Header Location Validations - starts
-
-        rules.add(headerLocationValidations::comparePlaceOfReceiptPlaceOfDelivery);
-        rules.add(headerLocationValidations::checkLocationTypeCount);
-        rules.add(headerLocationValidations::placeOfReceiptIsRequired);
-        rules.add(headerLocationValidations::placeOfDeliveryIsRequired);
-
-        //Header Location Validations - ends
-
-
         if (contract.getBookingStateValue() == BookingState.REQUEST) {
+        	
+        	// XXX the party and header location rules all attempt to cast
+        	// the Contract to BookingRequestContract and will fail if
+        	// a different object type is supplied 
+        	
+            //party Entity validations -- starts
+
+            rules.add(partyValidations::checkPartyRoleCount);
+            rules.add(partyValidations::checkShipperFreightForwarderExists);
+            rules.add(partyValidations::checkShipperFreightForwarderPartyId);
+            rules.add(partyValidations::checkParties);
+
+            //party Entity validations -- Ends
+
+            //Header Location Validations - starts
+
+            rules.add(headerLocationValidations::comparePlaceOfReceiptPlaceOfDelivery);
+            rules.add(headerLocationValidations::checkLocationTypeCount);
+            rules.add(headerLocationValidations::placeOfReceiptIsRequired);
+            rules.add(headerLocationValidations::placeOfDeliveryIsRequired);
+
+            //Header Location Validations - ends
+
+        	
             rules.add(carrierValidations::bookingMustNotExist);
             rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
         } else if (contract.getBookingStateValue() == BookingState.AMEND

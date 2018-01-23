@@ -1,13 +1,5 @@
 package com.inttra.mercury.booking.resources;
 
-import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.service.BookingResult;
-import com.inttra.mercury.booking.service.BookingService;
-import com.inttra.mercury.booking.util.MessageSupport;
-import com.inttra.mercury.util.CollectionSupport;
 import javax.inject.Inject;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -22,7 +14,19 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+
 import org.hibernate.validator.constraints.NotEmpty;
+
+import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.model.BookingConfirmContract;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.service.BookingResult;
+import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.util.CollectionSupport;
 
 @Path("/")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -61,6 +65,7 @@ public class BookingResource {
     @Path("/")
     public BookingResponse<BookingResult> handle(
         @Context SecurityContext sc, @Valid BookingRequestContract i) throws Exception {
+    	// XXX the type of the contract parameter is incorrect, can only handle request/amend/cancel
         BookingResult bookingResult = bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), i);
         return new BookingResponse<BookingResult>(bookingResult);
     }
@@ -68,8 +73,9 @@ public class BookingResource {
     @Timed
     @POST
     @Path("/request")
-    public Response request(@Context SecurityContext sc, BookingRequestContract i) throws Exception {
-        return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), i)).build();
+    public Response request(@Context SecurityContext sc, BookingRequestContract contract) throws Exception {
+    	contract.setBookingState(BookingRequestStateType.BookingRequest);
+        return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract)).build();
     }
 
     @Timed
@@ -78,8 +84,9 @@ public class BookingResource {
     public Response confirm(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
-        Contract contract)
+        BookingConfirmContract contract)
         throws Exception {
+    	contract.setBookingState(BookingConfirmationStateType.BookingConfirmation);
         contract.setBookingId(bookingId);
         return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
@@ -91,8 +98,9 @@ public class BookingResource {
     public Response amend(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
-        Contract contract)
+        BookingRequestContract contract)
         throws Exception {
+    	contract.setBookingState(BookingRequestStateType.BookingAmendment);
         contract.setBookingId(bookingId);
         return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
@@ -104,8 +112,9 @@ public class BookingResource {
     public Response cancel(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
-        Contract contract)
+        BookingRequestContract contract)
         throws Exception {
+    	contract.setBookingState(BookingRequestStateType.BookingCancellation);
         contract.setBookingId(bookingId);
         return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
@@ -117,8 +126,9 @@ public class BookingResource {
     public Response decline(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
-        Contract contract)
+        BookingConfirmContract contract)
         throws Exception {
+    	contract.setBookingState(BookingConfirmationStateType.BookingDeclination);
         contract.setBookingId(bookingId);
         return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
@@ -130,8 +140,9 @@ public class BookingResource {
     public Response replace(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
-        Contract contract)
+        BookingConfirmContract contract)
         throws Exception {
+    	contract.setBookingState(BookingConfirmationStateType.BookingReplace);
         contract.setBookingId(bookingId);
         return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
@@ -143,8 +154,9 @@ public class BookingResource {
     public Response acknowledge(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
-        Contract contract)
+        BookingConfirmContract contract)
         throws Exception {
+    	contract.setBookingState(BookingConfirmationStateType.BookingPending);
         contract.setBookingId(bookingId);
         return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
