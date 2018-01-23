@@ -14,7 +14,13 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 public class BookingAuthorizer {
 
     private static final MessageSupport messages = new MessageSupport("BookingAuthorizer");
+    
+    static final String CODE_285 = "285";
 
+    static final String CODE_221009 = "221009";
+    
+    static final String CODE_221010 = "221010";
+    
     private PlatformService platformService;
 
     @Inject
@@ -68,29 +74,29 @@ public class BookingAuthorizer {
                     context.getCarrier().getPartyId(), context.getBooker().getPartyId())) {
                     throw new SecurityException(
                         messages.resolveMessage(
-                            "285", MessageSupport.newELContext("context", context, "input", contract)));
+                            CODE_285, MessageSupport.newELContext("context", context, "input", contract)));
                 }
                 break;
 
             case AMEND:
 
-                // #287: An amendment may only be submitted by one of the Booker Party, The Shipper Party or
+                // #221009: An amendment may only be submitted by one of the Booker Party, The Shipper Party or
                 // the Forwarder Party as established in the Booking Request.
                 if (!isActorAssociatedWithCounterParty(context)) {
                     throw new SecurityException(
                         messages.resolveMessage(
-                            "221009", MessageSupport.newELContext("context", context, "input", contract)));
+                            CODE_221009, MessageSupport.newELContext("context", context, "input", contract)));
                 }
                 break;
 
             case CANCEL:
 
-                // #288: A cancellation may only be submitted by one of the Booker Party, The Shipper Party
+                // #221010: A cancellation may only be submitted by one of the Booker Party, The Shipper Party
                 // or the Forwarder Party as established in the Booking Request
                 if (!isActorAssociatedWithCounterParty(context)) {
                     throw new SecurityException(
                         messages.resolveMessage(
-                            "221010", MessageSupport.newELContext("context", context, "input", contract)));
+                            CODE_221010, MessageSupport.newELContext("context", context, "input", contract)));
                 }
                 break;
 
