@@ -83,3 +83,4 @@ If the system properties `regionEndpoint`, `signingRegion` and `environment` are
 The integration tests can be run with the command:
 
 `mvn -DregionEndpoint=http://localhost:8000 -DsigningRegion=us-west-2 -Denvironment=local -pl booking -am clean verify`
+

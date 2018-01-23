@@ -1,19 +1,23 @@
 package com.inttra.mercury.booking.enrichment;
 
+import static java.util.stream.Collectors.toList;
+
+import java.util.Collections;
+import java.util.List;
+
+import javax.inject.Inject;
+
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.LocationAlias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkLocation;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.service.BookerLocator;
 import com.inttra.mercury.booking.service.PlatformLocationService;
 import com.inttra.mercury.booking.service.PlatformService;
-import java.util.List;
-import javax.inject.Inject;
-import static java.util.stream.Collectors.toList;
 
 public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
 
@@ -30,6 +34,9 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
     @Override
     public List<LocationAdditionalInfo> enrichTransactionLocation(Contract contract) {
 
+    	// XXX should pass in a ValidationContext here instead, since it already has
+    	// all of the resolved parties from the current and all previous requests
+    	
         // Get Booker Party.
         BookerLocator bookerLocator = new BookerLocator(platformService);
         Party bookerParty = bookerLocator.getParty(contract);
@@ -38,15 +45,20 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
         NetworkParticipant networkParticipant =
             platformService.resolveInttraId(bookerParty.getPartyId());
 
-        List<LocationAdditionalInfo> locationAdditionalInfoList =
-            contract
-                .getTransaction()
-                .getTransactionLocationIdentifiers()
-                .stream()
-                .map(locInfo -> getAdditionalInfo(locInfo, networkParticipant.getId()))
-                .filter(locInfo -> locInfo != null)
-                .collect(toList());
-        return locationAdditionalInfoList;
+        if (contract.getTransaction() != null && contract.getTransaction().getTransactionLocationIdentifiers() != null) {
+        	List<LocationAdditionalInfo> locationAdditionalInfoList =
+        			contract
+        			.getTransaction()
+        			.getTransactionLocationIdentifiers()
+        			.stream()
+        			.map(locInfo -> getAdditionalInfo(locInfo, networkParticipant.getId()))
+        			.filter(locInfo -> locInfo != null)
+        			.collect(toList());
+        	return locationAdditionalInfoList;
+        }
+        else {
+        	return Collections.emptyList();
+        }
     }
 
     private LocationAdditionalInfo getAdditionalInfo(LocationIdentifier locationIdentifier, Integer ownerId) {

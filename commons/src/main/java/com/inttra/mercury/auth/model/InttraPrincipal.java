@@ -15,6 +15,8 @@ public class InttraPrincipal implements Principal {
     private Integer companyId;
 
     private Set<String> roles;
+    
+    private String companyName;
 
     public InttraPrincipal() {
     }

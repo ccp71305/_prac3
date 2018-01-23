@@ -67,12 +67,8 @@ public class ValidationContext {
         return getSingleResolvedPartyOfType(PartyRole.Forwarder).orElse(null);
     }
 
-    public boolean isActorAssociatedWithCounterParty() {
-        return resolvedParties
-            .stream()
-            .filter(x -> x.getPartyId().equals(String.valueOf(actor.getCompanyId())))
-            .findFirst()
-            .isPresent();
+    public Set<Party> getResolvedParties() {
+    	return resolvedParties;
     }
 
     public Set<LocationAdditionalInfo> getTransactionLocationAddInfoList(){

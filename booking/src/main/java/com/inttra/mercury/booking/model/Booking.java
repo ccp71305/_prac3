@@ -20,11 +20,11 @@ public class Booking {
 	private List<BookingDetail> details = new ArrayList<BookingDetail>();
 	
     public Booking(BookingDetail detail) {
-    	this(CollectionSupport.list(detail));
+    	this.details.add(detail);
     }
     
     public Booking(List<BookingDetail> details) {
-    	this.details = details;
+    	this.details.addAll(details);
     }
     
     public void addDetail(BookingDetail detail) {
