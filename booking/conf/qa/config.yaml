@@ -22,9 +22,9 @@ logging:
 
 securityResources:
   ptuiAuthenticationUri: https://www1.beta.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://mercury-api.beta.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.beta.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://mercury-api.beta.inttra.com/network/auth/principal
+  oauthTokenValidationUri: https://api-beta.inttra.com/network/auth/validate
+  userInfoUri: https://api-beta.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://api-beta.inttra.com/network/auth/principal
 
 jerseyClient:
   minThreads: 32
@@ -37,16 +37,16 @@ jerseyClient:
 
 serviceDefinitions:
   - name: auth
-    uri: https://mercury-api.beta.inttra.com
+    uri: https://api-beta.inttra.com
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: booking_app
     clientSecret: ${awsps:/inttra2/qa/booking/mercuryservices/authclientsecret}
   - name: network-participant
-    uri: https://mercury-api.beta.inttra.com
+    uri: https://api-beta.inttra.com
   - name: geography
-    uri: https://mercury-api.beta.inttra.com
+    uri: https://api-beta.inttra.com
   - name: alias
-    uri: https://mercury-api.beta.inttra.com
+    uri: https://api-beta.inttra.com
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
