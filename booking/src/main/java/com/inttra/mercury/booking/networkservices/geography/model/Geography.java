@@ -1,0 +1,19 @@
+package com.inttra.mercury.booking.networkservices.geography.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.Data;
+
+@Data
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class Geography {
+
+    private int locationId;
+
+    private String locationName;
+
+    private String subdivisionName;
+
+    private String countryName;
+
+    private String unLocode;
+}
