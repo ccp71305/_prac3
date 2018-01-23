@@ -28,7 +28,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
 public class PartyValidations {
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
-  private final String dotRegex = "^[\\.]*$"; //checks only '.' and spaces
+  private final String dotRegex = "^[\\.]*$"; // checks only '.' and spaces
 
   private BookingLocator bookingLocator;
   private NetworkParticipantServiceClient networkParticipantServiceClient;
@@ -41,6 +41,7 @@ public class PartyValidations {
     this.networkParticipantServiceClient = networkParticipantServiceClient;
   }
 
+  // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
   public List<ValidationError> checkPartyRoleCount(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
@@ -85,11 +86,12 @@ public class PartyValidations {
     return errors;
   }
 
+  // get count per role
   private long getPartyCount(List<BRTransactionParty> parties, PartyRole partyRole) {
     return parties.stream().filter(p -> p.getPartyRole() == partyRole).count();
   }
 
-  // Rule - 221030
+  // Rule - 221030 -- Booker  mandatory check
   public List<ValidationError> checkBookerExists(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
@@ -103,7 +105,7 @@ public class PartyValidations {
     return errors;
   }
 
-  // Rule - 215053
+  // Rule - 215053 - carrier mandatory check
   public List<ValidationError> checkCarrierExists(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
@@ -117,6 +119,7 @@ public class PartyValidations {
     return errors;
   }
 
+  // Rule - 200771 - Either Shipper or Freight Forwarder must be provided
   public List<ValidationError> checkShipperFreightForwarderExists(
       Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
@@ -137,7 +140,8 @@ public class PartyValidations {
     return errors;
   }
 
-  // Rule - 200773
+  // Rule - 200773 - A Party Identifier (INTTRA Assigned Code, or Registered Customer Alias) must be
+  // provided for Shipper or Freight Forwarder
   public List<ValidationError> checkShipperFreightForwarderPartyId(
       Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
@@ -167,15 +171,14 @@ public class PartyValidations {
     return errors;
   }
 
+  // check party rules
   public List<ValidationError> checkParties(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     List<BRTransactionParty> parties = ((BookingRequestContract) contract).getPartyList();
 
-
-
     for (BRTransactionParty party : parties) {
 
-      // check party Enumeration
+      // Rule - 228003 - check party Enumeration
       errors = checkPartyRole(party, errors, acceptedParties());
 
       // validate party
@@ -187,6 +190,7 @@ public class PartyValidations {
     return errors;
   }
 
+  // set of accepted party types in Booking
   private Set<PartyRole> acceptedParties() {
     Set<PartyRole> acceptedPartyRoles = new HashSet<>();
     acceptedPartyRoles.add(Carrier);
@@ -213,7 +217,9 @@ public class PartyValidations {
     if (brTransactionParty.getPartyRole() != Booker
         && brTransactionParty.getPartyRole() != Carrier) {
 
-      // Rule - 215066
+      // Rule - 215066 - One of Party Identifier (Partner Alias, INTTRA Company ID, DUNS Number,
+      // Passthrough Code)
+      // or Party Name is required, if the party is present in the transaction.
       errors = checkPartyIdentifierExists(brTransactionParty, errors);
 
       // Rule - 215067 -- validate other parties INTTRA company id
@@ -381,7 +387,7 @@ public class PartyValidations {
       List<ValidationError> errors, List<String> phones, PartyRole partyRole, String name) {
     for (String phoneNumber : phones) {
 
-      // Rule 200133
+      // Rule 200133 - Party Information Contact Phone Number length cannot exceed 512 characters.
       if (phoneNumber.length() > 512) {
         errors.add(
             new ValidationError(
@@ -399,7 +405,8 @@ public class PartyValidations {
                         phoneNumber.length()))));
       }
 
-      // Rule 200134
+      // Rule 200134 - Party Information Contact Phone numbers cannot consist entirely of dots ('.')
+      // and spaces
       if (phoneNumber.matches(dotRegex)) {
         errors.add(
             new ValidationError(
@@ -413,7 +420,7 @@ public class PartyValidations {
     return errors;
   }
 
-  // Rule - 200135
+  // Rule - 200135 - Party Information Contact Email Address length cannot exceed 512 characters.
   public List<ValidationError> checkEmail(
       List<ValidationError> errors,
       List<String> emails,
@@ -448,7 +455,8 @@ public class PartyValidations {
       List<ValidationError> errors, List<String> faxes, PartyRole partyRole, String name) {
     for (String fax : faxes) {
 
-      // Validation Rule 200137
+      // Validation Rule 200137 - Party Information Contact Fax Number length cannot exceed 512
+      // characters.
       if (fax.length() > 512) {
         errors.add(
             new ValidationError(
@@ -465,11 +473,24 @@ public class PartyValidations {
                         "actualLength",
                         fax.length()))));
       }
+
+      // Rule 200138 - Party Information Contact Fax numbers cannot consist entirely of dots ('.')
+      // and spaces.
+      if (fax.matches(dotRegex)) {
+        errors.add(
+            new ValidationError(
+                "PV-21",
+                messages.resolveMessage(
+                    "PV-21",
+                    MessageSupport.newELContext(
+                        "partyRole", partyRole, "fax", fax, "contactName", name))));
+      }
     }
     return errors;
   }
 
-  // validation rule - 200132
+  // validation rule - 200132 - At least one of Email, Phone or Fax must be provided for Party
+  // Information Contact.
   public List<ValidationError> checkAnyOneContactExists(
       List<ValidationError> errors, Contact contact, PartyRole partyRole, String key) {
 
@@ -489,7 +510,8 @@ public class PartyValidations {
     return errors;
   }
 
-  // validation rule - 200140
+  // validation rule - 200140 - When Party Notification Contact is provided at least one Email is
+  // required per Notification Contact.
   public List<ValidationError> checkAnyOneEmailExists(
       List<ValidationError> errors, Contact contact, PartyRole partyRole, String key) {
 
@@ -507,7 +529,8 @@ public class PartyValidations {
     return errors;
   }
 
-  // Rule - 200407
+  // Rule - 200407 - When Message Recipient Party is provided, at least one Notification Contact and
+  // Communication Email is required per Notification Contact.
   public List<ValidationError> checkMessageRecipientPartyNotificationContact(
       List<ValidationError> errors, BRTransactionParty party) {
     if (party.getPartyRole() == MessageRecipient
@@ -523,7 +546,8 @@ public class PartyValidations {
     return errors;
   }
 
-  // Rule - 200131
+  // Rule - 200131 - Party Information Contact Name cannot consist entirely of dots ('.') and
+  // spaces.
   public List<ValidationError> checkContactName(
       List<ValidationError> errors, Contact contact, PartyRole partyRole) {
     if (contact.getName().matches(dotRegex)) {
@@ -531,13 +555,15 @@ public class PartyValidations {
           new ValidationError(
               "PV-16",
               messages.resolveMessage(
-                  "PV-16",                  MessageSupport.newELContext(
+                  "PV-16",
+                  MessageSupport.newELContext(
                       "partyRole", partyRole, "contactName", contact.getName()))));
     }
     return errors;
   }
 
-  // Rule -200130
+  // Rule -200130 - Party Information Contact Name is required when party information contact
+  // details (e.g. Phone, Fax or Email) are provided.
   public List<ValidationError> checkContactNameExists(
       List<ValidationError> errors, Contact contact, PartyRole partyRole) {
 
