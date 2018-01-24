@@ -153,15 +153,15 @@ public class PartyValidations {
     BRTransactionParty forwarder =
         parties.stream().filter(f -> f.getPartyRole() == Forwarder).findFirst().orElse(null);
     if (bookingRequestContract.getBookingState() != BookingRequestStateType.BookingCancellation) {
-      if ((shipper != null
-              && ((shipper.getPartyINTTRACompanyId() == null
-                  || shipper.getPartyINTTRACompanyId().isEmpty()
-                      && (shipper.getPartyAlias() == null || shipper.getPartyAlias().isEmpty())))
-          || (forwarder != null
-              && ((forwarder.getPartyINTTRACompanyId() == null
+      if ((shipper == null
+          || ((shipper.getPartyINTTRACompanyId() == null
+              || shipper.getPartyINTTRACompanyId().isEmpty())
+                  && (shipper.getPartyAlias() == null || shipper.getPartyAlias().isEmpty())))
+          && (forwarder == null
+              || ((forwarder.getPartyINTTRACompanyId() == null
                       || forwarder.getPartyINTTRACompanyId().isEmpty())
                   && (forwarder.getPartyAlias() == null
-                      || forwarder.getPartyAlias().isEmpty()))))) {
+                      || forwarder.getPartyAlias().isEmpty())))) {
         errors.add(
             new ValidationError(
                 "PV-10", messages.resolveMessage("PV-10", MessageSupport.newELContext())));
@@ -275,7 +275,10 @@ public class PartyValidations {
             || brTransactionParty.getPartyName().isEmpty())) {
       errors.add(
           new ValidationError(
-              "PV-11", messages.resolveMessage("PV-11", MessageSupport.newELContext())));
+              "PV-11",
+              messages.resolveMessage(
+                  "PV-11",
+                  MessageSupport.newELContext("partyRole", brTransactionParty.getPartyRole()))));
     }
 
     return errors;
