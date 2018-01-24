@@ -156,12 +156,12 @@ public final class TestSupport {
 
     private static boolean isClassPrimitiveOrEnum(Class className){
         return (className.isPrimitive() || className.isEnum()
-            || className.getTypeName().toUpperCase().equals(Integer.class.getName().toUpperCase())
-            || className.getTypeName().toUpperCase().equals(String.class.getName().toUpperCase())
-            || className.getTypeName().toUpperCase().equals(BigDecimal.class.getName().toUpperCase())
-            || className.getTypeName().toUpperCase().equals(BigInteger.class.getName().toUpperCase())
-            || className.getTypeName().toUpperCase().equals(Double.class.getName().toUpperCase())
-            || className.getTypeName().toUpperCase().equals(Boolean.class.getName().toUpperCase()));
+            || className.getTypeName().equalsIgnoreCase(Integer.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(String.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(BigDecimal.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(BigInteger.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(Double.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(Boolean.class.getTypeName()));
     }
 
 
@@ -188,18 +188,18 @@ public final class TestSupport {
             }
         } else if (classObject.isEnum()) {
             resultObj = TestSupport.getRandomEnumValue(classObject);
-        } else if (classObject.getTypeName().toUpperCase().equals(Integer.class.getTypeName().toUpperCase())) {
+        } else if (classObject.getTypeName().equalsIgnoreCase(String.class.getTypeName())) {
             resultObj = TestSupport.getRandomNumber();
-        } else if (classObject.getTypeName().toUpperCase().equals(BigInteger.class.getTypeName().toUpperCase())) {
+        } else if (classObject.getTypeName().equalsIgnoreCase(BigInteger.class.getTypeName())) {
             resultObj = BigInteger.valueOf(TestSupport.getRandomNumber());
-        } else if (classObject.getTypeName().toUpperCase().equals(BigDecimal.class.getTypeName().toUpperCase())) {
+        } else if (classObject.getTypeName().equalsIgnoreCase(BigDecimal.class.getTypeName())) {
             resultObj = BigDecimal.valueOf(TestSupport.getRandomDoubleValue());
-        } else if (classObject.getTypeName().toUpperCase().equals("LONG")) {
+        } else if (classObject.getTypeName().equalsIgnoreCase(Long.class.getSimpleName())) {
             resultObj = Long.valueOf(TestSupport.getRandomNumber());
-        } else if (classObject.getTypeName().toUpperCase().equals("DOUBLE")) {
+        } else if (classObject.getTypeName().equalsIgnoreCase(Double.class.getSimpleName())) {
             resultObj = TestSupport.getRandomDoubleValue();
-        } else if (classObject.getTypeName().toUpperCase().equals("BOOLEAN")) {
-            resultObj = true;
+        } else if (classObject.getTypeName().equalsIgnoreCase(Boolean.class.getSimpleName())) {
+        resultObj = true;
         } else if (classObject.equals(List.class)) {
             resultObj = null;
         } else if (classObject.getName().contains("com.inttra.mercury.booking.model")) {
