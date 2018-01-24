@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.resources;
 
+import com.inttra.mercury.booking.model.Contract;
 import javax.inject.Inject;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -64,16 +65,16 @@ public class BookingResource {
     @POST
     @Path("/")
     public BookingResponse<BookingResult> handle(
-        @Context SecurityContext sc, @Valid BookingRequestContract i) throws Exception {
+        @Context SecurityContext sc, @Valid Contract contract) throws Exception {
     	// XXX the type of the contract parameter is incorrect, can only handle request/amend/cancel
-        BookingResult bookingResult = bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), i);
+        BookingResult bookingResult = bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract);
         return new BookingResponse<BookingResult>(bookingResult);
     }
 
     @Timed
     @POST
     @Path("/request")
-    public Response request(@Context SecurityContext sc, BookingRequestContract contract) throws Exception {
+    public Response request(@Context SecurityContext sc, Contract contract) throws Exception {
     	contract.setBookingState(BookingRequestStateType.BookingRequest);
         return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract)).build();
     }

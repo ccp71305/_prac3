@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.service;
 
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import java.time.OffsetDateTime;
 import java.util.Date;
@@ -292,7 +293,8 @@ public class BookingService {
         return replace(contract, context);
     }
 
-    BookingResult request(Contract contract, ValidationContext context) throws Exception {
+     public BookingResult request(InttraPrincipal actor,BookingRequestContract contract) throws Exception {
+         ValidationContext context = buildValidationContext(actor, contract);
         return create(contract, context, BookingState.REQUEST);
     }
 
@@ -393,7 +395,7 @@ public class BookingService {
                     return replace(contract, context);
 
                 case REQUEST:
-                    return request(contract, context);
+                    return request((BookingRequestContract) contract, context);
 
                 case CONFIRM:
                     return confirm(contract, context);
