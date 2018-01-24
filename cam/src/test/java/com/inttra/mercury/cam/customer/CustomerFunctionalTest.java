@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.core.model.Geography;
-import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerSearchService;
@@ -14,6 +13,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,7 +62,8 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     public void shouldAddCustomersWithParentChildRelation() throws Exception {
         //given
         String customersJson = readFile("parent_child_customers.json", getClass());
-        List<Customer> customers = objectMapper.readValue(customersJson, new TypeReference<List<Customer>>() {});
+        List<Customer> customers = objectMapper.readValue(customersJson, new TypeReference<List<Customer>>() {
+        });
         customers.forEach(customerService::addCustomer);
         NODE_RULE.refresh();
 
@@ -85,7 +86,8 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     public void shouldFilterOutResults() throws Exception {
         //given
         String customersJson = readFile("customers_list.json", getClass());
-        List<Customer> customers = objectMapper.readValue(customersJson, new TypeReference<List<Customer>>() {});
+        List<Customer> customers = objectMapper.readValue(customersJson, new TypeReference<List<Customer>>() {
+        });
         customers.forEach(customerService::addCustomer);
         NODE_RULE.refresh();
 
@@ -95,7 +97,7 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
                 resources.target("/customers")
                         .queryParam("onlyGlobal", "true")
                         .queryParam("input", inputQuery)
-                .request().header("Authorization", "Bearer TOKEN").get());
+                        .request().header("Authorization", "Bearer TOKEN").get());
 
         //then
         assertThat(searchResponse.getStatus()).isEqualTo(200);
@@ -131,6 +133,27 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     }
 
     @Test
+    public void shouldReturnCustomerByMultipleKeys() throws Exception {
+        //given
+        Customer customer1 = customerService.addCustomer(getCustomer("ALIAS-TEST1"));
+        Customer customer2 = customerService.addCustomer(getCustomer("ALIAS-TEST2"));
+        Customer customer3 = customerService.addCustomer(getCustomer("ALIAS-TEST3"));
+        List<String> customerKeys = Arrays.asList(customer1.getCustomerKey(), customer2.getCustomerKey(), customer3.getCustomerKey(), "");
+
+        //when
+        HttpResponse getByKeyResponse = executeRequest(() -> resources.target("/customers/getbulk")
+                .request().header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(customerKeys)));
+
+        //then
+        assertThat(getByKeyResponse.getStatus()).isEqualTo(200);
+        List<Customer> customersByKeys = fromJson(getByKeyResponse.getBody(), new TypeReference<List<Customer>>() {
+        });
+        assertThat(customersByKeys).hasSize(3)
+                .containsOnly(customer1, customer2, customer3);
+    }
+
+    @Test
     public void shouldReturnCustomerByAlias() throws Exception {
         //given
         String customersJson = readFile("get_customer_by_alias_source.json", getClass());
@@ -156,15 +179,7 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     @Test
     public void shouldFailAddingSameAliasCustomers() throws Exception {
         //given
-        Customer customer = Customer.builder()
-                .alias("SAME ALIAS")
-                .name("NAME")
-                .address(Address.builder()
-                        .street1("Street1")
-                        .city("NY")
-                        .country("USA")
-                        .build())
-                .build();
+        Customer customer = getCustomer("SAME ALIAS");
         customerService.addCustomer(customer);
 
         //when
@@ -178,15 +193,32 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         assertThat(submitResponse.getBody()).contains("Alias already exists.");
     }
 
-    private void setUpNetworkParticipantService() {
-        NetworkParticipant controllingBranchParticipant = new NetworkParticipant();
-        controllingBranchParticipant.setGlobalParentId(GLOBAL_PARTICIPANT_ID);
-        controllingBranchParticipant.setId(100);
-        controllingBranchParticipant.setName("TEST me");
-        given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(COMPANY_ID))
-                .willReturn(Optional.of(controllingBranchParticipant));
-        given(networkParticipantClientMock.getGlobalParticipantId(COMPANY_ID))
-                .willReturn(GLOBAL_PARTICIPANT_ID);
+    @Test
+    public void shouldSuccessfullyImportCustomers() throws Exception {
+        //given
+        String request = readFile("upload/success_customer_import_request.json", getClass());
+        String expectedResponse = readFile("upload/success_customer_import_response.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/customers/import").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(response.getBody()).isEqualTo(expectedResponse);
+    }
+
+    private Customer getCustomer(String alias) {
+        return Customer.builder()
+                .alias(alias)
+                .name("NAME")
+                .address(Address.builder()
+                        .street1("Street1")
+                        .city("NY")
+                        .country("USA")
+                        .build())
+                .build();
     }
 
     private Customer ignoreUniqueIds(Customer actual) {

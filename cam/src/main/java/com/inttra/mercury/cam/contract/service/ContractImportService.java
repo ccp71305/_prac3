@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 
 import static com.inttra.mercury.cam.excel.ExcelRow.fromWorksheet;
+import static java.util.Collections.singletonList;
+import static java.util.Collections.singletonMap;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
@@ -29,6 +31,7 @@ import static java.util.stream.Collectors.toMap;
 public class ContractImportService {
     private static final int RECORDS_THRESHOLD = 1000;
     private static final int HEADER_SIZE = 2;
+    public static final Integer GLOBAL_ERROR = -1;
 
     private final ContractService contractService;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
@@ -46,7 +49,7 @@ public class ContractImportService {
         List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
 
         if (excelRows.size() > RECORDS_THRESHOLD) {
-            throw new ExcelRowsThresholdExceeded(String.format("Maximum number of rows allowed %s, but was %s", RECORDS_THRESHOLD, excelRows.size()));
+            return new ImportResult(workbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(String.format("Maximum number of rows allowed %s, but was %s", RECORDS_THRESHOLD, excelRows.size()))));
         }
 
         List<ExcelRow> contractRows = collectSignificantRows(excelRows);

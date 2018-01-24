@@ -21,25 +21,32 @@ import javax.validation.constraints.Size;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDBDocument
 public class Address {
+    public static final int STREET1_MAX = 50;
+    public static final int STREET2_MAX = 50;
+    public static final int CITY_MAX = 256;
+    public static final int STATE_MAX = 70;
+    public static final int COUNTRY_MAX = 70;
+    public static final int POSTAL_CODE_MAX = 17;
+
     @NotBlank
-    @Size(max = 50)
+    @Size(max = STREET1_MAX)
     private String street1;
 
-    @Size(max = 50)
+    @Size(max = STREET2_MAX)
     private String street2;
 
     @NotBlank
-    @Size(max = 256)
+    @Size(max = CITY_MAX)
     private String city;
 
-    @Size(max = 70)
+    @Size(max = STATE_MAX)
     private String subdivision;
 
     @NotBlank
-    @Size(max = 70)
+    @Size(max = COUNTRY_MAX)
     private String country;
 
-    @Size(max = 17)
+    @Size(max = POSTAL_CODE_MAX)
     private String postalCode;
 
     private Integer geoLocationId;

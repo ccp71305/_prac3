@@ -9,8 +9,6 @@ import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -19,7 +17,6 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@RunWith(MockitoJUnitRunner.class)
 public class ContractRecordParserTest {
     public static final String SCAC = "MAEU";
     

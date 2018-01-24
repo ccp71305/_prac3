@@ -135,6 +135,4 @@ public class ForecastResource {
             throw new BadRequestException(e.getMessage(), e);
         }
     }
-
-
 }

@@ -5,6 +5,7 @@ import com.google.common.io.Resources;
 import com.google.inject.Module;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchNodeRule;
 import com.inttra.mercury.cam.guice.ElasticSearchModule;
 import io.dropwizard.auth.AuthValueFactoryProvider;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static java.util.Collections.singletonList;
+import static org.mockito.BDDMockito.given;
 
 public class CustomerTestFixture extends TestDataContext {
     @ClassRule
@@ -69,5 +71,16 @@ public class CustomerTestFixture extends TestDataContext {
         } catch (IOException e) {
             throw new RuntimeException(e.getMessage());
         }
+    }
+
+    protected void setUpNetworkParticipantService() {
+        NetworkParticipant controllingBranchParticipant = new NetworkParticipant();
+        controllingBranchParticipant.setGlobalParentId(GLOBAL_PARTICIPANT_ID);
+        controllingBranchParticipant.setId(100);
+        controllingBranchParticipant.setName("TEST me");
+        given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(COMPANY_ID))
+                .willReturn(Optional.of(controllingBranchParticipant));
+        given(networkParticipantClientMock.getGlobalParticipantId(COMPANY_ID))
+                .willReturn(GLOBAL_PARTICIPANT_ID);
     }
 }

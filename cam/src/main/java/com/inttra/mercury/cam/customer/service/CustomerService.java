@@ -17,6 +17,7 @@ import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -101,6 +102,10 @@ public class CustomerService {
                     .filter(customer -> Objects.equals(customer.getGlobalManagingParticipantId(), globalParticipantId));
         }
         return Optional.empty();
+    }
+
+    public List<Customer> getByKeys(List<String> customerKeys) {
+        return customerDao.findByKeys(customerKeys);
     }
 
     private void checkAliasDoesNotExist(Integer globalParticipantId, String alias) {

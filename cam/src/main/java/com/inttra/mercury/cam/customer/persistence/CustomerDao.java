@@ -7,11 +7,14 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
 import com.inttra.mercury.cam.customer.model.Customer;
+import org.apache.commons.lang3.StringUtils;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Singleton
 public class CustomerDao extends AbstractDynamoDBRepository<Customer, String> {
@@ -33,5 +36,20 @@ public class CustomerDao extends AbstractDynamoDBRepository<Customer, String> {
 
         List<Customer> result = query(queryExpression);
         return result.stream().findFirst();
+    }
+
+    public List<Customer> findByKeys(List<String> customerKeys) {
+        if (customerKeys.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<Customer> customers = customerKeys.stream()
+                .filter(StringUtils::isNotBlank)
+                .distinct()
+                .map(key -> {
+                    Customer customer = new Customer();
+                    customer.setCustomerKey(key);
+                    return customer;
+                }).collect(Collectors.toList());
+        return tableMapper.batchLoad(customers);
     }
 }

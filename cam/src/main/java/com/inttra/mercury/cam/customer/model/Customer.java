@@ -36,6 +36,8 @@ import static org.apache.commons.lang3.StringUtils.upperCase;
 @DynamoDBTable(tableName = "customer")
 public class Customer implements Versioned, Auditable {
     public static final String ALIAS_KEY_INDEX = "aliasKey-index";
+    public static final int NAME_MAX = 100;
+    public static final int ALIAS_MAX = 35;
 
     @JestId
     @DynamoDBHashKey
@@ -54,11 +56,11 @@ public class Customer implements Versioned, Auditable {
     private String managingParticipantName;
 
     @NotBlank
-    @Size(min=1, max = 100)
+    @Size(min=1, max = NAME_MAX)
     private String name;
 
     @NotBlank
-    @Size(min=1, max = 35)
+    @Size(min=1, max = ALIAS_MAX)
     private String alias;
 
     private boolean globalParent;
