@@ -13,6 +13,7 @@ import com.inttra.mercury.cam.customer.model.Customer;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.MatchPhrasePrefixQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.index.query.TermQueryBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
@@ -21,6 +22,7 @@ import org.elasticsearch.search.sort.SortOrder;
 @Singleton
 @Slf4j
 public class CustomerSearchService {
+    public static final int PREFIX_ITEMS_TO_MATCH = 1024;
     private final CachingCompanyToParticipantResolver companyToParticipantResolver;
     private final ElasticSearchRepository elasticSearchRepository;
     private final InttraSecurityContext userContext;
@@ -44,8 +46,8 @@ public class CustomerSearchService {
                 .filter(tenantQuery);
         if (StringUtils.isNotBlank(input)) {
             BoolQueryBuilder inputSearchQuery = QueryBuilders.boolQuery()
-                    .should(QueryBuilders.matchPhrasePrefixQuery("name", input))
-                    .should(QueryBuilders.matchPhrasePrefixQuery("alias", input));
+                    .should(getMatchQuery("name", input))
+                    .should(getMatchQuery("alias", input));
             mainQuery.must(inputSearchQuery);
         }
         if (onlyGlobalCustomers) {
@@ -63,5 +65,10 @@ public class CustomerSearchService {
         return elasticSearchRepository.search(ElasticSearchIndex.CUSTOMER.getIndexName(),
                 ElasticSearchIndex.CUSTOMER.getIndexType(),
                 query, Customer.class);
+    }
+
+    private MatchPhrasePrefixQueryBuilder getMatchQuery(String name, String input) {
+        return QueryBuilders.matchPhrasePrefixQuery(name, input)
+                .maxExpansions(PREFIX_ITEMS_TO_MATCH);
     }
 }
