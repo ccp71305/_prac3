@@ -19,7 +19,7 @@ public class ValidationPlanFactoryTest {
         HeaderLocationValidations headerLocationValidations = Mockito.mock(HeaderLocationValidations.class);
 
         ValidationPlanFactory factory =
-            new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations);
+                new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations);
 
         TestJsr303Rule input = new TestJsr303Rule();
         ValidationContext context = Mockito.mock(ValidationContext.class);
@@ -32,8 +32,6 @@ public class ValidationPlanFactoryTest {
         List<ValidationRule> rules = vp.getRules();
 
         Assert.assertNotNull(rules);
-        Assert.assertEquals(rules.size(), 1);
-
         List<ValidationError> errors = vp.apply(input, context);
 
         Assert.assertNotNull(errors);
