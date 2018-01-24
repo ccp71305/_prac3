@@ -6,14 +6,13 @@ import com.inttra.mercury.cam.core.validation.ContainerQuantity;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.excel.ContractNumber;
 import com.inttra.mercury.cam.excel.ExcelDataParseUtil;
-import com.inttra.mercury.cam.excel.ExcelRegexp;
+import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.regex.Matcher;
 
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INTERNAL_ERROR;
 import static com.inttra.mercury.cam.excel.ExcelDataParseUtil.parseYearAndWeek;
@@ -23,9 +22,6 @@ import static org.apache.commons.lang3.StringUtils.trim;
 import static org.apache.commons.lang3.StringUtils.trimToNull;
 
 public class SupplyRecordParser {
-    public static final String CARRIER_SCAC_INVALID = "Carrier %s is invalid.";
-    public static final String INVALID_CONTRACT_FORMAT = "Invalid contract number format.";
-    public static final String INVALID_RATE_TYPE = "Rate type is invalid";
     public static final String INVALID_CARRIER_SERVICE = "Invalid service for carrier '%s'.";
     public static final String CANNOT_GET_TRADE_LANE = "Port '%s' is not in service '%s'.";
 
@@ -34,7 +30,7 @@ public class SupplyRecordParser {
         List<String> errors = new ArrayList<>();
 
         String scacWithDescription = valueRow.getColumnValue(SupplyExcelRow.Column.CARRIER_SCAC);
-        row.setCarrierScac(getCarrierScac(scacWithDescription, errors));
+        ExcelDataParseUtil.getCarrierScac(scacWithDescription, errors).ifPresent(row::setCarrierScac);
 
         String contractNumberAndDates = valueRow.getColumnValue(SupplyExcelRow.Column.CONTRACT_ID);
         setContract(row, contractNumberAndDates, errors);
@@ -68,7 +64,7 @@ public class SupplyRecordParser {
         final Integer qty = getQty(trim(valueRow.getColumnValue(i)), errors);
         if (qty > 0) {
             String rateTypeRaw = fieldHeader.getColumnValue(i);
-            Optional<RateType> rateType = getRateType(rateTypeRaw, errors);
+            Optional<RateType> rateType = ExcelDataParseUtil.getRateType(rateTypeRaw);
             if (rateType.isPresent()) {
                 Optional<Integer> yearAndWeekOptional = getYearAndWeek(weekHeader, rateType.get(), i);
                 if (yearAndWeekOptional.isPresent()) {
@@ -77,17 +73,10 @@ public class SupplyRecordParser {
                 } else {
                     errors.add(INTERNAL_ERROR);
                 }
+            } else {
+                errors.add(String.format(ExcelErrorMessages.RATE_TYPE_INVALID, rateTypeRaw));
             }
 
-        }
-        return Optional.empty();
-    }
-
-    private Optional<RateType> getRateType(String rateTypeRaw, List<String> errors) {
-        try {
-            return Optional.of(RateType.valueOf(trim(rateTypeRaw)));
-        } catch (Exception e) {
-            errors.add(INVALID_RATE_TYPE);
         }
         return Optional.empty();
     }
@@ -100,7 +89,7 @@ public class SupplyRecordParser {
             row.setContractFrom(contractNumber.getEffectiveFrom());
             row.setContractTo(contractNumber.getEffectiveUntil());
         } catch (Exception e) {
-            errors.add(INVALID_CONTRACT_FORMAT);
+            errors.add(String.format(ExcelErrorMessages.CONTRACT_NUMBER_INVALID, contractNumberAndDates));
         }
     }
 
@@ -117,17 +106,6 @@ public class SupplyRecordParser {
             }
         }
         return 0;
-    }
-
-    private String getCarrierScac(String columnValue, List<String> errors) {
-        String scacWithDescription = trim(columnValue);
-        Matcher scacCodeMatcher = ExcelRegexp.CODE_WITH_DESCRIPTION_REGEX.matcher(scacWithDescription);
-        if (scacCodeMatcher.find()) {
-            return trim(scacCodeMatcher.group(1));
-        } else {
-            errors.add(String.format(CARRIER_SCAC_INVALID, scacWithDescription));
-        }
-        return null;
     }
 
     private Optional<Integer> getYearAndWeek(ExcelRow weekHeader, RateType rateType, int i) {

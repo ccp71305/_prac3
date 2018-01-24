@@ -21,8 +21,8 @@ public class ExcelRow {
         return cells.get(columnIndex) == null ? null : cells.get(columnIndex).getV();
     }
 
-    public String getColumnValue(int columnIndex, String defaultStr) {
-        return cells.get(columnIndex) == null ? defaultStr : cells.get(columnIndex).getV();
+    public Cell getCell(int index) {
+        return cells.get(index);
     }
 
     public static ExcelRow fromCells(int rowIndex, List<Cell> cells) {

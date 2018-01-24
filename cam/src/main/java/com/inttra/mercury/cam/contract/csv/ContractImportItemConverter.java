@@ -1,7 +1,7 @@
 package com.inttra.mercury.cam.contract.csv;
 
 import com.inttra.mercury.cam.contract.csv.model.ContractCsvRecord;
-import com.inttra.mercury.cam.contract.csv.model.ContractImportItem;
+import com.inttra.mercury.cam.contract.csv.model.ContractImportCsvItem;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportValidationError;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
@@ -18,15 +18,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.regex.Pattern;
+
+import static com.inttra.mercury.cam.excel.ExcelRegexp.CONTRACT_NUMBER_NO_DATES_REGEX;
 
 /**
  * Class is responsible for initial conversion and basic validation of csv record.
  * Single instance used for converting all records of single import.
  */
-public class ContractImportItemConverter implements Function<ContractCsvRecord, ContractImportItem> {
+public class ContractImportItemConverter implements Function<ContractCsvRecord, ContractImportCsvItem> {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("d/M/yyyy");
-    public static final Pattern CONTRACT_NUMBER_REGEX = Pattern.compile("[a-zA-Z0-9_. -]{1,35}");
 
     static final String CANNOT_PARSE_START_DATE = "Cannot parse start date, dd/MM/YYYY format is required";
     static final String CANNOT_PARSE_EXPIRATION_DATE = "Cannot parse expiration date, dd/MM/YYYY format is required";
@@ -49,7 +49,7 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
     }
 
     @Override
-    public ContractImportItem apply(ContractCsvRecord contractCsvRecord) {
+    public ContractImportCsvItem apply(ContractCsvRecord contractCsvRecord) {
         final List<ContractImportValidationError> validationErrors = new ArrayList<>();
 
         Contract contract = new Contract();
@@ -68,7 +68,7 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
 
         contract.setCommitments(getCommitments(contractCsvRecord, validationErrors));
 
-        return new ContractImportItem(contractCsvRecord, validationErrors, contract);
+        return new ContractImportCsvItem(contractCsvRecord, validationErrors, contract);
     }
 
     private List<Commitment> getCommitments(ContractCsvRecord contractCsvRecord, List<ContractImportValidationError> validationErrors) {
@@ -127,7 +127,7 @@ public class ContractImportItemConverter implements Function<ContractCsvRecord, 
 
     private void setContractNumber(String contractNumber, Contract contract, List<ContractImportValidationError> validationErrors) {
         if (StringUtils.isNotBlank(contractNumber)) {
-            if (!CONTRACT_NUMBER_REGEX.matcher(contractNumber).matches()) {
+            if (!CONTRACT_NUMBER_NO_DATES_REGEX.matcher(contractNumber).matches()) {
                 validationErrors.add(new ContractImportValidationError(ContractCsvRecord.CONTRACT_NUMBER, CONTRACT_NUMBER_WRONG_FORMAT));
             } else {
                 contract.setContractNumber(contractNumber);

@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.contract.csv;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.csv.model.ContractCsvRecord;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportInvalidRow;
-import com.inttra.mercury.cam.contract.csv.model.ContractImportItem;
+import com.inttra.mercury.cam.contract.csv.model.ContractImportCsvItem;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportValidationError;
 import com.inttra.mercury.cam.contract.exceptions.CsvImportValidationException;
 import com.inttra.mercury.cam.contract.model.Contract;
@@ -42,15 +42,15 @@ public class ContractsCsvReadService {
         this.commitmentsGrouper = commitmentsGrouper;
     }
 
-    public List<ContractImportItem> readContracts(Integer globalParticipantId, InputStream fileInputStream) throws NetworkParticipantNotFoundException {
+    public List<ContractImportCsvItem> readContracts(Integer globalParticipantId, InputStream fileInputStream) throws NetworkParticipantNotFoundException {
         List<ContractCsvRecord> records = contractCsvReader.read(fileInputStream);
-        List<ContractImportItem> contractsImportItems = convertToContractItems(records, globalParticipantId);
+        List<ContractImportCsvItem> contractsImportItems = convertToContractItems(records, globalParticipantId);
         validateDataAmbiguity(contractsImportItems);
         checkAllItemsValid(contractsImportItems);
         return commitmentsGrouper.groupCommitments(contractsImportItems);
     }
 
-    private List<ContractImportItem> convertToContractItems(List<ContractCsvRecord> records, Integer globalParticipantId) {
+    private List<ContractImportCsvItem> convertToContractItems(List<ContractCsvRecord> records, Integer globalParticipantId) {
         Map<String, NetworkParticipant> scacToParticipant = getScacToNetworkParticipantMap(globalParticipantId, records);
         return records.stream()
                 .map(new ContractImportItemConverter(customerService, globalParticipantId, scacToParticipant))
@@ -83,9 +83,9 @@ public class ContractsCsvReadService {
     }
 
 
-    private static void checkAllItemsValid(List<ContractImportItem> contractsImportItems) {
+    private static void checkAllItemsValid(List<ContractImportCsvItem> contractsImportItems) {
         final List<ContractImportInvalidRow> contractImportInvalidRows = contractsImportItems.stream()
-                .filter(ContractImportItem::isNotValid)
+                .filter(ContractImportCsvItem::isNotValid)
                 .map(ContractImportInvalidRow::new)
                 .collect(toList());
         if (!contractImportInvalidRows.isEmpty()) {
@@ -93,8 +93,8 @@ public class ContractsCsvReadService {
         }
     }
 
-    private void validateDataAmbiguity(List<ContractImportItem> contractsImportItems) {
-        Map<Contract, List<ContractImportItem>> contractToItems = contractsImportItems.stream().collect(groupingBy(ContractImportItem::getContract));
+    private void validateDataAmbiguity(List<ContractImportCsvItem> contractsImportItems) {
+        Map<Contract, List<ContractImportCsvItem>> contractToItems = contractsImportItems.stream().collect(groupingBy(ContractImportCsvItem::getContract));
         contractToItems.forEach((contract, contractItems) -> {
             long distinctScacCount = contractItems.stream()
                     .map(item -> item.getCsvRecord().getCarrierScac())

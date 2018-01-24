@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.contract.csv;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.csv.model.ContractImportItem;
+import com.inttra.mercury.cam.contract.csv.model.ContractImportCsvItem;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import org.junit.Test;
@@ -29,17 +29,17 @@ public class CommitmentsGrouperTest {
         Commitment commitment2 = createCommitment(RateType.FAK, 10);
         contract2.setCommitments(ImmutableList.of(commitment2));
 
-        List<ContractImportItem> contractImportItems = Stream.of(contract1, contract2)
-                .map(contract -> new ContractImportItem(null, null, contract))
+        List<ContractImportCsvItem> contractImportItems = Stream.of(contract1, contract2)
+                .map(contract -> new ContractImportCsvItem(null, null, contract))
                 .collect(Collectors.toList());
 
         //when
-        List<ContractImportItem> reducedContracts = commitmentsGrouper.groupCommitments(contractImportItems);
+        List<ContractImportCsvItem> reducedContracts = commitmentsGrouper.groupCommitments(contractImportItems);
 
         //then
         assertThat(reducedContracts).hasSize(2);
-        ContractImportItem firstRowContract = reducedContracts.get(0);
-        ContractImportItem secondRowContract = reducedContracts.get(1);
+        ContractImportCsvItem firstRowContract = reducedContracts.get(0);
+        ContractImportCsvItem secondRowContract = reducedContracts.get(1);
         assertThat(firstRowContract).isEqualTo(secondRowContract);
         assertThat(firstRowContract.getContract().getCommitments())
                 .containsExactlyElementsOf(secondRowContract.getContract().getCommitments());
@@ -56,17 +56,17 @@ public class CommitmentsGrouperTest {
         Commitment commitment2 = createCommitment(RateType.FAK, 10);
         contract2.setCommitments(ImmutableList.of(commitment2));
 
-        List<ContractImportItem> contractImportItems = Stream.of(contract1, contract2)
-                .map(contract -> new ContractImportItem(null, null, contract))
+        List<ContractImportCsvItem> contractImportItems = Stream.of(contract1, contract2)
+                .map(contract -> new ContractImportCsvItem(null, null, contract))
                 .collect(Collectors.toList());
 
         //when
-        List<ContractImportItem> reducedContracts = commitmentsGrouper.groupCommitments(contractImportItems);
+        List<ContractImportCsvItem> reducedContracts = commitmentsGrouper.groupCommitments(contractImportItems);
 
         //then
         assertThat(reducedContracts).hasSize(2);
-        ContractImportItem firstRowContract = reducedContracts.get(0);
-        ContractImportItem secondRowContract = reducedContracts.get(1);
+        ContractImportCsvItem firstRowContract = reducedContracts.get(0);
+        ContractImportCsvItem secondRowContract = reducedContracts.get(1);
         assertThat(firstRowContract).isNotEqualTo(secondRowContract);
         assertThat(firstRowContract.getContract().getCommitments())
                 .doesNotContainAnyElementsOf(secondRowContract.getContract().getCommitments());

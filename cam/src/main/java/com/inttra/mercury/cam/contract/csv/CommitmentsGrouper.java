@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.contract.csv;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.csv.model.ContractImportItem;
+import com.inttra.mercury.cam.contract.csv.model.ContractImportCsvItem;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,12 +18,12 @@ import java.util.Map;
 @Singleton
 public class CommitmentsGrouper {
 
-    public List<ContractImportItem> groupCommitments(List<ContractImportItem> contractImportItems) {
+    public List<ContractImportCsvItem> groupCommitments(List<ContractImportCsvItem> contractImportItems) {
         Map<Contract, List<Commitment>> contractToCommitments = getContractToCommitmentsMap(contractImportItems);
         return collectReducedContracts(contractImportItems, contractToCommitments);
     }
 
-    private List<ContractImportItem> collectReducedContracts(List<ContractImportItem> contracts, Map<Contract, List<Commitment>> contractToCommitments) {
+    private List<ContractImportCsvItem> collectReducedContracts(List<ContractImportCsvItem> contracts, Map<Contract, List<Commitment>> contractToCommitments) {
         contracts.forEach(item -> {
             List<Commitment> commitments = contractToCommitments.get(item.getContract());
             item.getContract().setCommitments(commitments);
@@ -31,10 +31,10 @@ public class CommitmentsGrouper {
         return contracts;
     }
 
-    private Map<Contract, List<Commitment>> getContractToCommitmentsMap(List<ContractImportItem> contracts) {
+    private Map<Contract, List<Commitment>> getContractToCommitmentsMap(List<ContractImportCsvItem> contracts) {
         final Map<Contract, List<Commitment>> contractToCommitments = new HashMap<>();
         contracts.stream()
-                .map(ContractImportItem::getContract)
+                .map(ContractImportCsvItem::getContract)
                 .forEach(contract -> {
                     List<Commitment> commitments = contractToCommitments.computeIfAbsent(contract,
                             (c) -> new ArrayList<>());

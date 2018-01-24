@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.clientconfig.ClientConfigurationResource;
 import com.inttra.mercury.cam.config.ContainerAllocationApplicationModule;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.config.DynamoTableCommand;
+import com.inttra.mercury.cam.contract.resources.ContractImportCsvResource;
 import com.inttra.mercury.cam.contract.resources.ContractImportResource;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
 import com.inttra.mercury.cam.customer.CustomerResource;

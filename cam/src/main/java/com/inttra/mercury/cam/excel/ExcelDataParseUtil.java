@@ -1,11 +1,14 @@
 package com.inttra.mercury.cam.excel;
 
+import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
+import java.util.List;
+import java.util.Optional;
 import java.util.regex.Matcher;
 
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CARRIER_SCAC_IS_INVALID;
@@ -35,7 +38,7 @@ public final class ExcelDataParseUtil {
         return new ContractNumber(number, toLocalDate(effectiveFrom), toLocalDate(effectiveUntil));
     }
 
-    private static LocalDate toLocalDate(String dateStr) {
+    public static LocalDate toLocalDate(String dateStr) {
         return StringUtils.isNotEmpty(dateStr) ? LocalDate.parse(dateStr, DATE_FORMATTER) : null;
     }
 
@@ -66,6 +69,27 @@ public final class ExcelDataParseUtil {
             return new YearAndWeek(Integer.valueOf(year), Integer.valueOf(week));
         } else {
             throw new RuntimeException(String.format(WEEK_YEAR_HEADER_INVALID, weekYearStr));
+        }
+    }
+
+    public static Optional<String> getCarrierScac(String columnValue, List<String> errors) {
+        columnValue = StringUtils.defaultIfBlank(columnValue, StringUtils.EMPTY);
+
+        String scacWithDescription = trim(columnValue);
+        Matcher scacCodeMatcher = ExcelRegexp.CODE_WITH_DESCRIPTION_REGEX.matcher(scacWithDescription);
+        if (!scacCodeMatcher.find()) {
+            errors.add(String.format(ExcelErrorMessages.CARRIER_SCAC_INVALID, scacWithDescription));
+            return Optional.empty();
+        }
+
+        return Optional.of(trim(scacCodeMatcher.group(1)));
+    }
+
+    public static Optional<RateType> getRateType(String rateTypeRaw) {
+        try {
+            return Optional.of(RateType.valueOf(trim(rateTypeRaw)));
+        } catch (Exception e) {
+            return Optional.empty();
         }
     }
 }

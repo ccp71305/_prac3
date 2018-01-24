@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.contract.csv;
 import com.amazonaws.util.StringInputStream;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.cam.contract.csv.model.ContractCsvRecord;
-import com.inttra.mercury.cam.contract.csv.model.ContractImportItem;
+import com.inttra.mercury.cam.contract.csv.model.ContractImportCsvItem;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportValidationError;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -53,7 +53,7 @@ public class ContractImportItemConverterTest {
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
-        ContractImportItem contractImportItem = converter.apply(contractCsvRecord);
+        ContractImportCsvItem contractImportItem = converter.apply(contractCsvRecord);
 
         //then
         assertThat(contractImportItem.getValidationErrors()).isEmpty();
@@ -66,7 +66,7 @@ public class ContractImportItemConverterTest {
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
-        ContractImportItem contractImportItem = converter.apply(contractCsvRecord);
+        ContractImportCsvItem contractImportItem = converter.apply(contractCsvRecord);
 
         //then
         assertThat(contractImportItem.getValidationErrors()).containsOnly(
@@ -80,7 +80,7 @@ public class ContractImportItemConverterTest {
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
-        ContractImportItem contractImportItem = converter.apply(contractCsvRecord);
+        ContractImportCsvItem contractImportItem = converter.apply(contractCsvRecord);
 
         //then
         assertThat(contractImportItem.getValidationErrors()).containsOnly(
@@ -94,7 +94,7 @@ public class ContractImportItemConverterTest {
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
-        ContractImportItem contractImportItem = converter.apply(contractCsvRecord);
+        ContractImportCsvItem contractImportItem = converter.apply(contractCsvRecord);
 
         //then
         assertThat(contractImportItem.getValidationErrors()).containsOnly(
@@ -108,7 +108,7 @@ public class ContractImportItemConverterTest {
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
-        ContractImportItem contractImportItem = converter.apply(contractCsvRecord);
+        ContractImportCsvItem contractImportItem = converter.apply(contractCsvRecord);
 
         //then
         assertThat(contractImportItem.getValidationErrors()).containsOnly(
@@ -123,7 +123,7 @@ public class ContractImportItemConverterTest {
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
-        ContractImportItem contractImportItem = converter.apply(contractCsvRecord);
+        ContractImportCsvItem contractImportItem = converter.apply(contractCsvRecord);
 
         //then
         assertThat(contractImportItem.getValidationErrors()).containsOnly(
@@ -139,7 +139,7 @@ public class ContractImportItemConverterTest {
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
-        ContractImportItem contractImportItem = converter.apply(contractCsvRecord);
+        ContractImportCsvItem contractImportItem = converter.apply(contractCsvRecord);
 
         //then
         assertThat(contractImportItem.getValidationErrors()).containsOnly(
@@ -154,7 +154,7 @@ public class ContractImportItemConverterTest {
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
-        ContractImportItem contractImportItem = converter.apply(contractCsvRecord);
+        ContractImportCsvItem contractImportItem = converter.apply(contractCsvRecord);
 
         //then
         assertThat(contractImportItem.getValidationErrors()).containsOnly(
@@ -169,7 +169,7 @@ public class ContractImportItemConverterTest {
         ContractCsvRecord contractCsvRecord = getCsvRecord(csvRow);
 
         //when
-        ContractImportItem contractImportItem = converter.apply(contractCsvRecord);
+        ContractImportCsvItem contractImportItem = converter.apply(contractCsvRecord);
 
         //then
         assertThat(contractImportItem.getValidationErrors()).containsOnly(

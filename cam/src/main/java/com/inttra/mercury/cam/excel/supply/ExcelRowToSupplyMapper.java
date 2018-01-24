@@ -11,6 +11,7 @@ import com.inttra.mercury.cam.core.model.TradeLane;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.RatedWeeklyQuantity;
@@ -134,7 +135,7 @@ public class ExcelRowToSupplyMapper {
         if (carrierOptional.isPresent()) {
             details.setCarrierParticipantId(carrierOptional.get().getId());
         } else {
-            errors.add(String.format(SupplyRecordParser.CARRIER_SCAC_INVALID, supplyExcelRow.getCarrierScac()));
+            errors.add(String.format(ExcelErrorMessages.CARRIER_SCAC_INVALID, supplyExcelRow.getCarrierScac()));
         }
     }
 }

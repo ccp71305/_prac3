@@ -8,7 +8,7 @@ import java.util.List;
 
 @Data
 @AllArgsConstructor
-public class ContractImportItem {
+public class ContractImportCsvItem {
     private final ContractCsvRecord csvRecord;
     private final List<ContractImportValidationError> validationErrors;
     private final Contract contract;
