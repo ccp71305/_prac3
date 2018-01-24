@@ -111,6 +111,7 @@ public final class TestSupport {
                 TestSupport.getRandomDoubleValue());
     }
 
+    /** Generate a Object for a given class */
     public static Object getObject(Class objectClass) throws Exception {
 
         Method setMethod;
