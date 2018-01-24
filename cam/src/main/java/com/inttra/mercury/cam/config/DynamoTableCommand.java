@@ -24,6 +24,7 @@ import com.inttra.mercury.cam.config.ddbmigrations.PortNameSplitMigration;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.model.ContractTracker;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.model.CustomerReference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.config.ParameterStoreConfigTransform;
@@ -96,13 +97,14 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
         ProvisionedThroughput throughput = new ProvisionedThroughput(5L, 5L);
 
         List<CreateTableRequest> creationRequests = new ArrayList<>();
-        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Forecast.class, false));
-        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Contract.class, false));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Forecast.class, true));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Contract.class, true));
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Supply.class, false));
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, ClientConfiguration.class, false));
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, BookingNotice.class, false));
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, ContractTracker.class, false));
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Customer.class, true));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, CustomerReference.class, false));
 
         Map<String, Boolean> tableNameToCreated = creationRequests.parallelStream()
                 .map(createTableRequest -> {
