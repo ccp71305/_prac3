@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.model.INTTRABookingRequest.Types;
+package com.inttra.mercury.booking.model.request.types;
 
 public enum BRReferenceType {
     FreightTariffNumber,

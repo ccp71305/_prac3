@@ -6,13 +6,12 @@ import javax.validation.ValidatorFactory;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
-import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.service.BookingLocator;

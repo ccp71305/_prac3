@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
+package com.inttra.mercury.booking.model.request.artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
@@ -7,12 +7,9 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PartyIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

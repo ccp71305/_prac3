@@ -2,9 +2,9 @@ package com.inttra.mercury.booking.util;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import java.util.Locale;
 import java.util.MissingResourceException;

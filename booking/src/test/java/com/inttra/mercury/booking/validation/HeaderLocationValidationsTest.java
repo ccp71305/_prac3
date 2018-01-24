@@ -2,9 +2,8 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionLocation;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
 import com.inttra.mercury.booking.util.MessageSupport;
 import org.junit.After;
 import org.junit.Assert;
@@ -17,10 +16,9 @@ import javax.validation.ValidatorFactory;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
-import static com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionLocationType.PlaceOfDelivery;
-import static com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionLocationType.PlaceOfReceipt;
+import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.PlaceOfDelivery;
+import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.PlaceOfReceipt;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingCancellation;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingRequest;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.UNLOC;

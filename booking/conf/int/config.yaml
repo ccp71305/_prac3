@@ -44,9 +44,9 @@ serviceDefinitions:
   - name: network-participant
     uri: https://api-alpha.inttra.com
   - name: geography
-    uri: https://api-alpha.alpha.inttra.com
+    uri: https://api-alpha.inttra.com
   - name: alias
-    uri: https://api-alpha.alpha.inttra.com
+    uri: https://api-alpha.inttra.com
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

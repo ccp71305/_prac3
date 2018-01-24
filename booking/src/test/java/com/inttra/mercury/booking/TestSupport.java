@@ -121,11 +121,7 @@ public final class TestSupport {
         String fieldName = "";
 
         try {
-            if (objectClass.isPrimitive()
-                || objectClass.equals(String.class)
-                || objectClass.isEnum()
-                || objectClass.equals(BigInteger.class)
-                || objectClass.equals(BigDecimal.class)) {
+            if (isClassPrimitiveOrEnum(objectClass) ) {
                 resultObj = getData(objectClass, "");
                 return resultObj;
             } else {
@@ -137,11 +133,7 @@ public final class TestSupport {
                     fieldName = field.getName();
 
                     try {
-                        if (field.getType().isPrimitive()
-                            || field.getType().equals(String.class)
-                            || field.getType().isEnum()
-                            || field.getType().equals(BigInteger.class)
-                            || field.getType().equals(BigDecimal.class)) {
+                        if (isClassPrimitiveOrEnum(field.getType())) {
                             resultObj = getData(field.getType(), field.getName());
                         } else if (field.getType().equals(List.class)) {
                             resultObj = getListObject(field);
@@ -161,6 +153,18 @@ public final class TestSupport {
 
         return object;
     }
+
+    private static boolean isClassPrimitiveOrEnum(Class className){
+        return (className.isPrimitive() || className.isEnum()
+            || className.getTypeName().equalsIgnoreCase(Integer.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(String.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(BigDecimal.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(BigInteger.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(Double.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(Boolean.class.getTypeName()));
+    }
+
+
 
     private static List<Field> getAllFields(List<Field> fields, Class<?> type) {
         fields.addAll(Arrays.asList(type.getDeclaredFields()));
@@ -184,18 +188,18 @@ public final class TestSupport {
             }
         } else if (classObject.isEnum()) {
             resultObj = TestSupport.getRandomEnumValue(classObject);
-        } else if (classObject.equals(Integer.class)) {
+        } else if (classObject.getTypeName().equalsIgnoreCase(String.class.getTypeName())) {
             resultObj = TestSupport.getRandomNumber();
-        } else if (classObject.equals(BigInteger.class)) {
+        } else if (classObject.getTypeName().equalsIgnoreCase(BigInteger.class.getTypeName())) {
             resultObj = BigInteger.valueOf(TestSupport.getRandomNumber());
-        } else if (classObject.equals(BigDecimal.class)) {
+        } else if (classObject.getTypeName().equalsIgnoreCase(BigDecimal.class.getTypeName())) {
             resultObj = BigDecimal.valueOf(TestSupport.getRandomDoubleValue());
-        } else if (classObject.equals(Long.class)) {
+        } else if (classObject.getTypeName().equalsIgnoreCase(Long.class.getSimpleName())) {
             resultObj = Long.valueOf(TestSupport.getRandomNumber());
-        } else if (classObject.equals(Double.class)) {
+        } else if (classObject.getTypeName().equalsIgnoreCase(Double.class.getSimpleName())) {
             resultObj = TestSupport.getRandomDoubleValue();
-        } else if (classObject.equals(Boolean.class)) {
-            resultObj = true;
+        } else if (classObject.getTypeName().equalsIgnoreCase(Boolean.class.getSimpleName())) {
+        resultObj = true;
         } else if (classObject.equals(List.class)) {
             resultObj = null;
         } else if (classObject.getName().contains("com.inttra.mercury.booking.model")) {

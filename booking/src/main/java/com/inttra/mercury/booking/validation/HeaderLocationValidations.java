@@ -2,21 +2,17 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionLocation;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionLocationType;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
+import com.inttra.mercury.booking.model.request.types.BRTransactionLocationType;
 import com.inttra.mercury.booking.util.MessageSupport;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionLocationType.*;
+import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.*;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingCancellation;
 
 public class HeaderLocationValidations {
