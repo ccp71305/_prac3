@@ -3,6 +3,8 @@ package com.inttra.mercury.booking.service;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.util.CollectionSupport;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -42,6 +44,7 @@ public class BookingServiceTest {
         BookingEventRelay relay = Mockito.mock(BookingEventRelay.class);
         ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
         BookingAuthorizer authorizer = Mockito.mock(BookingAuthorizer.class);
+        GeographyService geographyService = Mockito.mock(GeographyService.class);
         BookingService bookingService =
             new BookingService(
                 platformService,
@@ -52,6 +55,7 @@ public class BookingServiceTest {
                 relay,
                 validationPlanFactory,
                 authorizer,
+                geographyService,
                 platformLocationService);
 
         return bookingService;

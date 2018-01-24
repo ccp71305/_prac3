@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
+import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import lombok.extern.slf4j.Slf4j;
 
@@ -32,6 +33,14 @@ public class GeographyServiceImpl implements GeographyService {
     public Optional<Geography> getByLocationCode(String code) {
         final Geography geography = client.get(path + "/" + code, null, Geography.class);
         return Optional.ofNullable(geography);
+    }
+
+    @Override
+    public Optional<Alias> getByAlias(String alias, int ownerId) {
+        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
+        params.putSingle("ownerId", ownerId);
+        final Alias al = client.get(path + "/aliases/" + alias,  params , Alias.class);
+        return Optional.ofNullable(al);
     }
 
     @Override

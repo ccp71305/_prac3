@@ -13,6 +13,7 @@ import java.util.UUID;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -56,6 +57,8 @@ public class BookingService {
 
     private BookingAuthorizer authorizer;
 
+    private GeographyService geographyService;
+
     private PlatformLocationService platformLocationService;
 
     private LocationEnrichment locationEnrichment;
@@ -70,6 +73,7 @@ public class BookingService {
         BookingEventRelay relay,
         ValidationPlanFactory validationPlanFactory,
         BookingAuthorizer authorizer,
+        GeographyService geographyService,
         PlatformLocationService platformLocationService) {
         this.platformService = platformService;
         this.bookingDetailDao = bookingDetailDao;
@@ -80,7 +84,8 @@ public class BookingService {
         this.validationPlanFactory = validationPlanFactory;
         this.authorizer = authorizer;
         this.platformLocationService = platformLocationService;
-        this.locationEnrichment = new LocationEnrichment(this.platformLocationService,this.platformService);
+        this.geographyService = geographyService;
+        this.locationEnrichment = new LocationEnrichment(this.geographyService,this.platformService);
 
     }
 
