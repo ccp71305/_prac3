@@ -74,8 +74,7 @@ public class BookingResource {
     @Timed
     @POST
     @Path("/request")
-    public Response request(@Context SecurityContext sc, Contract contract) throws Exception {
-    	contract.setBookingState(BookingRequestStateType.BookingRequest);
+    public Response request(@Context SecurityContext sc, BookingRequestContract contract) throws Exception {
         return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract)).build();
     }
 

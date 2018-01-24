@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.service;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.resources.BookingResponse;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.HashSet;
@@ -295,7 +296,15 @@ public class BookingService {
 
      public BookingResult request(InttraPrincipal actor,BookingRequestContract contract) throws Exception {
          ValidationContext context = buildValidationContext(actor, contract);
-        return create(contract, context, BookingState.REQUEST);
+         ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
+         List<ValidationError> errors = plan.apply(contract, context);
+
+         if(errors.isEmpty()) {
+             return create(contract, context, BookingState.REQUEST);
+         }
+         else{
+             return BookingResponse
+         }
     }
 
     ValidationContext buildValidationContext(InttraPrincipal actor, Contract contract)
@@ -368,44 +377,32 @@ public class BookingService {
     /** Generic entry point. */
     public BookingResult handle(InttraPrincipal actor, Contract contract) throws Exception {
 
-        ValidationContext context = buildValidationContext(actor, contract);
-
-        ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
-
         BookingState bookingState = contract.getBookingStateValue();
 
-        List<ValidationError> errors = plan.apply(contract, context);
+        switch (bookingState) {
+            case PENDING:
+                return pending(actor,contract);
 
-        if (errors.isEmpty()) {
+            case AMEND:
+                return amend(contract, context);
 
-            switch (bookingState) {
-                case PENDING:
-                    return pending(contract, context);
+            case CANCEL:
+                return amend(contract, context);
 
-                case AMEND:
-                    return amend(contract, context);
+            case DECLINE:
+                return decline(contract, context);
 
-                case CANCEL:
-                    return amend(contract, context);
+            case REPLACE:
+                return replace(contract, context);
 
-                case DECLINE:
-                    return decline(contract, context);
+            case REQUEST:
+                return request(actor,(BookingRequestContract) contract);
 
-                case REPLACE:
-                    return replace(contract, context);
+            case CONFIRM:
+                return confirm(contract, context);
 
-                case REQUEST:
-                    return request((BookingRequestContract) contract, context);
-
-                case CONFIRM:
-                    return confirm(contract, context);
-
-                default:
-                    throw new IllegalStateException(String.format("Unkown action %s", bookingState));
-            }
-
-        } else {
-            return new BookingResult(errors, BookingDisposition.REJECTED);
+            default:
+                throw new IllegalStateException(String.format("Unkown action %s", bookingState));
         }
     }
 
