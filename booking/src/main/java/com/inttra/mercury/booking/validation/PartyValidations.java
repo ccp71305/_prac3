@@ -14,15 +14,21 @@ import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
+
 @Singleton
 public class PartyValidations {
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
+
+  private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces.
 
   private BookingLocator bookingLocator;
   private NetworkParticipantServiceClient networkParticipantServiceClient;
@@ -35,6 +41,7 @@ public class PartyValidations {
     this.networkParticipantServiceClient = networkParticipantServiceClient;
   }
 
+  // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
   public List<ValidationError> checkPartyRoleCount(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
@@ -57,44 +64,71 @@ public class PartyValidations {
     // if state is cancel, the Rule applies only to booker and carrier
     if (bookingRequestContract.getBookingState() == BookingRequestStateType.BookingCancellation) {
       // check booker occurrence
-      if (getPartyCount(parties, PartyRole.Booker) > 1) {
+      if (getPartyCount(parties, Booker) > 1) {
         errors.add(
             new ValidationError(
                 "PV-1",
                 messages.resolveMessage(
-                    "PV-1",
-                    MessageSupport.newELContext(
-                        "partyRole", PartyRole.Booker, "context", context))));
+                    "PV-1", MessageSupport.newELContext("partyRole", Booker, "context", context))));
       }
 
       // check Carrier occurrence
-      if (getPartyCount(parties, PartyRole.Carrier) > 1) {
+      if (getPartyCount(parties, Carrier) > 1) {
         errors.add(
             new ValidationError(
                 "PV-1",
                 messages.resolveMessage(
                     "PV-1",
-                    MessageSupport.newELContext(
-                        "partyRole", PartyRole.Carrier, "context", context))));
+                    MessageSupport.newELContext("partyRole", Carrier, "context", context))));
       }
     }
 
     return errors;
   }
 
+  // get count per role
   private long getPartyCount(List<BRTransactionParty> parties, PartyRole partyRole) {
     return parties.stream().filter(p -> p.getPartyRole() == partyRole).count();
   }
 
+  // Rule - 221030 -- Booker  mandatory check
+  public List<ValidationError> checkBookerExists(Contract contract, ValidationContext context) {
+    List<ValidationError> errors = new ArrayList<>();
+    BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
+
+    List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
+    if (parties.stream().noneMatch(f -> f.getPartyRole() == Booker)) {
+      errors.add(
+          new ValidationError(
+              "PV-17", messages.resolveMessage("PV-17", MessageSupport.newELContext())));
+    }
+    return errors;
+  }
+
+  // Rule - 215053 - carrier mandatory check
+  public List<ValidationError> checkCarrierExists(Contract contract, ValidationContext context) {
+    List<ValidationError> errors = new ArrayList<>();
+    BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
+
+    List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
+    if (parties.stream().noneMatch(f -> f.getPartyRole() == Carrier)) {
+      errors.add(
+          new ValidationError(
+              "PV-18", messages.resolveMessage("PV-18", MessageSupport.newELContext())));
+    }
+    return errors;
+  }
+
+  // Rule - 200771 - Either Shipper or Freight Forwarder must be provided
   public List<ValidationError> checkShipperFreightForwarderExists(
       Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
 
     List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
-    long shipperCount = parties.stream().filter(f -> f.getPartyRole() == PartyRole.Shipper).count();
+    long shipperCount = parties.stream().filter(f -> f.getPartyRole() == Shipper).count();
     long freightForwarderCount =
-        parties.stream().filter(f -> f.getPartyRole() == PartyRole.Forwarder).count();
+        parties.stream().filter(f -> f.getPartyRole() == Forwarder).count();
 
     if (bookingRequestContract.getBookingState() != BookingRequestStateType.BookingCancellation
         && shipperCount == 0
@@ -106,7 +140,8 @@ public class PartyValidations {
     return errors;
   }
 
-  // Rule - 200773
+  // Rule - 200773 - A Party Identifier (INTTRA Assigned Code, or Registered Customer Alias) must be
+  // provided for Shipper or Freight Forwarder
   public List<ValidationError> checkShipperFreightForwarderPartyId(
       Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
@@ -114,17 +149,9 @@ public class PartyValidations {
 
     List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
     BRTransactionParty shipper =
-        parties
-            .stream()
-            .filter(f -> f.getPartyRole() == PartyRole.Shipper)
-            .findFirst()
-            .orElse(null);
+        parties.stream().filter(f -> f.getPartyRole() == Shipper).findFirst().orElse(null);
     BRTransactionParty forwarder =
-        parties
-            .stream()
-            .filter(f -> f.getPartyRole() == PartyRole.Forwarder)
-            .findFirst()
-            .orElse(null);
+        parties.stream().filter(f -> f.getPartyRole() == Forwarder).findFirst().orElse(null);
     if (bookingRequestContract.getBookingState() != BookingRequestStateType.BookingCancellation) {
       if ((shipper != null
               && ((shipper.getPartyINTTRACompanyId() == null
@@ -144,10 +171,15 @@ public class PartyValidations {
     return errors;
   }
 
+  // check party rules
   public List<ValidationError> checkParties(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     List<BRTransactionParty> parties = ((BookingRequestContract) contract).getPartyList();
+
     for (BRTransactionParty party : parties) {
+
+      // Rule - 228003 - check party Enumeration
+      errors = checkPartyRole(party, errors, acceptedParties());
 
       // validate party
       errors = validateParty(party, errors, context);
@@ -158,16 +190,36 @@ public class PartyValidations {
     return errors;
   }
 
+  // set of accepted party types in Booking
+  private Set<PartyRole> acceptedParties() {
+    Set<PartyRole> acceptedPartyRoles = new HashSet<>();
+    acceptedPartyRoles.add(Carrier);
+    acceptedPartyRoles.add(Consignee);
+    acceptedPartyRoles.add(Shipper);
+    acceptedPartyRoles.add(ContractParty);
+    acceptedPartyRoles.add(FreightPayer);
+    acceptedPartyRoles.add(Forwarder);
+    acceptedPartyRoles.add(MessageRecipient);
+    acceptedPartyRoles.add(MainNotifyParty);
+    acceptedPartyRoles.add(FirstAdditionalNotifyParty);
+    acceptedPartyRoles.add(SecondAdditionalNotifyParty);
+    acceptedPartyRoles.add(Booker);
+
+    return acceptedPartyRoles;
+  }
+
   // validate party
   private List<ValidationError> validateParty(
       BRTransactionParty brTransactionParty,
       List<ValidationError> errors,
       ValidationContext context) {
 
-    if (brTransactionParty.getPartyRole() != PartyRole.Booker
-        && brTransactionParty.getPartyRole() != PartyRole.Carrier) {
+    if (brTransactionParty.getPartyRole() != Booker
+        && brTransactionParty.getPartyRole() != Carrier) {
 
-      // Rule - 215066
+      // Rule - 215066 - One of Party Identifier (Partner Alias, INTTRA Company ID, DUNS Number,
+      // Passthrough Code)
+      // or Party Name is required, if the party is present in the transaction.
       errors = checkPartyIdentifierExists(brTransactionParty, errors);
 
       // Rule - 215067 -- validate other parties INTTRA company id
@@ -181,6 +233,29 @@ public class PartyValidations {
           && !brTransactionParty.getPartyAlias().isEmpty()) {
         errors = checkOtherPartyAlias(brTransactionParty, errors, context);
       }
+    }
+
+    // Rule - 200407 - check notification contact exists for MessageRecipient party
+    if (brTransactionParty.getPartyRole() == MessageRecipient) {
+      errors = checkMessageRecipientPartyNotificationContact(errors, brTransactionParty);
+    }
+
+    return errors;
+  }
+
+  // Rule - 228003 -- validate party Enumeration
+  public List<ValidationError> checkPartyRole(
+      BRTransactionParty brTransactionParty,
+      List<ValidationError> errors,
+      Set<PartyRole> acceptedPartyRoles) {
+
+    if (!acceptedPartyRoles.contains(brTransactionParty.getPartyRole())) {
+      errors.add(
+          new ValidationError(
+              "PV-19",
+              messages.resolveMessage(
+                  "PV-19",
+                  MessageSupport.newELContext("partyRole", brTransactionParty.getPartyRole()))));
     }
 
     return errors;
@@ -267,8 +342,14 @@ public class PartyValidations {
               .filter(f -> f.getContactType() == ContactType.InformationContact)
               .collect(Collectors.toList())) {
 
+        // check Contact name exists or not
+        errors = checkContactNameExists(errors, contact, party.getPartyRole());
+
         // at least one email/phone/fax should present is name exists
         errors = checkAnyOneContactExists(errors, contact, party.getPartyRole(), "PV-7");
+
+        // name cannot be empty or only '.'
+        errors = checkContactName(errors, contact, party.getPartyRole());
 
         // check Phone number Rules
         errors = checkPhone(errors, contact.getPhones(), party.getPartyRole(), contact.getName());
@@ -290,7 +371,7 @@ public class PartyValidations {
               .collect(Collectors.toList())) {
 
         // check email exists or not
-        checkAnyOneContactExists(errors, contact, party.getPartyRole(), "PV-9");
+        checkAnyOneEmailExists(errors, contact, party.getPartyRole(), "PV-9");
 
         // check Email Address length is below 512 or not
         errors =
@@ -301,11 +382,12 @@ public class PartyValidations {
     return errors;
   }
 
+  // Rule - 200133 & 200134
   public List<ValidationError> checkPhone(
       List<ValidationError> errors, List<String> phones, PartyRole partyRole, String name) {
     for (String phoneNumber : phones) {
 
-      // Rule 200133
+      // Rule 200133 - Party Information Contact Phone Number length cannot exceed 512 characters.
       if (phoneNumber.length() > 512) {
         errors.add(
             new ValidationError(
@@ -323,8 +405,9 @@ public class PartyValidations {
                         phoneNumber.length()))));
       }
 
-      // Rule 200134
-      if (phoneNumber.matches("^[\\.]*$")) {
+      // Rule 200134 - Party Information Contact Phone numbers cannot consist entirely of dots ('.')
+      // and spaces
+      if (phoneNumber.matches(dotRegex)) {
         errors.add(
             new ValidationError(
                 "PV-8",
@@ -337,6 +420,7 @@ public class PartyValidations {
     return errors;
   }
 
+  // Rule - 200135 - Party Information Contact Email Address length cannot exceed 512 characters.
   public List<ValidationError> checkEmail(
       List<ValidationError> errors,
       List<String> emails,
@@ -366,11 +450,13 @@ public class PartyValidations {
     return errors;
   }
 
+  // Rule - 200138 , 200137
   public List<ValidationError> checkFax(
       List<ValidationError> errors, List<String> faxes, PartyRole partyRole, String name) {
     for (String fax : faxes) {
 
-      // Validation Rule 200137
+      // Validation Rule 200137 - Party Information Contact Fax Number length cannot exceed 512
+      // characters.
       if (fax.length() > 512) {
         errors.add(
             new ValidationError(
@@ -387,11 +473,24 @@ public class PartyValidations {
                         "actualLength",
                         fax.length()))));
       }
+
+      // Rule 200138 - Party Information Contact Fax numbers cannot consist entirely of dots ('.')
+      // and spaces.
+      if (fax.matches(dotRegex)) {
+        errors.add(
+            new ValidationError(
+                "PV-21",
+                messages.resolveMessage(
+                    "PV-21",
+                    MessageSupport.newELContext(
+                        "partyRole", partyRole, "fax", fax, "contactName", name))));
+      }
     }
     return errors;
   }
 
-  // validation rule - 200132 and 200140
+  // validation rule - 200132 - At least one of Email, Phone or Fax must be provided for Party
+  // Information Contact.
   public List<ValidationError> checkAnyOneContactExists(
       List<ValidationError> errors, Contact contact, PartyRole partyRole, String key) {
 
@@ -408,6 +507,77 @@ public class PartyValidations {
                   MessageSupport.newELContext(
                       "partyRole", partyRole, "contactName", contact.getName()))));
     }
+    return errors;
+  }
+
+  // validation rule - 200140 - When Party Notification Contact is provided at least one Email is
+  // required per Notification Contact.
+  public List<ValidationError> checkAnyOneEmailExists(
+      List<ValidationError> errors, Contact contact, PartyRole partyRole, String key) {
+
+    if (contact.getName() != null
+        && !contact.getName().isEmpty()
+        && contact.getEmails().size() == 0) {
+      errors.add(
+          new ValidationError(
+              key,
+              messages.resolveMessage(
+                  key,
+                  MessageSupport.newELContext(
+                      "partyRole", partyRole, "contactName", contact.getName()))));
+    }
+    return errors;
+  }
+
+  // Rule - 200407 - When Message Recipient Party is provided, at least one Notification Contact and
+  // Communication Email is required per Notification Contact.
+  public List<ValidationError> checkMessageRecipientPartyNotificationContact(
+      List<ValidationError> errors, BRTransactionParty party) {
+    if (party.getPartyRole() == MessageRecipient
+        && party
+            .getContacts()
+            .stream()
+            .noneMatch(f -> f.getContactType() == ContactType.NotificationContact)) {
+      errors.add(
+          new ValidationError(
+              "PV-15", messages.resolveMessage("PV-15", MessageSupport.newELContext())));
+    }
+
+    return errors;
+  }
+
+  // Rule - 200131 - Party Information Contact Name cannot consist entirely of dots ('.') and
+  // spaces.
+  public List<ValidationError> checkContactName(
+      List<ValidationError> errors, Contact contact, PartyRole partyRole) {
+    if (contact.getName().matches(dotRegex)) {
+      errors.add(
+          new ValidationError(
+              "PV-16",
+              messages.resolveMessage(
+                  "PV-16",
+                  MessageSupport.newELContext(
+                      "partyRole", partyRole, "contactName", contact.getName()))));
+    }
+    return errors;
+  }
+
+  // Rule -200130 - Party Information Contact Name is required when party information contact
+  // details (e.g. Phone, Fax or Email) are provided.
+  public List<ValidationError> checkContactNameExists(
+      List<ValidationError> errors, Contact contact, PartyRole partyRole) {
+
+    if ((contact.getPhones().size() > 0
+            || contact.getEmails().size() > 0
+            || contact.getFaxes().size() > 0)
+        && (contact.getName() == null || contact.getName().isEmpty())) {
+      errors.add(
+          new ValidationError(
+              "PV-20",
+              messages.resolveMessage(
+                  "PV-20", MessageSupport.newELContext("partyRole", partyRole))));
+    }
+
     return errors;
   }
 }

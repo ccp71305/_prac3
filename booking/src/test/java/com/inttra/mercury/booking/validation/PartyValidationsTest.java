@@ -24,7 +24,12 @@ import org.junit.Test;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 
 public class PartyValidationsTest {
 
@@ -126,6 +131,38 @@ public class PartyValidationsTest {
   }
 
   @Test
+  public void checkPartyRole() {
+    List<ValidationError> errors = new ArrayList<>();
+
+    BRTransactionParty exporter = new BRTransactionParty();
+    exporter.setRole(BRTransactionPartyRole.Exporter);
+    exporter.setPartyName("TestExporter");
+
+    errors = validations.checkPartyRole(exporter, errors, acceptedParties());
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getKey(), "PV-19");
+  }
+
+    private Set<PartyRole> acceptedParties()
+    {
+        Set<PartyRole> acceptedPartyRoles = new HashSet<>();
+        acceptedPartyRoles.add(Carrier);
+        acceptedPartyRoles.add(Consignee);
+        acceptedPartyRoles.add(Shipper);
+        acceptedPartyRoles.add(ContractParty);
+        acceptedPartyRoles.add(FreightPayer);
+        acceptedPartyRoles.add(Forwarder);
+        acceptedPartyRoles.add(MessageRecipient);
+        acceptedPartyRoles.add(MainNotifyParty);
+        acceptedPartyRoles.add(FirstAdditionalNotifyParty);
+        acceptedPartyRoles.add(SecondAdditionalNotifyParty);
+        acceptedPartyRoles.add(Booker);
+
+        return acceptedPartyRoles;
+    }
+
+  @Test
   public void checkPartyIdentifierExists() {
     BRTransactionParty shipper = new BRTransactionParty();
     shipper.setRole(BRTransactionPartyRole.Shipper);
@@ -135,6 +172,18 @@ public class PartyValidationsTest {
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertEquals(errors.get(0).getKey(), "PV-11");
+  }
+
+  @Test
+  public void checkMessageRecipientPartyNotificationContact() {
+    BRTransactionParty messageRecipient = new BRTransactionParty();
+    messageRecipient.setRole(BRTransactionPartyRole.MessageRecipient);
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkMessageRecipientPartyNotificationContact(errors, messageRecipient);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getKey(), "PV-15");
   }
 
   @Test
@@ -212,4 +261,53 @@ public class PartyValidationsTest {
             .contains(
                 "Information Contact Phone Number, Email Address or Fax Numbers should be provided"));
   }
+
+  @Test
+  public void checkAnyOneEmailExists() {
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.NotificationContact);
+    contact.setName("TestContact");
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkAnyOneEmailExists(errors, contact, PartyRole.Shipper, "PV-9");
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertTrue(
+        errors.get(0).getMessage().contains("Notification Contact Email Address must be provided"));
+  }
+
+  @Test
+  public void checkContactName() {
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.NotificationContact);
+    contact.setName(".");
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkContactName(errors, contact, PartyRole.Shipper);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getKey(), "PV-16");
+  }
+
+    @Test
+    public void checkContactNameExists() {
+
+        List<String> emails = new ArrayList<>();
+        emails.add(TestSupport.genRandomString("phone1_", 35));
+        emails.add(TestSupport.genRandomString("phone3_", 10));
+
+        List<String> phones = new ArrayList<>();
+        phones.add(TestSupport.genRandomString("phone3_", 20));
+
+        Contact contact = new Contact();
+        contact.setContactType(ContactType.InformationContact);
+        contact.setEmails(emails);
+        contact.setPhones(phones);
+
+        List<ValidationError> errors = new ArrayList<>();
+        errors = validations.checkContactNameExists(errors, contact, PartyRole.Shipper);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getKey(), "PV-20");
+    }
 }
