@@ -1,3809 +1,827 @@
 {
-  "bookingState" : "BookingAmendment",
+  "bookingState" : "BookingRequest",
   "properties" : {
-    "senderID" : "SENDERID_LVRdu",
-    "payloadID" : "PAYLOADID_cmKQclt9",
+    "senderID" : "SENDERID_z67XO8sYs",
+    "payloadID" : "PAYLOADID_8DJCotj7M",
     "messageDate" : {
-      "dateValue" : "20180118",
-      "dateFormat" : "CCYYMMDD"
+      "dateValue" : "20180124",
+      "dateFormat" : "CCYYMMDDHHMMSS"
     },
     "creationDate" : {
-      "dateValue" : "20180118",
+      "dateValue" : "20180124",
       "dateFormat" : "CCYYMMDD"
     },
-    "inttraReference" : "INTTRAREFERENCE_rSMostHP",
-    "currentVersionIdentifier" : "CURRENTVERSIONIDENTIFIER_kkEnA112",
-    "transactionSequence" : 6406,
-    "bookingId" : "BOOKINGID_KUtxDFk",
-    "carrierReferenceNumber" : "CARRIERREFERENCENUMBER_8jnj7",
-    "shipmentId" : "SHIPMENTID_3gpNw5",
+    "inttraReference" : "INTTRAREFERENCE_idVnM",
+    "bookingId" : "BOOKINGID_H3UZ3oDQ3",
+    "carrierReferenceNumber" : "CARRIERREFERENCENUMBER_QBuJFNY",
+    "shipmentId" : "SHIPMENTID_ZTJQ84B",
     "transactionContact" : {
-      "name" : "NAME_6rgPCDtw",
-      "contactType" : "InformationContact",
-      "phones" : [ "_uY77X0", "_PGlXtmJW" ],
-      "faxes" : [ "_O0NhpnjIR", "_2BREBk4Od" ],
-      "emails" : [ "_4fC6Yws", "_fjr08WCs" ]
+      "name" : "NAME_LGmls",
+      "contactType" : "NotificationContact",
+      "phones" : [ "_mwE0JvjqP", "_IdbXrQzh7" ],
+      "faxes" : [ "_PL11vP", "_bpaAz0" ],
+      "emails" : [ "_vHp7rrln", "_QJk5hl4" ]
     },
-    "contractVersion" : "CONTRACTVERSION_MSFzRs",
-    "partiesWithAccess" : [ {
-      "type" : "INTTRACompanyID",
-      "value" : "VALUE_ckOiou"
-    }, {
-      "type" : "PartnerAlias",
-      "value" : "VALUE_Jqx0IvX"
-    } ],
-    "totalEquipmentCount" : 7391,
-    "totalPackageCount" : 9476,
+    "contractVersion" : "CONTRACTVERSION_nyfxGM8",
+    "totalEquipmentCount" : 5816,
+    "totalPackageCount" : 8233,
     "totalGrossWeight" : {
       "weightType" : "KGM",
-      "weightValue" : 395.46088673512014
+      "weightValue" : 766.7439930644484
     },
     "totalGrossVolume" : {
       "volumeType" : "MTQ",
-      "volumeValue" : 119.33213571899348
+      "volumeValue" : 327.4474925220613
     },
-    "cargoHazardousIndicator" : true,
-    "cargoControlledEnvironmentIndicator" : true,
-    "cargoEnvironmentalPollutantIndicator" : true,
-    "cargoOutofGaugeIndicator" : true,
-    "moveType" : "PortToPort",
+    "cargoHazardousIndicator" : null,
+    "cargoControlledEnvironmentIndicator" : null,
+    "cargoEnvironmentalPollutantIndicator" : null,
+    "cargoOutofGaugeIndicator" : null,
+    "moveType" : "DoorToDoor",
     "serviceType" : "FCLFCL",
     "complianceDetails" : {
       "filer" : "NotCarrier",
-      "filerID" : "FILERID_paIbgixA"
+      "filerID" : "FILERID_t4HGoUB"
     }
   },
   "transaction" : {
-    "generalComments" : [ "_xFt812jwI", "_SIs7gnN" ],
-    "routingInstructions" : [ "_w3gvk", "_OimqKrU5X" ],
+    "generalComments" : [ "_bbCkSeA5", "_7tg1m" ],
+    "routingInstructions" : [ "_3lLd8", "_i8DOEdB6" ],
     "transactionLocations" : [ {
-      "locationType" : "PlaceOfPayment",
+      "locationType" : "PlaceOfReceipt",
       "locationDate" : {
         "type" : "LatestDeliveryDate",
-        "dateValue" : "20180118",
-        "dateFormat" : "CCYYMMDD"
+        "dateValue" : "20180124",
+        "dateFormat" : "CCYYMMDDHHMM"
       },
-      "identifierType" : "UNLOC",
-      "identifierValue" : "IDENTIFIERVALUE_OnkxWV9Xh",
-      "city" : "CITY_iS1zP",
-      "subdivision" : "SUBDIVISION_0bBLFw1",
+      "identifierType" : "PartnerAlias",
+      "identifierValue" : "IDENTIFIERVALUE_XBnbt2cfG",
+      "city" : "CITY_SvKRRTZ",
+      "subdivision" : "SUBDIVISION_JlUbU4",
       "country" : {
         "countryCodeType" : "ISO",
-        "country" : "COUNTRY_IGYy292DQ"
+        "country" : "COUNTRY_nOqnNU1"
       },
-      "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_pYcPr8Fz1"
+      "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_TSBd4kBLJ"
     }, {
       "locationType" : "ProhibitedTransshipmentLocation",
       "locationDate" : {
-        "type" : "LatestDeliveryDate",
-        "dateValue" : "20180118",
+        "type" : "EarliestDepartureDate",
+        "dateValue" : "20180124",
         "dateFormat" : "CCYYMMDDHHMMSS"
       },
       "identifierType" : "UNLOC",
-      "identifierValue" : "IDENTIFIERVALUE_SIuRmixD",
-      "city" : "CITY_Kfgn4",
-      "subdivision" : "SUBDIVISION_dmXMu",
+      "identifierValue" : "IDENTIFIERVALUE_UTVodRAwW",
+      "city" : "CITY_Id7byY",
+      "subdivision" : "SUBDIVISION_xFDvw",
       "country" : {
         "countryCodeType" : "ISO",
-        "country" : "COUNTRY_SBaaX8FsB"
+        "country" : "COUNTRY_AMTt60"
       },
-      "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_0JNZL"
+      "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_WnBMuEze"
     } ],
     "charges" : [ {
-      "chargeType" : "AllCharges",
-      "paymentTerm" : "Collect",
+      "chargeType" : "OriginTerminalHandling",
+      "paymentTerm" : "Prepaid",
       "chargeParty" : {
-        "role" : "Carrier",
-        "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_EptXBxyQ",
-        "partyAlias" : "PARTYALIAS_AJzdmb",
-        "partyName" : "PARTYNAME_hTkc1oDB",
-        "dunsNumber" : "DUNSNUMBER_byw3CQ",
-        "passThroughCode" : "PASSTHROUGHCODE_X66yo",
+        "role" : "Forwarder",
+        "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_eBoR4Oxi",
+        "partyAlias" : "PARTYALIAS_D0Ur7Vt",
+        "partyName" : "PARTYNAME_4ur3jmTu",
+        "dunsNumber" : "DUNSNUMBER_iLbs1tVkN",
+        "passThroughCode" : "PASSTHROUGHCODE_bEhpSa",
         "address" : {
-          "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_hlqfOmU",
-          "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_GXAFqWy",
-          "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_CFYoS",
-          "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_IdztPnn",
-          "street01" : "STREET01_Amjw8rB3",
-          "street02" : "STREET02_pwnYClCEK",
-          "city" : "CITY_RFfPOJmO",
-          "state" : "STATE_mvcqsf24g",
-          "postalCode" : "POSTALCODE_zx9Gka",
+          "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_gZpCP",
+          "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_kO0Z5ZHOV",
+          "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_D606oWCo5",
+          "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_JBfuhSk",
+          "street01" : "STREET01_O7PjzU",
+          "street02" : "STREET02_JzT34c",
+          "city" : "CITY_2BhHH3JM",
+          "state" : "STATE_1XTaM6EaI",
+          "postalCode" : "POSTALCODE_o2pnVn",
           "country" : {
             "countryCodeType" : "ISO",
-            "country" : "COUNTRY_rAzumC"
+            "country" : "COUNTRY_LSb4ls6"
           }
         },
         "contacts" : [ {
-          "name" : "NAME_5L3Jd",
+          "name" : "NAME_iwQWIj0xr",
           "contactType" : "AlternateContact",
-          "phones" : [ "_zOgxpk", "_FtLUu8r" ],
-          "faxes" : [ "_tx6ZVFD", "_nHUY2U" ],
-          "emails" : [ "_JEm7U1tl", "_vtroJleZg" ]
+          "phones" : [ "_YTVNjCH", "_ihrQ6m" ],
+          "faxes" : [ "_SdCguOJG", "_Lap4yu5" ],
+          "emails" : [ "_egYem", "_nkX04QziO" ]
         }, {
-          "name" : "NAME_L4NoWz8V",
-          "contactType" : "InformationContact",
-          "phones" : [ "_sxFFB", "_MPyWPW" ],
-          "faxes" : [ "_P4CKbyb", "_NeC1Aa" ],
-          "emails" : [ "_xbu8p", "_iaANesnT" ]
+          "name" : "NAME_x2d6lNmTa",
+          "contactType" : "AlternateContact",
+          "phones" : [ "_Q6kL1KW", "_9lN38u" ],
+          "faxes" : [ "_aGLdZSC", "_xC9aDqUx" ],
+          "emails" : [ "_VAYUW3yO", "_Uanv7hfZo" ]
         } ]
       },
       "chargeLocation" : {
         "identifierType" : "UNLOC",
-        "identifierValue" : "IDENTIFIERVALUE_dKeGHC6x",
-        "city" : "CITY_ayosC4y",
-        "subdivision" : "SUBDIVISION_M1PFQkYYg",
+        "identifierValue" : "IDENTIFIERVALUE_eF0NgN3H",
+        "city" : "CITY_nWnG6",
+        "subdivision" : "SUBDIVISION_CBQO738gy",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_aXzGG"
+          "country" : "COUNTRY_hzOQRgKjj"
         },
-        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_QyOGofW4",
+        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_yiLgk",
         "locationType" : "PlaceOfPayment"
       }
     }, {
-      "chargeType" : "OceanFreight",
+      "chargeType" : "OriginHaulage",
       "paymentTerm" : "PayableElsewhere",
       "chargeParty" : {
-        "role" : "FreightPayer",
-        "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_jbugWsp7A",
-        "partyAlias" : "PARTYALIAS_aUlwm",
-        "partyName" : "PARTYNAME_rntV0f",
-        "dunsNumber" : "DUNSNUMBER_lr1tU",
-        "passThroughCode" : "PASSTHROUGHCODE_Lr3Uuj",
+        "role" : "MainNotifyParty",
+        "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_VpUXVvM",
+        "partyAlias" : "PARTYALIAS_yKDuOb6",
+        "partyName" : "PARTYNAME_NuqpWeW",
+        "dunsNumber" : "DUNSNUMBER_8l4dvQO",
+        "passThroughCode" : "PASSTHROUGHCODE_t7ScA50",
         "address" : {
-          "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_7Bnxq",
-          "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_5jQk9",
-          "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_ORB5PSS",
-          "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_lpTXm",
-          "street01" : "STREET01_2WdTGYv",
-          "street02" : "STREET02_AZGb5",
-          "city" : "CITY_SfugqeVwI",
-          "state" : "STATE_zRbKYVv0",
-          "postalCode" : "POSTALCODE_JRFKrozt",
+          "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_mnYq8q",
+          "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_nq6KO",
+          "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_5ZTzz",
+          "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_2TP2t",
+          "street01" : "STREET01_kEBTa",
+          "street02" : "STREET02_QWIGyvxjO",
+          "city" : "CITY_ucGrz",
+          "state" : "STATE_v8bfAwce",
+          "postalCode" : "POSTALCODE_cQExQxfnr",
           "country" : {
             "countryCodeType" : "ISO",
-            "country" : "COUNTRY_EHJr9FVGe"
+            "country" : "COUNTRY_HlGPa"
           }
         },
         "contacts" : [ {
-          "name" : "NAME_B1RbSfRc",
-          "contactType" : "AlternateContact",
-          "phones" : [ "_rWypF4iR", "_X4i8hP" ],
-          "faxes" : [ "_13jMnuar", "_OZByWAOg2" ],
-          "emails" : [ "_ErkcrVg", "_8bIx1O" ]
+          "name" : "NAME_ZaiLM",
+          "contactType" : "NotificationContact",
+          "phones" : [ "_TeBqf", "_TngzH" ],
+          "faxes" : [ "_cEbhlzPK", "_vJBnkR9" ],
+          "emails" : [ "_TIXjpTFFV", "_3V65UZ" ]
         }, {
-          "name" : "NAME_w0NDWw",
-          "contactType" : "AlternateContact",
-          "phones" : [ "_MKI5f", "_dmH0A9" ],
-          "faxes" : [ "_g1OIi803G", "_5RyBDRbcy" ],
-          "emails" : [ "_G2tJF8yU", "_wRryzz" ]
+          "name" : "NAME_lmMpmHxO",
+          "contactType" : "InformationContact",
+          "phones" : [ "_3aD5C", "_4DXZPuX" ],
+          "faxes" : [ "_aUXKyxo", "_gm1uVRtv" ],
+          "emails" : [ "_a8e68GVf", "_1xmhayyVW" ]
         } ]
       },
       "chargeLocation" : {
         "identifierType" : "UNLOC",
-        "identifierValue" : "IDENTIFIERVALUE_czC8CPSW",
-        "city" : "CITY_jNzBX93",
-        "subdivision" : "SUBDIVISION_7HJ2Rlsg",
+        "identifierValue" : "IDENTIFIERVALUE_GKxPaJWO",
+        "city" : "CITY_DYL0wJO",
+        "subdivision" : "SUBDIVISION_EPEQlx",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_kvpaoGHL"
+          "country" : "COUNTRY_KqTFsX"
         },
-        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_qcyhCQgx",
+        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_tVZ3Um",
         "locationType" : "PlaceOfPayment"
       }
     } ],
     "references" : [ {
-      "referenceType" : "UniqueConsignmentNumber",
+      "referenceType" : "GovtAssignedIdentifier",
       "dateFormat" : "CCYYMMDD",
-      "issueDate" : "ISSUEDATE_7mETgXon",
-      "expiryDate" : "EXPIRYDATE_fx18BCL"
+      "issueDate" : "ISSUEDATE_RtkZ2O",
+      "expiryDate" : "EXPIRYDATE_LVMLPQQ",
+      "reverenceValue" : "REVERENCEVALUE_dpYCnv"
     }, {
-      "referenceType" : "ContractLineItemNumber",
-      "dateFormat" : "CCYYMMDD",
-      "issueDate" : "ISSUEDATE_CTV5DKTIc",
-      "expiryDate" : "EXPIRYDATE_F0i0Q4P"
+      "referenceType" : "BookingNumber",
+      "dateFormat" : "CCYYMMDDHHMM",
+      "issueDate" : "ISSUEDATE_Yh5ELgE7",
+      "expiryDate" : "EXPIRYDATE_VZKlb14kt",
+      "reverenceValue" : "REVERENCEVALUE_pI4hrxVSj"
     } ],
     "parties" : [ {
-      "role" : "Carrier",
-      "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_Xa0EzF",
-      "partyAlias" : "PARTYALIAS_y5BFZ",
-      "partyName" : "PARTYNAME_iD2mvm",
-      "dunsNumber" : "DUNSNUMBER_WryQd8e",
-      "passThroughCode" : "PASSTHROUGHCODE_DDA44",
+      "role" : "FreightPayer",
+      "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_BFgvDnV",
+      "partyAlias" : "PARTYALIAS_nuZMd7AD3",
+      "partyName" : "PARTYNAME_Dy8o3TGA",
+      "dunsNumber" : "DUNSNUMBER_jd08QQQ",
+      "passThroughCode" : "PASSTHROUGHCODE_aag2NRfQj",
       "address" : {
-        "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_YauPe9sO9",
-        "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_zW9lw5lno",
-        "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_N2bzmHj",
-        "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_wLBoQ33",
-        "street01" : "STREET01_IpQ3R",
-        "street02" : "STREET02_LRY4v",
-        "city" : "CITY_YsmQNndV",
-        "state" : "STATE_S57oZCUX",
-        "postalCode" : "POSTALCODE_0Rrhc",
+        "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_66I3Q",
+        "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_rUAw5AS",
+        "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_sLgMkAN",
+        "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_cW5IVyWz",
+        "street01" : "STREET01_o6KbHb",
+        "street02" : "STREET02_uhiGOtOv",
+        "city" : "CITY_8jXApcz",
+        "state" : "STATE_RDU4m",
+        "postalCode" : "POSTALCODE_Gzm2bdXwk",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_YLGKNFR"
+          "country" : "COUNTRY_TPe0b6PX"
         }
       },
       "contacts" : [ {
-        "name" : "NAME_nM3fNkX0",
+        "name" : "NAME_lHAZYsnTU",
         "contactType" : "InformationContact",
-        "phones" : [ "_9b8r81b", "_v3we0g" ],
-        "faxes" : [ "_bZvHg", "_xwevK5p" ],
-        "emails" : [ "_WTdy8", "_vVq3Vyu" ]
+        "phones" : [ "_LDELzwY", "_MK15d2LI" ],
+        "faxes" : [ "_cMOpwh56D", "_M8wpuK" ],
+        "emails" : [ "_lUFL5W", "_su3RA" ]
       }, {
-        "name" : "NAME_VCNprnj8t",
-        "contactType" : "AlternateContact",
-        "phones" : [ "_XQIYk", "_9VaFw9nj" ],
-        "faxes" : [ "_7EVlB", "_PiPoEQ" ],
-        "emails" : [ "_Uo0CxO9s9", "_FBoqfH" ]
+        "name" : "NAME_v1NX0",
+        "contactType" : "InformationContact",
+        "phones" : [ "_Zkl5N4FvQ", "_275Z3KBSu" ],
+        "faxes" : [ "_Jc4YcMJI", "_5PwBqg5" ],
+        "emails" : [ "_ujUTA6m", "_k8BpsPKIX" ]
       } ],
       "requestedDocuments" : [ {
         "blType" : "BillOfLadingOriginal",
         "blStatusType" : "Freighted",
-        "quantity" : 7345,
-        "houseBillNumber" : "HOUSEBILLNUMBER_ASr7sL"
+        "quantity" : 6738,
+        "houseBillNumber" : "HOUSEBILLNUMBER_jdEtuODL"
       }, {
-        "blType" : "SeaWayBill",
+        "blType" : "BillOfLadingCopy",
         "blStatusType" : "NotFreighted",
-        "quantity" : 5272,
-        "houseBillNumber" : "HOUSEBILLNUMBER_0uVgBx"
+        "quantity" : 2505,
+        "houseBillNumber" : "HOUSEBILLNUMBER_EKNB3QO6"
       } ]
     }, {
-      "role" : "Requestor",
-      "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_nJe2A8",
-      "partyAlias" : "PARTYALIAS_Z5Or7s",
-      "partyName" : "PARTYNAME_z03p0enX",
-      "dunsNumber" : "DUNSNUMBER_cEMvv",
-      "passThroughCode" : "PASSTHROUGHCODE_QRSg9",
+      "role" : "Shipper",
+      "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_TRQz0kpdR",
+      "partyAlias" : "PARTYALIAS_rxmvOS",
+      "partyName" : "PARTYNAME_eHeotN91a",
+      "dunsNumber" : "DUNSNUMBER_jDCfm",
+      "passThroughCode" : "PASSTHROUGHCODE_JwbWZ3",
       "address" : {
-        "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_vLJIUvT",
-        "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_rEsFUIN",
-        "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_wOoZUM9HG",
-        "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_i8te3",
-        "street01" : "STREET01_bmVRMir6u",
-        "street02" : "STREET02_U9pE49ucL",
-        "city" : "CITY_ajGZfbNQa",
-        "state" : "STATE_487equra",
-        "postalCode" : "POSTALCODE_OjqXQ4",
+        "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_pyC6E",
+        "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_g6yNhs0y",
+        "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_AQ7Hw",
+        "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_4XB8Dr",
+        "street01" : "STREET01_FVCpC",
+        "street02" : "STREET02_VNwPch",
+        "city" : "CITY_dNAegG9y",
+        "state" : "STATE_jGlejMRo",
+        "postalCode" : "POSTALCODE_xahBbYyjR",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_sSPRyD61"
+          "country" : "COUNTRY_lt4KJ3Y9"
         }
       },
       "contacts" : [ {
-        "name" : "NAME_zsHB78",
-        "contactType" : "AlternateContact",
-        "phones" : [ "_FmA865", "_TZn7zThe" ],
-        "faxes" : [ "_CtcWo", "_RI27u7c" ],
-        "emails" : [ "_dQXoy", "_Satbi" ]
+        "name" : "NAME_KlJKty",
+        "contactType" : "InformationContact",
+        "phones" : [ "_uqQica0d", "_bCBnqGQJ" ],
+        "faxes" : [ "_BAbmxgVV", "_9BKSsiMM3" ],
+        "emails" : [ "_jwLH0loj", "_Nim4fdggu" ]
       }, {
-        "name" : "NAME_IISAwLPdE",
-        "contactType" : "NotificationContact",
-        "phones" : [ "_JN5QFUY", "_WnOFsMeMT" ],
-        "faxes" : [ "_Ayz13", "_MHRElwC" ],
-        "emails" : [ "_u9yDMHK", "_lwXQzrqh" ]
+        "name" : "NAME_bUsw5lFyk",
+        "contactType" : "AlternateContact",
+        "phones" : [ "_hIBiCxa", "_Sjhhgd" ],
+        "faxes" : [ "_mGXynNpT4", "_H3KlTkLOz" ],
+        "emails" : [ "_R8NFVci1", "_EukI10" ]
       } ],
       "requestedDocuments" : [ {
-        "blType" : "BillOfLadingOriginal",
-        "blStatusType" : "NotFreighted",
-        "quantity" : 4296,
-        "houseBillNumber" : "HOUSEBILLNUMBER_S3nMj"
+        "blType" : "SeaWayBill",
+        "blStatusType" : "Freighted",
+        "quantity" : 9920,
+        "houseBillNumber" : "HOUSEBILLNUMBER_hnT75"
       }, {
-        "blType" : "BillOfLadingOriginal",
-        "blStatusType" : "NotFreighted",
-        "quantity" : 915,
-        "houseBillNumber" : "HOUSEBILLNUMBER_UGRzx"
+        "blType" : "HouseBill",
+        "blStatusType" : "Freighted",
+        "quantity" : 4919,
+        "houseBillNumber" : "HOUSEBILLNUMBER_Njwb6"
       } ]
     } ],
     "transportLegs" : [ {
-      "sequenceNumber" : "SEQUENCENUMBER_ri8F5d0",
-      "stage" : "PreCarriage",
-      "carrierScac" : "CARRIERSCAC_bif74wh",
-      "mode" : "Rail_WaterTransport",
-      "means" : "BulkCarrier",
-      "vesselName" : "VESSELNAME_VdZXU9k",
-      "lloydsCode" : "LLOYDSCODE_IU2H2",
+      "sequenceNumber" : "SEQUENCENUMBER_UamqPZ",
+      "stage" : "MainCarriage",
+      "carrierScac" : "CARRIERSCAC_eoBSOs",
+      "mode" : "Rail_RoadTransport",
+      "means" : "OceanVessel",
+      "vesselName" : "VESSELNAME_mi9gqmuE",
+      "lloydsCode" : "LLOYDSCODE_P1XqZ97",
       "vesselFlagCountry" : {
         "countryCodeType" : "ISO",
-        "country" : "COUNTRY_rhVR3bHO"
+        "country" : "COUNTRY_6X5GRS1d"
       },
-      "serviceName" : "SERVICENAME_6fm84EsW",
-      "conveyanceNumber" : "CONVEYANCENUMBER_JGOR6VgLg",
+      "serviceName" : "SERVICENAME_sPH9R",
+      "conveyanceNumber" : "CONVEYANCENUMBER_rxtYA",
       "startLocation" : {
         "locationDate" : {
-          "dateValue" : "20180118",
-          "dateFormat" : "CCYYMMDD",
-          "type" : "EstimatedDepartureDate"
+          "dateValue" : "20180124",
+          "dateFormat" : "CCYYMMDDHHMMSS",
+          "type" : "EstimatedArrivalDate"
         },
-        "identifierType" : "UNLOC",
-        "identifierValue" : "IDENTIFIERVALUE_VWiEjoNvx",
-        "city" : "CITY_hMa1xA",
-        "subdivision" : "SUBDIVISION_LoX2TQ",
+        "identifierType" : "PartnerAlias",
+        "identifierValue" : "IDENTIFIERVALUE_xZC8q",
+        "city" : "CITY_0CQvNxK",
+        "subdivision" : "SUBDIVISION_tGZvrHrv",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_Wd257oq"
+          "country" : "COUNTRY_yHsrm"
         },
-        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_LPpyb"
+        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_GUOz4PP"
       },
       "endLocation" : {
         "locationDate" : {
-          "dateValue" : "20180118",
+          "dateValue" : "20180124",
+          "dateFormat" : "CCYYMMDD",
+          "type" : "EstimatedArrivalDate"
+        },
+        "identifierType" : "UNLOC",
+        "identifierValue" : "IDENTIFIERVALUE_YXRbWyd",
+        "city" : "CITY_Rfyte25tV",
+        "subdivision" : "SUBDIVISION_BVzkV6Us",
+        "country" : {
+          "countryCodeType" : "ISO",
+          "country" : "COUNTRY_2Ewgldx4"
+        },
+        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_Btj9e"
+      }
+    }, {
+      "sequenceNumber" : "SEQUENCENUMBER_HJMhbUTMu",
+      "stage" : "PreCarriage",
+      "carrierScac" : "CARRIERSCAC_B8qUK",
+      "mode" : "MaritimeTransport",
+      "means" : "ContainerShip",
+      "vesselName" : "VESSELNAME_ghue93P",
+      "lloydsCode" : "LLOYDSCODE_4DZwxxDhA",
+      "vesselFlagCountry" : {
+        "countryCodeType" : "ISO",
+        "country" : "COUNTRY_qGyQDidM"
+      },
+      "serviceName" : "SERVICENAME_rOs7tj5f",
+      "conveyanceNumber" : "CONVEYANCENUMBER_DeC1e",
+      "startLocation" : {
+        "locationDate" : {
+          "dateValue" : "20180124",
           "dateFormat" : "CCYYMMDDHHMMSS",
           "type" : "EstimatedDepartureDate"
         },
         "identifierType" : "UNLOC",
-        "identifierValue" : "IDENTIFIERVALUE_jJe3kc",
-        "city" : "CITY_MB4Cvp8",
-        "subdivision" : "SUBDIVISION_R1pQwg",
+        "identifierValue" : "IDENTIFIERVALUE_xVlOSWq0C",
+        "city" : "CITY_c8HwY59",
+        "subdivision" : "SUBDIVISION_LvefORU7",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_RJcjyO9kE"
+          "country" : "COUNTRY_VEVwa"
         },
-        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_JrWMeW"
-      }
-    }, {
-      "sequenceNumber" : "SEQUENCENUMBER_uAG33",
-      "stage" : "OnCarriage",
-      "carrierScac" : "CARRIERSCAC_YlJ8viXWX",
-      "mode" : "Rail_WaterTransport",
-      "means" : "Road",
-      "vesselName" : "VESSELNAME_izgkvvoKw",
-      "lloydsCode" : "LLOYDSCODE_v4Kho",
-      "vesselFlagCountry" : {
-        "countryCodeType" : "ISO",
-        "country" : "COUNTRY_SWYciDj8"
-      },
-      "serviceName" : "SERVICENAME_DjnqF",
-      "conveyanceNumber" : "CONVEYANCENUMBER_TwBGU7RIw",
-      "startLocation" : {
-        "locationDate" : {
-          "dateValue" : "20180118",
-          "dateFormat" : "CCYYMMDD",
-          "type" : "EstimatedArrivalDate"
-        },
-        "identifierType" : "UNLOC",
-        "identifierValue" : "IDENTIFIERVALUE_lNIGxGGc",
-        "city" : "CITY_GrgzeC",
-        "subdivision" : "SUBDIVISION_7G5Io",
-        "country" : {
-          "countryCodeType" : "ISO",
-          "country" : "COUNTRY_gz3ofrav"
-        },
-        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_kUiL6MaJ"
+        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_95wmrLx"
       },
       "endLocation" : {
         "locationDate" : {
-          "dateValue" : "20180118",
-          "dateFormat" : "CCYYMMDD",
-          "type" : "EstimatedArrivalDate"
+          "dateValue" : "20180124",
+          "dateFormat" : "CCYYMMDDHHMM",
+          "type" : "EstimatedDepartureDate"
         },
-        "identifierType" : "UNLOC",
-        "identifierValue" : "IDENTIFIERVALUE_gmGmogf",
-        "city" : "CITY_UHNiNqpvB",
-        "subdivision" : "SUBDIVISION_zRDMMAp",
+        "identifierType" : "PartnerAlias",
+        "identifierValue" : "IDENTIFIERVALUE_aRMFn1YyZ",
+        "city" : "CITY_BbLLpIti7",
+        "subdivision" : "SUBDIVISION_FSbXYUk",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_Gdg0ZJ"
+          "country" : "COUNTRY_fJJEs0Ohz"
         },
-        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_QizhNET"
+        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_wqd9Kjr"
       }
     } ],
     "cargoLines" : [ {
-      "lineNumber" : 6817,
+      "lineNumber" : 4620,
       "outerPackage" : {
         "packageDetails" : {
-          "count" : 9589,
-          "typeCode" : "TYPECODE_Vpthgv",
-          "typeValue" : "TYPEVALUE_lJRNOQA",
-          "goodsDescription" : "GOODSDESCRIPTION_rlvbgKW",
-          "goodsClassificationType" : "WCO",
-          "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_C9h6lk57",
-          "goodsGrossWeight" : {
-            "weightType" : "KGM",
-            "weightValue" : 37.21796257224064
-          },
-          "goodsGrossVolume" : {
-            "volumeType" : "FTQ",
-            "volumeValue" : 214.3625229650793
-          },
-          "goodsReferences" : [ {
-            "type" : "ExportLicenseNumber",
-            "dateFormat" : "CCYYMMDD",
-            "value" : "VALUE_t8KcXjgU",
-            "issueDate" : "ISSUEDATE_3rmm0yNy",
-            "expiryDate" : "EXPIRYDATE_B5Wdfxj"
-          }, {
-            "type" : "CanadianCargoControlNumber",
-            "dateFormat" : "CCYYMMDD",
-            "value" : "VALUE_Kk4p0RSHR",
-            "issueDate" : "ISSUEDATE_K8O7e",
-            "expiryDate" : "EXPIRYDATE_gZath"
-          } ],
-          "marks" : [ "_ibHoSiqi", "_k3kwWo" ],
-          "outOfGaugeDetails" : {
-            "length" : {
-              "type" : "Feet",
-              "value" : 133.1529801780228
-            },
-            "width" : {
-              "type" : "Meter",
-              "value" : 71.21133017652647
-            },
-            "height" : {
-              "type" : "Meter",
-              "value" : 996.1040976175078
-            }
-          },
-          "splitGoodsDetailsList" : [ {
-            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_yGDFhDs6",
-            "packageCount" : 6668,
-            "grossWeight" : {
-              "weightType" : "KGM",
-              "weightValue" : 694.0116831441339
-            },
-            "grossVolume" : {
-              "volumeType" : "MTQ",
-              "volumeValue" : 905.2120429207905
-            }
-          }, {
-            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_SFkdEk",
-            "packageCount" : 2796,
-            "grossWeight" : {
-              "weightType" : "KGM",
-              "weightValue" : 367.2032194624004
-            },
-            "grossVolume" : {
-              "volumeType" : "MTQ",
-              "volumeValue" : 31.50737727920061
-            }
-          } ],
-          "hazardousGoodsDetailList" : [ {
-            "imoClassCodes" : [ "_zn3vwy7dx", "_2w4xxSX" ],
-            "imdgPageNumber" : "IMDGPAGENUMBER_Zc3S8hIUW",
-            "imdgVersionNumber" : "IMDGVERSIONNUMBER_MwbFW",
-            "packingGroupCode" : "MediumDanger",
-            "undgNumber" : 103,
-            "properShippingName" : "PROPERSHIPPINGNAME_GEKYAVSC",
-            "flashpointTemperature" : {
-              "type" : "CEL",
-              "value" : 40.766405346777226
-            },
-            "emsNumber" : "EMSNUMBER_XLpEOSEs",
-            "teamCardNumber" : "TEAMCARDNUMBER_HrMP7sp",
-            "transportInLimitedQuantitiesIndicator" : true,
-            "marinePollutantStatus" : "NotMarinePollutant",
-            "aggregationState" : "Solid",
-            "inhalantHazardIndicator" : true,
-            "emptyUncleanReceptacleIndicator" : true,
-            "technicalName" : "TECHNICALNAME_R56uO",
-            "placardInformation" : "PLACARDINFORMATION_u069dmnw",
-            "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_zKJh9ftv",
-            "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_558wC6a3",
-            "ibcPackageCode" : "IBCPACKAGECODE_GOp2d",
-            "regulatoryInformation" : "REGULATORYINFORMATION_n7qxmLj9",
-            "netnetWeight" : {
-              "weightType" : "KGM",
-              "weightValue" : 450.78905476956265
-            },
-            "netVolume" : {
-              "volumeType" : "MTQ",
-              "volumeValue" : 718.4642657703766
-            },
-            "radioActivityMeasure" : {
-              "type" : "MegaBecquerels",
-              "value" : 647.6910113479942
-            },
-            "acidConcentration" : {
-              "type" : "PercantageOfAcidvsWater",
-              "value" : 694.3003084272135
-            },
-            "splitHazardousGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_NsJS7S",
-              "packageCount" : 4669,
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 136.23563232903456
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 659.9069958017858
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_XeCBt",
-              "packageCount" : 4874,
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 813.8158816772367
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 846.899218312878
-              }
-            } ],
-            "hazardousGoodsContactlist" : [ {
-              "name" : "NAME_sCpaPpgDB",
-              "phone" : "PHONE_A22WEc"
-            }, {
-              "name" : "NAME_F82dYyWX",
-              "phone" : "PHONE_zFmpunGMu"
-            } ]
-          }, {
-            "imoClassCodes" : [ "_HDN6HQ", "_1m3cA" ],
-            "imdgPageNumber" : "IMDGPAGENUMBER_D60jB0",
-            "imdgVersionNumber" : "IMDGVERSIONNUMBER_sbl3kw",
-            "packingGroupCode" : "MinorDanger",
-            "undgNumber" : 1582,
-            "properShippingName" : "PROPERSHIPPINGNAME_QIu6tOQ",
-            "flashpointTemperature" : {
-              "type" : "CEL",
-              "value" : 774.5471904604059
-            },
-            "emsNumber" : "EMSNUMBER_yGbBv",
-            "teamCardNumber" : "TEAMCARDNUMBER_em2ucxXFz",
-            "transportInLimitedQuantitiesIndicator" : true,
-            "marinePollutantStatus" : "MarinePollutant",
-            "aggregationState" : "Liquid",
-            "inhalantHazardIndicator" : true,
-            "emptyUncleanReceptacleIndicator" : true,
-            "technicalName" : "TECHNICALNAME_sD4TwAeBr",
-            "placardInformation" : "PLACARDINFORMATION_4maXyFc",
-            "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_vwgWtc",
-            "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_zHgNKMI8",
-            "ibcPackageCode" : "IBCPACKAGECODE_XqLxRx8iz",
-            "regulatoryInformation" : "REGULATORYINFORMATION_c4A9xw",
-            "netnetWeight" : {
-              "weightType" : "LBR",
-              "weightValue" : 111.38662814598189
-            },
-            "netVolume" : {
-              "volumeType" : "MTQ",
-              "volumeValue" : 959.037063128639
-            },
-            "radioActivityMeasure" : {
-              "type" : "MegaBecquerels",
-              "value" : 363.67226217116433
-            },
-            "acidConcentration" : {
-              "type" : "PercantageOfAcidvsWater",
-              "value" : 796.2858933599788
-            },
-            "splitHazardousGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_J56im",
-              "packageCount" : 3463,
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 610.8599706000263
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 17.24671077018336
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_Bpeojt",
-              "packageCount" : 1932,
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 807.1322517688903
-              },
-              "netVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 899.2951754774493
-              }
-            } ],
-            "hazardousGoodsContactlist" : [ {
-              "name" : "NAME_MVwhTe954",
-              "phone" : "PHONE_zt1OANR"
-            }, {
-              "name" : "NAME_VLt8waXo",
-              "phone" : "PHONE_niP76"
-            } ]
-          } ]
-        },
-        "reeferDetails" : {
-          "temperature" : {
-            "type" : "FAH",
-            "value" : 90.8982395078185
-          },
-          "ventSetting" : "CLOSED",
-          "airFlow" : {
-            "type" : "CBF",
-            "value" : 151.9474268984353
-          },
-          "humidificationRequested" : true,
-          "humidityPercentage" : {
-            "type" : "PercentOfMoistureInAir",
-            "value" : 677.1907724654553
-          },
-          "gensetRequested" : true,
-          "controlledAtmosphereRequested" : true,
-          "controlledAtmosphereSettings" : [ {
-            "gasType" : "CARBON_DIOXIDE",
-            "controlledAtmosphereSettingType" : "Percent",
-            "controlledAtmosphereSettingValue" : "CONTROLLEDATMOSPHERESETTINGVALUE_Xqy8uM"
-          }, {
-            "gasType" : "NITROGEN",
-            "controlledAtmosphereSettingType" : "Percent",
-            "controlledAtmosphereSettingValue" : "CONTROLLEDATMOSPHERESETTINGVALUE_UCtkfNQ"
-          } ],
-          "temperatureControlInstructions" : "TEMPERATURECONTROLINSTRUCTIONS_qcfgHN4yJ"
-        },
-        "innerPackages" : [ {
-          "packageDetails" : {
-            "count" : 9798,
-            "typeCode" : "TYPECODE_PCft8XMc9",
-            "typeValue" : "TYPEVALUE_xKVyTm6zU",
-            "goodsDescription" : "GOODSDESCRIPTION_a6bKo",
-            "goodsClassificationType" : "SchedB",
-            "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_aWeYwgeL",
-            "goodsGrossWeight" : {
-              "weightType" : "KGM",
-              "weightValue" : 320.6832978858538
-            },
-            "goodsGrossVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 988.325685285627
-            },
-            "goodsReferences" : [ {
-              "type" : "VehicleIdentificationNumber",
-              "dateFormat" : "CCYYMMDD",
-              "value" : "VALUE_QAIpyB5pZ",
-              "issueDate" : "ISSUEDATE_mGMkL",
-              "expiryDate" : "EXPIRYDATE_I4zenuPOZ"
-            }, {
-              "type" : "StockKeepingUnit",
-              "dateFormat" : "CCYYMMDDHHMM",
-              "value" : "VALUE_icD9D",
-              "issueDate" : "ISSUEDATE_0G6En",
-              "expiryDate" : "EXPIRYDATE_hwG77MBi"
-            } ],
-            "marks" : [ "_XAWsoNQe", "_n6yE1grb" ],
-            "outOfGaugeDetails" : {
-              "length" : {
-                "type" : "Meter",
-                "value" : 951.215032076847
-              },
-              "width" : {
-                "type" : "Feet",
-                "value" : 564.9343657921515
-              },
-              "height" : {
-                "type" : "Feet",
-                "value" : 199.5559493247272
-              }
-            },
-            "splitGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_g9xFOKL2v",
-              "packageCount" : 9703,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 692.7774504635529
-              },
-              "grossVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 274.73251782793903
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_KhdCz9",
-              "packageCount" : 8699,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 931.2778865847715
-              },
-              "grossVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 83.5987863098
-              }
-            } ],
-            "hazardousGoodsDetailList" : [ {
-              "imoClassCodes" : [ "_LjiCL", "_NMAmj3f0" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_nbeRE8",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_4mMQveM1",
-              "packingGroupCode" : "MinorDanger",
-              "undgNumber" : 8638,
-              "properShippingName" : "PROPERSHIPPINGNAME_7hD4rWEqn",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 395.36470372841336
-              },
-              "emsNumber" : "EMSNUMBER_uDbS5oJ9B",
-              "teamCardNumber" : "TEAMCARDNUMBER_IjqHshO",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "SevereMarinePollutant",
-              "aggregationState" : "Gas",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_MNxQuy",
-              "placardInformation" : "PLACARDINFORMATION_XqfK615X",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_60nfAoQ6f",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_7YhVvCQ6x",
-              "ibcPackageCode" : "IBCPACKAGECODE_ySMZnx",
-              "regulatoryInformation" : "REGULATORYINFORMATION_AcCVIrLz",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 773.3269603336337
-              },
-              "netVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 481.5875379399088
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 515.9515568347889
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 863.5366357982915
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_k4iKa",
-                "packageCount" : 4366,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 210.7834393078889
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 597.2205746906905
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_ZyDz6",
-                "packageCount" : 3466,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 344.1132539698718
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 272.2740311327039
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_GZqaH",
-                "phone" : "PHONE_lUvVriUX"
-              }, {
-                "name" : "NAME_GngXei",
-                "phone" : "PHONE_JpceYq2"
-              } ]
-            }, {
-              "imoClassCodes" : [ "_XBjE5", "_ybZONg91F" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_Nwi4SbKA",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_P8cNioNv",
-              "packingGroupCode" : "MediumDanger",
-              "undgNumber" : 519,
-              "properShippingName" : "PROPERSHIPPINGNAME_TAmFzE7dc",
-              "flashpointTemperature" : {
-                "type" : "FAH",
-                "value" : 913.2097883632619
-              },
-              "emsNumber" : "EMSNUMBER_ZyK4Rc9b",
-              "teamCardNumber" : "TEAMCARDNUMBER_h1fHsAWP",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "MarinePollutant",
-              "aggregationState" : "Liquid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_awrIQK",
-              "placardInformation" : "PLACARDINFORMATION_qQGED3H",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_WNKrae",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_1NujZBTZ1",
-              "ibcPackageCode" : "IBCPACKAGECODE_ez0KEX",
-              "regulatoryInformation" : "REGULATORYINFORMATION_fXLWWP",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 637.2125674684478
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 690.1829297245256
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 236.24409961354186
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 888.6605420974594
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_1so6jQz6",
-                "packageCount" : 7337,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 494.4220723993027
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 444.44421668892943
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_aOcyQ",
-                "packageCount" : 7332,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 530.8214335015958
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 226.04280537138698
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_nt9mIqdQ",
-                "phone" : "PHONE_fuUFlmV"
-              }, {
-                "name" : "NAME_eRrso09",
-                "phone" : "PHONE_NfJw0"
-              } ]
-            } ]
-          },
-          "innerinnerPackageList" : [ {
-            "count" : 3044,
-            "typeCode" : "TYPECODE_c21HY",
-            "typeValue" : "TYPEVALUE_dNfSMK2y",
-            "goodsDescription" : "GOODSDESCRIPTION_HdmTOCScK",
-            "goodsClassificationType" : "WCO",
-            "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_2FBmQDtGI",
-            "goodsGrossWeight" : {
-              "weightType" : "LBR",
-              "weightValue" : 353.59995030947334
-            },
-            "goodsGrossVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 147.66966839376704
-            },
-            "goodsReferences" : [ {
-              "type" : "PurchaseOrderNumber",
-              "dateFormat" : "CCYYMMDDHHMMSS",
-              "value" : "VALUE_IopvcwdT",
-              "issueDate" : "ISSUEDATE_heOwe2",
-              "expiryDate" : "EXPIRYDATE_vQN4wz"
-            }, {
-              "type" : "ExportLicenseNumber",
-              "dateFormat" : "CCYYMMDD",
-              "value" : "VALUE_4aNfJ11",
-              "issueDate" : "ISSUEDATE_gDz0JCaEY",
-              "expiryDate" : "EXPIRYDATE_faztL2PLX"
-            } ],
-            "marks" : [ "_qNTAFRiF", "_9fmm395f" ],
-            "outOfGaugeDetails" : {
-              "length" : {
-                "type" : "Meter",
-                "value" : 475.79111409063546
-              },
-              "width" : {
-                "type" : "Meter",
-                "value" : 390.6011204794702
-              },
-              "height" : {
-                "type" : "Meter",
-                "value" : 143.0305748516415
-              }
-            },
-            "splitGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_EKUSqQcDR",
-              "packageCount" : 5438,
-              "grossWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 191.97039332325906
-              },
-              "grossVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 163.88111020867058
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_7Y9vS",
-              "packageCount" : 7630,
-              "grossWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 815.7273127595681
-              },
-              "grossVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 401.61515946336647
-              }
-            } ],
-            "hazardousGoodsDetailList" : [ {
-              "imoClassCodes" : [ "_VzbsrwVJ", "_sLNC9r" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_jUKIw",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_2rKCld",
-              "packingGroupCode" : "MediumDanger",
-              "undgNumber" : 6976,
-              "properShippingName" : "PROPERSHIPPINGNAME_IfF3ol",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 657.216947754763
-              },
-              "emsNumber" : "EMSNUMBER_gHNA6QykI",
-              "teamCardNumber" : "TEAMCARDNUMBER_c932D",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "MarinePollutant",
-              "aggregationState" : "Solid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_6TWV9",
-              "placardInformation" : "PLACARDINFORMATION_EhmwzJ7",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_zNKMYp6",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_qLLW2n5",
-              "ibcPackageCode" : "IBCPACKAGECODE_iKYGEqWy7",
-              "regulatoryInformation" : "REGULATORYINFORMATION_ZhONKfh",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 30.86720583416036
-              },
-              "netVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 251.44928663405807
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 559.9190710299711
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 443.9079132253756
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_bXI0pU",
-                "packageCount" : 6030,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 47.521662205046276
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 399.76494575844913
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_DavNI655a",
-                "packageCount" : 6817,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 469.0590790873949
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 316.25038364827697
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_lgrfsK9mc",
-                "phone" : "PHONE_AGL6NJtRr"
-              }, {
-                "name" : "NAME_YJdJp9",
-                "phone" : "PHONE_dDt8M"
-              } ]
-            }, {
-              "imoClassCodes" : [ "_KwQ4ZWF", "_am6zghkRp" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_b7ZYdTvIt",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_trEp1nQK",
-              "packingGroupCode" : "MinorDanger",
-              "undgNumber" : 7102,
-              "properShippingName" : "PROPERSHIPPINGNAME_n4iYST3",
-              "flashpointTemperature" : {
-                "type" : "FAH",
-                "value" : 381.32135240256514
-              },
-              "emsNumber" : "EMSNUMBER_ootdtzp",
-              "teamCardNumber" : "TEAMCARDNUMBER_ZTu4PG6",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "SevereMarinePollutant",
-              "aggregationState" : "Solid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_9aRTk5p5",
-              "placardInformation" : "PLACARDINFORMATION_x2IfSxd",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_gLRwRe",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_HWEJU",
-              "ibcPackageCode" : "IBCPACKAGECODE_RWEwP6",
-              "regulatoryInformation" : "REGULATORYINFORMATION_060lQW",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 457.65416314755623
-              },
-              "netVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 608.3448820007575
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 821.1015400032609
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 466.2072143503123
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_LkPZzoQK",
-                "packageCount" : 6102,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 859.2552350700025
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 996.1533434353279
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_9ykJcQO",
-                "packageCount" : 7922,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 415.4104631579155
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 606.0397617085572
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_rEjLNt94",
-                "phone" : "PHONE_17WoKZguB"
-              }, {
-                "name" : "NAME_bcaEGMrdT",
-                "phone" : "PHONE_ONhpSE4"
-              } ]
-            } ]
-          }, {
-            "count" : 875,
-            "typeCode" : "TYPECODE_TibkWhn52",
-            "typeValue" : "TYPEVALUE_Y4gZCM",
-            "goodsDescription" : "GOODSDESCRIPTION_bh8isUcY",
-            "goodsClassificationType" : "WCO",
-            "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_Emz5dS43",
-            "goodsGrossWeight" : {
-              "weightType" : "KGM",
-              "weightValue" : 366.14239492977975
-            },
-            "goodsGrossVolume" : {
-              "volumeType" : "MTQ",
-              "volumeValue" : 176.2172692129138
-            },
-            "goodsReferences" : [ {
-              "type" : "PurchaseOrderNumber",
-              "dateFormat" : "CCYYMMDDHHMMSS",
-              "value" : "VALUE_ewM9jHF7T",
-              "issueDate" : "ISSUEDATE_olwKOQb",
-              "expiryDate" : "EXPIRYDATE_RH1RsZ"
-            }, {
-              "type" : "PurchaseOrderNumber",
-              "dateFormat" : "CCYYMMDDHHMM",
-              "value" : "VALUE_qdSTNV",
-              "issueDate" : "ISSUEDATE_lmAlKb2fM",
-              "expiryDate" : "EXPIRYDATE_iDgaF"
-            } ],
-            "marks" : [ "_XlcXc4cvS", "_2SFimPqu" ],
-            "outOfGaugeDetails" : {
-              "length" : {
-                "type" : "Feet",
-                "value" : 926.8396238763676
-              },
-              "width" : {
-                "type" : "Feet",
-                "value" : 14.01630085962491
-              },
-              "height" : {
-                "type" : "Feet",
-                "value" : 968.9307433065688
-              }
-            },
-            "splitGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_8wFvgBZ",
-              "packageCount" : 3217,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 178.1465894121347
-              },
-              "grossVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 263.6514117713832
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_L2Nu7",
-              "packageCount" : 5114,
-              "grossWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 954.5918430178267
-              },
-              "grossVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 565.6504862416441
-              }
-            } ],
-            "hazardousGoodsDetailList" : [ {
-              "imoClassCodes" : [ "_ZXiVH", "_EcrUtqN0" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_5Z7RfP56",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_GeGZN7oZ",
-              "packingGroupCode" : "GreatDanger",
-              "undgNumber" : 6738,
-              "properShippingName" : "PROPERSHIPPINGNAME_tlBexNO",
-              "flashpointTemperature" : {
-                "type" : "FAH",
-                "value" : 637.980976181769
-              },
-              "emsNumber" : "EMSNUMBER_3jrSALY",
-              "teamCardNumber" : "TEAMCARDNUMBER_eaWtQ5st",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "MarinePollutant",
-              "aggregationState" : "Solid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_2NNSVY",
-              "placardInformation" : "PLACARDINFORMATION_niLg88Q",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_PVgGwE3b",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_mvi2opMuu",
-              "ibcPackageCode" : "IBCPACKAGECODE_Gmiy8cSBN",
-              "regulatoryInformation" : "REGULATORYINFORMATION_DC872u",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 728.9678962220239
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 465.86233655319774
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 937.7926363104232
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 137.7069878054914
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_MaH6VB",
-                "packageCount" : 5415,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 756.1676307306737
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 110.40111586822854
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_63Q6uUUf",
-                "packageCount" : 8418,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 593.0525677721042
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 860.1048209081391
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_eqKXuEJ3N",
-                "phone" : "PHONE_VCpHNI"
-              }, {
-                "name" : "NAME_b6qzs2yMf",
-                "phone" : "PHONE_7FZiJGT"
-              } ]
-            }, {
-              "imoClassCodes" : [ "_dSDGd", "_KBFl5y" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_prtwdn4P",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_ELAf3bEO",
-              "packingGroupCode" : "MinorDanger",
-              "undgNumber" : 2116,
-              "properShippingName" : "PROPERSHIPPINGNAME_c4NwlCyxV",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 872.8764101304309
-              },
-              "emsNumber" : "EMSNUMBER_SR2Xnuf",
-              "teamCardNumber" : "TEAMCARDNUMBER_wxYHKr6sI",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "SevereMarinePollutant",
-              "aggregationState" : "Liquid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_2x0IV2MhK",
-              "placardInformation" : "PLACARDINFORMATION_1EmqjGn7",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_afPL0ziGG",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_fUIb8eC",
-              "ibcPackageCode" : "IBCPACKAGECODE_WzssdPQ",
-              "regulatoryInformation" : "REGULATORYINFORMATION_4iY3CZdP",
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 454.5537805833687
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 257.67224757473707
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 194.34176598559182
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 704.8387420605623
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_ZnnAdd",
-                "packageCount" : 8651,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 106.58689616142824
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 336.36383834351636
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_oIleGTXl",
-                "packageCount" : 1309,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 599.7834983668823
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 78.09222563859686
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_sKRk2zimG",
-                "phone" : "PHONE_HlsLi4OE"
-              }, {
-                "name" : "NAME_ytBjS7A",
-                "phone" : "PHONE_1J5UpNT4"
-              } ]
-            } ]
-          } ]
-        }, {
-          "packageDetails" : {
-            "count" : 8373,
-            "typeCode" : "TYPECODE_wqIiSAr",
-            "typeValue" : "TYPEVALUE_hUaIg",
-            "goodsDescription" : "GOODSDESCRIPTION_3aHCoXPt",
-            "goodsClassificationType" : "WCO",
-            "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_1KK3y0",
-            "goodsGrossWeight" : {
-              "weightType" : "LBR",
-              "weightValue" : 318.31120800069743
-            },
-            "goodsGrossVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 983.2747069809217
-            },
-            "goodsReferences" : [ {
-              "type" : "StockKeepingUnit",
-              "dateFormat" : "CCYYMMDD",
-              "value" : "VALUE_pA8EyfTtJ",
-              "issueDate" : "ISSUEDATE_pGJwg",
-              "expiryDate" : "EXPIRYDATE_OPhrCzP38"
-            }, {
-              "type" : "PurchaseOrderNumber",
-              "dateFormat" : "CCYYMMDD",
-              "value" : "VALUE_RkMg2",
-              "issueDate" : "ISSUEDATE_nMKvQ",
-              "expiryDate" : "EXPIRYDATE_HWHy2Jj"
-            } ],
-            "marks" : [ "_qrI8j", "_hvnl6I" ],
-            "outOfGaugeDetails" : {
-              "length" : {
-                "type" : "Meter",
-                "value" : 543.3051725295977
-              },
-              "width" : {
-                "type" : "Meter",
-                "value" : 466.03824616262
-              },
-              "height" : {
-                "type" : "Feet",
-                "value" : 13.671258193502457
-              }
-            },
-            "splitGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_9UH8JLWe",
-              "packageCount" : 5254,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 745.3740741300087
-              },
-              "grossVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 844.7883671737538
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_G25KBoox",
-              "packageCount" : 172,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 375.98164223926267
-              },
-              "grossVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 891.1581745800997
-              }
-            } ],
-            "hazardousGoodsDetailList" : [ {
-              "imoClassCodes" : [ "_6sQqqmT", "_D6SdhejO7" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_ANy1QzfU",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_fvMglY0Q",
-              "packingGroupCode" : "MinorDanger",
-              "undgNumber" : 2315,
-              "properShippingName" : "PROPERSHIPPINGNAME_WICC2TxVK",
-              "flashpointTemperature" : {
-                "type" : "FAH",
-                "value" : 130.52587307494724
-              },
-              "emsNumber" : "EMSNUMBER_0fLTMr6j0",
-              "teamCardNumber" : "TEAMCARDNUMBER_zGolze",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "NotMarinePollutant",
-              "aggregationState" : "Liquid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_oRjuoJJD",
-              "placardInformation" : "PLACARDINFORMATION_fvSN7nlcg",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_hIVWj",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_hssei",
-              "ibcPackageCode" : "IBCPACKAGECODE_QyUwwVJr",
-              "regulatoryInformation" : "REGULATORYINFORMATION_aO39hMWa",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 685.0112607283993
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 94.36266186874998
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 704.0072354109501
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 77.32534366850963
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_uHWKN39",
-                "packageCount" : 8060,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 927.6804501481752
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 727.4816925210939
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_1nCczaYg3",
-                "packageCount" : 1807,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 968.4396436569562
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 980.4324273382448
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_7hyp8",
-                "phone" : "PHONE_g9vzlwmH"
-              }, {
-                "name" : "NAME_AZd9mtLQ",
-                "phone" : "PHONE_nx0Zlb"
-              } ]
-            }, {
-              "imoClassCodes" : [ "_T34zi1PP", "_RXxwdVD" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_afiBgR7",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_CdD2Tz7A",
-              "packingGroupCode" : "MinorDanger",
-              "undgNumber" : 9468,
-              "properShippingName" : "PROPERSHIPPINGNAME_u3fE8",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 606.755690916129
-              },
-              "emsNumber" : "EMSNUMBER_Icr3Zuoip",
-              "teamCardNumber" : "TEAMCARDNUMBER_msJaYkM",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "MarinePollutant",
-              "aggregationState" : "Gas",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_YZYDR",
-              "placardInformation" : "PLACARDINFORMATION_UNXygv",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_IKQMZPxHS",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_mC5y0",
-              "ibcPackageCode" : "IBCPACKAGECODE_sQyfPjVB3",
-              "regulatoryInformation" : "REGULATORYINFORMATION_euUrfgnz",
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 533.9598017344315
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 876.3600370039318
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 405.55054232393917
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 25.995004946598456
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_gSs4qUCF",
-                "packageCount" : 5732,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 319.130676318467
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 587.9923207293158
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_b4mtF",
-                "packageCount" : 6524,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 554.6424681755752
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 646.085662509494
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_dwZ2RtaQ",
-                "phone" : "PHONE_xTiQavX3N"
-              }, {
-                "name" : "NAME_qDCUMKC5M",
-                "phone" : "PHONE_vGLkZ"
-              } ]
-            } ]
-          },
-          "innerinnerPackageList" : [ {
-            "count" : 4583,
-            "typeCode" : "TYPECODE_A7HlSo",
-            "typeValue" : "TYPEVALUE_CyZL9Vg",
-            "goodsDescription" : "GOODSDESCRIPTION_FdBfX1ZX",
-            "goodsClassificationType" : "WCO",
-            "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_s140WS",
-            "goodsGrossWeight" : {
-              "weightType" : "LBR",
-              "weightValue" : 26.892469918614935
-            },
-            "goodsGrossVolume" : {
-              "volumeType" : "MTQ",
-              "volumeValue" : 816.6768238339894
-            },
-            "goodsReferences" : [ {
-              "type" : "PurchaseOrderNumber",
-              "dateFormat" : "CCYYMMDDHHMM",
-              "value" : "VALUE_x3N0J0CJk",
-              "issueDate" : "ISSUEDATE_fB64F24",
-              "expiryDate" : "EXPIRYDATE_BX4yT"
-            }, {
-              "type" : "UniqueConsignmentNumber",
-              "dateFormat" : "CCYYMMDDHHMM",
-              "value" : "VALUE_LEnwPbeO",
-              "issueDate" : "ISSUEDATE_7L4KU7GH",
-              "expiryDate" : "EXPIRYDATE_gMEtl"
-            } ],
-            "marks" : [ "_g3YmL0wI", "_zj0LHd" ],
-            "outOfGaugeDetails" : {
-              "length" : {
-                "type" : "Feet",
-                "value" : 815.7849460309224
-              },
-              "width" : {
-                "type" : "Feet",
-                "value" : 316.520039259358
-              },
-              "height" : {
-                "type" : "Feet",
-                "value" : 702.5133901732015
-              }
-            },
-            "splitGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_DLh4QGwp",
-              "packageCount" : 1489,
-              "grossWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 28.795815629988564
-              },
-              "grossVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 316.7654849214252
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_FT18GGeJ",
-              "packageCount" : 1381,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 555.5922319694293
-              },
-              "grossVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 667.7252117264012
-              }
-            } ],
-            "hazardousGoodsDetailList" : [ {
-              "imoClassCodes" : [ "_JqvZR", "_vhzlXV" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_wmYFmiKU",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_nsX2Ryn5",
-              "packingGroupCode" : "GreatDanger",
-              "undgNumber" : 6313,
-              "properShippingName" : "PROPERSHIPPINGNAME_uUsXo",
-              "flashpointTemperature" : {
-                "type" : "FAH",
-                "value" : 235.1128987401252
-              },
-              "emsNumber" : "EMSNUMBER_O703SK",
-              "teamCardNumber" : "TEAMCARDNUMBER_jKHgZEp",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "SevereMarinePollutant",
-              "aggregationState" : "Solid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_cK6WiEX",
-              "placardInformation" : "PLACARDINFORMATION_nQBGRQLS",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_RHYhuS",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_nNDrlb5Tp",
-              "ibcPackageCode" : "IBCPACKAGECODE_Svmjc",
-              "regulatoryInformation" : "REGULATORYINFORMATION_QBL28vJ3z",
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 270.84051740355875
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 391.6915956155157
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 946.1367336767689
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 8.97426066548257
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_NqNBq",
-                "packageCount" : 2974,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 87.44380477879932
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 594.3093309216322
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_YRknRP",
-                "packageCount" : 4602,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 49.83343006144847
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 250.7793411324847
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_w4BZuTM",
-                "phone" : "PHONE_JiU3q"
-              }, {
-                "name" : "NAME_A2wukBw9",
-                "phone" : "PHONE_0AuN4"
-              } ]
-            }, {
-              "imoClassCodes" : [ "_mJy9k", "_xLjQ9" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_iBs2YT",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_mRPrAz6",
-              "packingGroupCode" : "GreatDanger",
-              "undgNumber" : 8042,
-              "properShippingName" : "PROPERSHIPPINGNAME_28tN8",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 89.79076175423518
-              },
-              "emsNumber" : "EMSNUMBER_XHV6Bx",
-              "teamCardNumber" : "TEAMCARDNUMBER_1TaPwVL",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "NotMarinePollutant",
-              "aggregationState" : "Gas",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_MX6VzE3",
-              "placardInformation" : "PLACARDINFORMATION_t0u6dFZJG",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_pFQyyEEQ",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_VKEm8",
-              "ibcPackageCode" : "IBCPACKAGECODE_Q16Rn2z",
-              "regulatoryInformation" : "REGULATORYINFORMATION_3tKgLkOS1",
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 925.8387080694927
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 528.7289470545797
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 166.48374675575928
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 514.8216837682864
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_Tpvuqaeab",
-                "packageCount" : 3032,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 223.82464247013544
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 471.180472798581
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_C75voJo4",
-                "packageCount" : 8929,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 329.58927282197703
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 356.48984787377225
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_YEmAlhS",
-                "phone" : "PHONE_3LBk3Krg"
-              }, {
-                "name" : "NAME_koQ45faG",
-                "phone" : "PHONE_kkNz9"
-              } ]
-            } ]
-          }, {
-            "count" : 3487,
-            "typeCode" : "TYPECODE_ePKGmMqY",
-            "typeValue" : "TYPEVALUE_jDMQvjF",
-            "goodsDescription" : "GOODSDESCRIPTION_hhPmmZM",
-            "goodsClassificationType" : "WCO",
-            "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_JPVfUZw",
-            "goodsGrossWeight" : {
-              "weightType" : "LBR",
-              "weightValue" : 296.3247516499445
-            },
-            "goodsGrossVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 461.78080773717534
-            },
-            "goodsReferences" : [ {
-              "type" : "VehicleIdentificationNumber",
-              "dateFormat" : "CCYYMMDD",
-              "value" : "VALUE_OIZUX",
-              "issueDate" : "ISSUEDATE_ezuw016HF",
-              "expiryDate" : "EXPIRYDATE_urXeP"
-            }, {
-              "type" : "VehicleIdentificationNumber",
-              "dateFormat" : "CCYYMMDD",
-              "value" : "VALUE_KWQ6nIa",
-              "issueDate" : "ISSUEDATE_linLg",
-              "expiryDate" : "EXPIRYDATE_vEs4iy"
-            } ],
-            "marks" : [ "_i4S6gid", "_hIywklSM" ],
-            "outOfGaugeDetails" : {
-              "length" : {
-                "type" : "Feet",
-                "value" : 54.97747497148864
-              },
-              "width" : {
-                "type" : "Meter",
-                "value" : 172.76718491872333
-              },
-              "height" : {
-                "type" : "Feet",
-                "value" : 721.7227979226761
-              }
-            },
-            "splitGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_hwTxp",
-              "packageCount" : 9371,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 50.92988901609197
-              },
-              "grossVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 383.5007986303671
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_gpFWrE",
-              "packageCount" : 9687,
-              "grossWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 741.283865796663
-              },
-              "grossVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 852.3554848499867
-              }
-            } ],
-            "hazardousGoodsDetailList" : [ {
-              "imoClassCodes" : [ "_d6KkosaZ", "_xxc60q" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_da8O30j6J",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_e1Oa8Dh",
-              "packingGroupCode" : "GreatDanger",
-              "undgNumber" : 2797,
-              "properShippingName" : "PROPERSHIPPINGNAME_s3QRu1",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 846.5505015695716
-              },
-              "emsNumber" : "EMSNUMBER_nuwyct",
-              "teamCardNumber" : "TEAMCARDNUMBER_v0nEhAbE",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "NotMarinePollutant",
-              "aggregationState" : "Liquid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_g5aFcc6G",
-              "placardInformation" : "PLACARDINFORMATION_S5cxuqla",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_bHmcXm",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_93n9sTSa",
-              "ibcPackageCode" : "IBCPACKAGECODE_3b9HkeQ",
-              "regulatoryInformation" : "REGULATORYINFORMATION_qBcGUz",
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 668.9370005601028
-              },
-              "netVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 432.58496588809226
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 978.1869890461791
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 834.9663297721012
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_L32JLb",
-                "packageCount" : 6896,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 726.9850353518706
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 267.9673853262443
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_VtoT0BA",
-                "packageCount" : 6929,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 794.5145053921561
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 595.5197017904577
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_kKv3yt",
-                "phone" : "PHONE_PcjBm"
-              }, {
-                "name" : "NAME_BSkySvcd",
-                "phone" : "PHONE_L1WrA"
-              } ]
-            }, {
-              "imoClassCodes" : [ "_T13xh", "_ZHxctpNKJ" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_mfvAiFgyI",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_LqogVQ",
-              "packingGroupCode" : "MinorDanger",
-              "undgNumber" : 2774,
-              "properShippingName" : "PROPERSHIPPINGNAME_HaFIdz6",
-              "flashpointTemperature" : {
-                "type" : "FAH",
-                "value" : 454.92075980942417
-              },
-              "emsNumber" : "EMSNUMBER_f7wn9F0A",
-              "teamCardNumber" : "TEAMCARDNUMBER_b4ipUP2L",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "SevereMarinePollutant",
-              "aggregationState" : "Liquid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_dupUSZ",
-              "placardInformation" : "PLACARDINFORMATION_4Q2jnYsQy",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_b4wdkqU",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_x0WWB9q5",
-              "ibcPackageCode" : "IBCPACKAGECODE_uWqqJ",
-              "regulatoryInformation" : "REGULATORYINFORMATION_XjWWAXo",
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 812.4943580498006
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 133.53577481881717
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 318.59116984253444
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 558.4996344745168
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_130cEv",
-                "packageCount" : 22,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 642.1062997785543
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 729.2902973361834
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_0hiDzMc",
-                "packageCount" : 4877,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 370.83404801927566
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 779.3661348099223
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_ZgvJGjMlG",
-                "phone" : "PHONE_kZzzw"
-              }, {
-                "name" : "NAME_HauMKB0DD",
-                "phone" : "PHONE_qWPGPp5"
-              } ]
-            } ]
-          } ]
-        } ]
-      }
-    }, {
-      "lineNumber" : 5161,
-      "outerPackage" : {
-        "packageDetails" : {
-          "count" : 7724,
-          "typeCode" : "TYPECODE_E1H4hf",
-          "typeValue" : "TYPEVALUE_eO4nMs6",
-          "goodsDescription" : "GOODSDESCRIPTION_ZNH7XTV8r",
-          "goodsClassificationType" : "WCO",
-          "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_vNTQY",
+          "count" : 2275,
+          "typeCode" : "TYPECODE_EGTy4Pbwm",
+          "typeValue" : "TYPEVALUE_kUjAP3c",
+          "goodsDescription" : "GOODSDESCRIPTION_dRPrT",
+          "goodsClassificationType" : "SchedB",
+          "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_c3h2rX",
           "goodsGrossWeight" : {
             "weightType" : "LBR",
-            "weightValue" : 715.6987439497265
+            "weightValue" : 5.5195849015619025
           },
           "goodsGrossVolume" : {
             "volumeType" : "FTQ",
-            "volumeValue" : 170.6426838466769
+            "volumeValue" : 911.2446704760116
           },
           "goodsReferences" : [ {
-            "type" : "ExportLicenseNumber",
-            "dateFormat" : "CCYYMMDDHHMM",
-            "value" : "VALUE_gNnre",
-            "issueDate" : "ISSUEDATE_3M64mJf1C",
-            "expiryDate" : "EXPIRYDATE_HD7Dyvp99"
-          }, {
             "type" : "StockKeepingUnit",
-            "dateFormat" : "CCYYMMDD",
-            "value" : "VALUE_gkj3h7c",
-            "issueDate" : "ISSUEDATE_TcgNL",
-            "expiryDate" : "EXPIRYDATE_vbghU"
+            "dateFormat" : "CCYYMMDDHHMMSS",
+            "value" : "VALUE_vxdoNqLK",
+            "issueDate" : "ISSUEDATE_qL7pzL",
+            "expiryDate" : "EXPIRYDATE_kvxoKdvYj"
+          }, {
+            "type" : "VehicleIdentificationNumber",
+            "dateFormat" : "CCYYMMDDHHMM",
+            "value" : "VALUE_6zJW1h3US",
+            "issueDate" : "ISSUEDATE_rjNOcS0",
+            "expiryDate" : "EXPIRYDATE_TcZYKj"
           } ],
-          "marks" : [ "_sPgje", "_N61m7irU" ],
+          "marks" : [ "_RLPd8tX", "_rTDKalU" ],
           "outOfGaugeDetails" : {
             "length" : {
               "type" : "Feet",
-              "value" : 271.4229241797416
+              "value" : 257.4740223069968
             },
             "width" : {
-              "type" : "Meter",
-              "value" : 828.4548970810007
+              "type" : "Feet",
+              "value" : 849.7877677632782
             },
             "height" : {
-              "type" : "Meter",
-              "value" : 775.2917146186478
+              "type" : "Feet",
+              "value" : 70.33974860205494
             }
           },
           "splitGoodsDetailsList" : [ {
-            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_wSZxB0f",
-            "packageCount" : 7290,
+            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_uwxeMzcA3",
+            "packageCount" : 4685,
             "grossWeight" : {
               "weightType" : "KGM",
-              "weightValue" : 336.1769833411661
+              "weightValue" : 67.64342371433496
             },
             "grossVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 283.1195858026878
-            }
-          }, {
-            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_Souq5m",
-            "packageCount" : 113,
-            "grossWeight" : {
-              "weightType" : "LBR",
-              "weightValue" : 18.459627969345306
-            },
-            "grossVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 84.86980525933663
-            }
-          } ],
-          "hazardousGoodsDetailList" : [ {
-            "imoClassCodes" : [ "_SzjDh1hc6", "_XIOS2e" ],
-            "imdgPageNumber" : "IMDGPAGENUMBER_WNw6z7L",
-            "imdgVersionNumber" : "IMDGVERSIONNUMBER_PiOXBZgQf",
-            "packingGroupCode" : "GreatDanger",
-            "undgNumber" : 7051,
-            "properShippingName" : "PROPERSHIPPINGNAME_FWAPA2",
-            "flashpointTemperature" : {
-              "type" : "FAH",
-              "value" : 360.90796268543255
-            },
-            "emsNumber" : "EMSNUMBER_bniNE7grO",
-            "teamCardNumber" : "TEAMCARDNUMBER_diqJkTJ",
-            "transportInLimitedQuantitiesIndicator" : true,
-            "marinePollutantStatus" : "SevereMarinePollutant",
-            "aggregationState" : "Solid",
-            "inhalantHazardIndicator" : true,
-            "emptyUncleanReceptacleIndicator" : true,
-            "technicalName" : "TECHNICALNAME_3khJYHw",
-            "placardInformation" : "PLACARDINFORMATION_FTyODIX6",
-            "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_jscsz",
-            "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_NBb1sU",
-            "ibcPackageCode" : "IBCPACKAGECODE_cQs3HR",
-            "regulatoryInformation" : "REGULATORYINFORMATION_TM5Kgw",
-            "netnetWeight" : {
-              "weightType" : "LBR",
-              "weightValue" : 620.348670476215
-            },
-            "netVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 204.84304921416708
-            },
-            "radioActivityMeasure" : {
-              "type" : "MegaBecquerels",
-              "value" : 611.3262711281296
-            },
-            "acidConcentration" : {
-              "type" : "PercantageOfAcidvsWater",
-              "value" : 533.4638847560897
-            },
-            "splitHazardousGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_ISr94",
-              "packageCount" : 2211,
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 369.5056368304854
-              },
-              "netVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 365.7220855630771
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_zFoqc9",
-              "packageCount" : 4521,
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 287.0459465824961
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 488.95200037968476
-              }
-            } ],
-            "hazardousGoodsContactlist" : [ {
-              "name" : "NAME_sBwPnTF",
-              "phone" : "PHONE_DCVDDPgZ"
-            }, {
-              "name" : "NAME_1pV6589",
-              "phone" : "PHONE_TPbayfD"
-            } ]
-          }, {
-            "imoClassCodes" : [ "_fTIjcwUCQ", "_CL5cktJ" ],
-            "imdgPageNumber" : "IMDGPAGENUMBER_Rq29jzq",
-            "imdgVersionNumber" : "IMDGVERSIONNUMBER_wUgVX45s",
-            "packingGroupCode" : "MinorDanger",
-            "undgNumber" : 3090,
-            "properShippingName" : "PROPERSHIPPINGNAME_dVg5HBI",
-            "flashpointTemperature" : {
-              "type" : "FAH",
-              "value" : 594.6063229784103
-            },
-            "emsNumber" : "EMSNUMBER_3fZvQYgbV",
-            "teamCardNumber" : "TEAMCARDNUMBER_sGbc7AE",
-            "transportInLimitedQuantitiesIndicator" : true,
-            "marinePollutantStatus" : "SevereMarinePollutant",
-            "aggregationState" : "Liquid",
-            "inhalantHazardIndicator" : true,
-            "emptyUncleanReceptacleIndicator" : true,
-            "technicalName" : "TECHNICALNAME_k200JjL",
-            "placardInformation" : "PLACARDINFORMATION_p4luT7wfi",
-            "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_13VO7JAMy",
-            "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_ZCgpM9",
-            "ibcPackageCode" : "IBCPACKAGECODE_4Ui8dRJJ",
-            "regulatoryInformation" : "REGULATORYINFORMATION_4m4rhrI",
-            "netnetWeight" : {
-              "weightType" : "LBR",
-              "weightValue" : 618.2083200469013
-            },
-            "netVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 45.53080268087106
-            },
-            "radioActivityMeasure" : {
-              "type" : "MegaBecquerels",
-              "value" : 819.0496662068005
-            },
-            "acidConcentration" : {
-              "type" : "PercantageOfAcidvsWater",
-              "value" : 432.9681064726583
-            },
-            "splitHazardousGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_E1LZ6bnDa",
-              "packageCount" : 6592,
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 282.56152289296574
-              },
-              "netVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 413.7758781892813
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_QAFmR",
-              "packageCount" : 5146,
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 214.56583048178314
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 219.18457203570296
-              }
-            } ],
-            "hazardousGoodsContactlist" : [ {
-              "name" : "NAME_5xS72eY7o",
-              "phone" : "PHONE_F0QMKFC7D"
-            }, {
-              "name" : "NAME_49924C",
-              "phone" : "PHONE_VSXyxVm"
-            } ]
-          } ]
-        },
-        "reeferDetails" : {
-          "temperature" : {
-            "type" : "CEL",
-            "value" : 99.53168899903542
-          },
-          "ventSetting" : "OPEN",
-          "airFlow" : {
-            "type" : "CBF",
-            "value" : 678.14829275313
-          },
-          "humidificationRequested" : true,
-          "humidityPercentage" : {
-            "type" : "PercentOfMoistureInAir",
-            "value" : 922.9117749871872
-          },
-          "gensetRequested" : true,
-          "controlledAtmosphereRequested" : true,
-          "controlledAtmosphereSettings" : [ {
-            "gasType" : "NITROGEN",
-            "controlledAtmosphereSettingType" : "Percent",
-            "controlledAtmosphereSettingValue" : "CONTROLLEDATMOSPHERESETTINGVALUE_ktJA46Tq"
-          }, {
-            "gasType" : "CARBON_DIOXIDE",
-            "controlledAtmosphereSettingType" : "Percent",
-            "controlledAtmosphereSettingValue" : "CONTROLLEDATMOSPHERESETTINGVALUE_0HBJyjDU"
-          } ],
-          "temperatureControlInstructions" : "TEMPERATURECONTROLINSTRUCTIONS_4hXtGel"
-        },
-        "innerPackages" : [ {
-          "packageDetails" : {
-            "count" : 3780,
-            "typeCode" : "TYPECODE_uK0hK1c",
-            "typeValue" : "TYPEVALUE_8WRi2Pn",
-            "goodsDescription" : "GOODSDESCRIPTION_5gxcStm",
-            "goodsClassificationType" : "WCO",
-            "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_OkWpiVUE",
-            "goodsGrossWeight" : {
-              "weightType" : "LBR",
-              "weightValue" : 116.89529129647525
-            },
-            "goodsGrossVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 696.8492663790767
-            },
-            "goodsReferences" : [ {
-              "type" : "StockKeepingUnit",
-              "dateFormat" : "CCYYMMDDHHMMSS",
-              "value" : "VALUE_Fe6njlbp",
-              "issueDate" : "ISSUEDATE_nDn0nDQDz",
-              "expiryDate" : "EXPIRYDATE_rWGyzuB"
-            }, {
-              "type" : "VehicleIdentificationNumber",
-              "dateFormat" : "CCYYMMDD",
-              "value" : "VALUE_rVmlNk",
-              "issueDate" : "ISSUEDATE_QLvMjEwJ",
-              "expiryDate" : "EXPIRYDATE_jDE3j"
-            } ],
-            "marks" : [ "_iByVKNDm4", "_iamim" ],
-            "outOfGaugeDetails" : {
-              "length" : {
-                "type" : "Feet",
-                "value" : 574.0902532795224
-              },
-              "width" : {
-                "type" : "Feet",
-                "value" : 227.98817910715695
-              },
-              "height" : {
-                "type" : "Meter",
-                "value" : 262.1742204187977
-              }
-            },
-            "splitGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_Jo1q2",
-              "packageCount" : 5851,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 932.3123742540412
-              },
-              "grossVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 224.52695735645534
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_hOPLF0g",
-              "packageCount" : 3694,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 651.3927920531986
-              },
-              "grossVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 983.5256607171157
-              }
-            } ],
-            "hazardousGoodsDetailList" : [ {
-              "imoClassCodes" : [ "_S1LRwmFfC", "_rXOcCu3" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_kvj5pUJJy",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_6JpDC",
-              "packingGroupCode" : "GreatDanger",
-              "undgNumber" : 7229,
-              "properShippingName" : "PROPERSHIPPINGNAME_V27tY",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 544.6489205134592
-              },
-              "emsNumber" : "EMSNUMBER_tGbdXd",
-              "teamCardNumber" : "TEAMCARDNUMBER_sVDpF1t",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "MarinePollutant",
-              "aggregationState" : "Gas",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_W8uer",
-              "placardInformation" : "PLACARDINFORMATION_EI31Sez48",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_r6ksfWS",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_Ci0U5rn",
-              "ibcPackageCode" : "IBCPACKAGECODE_wfxzp99O",
-              "regulatoryInformation" : "REGULATORYINFORMATION_vFirrP",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 436.0730001355908
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 76.4777311982957
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 106.5127523202315
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 855.0307459742672
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_xuGR1P",
-                "packageCount" : 7910,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 519.4139103912877
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 684.9531629909694
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_ki6fOI",
-                "packageCount" : 6021,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 232.50813731783316
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 203.27835218182744
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_DCI0S",
-                "phone" : "PHONE_elNcgK"
-              }, {
-                "name" : "NAME_Xsd3mzF",
-                "phone" : "PHONE_R9ia7En"
-              } ]
-            }, {
-              "imoClassCodes" : [ "_6SMKMTEX", "_ZurTdqnX" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_8QB5oPWS8",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_tIzKSYA",
-              "packingGroupCode" : "MinorDanger",
-              "undgNumber" : 5985,
-              "properShippingName" : "PROPERSHIPPINGNAME_9nbq2lnAA",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 859.265559661898
-              },
-              "emsNumber" : "EMSNUMBER_7fOSu",
-              "teamCardNumber" : "TEAMCARDNUMBER_1u1LZXr0",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "SevereMarinePollutant",
-              "aggregationState" : "Gas",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_Ti2OTxf",
-              "placardInformation" : "PLACARDINFORMATION_c48MSLexL",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_edIwvxZmk",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_y3bQXmrto",
-              "ibcPackageCode" : "IBCPACKAGECODE_36HSp4Eq",
-              "regulatoryInformation" : "REGULATORYINFORMATION_zCMyI2Mp",
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 29.852053991026306
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 156.02750681556788
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 390.99107619339946
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 639.1998524636548
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_abQoYb",
-                "packageCount" : 6070,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 902.7116426670426
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 560.7360438945329
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_4WPE8b",
-                "packageCount" : 1815,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 16.09548676658068
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 761.9854309501147
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_jXMjEVN",
-                "phone" : "PHONE_2i0o3oYW"
-              }, {
-                "name" : "NAME_8zwQW",
-                "phone" : "PHONE_MuuNtF"
-              } ]
-            } ]
-          },
-          "innerinnerPackageList" : [ {
-            "count" : 4083,
-            "typeCode" : "TYPECODE_AmhdV",
-            "typeValue" : "TYPEVALUE_yYwoMU1",
-            "goodsDescription" : "GOODSDESCRIPTION_1i9t1",
-            "goodsClassificationType" : "WCO",
-            "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_Q3O2VZEBG",
-            "goodsGrossWeight" : {
-              "weightType" : "LBR",
-              "weightValue" : 663.9968838172725
-            },
-            "goodsGrossVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 870.7812709027039
-            },
-            "goodsReferences" : [ {
-              "type" : "ExportLicenseNumber",
-              "dateFormat" : "CCYYMMDDHHMMSS",
-              "value" : "VALUE_7NzSeYV",
-              "issueDate" : "ISSUEDATE_C0Bko",
-              "expiryDate" : "EXPIRYDATE_FPqMc"
-            }, {
-              "type" : "CanadianCargoControlNumber",
-              "dateFormat" : "CCYYMMDD",
-              "value" : "VALUE_3DpcI",
-              "issueDate" : "ISSUEDATE_aXfJCSrzv",
-              "expiryDate" : "EXPIRYDATE_XPlah"
-            } ],
-            "marks" : [ "_81oahOzt4", "_frd3bFrx" ],
-            "outOfGaugeDetails" : {
-              "length" : {
-                "type" : "Meter",
-                "value" : 17.929827909292317
-              },
-              "width" : {
-                "type" : "Feet",
-                "value" : 438.2814848911997
-              },
-              "height" : {
-                "type" : "Meter",
-                "value" : 158.5904165371247
-              }
-            },
-            "splitGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_advKF64HK",
-              "packageCount" : 153,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 817.1686160017679
-              },
-              "grossVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 781.369881161836
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_jz9a2uBVC",
-              "packageCount" : 8172,
-              "grossWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 739.3257047453143
-              },
-              "grossVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 854.7895275355785
-              }
-            } ],
-            "hazardousGoodsDetailList" : [ {
-              "imoClassCodes" : [ "_5jy9Ids4", "_42N1bOlH" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_UPZJtTzu",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_tFHoSI",
-              "packingGroupCode" : "GreatDanger",
-              "undgNumber" : 1890,
-              "properShippingName" : "PROPERSHIPPINGNAME_SUGlLJx4",
-              "flashpointTemperature" : {
-                "type" : "FAH",
-                "value" : 488.0341593503907
-              },
-              "emsNumber" : "EMSNUMBER_bt2v6Akj9",
-              "teamCardNumber" : "TEAMCARDNUMBER_zJ4lR4jG",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "SevereMarinePollutant",
-              "aggregationState" : "Solid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_MuGqjaE2",
-              "placardInformation" : "PLACARDINFORMATION_9d8IXq",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_lSJPvI",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_l0QWsqyA",
-              "ibcPackageCode" : "IBCPACKAGECODE_RDH1hRmjp",
-              "regulatoryInformation" : "REGULATORYINFORMATION_elMDg",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 0.7533351166156832
-              },
-              "netVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 993.1106150528029
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 887.1432452632798
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 715.5041985963111
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_oiyO1Si",
-                "packageCount" : 3844,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 759.3216541784861
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 245.8797240299343
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_qS1xxVlRB",
-                "packageCount" : 5571,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 344.7491471865405
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 694.0790846247393
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_9A5zSXc",
-                "phone" : "PHONE_dEv9M"
-              }, {
-                "name" : "NAME_Vl49AB",
-                "phone" : "PHONE_C68eMxDm5"
-              } ]
-            }, {
-              "imoClassCodes" : [ "_lASrCz", "_kXd1nO" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_l6kRf5Q",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_FXFwcOC",
-              "packingGroupCode" : "MinorDanger",
-              "undgNumber" : 5700,
-              "properShippingName" : "PROPERSHIPPINGNAME_mzrI1AcZ",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 280.7639235370382
-              },
-              "emsNumber" : "EMSNUMBER_xbWUN6",
-              "teamCardNumber" : "TEAMCARDNUMBER_0ApATLxR3",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "NotMarinePollutant",
-              "aggregationState" : "Liquid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_dNZ61I",
-              "placardInformation" : "PLACARDINFORMATION_TFH8Q",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_Np8eo",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_TRbau3C7",
-              "ibcPackageCode" : "IBCPACKAGECODE_xPaDAqpU",
-              "regulatoryInformation" : "REGULATORYINFORMATION_6xttouewr",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 848.1659444967362
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 606.7839415853609
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 991.5498678019273
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 532.5469775077318
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_ULIrI7",
-                "packageCount" : 4237,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 46.07763473487525
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 13.105039543883423
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_n8ebAKfW",
-                "packageCount" : 5102,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 314.67718675808976
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 215.05051260510345
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_ph8K0fLA",
-                "phone" : "PHONE_mdBco"
-              }, {
-                "name" : "NAME_7XXDxUS3w",
-                "phone" : "PHONE_cc70Kom"
-              } ]
-            } ]
-          }, {
-            "count" : 3023,
-            "typeCode" : "TYPECODE_gDLWNmkTk",
-            "typeValue" : "TYPEVALUE_mtE6OmP1g",
-            "goodsDescription" : "GOODSDESCRIPTION_h01obFPp",
-            "goodsClassificationType" : "SchedB",
-            "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_fB9Mf",
-            "goodsGrossWeight" : {
-              "weightType" : "LBR",
-              "weightValue" : 854.7553530946958
-            },
-            "goodsGrossVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 114.56316491123519
-            },
-            "goodsReferences" : [ {
-              "type" : "CanadianCargoControlNumber",
-              "dateFormat" : "CCYYMMDD",
-              "value" : "VALUE_78ar5mT",
-              "issueDate" : "ISSUEDATE_C6JA2KFv",
-              "expiryDate" : "EXPIRYDATE_A2z2z8OeO"
-            }, {
-              "type" : "CanadianCargoControlNumber",
-              "dateFormat" : "CCYYMMDD",
-              "value" : "VALUE_hLvlV",
-              "issueDate" : "ISSUEDATE_8831uzkw",
-              "expiryDate" : "EXPIRYDATE_mHrGIJu"
-            } ],
-            "marks" : [ "_tcZNq", "_Rcnqp" ],
-            "outOfGaugeDetails" : {
-              "length" : {
-                "type" : "Meter",
-                "value" : 120.25421860585817
-              },
-              "width" : {
-                "type" : "Meter",
-                "value" : 774.2310751797206
-              },
-              "height" : {
-                "type" : "Meter",
-                "value" : 887.651767221036
-              }
-            },
-            "splitGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_Uj2Fd",
-              "packageCount" : 7087,
-              "grossWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 880.4605531121866
-              },
-              "grossVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 220.1554538811784
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_RcL6wvN",
-              "packageCount" : 1349,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 789.6646065375902
-              },
-              "grossVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 298.1705979241195
-              }
-            } ],
-            "hazardousGoodsDetailList" : [ {
-              "imoClassCodes" : [ "_L0cXSm", "_WYVuELrSn" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_FgyJXc",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_XvGiD8N",
-              "packingGroupCode" : "GreatDanger",
-              "undgNumber" : 8446,
-              "properShippingName" : "PROPERSHIPPINGNAME_mp5FGpqW",
-              "flashpointTemperature" : {
-                "type" : "FAH",
-                "value" : 195.50191937403883
-              },
-              "emsNumber" : "EMSNUMBER_4zqMvU",
-              "teamCardNumber" : "TEAMCARDNUMBER_V5wl00Oo",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "NotMarinePollutant",
-              "aggregationState" : "Liquid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_jJOCQQ",
-              "placardInformation" : "PLACARDINFORMATION_IAGQZA00t",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_PQFsrjr",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_MggYmXk5e",
-              "ibcPackageCode" : "IBCPACKAGECODE_yZ07xe6Bc",
-              "regulatoryInformation" : "REGULATORYINFORMATION_tARboc2",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 915.3868056423606
-              },
-              "netVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 915.395268842225
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 964.5757276277162
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 986.9396732163908
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_2oZ0FmcC",
-                "packageCount" : 2384,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 328.1716514332653
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 330.5969087540953
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_hlfM5",
-                "packageCount" : 1482,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 937.8095676060964
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 901.6667453553213
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_taQf8b2m",
-                "phone" : "PHONE_XmDIVG"
-              }, {
-                "name" : "NAME_uFZBeyyo",
-                "phone" : "PHONE_zMI6zgOTF"
-              } ]
-            }, {
-              "imoClassCodes" : [ "_9tucT", "_gm0HNA" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_kyjv5Du2",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_JVyZ8rf",
-              "packingGroupCode" : "MinorDanger",
-              "undgNumber" : 638,
-              "properShippingName" : "PROPERSHIPPINGNAME_D12D5q",
-              "flashpointTemperature" : {
-                "type" : "FAH",
-                "value" : 894.6850970237738
-              },
-              "emsNumber" : "EMSNUMBER_q0lmGu",
-              "teamCardNumber" : "TEAMCARDNUMBER_vk2nHXjx",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "NotMarinePollutant",
-              "aggregationState" : "Gas",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_g8gTC01",
-              "placardInformation" : "PLACARDINFORMATION_VMvW0hYLc",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_ASnpu8",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_cBDZSG4j",
-              "ibcPackageCode" : "IBCPACKAGECODE_s1s1dzIBf",
-              "regulatoryInformation" : "REGULATORYINFORMATION_WrdDI9B",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 53.162474483251955
-              },
-              "netVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 998.4533507081851
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 180.14787625046847
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 316.77400169431394
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_ST46s",
-                "packageCount" : 2770,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 593.7069952370014
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 947.8786245861368
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_pgg6Hmdjn",
-                "packageCount" : 5107,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 134.25046356243053
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 156.9130527155407
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_WSMtFS",
-                "phone" : "PHONE_2K7UKqRS"
-              }, {
-                "name" : "NAME_E7sCn8F8",
-                "phone" : "PHONE_yFsikpEFD"
-              } ]
-            } ]
-          } ]
-        }, {
-          "packageDetails" : {
-            "count" : 1614,
-            "typeCode" : "TYPECODE_2ELNfYq",
-            "typeValue" : "TYPEVALUE_BuxbTP4",
-            "goodsDescription" : "GOODSDESCRIPTION_P7LnkHR",
-            "goodsClassificationType" : "WCO",
-            "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_IkIWccON",
-            "goodsGrossWeight" : {
-              "weightType" : "KGM",
-              "weightValue" : 696.6101221210337
-            },
-            "goodsGrossVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 222.00312524995925
-            },
-            "goodsReferences" : [ {
-              "type" : "CanadianCargoControlNumber",
-              "dateFormat" : "CCYYMMDDHHMMSS",
-              "value" : "VALUE_UIerDO",
-              "issueDate" : "ISSUEDATE_c2TW8X9s",
-              "expiryDate" : "EXPIRYDATE_saYBvg4"
-            }, {
-              "type" : "CanadianCargoControlNumber",
-              "dateFormat" : "CCYYMMDDHHMM",
-              "value" : "VALUE_ZYWOpEIFl",
-              "issueDate" : "ISSUEDATE_oJavuDMiM",
-              "expiryDate" : "EXPIRYDATE_tjTBMrO"
-            } ],
-            "marks" : [ "_Ojoh2q0", "_Fmba72F" ],
-            "outOfGaugeDetails" : {
-              "length" : {
-                "type" : "Meter",
-                "value" : 663.8797141129303
-              },
-              "width" : {
-                "type" : "Feet",
-                "value" : 270.420167608177
-              },
-              "height" : {
-                "type" : "Feet",
-                "value" : 80.58147506240809
-              }
-            },
-            "splitGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_0kMl6GD",
-              "packageCount" : 1155,
-              "grossWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 882.9533950517431
-              },
-              "grossVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 878.1741227595885
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_4dC2vOk",
-              "packageCount" : 7614,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 473.0971062084226
-              },
-              "grossVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 481.2284513301793
-              }
-            } ],
-            "hazardousGoodsDetailList" : [ {
-              "imoClassCodes" : [ "_UMgo4M", "_SYjuKzJ" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_TgWPP",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_Lvr6j",
-              "packingGroupCode" : "GreatDanger",
-              "undgNumber" : 744,
-              "properShippingName" : "PROPERSHIPPINGNAME_2heEy8gFw",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 208.14660340915702
-              },
-              "emsNumber" : "EMSNUMBER_lPNULVslO",
-              "teamCardNumber" : "TEAMCARDNUMBER_Hpv0gZ",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "SevereMarinePollutant",
-              "aggregationState" : "Liquid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_FiZXb",
-              "placardInformation" : "PLACARDINFORMATION_f7O69wd",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_k40pzI7X",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_bOxbG",
-              "ibcPackageCode" : "IBCPACKAGECODE_NuqxgHGm",
-              "regulatoryInformation" : "REGULATORYINFORMATION_lrBb93",
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 217.0279956299098
-              },
-              "netVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 423.5762813448795
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 956.1821187932487
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 659.2309726137598
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_Cdx4c5h",
-                "packageCount" : 1396,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 47.61332607004021
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 987.3031886037094
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_45wIlt",
-                "packageCount" : 7231,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 740.8023763323703
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 433.76594484001185
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_nBvmou",
-                "phone" : "PHONE_wHepB97"
-              }, {
-                "name" : "NAME_xP7Jatc",
-                "phone" : "PHONE_tCI1pDXS5"
-              } ]
-            }, {
-              "imoClassCodes" : [ "_7308qOAR", "_Gm8mBA4S" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_22Tvfy0",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_pJByY4",
-              "packingGroupCode" : "GreatDanger",
-              "undgNumber" : 926,
-              "properShippingName" : "PROPERSHIPPINGNAME_eUFju",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 48.19745592020408
-              },
-              "emsNumber" : "EMSNUMBER_PI9Ayb51",
-              "teamCardNumber" : "TEAMCARDNUMBER_S9zVhm",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "SevereMarinePollutant",
-              "aggregationState" : "Liquid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_yvrmFTqL",
-              "placardInformation" : "PLACARDINFORMATION_dhebZD",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_xduP0z0",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_xLZ1PhvnH",
-              "ibcPackageCode" : "IBCPACKAGECODE_2YzzEcsc6",
-              "regulatoryInformation" : "REGULATORYINFORMATION_sCKxeF",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 235.6374688812518
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 696.694667346347
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 996.9070221043742
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 645.2448295464268
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_HiGh25JBN",
-                "packageCount" : 8831,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 760.9798130207473
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 432.18442074139773
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_5juvqiOXZ",
-                "packageCount" : 5712,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 319.9634415240391
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 423.4428723693553
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_VhB9bV3P",
-                "phone" : "PHONE_fHRnu5Y"
-              }, {
-                "name" : "NAME_FZm4S25L",
-                "phone" : "PHONE_Bl1ig"
-              } ]
-            } ]
-          },
-          "innerinnerPackageList" : [ {
-            "count" : 7659,
-            "typeCode" : "TYPECODE_uVdviN0C",
-            "typeValue" : "TYPEVALUE_AQzu7rV",
-            "goodsDescription" : "GOODSDESCRIPTION_2wCmylj",
-            "goodsClassificationType" : "WCO",
-            "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_4kP1EKmd",
-            "goodsGrossWeight" : {
-              "weightType" : "KGM",
-              "weightValue" : 299.72776764199915
-            },
-            "goodsGrossVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 372.66254996026527
-            },
-            "goodsReferences" : [ {
-              "type" : "CanadianCargoControlNumber",
-              "dateFormat" : "CCYYMMDDHHMMSS",
-              "value" : "VALUE_amRmzFwG",
-              "issueDate" : "ISSUEDATE_vudQWT",
-              "expiryDate" : "EXPIRYDATE_x4ha6oLq"
-            }, {
-              "type" : "CanadianCargoControlNumber",
-              "dateFormat" : "CCYYMMDDHHMMSS",
-              "value" : "VALUE_R8r8nHe9",
-              "issueDate" : "ISSUEDATE_HwQtJ",
-              "expiryDate" : "EXPIRYDATE_v5dkNlR"
-            } ],
-            "marks" : [ "_LoOGRF", "_mFfsh" ],
-            "outOfGaugeDetails" : {
-              "length" : {
-                "type" : "Meter",
-                "value" : 407.77212656907903
-              },
-              "width" : {
-                "type" : "Meter",
-                "value" : 97.41554778532246
-              },
-              "height" : {
-                "type" : "Feet",
-                "value" : 741.6486839744147
-              }
-            },
-            "splitGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_YhlpB",
-              "packageCount" : 353,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 89.91786281504888
-              },
-              "grossVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 469.67425866783475
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_DeENa",
-              "packageCount" : 6142,
-              "grossWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 15.410714996571762
-              },
-              "grossVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 667.1359862263555
-              }
-            } ],
-            "hazardousGoodsDetailList" : [ {
-              "imoClassCodes" : [ "_MgMYkrV", "_ktoKQnZp" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_6kJhGaT",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_cDKbalidK",
-              "packingGroupCode" : "MinorDanger",
-              "undgNumber" : 1719,
-              "properShippingName" : "PROPERSHIPPINGNAME_hCMhkW3x",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 468.3993757648728
-              },
-              "emsNumber" : "EMSNUMBER_iZFl5",
-              "teamCardNumber" : "TEAMCARDNUMBER_NhFaE",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "SevereMarinePollutant",
-              "aggregationState" : "Solid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_qyjE98",
-              "placardInformation" : "PLACARDINFORMATION_laJdn",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_2Giqu",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_K7Uxr7V7",
-              "ibcPackageCode" : "IBCPACKAGECODE_1FW0ob7",
-              "regulatoryInformation" : "REGULATORYINFORMATION_1VpgtdUiI",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 324.3882164611981
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 80.47198592453697
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 728.4489414659218
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 457.44861330824835
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_U0HsY",
-                "packageCount" : 9973,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 335.3518656263019
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 707.9500590066424
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_2XQRR",
-                "packageCount" : 6965,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 748.6908455840298
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 956.0276064458511
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_YSJhkk",
-                "phone" : "PHONE_F2AJTXwDs"
-              }, {
-                "name" : "NAME_TbifeV0N",
-                "phone" : "PHONE_rgM8VLQ4n"
-              } ]
-            }, {
-              "imoClassCodes" : [ "_bQkI6CA", "_ZnkfUAEE" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_ZgDaX",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_fQbAqb",
-              "packingGroupCode" : "MediumDanger",
-              "undgNumber" : 6964,
-              "properShippingName" : "PROPERSHIPPINGNAME_Wkw76DJx",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 176.25539602061667
-              },
-              "emsNumber" : "EMSNUMBER_hiQAv",
-              "teamCardNumber" : "TEAMCARDNUMBER_1pHUZw",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "SevereMarinePollutant",
-              "aggregationState" : "Gas",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_NenHLbiT",
-              "placardInformation" : "PLACARDINFORMATION_P05b6uWO",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_doQlfqFGu",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_ADPwHNtri",
-              "ibcPackageCode" : "IBCPACKAGECODE_9oLMna7a",
-              "regulatoryInformation" : "REGULATORYINFORMATION_LP9Y6",
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 759.4452135157096
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 746.8150232072121
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 683.8999719094213
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 646.2125584828499
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_T3mXXc",
-                "packageCount" : 1368,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 912.539099198608
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 309.4162166296718
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_Mt85MJo3c",
-                "packageCount" : 4845,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 477.1202343311912
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 975.7749491485631
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_7zmxuXNtd",
-                "phone" : "PHONE_uhsUjdu"
-              }, {
-                "name" : "NAME_qK59l",
-                "phone" : "PHONE_foWBhK3v"
-              } ]
-            } ]
-          }, {
-            "count" : 1764,
-            "typeCode" : "TYPECODE_Si1VkFirr",
-            "typeValue" : "TYPEVALUE_bfuxk5",
-            "goodsDescription" : "GOODSDESCRIPTION_AepfA",
-            "goodsClassificationType" : "SchedB",
-            "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_MWStLVNIP",
-            "goodsGrossWeight" : {
-              "weightType" : "KGM",
-              "weightValue" : 838.2642637379654
-            },
-            "goodsGrossVolume" : {
               "volumeType" : "MTQ",
-              "volumeValue" : 747.5305719284535
+              "volumeValue" : 651.033332013933
+            }
+          }, {
+            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_IoR8Wdeq",
+            "packageCount" : 2501,
+            "grossWeight" : {
+              "weightType" : "KGM",
+              "weightValue" : 791.995114431849
             },
-            "goodsReferences" : [ {
-              "type" : "PurchaseOrderNumber",
-              "dateFormat" : "CCYYMMDDHHMM",
-              "value" : "VALUE_DGttA3it",
-              "issueDate" : "ISSUEDATE_HoSZ00K1V",
-              "expiryDate" : "EXPIRYDATE_rbCJD"
-            }, {
-              "type" : "VehicleIdentificationNumber",
-              "dateFormat" : "CCYYMMDDHHMM",
-              "value" : "VALUE_2PaHk",
-              "issueDate" : "ISSUEDATE_PfrWar5c",
-              "expiryDate" : "EXPIRYDATE_M2OV8RFGd"
-            } ],
-            "marks" : [ "_zEBrSNuCR", "_spHP4" ],
-            "outOfGaugeDetails" : {
-              "length" : {
-                "type" : "Meter",
-                "value" : 697.4465182966479
-              },
-              "width" : {
-                "type" : "Meter",
-                "value" : 636.784868505132
-              },
-              "height" : {
-                "type" : "Feet",
-                "value" : 73.15250953312835
-              }
-            },
-            "splitGoodsDetailsList" : [ {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_JoYbdD4Cq",
-              "packageCount" : 9411,
-              "grossWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 878.7487627864186
-              },
-              "grossVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 533.8839627131018
-              }
-            }, {
-              "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_Y0M2y9cAl",
-              "packageCount" : 8810,
-              "grossWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 927.0616687640652
-              },
-              "grossVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 732.2213395054426
-              }
-            } ],
-            "hazardousGoodsDetailList" : [ {
-              "imoClassCodes" : [ "_j7cTGFVk", "_UGu1L" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_fEgnZDASe",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_erqMRy",
-              "packingGroupCode" : "MinorDanger",
-              "undgNumber" : 1252,
-              "properShippingName" : "PROPERSHIPPINGNAME_f27J5x",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 72.32963277130733
-              },
-              "emsNumber" : "EMSNUMBER_tifazqU",
-              "teamCardNumber" : "TEAMCARDNUMBER_exR6JoXx6",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "NotMarinePollutant",
-              "aggregationState" : "Gas",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_Mb4cGQ",
-              "placardInformation" : "PLACARDINFORMATION_EINBtNkVg",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_F6HyqO4",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_EyxZ71",
-              "ibcPackageCode" : "IBCPACKAGECODE_ExztqBpe",
-              "regulatoryInformation" : "REGULATORYINFORMATION_wdlSsl",
-              "netnetWeight" : {
-                "weightType" : "LBR",
-                "weightValue" : 64.12702789791457
-              },
-              "netVolume" : {
-                "volumeType" : "FTQ",
-                "volumeValue" : 712.1495193934792
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 112.33611000781963
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 708.7733585440768
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_wJ8wlz",
-                "packageCount" : 2902,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 677.5800741006045
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 714.6573112731481
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_LzKCT",
-                "packageCount" : 2293,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 496.2400640248701
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 941.8235048841804
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_5daydCbE",
-                "phone" : "PHONE_BpkBKNuSm"
-              }, {
-                "name" : "NAME_tUtlQ",
-                "phone" : "PHONE_6cD1hl"
-              } ]
-            }, {
-              "imoClassCodes" : [ "_Ycz036ta", "_VfXaEKO" ],
-              "imdgPageNumber" : "IMDGPAGENUMBER_2yKIyMO",
-              "imdgVersionNumber" : "IMDGVERSIONNUMBER_0WBfP8A0",
-              "packingGroupCode" : "MediumDanger",
-              "undgNumber" : 5699,
-              "properShippingName" : "PROPERSHIPPINGNAME_zqRZL4Pj",
-              "flashpointTemperature" : {
-                "type" : "CEL",
-                "value" : 454.50732696182394
-              },
-              "emsNumber" : "EMSNUMBER_QDxmF",
-              "teamCardNumber" : "TEAMCARDNUMBER_rYt4LTFJ",
-              "transportInLimitedQuantitiesIndicator" : true,
-              "marinePollutantStatus" : "SevereMarinePollutant",
-              "aggregationState" : "Liquid",
-              "inhalantHazardIndicator" : true,
-              "emptyUncleanReceptacleIndicator" : true,
-              "technicalName" : "TECHNICALNAME_7ZmUN",
-              "placardInformation" : "PLACARDINFORMATION_a4mBZVTd",
-              "hazardousGoodsComments" : "HAZARDOUSGOODSCOMMENTS_k5w7Ivf",
-              "radioactiveGoodsInformation" : "RADIOACTIVEGOODSINFORMATION_wjBYuV",
-              "ibcPackageCode" : "IBCPACKAGECODE_K5Wfv6Y9",
-              "regulatoryInformation" : "REGULATORYINFORMATION_QxhfQSwAE",
-              "netnetWeight" : {
-                "weightType" : "KGM",
-                "weightValue" : 328.4249618649089
-              },
-              "netVolume" : {
-                "volumeType" : "MTQ",
-                "volumeValue" : 843.3570280133553
-              },
-              "radioActivityMeasure" : {
-                "type" : "MegaBecquerels",
-                "value" : 919.1903295751745
-              },
-              "acidConcentration" : {
-                "type" : "PercantageOfAcidvsWater",
-                "value" : 787.3214153804515
-              },
-              "splitHazardousGoodsDetailsList" : [ {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_8afmSDco",
-                "packageCount" : 127,
-                "netnetWeight" : {
-                  "weightType" : "LBR",
-                  "weightValue" : 221.1728265867785
-                },
-                "netVolume" : {
-                  "volumeType" : "MTQ",
-                  "volumeValue" : 832.309001129899
-                }
-              }, {
-                "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_ENY9ISa",
-                "packageCount" : 5563,
-                "netnetWeight" : {
-                  "weightType" : "KGM",
-                  "weightValue" : 969.2942081056859
-                },
-                "netVolume" : {
-                  "volumeType" : "FTQ",
-                  "volumeValue" : 300.64512885659354
-                }
-              } ],
-              "hazardousGoodsContactlist" : [ {
-                "name" : "NAME_E7UUCzCy",
-                "phone" : "PHONE_wbyvc"
-              }, {
-                "name" : "NAME_KozWToW",
-                "phone" : "PHONE_X1OHdb"
-              } ]
-            } ]
+            "grossVolume" : {
+              "volumeType" : "FTQ",
+              "volumeValue" : 426.4299035503335
+            }
           } ]
-        } ]
+        }
+      }
+    }, {
+      "lineNumber" : 772,
+      "outerPackage" : {
+        "packageDetails" : {
+          "count" : 8679,
+          "typeCode" : "TYPECODE_Kaccqv",
+          "typeValue" : "TYPEVALUE_KoaIMRXH",
+          "goodsDescription" : "GOODSDESCRIPTION_wTB3oim",
+          "goodsClassificationType" : "SchedB",
+          "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_FAIxM",
+          "goodsGrossWeight" : {
+            "weightType" : "LBR",
+            "weightValue" : 508.93342942586895
+          },
+          "goodsGrossVolume" : {
+            "volumeType" : "FTQ",
+            "volumeValue" : 622.0633089830147
+          },
+          "goodsReferences" : [ {
+            "type" : "VehicleIdentificationNumber",
+            "dateFormat" : "CCYYMMDDHHMM",
+            "value" : "VALUE_3YojdH1MM",
+            "issueDate" : "ISSUEDATE_1k5qI",
+            "expiryDate" : "EXPIRYDATE_n1qJVOamM"
+          }, {
+            "type" : "ExportLicenseNumber",
+            "dateFormat" : "CCYYMMDDHHMMSS",
+            "value" : "VALUE_Yo9hyyS1",
+            "issueDate" : "ISSUEDATE_kNfas3RzL",
+            "expiryDate" : "EXPIRYDATE_B6IHFm"
+          } ],
+          "marks" : [ "_ObEUAe", "_JyYdw" ],
+          "outOfGaugeDetails" : {
+            "length" : {
+              "type" : "Meter",
+              "value" : 411.7511262270501
+            },
+            "width" : {
+              "type" : "Meter",
+              "value" : 512.8439952629334
+            },
+            "height" : {
+              "type" : "Feet",
+              "value" : 253.81134333046518
+            }
+          },
+          "splitGoodsDetailsList" : [ {
+            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_Ru4qnO",
+            "packageCount" : 5980,
+            "grossWeight" : {
+              "weightType" : "LBR",
+              "weightValue" : 901.4909334950498
+            },
+            "grossVolume" : {
+              "volumeType" : "FTQ",
+              "volumeValue" : 779.0607328669298
+            }
+          }, {
+            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_zDSyC",
+            "packageCount" : 7121,
+            "grossWeight" : {
+              "weightType" : "KGM",
+              "weightValue" : 18.172628343825046
+            },
+            "grossVolume" : {
+              "volumeType" : "FTQ",
+              "volumeValue" : 303.05007691108096
+            }
+          } ]
+        }
       }
     } ],
     "equipments" : [ {
-      "count" : 562,
-      "identifierIsActual" : true,
-      "identifierValue" : "IDENTIFIERVALUE_M6IrwKTU",
+      "count" : 2758,
+      "identifierIsActual" : null,
+      "identifierValue" : "IDENTIFIERVALUE_kYmqnI",
       "equipmentSizeCode" : {
         "sizeCodeType" : "ISO",
-        "sizeCodeValue" : 307.9991326316831,
-        "sizeCodeDescription" : "SIZECODEDESCRIPTION_zUXeZf"
+        "sizeCodeValue" : 979.0400743311191,
+        "sizeCodeDescription" : "SIZECODEDESCRIPTION_zjqAtFf3X"
       },
-      "supplierType" : "ShipperSupplied",
+      "supplierType" : "CarrierSupplied",
       "serviceType" : "FCLFCL",
-      "fullIndicator" : true,
-      "netWeight" : {
-        "weightType" : "KGM",
-        "weightValue" : 744.3797437376386
-      },
-      "netVolume" : {
-        "volumeType" : "MTQ",
-        "volumeValue" : 609.1097707172956
-      },
-      "references" : [ {
-        "equipmentReferenceType" : "ContainerReleaseNumber",
-        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_ZqASbHM"
-      }, {
-        "equipmentReferenceType" : "PurchaseOrderNumber",
-        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_iG1198A"
-      } ],
-      "commments" : [ "_vB3Mjg0", "_6dIx89qZk" ],
-      "reeferDetails" : {
-        "inactiveReeferIndicator" : true,
-        "temperature" : {
-          "type" : "FAH",
-          "value" : 70.32128665814474
-        },
-        "ventSetting" : "CLOSED",
-        "airFlow" : {
-          "type" : "CBF",
-          "value" : 73.52197363290314
-        },
-        "humidificationRequested" : true,
-        "humidityPercentage" : {
-          "type" : "PercentOfMoistureInAir",
-          "value" : 720.8762387108642
-        },
-        "gensetRequested" : true,
-        "controlledAtmosphereRequested" : true,
-        "controlledAtmosphereSettings" : [ {
-          "gasType" : "NITROGEN",
-          "controlledAtmosphereSettingType" : "Percent",
-          "controlledAtmosphereSettingValue" : "CONTROLLEDATMOSPHERESETTINGVALUE_aYCmRT"
-        }, {
-          "gasType" : "OXYGEN",
-          "controlledAtmosphereSettingType" : "Percent",
-          "controlledAtmosphereSettingValue" : "CONTROLLEDATMOSPHERESETTINGVALUE_jSIpdBF"
-        } ],
-        "superFreezerRequested" : true,
-        "intransitColdSterilizationRequested" : true,
-        "usdProbesCount" : "USDPROBESCOUNT_s7uWH",
-        "reeferProbesCount" : "REEFERPROBESCOUNT_tT2tyk",
-        "temperatureVariance" : "TEMPERATUREVARIANCE_F1U1M",
-        "temperatureControlInstructions" : "TEMPERATURECONTROLINSTRUCTIONS_InI0C",
-        "reeferParties" : {
-          "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_kJWiH",
-          "partyAlias" : "PARTYALIAS_NPKCVR",
-          "partyName" : "PARTYNAME_AZkIoRCp",
-          "dunsNumber" : "DUNSNUMBER_AIMYIq",
-          "passThroughCode" : "PASSTHROUGHCODE_BwBk22AM8",
-          "address" : {
-            "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_VeSz6",
-            "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_qybBwWyCG",
-            "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_PhN9w",
-            "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_L1R1CKV",
-            "street01" : "STREET01_LFP8NNA4I",
-            "street02" : "STREET02_maTifbZ4",
-            "city" : "CITY_9RC88lpbQ",
-            "state" : "STATE_jIf8y",
-            "postalCode" : "POSTALCODE_PCWvsNFK",
-            "country" : {
-              "countryCodeType" : "ISO",
-              "country" : "COUNTRY_x9MvhB0"
-            }
-          },
-          "contacts" : [ {
-            "name" : "NAME_rJckFRal",
-            "contactType" : "InformationContact",
-            "phones" : [ "_EmcDgZF7", "_Jp2pr3" ],
-            "faxes" : [ "_IqHLRK9Rn", "_vafGV" ],
-            "emails" : [ "_kZYhanUH", "_X4kRrHBa" ]
-          }, {
-            "name" : "NAME_DUgAGol",
-            "contactType" : "NotificationContact",
-            "phones" : [ "_icq2lb", "_du032E50" ],
-            "faxes" : [ "_6BDtXGSS", "_fXY0P4cg" ],
-            "emails" : [ "_RgPGS", "_q1Q7JZdA3" ]
-          } ],
-          "role" : "ReeferSubcontractor"
-        }
-      },
-      "specialServices" : {
-        "stowage" : "AboveDeck",
-        "foodGradeEquipmentRequested" : true,
-        "fumigationRequested" : true,
-        "garmentOnHangersRequested" : true,
-        "heavyWeightTestedRequested" : true,
-        "sweptEquipmentRequested" : true,
-        "cleanEquipmentRequested" : true,
-        "equipmentSubstituted" : true
-      },
-      "equipmentOutOfGaugeDetails" : {
-        "length" : {
-          "type" : "Feet",
-          "value" : 774.5651188853462
-        },
-        "width" : {
-          "type" : "Meter",
-          "value" : 927.5618978408935
-        },
-        "height" : {
-          "type" : "Meter",
-          "value" : 181.86175130524873
-        }
-      },
-      "haulage" : {
-        "arrangement" : "MerchantCarrier",
-        "points" : [ {
-          "party" : {
-            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_RsdCfi",
-            "partyAlias" : "PARTYALIAS_pVBnSd",
-            "partyName" : "PARTYNAME_TMsCFjm8",
-            "dunsNumber" : "DUNSNUMBER_nCWsh1jc3",
-            "passThroughCode" : "PASSTHROUGHCODE_mXU9Nq0",
-            "address" : {
-              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_pXNkb",
-              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_3ZVO5SGz1",
-              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_hXd7o",
-              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_KTdqoX",
-              "street01" : "STREET01_X3tqC",
-              "street02" : "STREET02_QDaIfql",
-              "city" : "CITY_twxVAuX",
-              "state" : "STATE_qKdXM1",
-              "postalCode" : "POSTALCODE_QMhNWFHax",
-              "country" : {
-                "countryCodeType" : "ISO",
-                "country" : "COUNTRY_jx8mV"
-              }
-            },
-            "contacts" : [ {
-              "name" : "NAME_Ebb0RzuGn",
-              "contactType" : "InformationContact",
-              "phones" : [ "_YhScbx", "_h80iUV2Xr" ],
-              "faxes" : [ "_oUNMP53v", "_BEO8J" ],
-              "emails" : [ "_kVe7S", "_cL8GX" ]
-            }, {
-              "name" : "NAME_I9Daco1",
-              "contactType" : "NotificationContact",
-              "phones" : [ "_0O5EULRh", "_SgTCj9x" ],
-              "faxes" : [ "_3Euy7U", "_IZpnDc" ],
-              "emails" : [ "_rD9crHXW", "_X3NmJ" ]
-            } ],
-            "role" : "ShipToDoor"
-          },
-          "dates" : [ {
-            "dateValue" : "20180118",
-            "dateFormat" : "CCYYMMDDHHMM",
-            "haulageDateType" : "RequestedEmptyPickUpDate"
-          }, {
-            "dateValue" : "20180118",
-            "dateFormat" : "CCYYMMDDHHMM",
-            "haulageDateType" : "RequestedPositionDateAtStopOff"
-          } ]
-        }, {
-          "party" : {
-            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_wQLzcJV",
-            "partyAlias" : "PARTYALIAS_1n2geT",
-            "partyName" : "PARTYNAME_OjCUaAT",
-            "dunsNumber" : "DUNSNUMBER_CF0jc",
-            "passThroughCode" : "PASSTHROUGHCODE_sG3NeUtQQ",
-            "address" : {
-              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_WbxScb",
-              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_8nyufX9o",
-              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_4pbCg",
-              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_WjiXdiw",
-              "street01" : "STREET01_TWsqzpnae",
-              "street02" : "STREET02_4OAYN",
-              "city" : "CITY_HJpDTJ",
-              "state" : "STATE_Bw2nhM",
-              "postalCode" : "POSTALCODE_EYc5H3",
-              "country" : {
-                "countryCodeType" : "ISO",
-                "country" : "COUNTRY_92sXkZD"
-              }
-            },
-            "contacts" : [ {
-              "name" : "NAME_maZdn",
-              "contactType" : "AlternateContact",
-              "phones" : [ "_0uid0XWR", "_zpjr5xx" ],
-              "faxes" : [ "_g87fEcZX", "_lhy3cU4" ],
-              "emails" : [ "_uOV08", "_T6Cqr" ]
-            }, {
-              "name" : "NAME_wov6Rzt",
-              "contactType" : "AlternateContact",
-              "phones" : [ "_LbtIayW", "_Aw6yT" ],
-              "faxes" : [ "_lpQdxC", "_7xqq6wycO" ],
-              "emails" : [ "_KAjb6Gxu", "_gM8anO" ]
-            } ],
-            "role" : "EmptyPickUp"
-          },
-          "dates" : [ {
-            "dateValue" : "20180118",
-            "dateFormat" : "CCYYMMDDHHMMSS",
-            "haulageDateType" : "FullPickUpDateTime"
-          }, {
-            "dateValue" : "20180118",
-            "dateFormat" : "CCYYMMDD",
-            "haulageDateType" : "RequestedEmptyPickUpDate"
-          } ]
-        } ]
-      }
-    }, {
-      "count" : 5441,
-      "identifierIsActual" : true,
-      "identifierValue" : "IDENTIFIERVALUE_vvLP9sa",
-      "equipmentSizeCode" : {
-        "sizeCodeType" : "ISO",
-        "sizeCodeValue" : 739.0142218462908,
-        "sizeCodeDescription" : "SIZECODEDESCRIPTION_rwFnTMuz"
-      },
-      "supplierType" : "ShipperSupplied",
-      "serviceType" : "FCLFCL",
-      "fullIndicator" : true,
+      "fullIndicator" : null,
       "netWeight" : {
         "weightType" : "LBR",
-        "weightValue" : 593.5561431198764
+        "weightValue" : 979.0428350915241
       },
       "netVolume" : {
         "volumeType" : "MTQ",
-        "volumeValue" : 454.8576287678699
+        "volumeValue" : 868.3034058447581
       },
       "references" : [ {
-        "equipmentReferenceType" : "ContainerReleaseNumber",
-        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_zc2nlJ0p3"
+        "equipmentReferenceType" : "CustomerLoadReference",
+        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_BkeBuu"
       }, {
         "equipmentReferenceType" : "VehicleIdentificationNumber",
-        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_dOkj0oKb8"
+        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_HHRJO7"
       } ],
-      "commments" : [ "_gMOfBqv3", "_pmcXXPJLS" ],
-      "reeferDetails" : {
-        "inactiveReeferIndicator" : true,
-        "temperature" : {
-          "type" : "CEL",
-          "value" : 676.2743010721678
-        },
-        "ventSetting" : "CLOSED",
-        "airFlow" : {
-          "type" : "CBF",
-          "value" : 679.7083557318267
-        },
-        "humidificationRequested" : true,
-        "humidityPercentage" : {
-          "type" : "PercentOfMoistureInAir",
-          "value" : 70.5737337639083
-        },
-        "gensetRequested" : true,
-        "controlledAtmosphereRequested" : true,
-        "controlledAtmosphereSettings" : [ {
-          "gasType" : "CARBON_DIOXIDE",
-          "controlledAtmosphereSettingType" : "Percent",
-          "controlledAtmosphereSettingValue" : "CONTROLLEDATMOSPHERESETTINGVALUE_K7bT6AGTc"
-        }, {
-          "gasType" : "OXYGEN",
-          "controlledAtmosphereSettingType" : "Percent",
-          "controlledAtmosphereSettingValue" : "CONTROLLEDATMOSPHERESETTINGVALUE_7LCUf"
-        } ],
-        "superFreezerRequested" : true,
-        "intransitColdSterilizationRequested" : true,
-        "usdProbesCount" : "USDPROBESCOUNT_Me0iEUF",
-        "reeferProbesCount" : "REEFERPROBESCOUNT_GBy7s",
-        "temperatureVariance" : "TEMPERATUREVARIANCE_yxPkxj",
-        "temperatureControlInstructions" : "TEMPERATURECONTROLINSTRUCTIONS_euZC87s",
-        "reeferParties" : {
-          "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_jHqTZ",
-          "partyAlias" : "PARTYALIAS_BhapLFB",
-          "partyName" : "PARTYNAME_C6BN77",
-          "dunsNumber" : "DUNSNUMBER_7UFZH2XY",
-          "passThroughCode" : "PASSTHROUGHCODE_CrmInM",
-          "address" : {
-            "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_W0ecy",
-            "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_SXi4HhpH",
-            "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_1C3HMRY",
-            "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_6f1ByR",
-            "street01" : "STREET01_PQXIUPg0i",
-            "street02" : "STREET02_72A4LDH43",
-            "city" : "CITY_x1Zxg8SE",
-            "state" : "STATE_rYMKEJkQ",
-            "postalCode" : "POSTALCODE_pl8hfjz",
-            "country" : {
-              "countryCodeType" : "ISO",
-              "country" : "COUNTRY_a3f357"
-            }
-          },
-          "contacts" : [ {
-            "name" : "NAME_jFp4T",
-            "contactType" : "NotificationContact",
-            "phones" : [ "_PPvd2D9J", "_jrtEN6xu" ],
-            "faxes" : [ "_jOdjXuWt", "_eUayeZ" ],
-            "emails" : [ "_TLTVv", "_JyyKm1" ]
-          }, {
-            "name" : "NAME_wItuzzeA7",
-            "contactType" : "NotificationContact",
-            "phones" : [ "_a0KHb9", "_eL0ar0q" ],
-            "faxes" : [ "_tRLPPvpU", "_kqj7BHjF" ],
-            "emails" : [ "_Q1MrUl1X", "_vSn3E" ]
-          } ],
-          "role" : "ReeferSubcontractor"
-        }
-      },
+      "commments" : [ "_3wxRO", "_RoVX1XODN" ],
       "specialServices" : {
         "stowage" : "BelowDeck",
-        "foodGradeEquipmentRequested" : true,
-        "fumigationRequested" : true,
-        "garmentOnHangersRequested" : true,
-        "heavyWeightTestedRequested" : true,
-        "sweptEquipmentRequested" : true,
-        "cleanEquipmentRequested" : true,
-        "equipmentSubstituted" : true
+        "foodGradeEquipmentRequested" : null,
+        "fumigationRequested" : null,
+        "garmentOnHangersRequested" : null,
+        "heavyWeightTestedRequested" : null,
+        "sweptEquipmentRequested" : null,
+        "cleanEquipmentRequested" : null,
+        "equipmentSubstituted" : null
       },
       "equipmentOutOfGaugeDetails" : {
         "length" : {
           "type" : "Feet",
-          "value" : 37.3304754497572
+          "value" : 445.2316979767229
         },
         "width" : {
           "type" : "Meter",
-          "value" : 824.8727401741742
+          "value" : 200.68611767004586
         },
         "height" : {
-          "type" : "Meter",
-          "value" : 878.9004700638949
+          "type" : "Feet",
+          "value" : 807.9157407548872
         }
       },
       "haulage" : {
         "arrangement" : "CarrierCarrier",
         "points" : [ {
           "party" : {
-            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_5bY7ini",
-            "partyAlias" : "PARTYALIAS_qBc8hGwS",
-            "partyName" : "PARTYNAME_jxqMi2y",
-            "dunsNumber" : "DUNSNUMBER_hu915",
-            "passThroughCode" : "PASSTHROUGHCODE_lSBGB",
+            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_H67Hi",
+            "partyAlias" : "PARTYALIAS_3sEwu",
+            "partyName" : "PARTYNAME_JXDABq",
+            "dunsNumber" : "DUNSNUMBER_yvvRsoI7",
+            "passThroughCode" : "PASSTHROUGHCODE_E22q9",
             "address" : {
-              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_kPzn9HGe",
-              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_ZhoTC9l",
-              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_o0goLDbEj",
-              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_sHTd5c1",
-              "street01" : "STREET01_vvmkvMVA",
-              "street02" : "STREET02_KP8umQ",
-              "city" : "CITY_J5KAu",
-              "state" : "STATE_HV3NVwL",
-              "postalCode" : "POSTALCODE_RFmExQfV",
+              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_5YECRlDD",
+              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_4R7CYtxGp",
+              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_JFFYbPDOq",
+              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_or6xoW",
+              "street01" : "STREET01_fZFDm2cg",
+              "street02" : "STREET02_Z68Qot9i",
+              "city" : "CITY_yd6um3Le",
+              "state" : "STATE_tQXiLGQBX",
+              "postalCode" : "POSTALCODE_Fw8D6g",
               "country" : {
                 "countryCodeType" : "ISO",
-                "country" : "COUNTRY_GJHnv"
+                "country" : "COUNTRY_YHIz8cPH"
               }
             },
             "contacts" : [ {
-              "name" : "NAME_VhpXGNJMW",
+              "name" : "NAME_RWi7fJ3dX",
               "contactType" : "AlternateContact",
-              "phones" : [ "_gj6Tl3", "_0y2qXm3" ],
-              "faxes" : [ "_H5UEU3S", "_FgIkBb2" ],
-              "emails" : [ "_V5dhF", "_wGuS5DgJ" ]
+              "phones" : [ "_5MflTw", "_jldh0" ],
+              "faxes" : [ "_SMOJGAtSR", "_iLbQGlw7Y" ],
+              "emails" : [ "_gn5Ydp", "_TfwhPY" ]
             }, {
-              "name" : "NAME_ULusW",
-              "contactType" : "NotificationContact",
-              "phones" : [ "_1sDEAjCYO", "_jc5lq1YN" ],
-              "faxes" : [ "_WgWDK1G0", "_P1xvz" ],
-              "emails" : [ "_Mhwum33Ex", "_lj77A" ]
+              "name" : "NAME_jXFwDx03",
+              "contactType" : "AlternateContact",
+              "phones" : [ "_jaroBX", "_CauKq" ],
+              "faxes" : [ "_cBJ65w", "_cd7rltwiL" ],
+              "emails" : [ "_h3sekXSX", "_AdkfLd8" ]
             } ],
-            "role" : "ShipToDoor"
+            "role" : "EmptyPickUp"
           },
           "dates" : [ {
-            "dateValue" : "20180118",
-            "dateFormat" : "CCYYMMDDHHMMSS",
-            "haulageDateType" : "RequestedPositionDateAtStopOff"
+            "dateValue" : "20180124",
+            "dateFormat" : "CCYYMMDD",
+            "haulageDateType" : "RequestedDoorDeliveryDate"
           }, {
-            "dateValue" : "20180118",
-            "dateFormat" : "CCYYMMDDHHMM",
-            "haulageDateType" : "FullPickUpDateTime"
+            "dateValue" : "20180124",
+            "dateFormat" : "CCYYMMDD",
+            "haulageDateType" : "RequestedPositionDateAtStopOff"
           } ]
         }, {
           "party" : {
-            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_EvVL3",
-            "partyAlias" : "PARTYALIAS_J0dMrxx",
-            "partyName" : "PARTYNAME_Jsgdy4SYs",
-            "dunsNumber" : "DUNSNUMBER_GKkVXku",
-            "passThroughCode" : "PASSTHROUGHCODE_8d7IGN",
+            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_k7aiVlNmC",
+            "partyAlias" : "PARTYALIAS_BUIQ8f",
+            "partyName" : "PARTYNAME_ON4cJyxj",
+            "dunsNumber" : "DUNSNUMBER_5rtiPioqR",
+            "passThroughCode" : "PASSTHROUGHCODE_JUZm9Bj1q",
             "address" : {
-              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_FfFmG",
-              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_RrQCPW",
-              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_3phhy",
-              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_xDGoub4",
-              "street01" : "STREET01_RreUYc",
-              "street02" : "STREET02_LnClF",
-              "city" : "CITY_0O4Dr",
-              "state" : "STATE_lkctahYw",
-              "postalCode" : "POSTALCODE_mOJax8X",
+              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_VGJ8y8",
+              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_bq7Qwqy",
+              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_KD6zcJ",
+              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_gyhqJeXN",
+              "street01" : "STREET01_06oaS9gQ0",
+              "street02" : "STREET02_tQxzvzYd",
+              "city" : "CITY_LL9gD5j",
+              "state" : "STATE_nYAxZchv",
+              "postalCode" : "POSTALCODE_XLNFcn",
               "country" : {
                 "countryCodeType" : "ISO",
-                "country" : "COUNTRY_se877ooQf"
+                "country" : "COUNTRY_flMgPR"
               }
             },
             "contacts" : [ {
-              "name" : "NAME_PsfdioN6",
-              "contactType" : "AlternateContact",
-              "phones" : [ "_9SqI0", "_3mISeqH" ],
-              "faxes" : [ "_3QQpyl", "_PnPgSh" ],
-              "emails" : [ "_4qA47", "_xbdBLaA" ]
+              "name" : "NAME_95k3D8Z",
+              "contactType" : "InformationContact",
+              "phones" : [ "_LzcREBx2T", "_UBWt7sk" ],
+              "faxes" : [ "_KNniUEkl", "_CZTto" ],
+              "emails" : [ "_vkAU044Q", "_ND9KT" ]
             }, {
-              "name" : "NAME_5kXfglx",
-              "contactType" : "NotificationContact",
-              "phones" : [ "_M4fID", "_rjj9Lz1n" ],
-              "faxes" : [ "_ix3S6", "_01TZlp2E6" ],
-              "emails" : [ "_9gFQjY", "_d4SU8Ad" ]
+              "name" : "NAME_XUTpS1oy",
+              "contactType" : "AlternateContact",
+              "phones" : [ "_3ItQRR", "_AD5HL" ],
+              "faxes" : [ "_tVyM04MF", "_6eUqNrvu" ],
+              "emails" : [ "_S13VWAk", "_48riuS" ]
             } ],
-            "role" : "ShipFromDoor"
+            "role" : "IntermediateStopOff"
           },
           "dates" : [ {
-            "dateValue" : "20180118",
+            "dateValue" : "20180124",
             "dateFormat" : "CCYYMMDDHHMM",
             "haulageDateType" : "RequestedPositionDateAtStopOff"
           }, {
-            "dateValue" : "20180118",
+            "dateValue" : "20180124",
             "dateFormat" : "CCYYMMDDHHMM",
+            "haulageDateType" : "RequestedDoorDeliveryDate"
+          } ]
+        } ]
+      }
+    }, {
+      "count" : 6202,
+      "identifierIsActual" : null,
+      "identifierValue" : "IDENTIFIERVALUE_11wtpwxG",
+      "equipmentSizeCode" : {
+        "sizeCodeType" : "ISO",
+        "sizeCodeValue" : 372.71963337386813,
+        "sizeCodeDescription" : "SIZECODEDESCRIPTION_IQr9C"
+      },
+      "supplierType" : "CarrierSupplied",
+      "serviceType" : "FCLFCL",
+      "fullIndicator" : null,
+      "netWeight" : {
+        "weightType" : "KGM",
+        "weightValue" : 711.3546351125801
+      },
+      "netVolume" : {
+        "volumeType" : "MTQ",
+        "volumeValue" : 385.9136370583759
+      },
+      "references" : [ {
+        "equipmentReferenceType" : "CustomerLoadReference",
+        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_v3ClUp5"
+      }, {
+        "equipmentReferenceType" : "ContainerReleaseNumber",
+        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_NGZVv2k4q"
+      } ],
+      "commments" : [ "_nKdjE", "_Bsl2mHav" ],
+      "specialServices" : {
+        "stowage" : "AboveDeck",
+        "foodGradeEquipmentRequested" : null,
+        "fumigationRequested" : null,
+        "garmentOnHangersRequested" : null,
+        "heavyWeightTestedRequested" : null,
+        "sweptEquipmentRequested" : null,
+        "cleanEquipmentRequested" : null,
+        "equipmentSubstituted" : null
+      },
+      "equipmentOutOfGaugeDetails" : {
+        "length" : {
+          "type" : "Feet",
+          "value" : 308.74657909353544
+        },
+        "width" : {
+          "type" : "Feet",
+          "value" : 721.9335488187037
+        },
+        "height" : {
+          "type" : "Meter",
+          "value" : 209.2125834597025
+        }
+      },
+      "haulage" : {
+        "arrangement" : "MerchantCarrier",
+        "points" : [ {
+          "party" : {
+            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_xysBtvcL",
+            "partyAlias" : "PARTYALIAS_L3CYDq7",
+            "partyName" : "PARTYNAME_aMj5Ii",
+            "dunsNumber" : "DUNSNUMBER_htIi92S41",
+            "passThroughCode" : "PASSTHROUGHCODE_5CSCT",
+            "address" : {
+              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_7KmOQokD",
+              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_yQgiUYP",
+              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_q1bsK3Bi",
+              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_gn3P1gV5",
+              "street01" : "STREET01_J6oQR6",
+              "street02" : "STREET02_rVG9GTF79",
+              "city" : "CITY_NaUaE",
+              "state" : "STATE_LiTLh",
+              "postalCode" : "POSTALCODE_ifbzfv",
+              "country" : {
+                "countryCodeType" : "ISO",
+                "country" : "COUNTRY_ECYekaY"
+              }
+            },
+            "contacts" : [ {
+              "name" : "NAME_wx5DNky",
+              "contactType" : "InformationContact",
+              "phones" : [ "_lNoW1x4", "_Vu5fMj" ],
+              "faxes" : [ "_jV3bIdHQ", "_SaqNU9" ],
+              "emails" : [ "_sKDFFihw", "_7H8Z66" ]
+            }, {
+              "name" : "NAME_aT9W9qoP",
+              "contactType" : "NotificationContact",
+              "phones" : [ "_puCf3z", "_YSMMfq" ],
+              "faxes" : [ "_lauLLhfA4", "_lZaiWs" ],
+              "emails" : [ "_VmcIt", "_kxHX5pj" ]
+            } ],
+            "role" : "IntermediateStopOff"
+          },
+          "dates" : [ {
+            "dateValue" : "20180124",
+            "dateFormat" : "CCYYMMDD",
             "haulageDateType" : "RequestedEmptyPickUpDate"
+          }, {
+            "dateValue" : "20180124",
+            "dateFormat" : "CCYYMMDD",
+            "haulageDateType" : "RequestedPositionDateAtStopOff"
+          } ]
+        }, {
+          "party" : {
+            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_Dhnbayzh",
+            "partyAlias" : "PARTYALIAS_oboEUad",
+            "partyName" : "PARTYNAME_vajCYhS",
+            "dunsNumber" : "DUNSNUMBER_RKpG50URg",
+            "passThroughCode" : "PASSTHROUGHCODE_ML0QaKmBU",
+            "address" : {
+              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_cDqU8HeeY",
+              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_77Fhzf6",
+              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_pvL2RCP",
+              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_Jd0GOjIX",
+              "street01" : "STREET01_mzMIwuB6u",
+              "street02" : "STREET02_Z0Ye9xPJ",
+              "city" : "CITY_nfJYXG",
+              "state" : "STATE_KqwVALuC",
+              "postalCode" : "POSTALCODE_Iqy21T",
+              "country" : {
+                "countryCodeType" : "ISO",
+                "country" : "COUNTRY_JzM4Fs"
+              }
+            },
+            "contacts" : [ {
+              "name" : "NAME_Uly6a88",
+              "contactType" : "NotificationContact",
+              "phones" : [ "_Us1aP", "_uz1UF" ],
+              "faxes" : [ "_8rhbGD3x", "_PoFM1" ],
+              "emails" : [ "_J3YTDp8", "_RggSc" ]
+            }, {
+              "name" : "NAME_lUSOO6R",
+              "contactType" : "NotificationContact",
+              "phones" : [ "_wFdLypL7", "_RFJ9ci" ],
+              "faxes" : [ "_4xWXxPjo", "_GhHFVmDlc" ],
+              "emails" : [ "_uD9XFh8", "_CnFRoDL" ]
+            } ],
+            "role" : "IntermediateStopOff"
+          },
+          "dates" : [ {
+            "dateValue" : "20180124",
+            "dateFormat" : "CCYYMMDDHHMMSS",
+            "haulageDateType" : "RequestedEmptyPickUpDate"
+          }, {
+            "dateValue" : "20180124",
+            "dateFormat" : "CCYYMMDD",
+            "haulageDateType" : "FullPickUpDateTime"
           } ]
         } ]
       }
     } ]
-  }
+  },
+  "perContainerReleaseFlag" : true
 }

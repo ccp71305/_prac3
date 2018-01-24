@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
+package com.inttra.mercury.booking.model.request.artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;

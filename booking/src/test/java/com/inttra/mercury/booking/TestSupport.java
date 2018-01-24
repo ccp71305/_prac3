@@ -121,11 +121,7 @@ public final class TestSupport {
         String fieldName = "";
 
         try {
-            if (objectClass.isPrimitive()
-                || objectClass.equals(String.class)
-                || objectClass.isEnum()
-                || objectClass.equals(BigInteger.class)
-                || objectClass.equals(BigDecimal.class)) {
+            if (isClassPrimitiveOrEnum(objectClass) ) {
                 resultObj = getData(objectClass, "");
                 return resultObj;
             } else {
@@ -137,11 +133,7 @@ public final class TestSupport {
                     fieldName = field.getName();
 
                     try {
-                        if (field.getType().isPrimitive()
-                            || field.getType().equals(String.class)
-                            || field.getType().isEnum()
-                            || field.getType().equals(BigInteger.class)
-                            || field.getType().equals(BigDecimal.class)) {
+                        if (isClassPrimitiveOrEnum(field.getType())) {
                             resultObj = getData(field.getType(), field.getName());
                         } else if (field.getType().equals(List.class)) {
                             resultObj = getListObject(field);
@@ -161,6 +153,18 @@ public final class TestSupport {
 
         return object;
     }
+
+    private static boolean isClassPrimitiveOrEnum(Class className){
+        return (className.isPrimitive() || className.isEnum()
+            || className.getTypeName().toUpperCase().equals(Integer.class.getName().toUpperCase())
+            || className.getTypeName().toUpperCase().equals(String.class.getName().toUpperCase())
+            || className.getTypeName().toUpperCase().equals(BigDecimal.class.getName().toUpperCase())
+            || className.getTypeName().toUpperCase().equals(BigInteger.class.getName().toUpperCase())
+            || className.getTypeName().toUpperCase().equals(Double.class.getName().toUpperCase())
+            || className.getTypeName().toUpperCase().equals(Boolean.class.getName().toUpperCase()));
+    }
+
+
 
     private static List<Field> getAllFields(List<Field> fields, Class<?> type) {
         fields.addAll(Arrays.asList(type.getDeclaredFields()));
@@ -184,17 +188,17 @@ public final class TestSupport {
             }
         } else if (classObject.isEnum()) {
             resultObj = TestSupport.getRandomEnumValue(classObject);
-        } else if (classObject.equals(Integer.class)) {
+        } else if (classObject.getTypeName().toUpperCase().equals(Integer.class.getTypeName().toUpperCase())) {
             resultObj = TestSupport.getRandomNumber();
-        } else if (classObject.equals(BigInteger.class)) {
+        } else if (classObject.getTypeName().toUpperCase().equals(BigInteger.class.getTypeName().toUpperCase())) {
             resultObj = BigInteger.valueOf(TestSupport.getRandomNumber());
-        } else if (classObject.equals(BigDecimal.class)) {
+        } else if (classObject.getTypeName().toUpperCase().equals(BigDecimal.class.getTypeName().toUpperCase())) {
             resultObj = BigDecimal.valueOf(TestSupport.getRandomDoubleValue());
-        } else if (classObject.equals(Long.class)) {
+        } else if (classObject.getTypeName().toUpperCase().equals("LONG")) {
             resultObj = Long.valueOf(TestSupport.getRandomNumber());
-        } else if (classObject.equals(Double.class)) {
+        } else if (classObject.getTypeName().toUpperCase().equals("DOUBLE")) {
             resultObj = TestSupport.getRandomDoubleValue();
-        } else if (classObject.equals(Boolean.class)) {
+        } else if (classObject.getTypeName().toUpperCase().equals("BOOLEAN")) {
             resultObj = true;
         } else if (classObject.equals(List.class)) {
             resultObj = null;

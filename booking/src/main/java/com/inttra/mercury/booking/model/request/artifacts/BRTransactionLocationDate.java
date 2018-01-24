@@ -1,8 +1,8 @@
-package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
+package com.inttra.mercury.booking.model.request.artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionLocationDateType;
+import com.inttra.mercury.booking.model.request.types.BRTransactionLocationDateType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

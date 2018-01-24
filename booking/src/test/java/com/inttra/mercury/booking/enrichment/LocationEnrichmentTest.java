@@ -5,11 +5,10 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.LocationAlias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkLocation;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransaction;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionLocation;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts.BRTransactionParty;
-import com.inttra.mercury.booking.model.INTTRABookingRequest.Types.BRTransactionPartyRole;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
@@ -21,7 +20,6 @@ import java.util.List;
 import org.junit.Assert;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
-import static org.testng.Assert.*;
 
 public class LocationEnrichmentTest {
 

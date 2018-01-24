@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.model.INTTRABookingRequest.Artifacts;
+package com.inttra.mercury.booking.model.request.artifacts;
 
 import com.inttra.mercury.booking.TestSupport;
 import org.junit.After;
@@ -12,8 +12,6 @@ import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 
 import java.util.Set;
-
-import static org.junit.Assert.*;
 
 public class BRTransactionPartyTest {
 
