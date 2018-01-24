@@ -83,7 +83,7 @@ public class BookingServiceTest {
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         BookingRequestContract input = new BookingRequestContract();
         BookingService bookingService = newBookingServiceWithMocks();
-        bookingService.handle(actor, input);
+        bookingService.request(actor, input);
     }
 
     @Test
@@ -202,7 +202,7 @@ public class BookingServiceTest {
         String carrierId = TestSupport.genRandomString("CARRIER_");
         String bookerId = state.isCarrierStatus() ? carrierId : TestSupport.genRandomString("SHIPPER_");
 
-        BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
+        Contract input = state.isCarrierStatus() ? Mockito.mock(BookingConfirmContract.class): Mockito.mock(BookingRequestContract.class);
         Mockito.when(input.getBookingStateValue()).thenReturn(state);
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookerId()).thenReturn(bookerId);
@@ -223,21 +223,19 @@ public class BookingServiceTest {
         bookingService.setLocationEnrichment(locationEnrichment);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input))).thenReturn(CollectionSupport.list(tranLocation1));
 
-        ValidationContext context = bookingService.buildValidationContext(actor, input);
-
         BookingResult res = null;
         switch (state) {
             case PENDING:
-                res = bookingService.pending(input, context);
+                res = bookingService.pending(actor,(BookingConfirmContract)input);
                 break;
             case DECLINE:
-                res = bookingService.decline(input, context);
+                res = bookingService.decline(actor,(BookingConfirmContract)input);
                 break;
             case REPLACE:
-                res = bookingService.replace(input, context);
+                res = bookingService.replace(actor,(BookingConfirmContract)input);
                 break;
             case CANCEL:
-                res = bookingService.cancel(input, context);
+                res = bookingService.cancel(actor,(BookingRequestContract) input);
                 break;
         }
 
@@ -439,27 +437,26 @@ public class BookingServiceTest {
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         bookingService.setLocationEnrichment(locationEnrichment);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input))).thenReturn(CollectionSupport.list(tranLocation1));
-        ValidationContext context = bookingService.buildValidationContext(actor, input);
 
         BookingResult res = null;
         switch (expectedState) {
             case CONFIRM:
-                res = bookingService.confirm(input, context);
+                res = bookingService.confirm(actor,(BookingConfirmContract) input);
                 break;
             case PENDING:
-                res = bookingService.pending(input, context);
+                res = bookingService.pending(actor,(BookingConfirmContract) input);
                 break;
             case DECLINE:
-                res = bookingService.decline(input, context);
+                res = bookingService.decline(actor,(BookingConfirmContract) input);
                 break;
             case REPLACE:
-                res = bookingService.replace(input, context);
+                res = bookingService.replace(actor,(BookingConfirmContract) input);
                 break;
             case AMEND:
-                res = bookingService.amend(input, context);
+                res = bookingService.amend(actor,(BookingRequestContract) input);
                 break;
             case CANCEL:
-                res = bookingService.amend(input, context);
+                res = bookingService.amend(actor,(BookingRequestContract) input);
                 break;
         }
 

@@ -63,102 +63,78 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("/")
-    public BookingResponse<BookingResult> handle(
-        @Context SecurityContext sc, @Valid Contract contract) throws Exception {
-    	// XXX the type of the contract parameter is incorrect, can only handle request/amend/cancel
-        BookingResult bookingResult = bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract);
-        return new BookingResponse<BookingResult>(bookingResult);
-    }
-
-    @Timed
-    @POST
     @Path("/request")
-    public Response request(@Context SecurityContext sc, BookingRequestContract contract) throws Exception {
-        return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract)).build();
+    public Response request(
+        @Context SecurityContext sc,
+        BookingRequestContract contract)
+        throws Exception {
+        return Response.ok(bookingService.request((InttraPrincipal) sc.getUserPrincipal(), contract))
+            .build();
     }
 
     @Timed
     @POST
-    @Path("/{bookingId}/confirm")
+    @Path("/confirm")
     public Response confirm(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
         BookingConfirmContract contract)
         throws Exception {
-    	contract.setBookingState(BookingConfirmationStateType.BookingConfirmation);
-        contract.setBookingId(bookingId);
-        return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract))
+        return Response.ok(bookingService.confirm((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
 
     @Timed
     @POST
-    @Path("/{bookingId}/amend")
+    @Path("/amend")
     public Response amend(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
         BookingRequestContract contract)
         throws Exception {
-    	contract.setBookingState(BookingRequestStateType.BookingAmendment);
-        contract.setBookingId(bookingId);
-        return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract))
+        return Response.ok(bookingService.amend((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
 
     @Timed
     @POST
-    @Path("/{bookingId}/cancel")
+    @Path("/cancel")
     public Response cancel(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
         BookingRequestContract contract)
         throws Exception {
-    	contract.setBookingState(BookingRequestStateType.BookingCancellation);
-        contract.setBookingId(bookingId);
-        return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract))
+        return Response.ok(bookingService.cancel((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
 
     @Timed
     @POST
-    @Path("/{bookingId}/decline")
+    @Path("/decline")
     public Response decline(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
         BookingConfirmContract contract)
         throws Exception {
-    	contract.setBookingState(BookingConfirmationStateType.BookingDeclination);
-        contract.setBookingId(bookingId);
-        return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract))
+        return Response.ok(bookingService.decline((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
 
     @Timed
     @POST
-    @Path("/{bookingId}/replace")
+    @Path("/replace")
     public Response replace(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
         BookingConfirmContract contract)
         throws Exception {
-    	contract.setBookingState(BookingConfirmationStateType.BookingReplace);
-        contract.setBookingId(bookingId);
-        return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract))
+        return Response.ok(bookingService.replace((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
 
     @Timed
     @POST
-    @Path("/{bookingId}/acknowledge")
+    @Path("/acknowledge")
     public Response acknowledge(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("bookingId") String bookingId,
         BookingConfirmContract contract)
         throws Exception {
-    	contract.setBookingState(BookingConfirmationStateType.BookingPending);
-        contract.setBookingId(bookingId);
-        return Response.ok(bookingService.handle((InttraPrincipal) sc.getUserPrincipal(), contract))
+        return Response.ok(bookingService.pending((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
 }

@@ -1,9 +1,24 @@
 package com.inttra.mercury.booking.service;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingConfirmContract;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.resources.BookingResponse;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.resources.BookingView;
+import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.HashSet;
@@ -11,29 +26,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-
 import javax.inject.Inject;
 import javax.inject.Singleton;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.dao.BookingDetailDao;
-import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.resources.BookingView;
-import com.inttra.mercury.booking.util.MessageSupport;
-import com.inttra.mercury.booking.validation.ValidationContext;
-import com.inttra.mercury.booking.validation.ValidationError;
-import com.inttra.mercury.booking.validation.ValidationPlan;
-import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 
 @Singleton
 public class BookingService {
@@ -214,7 +210,14 @@ public class BookingService {
         }
     }
 
-    BookingResult confirm(Contract contract, ValidationContext context) throws Exception {
+    public BookingResult confirm(InttraPrincipal actor, BookingConfirmContract contract) throws Exception {
+
+        ValidationContext context = validate(actor, contract);
+
+        if (!context.getValidationErrors().isEmpty()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+        }
+
         Booking booking = context.getBooking();
         if (booking != null) {
             Optional<BookingState> to =
@@ -226,7 +229,15 @@ public class BookingService {
         }
     }
 
-    BookingResult pending(Contract contract, ValidationContext context) throws Exception {
+    public BookingResult pending(InttraPrincipal actor, BookingConfirmContract contract)
+        throws Exception {
+
+        ValidationContext context = validate(actor, contract);
+
+        if (!context.getValidationErrors().isEmpty()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+        }
+
         Booking booking = context.getBooking();
         if (booking != null) {
             Optional<BookingState> to =
@@ -238,16 +249,23 @@ public class BookingService {
         }
     }
 
-    BookingResult decline(Contract contract, ValidationContext context) throws Exception {
+    public BookingResult decline(InttraPrincipal actor, BookingConfirmContract contract)
+        throws Exception {
+
+        ValidationContext context = validate(actor, contract);
+
+        if (!context.getValidationErrors().isEmpty()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+        }
+
         Booking booking = context.getBooking();
         if (booking != null) {
-        	BookingState state = booking.calcState();
-            if (state == BookingState.DECLINE ||state == BookingState.CANCEL) {
+            BookingState state = booking.calcState();
+            if (state == BookingState.DECLINE || state == BookingState.CANCEL) {
                 return ignore(BookingState.DECLINE, booking);
             } else {
                 Optional<BookingState> to =
-                    BookingState.calcTransition(
-                        state, PartyRole.Carrier, contract.getBookingStateValue());
+                    BookingState.calcTransition(state, PartyRole.Carrier, contract.getBookingStateValue());
                 return update(contract, context, to.get());
             }
         } else {
@@ -255,7 +273,14 @@ public class BookingService {
         }
     }
 
-    BookingResult amend(Contract contract, ValidationContext context) throws Exception {
+    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract)
+        throws Exception {
+        ValidationContext context = validate(actor, contract);
+
+        if (!context.getValidationErrors().isEmpty()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+        }
+
         Booking booking = context.getBooking();
         Optional<BookingState> to =
             BookingState.calcTransition(
@@ -263,7 +288,13 @@ public class BookingService {
         return update(contract, context, to.get());
     }
 
-    BookingResult cancel(Contract contract, ValidationContext context) throws Exception {
+    public BookingResult cancel(InttraPrincipal actor, BookingRequestContract contract)
+        throws Exception {
+        ValidationContext context = validate(actor, contract);
+
+        if (!context.getValidationErrors().isEmpty()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+        }
         Booking booking = context.getBooking();
         BookingState state = booking.calcState();
         Optional<BookingState> to =
@@ -278,7 +309,15 @@ public class BookingService {
         }
     }
 
-    BookingResult replace(Contract contract, ValidationContext context) throws Exception {
+    public BookingResult replace(InttraPrincipal actor, BookingConfirmContract contract)
+        throws Exception {
+
+        ValidationContext context = validate(actor, contract);
+
+        if (!context.getValidationErrors().isEmpty()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+        }
+
         Booking booking = context.getBooking();
         if (booking != null) {
             Optional<BookingState> to =
@@ -290,21 +329,23 @@ public class BookingService {
         }
     }
 
-    BookingResult split(Contract contract, ValidationContext context) throws Exception {
-        return replace(contract, context);
+    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract)
+        throws Exception {
+        ValidationContext context = validate(actor, contract);
+
+        if (!context.getValidationErrors().isEmpty()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+        }
+        return create(contract, context, BookingState.REQUEST);
     }
 
-     public BookingResult request(InttraPrincipal actor,BookingRequestContract contract) throws Exception {
-         ValidationContext context = buildValidationContext(actor, contract);
-         ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
-         List<ValidationError> errors = plan.apply(contract, context);
-
-         if(errors.isEmpty()) {
-             return create(contract, context, BookingState.REQUEST);
-         }
-         else{
-             return BookingResponse
-         }
+    private ValidationContext validate(InttraPrincipal actor, Contract contract) throws Exception {
+        ValidationContext context = buildValidationContext(actor, contract);
+        List<ValidationError> errors = validationPlanFactory
+            .newValidationPlan(contract, context)
+            .apply(contract, context);
+        context.setValidationErrors(errors);
+        return context;
     }
 
     ValidationContext buildValidationContext(InttraPrincipal actor, Contract contract)
@@ -374,37 +415,6 @@ public class BookingService {
         return messages;
     }
 
-    /** Generic entry point. */
-    public BookingResult handle(InttraPrincipal actor, Contract contract) throws Exception {
-
-        BookingState bookingState = contract.getBookingStateValue();
-
-        switch (bookingState) {
-            case PENDING:
-                return pending(actor,contract);
-
-            case AMEND:
-                return amend(contract, context);
-
-            case CANCEL:
-                return amend(contract, context);
-
-            case DECLINE:
-                return decline(contract, context);
-
-            case REPLACE:
-                return replace(contract, context);
-
-            case REQUEST:
-                return request(actor,(BookingRequestContract) contract);
-
-            case CONFIRM:
-                return confirm(contract, context);
-
-            default:
-                throw new IllegalStateException(String.format("Unkown action %s", bookingState));
-        }
-    }
 
     PlatformService getPlatformService() {
         return platformService;

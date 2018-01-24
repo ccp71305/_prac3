@@ -5,8 +5,11 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -21,6 +24,8 @@ public class ValidationContext {
     private Set<Party> resolvedParties = new HashSet<Party>();
 
     private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<LocationAdditionalInfo>();
+
+    private List<ValidationError> validationErrors = new ArrayList<ValidationError>();
 
     public ValidationContext(
         BookingService bookingService,
@@ -73,5 +78,13 @@ public class ValidationContext {
 
     public Set<LocationAdditionalInfo> getTransactionLocationAddInfoList(){
         return this.transactionLocationAddInfoList;
+    }
+
+    public List<ValidationError> getValidationErrors(){
+        return this.validationErrors;
+    }
+
+    public void setValidationErrors(List<ValidationError> validationErrors){
+        this.validationErrors = validationErrors;
     }
 }
