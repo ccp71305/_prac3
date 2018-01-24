@@ -26,5 +26,8 @@ public class BookingApplicationInjector extends AbstractModule {
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
         bind(DynamoDBMapper.class).toInstance(mapper);
+
+
+
     }
 }

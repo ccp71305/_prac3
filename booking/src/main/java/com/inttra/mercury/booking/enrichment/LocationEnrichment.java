@@ -61,13 +61,14 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
 
     private LocationAdditionalInfo getAdditionalInfo(LocationIdentifier locationIdentifier, Integer ownerId) {
         if (locationIdentifier.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
-            geographyService.getByLocationCode(locationIdentifier.getIdentifierValue())
-                    .ifPresent(l -> new LocationAdditionalInfo(locationIdentifier.getLocationType(), l.getLocationId()));
+            return geographyService.getByLocationCode(locationIdentifier.getIdentifierValue())
+                    .map(l -> new LocationAdditionalInfo(locationIdentifier.getLocationType(), l.getLocationId()))
+                    .orElse(null);
         } else if (locationIdentifier.getIdentifierType().equals(LocationIdentifierType.PartnerAlias)) {
-            geographyService.getByAlias(locationIdentifier.getIdentifierValue(), ownerId)
-                    .ifPresent(alias -> new LocationAdditionalInfo(locationIdentifier.getLocationType(), alias.getRefId()));
+            return geographyService.getByAlias(locationIdentifier.getIdentifierValue(), ownerId)
+                    .map(alias -> new LocationAdditionalInfo(locationIdentifier.getLocationType(), alias.getRefId()))
+                    .orElse(null);
         }
-
         return null;
     }
 }

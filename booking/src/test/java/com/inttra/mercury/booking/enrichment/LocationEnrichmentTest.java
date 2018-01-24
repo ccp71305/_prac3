@@ -68,6 +68,6 @@ public class LocationEnrichmentTest {
       List<LocationAdditionalInfo> resultList =  enrichment.enrichTransactionLocation(bookingRequest);
 
       Assert.assertNotNull(resultList);
-      Assert.assertSame(resultList.get(0).getNetworkLocationId(),networkLocationID);
+      Assert.assertEquals(resultList.get(0).getNetworkLocationId(),networkLocationID);
   }
 }
