@@ -35,6 +35,8 @@ public class ValidationPlanFactory {
         List<ValidationRule> rules = new ArrayList<>();
 
         rules.add(ValidationSupport::mustBeJsr303Valid);
+        rules.add(partyValidations::checkBookerExists);
+        rules.add(partyValidations::checkCarrierExists);
         rules.add(partyValidations::checkPartyRoleCount);
         rules.add(headerLocationValidations::executeHeaderLocationRules);
         rules.add(partyValidations::checkShipperFreightForwarderExists);
