@@ -28,7 +28,6 @@ public class HeaderLocationValidationsTest {
     private Validator validator;
     private MessageSupport messages;
     private HeaderLocationValidations validations;
-    private BookingDetailDao bookingDetailDao;
     private BookingRequestContract bookingRequestContract;
     private ValidationContext validationContext;
 
@@ -37,8 +36,7 @@ public class HeaderLocationValidationsTest {
         ValidatorFactory validatorFactory = Validation.buildDefaultValidatorFactory();
         validator = validatorFactory.getValidator();
         messages = new MessageSupport("LocationValidations");
-        bookingDetailDao = Mockito.mock(BookingDetailDao.class);
-        validations = new HeaderLocationValidations(bookingDetailDao);
+        validations = new HeaderLocationValidations();
         bookingRequestContract = new BookingRequestContract();
         validationContext = Mockito.mock(ValidationContext.class);
     }
@@ -48,6 +46,11 @@ public class HeaderLocationValidationsTest {
 
     @Test
     public void comparePlaceOfReceiptPlaceOfDelivery() {
+        List<ValidationError> errors =
+                validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        System.out.println("Comparison skipped for null");
+
         BRTransactionLocation brTransactionLocation1 = new BRTransactionLocation();
         List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
         brTransactionLocation1.setLocationType(PlaceOfReceipt);
@@ -63,13 +66,12 @@ public class HeaderLocationValidationsTest {
         BRTransaction brTransaction = new BRTransaction();
         brTransaction.setTransactionLocations(brTransactionLocations);
         bookingRequestContract.setTransaction(brTransaction);
-        List<ValidationError> errors =
-                validations.comparePlaceOfReceiptPlaceOfDelivery(bookingRequestContract,validationContext);
-            Assert.assertNotNull(errors);
-            Assert.assertEquals(errors.size(), 1);
-            Assert.assertEquals(errors.get(0).getKey(), "LV-1");
-            System.out.println(errors.iterator().next().getMessage());
-        }
+        errors = validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getKey(), "LV-1");
+        System.out.println(errors.iterator().next().getMessage());
+    }
 
     @Test
     public void checkLocationTypeCount() {
@@ -84,13 +86,18 @@ public class HeaderLocationValidationsTest {
         brTransactionLocation2.setIdentifierType(UNLOC);
         brTransactionLocation2.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation2);
+        BRTransactionLocation brTransactionLocation3 = new BRTransactionLocation();
+        brTransactionLocation3.setLocationType(PlaceOfDelivery);
+        brTransactionLocation3.setIdentifierType(UNLOC);
+        brTransactionLocation3.setIdentifierValue("9999");
+        brTransactionLocations.add(brTransactionLocation3);
         BRTransaction brTransaction = new BRTransaction();
         brTransaction.setTransactionLocations(brTransactionLocations);
         bookingRequestContract.setTransaction(brTransaction);
         List<ValidationError> errors =
-                validations.checkLocationTypeCount(bookingRequestContract,validationContext);
+                validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.size(),1);
         Assert.assertEquals(errors.get(0).getKey(), "LV-2");
         System.out.println(errors.iterator().next().getMessage());
 
@@ -99,29 +106,24 @@ public class HeaderLocationValidationsTest {
     @Test
     public void checkEmptyPlaceOfReceipt() {
         BRTransactionLocation brTransactionLocation = new BRTransactionLocation();
+        brTransactionLocation.setLocationType(PlaceOfDelivery);
         List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
         BRTransaction brTransaction = BRTransaction.builder()
                 .transactionLocations(brTransactionLocations).build();
         bookingRequestContract.setTransaction(brTransaction);
-        bookingRequestContract.setBookingState(BookingRequest);
         List<ValidationError> errors =
-                validations.placeOfReceiptIsRequired(bookingRequestContract,validationContext);
+                validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getKey(), "LV-3");
         System.out.println(errors.iterator().next().getMessage());
-
-        bookingRequestContract.setBookingState(BookingCancellation);
-        errors = validations.placeOfReceiptIsRequired(bookingRequestContract,validationContext);
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 0);
-        System.out.println("Place of Receipt is not required for Booking Cancellation");
     }
 
     @Test
     public void checkEmptyPlaceOfDelivery() {
         BRTransactionLocation brTransactionLocation = new BRTransactionLocation();
+        brTransactionLocation.setLocationType(PlaceOfReceipt);
         List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
         BRTransaction brTransaction = BRTransaction.builder()
@@ -129,16 +131,10 @@ public class HeaderLocationValidationsTest {
         bookingRequestContract.setTransaction(brTransaction);
         bookingRequestContract.setBookingState(BookingRequest);
         List<ValidationError> errors =
-                validations.placeOfDeliveryIsRequired(bookingRequestContract,validationContext);
+                validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getKey(), "LV-4");
         System.out.println(errors.iterator().next().getMessage());
-
-        bookingRequestContract.setBookingState(BookingCancellation);
-        errors = validations.placeOfDeliveryIsRequired(bookingRequestContract,validationContext);
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 0);
-        System.out.println("Place of Delivery is not required for Booking Cancellation");
     }
 }
