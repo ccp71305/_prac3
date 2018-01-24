@@ -28,7 +28,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
 public class PartyValidations {
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
-  private final String dotRegex = "^[\\.]*$"; // checks only '.' and spaces
+  private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces
 
   private BookingLocator bookingLocator;
   private NetworkParticipantServiceClient networkParticipantServiceClient;
