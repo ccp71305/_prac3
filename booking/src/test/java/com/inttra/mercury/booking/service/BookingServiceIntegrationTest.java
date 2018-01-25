@@ -129,7 +129,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request1.getProperties().setShipmentId(shipmentID);
 
         BookingService bookingService = newBookingService();
-        BookingResult res = bookingService.handle(booker, request1);
+        BookingResult res = bookingService.request(booker, request1);
 
         verifyRequested(bookingService, request1, res);
         Assert.assertNotNull(res);
@@ -142,7 +142,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         shipmentID = TestSupport.genRandomString("SHIPMENTID_");
         BookingRequestContract request2 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         request2.getProperties().setShipmentId(shipmentID);
-        res = bookingService.handle(booker, request2);
+        res = bookingService.request(booker, request2);
 
         verifyRequested(bookingService, request2, res);
         Assert.assertNotNull(res);
@@ -154,7 +154,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test(groups = {"integration"})
-    public void testMultipleRequestSameBooker_SameShipmentId_WithCancelled() throws Exception {
+    public void testMultipleRequestSameBooker_DiffShipmentId_WithCancelled() throws Exception {
 
         // This test case is for testing if BookerID & ShipmentID
         // can be re-used only when there is no active booking.
@@ -168,7 +168,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request1.getProperties().setShipmentId(shipmentID);
 
         BookingService bookingService = newBookingService();
-        BookingResult res = bookingService.handle(booker, request1);
+        BookingResult res = bookingService.request(booker, request1);
 
         verifyRequested(bookingService, request1, res);
         Assert.assertNotNull(res);
@@ -185,7 +185,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         cancelRequest.getProperties().setCarrierReferenceNumber(res.getBooking().getCarrierReferenceNumber());
         cancelRequest.setBookingState(BookingRequestStateType.BookingCancellation);
 
-        res = bookingService.handle(booker, request1);
+        res = bookingService.request(booker, request1);
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
         Assert.assertNotNull(res.getBooking());
@@ -196,7 +196,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         // Send the first request again. This should be accepted.
         request1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         request1.getProperties().setShipmentId(shipmentID);
-        res = bookingService.handle(booker, request1);
+        res = bookingService.request(booker, request1);
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
         Assert.assertNotNull(res.getBooking());
