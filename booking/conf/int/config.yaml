@@ -40,11 +40,13 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: booking_app
-    clientSecret: UltraSecretKey #${awsps:/inttra/int/cam/mercuryservices/authclientsecret}
+    clientSecret: ${awsps:/inttra/int/cam/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://api-alpha.inttra.com
   - name: geography
-    uri: https://api-alpha.inttra.com
+    uri: https://api-alpha.inttra.com/network/reference/geography
+  - name: geography-alias
+    uri: https://api-alpha.inttra.com/network/geography/alias
   - name: alias
     uri: https://api-alpha.inttra.com
 

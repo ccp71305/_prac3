@@ -23,39 +23,37 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 @Slf4j
 public class NetworkServiceClient {
     private final AuthClient authClient;
-    private final NetworkServiceConfig config;
     private final Client client;
 
     @Inject
-    public NetworkServiceClient(Client client, NetworkServiceConfig config, AuthClient authClient) {
+    public NetworkServiceClient(Client client, AuthClient authClient) {
         this.client = client;
-        this.config = config;
         this.authClient = authClient;
     }
 
-    public <T, U> T post(final String path, final U payload, final Class<T> response) {
-        return postInternal(path, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
+    public <T, U> T post(final String url, final U payload, final Class<T> response) {
+        return postInternal(url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
 
-    public <T, U> T post(final String path, final U payload, final GenericType<T> response) {
-        return postInternal(path, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
+    public <T, U> T post(final String url, final U payload, final GenericType<T> response) {
+        return postInternal(url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
 
-    public <T, P> T get(final String path, final MultivaluedMap<String, P> params, final Class<T> response) {
-        return getInternal(path, params, (request) -> request.get(response));
+    public <T, P> T get(final String url, final MultivaluedMap<String, P> params, final Class<T> response) {
+        return getInternal(url, params, (request) -> request.get(response));
     }
 
-    public <T, P> T get(final String path, final MultivaluedMap<String, P> params, final GenericType<T> response) {
-        return getInternal(path, params, (request) -> request.get(response));
+    public <T, P> T get(final String url, final MultivaluedMap<String, P> params, final GenericType<T> response) {
+        return getInternal(url, params, (request) -> request.get(response));
     }
 
-    private <T> T postInternal(final String path, final Function<Invocation.Builder, T> function) {
+    private <T> T postInternal(final String url, final Function<Invocation.Builder, T> function) {
         long start = System.currentTimeMillis();
-        final WebTarget webTarget = prepareWebTarget(path, null);
+        final WebTarget webTarget = prepareWebTarget(url, null);
         final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
         try {
             T response = function.apply(preparedRequest);
-            log.info("Post call: " + path + " in (ms): " + (System.currentTimeMillis() - start));
+            log.info("Post call: " + url + " in (ms): " + (System.currentTimeMillis() - start));
             return response;
         } catch (WebApplicationException wae) {
             handleException(webTarget, wae, "POST");
@@ -82,8 +80,8 @@ public class NetworkServiceClient {
     private void handleException(final WebTarget webTarget,
                                  final WebApplicationException wae,
                                  final String method) {
-        final String uri = webTarget.getUri().toString();
-        log.error("Exception occurred while calling " + method + " to following service: " + uri, wae);
+        final String url = webTarget.getUri().toString();
+        log.error("Exception occurred while calling " + method + " to following service: " + url, wae);
         if (wae.getResponse().getStatus() == 401) {
             // Get new token on auth error.
             authClient.newToken();
@@ -98,14 +96,10 @@ public class NetworkServiceClient {
                 .accept(APPLICATION_JSON);
     }
 
-    private <P> WebTarget prepareWebTarget(final String path,
+    private <P> WebTarget prepareWebTarget(final String url,
                                            final MultivaluedMap<String, P> params) {
-        WebTarget target = client.target(config.getNetworkBaseUrl());
-
-        if (!Strings.isNullOrEmpty(path)) {
-            target = target.path(path);
-        }
-
+        WebTarget target = client.target(url);
+        
         if (params != null) {
             for (Map.Entry<String, List<P>> entry : params.entrySet()) {
                 if (entry.getKey() == null || entry.getValue() == null || entry.getValue().size() == 0) {
