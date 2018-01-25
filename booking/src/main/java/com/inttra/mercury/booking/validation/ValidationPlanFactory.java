@@ -44,7 +44,8 @@ public class ValidationPlanFactory {
         	// XXX the party and header location rules all attempt to cast
         	// the Contract to BookingRequestContract and will fail if
         	// a different object type is supplied 
-
+          rules.add(partyValidations::checkBookerExists);
+          rules.add(partyValidations::checkCarrierExists);
         	rules.add(partyValidations::checkPartyRoleCount);
         	rules.add(headerLocationValidations::executeHeaderLocationRules);
         	rules.add(partyValidations::checkShipperFreightForwarderExists);

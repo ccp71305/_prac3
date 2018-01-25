@@ -56,6 +56,54 @@ public class PartyValidationsTest {
   public void tearDown() throws Exception {}
 
   @Test
+  public void checkBookerExists() {
+    List<BRTransactionParty> brTransactionParties = new ArrayList<>();
+    BRTransactionParty shipper = new BRTransactionParty();
+    shipper.setRole(BRTransactionPartyRole.Shipper);
+    shipper.setPartyName("TestBooker2");
+    brTransactionParties.add(shipper);
+
+    BRTransactionParty carrier = new BRTransactionParty();
+    carrier.setRole(BRTransactionPartyRole.Carrier);
+    carrier.setPartyName("TestBooker1");
+    brTransactionParties.add(carrier);
+
+    BRTransaction brTransaction = new BRTransaction();
+    brTransaction.setParties(brTransactionParties);
+    bookingRequestContract.setTransaction(brTransaction);
+
+    List<ValidationError> errors =
+            validations.checkBookerExists(bookingRequestContract, validationContext);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getKey(), "PV-17");
+  }
+
+  @Test
+  public void checkCarrierExists() {
+    List<BRTransactionParty> brTransactionParties = new ArrayList<>();
+    BRTransactionParty shipper = new BRTransactionParty();
+    shipper.setRole(BRTransactionPartyRole.Shipper);
+    shipper.setPartyName("TestBooker2");
+    brTransactionParties.add(shipper);
+
+    BRTransactionParty booker = new BRTransactionParty();
+    booker.setRole(BRTransactionPartyRole.Booker);
+    booker.setPartyName("TestBooker1");
+    brTransactionParties.add(booker);
+
+    BRTransaction brTransaction = new BRTransaction();
+    brTransaction.setParties(brTransactionParties);
+    bookingRequestContract.setTransaction(brTransaction);
+
+    List<ValidationError> errors =
+            validations.checkCarrierExists(bookingRequestContract, validationContext);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getKey(), "PV-18");
+  }
+
+  @Test
   public void checkPartyRoleCount() {
     List<BRTransactionParty> brTransactionParties = new ArrayList<>();
     BRTransactionParty booker2 = new BRTransactionParty();
@@ -143,23 +191,22 @@ public class PartyValidationsTest {
     Assert.assertEquals(errors.get(0).getKey(), "PV-19");
   }
 
-    private Set<PartyRole> acceptedParties()
-    {
-        Set<PartyRole> acceptedPartyRoles = new HashSet<>();
-        acceptedPartyRoles.add(Carrier);
-        acceptedPartyRoles.add(Consignee);
-        acceptedPartyRoles.add(Shipper);
-        acceptedPartyRoles.add(ContractParty);
-        acceptedPartyRoles.add(FreightPayer);
-        acceptedPartyRoles.add(Forwarder);
-        acceptedPartyRoles.add(MessageRecipient);
-        acceptedPartyRoles.add(MainNotifyParty);
-        acceptedPartyRoles.add(FirstAdditionalNotifyParty);
-        acceptedPartyRoles.add(SecondAdditionalNotifyParty);
-        acceptedPartyRoles.add(Booker);
+  private Set<PartyRole> acceptedParties() {
+    Set<PartyRole> acceptedPartyRoles = new HashSet<>();
+    acceptedPartyRoles.add(Carrier);
+    acceptedPartyRoles.add(Consignee);
+    acceptedPartyRoles.add(Shipper);
+    acceptedPartyRoles.add(ContractParty);
+    acceptedPartyRoles.add(FreightPayer);
+    acceptedPartyRoles.add(Forwarder);
+    acceptedPartyRoles.add(MessageRecipient);
+    acceptedPartyRoles.add(MainNotifyParty);
+    acceptedPartyRoles.add(FirstAdditionalNotifyParty);
+    acceptedPartyRoles.add(SecondAdditionalNotifyParty);
+    acceptedPartyRoles.add(Booker);
 
-        return acceptedPartyRoles;
-    }
+    return acceptedPartyRoles;
+  }
 
   @Test
   public void checkPartyIdentifierExists() {
@@ -288,25 +335,25 @@ public class PartyValidationsTest {
     Assert.assertEquals(errors.get(0).getKey(), "PV-16");
   }
 
-    @Test
-    public void checkContactNameExists() {
+  @Test
+  public void checkContactNameExists() {
 
-        List<String> emails = new ArrayList<>();
-        emails.add(TestSupport.genRandomString("phone1_", 35));
-        emails.add(TestSupport.genRandomString("phone3_", 10));
+    List<String> emails = new ArrayList<>();
+    emails.add(TestSupport.genRandomString("phone1_", 35));
+    emails.add(TestSupport.genRandomString("phone3_", 10));
 
-        List<String> phones = new ArrayList<>();
-        phones.add(TestSupport.genRandomString("phone3_", 20));
+    List<String> phones = new ArrayList<>();
+    phones.add(TestSupport.genRandomString("phone3_", 20));
 
-        Contact contact = new Contact();
-        contact.setContactType(ContactType.InformationContact);
-        contact.setEmails(emails);
-        contact.setPhones(phones);
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.InformationContact);
+    contact.setEmails(emails);
+    contact.setPhones(phones);
 
-        List<ValidationError> errors = new ArrayList<>();
-        errors = validations.checkContactNameExists(errors, contact, PartyRole.Shipper);
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getKey(), "PV-20");
-    }
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkContactNameExists(errors, contact, PartyRole.Shipper);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getKey(), "PV-20");
+  }
 }
