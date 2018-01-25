@@ -36,7 +36,6 @@ public class BookingServiceTest {
     BookingService newBookingServiceWithMocks() {
 
         PlatformService platformService = Mockito.mock(PlatformService.class);
-        PlatformLocationService platformLocationService = Mockito.mock(PlatformLocationService.class);
         BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
         CarrierLocator carrierLocator = Mockito.mock(CarrierLocator.class);
         BookerLocator bookerLocator = Mockito.mock(BookerLocator.class);
@@ -55,8 +54,7 @@ public class BookingServiceTest {
                 relay,
                 validationPlanFactory,
                 authorizer,
-                geographyService,
-                platformLocationService);
+                geographyService);
 
         return bookingService;
     }

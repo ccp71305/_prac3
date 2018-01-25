@@ -59,8 +59,6 @@ public class BookingService {
 
     private GeographyService geographyService;
 
-    private PlatformLocationService platformLocationService;
-
     private LocationEnrichment locationEnrichment;
 
     @Inject
@@ -73,8 +71,7 @@ public class BookingService {
         BookingEventRelay relay,
         ValidationPlanFactory validationPlanFactory,
         BookingAuthorizer authorizer,
-        GeographyService geographyService,
-        PlatformLocationService platformLocationService) {
+        GeographyService geographyService) {
         this.platformService = platformService;
         this.bookingDetailDao = bookingDetailDao;
         this.carrierLocator = carrierLocator;
@@ -83,7 +80,6 @@ public class BookingService {
         this.relay = relay;
         this.validationPlanFactory = validationPlanFactory;
         this.authorizer = authorizer;
-        this.platformLocationService = platformLocationService;
         this.geographyService = geographyService;
         this.locationEnrichment = new LocationEnrichment(this.geographyService,this.platformService);
 
@@ -434,10 +430,6 @@ public class BookingService {
 
     BookingEventRelay getBookingEventRelay() {
         return relay;
-    }
-
-    PlatformLocationService getPlatformLocationService(){
-        return this.platformLocationService;
     }
 
     LocationEnrichment getLocationEnrichment(){
