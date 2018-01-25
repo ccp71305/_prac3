@@ -18,6 +18,7 @@ import com.inttra.mercury.booking.resources.BookingView;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import java.time.OffsetDateTime;
 import java.util.Date;
@@ -214,7 +215,7 @@ public class BookingService {
 
         ValidationContext context = validate(actor, contract);
 
-        if (!context.getValidationErrors().isEmpty()) {
+        if (context.getValidationErrors().size() > 0) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
 
@@ -234,7 +235,7 @@ public class BookingService {
 
         ValidationContext context = validate(actor, contract);
 
-        if (!context.getValidationErrors().isEmpty()) {
+        if (context.getValidationErrors().size() > 0) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
 
@@ -254,7 +255,7 @@ public class BookingService {
 
         ValidationContext context = validate(actor, contract);
 
-        if (!context.getValidationErrors().isEmpty()) {
+        if (context.getValidationErrors().size() > 0) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
 
@@ -277,7 +278,7 @@ public class BookingService {
         throws Exception {
         ValidationContext context = validate(actor, contract);
 
-        if (!context.getValidationErrors().isEmpty()) {
+        if (context.getValidationErrors().size() > 0) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
 
@@ -292,7 +293,7 @@ public class BookingService {
         throws Exception {
         ValidationContext context = validate(actor, contract);
 
-        if (!context.getValidationErrors().isEmpty()) {
+        if (context.getValidationErrors().size() > 0) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
         Booking booking = context.getBooking();
@@ -314,7 +315,7 @@ public class BookingService {
 
         ValidationContext context = validate(actor, contract);
 
-        if (!context.getValidationErrors().isEmpty()) {
+        if (context.getValidationErrors().size() > 0) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
 
@@ -333,22 +334,21 @@ public class BookingService {
         throws Exception {
         ValidationContext context = validate(actor, contract);
 
-        if (!context.getValidationErrors().isEmpty()) {
+        if (context.getValidationErrors().size() > 0) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
         return create(contract, context, BookingState.REQUEST);
     }
 
-    private ValidationContext validate(InttraPrincipal actor, Contract contract) throws Exception {
+    public ValidationContext validate(InttraPrincipal actor, Contract contract) throws Exception {
         ValidationContext context = buildValidationContext(actor, contract);
-        List<ValidationError> errors = validationPlanFactory
-            .newValidationPlan(contract, context)
-            .apply(contract, context);
+        ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
+        List<ValidationError> errors = plan.apply(contract, context);
         context.setValidationErrors(errors);
         return context;
     }
 
-    ValidationContext buildValidationContext(InttraPrincipal actor, Contract contract)
+    public ValidationContext buildValidationContext(InttraPrincipal actor, Contract contract)
         throws Exception {
 
         // Party P would like to take action A on booking B with input I
@@ -450,5 +450,9 @@ public class BookingService {
 
     void setLocationEnrichment(LocationEnrichment locationEnrichment){
         this.locationEnrichment = locationEnrichment;
+    }
+
+    ValidationPlanFactory getValidationPlanFactory(){
+        return this.validationPlanFactory;
     }
 }
