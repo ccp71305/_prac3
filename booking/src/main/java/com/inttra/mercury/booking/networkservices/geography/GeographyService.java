@@ -51,7 +51,7 @@ public class GeographyService {
     public Optional<Alias> getByAlias(String alias, int ownerId) {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
         params.putSingle("ownerId", ownerId);
-        final Alias al = client.get(geoAliasDefinition.getUri() + "/aliases/" + alias,  params , Alias.class);
+        final Alias al = client.get(geoAliasDefinition.getUri() + "/" + alias,  params , Alias.class);
         return Optional.ofNullable(al);
     }
 
