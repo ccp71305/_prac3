@@ -86,12 +86,4 @@ public class Allocation implements Auditable, TypedEntity {
     public void setDistinguishedName(String distinguishedName) {
         this.distinguishedName = distinguishedName;
     }
-
-    public String getEntityType() {
-        return ALLOCATION_ENTITY_TYPE;
-    }
-
-    public void setEntityType(String entityType) {
-        // empty
-    }
 }
