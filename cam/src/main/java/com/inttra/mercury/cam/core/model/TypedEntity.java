@@ -9,7 +9,4 @@ public interface TypedEntity {
 
     void setDistinguishedName(String distinguishedName);
 
-    String getEntityType();
-
-    void setEntityType(String entityType);
 }

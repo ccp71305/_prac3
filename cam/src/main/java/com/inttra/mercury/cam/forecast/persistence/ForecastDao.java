@@ -90,7 +90,7 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
                                                          final List<Allocation> allocations) {
         final Map<String, List<Allocation>> groupedAllocations = this.groupByForecastId(allocations);
         return forecasts.stream()
-                .filter(forecast -> TypedEntity.MAIN_ENTITY_TYPE.equals(forecast.getEntityType()))
+                .filter(forecast -> forecast.getDistinguishedName().startsWith(TypedEntity.MAIN_ENTITY_TYPE))
                 .map(forecast -> {
                     if (groupedAllocations.containsKey(forecast.getUniqueId())) {
                         forecast.setAllocations(groupedAllocations.get(forecast.getUniqueId()));

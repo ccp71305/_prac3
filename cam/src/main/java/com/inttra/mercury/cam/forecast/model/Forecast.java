@@ -86,17 +86,6 @@ public class Forecast implements Versioned, Auditable, TypedEntity {
     @DynamoDBRangeKey
     private String distinguishedName;
 
-    @DynamoDBAttribute
-    private String entityType;
-
-    public String getEntityType() {
-        return TypedEntity.MAIN_ENTITY_TYPE;
-    }
-
-    public void setEntityType(String entityType) {
-        // empty
-    }
-
     public String getDistinguishedName() {
         return TypedEntity.MAIN_ENTITY_TYPE;
     }

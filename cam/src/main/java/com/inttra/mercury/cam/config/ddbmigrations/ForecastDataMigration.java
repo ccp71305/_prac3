@@ -31,7 +31,6 @@ public class ForecastDataMigration implements Migration {
             Forecast migratedForecast = Forecast.builder()
                 .uniqueId(oldForecast.getUniqueId())
                 .distinguishedName(TypedEntity.MAIN_ENTITY_TYPE)
-                .entityType(TypedEntity.MAIN_ENTITY_TYPE)
                 .globalParticipantId(oldForecast.getGlobalParticipantId())
                 .yearAndWeek(oldForecast.getYearAndWeek())
                 .quantity(oldForecast.getQuantity())
