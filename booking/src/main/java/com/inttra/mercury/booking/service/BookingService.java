@@ -217,7 +217,7 @@ public class BookingService {
         ValidationContext context = validate(actor, contract);
 
         if (context.getValidationErrors().size() > 0) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+            return getBookingResultFromErrors(context.getValidationErrors());
         }
 
         Booking booking = context.getBooking();
@@ -237,7 +237,7 @@ public class BookingService {
         ValidationContext context = validate(actor, contract);
 
         if (context.getValidationErrors().size() > 0) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+            return getBookingResultFromErrors(context.getValidationErrors());
         }
 
         Booking booking = context.getBooking();
@@ -257,7 +257,7 @@ public class BookingService {
         ValidationContext context = validate(actor, contract);
 
         if (context.getValidationErrors().size() > 0) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+            return getBookingResultFromErrors(context.getValidationErrors());
         }
 
         Booking booking = context.getBooking();
@@ -280,7 +280,7 @@ public class BookingService {
         ValidationContext context = validate(actor, contract);
 
         if (context.getValidationErrors().size() > 0) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+            return getBookingResultFromErrors(context.getValidationErrors());
         }
 
         Booking booking = context.getBooking();
@@ -295,7 +295,7 @@ public class BookingService {
         ValidationContext context = validate(actor, contract);
 
         if (context.getValidationErrors().size() > 0) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+            return getBookingResultFromErrors(context.getValidationErrors());
         }
         Booking booking = context.getBooking();
         BookingState state = booking.calcState();
@@ -317,7 +317,7 @@ public class BookingService {
         ValidationContext context = validate(actor, contract);
 
         if (context.getValidationErrors().size() > 0) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+            return getBookingResultFromErrors(context.getValidationErrors());
         }
 
         Booking booking = context.getBooking();
@@ -336,7 +336,7 @@ public class BookingService {
         ValidationContext context = validate(actor, contract);
 
         if (context.getValidationErrors().size() > 0) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
+            return getBookingResultFromErrors(context.getValidationErrors());
         }
         return create(contract, context, BookingState.REQUEST);
     }
@@ -410,6 +410,10 @@ public class BookingService {
         authorizer.checkAccess(context, contract);
 
         return context;
+    }
+
+    private BookingResult getBookingResultFromErrors(List<ValidationError> errors){
+        return new BookingResult(errors, BookingDisposition.REJECTED);
     }
 
     public MessageSupport getMessages() {
