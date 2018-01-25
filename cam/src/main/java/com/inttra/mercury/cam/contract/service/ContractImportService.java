@@ -3,7 +3,8 @@ package com.inttra.mercury.cam.contract.service;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
@@ -17,8 +18,10 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static com.inttra.mercury.cam.excel.ExcelRow.fromWorksheet;
 import static java.util.Collections.singletonList;
@@ -33,15 +36,14 @@ public class ContractImportService {
     private static final int HEADER_SIZE = 2;
     public static final Integer GLOBAL_ERROR = -1;
 
+    private final ContractImportMapperService contractImportMapperService;
     private final ContractService contractService;
-    private final NetworkParticipantServiceClient networkParticipantServiceClient;
-    private final ContractRecordParser contractRecordParser;
+    private final ContractRecordParser contractRecordParser = new ContractRecordParser();
 
     @Inject
-    public ContractImportService(@NonNull ContractService contractService, @NonNull NetworkParticipantServiceClient networkParticipantServiceClient) {
+    public ContractImportService(@NonNull ContractService contractService, @NonNull ContractImportMapperService contractImportMapperService) {
         this.contractService = contractService;
-        this.networkParticipantServiceClient = networkParticipantServiceClient;
-        this.contractRecordParser = new ContractRecordParser();
+        this.contractImportMapperService = contractImportMapperService;
     }
 
     public ImportResult importContracts(ExcelWorkbook workbook, User user) {
@@ -60,15 +62,41 @@ public class ContractImportService {
             return new ImportResult(workbook.getUniqueId(), rowErrors);
         }
 
-        //TODO: implement mapper + validation
+        List<ProcessedRecord<Contract>> contracts = contractImportMapperService.map(user, parsedRecords);
+        rowErrors = collectRowErrors(contracts);
+        if (!rowErrors.isEmpty()) {
+            return new ImportResult(workbook.getUniqueId(), rowErrors);
+        }
+
+        checkOnAlreadyExistingContracts(contracts);
+        rowErrors = collectRowErrors(contracts);
+        if (!rowErrors.isEmpty()) {
+            return new ImportResult(workbook.getUniqueId(), rowErrors);
+        }
+
+        contractService.saveAll(contracts.stream().map(ProcessedRecord::getBean).collect(toList()));
 
         return new ImportResult(workbook.getUniqueId(), rowErrors);
+    }
+
+    private void checkOnAlreadyExistingContracts(List<ProcessedRecord<Contract>> contracts) {
+        List<String> contractIds = contracts.stream()
+                .map(ProcessedRecord::getBean)
+                .map(Contract::getUniqueId)
+                .collect(toList());
+        Set<Contract> existingContracts = new HashSet<>(contractService.getContractsByIds(contractIds));
+        contracts.forEach(contract ->
+        {
+            if (existingContracts.contains(contract.getBean())) {
+                contract.getErrors().add(ErrorMessages.CONTRACT_ALREADY_EXISTS);
+            }
+        });
     }
 
     private List<ExcelRow> collectSignificantRows(List<ExcelRow> excelRows) {
         return excelRows.stream()
                 .skip(HEADER_SIZE)
-                .filter(row -> !row.getCells().stream().map(Cell::getV).allMatch(StringUtils::isBlank))
+                .filter(row -> !row.isEmpty())
                 .collect(toList());
     }
 
