@@ -46,7 +46,7 @@ serviceDefinitions:
   - name: geography
     uri: https://api-alpha.inttra.com/network/reference/geography
   - name: geography-alias
-    uri: https://api-alpha.inttra.com/network/geography/alias
+    uri: https://api-alpha.inttra.com/network/geography/aliases
   - name: alias
     uri: https://api-alpha.inttra.com
 
