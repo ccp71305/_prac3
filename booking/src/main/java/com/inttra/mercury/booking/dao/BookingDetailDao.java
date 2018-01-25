@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.dao;
 
+import com.amazonaws.services.dynamodbv2.model.ComparisonOperator;
+import com.amazonaws.services.dynamodbv2.model.Condition;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -104,12 +106,18 @@ public class BookingDetailDao {
                 new DynamoDBQueryExpression<BookingDetail>()
                         .withIndexName(BookingDetail.BOOKER_ID_SHIPMENT_ID_INDEX)
                         .withHashKeyValues(bookingDetail)
+                        .withRangeKeyCondition("shipmentId",
+                            (new Condition().withComparisonOperator(ComparisonOperator.EQ)
+                                .withAttributeValueList(new AttributeValue().withS(shipmentId))))
                         .withConsistentRead(false);
+
+
+
 
         List<BookingDetail> details = query(query);
         
         Set<String> bookingIds = details.stream().map(detail -> detail.getBookingId()).collect(Collectors.toSet());
-        
+
         logger.debug(String.format("Found %d bookingIds for bookerId %s, shipmentId %s", bookingIds.size(), bookerId, shipmentId));
         
         return findByBookingIds(bookingIds);

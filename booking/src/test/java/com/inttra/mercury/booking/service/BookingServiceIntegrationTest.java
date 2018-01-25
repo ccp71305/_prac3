@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.service;
 
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import java.util.List;
 
 import org.mockito.Mockito;
@@ -42,7 +43,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertNotNull(booking.getBookerId());
         Assert.assertEquals(booking.getBookerId(), "999999");
         Assert.assertNotNull(booking.getBookerName());
-        Assert.assertEquals(booking.calcState(), BookingState.REQUEST);
+        Assert.assertEquals(booking.calcState(), contract.getBookingStateValue());
         Assert.assertNotNull(booking.getExpiresOn());
 
         BookingDetailDao bookingDetailDao = bs.getBookingDetailDao();
@@ -113,6 +114,97 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
         Assert.assertNotNull(res.getBooking().getCarrierId());
         Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
+    }
+
+
+    @Test(groups = {"integration"})
+    public void testMultipleRequestSameBooker_DiffShipmentId() throws Exception {
+
+        InttraPrincipal booker = Mockito.mock(InttraPrincipal.class);
+        Mockito.when(booker.getCompanyId()).thenReturn(999999);
+
+        // Create bookingrequest with ShipmentID
+        BookingRequestContract request1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        String shipmentID = TestSupport.genRandomString("SHIPMENTID_");
+        request1.getProperties().setShipmentId(shipmentID);
+
+        BookingService bookingService = newBookingService();
+        BookingResult res = bookingService.handle(booker, request1);
+
+        verifyRequested(bookingService, request1, res);
+        Assert.assertNotNull(res);
+        Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
+        Assert.assertNotNull(res.getBooking());
+        Assert.assertNotNull(res.getBooking().getDetails());
+        Assert.assertNotNull(res.getBooking().getDetails().get(0));
+        Assert.assertEquals(res.getBooking().getDetails().get(0).getShipmentId(),shipmentID);
+
+        shipmentID = TestSupport.genRandomString("SHIPMENTID_");
+        BookingRequestContract request2 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        request2.getProperties().setShipmentId(shipmentID);
+        res = bookingService.handle(booker, request2);
+
+        verifyRequested(bookingService, request2, res);
+        Assert.assertNotNull(res);
+        Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
+        Assert.assertNotNull(res.getBooking());
+        Assert.assertNotNull(res.getBooking().getDetails());
+        Assert.assertNotNull(res.getBooking().getDetails().get(0));
+        Assert.assertEquals(res.getBooking().getDetails().get(0).getShipmentId(),shipmentID);
+    }
+
+    @Test(groups = {"integration"})
+    public void testMultipleRequestSameBooker_DiffShipmentId_WithCancelled() throws Exception {
+
+        // This test case is for testing if BookerID & ShipmentID
+        // can be re-used only when there is no active booking.
+
+        InttraPrincipal booker = Mockito.mock(InttraPrincipal.class);
+        Mockito.when(booker.getCompanyId()).thenReturn(999999);
+
+        // Create bookingrequest with ShipmentID
+        BookingRequestContract request1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        String shipmentID = TestSupport.genRandomString("SHIPMENTID_");
+        request1.getProperties().setShipmentId(shipmentID);
+
+        BookingService bookingService = newBookingService();
+        BookingResult res = bookingService.handle(booker, request1);
+
+        verifyRequested(bookingService, request1, res);
+        Assert.assertNotNull(res);
+        Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
+        Assert.assertNotNull(res.getBooking());
+        Assert.assertNotNull(res.getBooking().getDetails());
+        Assert.assertNotNull(res.getBooking().getDetails().get(0));
+        Assert.assertEquals(res.getBooking().getDetails().get(0).getShipmentId(),shipmentID);
+
+
+        // Send a cancellation request.
+        BookingRequestContract cancelRequest = request1;
+        cancelRequest.getProperties().setShipmentId(shipmentID);
+        cancelRequest.getProperties().setCarrierReferenceNumber(res.getBooking().getCarrierReferenceNumber());
+        cancelRequest.setBookingState(BookingRequestStateType.BookingCancellation);
+
+        res = bookingService.handle(booker, request1);
+        Assert.assertNotNull(res);
+        Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
+        Assert.assertNotNull(res.getBooking());
+        Assert.assertNotNull(res.getBooking().getDetails());
+        Assert.assertNotNull(res.getBooking().getDetails().get(0));
+        Assert.assertEquals(res.getBooking().getDetails().get(0).getShipmentId(),shipmentID);
+
+        // Send the first request again. This should be accepted.
+        request1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        request1.getProperties().setShipmentId(shipmentID);
+        res = bookingService.handle(booker, request1);
+        Assert.assertNotNull(res);
+        Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
+        Assert.assertNotNull(res.getBooking());
+        Assert.assertNotNull(res.getBooking().getDetails());
+        Assert.assertNotNull(res.getBooking().getDetails().get(0));
+        Assert.assertEquals(res.getBooking().getDetails().get(0).getShipmentId(),shipmentID);
+
+
     }
 
     @Test(groups = {"integration"})
