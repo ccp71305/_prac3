@@ -1,11 +1,14 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Contract;
 import java.util.ArrayList;
 import java.util.List;
+
 import javax.inject.Inject;
 import javax.inject.Singleton;
+
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
 
 @Singleton
 public class ValidationPlanFactory {
@@ -36,31 +39,21 @@ public class ValidationPlanFactory {
 
         rules.add(ValidationSupport::mustBeJsr303Valid);
 
-        if (contract.getBookingStateValue() == BookingState.REQUEST) {
-        	
+        if (contract instanceof BookingRequestContract) {
+
         	// XXX the party and header location rules all attempt to cast
         	// the Contract to BookingRequestContract and will fail if
         	// a different object type is supplied 
+
+        	rules.add(partyValidations::checkPartyRoleCount);
+        	rules.add(headerLocationValidations::executeHeaderLocationRules);
+        	rules.add(partyValidations::checkShipperFreightForwarderExists);
+        	rules.add(partyValidations::checkShipperFreightForwarderPartyId);
+        	rules.add(partyValidations::checkParties);
         	
-            //party Entity validations -- starts
-
-            rules.add(partyValidations::checkPartyRoleCount);
-            rules.add(partyValidations::checkShipperFreightForwarderExists);
-            rules.add(partyValidations::checkShipperFreightForwarderPartyId);
-            rules.add(partyValidations::checkParties);
-
-            //party Entity validations -- Ends
-
-            //Header Location Validations - starts
-
-            rules.add(headerLocationValidations::comparePlaceOfReceiptPlaceOfDelivery);
-            rules.add(headerLocationValidations::checkLocationTypeCount);
-            rules.add(headerLocationValidations::placeOfReceiptIsRequired);
-            rules.add(headerLocationValidations::placeOfDeliveryIsRequired);
-
-            //Header Location Validations - ends
-
-        	
+        }
+        
+        if (contract.getBookingStateValue() == BookingState.REQUEST) {
             rules.add(carrierValidations::bookingMustNotExist);
             rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
         } else if (contract.getBookingStateValue() == BookingState.AMEND

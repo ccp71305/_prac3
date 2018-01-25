@@ -10,9 +10,8 @@ public interface ExcelErrorMessages {
     String RATE_TYPE_INVALID = "Rate type is invalid";
     String EFFECTIVE_FROM_INVALID = "Invalid effective from date format: %s";
     String EFFECTIVE_UNTIL_INVALID = "Invalid effective until date format: %s";
-    String NO_TERMS = "At least one term is required.";
+    String NO_COMMITMENTS = "At least one commitment is required.";
     String NO_ACCOUNT_ALIAS = "No account alias for NAC specified.";
-
     String CUSTOMER_NAME_BLANK = "Customer company name cannot be blank.";
     String CUSTOMER_NAME_TOO_LONG = String.format("Customer company name cannot exceed size of %d.", Customer.NAME_MAX);
     String CUSTOMER_ALIAS_BLANK = "Customer alias cannot be blank.";

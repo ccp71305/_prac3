@@ -3,7 +3,9 @@ package com.inttra.mercury.booking.config;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.google.inject.AbstractModule;
+import com.google.inject.name.Names;
 import com.inttra.mercury.booking.dao.DynamoSupport;
+import com.inttra.mercury.config.ServiceDefinition;
 import io.dropwizard.setup.Environment;
 
 public class BookingApplicationInjector extends AbstractModule {
@@ -26,5 +28,14 @@ public class BookingApplicationInjector extends AbstractModule {
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
         bind(DynamoDBMapper.class).toInstance(mapper);
+
+        if (bookingConfig.getServiceDefinitions() != null) {
+            bookingConfig.getServiceDefinitions()
+                    .forEach(sd -> bind(ServiceDefinition.class)
+                            .annotatedWith(Names.named(sd.getName()))
+                            .toInstance(sd));
+        }
     }
+
+
 }

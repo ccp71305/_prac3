@@ -1,11 +1,12 @@
 package com.inttra.mercury.cam.contract.service;
 
 import com.google.inject.Singleton;
-import com.inttra.mercury.cam.contract.csv.model.ContractImportInvalidRow;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportCsvItem;
+import com.inttra.mercury.cam.contract.csv.model.ContractImportInvalidRow;
 import com.inttra.mercury.cam.contract.csv.model.ContractImportValidationError;
 import com.inttra.mercury.cam.contract.exceptions.CsvImportValidationException;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.validation.ErrorMessages;
 
 import javax.inject.Inject;
 import javax.validation.ConstraintViolation;
@@ -21,8 +22,6 @@ import static java.util.stream.Collectors.toList;
 
 @Singleton
 public class ContractImportCsvValidationService {
-    private static final String CONTRACT_ALREADY_EXISTS = "Contract with the number and the dates already exists";
-
     private final ContractService contractService;
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
@@ -70,7 +69,7 @@ public class ContractImportCsvValidationService {
         if (!existingContracts.isEmpty()) {
             contractsImportItems.forEach(contractImportItem -> {
                 if (existingContracts.contains(contractImportItem.getContract())) {
-                    ContractImportValidationError e = new ContractImportValidationError(null, CONTRACT_ALREADY_EXISTS);
+                    ContractImportValidationError e = new ContractImportValidationError(null, ErrorMessages.CONTRACT_ALREADY_EXISTS);
                     contractImportItem.getValidationErrors().add(e);
                 }
             });

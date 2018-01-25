@@ -5,6 +5,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationPlan;
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.util.CollectionSupport;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -38,7 +40,6 @@ public class BookingServiceTest {
     BookingService newBookingServiceWithMocks() {
 
         PlatformService platformService = Mockito.mock(PlatformService.class);
-        PlatformLocationService platformLocationService = Mockito.mock(PlatformLocationService.class);
         BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
         CarrierLocator carrierLocator = Mockito.mock(CarrierLocator.class);
         BookerLocator bookerLocator = Mockito.mock(BookerLocator.class);
@@ -46,6 +47,7 @@ public class BookingServiceTest {
         BookingEventRelay relay = Mockito.mock(BookingEventRelay.class);
         ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class,Mockito.RETURNS_DEEP_STUBS);
         BookingAuthorizer authorizer = Mockito.mock(BookingAuthorizer.class);
+        GeographyService geographyService = Mockito.mock(GeographyService.class);
         BookingService bookingService =
             new BookingService(
                 platformService,
@@ -56,7 +58,7 @@ public class BookingServiceTest {
                 relay,
                 validationPlanFactory,
                 authorizer,
-                platformLocationService);
+                geographyService);
 
         return bookingService;
     }

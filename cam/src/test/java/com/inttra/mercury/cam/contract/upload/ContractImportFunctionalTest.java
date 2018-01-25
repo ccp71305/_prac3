@@ -4,11 +4,13 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.resources.ContractImportResource;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.excel.ImportResult;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
+import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 
@@ -22,6 +24,25 @@ import static com.inttra.mercury.cam.TestUtil.toJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ContractImportFunctionalTest extends TestDataContext {
+    @Before
+    public void setUp() throws Exception {
+        super.setUp();
+
+        Customer customer = Customer.builder()
+                .alias("ACCOUNTALIAS1")
+                .globalManagingParticipantId(190)
+                .managingParticipantId(190)
+                .build();
+        customerDao.save(customer);
+
+        customer = Customer.builder()
+                .alias("ACCOUNTALIAS2")
+                .globalManagingParticipantId(190)
+                .managingParticipantId(190)
+                .build();
+        customerDao.save(customer);
+    }
+
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
             .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
@@ -34,8 +55,9 @@ public class ContractImportFunctionalTest extends TestDataContext {
             .build();
 
     @Test
-    public void shouldSuccessfullyImportContracts() throws Exception {
+    public void shouldImportValidContracts() throws Exception {
         //given
+
         String request = readFile("success_contracts_template_request.json", getClass());
         String expectedResponse = readFile("success_contracts_template_response.json", getClass());
 
@@ -46,6 +68,43 @@ public class ContractImportFunctionalTest extends TestDataContext {
 
         //then
         assertThat(response.getStatus()).isEqualTo(200);
+        ImportResult actual = fromJson(response.getBody(), ImportResult.class);
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
+    }
+
+    @Test
+    public void shouldNotImportInvalidContracts() throws Exception {
+        //given
+        String request = readFile("fail_contracts_template_request.json", getClass());
+        String expectedResponse = readFile("fail_contracts_template_response.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/contracts/import").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(422);
+        ImportResult actual = fromJson(response.getBody(), ImportResult.class);
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
+    }
+
+    @Test
+    public void shouldNotImportAlreadyExistingContracts() throws Exception {
+        //given
+        String request = readFile("success_contracts_template_request.json", getClass());
+        String expectedResponse = readFile("fail_already_exists_contracts_template_response.json", getClass());
+
+        //when
+        executeRequest(() -> resources.target("/contracts/import").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+        HttpResponse response = executeRequest(() -> resources.target("/contracts/import").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(422);
         ImportResult actual = fromJson(response.getBody(), ImportResult.class);
         assertThat(toJson(actual)).isEqualTo(expectedResponse);
     }

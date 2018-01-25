@@ -28,4 +28,6 @@ public interface ErrorMessages {
     String POD_IS_NOT_SEAPORT = "Port of Discharge must be a water port.";
     String POL_IS_NOT_SEAPORT = "Port of Load must be a water port.";
     String INVALID_CONTAINER_TYPE = "Invalid container type: %s";
+    String CONTRACT_ALREADY_EXISTS = "Contract with the number and the dates already exists";
+    String DUPLICATE_CONTRACTS = "Duplicate contracts found on rows %s.";
 }

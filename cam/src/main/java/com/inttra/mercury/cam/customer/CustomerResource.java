@@ -61,7 +61,7 @@ public class CustomerResource {
 
     @POST
     @Timed
-    @RolesAllowed({"CUSTOMER_EDIT"})
+    @RolesAllowed({"CONNECTION_EDIT"})
     public Customer addCustomer(@Valid Customer customer) {
         try {
             return customerService.addCustomer(customer);
@@ -76,7 +76,6 @@ public class CustomerResource {
 
     @GET
     @Timed
-    @RolesAllowed({"CUSTOMER_VIEW"})
     public Response getCustomers(@QueryParam("input") final String input,
                                  @QueryParam("onlyGlobal") boolean onlyGlobalCustomers,
                                  @Min(0) @DefaultValue("0")
@@ -93,14 +92,12 @@ public class CustomerResource {
     @GET
     @Timed
     @Path("/{customerKey}")
-    @RolesAllowed({"CUSTOMER_VIEW"})
     public Optional<Customer> getCustomerByKey(@PathParam("customerKey") String customerKey) {
         return customerService.getByKey(customerKey);
     }
 
     @POST
     @Path("/getbulk")
-    @RolesAllowed({"CUSTOMER_VIEW"})
     public List<Customer> getCustomersByKeys(@Context SecurityContext securityContext,
                                     @NotEmpty List<String> customerKeys) {
         return customerService.getByKeys(customerKeys);
@@ -109,7 +106,6 @@ public class CustomerResource {
     @GET
     @Timed
     @Path("/alias/{alias}")
-    @RolesAllowed({"CUSTOMER_VIEW"})
     public Optional<Customer> getCustomerByAlias(@PathParam("alias") String alias) {
         return customerService.getByAlias(alias);
     }
@@ -117,7 +113,6 @@ public class CustomerResource {
     @GET
     @Timed
     @Path("/{customerKey}/deletable")
-    @RolesAllowed({"CUSTOMER_VIEW"})
     public Boolean isDeletable(@PathParam("customerKey") String customerKey) {
         return true;
     }
@@ -125,14 +120,14 @@ public class CustomerResource {
     @DELETE
     @Timed
     @Path("/{customerKey}")
-    @RolesAllowed({"CUSTOMER_EDIT"})
+    @RolesAllowed({"CONNECTION_EDIT"})
     public void deleteCustomer(@PathParam("customerKey") String customerKey) {
 
     }
 
     @POST
     @Path("/import")
-    @RolesAllowed({"CUSTOMER_EDIT"})
+    @RolesAllowed({"CONNECTION_EDIT"})
     public Response importCustomers(@Context SecurityContext securityContext,
                                     @Valid ExcelWorkbook workbook) {
         final User user = (User) securityContext.getUserPrincipal();

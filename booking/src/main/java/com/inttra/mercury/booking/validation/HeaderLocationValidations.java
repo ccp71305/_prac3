@@ -6,8 +6,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
 import com.inttra.mercury.booking.model.request.types.BRTransactionLocationType;
 import com.inttra.mercury.booking.util.MessageSupport;
-
-import javax.inject.Inject;
+import lombok.NoArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -15,35 +14,59 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.*;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingCancellation;
 
+@NoArgsConstructor
 public class HeaderLocationValidations {
     private static final MessageSupport messages = new MessageSupport("LocationValidations");
+    private List<ValidationError> errors;
+    private Contract contract;
+    private ValidationContext context;
+    private BookingRequestContract bookingRequestContract;
 
-    private BookingDetailDao bookingDetailDao;
-
-    @Inject
-    public HeaderLocationValidations(BookingDetailDao bookingDao) {
-        this.bookingDetailDao = bookingDetailDao;
-    }
-    //200031 -- Error Code
-    public List<ValidationError> comparePlaceOfReceiptPlaceOfDelivery(Contract contract, ValidationContext context) {
+    public List<ValidationError> executeHeaderLocationRules(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
-        List<BRTransactionLocation> brTransactionLocations = ((BookingRequestContract) contract).getTransaction().getTransactionLocations();
-        String placeOfReceipt = getSpecificLocationType(brTransactionLocations,PlaceOfReceipt).iterator().next().getIdentifierValue();
-        String placeOfDelivery = getSpecificLocationType(brTransactionLocations,PlaceOfDelivery).iterator().next().getIdentifierValue();
-            if (placeOfReceipt.equals(placeOfDelivery)){
-                errors.add(
-                        new ValidationError(
-                                "LV-1",
-                                messages.resolveMessage(
-                                        "LV-1",
-                                        MessageSupport.newELContext("PlaceOfReceipt", placeOfReceipt, "PlaceOfDelivery", placeOfDelivery, "context", context))));
-            }
+        BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
+
+        if (contract == null
+                || context == null
+                || bookingRequestContract == null
+                || bookingRequestContract.getTransaction() == null
+                || bookingRequestContract.getTransaction().getTransactionLocations() == null
+                || bookingRequestContract.getTransaction().getTransactionLocations().isEmpty()
+                ) {
+            return errors;
+        }
+        comparePlaceOfReceiptPlaceOfDelivery(bookingRequestContract,errors);
+        checkLocationTypeCount(bookingRequestContract,errors);
+        placeOfReceiptIsRequired(bookingRequestContract,errors);
+        placeOfDeliveryIsRequired(bookingRequestContract,errors);
         return errors;
     }
+
+    //200031 -- Error Code
+    private void comparePlaceOfReceiptPlaceOfDelivery(BookingRequestContract bookingRequestContract, List<ValidationError> errors) {
+        String placeOfReceipt = null;
+        String placeOfDelivery = null;
+        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransaction().getTransactionLocations();
+        List<BRTransactionLocation> allPlaceOfReceipt = getSpecificLocationType(brTransactionLocations, PlaceOfReceipt);
+        List<BRTransactionLocation> allPlaceOfDelivery = getSpecificLocationType(brTransactionLocations, PlaceOfDelivery);
+        if(allPlaceOfReceipt.size() == 1) {
+            placeOfReceipt = allPlaceOfReceipt.get(0).getIdentifierValue();
+        }
+        if(allPlaceOfDelivery.size() == 1) {
+            placeOfDelivery = allPlaceOfDelivery.get(0).getIdentifierValue();
+        }
+        if (placeOfReceipt != null && placeOfDelivery != null && placeOfReceipt.equals(placeOfDelivery)) {
+            errors.add(
+                    new ValidationError(
+                            "LV-1",
+                            messages.resolveMessage(
+                                    "LV-1",
+                                    MessageSupport.newELContext("PlaceOfReceipt", placeOfReceipt, "PlaceOfDelivery", placeOfDelivery))));
+        }
+    }
     //221020 -- Error Code
-    public List<ValidationError> checkLocationTypeCount(Contract contract, ValidationContext context) {
-        List<ValidationError> errors = new ArrayList<>();
-        List<BRTransactionLocation> brTransactionLocations = ((BookingRequestContract) contract).getTransaction().getTransactionLocations();
+    private void checkLocationTypeCount(BookingRequestContract bookingRequestContract, List<ValidationError> errors) {
+        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransaction().getTransactionLocations();
         for (BRTransactionLocationType brTransactionLocationType : BRTransactionLocationType.values()) {
             if(!(ProhibitedTransshipmentLocation == brTransactionLocationType)
                     && !(RequestedTransshipmentLocation == brTransactionLocationType)) {
@@ -53,11 +76,10 @@ public class HeaderLocationValidations {
                                     "LV-2",
                                     messages.resolveMessage(
                                             "LV-2",
-                                            MessageSupport.newELContext("brTransactionLocationType", brTransactionLocationType, "context", context))));
+                                            MessageSupport.newELContext("brTransactionLocationType", brTransactionLocationType))));
                 }
             }
         }
-        return errors;
     }
 
     private long getLocationTypeCount(List<BRTransactionLocation> brTransactionLocations, BRTransactionLocationType brTransactionLocationType) {
@@ -66,42 +88,33 @@ public class HeaderLocationValidations {
 
     private List<BRTransactionLocation> getSpecificLocationType(List<BRTransactionLocation> brTransactionLocations, BRTransactionLocationType brTransactionLocationType) {
         return brTransactionLocations.stream()
-                .filter(p -> p.getLocationType() != null)
-                .filter(p -> p.getLocationType().equals(brTransactionLocationType))
+                .filter(p -> p.getLocationType() != null && p.getLocationType().equals(brTransactionLocationType))
                 .collect(Collectors.toList());
     }
 
     //200030 -- Error Code
-    public List<ValidationError> placeOfReceiptIsRequired(Contract contract, ValidationContext context) {
-        List<ValidationError> errors = new ArrayList<>();
-        BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
+    private void placeOfReceiptIsRequired(BookingRequestContract bookingRequestContract, List<ValidationError> errors) {
         List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransaction().getTransactionLocations();
-        if (getSpecificLocationType(brTransactionLocations,PlaceOfReceipt).isEmpty()
-                && (!bookingRequestContract.getBookingState().equals(BookingCancellation))) {
+        if (getSpecificLocationType(brTransactionLocations,PlaceOfReceipt).isEmpty()) {
             errors.add(
                     new ValidationError(
                             "LV-3",
                             messages.resolveMessage(
                                     "LV-3",
-                                    MessageSupport.newELContext("PlaceOfReceipt", "","context", context))));
+                                    MessageSupport.newELContext("PlaceOfReceipt", ""))));
         }
-        return errors;
     }
 
     //200042 -- Error Code
-    public List<ValidationError> placeOfDeliveryIsRequired(Contract contract, ValidationContext context) {
-        List<ValidationError> errors = new ArrayList<>();
-        BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
+    private void placeOfDeliveryIsRequired(BookingRequestContract bookingRequestContract, List<ValidationError> errors) {
         List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransaction().getTransactionLocations();
-        if (getSpecificLocationType(brTransactionLocations,PlaceOfDelivery).isEmpty()
-                && (!bookingRequestContract.getBookingState().equals(BookingCancellation))) {
+        if (getSpecificLocationType(brTransactionLocations,PlaceOfDelivery).isEmpty()) {
             errors.add(
                     new ValidationError(
                             "LV-4",
                             messages.resolveMessage(
                                     "LV-4",
-                                    MessageSupport.newELContext("PlaceOfDelivery", "","context", context))));
+                                    MessageSupport.newELContext("PlaceOfDelivery", ""))));
         }
-        return errors;
     }
 }

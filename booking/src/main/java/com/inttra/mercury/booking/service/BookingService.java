@@ -1,5 +1,23 @@
 package com.inttra.mercury.booking.service;
 
+
+import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import java.time.OffsetDateTime;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -55,7 +73,7 @@ public class BookingService {
 
     private BookingAuthorizer authorizer;
 
-    private PlatformLocationService platformLocationService;
+    private GeographyService geographyService;
 
     private LocationEnrichment locationEnrichment;
 
@@ -69,7 +87,7 @@ public class BookingService {
         BookingEventRelay relay,
         ValidationPlanFactory validationPlanFactory,
         BookingAuthorizer authorizer,
-        PlatformLocationService platformLocationService) {
+        GeographyService geographyService) {
         this.platformService = platformService;
         this.bookingDetailDao = bookingDetailDao;
         this.carrierLocator = carrierLocator;
@@ -78,8 +96,8 @@ public class BookingService {
         this.relay = relay;
         this.validationPlanFactory = validationPlanFactory;
         this.authorizer = authorizer;
-        this.platformLocationService = platformLocationService;
-        this.locationEnrichment = new LocationEnrichment(this.platformLocationService,this.platformService);
+        this.geographyService = geographyService;
+        this.locationEnrichment = new LocationEnrichment(this.geographyService,this.platformService);
 
     }
 
@@ -438,10 +456,6 @@ public class BookingService {
 
     BookingEventRelay getBookingEventRelay() {
         return relay;
-    }
-
-    PlatformLocationService getPlatformLocationService(){
-        return this.platformLocationService;
     }
 
     LocationEnrichment getLocationEnrichment(){

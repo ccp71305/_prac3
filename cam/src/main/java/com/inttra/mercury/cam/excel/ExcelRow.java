@@ -22,7 +22,7 @@ public class ExcelRow {
     }
 
     public Cell getCell(int index) {
-        return cells.get(index);
+        return cells.get(index) ;
     }
 
     public static ExcelRow fromCells(int rowIndex, List<Cell> cells) {
