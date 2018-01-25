@@ -74,9 +74,10 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("/confirm")
+    @Path("{inttrareference}/confirm")
     public Response confirm(
         @Context SecurityContext sc,
+        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
         BookingConfirmContract contract)
         throws Exception {
         return Response.ok(bookingService.confirm((InttraPrincipal) sc.getUserPrincipal(), contract))
@@ -85,9 +86,10 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("/amend")
+    @Path("{inttrareference}/amend")
     public Response amend(
         @Context SecurityContext sc,
+        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
         BookingRequestContract contract)
         throws Exception {
         return Response.ok(bookingService.amend((InttraPrincipal) sc.getUserPrincipal(), contract))
@@ -96,9 +98,10 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("/cancel")
+    @Path("{inttrareference}/cancel")
     public Response cancel(
         @Context SecurityContext sc,
+        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
         BookingRequestContract contract)
         throws Exception {
         return Response.ok(bookingService.cancel((InttraPrincipal) sc.getUserPrincipal(), contract))
@@ -107,9 +110,10 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("/decline")
+    @Path("{inttrareference}/decline")
     public Response decline(
         @Context SecurityContext sc,
+        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
         BookingConfirmContract contract)
         throws Exception {
         return Response.ok(bookingService.decline((InttraPrincipal) sc.getUserPrincipal(), contract))
@@ -118,9 +122,10 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("/replace")
+    @Path("{inttrareference}/replace")
     public Response replace(
         @Context SecurityContext sc,
+        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
         BookingConfirmContract contract)
         throws Exception {
         return Response.ok(bookingService.replace((InttraPrincipal) sc.getUserPrincipal(), contract))
@@ -129,9 +134,10 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("/acknowledge")
+    @Path("{inttrareference}/acknowledge")
     public Response acknowledge(
         @Context SecurityContext sc,
+        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
         BookingConfirmContract contract)
         throws Exception {
         return Response.ok(bookingService.pending((InttraPrincipal) sc.getUserPrincipal(), contract))
