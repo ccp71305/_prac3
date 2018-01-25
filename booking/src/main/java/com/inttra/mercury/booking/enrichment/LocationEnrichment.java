@@ -1,33 +1,31 @@
 package com.inttra.mercury.booking.enrichment;
 
-import static java.util.stream.Collectors.toList;
-
-import java.util.Collections;
-import java.util.List;
-
-import javax.inject.Inject;
-
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.LocationAlias;
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkLocation;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.service.BookerLocator;
-import com.inttra.mercury.booking.service.PlatformLocationService;
 import com.inttra.mercury.booking.service.PlatformService;
+
+import javax.inject.Inject;
+import java.util.Collections;
+import java.util.List;
+
+import static java.util.stream.Collectors.toList;
 
 public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
 
-    private PlatformLocationService platformLocationService;
+    private GeographyService geographyService;
     private PlatformService platformService;
 
     @Inject
     public LocationEnrichment(
-        PlatformLocationService platformLocationService, PlatformService platformService) {
-        this.platformLocationService = platformLocationService;
+            GeographyService geographyService, PlatformService platformService) {
+        this.geographyService = geographyService;
         this.platformService = platformService;
     }
 
@@ -63,20 +61,14 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
 
     private LocationAdditionalInfo getAdditionalInfo(LocationIdentifier locationIdentifier, Integer ownerId) {
         if (locationIdentifier.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
-            NetworkLocation networkLocation =
-                platformLocationService.getLocationFromUNCLocationCode(locationIdentifier.getIdentifierValue());
-            if (networkLocation != null) {
-                return new LocationAdditionalInfo(locationIdentifier.getLocationType(), networkLocation.getLocationId());
-            }
+            return geographyService.getByLocationCode(locationIdentifier.getIdentifierValue())
+                    .map(l -> new LocationAdditionalInfo(locationIdentifier.getLocationType(), l.getLocationId()))
+                    .orElse(null);
         } else if (locationIdentifier.getIdentifierType().equals(LocationIdentifierType.PartnerAlias)) {
-
-            LocationAlias locationAlias =
-                platformLocationService.getAliasForLocation(locationIdentifier.getIdentifierValue(), ownerId);
-            if (locationAlias != null) {
-                return new LocationAdditionalInfo(locationIdentifier.getLocationType(), locationAlias.getRefId());
-            }
+            return geographyService.getByAlias(locationIdentifier.getIdentifierValue(), ownerId)
+                    .map(alias -> new LocationAdditionalInfo(locationIdentifier.getLocationType(), alias.getRefId()))
+                    .orElse(null);
         }
-
         return null;
     }
 }

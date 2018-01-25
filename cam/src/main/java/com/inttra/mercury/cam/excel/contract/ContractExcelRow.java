@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.excel.contract;
 
 import com.inttra.mercury.cam.core.model.RateType;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -9,6 +10,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class ContractExcelRow {
     static class Column {
         final static int CARRIER_SCAC = 0;
@@ -21,7 +25,7 @@ public class ContractExcelRow {
     @Data
     @AllArgsConstructor
     @NoArgsConstructor
-    static class Term {
+    public static class Commitment {
         final static int RATE_TYPE = 0;
         final static int MQC = 1;
         final static int ACCOUNT_ALIAS = 2;
@@ -36,5 +40,5 @@ public class ContractExcelRow {
     private LocalDate effectiveFrom;
     private LocalDate effectiveUntil;
     private String comment;
-    private List<Term> terms;
+    private List<Commitment> commitments;
 }

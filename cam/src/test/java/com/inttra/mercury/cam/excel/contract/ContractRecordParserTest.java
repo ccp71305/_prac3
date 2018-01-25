@@ -24,24 +24,24 @@ public class ContractRecordParserTest {
     private final int rowIndex = 2;
 
     @Test
-    public void shouldParseWithFullBodyAndOneTerm() {
+    public void shouldParseWithFullBodyAndOneCommitment() {
         //given
         List<Cell> cells = createRowBodyCells();
-        cells.addAll(createSingleTermCells());
+        cells.addAll(createSingleCommitmentCells());
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
         ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
 
         //then
-        assertSuccess(processedRecord, excelRow, new ContractExcelRow.Term(RateType.NAC, 1232, "The Alias"));
+        assertSuccess(processedRecord, excelRow, new ContractExcelRow.Commitment(RateType.NAC, 1232, "The Alias"));
     }
 
     @Test
     public void shouldParseWithoutOptionalFields() {
         //given
         List<Cell> cells = createRowBodyCells();
-        cells.addAll(createSingleTermCells());
+        cells.addAll(createSingleCommitmentCells());
         setCell(cells.get(ContractExcelRow.Column.EFFECTIVE_FROM), "");
         setCell(cells.get(ContractExcelRow.Column.EFFECTIVE_UNTIL), "");
         setCell(cells.get(ContractExcelRow.Column.COMMENT), "");
@@ -51,14 +51,14 @@ public class ContractRecordParserTest {
         ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
 
         //then
-        assertSuccess(processedRecord, excelRow, new ContractExcelRow.Term(RateType.NAC, 1232, "The Alias"));
+        assertSuccess(processedRecord, excelRow, new ContractExcelRow.Commitment(RateType.NAC, 1232, "The Alias"));
     }
 
     @Test
     public void shouldNotParseWithoutScac() {
         //given
         List<Cell> cells = createRowBodyCells();
-        cells.addAll(createSingleTermCells());
+        cells.addAll(createSingleCommitmentCells());
         setCell(cells.get(ContractExcelRow.Column.CARRIER_SCAC), "");
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
@@ -73,7 +73,7 @@ public class ContractRecordParserTest {
     public void shouldNotParseWithInvalidScac() {
         //given
         List<Cell> cells = createRowBodyCells();
-        cells.addAll(createSingleTermCells());
+        cells.addAll(createSingleCommitmentCells());
         String invalidScacDescription = "sd5f855@!!5ds5&&";
         setCell(cells.get(ContractExcelRow.Column.CARRIER_SCAC), invalidScacDescription);
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
@@ -89,7 +89,7 @@ public class ContractRecordParserTest {
     public void shouldNotParseWithoutContractNumber() {
         //given
         List<Cell> cells = createRowBodyCells();
-        cells.addAll(createSingleTermCells());
+        cells.addAll(createSingleCommitmentCells());
         setCell(cells.get(ContractExcelRow.Column.CONTRACT_ID), "");
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
@@ -105,7 +105,7 @@ public class ContractRecordParserTest {
         //given
         String contractNumber = "sdklf;sd%$$@!!5d";
         List<Cell> cells = createRowBodyCells();
-        cells.addAll(createSingleTermCells());
+        cells.addAll(createSingleCommitmentCells());
         setCell(cells.get(ContractExcelRow.Column.CONTRACT_ID), contractNumber);
         setCell(cells.get(ContractExcelRow.Column.CARRIER_SCAC), "");
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
@@ -120,7 +120,7 @@ public class ContractRecordParserTest {
     }
 
     @Test
-    public void shouldNotParseWithoutTerms() {
+    public void shouldNotParseWithoutCommitments() {
         //given
         List<Cell> cells = createRowBodyCells();
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
@@ -129,14 +129,14 @@ public class ContractRecordParserTest {
         ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
 
         //then
-        assertFailure(processedRecord, ExcelErrorMessages.NO_TERMS);
+        assertFailure(processedRecord, ExcelErrorMessages.NO_COMMITMENTS);
     }
 
     @Test
     public void shouldNotParseWithInvalidDate() {
         //given
         List<Cell> cells = createRowBodyCells();
-        cells.addAll(createSingleTermCells());
+        cells.addAll(createSingleCommitmentCells());
         String effectiveFrom = "31/00/1000";
         setCell(cells.get(ContractExcelRow.Column.EFFECTIVE_FROM), effectiveFrom);
         String effectiveUntil = "31-60-1000";
@@ -153,7 +153,7 @@ public class ContractRecordParserTest {
     }
 
     @Test
-    public void shouldParseWithGapsInTerms() {
+    public void shouldParseWithGapsInCommitments() {
         //given
         List<Cell> cells = createRowBodyCells();
 
@@ -173,8 +173,8 @@ public class ContractRecordParserTest {
 
         //then
         assertSuccess(processedRecord, excelRow,
-                new ContractExcelRow.Term(RateType.NAC, 23, "The Account"),
-                new ContractExcelRow.Term(RateType.FAK, 2666, ""));
+                new ContractExcelRow.Commitment(RateType.NAC, 23, "The Account"),
+                new ContractExcelRow.Commitment(RateType.FAK, 2666, ""));
     }
 
     @Test
@@ -225,7 +225,7 @@ public class ContractRecordParserTest {
         return new ArrayList<>(Arrays.asList(scac, contractNumber, effectiveFrom, effectiveUntil, comment));
     }
 
-    private List<Cell> createSingleTermCells() {
+    private List<Cell> createSingleCommitmentCells() {
         Cell rateType = new Cell("NAC");
         Cell mqc = new Cell("1232");
         Cell accountAlias = new Cell("The Alias");
@@ -237,14 +237,14 @@ public class ContractRecordParserTest {
         assertThat(processedRecord.getErrors()).containsExactly(expectedErrors);
     }
 
-    private void assertSuccess(ProcessedRecord<ContractExcelRow> processedRecord, ExcelRow excelRow, ContractExcelRow.Term... terms) {
+    private void assertSuccess(ProcessedRecord<ContractExcelRow> processedRecord, ExcelRow excelRow, ContractExcelRow.Commitment... commitments) {
         assertThat(processedRecord.getRowIndex()).isEqualTo(rowIndex);
         assertThat(processedRecord.getErrors()).isEmpty();
 
         ContractExcelRow contractExcelRow = processedRecord.getBean();
         assertContractExcelRowBody(excelRow, contractExcelRow);
 
-        assertThat(contractExcelRow.getTerms()).containsExactly(terms);
+        assertThat(contractExcelRow.getCommitments()).containsExactly(commitments);
     }
 
     private void setCell(Cell cell, String value) {

@@ -38,30 +38,30 @@ public class ContractRecordParser {
         String comment = valueRow.getColumnValue(ContractExcelRow.Column.COMMENT);
         row.setComment(comment);
 
-        row.setTerms(parseTerms(valueRow, errors));
+        row.setCommitments(parseCommitments(valueRow, errors));
 
         return new ProcessedRecord<>(valueRow.getRowIndex(), row, errors);
     }
 
-    private List<ContractExcelRow.Term> parseTerms(ExcelRow valueRow, List<String> errors) {
-        List<ContractExcelRow.Term> terms = new ArrayList<>();
+    private List<ContractExcelRow.Commitment> parseCommitments(ExcelRow valueRow, List<String> errors) {
+        List<ContractExcelRow.Commitment> commitments = new ArrayList<>();
         for (int i = ContractExcelRow.Column.COMMENT + 1; i < valueRow.getCells().size(); i = i + 3) {
-            String rateTypeRaw = valueRow.getColumnValue(i + ContractExcelRow.Term.RATE_TYPE);
-            String mqcRaw = valueRow.getColumnValue(i + ContractExcelRow.Term.MQC);
-            String accountAlias = valueRow.getColumnValue(i + ContractExcelRow.Term.ACCOUNT_ALIAS);
+            String rateTypeRaw = valueRow.getColumnValue(i + ContractExcelRow.Commitment.RATE_TYPE);
+            String mqcRaw = valueRow.getColumnValue(i + ContractExcelRow.Commitment.MQC);
+            String accountAlias = valueRow.getColumnValue(i + ContractExcelRow.Commitment.ACCOUNT_ALIAS);
             if (Stream.of(rateTypeRaw, mqcRaw, accountAlias).allMatch(StringUtils::isBlank)) {
                 continue;
             }
 
-            ContractExcelRow.Term term = parseTerm(rateTypeRaw, mqcRaw, accountAlias, errors);
-            terms.add(term);
+            ContractExcelRow.Commitment commitment = parseCommitment(rateTypeRaw, mqcRaw, accountAlias, errors);
+            commitments.add(commitment);
         }
-        if (terms.isEmpty()) errors.add(ExcelErrorMessages.NO_TERMS);
-        return terms;
+        if (commitments.isEmpty()) errors.add(ExcelErrorMessages.NO_COMMITMENTS);
+        return commitments;
     }
 
-    private ContractExcelRow.Term parseTerm(String rateTypeRaw, String mqcRaw, String accountAlias, List<String> errors) {
-        ContractExcelRow.Term term = new ContractExcelRow.Term();
+    private ContractExcelRow.Commitment parseCommitment(String rateTypeRaw, String mqcRaw, String accountAlias, List<String> errors) {
+        ContractExcelRow.Commitment term = new ContractExcelRow.Commitment();
 
         Optional<RateType> rateType = ExcelDataParseUtil.getRateType(rateTypeRaw);
         if (!rateType.isPresent()) {

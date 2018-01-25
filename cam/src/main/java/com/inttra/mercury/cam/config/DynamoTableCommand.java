@@ -13,6 +13,7 @@ import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.ResourceInUseException;
 import com.amazonaws.services.dynamodbv2.model.StreamSpecification;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
+import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
@@ -48,6 +49,10 @@ import static java.util.stream.Collectors.toMap;
 @Slf4j
 public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationConfig> {
 
+    private static final StreamSpecification DEFAULT_STREAM_SPEC = new StreamSpecification()
+            .withStreamEnabled(true)
+            .withStreamViewType(StreamViewType.NEW_AND_OLD_IMAGES);
+
     public DynamoTableCommand() {
         super("dynamo-create", "Create's Dynamo Tables based on dynamoDBPrefix and models.");
     }
@@ -59,25 +64,30 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
 
     @Override
     protected void run(Bootstrap<ContainerAllocationConfig> bootstrap,
-                       Namespace namespace, ContainerAllocationConfig config) throws Exception {
-        processConfig(config);
-        // DynamoDB client
-        AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
-                .withRegion(Regions.US_EAST_1)
-                .withCredentials(new DefaultAWSCredentialsProviderChain())
-                .build();
+                       Namespace namespace, ContainerAllocationConfig config) {
+        try {
+            processConfig(config);
+            // DynamoDB client
+            AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
+                    .withRegion(Regions.US_EAST_1)
+                    .withCredentials(new DefaultAWSCredentialsProviderChain())
+                    .build();
 
-        final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
+            final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
 
-        final DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(client, prefix);
-        createResources(dynamoDbConfig);
+            final DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(client, prefix);
+            createResources(dynamoDbConfig);
 
-        //keep migrations until all envs are up to date
-        final List<Migration> migrations = ImmutableList.of(
-                new CustomersMigration(config),
-                PortNameSplitMigration.create(config));
-        for (Migration migration : migrations) {
-            migration.migrate(client, dynamoDbConfig.createMapper(), dynamoDbConfig);
+            //keep migrations until all envs are up to date
+            final List<Migration> migrations = ImmutableList.of(
+                    new CustomersMigration(config),
+                    PortNameSplitMigration.create(config));
+            for (Migration migration : migrations) {
+                migration.migrate(client, dynamoDbConfig.createMapper(), dynamoDbConfig);
+            }
+        } catch (Exception e) {
+            log.error("Unable to execute Dropwizard command", e);
+            throw e;
         }
     }
 
@@ -106,12 +116,21 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Customer.class, true));
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, CustomerReference.class, false));
 
+        AmazonDynamoDB dynamoDB = dynamoDbConfig.getClient();
+
         Map<String, Boolean> tableNameToCreated = creationRequests.parallelStream()
                 .map(createTableRequest -> {
-                    boolean created = TableUtils.createTableIfNotExists(dynamoDbConfig.getClient(), createTableRequest);
+                    boolean created = TableUtils.createTableIfNotExists(dynamoDB, createTableRequest);
                     String tableName = createTableRequest.getTableName();
-                    if (created && waitTableReady(dynamoDbConfig.getClient(), tableName)) {
-                        log.info(tableName + " created.");
+
+                    if (created) {
+                        if (waitTableReady(dynamoDB, tableName)) {
+                            log.info(tableName + " created.");
+                        }
+                    } else {
+                        if (isStreamRequired(createTableRequest)) {
+                            reassureStreamIsEnabled(tableName, dynamoDB);
+                        }
                     }
                     return new ImmutablePair<>(tableName, created);
                 })
@@ -120,9 +139,29 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
         log.info("Create table results: " + tableNameToCreated);
 
         String lockTableName = (dynamoDbConfig.getResourcePrefix() == null ? "" : dynamoDbConfig.getResourcePrefix()) + LockClient.LOCK_TABLE;
-        createLockTableIfNotExists(dynamoDbConfig.getClient(), lockTableName);
+        createLockTableIfNotExists(dynamoDB, lockTableName);
 
         return tableNameToCreated;
+    }
+
+    private static boolean isStreamRequired(CreateTableRequest createTableRequest) {
+        StreamSpecification streamSpecification = createTableRequest.getStreamSpecification();
+        if (streamSpecification == null) {
+            return false;
+        }
+
+        return streamSpecification.isStreamEnabled();
+    }
+
+    private static void reassureStreamIsEnabled(String tableName, AmazonDynamoDB dynamoDB) {
+        StreamSpecification streamSpecification = dynamoDB.describeTable(tableName).getTable().getStreamSpecification();
+
+        if (streamSpecification == null || !streamSpecification.isStreamEnabled()) {
+            UpdateTableRequest updateTableRequest = new UpdateTableRequest()
+                    .withTableName(tableName)
+                    .withStreamSpecification(DEFAULT_STREAM_SPEC);
+            dynamoDB.updateTable(updateTableRequest);
+        }
     }
 
     private static boolean waitTableReady(AmazonDynamoDB client, String tableName) {
@@ -147,10 +186,7 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
         }
 
         if (streamed) {
-            StreamSpecification streamSpecification = new StreamSpecification()
-                    .withStreamEnabled(true)
-                    .withStreamViewType(StreamViewType.NEW_AND_OLD_IMAGES);
-            createTableRequest.withStreamSpecification(streamSpecification);
+            createTableRequest.withStreamSpecification(DEFAULT_STREAM_SPEC);
         }
 
         return createTableRequest;

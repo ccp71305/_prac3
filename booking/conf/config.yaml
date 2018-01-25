@@ -39,16 +39,18 @@ jerseyClient:
 
 serviceDefinitions:
   - name: auth
-    uri: http://localhost:8095
+    uri: https://api-alpha.inttra.com
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: booking_app
     clientSecret: UltraSecretKey
   - name: network-participant
-    uri: http://localhost:8095
+    uri: https://api-alpha.inttra.com
   - name: geography
-    uri: https://mercury-api.alpha.inttra.com
+    uri: https://api-alpha.inttra.com/network/reference/geography
+  - name: geography-alias
+    uri: https://api-alpha.inttra.com/network/geography/alias
   - name: alias
-    uri: https://mercury-api.alpha.inttra.com
+    uri: https://api-alpha.inttra.com
 
 
 
@@ -62,3 +64,6 @@ serviceDefinitions:
 # specify read/write capacity, will be applied to all
 readCapacityUnits: 25
 writeCapacityUnits: 25
+
+# set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
+environment: inttra_int_booking

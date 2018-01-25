@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.enrichment;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.LocationAlias;
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkLocation;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
@@ -13,10 +12,13 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.service.BookerLocator;
-import com.inttra.mercury.booking.service.PlatformLocationService;
 import com.inttra.mercury.booking.service.PlatformService;
 import java.util.List;
+import java.util.Optional;
+
 import org.junit.Assert;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
@@ -26,7 +28,7 @@ public class LocationEnrichmentTest {
   @Test
   public void testEnrich() throws Exception {
       PlatformService platformService = Mockito.mock(PlatformService.class);
-      PlatformLocationService platformLocationService =  Mockito.mock(PlatformLocationService.class);
+      GeographyService geographyService =  Mockito.mock(GeographyService.class);
       BookerLocator bookerLocator = Mockito.mock(BookerLocator.class);
 
       String uncLocationCode = "ABC123";
@@ -48,8 +50,8 @@ public class LocationEnrichmentTest {
       networkParticipant.setInttraCompanyId(partyID);
 
       Integer networkLocationID = TestSupport.getRandomNumber();
-      NetworkLocation networkLocation = (NetworkLocation)TestSupport.getObject(NetworkLocation.class);
-      networkLocation.setLocationId(networkLocationID);
+      Geography geography = (Geography) TestSupport.getObject(Geography.class);
+      geography.setLocationId(networkLocationID);
 
       LocationAlias locationAlias = (LocationAlias)TestSupport.getObject(LocationAlias.class);
       locationAlias.setRefId(networkLocationID);
@@ -58,12 +60,12 @@ public class LocationEnrichmentTest {
       SimpleParty party = new SimpleParty(PartyRole.Booker,partyID,TestSupport.genRandomString("PARTYNAME_"));
       Mockito.when(bookerLocator.getParty(Mockito.eq(bookingRequest))).thenReturn(party);
       Mockito.when(platformService.resolveInttraId(Mockito.eq(partyID))).thenReturn(networkParticipant);
-      Mockito.when(platformLocationService.getLocationFromUNCLocationCode(Mockito.eq(uncLocationCode))).thenReturn(networkLocation);
+      Mockito.when(geographyService.getByLocationCode(Mockito.eq(uncLocationCode))).thenReturn(Optional.of(geography));
 
-      LocationEnrichment enrichment = new LocationEnrichment(platformLocationService,platformService);
+      LocationEnrichment enrichment = new LocationEnrichment(geographyService,platformService);
       List<LocationAdditionalInfo> resultList =  enrichment.enrichTransactionLocation(bookingRequest);
 
       Assert.assertNotNull(resultList);
-      Assert.assertSame(resultList.get(0).getNetworkLocationId(),networkLocationID);
+      Assert.assertEquals(resultList.get(0).getNetworkLocationId(),networkLocationID);
   }
 }

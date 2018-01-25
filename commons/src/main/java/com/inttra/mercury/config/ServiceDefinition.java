@@ -17,7 +17,7 @@ public class ServiceDefinition {
     private String clientId;
     
     private String clientSecret;
-    
+
     public ServiceDefinition(String name, String uri) {
     	this.name = name;
     	this.uri = uri;
