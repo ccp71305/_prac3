@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.TestUtil;
 import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeMatcher;
@@ -34,6 +35,7 @@ import java.util.Optional;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static com.inttra.mercury.cam.TestUtil.readFile;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.in;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
@@ -45,15 +47,18 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
 
     private InttraPrincipal inttraPrincipal = buildInttraPrincipal();
     private ArgumentCaptor<Forecast> forecastCaptor = ArgumentCaptor.forClass(Forecast.class);
+    private ArgumentCaptor<Allocation> allocationCaptor = ArgumentCaptor.forClass(Allocation.class);
     private ArgumentCaptor<List<Contract>> contractCaptor = ArgumentCaptor.forClass(List.class);
     private ArgumentCaptor<BookingNotice> bookingNoticeCaptor = ArgumentCaptor.forClass(BookingNotice.class);
 
     private CustomerService customerService = injector.getInstance(CustomerService.class);
     private ForecastDao forecastDaoMock = injector.getInstance(ForecastDao.class);
+    private AllocationDao allocationDaoMock = injector.getInstance(AllocationDao.class);
     private SupplyDao supplyDaoMock = injector.getInstance(SupplyDao.class);
     private ContractDao contractDaoMock = injector.getInstance(ContractDao.class);
     private BookingNoticeDao bookingNoticeDaoMock = injector.getInstance(BookingNoticeDao.class);
     private BookingNoticeMatcher bookingNoticeMatcher = injector.getInstance(BookingNoticeMatcher.class);
+
 
     private List<BookingNotice> buildBookingNotices(String fileName) throws Exception {
         String request = readFile(fileName, getClass());
@@ -91,6 +96,11 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         forecastList.add(forecast);
         given(forecastDaoMock.findOne("660eac2a-7bc2-4a36-805b-c6cd30bb1d04")).willReturn(Optional.of(forecast));
         given(forecastDaoMock.findAllocatedForecasts(190, new YearAndWeek(2017, 48), new YearAndWeek(2017, 48))).willReturn(forecastList);
+
+        Allocation allocation = forecast.getAllocations().get(0);
+        allocation.setGlobalParticipantId(190);
+        given(allocationDaoMock.findOne("660eac2a-7bc2-4a36-805b-c6cd30bb1d04", "A_3f88ee51-ce7a-495d-9eea-182c015b3fcd"))
+            .willReturn(Optional.of(forecast.getAllocations().get(0)));
     }
 
     private void buildSupply() throws Exception {
@@ -123,8 +133,8 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
 
         //then
         verifyUpdateToBookingNotice();
-        verify(forecastDaoMock, times(1)).save(forecastCaptor.capture());
         verify(contractDaoMock, never()).saveAll(contractCaptor.capture());
+        verify(allocationDaoMock, times(1)).updateBookingFields(allocationCaptor.capture());
     }
 
     @Test
@@ -351,14 +361,14 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
 
         //then
-        verify(forecastDaoMock, times(4)).save(forecastCaptor.capture());
+        verify(allocationDaoMock, times(4)).updateBookingFields(allocationCaptor.capture());
         verify(contractDaoMock, times(3)).saveAll(contractCaptor.capture());
         verify(bookingNoticeDaoMock, times(2)).save(bookingNoticeCaptor.capture());
     }
 
     private void verifyUpdateToAllocation(String ffRef, String inttraRef, double bookedTeu, int times) {
-        verify(forecastDaoMock, times(times)).save(forecastCaptor.capture());
-        Allocation a = forecastCaptor.getValue().getAllocations().get(0);
+        verify(allocationDaoMock, times(times)).updateBookingFields(allocationCaptor.capture());
+        Allocation a = allocationCaptor.getValue();
         assertThat(a.getFFReferenceNumber()).isEqualTo(ffRef);
         assertThat(a.getInttraReferenceNumber()).isEqualTo(inttraRef);
         assertThat(a.getBookedTeu()).isEqualTo(bookedTeu);

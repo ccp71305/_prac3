@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.allocation;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.cam.TestUtil;
 import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.allocation.service.ForecastToRichAllocationsMapper;
@@ -43,6 +44,9 @@ public class AllocationServiceMatchingTest {
     private SupplyDao supplyDao;
 
     @Mock
+    private AllocationDao allocationDao;
+
+    @Mock
     private ForecastService forecastService;
 
     @Mock
@@ -80,7 +84,8 @@ public class AllocationServiceMatchingTest {
 
         given(supplyDao.findOne(any(String.class))).willReturn(Optional.of(supply));
 
-        allocationService = new AllocationService(supplyService, forecastService, new ForecastToRichAllocationsMapper(supplyDao), null, auditService);
+        allocationService = new AllocationService(supplyService, forecastService,
+                new ForecastToRichAllocationsMapper(supplyDao), null, auditService, allocationDao, null);
     }
 
     private AllocationSearchCriteria createSearchCriteria(int teu) {

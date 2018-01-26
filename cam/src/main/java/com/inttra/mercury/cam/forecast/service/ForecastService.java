@@ -101,6 +101,7 @@ public class ForecastService {
         return savedForecasts;
     }
 
+    @Deprecated
     public Forecast save(final InttraPrincipal inttraPrincipal, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
         final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(singletonList(forecast), inttraPrincipal.getCompanyId());
         forecastEnricher.enrichWithExternalData(forecast, externalData);

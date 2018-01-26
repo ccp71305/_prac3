@@ -2,6 +2,7 @@ package com.inttra.mercury.cam;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
@@ -9,6 +10,7 @@ import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.google.inject.util.Modules;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.config.DynamoTableCommand;
@@ -81,9 +83,10 @@ public abstract class TestDataContext {
     public final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
     private final DynamoDBMapper dbMapper = createDynamoDBMapper();
 
-    protected SupplyDao supplyDao = new SupplyDao(dbMapper);
+    protected AllocationDao allocationDao = new AllocationDao(dbMapper, dynamoDB.getDynamoDB() , dynamoDB.getDynamoDbConfig());
+    protected ForecastDao forecastDao = new ForecastDao(dbMapper, allocationDao);
+    protected SupplyDao supplyDao = new SupplyDao(dbMapper, allocationDao);
     protected ContractDao contractDao = new ContractDao(dbMapper);
-    protected ForecastDao forecastDao = new ForecastDao(dbMapper);
     protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(dbMapper);
     protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(dbMapper);
     protected CustomerDao customerDao = new CustomerDao(dbMapper);
@@ -98,7 +101,7 @@ public abstract class TestDataContext {
     protected final MutableClock clock = injector.getInstance(MutableClock.class);
 
     private Injector createDependencyInjector() {
-        GuiceTestModule mainModule = new GuiceTestModule(user, dbMapper);
+        GuiceTestModule mainModule = new GuiceTestModule(user, dbMapper, dynamoDB.getDynamoDB(), dynamoDB.getDynamoDbConfig());
 
         AbstractModule additionalModulesWrapper = new AbstractModule() {
             @Override
@@ -130,8 +133,7 @@ public abstract class TestDataContext {
 
     protected DynamoDBMapper createDynamoDBMapper() {
         dynamoDB.start();
-        AmazonDynamoDB amazonDynamoDB = dynamoDB.getAmazonDynamoDB();
-        final DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(amazonDynamoDB, "test_");
+        DynamoDbConfig dynamoDbConfig = dynamoDB.getDynamoDbConfig();
         DynamoTableCommand.createResources(dynamoDbConfig);
         return dynamoDbConfig.createMapper();
     }

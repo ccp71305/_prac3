@@ -49,7 +49,7 @@ public class AllocationMatchingService {
         allocation.setFFReferenceNumber(freightForwarderRef);
         allocation.setInttraReferenceNumber(inttraReference);
         allocation.setBookedTeu(bookingTeu);
-        allocationService.updateAllocationsWithBookingInfo(allocation, inttraPrincipal);
+        allocationService.updateAllocationsWithBookingInfo(allocation, inttraPrincipal.getCompanyId());
     }
 
     private Optional<Allocation> findMatch(BookingNotice requestNotice) {
@@ -87,7 +87,7 @@ public class AllocationMatchingService {
 
 
     public Allocation persist(InttraPrincipal inttraPrincipal, Allocation allocation) {
-        allocationService.updateAllocationsWithBookingInfo(allocation, inttraPrincipal);
+        allocationService.updateAllocationsWithBookingInfo(allocation, inttraPrincipal.getCompanyId());
         return allocation;
     }
 

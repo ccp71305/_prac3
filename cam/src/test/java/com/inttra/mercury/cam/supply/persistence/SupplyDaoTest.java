@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.supply.persistence;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
+import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
@@ -19,6 +20,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 public class SupplyDaoTest {
     @ClassRule
@@ -28,7 +30,10 @@ public class SupplyDaoTest {
 
     private DynamoDBMapper mapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
     private DynamoDBTableMapper<Supply, String, ?> tableMapper = mapper.newTableMapper(Supply.class);
-    private SupplyDao supplyDao = new SupplyDao(mapper);
+
+    private AllocationDao allocationDao = mock(AllocationDao.class);
+
+    private SupplyDao supplyDao = new SupplyDao(mapper, allocationDao);
 
     @Before
     public void setUp() throws Exception {

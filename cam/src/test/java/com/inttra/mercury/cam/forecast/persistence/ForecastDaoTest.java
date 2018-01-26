@@ -2,8 +2,13 @@ package com.inttra.mercury.cam.forecast.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
+import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
+import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
+import com.amazonaws.services.dynamodbv2.model.Projection;
+import com.amazonaws.services.dynamodbv2.model.ProjectionType;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
@@ -25,6 +30,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 public class ForecastDaoTest {
     @ClassRule
@@ -33,7 +39,10 @@ public class ForecastDaoTest {
 
     private DynamoDBMapper mapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
     private DynamoDBTableMapper<Forecast, String, ?> tableMapper = mapper.newTableMapper(Forecast.class);
-    private ForecastDao forecastDao = new ForecastDao(mapper);
+
+    private AllocationDao allocationDao = mock(AllocationDao.class);
+
+    private ForecastDao forecastDao = new ForecastDao(mapper, allocationDao);
 
     private List<Forecast> forecasts;
 
@@ -82,8 +91,18 @@ public class ForecastDaoTest {
         forecasts.forEach(forecast -> forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID));
     }
 
-    private void createTable() {
-        tableMapper.createTableIfNotExists(new ProvisionedThroughput(3L, 3L));
+    private void createTable() throws InterruptedException {
+        // Customized code to project ALL fields for GSI
+        ProvisionedThroughput provisionedThroughput = new ProvisionedThroughput(3L, 3L);
+        CreateTableRequest createTableRequest = mapper.generateCreateTableRequest(Forecast.class);
+        createTableRequest.setProvisionedThroughput(provisionedThroughput);
+        if (createTableRequest.getGlobalSecondaryIndexes() != null) {
+            for (final GlobalSecondaryIndex gsi : createTableRequest.getGlobalSecondaryIndexes()) {
+                gsi.setProvisionedThroughput(provisionedThroughput);
+                gsi.setProjection(new Projection().withProjectionType(ProjectionType.ALL));
+            }
+        }
+        dynamoDB.getDynamoDB().createTable(createTableRequest);
     }
 
     @Test

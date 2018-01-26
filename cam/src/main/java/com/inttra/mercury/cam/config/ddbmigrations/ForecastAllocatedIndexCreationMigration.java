@@ -17,7 +17,7 @@ import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableResult;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
-import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.forecast.model.ForecastOld;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -36,14 +36,14 @@ import static java.util.stream.Collectors.toList;
 public class ForecastAllocatedIndexCreationMigration implements Migration {
     @Override
     public void migrate(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDbConfig config) {
-        DynamoDBMapperTableModel<Forecast> forecastModel = dynamoDBMapper.getTableModel(Forecast.class);
-        final String forecastTableName = config.getTableName(Forecast.class);
+        DynamoDBMapperTableModel<ForecastOld> forecastModel = dynamoDBMapper.getTableModel(ForecastOld.class);
+        final String forecastTableName = config.getTableName(ForecastOld.class);
 
         if (getAllocatedForecastIdx(client, forecastTableName).isPresent()) {
-            log.info(Forecast.IS_ALLOCATED_INDEX + " already exists.");
+            log.info(ForecastOld.IS_ALLOCATED_INDEX + " already exists.");
             return;
         }
-        GlobalSecondaryIndex allocatedForecastIndex = forecastModel.globalSecondaryIndex(Forecast.IS_ALLOCATED_INDEX);
+        GlobalSecondaryIndex allocatedForecastIndex = forecastModel.globalSecondaryIndex(ForecastOld.IS_ALLOCATED_INDEX);
         CreateGlobalSecondaryIndexAction createRequest = createIndexRequestFromModel(allocatedForecastIndex);
         boolean indexActive = updateTable(client, forecastTableName, forecastModel, createRequest);
         log.info("Index is active: " + indexActive);
@@ -57,7 +57,7 @@ public class ForecastAllocatedIndexCreationMigration implements Migration {
                 .withProvisionedThroughput(new ProvisionedThroughput(10L, 5L));
     }
 
-    private boolean updateTable(AmazonDynamoDB client, String forecastTableName, DynamoDBMapperTableModel<Forecast> forecastModel, CreateGlobalSecondaryIndexAction createRequest) {
+    private boolean updateTable(AmazonDynamoDB client, String forecastTableName, DynamoDBMapperTableModel<ForecastOld> forecastModel, CreateGlobalSecondaryIndexAction createRequest) {
         try {
 
             List<AttributeDefinition> attributeDefinitions = Stream.of(
@@ -111,7 +111,7 @@ public class ForecastAllocatedIndexCreationMigration implements Migration {
     private Optional<GlobalSecondaryIndexDescription> getAllocatedForecastIdx(AmazonDynamoDB client, String tableName) {
         DescribeTableResult describeTableResult = client.describeTable(tableName);
         return describeTableResult.getTable().getGlobalSecondaryIndexes().stream()
-                .filter(idx -> Forecast.IS_ALLOCATED_INDEX.equals(idx.getIndexName()))
+                .filter(idx -> ForecastOld.IS_ALLOCATED_INDEX.equals(idx.getIndexName()))
                 .findFirst();
     }
 }

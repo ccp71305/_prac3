@@ -7,6 +7,7 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClient;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClientOptions;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.coreoz.wisp.Job;
@@ -76,6 +77,8 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         // Reuse mapper for ORM as documented in aws
         DynamoDBMapper mapper = dynamoDbConfig.createMapper();
         bind(AmazonDynamoDB.class).toInstance(dynamoDbClient);
+        bind(DynamoDB.class).toInstance(new DynamoDB(dynamoDbClient));
+        bind(DynamoDbConfig.class).toInstance(dynamoDbConfig);
         bind(AmazonS3.class).toInstance(s3Client);
         bind(DynamoDBMapper.class).toInstance(mapper);
         bind(AmazonDynamoDBLockClient.class).toInstance(dynamoDBLockClient);

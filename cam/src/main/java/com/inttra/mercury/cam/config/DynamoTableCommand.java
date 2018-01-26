@@ -9,6 +9,8 @@ import com.amazonaws.services.dynamodbv2.CreateDynamoDBTableOptions;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
+import com.amazonaws.services.dynamodbv2.model.Projection;
+import com.amazonaws.services.dynamodbv2.model.ProjectionType;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.ResourceInUseException;
 import com.amazonaws.services.dynamodbv2.model.StreamSpecification;
@@ -16,10 +18,12 @@ import com.amazonaws.services.dynamodbv2.model.StreamViewType;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.clientconfig.ClientConfiguration;
 import com.inttra.mercury.cam.config.ddbmigrations.CustomersMigration;
+import com.inttra.mercury.cam.config.ddbmigrations.ForecastDataMigration;
 import com.inttra.mercury.cam.config.ddbmigrations.Migration;
 import com.inttra.mercury.cam.config.ddbmigrations.PortNameSplitMigration;
 import com.inttra.mercury.cam.contract.model.Contract;
@@ -81,7 +85,8 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
             //keep migrations until all envs are up to date
             final List<Migration> migrations = ImmutableList.of(
                     new CustomersMigration(config),
-                    PortNameSplitMigration.create(config));
+                    PortNameSplitMigration.create(config),
+                    new ForecastDataMigration());
             for (Migration migration : migrations) {
                 migration.migrate(client, dynamoDbConfig.createMapper(), dynamoDbConfig);
             }
@@ -107,8 +112,9 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
         ProvisionedThroughput throughput = new ProvisionedThroughput(5L, 5L);
 
         List<CreateTableRequest> creationRequests = new ArrayList<>();
-        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Forecast.class, true));
-        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Contract.class, true));
+        // Forecast.java and Allocation.java point to same table, here use Allocation which has an additional GSI(supplyId-index) to create table
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Allocation.class, false));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Contract.class, false));
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Supply.class, false));
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, ClientConfiguration.class, false));
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, BookingNotice.class, false));
@@ -179,9 +185,11 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
         CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(model);
         createTableRequest.setProvisionedThroughput(throughput);
         if (createTableRequest.getGlobalSecondaryIndexes() != null) {
-            for (final GlobalSecondaryIndex
-                    gsi : createTableRequest.getGlobalSecondaryIndexes()) {
+            for (final GlobalSecondaryIndex gsi : createTableRequest.getGlobalSecondaryIndexes()) {
                 gsi.setProvisionedThroughput(throughput);
+                if (createTableRequest.getTableName().contains(Forecast.TABLE_NAME)) {
+                    gsi.setProjection(new Projection().withProjectionType(ProjectionType.ALL));
+                }
             }
         }
 

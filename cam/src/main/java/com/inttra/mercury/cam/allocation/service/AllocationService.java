@@ -9,9 +9,11 @@ import com.inttra.mercury.cam.allocation.model.AllocationDetails;
 import com.inttra.mercury.cam.allocation.model.RichAllocation;
 import com.inttra.mercury.cam.allocation.model.RichAllocationToAllocationDetailsMapper;
 import com.inttra.mercury.cam.allocation.search.PortOfDischargePredicate;
+import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.allocation.search.PortOfLoadPredicate;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;
@@ -38,16 +40,24 @@ public class AllocationService {
     private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper;
     private final RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper;
     private final AuditService auditService;
+    private final AllocationDao allocationDao;
+    private final NetworkParticipantServiceClient networkParticipantServiceClient;
 
     @Inject
     public AllocationService(SupplyService supplyService,
                              ForecastService forecastService,
-                             ForecastToRichAllocationsMapper forecastToRichAllocationsMapper, RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper, AuditService auditService) {
+                             ForecastToRichAllocationsMapper forecastToRichAllocationsMapper,
+                             RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper,
+                             AuditService auditService,
+                             AllocationDao allocationDao,
+                             NetworkParticipantServiceClient networkParticipantServiceClient) {
         this.supplyService = supplyService;
         this.forecastService = forecastService;
         this.forecastToRichAllocationsMapper = forecastToRichAllocationsMapper;
         this.richAllocationToAllocationDetailsMapper = richAllocationToAllocationDetailsMapper;
         this.auditService = auditService;
+        this.allocationDao = allocationDao;
+        this.networkParticipantServiceClient = networkParticipantServiceClient;
     }
 
 
@@ -55,76 +65,28 @@ public class AllocationService {
                                                       final String supplyId,
                                                       final int quantity,
                                                       final User user) {
+        // find allocations through forecast and supply to verify inttraCompanyId
         final int inttraCompanyId = user.getCompanyId();
         final Optional<Forecast> optionalForecast = forecastService.findOne(inttraCompanyId, forecastId);
         final Optional<Supply> optionalSupply = supplyService.findOne(inttraCompanyId, supplyId);
-        final Allocation allocation = generateAllocation(forecastId, supplyId, quantity);
-        final Set<Allocation> allocationsResult = new HashSet<>();
 
         if (!optionalForecast.isPresent() || !optionalSupply.isPresent()) {
             throw new ForecastSupplyNotFoundException(forecastId, supplyId);
         }
+
         final Forecast forecast = optionalForecast.get();
         final Supply supply = optionalSupply.get();
-
-        if (quantity > 0) {
-            supply.setAllocations(this.updateAllocation(supply.getAllocations(), allocation));
-            forecast.setAllocations(this.updateAllocation(forecast.getAllocations(), allocation));
-        } else if (quantity == 0) {
-            supply.setAllocations(this.deleteAllocation(supply.getAllocations(), allocation));
-            forecast.setAllocations(this.deleteAllocation(forecast.getAllocations(), allocation));
-        }
-
-        // TODO : transaction required
-        forecastService.update(user, forecast);
-        supplyService.save(supply);
-
-        // Add into the set to remove duplicates allocation that exist in both supply and forecast
-        allocationsResult.addAll(forecast.getAllocations());
-        allocationsResult.addAll(supply.getAllocations());
-
-        return new ArrayList<>(allocationsResult);
-    }
-
-
-    private Allocation generateAllocation(final String forecastId,
-                                          final String supplyId,
-                                          final int quantity) {
-        Allocation allocation = Allocation.builder()
-                .allocationId(UUID.randomUUID().toString())
-                .forecastId(forecastId)
-                .supplyId(supplyId)
-                .quantity(quantity)
-                .build();
-        auditService.fillAuditInfo(allocation);
-        return allocation;
-    }
-
-    private List<Allocation> updateAllocation(final List<Allocation> allocations,
-                                              final Allocation allocation) {
-        final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
-        final Optional<Allocation> optionalAllocation = results.stream()
-                .filter(a -> a.equals(allocation))
+        final Optional<Allocation> optionalAllocation = forecast.getAllocations().stream()
+                .filter(a -> forecastId.equals(a.getForecastId()) && supplyId.equals(a.getSupplyId()))
                 .findFirst();
-        optionalAllocation.ifPresent(a -> {
-            a.setQuantity(allocation.getQuantity());
-            auditService.fillAuditInfo(a);
-        });
-        if (!optionalAllocation.isPresent()) {
-            results.add(allocation);
-        }
-        return results;
+
+        final Allocation latestAllocation = this.generateOrGetUpdatedAllocation(forecastId, supplyId, quantity,
+                forecast.getGlobalParticipantId(), forecast.getYearAndWeek(), optionalAllocation);
+
+        return this.saveAllocation(quantity, optionalAllocation, latestAllocation, forecast.getAllocations(), supply.getAllocations());
     }
 
-    private List<Allocation> deleteAllocation(final List<Allocation> allocations,
-                                              final Allocation allocation) {
-        final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
-        return results.stream()
-                .filter(a -> !a.equals(allocation))
-                .collect(toList());
-    }
-
-    public List<Allocation> findAllocations(String ffRef, AllocationSearchCriteria searchCriteria) {
+    public List<Allocation> findAllocations(final String ffRef, final AllocationSearchCriteria searchCriteria) {
         List<Forecast> forecasts = forecastService.findAllocated(searchCriteria.getInttraCompanyId(), YearAndWeek.valueOf(searchCriteria.getYearWeek()),
                 YearAndWeek.valueOf(searchCriteria.getYearWeek()));
 
@@ -140,7 +102,8 @@ public class AllocationService {
         return allocations;
     }
 
-    private List<RichAllocation> filterBySupply(AllocationSearchCriteria searchCriteria, List<Forecast> forecastsFiltered) {
+    private List<RichAllocation> filterBySupply(final AllocationSearchCriteria searchCriteria,
+                                                final List<Forecast> forecastsFiltered) {
         return forecastsFiltered.stream()
                 .flatMap(forecastToRichAllocationsMapper)
                 .filter(allocation -> searchCriteria.getCarrierParticipantId().equals(allocation.getSupply().getDetails().getCarrierParticipantId()))
@@ -170,55 +133,25 @@ public class AllocationService {
                 (consignorKey != null && consignorKey.equals(forecastCustomerKey)));
     }
 
-    private List<Allocation> updateAllocationWithBookingInfo(final List<Allocation> allocations,
-                                                             final Allocation allocation) {
-        final List<Allocation> results = allocations == null ? new ArrayList<>() : allocations;
-        final Optional<Allocation> optionalAllocation = results.stream()
-                .filter(a -> a.equals(allocation))
-                .findFirst();
-        optionalAllocation.ifPresent(
-                a -> {
-                    a.setFFReferenceNumber(allocation.getFFReferenceNumber());
-                    a.setInttraReferenceNumber(allocation.getInttraReferenceNumber());
-                    a.setBookedTeu(allocation.getBookedTeu());
-                }
-        );
-        if (!optionalAllocation.isPresent()) {
-            results.add(allocation);
-        }
-        return results;
-    }
+    public void updateAllocationsWithBookingInfo(final Allocation allocation,
+                                                 final int inttraCompanyId) {
+        final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+        final Optional<Allocation> optionalAllocation = this.allocationDao.findOne(allocation.getForecastId(), allocation.getDistinguishedName());
 
-    public List<Allocation> updateAllocationsWithBookingInfo(Allocation allocation,
-                                                             final InttraPrincipal inttraPrincipal) {
-        final int inttraCompanyId = inttraPrincipal.getCompanyId();
-        final Optional<Forecast> optionalForecast = forecastService.findOne(inttraCompanyId, allocation.getForecastId());
-
-        final Set<Allocation> allocationsResult = new HashSet<>();
-
-        if (!optionalForecast.isPresent()) {
+        if (!optionalAllocation.isPresent() || globalParticipantId != optionalAllocation.get().getGlobalParticipantId()) {
             throw new ForecastSupplyNotFoundException(allocation.getForecastId(), allocation.getSupplyId());
         }
-        final Forecast forecast = optionalForecast.get();
-
-        if (allocation.getBookedTeu() >= 0) {
-            forecast.setAllocations(this.updateAllocationWithBookingInfo(forecast.getAllocations(), allocation));
-        } else if (allocation.getBookedTeu() == TERMINATING_INDICATOR) {
+        if (allocation.getBookedTeu() == TERMINATING_INDICATOR) {
             allocation.setFFReferenceNumber(null);
             allocation.setInttraReferenceNumber(null);
             allocation.setBookedTeu(0);
-            forecast.setAllocations(this.updateAllocationWithBookingInfo(forecast.getAllocations(), allocation));
         }
+        auditService.fillAuditInfo(allocation);
+        allocationDao.updateBookingFields(allocation);
 
-        forecastService.update(inttraPrincipal, forecast);
-
-        // Add into the set to remove duplicates allocation that exist in both supply and forecast
-        allocationsResult.addAll(forecast.getAllocations());
-
-        return new ArrayList<>(allocationsResult);
     }
 
-    public Optional<Allocation> findAllocations(final InttraPrincipal inttraPrincipal, String identifier) {
+    public Optional<Allocation> findAllocations(final InttraPrincipal inttraPrincipal, final String identifier) {
         List<Forecast> forecasts = forecastService.findAllocated(inttraPrincipal.getCompanyId(), YearAndWeek.MIN, YearAndWeek.MAX);
         return forecasts.stream()
                 .flatMap(forecast -> forecast.getAllocations().stream())
@@ -236,5 +169,58 @@ public class AllocationService {
                 .flatMap(forecastToRichAllocationsMapper)
                 .map(richAllocationToAllocationDetailsMapper)
                 .collect(toList());
+    }
+
+    private Allocation generateOrGetUpdatedAllocation(final String forecastId,
+                                                      final String supplyId,
+                                                      final int quantity,
+                                                      final int globalParticipantId,
+                                                      final int yearAndWeek,
+                                                      final Optional<Allocation> optionalAllocation) {
+        if (optionalAllocation.isPresent()) {
+            Allocation existingAllocation = optionalAllocation.get();
+            existingAllocation.setQuantity(quantity);
+            auditService.fillAuditInfo(existingAllocation);
+
+            return existingAllocation;
+        } else {
+            final Allocation newAllocation = Allocation.builder()
+                    .allocationId(UUID.randomUUID().toString())
+                    .forecastId(forecastId)
+                    .supplyId(supplyId)
+                    .quantity(quantity)
+                    .globalParticipantId(globalParticipantId)
+                    .yearAndWeek(yearAndWeek)
+                    .build();
+            auditService.fillAuditInfo(newAllocation);
+
+            return newAllocation;
+        }
+    }
+
+    private List<Allocation> saveAllocation(int quantity, Optional<Allocation> optionalAllocation,
+                                            Allocation latestAllocation, List<Allocation> forecastAllocations,
+                                            List<Allocation> supplyAllocations) {
+        // return unique set that contains all allocations from forecast and supply
+        final Set<Allocation> allocationsResult = new HashSet<>();
+        if (forecastAllocations != null) {
+            allocationsResult.addAll(forecastAllocations);
+        }
+        if (supplyAllocations != null) {
+            allocationsResult.addAll(supplyAllocations);
+        }
+
+        // create, update or delete in database
+        if (quantity > 0 && optionalAllocation.isPresent()) {
+            allocationsResult.add(latestAllocation);
+            allocationDao.updateQuantity(latestAllocation);
+        } else if (quantity > 0 && !optionalAllocation.isPresent()) {
+            allocationsResult.add(latestAllocation);
+            allocationDao.save(latestAllocation);
+        } else if (quantity == 0) {
+            allocationsResult.remove(latestAllocation);
+            allocationDao.delete(latestAllocation);
+        }
+        return new ArrayList<>(allocationsResult);
     }
 }
