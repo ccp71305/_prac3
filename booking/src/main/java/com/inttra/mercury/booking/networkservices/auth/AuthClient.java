@@ -43,9 +43,11 @@ public class AuthClient {
         if (token == null || !token.isValid()) {//Guard against generating tokens for every thread making a newToken request.
             long start = System.currentTimeMillis();
             WebTarget target = client.target(definition.getUri() + "/network/auth");
+            //Parameterstore has to be used here manually because this class is initialized during server configuration
+            //and before ParameterStoreLookup has had a chance to decode the config.
             token = target.request()
                     .header("grant_type", "client_credentials")
-                    .header("client_id", parameterStoreLookup.lookup(definition.getClientId()))
+                    .header("client_id", definition.getClientId())
                     .header("client_secret", parameterStoreLookup.lookup(definition.getClientSecret()))
                     .get(Token.class);
             log.info("Get call: " + definition.getUri() + " in (ms): " + (System.currentTimeMillis() - start));
