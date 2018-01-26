@@ -185,7 +185,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         cancelRequest.getProperties().setCarrierReferenceNumber(res.getBooking().getCarrierReferenceNumber());
         cancelRequest.setBookingState(BookingRequestStateType.BookingCancellation);
 
-        res = bookingService.request(booker, request1);
+        res = bookingService.cancel(booker, request1);
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
         Assert.assertNotNull(res.getBooking());
