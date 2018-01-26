@@ -5,12 +5,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.config.ConfigProcessingServerCommand;
+import io.dropwizard.cli.CheckCommand;
 import io.dropwizard.configuration.ConfigurationFactory;
 import io.dropwizard.servlets.tasks.LogConfigurationTask;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
 import java.io.File;
 import javax.validation.Validator;
+
+import org.junit.ClassRule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.SkipException;
@@ -21,7 +25,7 @@ import org.testng.annotations.BeforeGroups;
  * Base class for tests that initializes DynamoDB and Mercury clients via Guice and a Dropwizard
  * config file.
  */
-public class AbstractIntegrationTest {
+public class AbstractIntegrationTest extends InttraServer {
 
     private static final Logger logger = LoggerFactory.getLogger(AbstractIntegrationTest.class);
 
@@ -44,34 +48,7 @@ public class AbstractIntegrationTest {
         logger.info(String.format("Reading properties from %s", filename));
 
         InttraServer<BookingConfig> server = BookingApplication.newServer();
-
-        Bootstrap<BookingConfig> bootstrap = new Bootstrap<>(server);
-        server.initialize(bootstrap);
-        bootstrap.registerMetrics();
-
-        Validator validator = bootstrap.getValidatorFactory().getValidator();
-        ObjectMapper objectMapper = bootstrap.getObjectMapper();
-
-        Environment environment =
-            new Environment(
-                AbstractIntegrationTest.class.getSimpleName(),
-                objectMapper,
-                validator,
-                bootstrap.getMetricRegistry(),
-                bootstrap.getClassLoader());
-        environment.admin().addTask(new LogConfigurationTask());
-
-        ConfigurationFactory<BookingConfig> configurationFactory =
-            bootstrap
-                .getConfigurationFactoryFactory()
-                .create(BookingConfig.class, validator, objectMapper, "");
-        BookingConfig bookingConfig = configurationFactory.build(new File(filename));
-
-        bookingConfig
-            .getLoggingFactory()
-            .configure(bootstrap.getMetricRegistry(), bootstrap.getApplication().getName());
-
-        server.run(bookingConfig, environment);
+        server.run("server", filename);
 
         injector = server.getInjector();
     }

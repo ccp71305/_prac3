@@ -89,7 +89,12 @@ public class NetworkServiceClient {
     }
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {
-        final Token token = authClient.getToken();
+        Token token = authClient.getToken();
+        //initial case hack to avoid null. This allows lazy token creation.
+        if (token == null) {
+            authClient.newToken();
+            token = authClient.getToken();
+        }
         return webTarget
                 .request()
                 .header("Authorization", token.getTokenType() + " " + token.getAccessToken())

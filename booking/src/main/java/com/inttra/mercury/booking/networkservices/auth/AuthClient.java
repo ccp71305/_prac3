@@ -12,6 +12,7 @@ import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.WebTarget;
+import java.lang.reflect.Parameter;
 
 @Singleton
 @Slf4j
@@ -23,10 +24,11 @@ public class AuthClient {
     private Token token;
 
     @Inject
-    public AuthClient(Client client, @Named(SERVICE_KEY) ServiceDefinition definition) {
+    public AuthClient(Client client,
+                      @Named(SERVICE_KEY) ServiceDefinition definition) {
         this.client = client;
         this.definition = definition;
-        newToken();
+        this.token = null;
     }
 
     public Token getToken() {
@@ -38,6 +40,8 @@ public class AuthClient {
         if (token == null || !token.isValid()) {//Guard against generating tokens for every thread making a newToken request.
             long start = System.currentTimeMillis();
             WebTarget target = client.target(definition.getUri() + "/network/auth");
+            //Parameterstore has to be used here manually because this class is initialized during server configuration
+            //and before ParameterStoreLookup has had a chance to decode the config.
             token = target.request()
                     .header("grant_type", "client_credentials")
                     .header("client_id", definition.getClientId())
