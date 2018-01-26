@@ -68,10 +68,6 @@ public class Allocation implements Auditable, TypedEntity {
     @DynamoDBRangeKey
     private String distinguishedName;
 
-    @DynamoDBAttribute
-    private String entityType;
-
-
     public String getDistinguishedName() {
         if (distinguishedName != null) {
             return distinguishedName;
