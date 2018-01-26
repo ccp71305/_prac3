@@ -134,4 +134,14 @@ public class BookingRequestContract implements Contract {
     {
         return this.transaction.getParties();
     }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public Party getParty(PartyRole partyRole) {
+        Optional<BRTransactionParty> party = getSinglePartyOfType(partyRole);
+        if (party.isPresent()) {
+            return party.get();
+        }
+        return null;
+    }
 }
