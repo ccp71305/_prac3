@@ -11,6 +11,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ResourceNotFoundException;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.CarrierRule;
 import com.inttra.mercury.util.CollectionSupport;
 
 import io.dropwizard.cli.ConfiguredCommand;
@@ -35,7 +36,7 @@ public class DeleteTables extends ConfiguredCommand<BookingConfig> {
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
 
-        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class);
+        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class);
 
         for (Class<?> table : tables) {
             DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);

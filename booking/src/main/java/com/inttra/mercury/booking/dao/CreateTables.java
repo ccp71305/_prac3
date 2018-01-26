@@ -14,6 +14,7 @@ import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.CarrierRule;
 import com.inttra.mercury.util.CollectionSupport;
 
 import io.dropwizard.cli.ConfiguredCommand;
@@ -42,7 +43,7 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
 
-        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class);
+        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class);
 
         for (Class<?> table : tables) {
             DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);

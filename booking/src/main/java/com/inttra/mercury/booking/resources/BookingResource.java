@@ -27,7 +27,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateTy
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.util.MessageSupport;
-import com.inttra.mercury.util.CollectionSupport;
 
 @Path("/")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -57,7 +56,7 @@ public class BookingResource {
             throw new NotFoundException(
                 messages.resolveMessage(
                     "bookingNotFound",
-                    MessageSupport.newELContext(CollectionSupport.map("bookingId", bookingId))));
+                    MessageSupport.newELContext("bookingId", bookingId)));
         }
     }
 
