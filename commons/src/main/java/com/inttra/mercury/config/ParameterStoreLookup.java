@@ -5,6 +5,7 @@ import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagement
 import com.amazonaws.services.simplesystemsmanagement.model.GetParametersRequest;
 import com.amazonaws.services.simplesystemsmanagement.model.GetParametersResult;
 import com.amazonaws.services.simplesystemsmanagement.model.Parameter;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.text.StrLookup;
 
@@ -19,6 +20,7 @@ import java.util.List;
  * <p>
  * If parameter is not prefixed, it is considered as plain-text.
  */
+@Slf4j
 public class ParameterStoreLookup extends StrLookup<String> {
     private final AWSSimpleSystemsManagement ssmClient;
 
@@ -39,6 +41,7 @@ public class ParameterStoreLookup extends StrLookup<String> {
             throw new RuntimeException("AWS Parameter Store managed variable cannot be blank");
         }
         List<Parameter> parameters = fetchParameters(parameterName);
+        parameters.forEach(p->log.warn(p.getName() +"  -->  " + p.getValue()));
         return parameters.stream()
                 .findFirst().map(Parameter::getValue)
                 .orElseThrow(() -> new RuntimeException("AWS Parameter Store didn't return any value"));
