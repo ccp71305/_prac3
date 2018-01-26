@@ -41,11 +41,6 @@ public class HeaderLocationValidationsTest {
         validations = new HeaderLocationValidations();
         bookingRequestContract = new BookingRequestContract();
         validationContext = Mockito.mock(ValidationContext.class);
-        LocationAdditionalInfo locationAdditionalInfo = new LocationAdditionalInfo(LocationType.PlaceOfReceipt,12345);
-        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
-        //bookingService.setLocationEnrichment(locationEnrichment);
-        //Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input))).thenReturn(CollectionSupport.list(locationAdditionalInfo));
-        //ValidationContext context = bookingService.buildValidationContext(actor, input);
     }
 
     @After
@@ -73,6 +68,7 @@ public class HeaderLocationValidationsTest {
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
         errors = validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getKey().equals("LV-1")).collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getKey(), "LV-1");
         System.out.println(errors.iterator().next().getMessage());
@@ -101,6 +97,7 @@ public class HeaderLocationValidationsTest {
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getKey().equals("LV-2")).collect(Collectors.toList());
         Assert.assertEquals(errors.size(),1);
         Assert.assertEquals(errors.get(0).getKey(), "LV-2");
         System.out.println(errors.iterator().next().getMessage());
@@ -117,6 +114,7 @@ public class HeaderLocationValidationsTest {
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getKey().equals("LV-3")).collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getKey(), "LV-3");
         System.out.println(errors.iterator().next().getMessage());
@@ -134,6 +132,7 @@ public class HeaderLocationValidationsTest {
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getKey().equals("LV-4")).collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getKey(), "LV-4");
         System.out.println(errors.get(0).getMessage());
