@@ -36,9 +36,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 		
         Audit a = new Audit();
         a.setCreatedBy("stooge@test.com");
-        a.setLastModifiedBy(a.getCreatedBy());
         a.setCreatedDateUtc(now.toLocalDate());
-        a.setLastModifiedDateUtc(now.toLocalDate());
         detail.setAudit(a);
         
         return detail;
