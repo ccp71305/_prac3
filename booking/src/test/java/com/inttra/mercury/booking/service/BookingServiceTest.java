@@ -36,7 +36,7 @@ public class BookingServiceTest {
 
         PlatformService platformService = Mockito.mock(PlatformService.class);
         BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
-        CarrierLocator carrierLocator = Mockito.mock(CarrierLocator.class);
+        OtherPartyLocator otherPartyLocator = Mockito.mock(OtherPartyLocator.class);
         BookerLocator bookerLocator = Mockito.mock(BookerLocator.class);
         BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
         BookingEventRelay relay = Mockito.mock(BookingEventRelay.class);
@@ -47,7 +47,7 @@ public class BookingServiceTest {
             new BookingService(
                 platformService,
                 bookingDetailDao,
-                carrierLocator,
+                    otherPartyLocator,
                 bookerLocator,
                 bookingLocator,
                 relay,
@@ -95,7 +95,7 @@ public class BookingServiceTest {
         Mockito.when(input.getBookingStateValue()).thenReturn(expectedState);
 
         BookingService bookingService = newBookingServiceWithMocks();
-        Mockito.when(bookingService.getCarrierLocator().getParty(Mockito.eq(input)))
+        Mockito.when(bookingService.getOtherPartyLocator().getParty(Mockito.eq(input)))
             .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));
         Mockito.when(bookingService.getBookerLocator().getParty(Mockito.eq(input)))
             .thenReturn(new SimpleParty(PartyRole.Booker, bookerId, bookerId));
@@ -194,7 +194,7 @@ public class BookingServiceTest {
             .getBookingLocator()
             .getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input)))
             .thenReturn(booking);
-        Mockito.when(bookingService.getCarrierLocator().getParty(Mockito.eq(input)))
+        Mockito.when(bookingService.getOtherPartyLocator().getParty(Mockito.eq(input)))
             .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));
         Mockito.when(bookingService.getBookerLocator().getParty(Mockito.eq(input)))
             .thenReturn(new SimpleParty(PartyRole.Booker, bookerId, bookerId));
@@ -406,7 +406,7 @@ public class BookingServiceTest {
                 });
 
         
-        Mockito.when(bookingService.getCarrierLocator().getParty(Mockito.eq(input)))
+        Mockito.when(bookingService.getOtherPartyLocator().getParty(Mockito.eq(input)))
             .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));
         Mockito.when(bookingService.getBookerLocator().getParty(Mockito.eq(input)))
             .thenReturn(new SimpleParty(PartyRole.Booker, bookerId, bookerId));

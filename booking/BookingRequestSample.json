@@ -1,525 +1,525 @@
 {
-  "bookingState" : "BookingRequest",
+  "bookingState" : "BookingCancellation",
   "properties" : {
-    "senderID" : "SENDERID_0fQWCRp6p",
-    "payloadID" : "PAYLOADID_UI1Ea",
+    "senderID" : "SENDERID_UfxDLg",
+    "payloadID" : "PAYLOADID_3iGsg9a",
     "messageDate" : {
-      "dateValue" : "20180124",
-      "dateFormat" : "CCYYMMDD"
+      "dateValue" : "20180126",
+      "dateFormat" : "CCYYMMDDHHMM"
     },
     "creationDate" : {
-      "dateValue" : "20180124",
-      "dateFormat" : "CCYYMMDDHHMMSS"
+      "dateValue" : "20180126",
+      "dateFormat" : "CCYYMMDD"
     },
-    "inttraReference" : "INTTRAREFERENCE_a3r3jL",
-    "bookingId" : "BOOKINGID_kvPvSH9",
-    "carrierReferenceNumber" : "CARRIERREFERENCENUMBER_wGrRgh",
-    "shipmentId" : "SHIPMENTID_Yax556X6",
+    "inttraReference" : "INTTRAREFERENCE_9drUxpB",
+    "bookingId" : "BOOKINGID_5TcaJd",
+    "carrierReferenceNumber" : "CARRIERREFERENCENUMBER_o8oDDi2",
+    "shipmentId" : "SHIPMENTID_eJ6jmyB",
     "transactionContact" : {
-      "name" : "NAME_7FDk5",
+      "name" : "NAME_1lOqD2",
       "contactType" : "NotificationContact",
-      "phones" : [ "_7tgPfSMq", "_zyMwP" ],
-      "faxes" : [ "_DvAoSNddy", "_8Qd4g" ],
-      "emails" : [ "_fZa77x", "_dVWE6" ]
+      "phones" : [ "_ZwGyPq", "_WKFinUZ" ],
+      "faxes" : [ "_oOwcV", "_GdTBe" ],
+      "emails" : [ "_QVuqAke", "_S2itaoEH6" ]
     },
-    "contractVersion" : "CONTRACTVERSION_szSD8",
-    "totalEquipmentCount" : 9192,
-    "totalPackageCount" : 3665,
+    "contractVersion" : "CONTRACTVERSION_ZIk5A",
+    "totalEquipmentCount" : 3080,
+    "totalPackageCount" : 1999,
     "totalGrossWeight" : {
       "weightType" : "LBR",
-      "weightValue" : 407.9221765675415
+      "weightValue" : 539.4101197085414
     },
     "totalGrossVolume" : {
       "volumeType" : "MTQ",
-      "volumeValue" : 667.9225696600427
+      "volumeValue" : 4.348632201708447
     },
     "cargoHazardousIndicator" : null,
     "cargoControlledEnvironmentIndicator" : null,
     "cargoEnvironmentalPollutantIndicator" : null,
     "cargoOutofGaugeIndicator" : null,
-    "moveType" : "DoorToPort",
+    "moveType" : "PortToDoor",
     "serviceType" : "LCLLCL",
     "complianceDetails" : {
       "filer" : "NotCarrier",
-      "filerID" : "FILERID_2lrYFO"
+      "filerID" : "FILERID_QqSkl"
     }
   },
   "transaction" : {
-    "generalComments" : [ "_1zlAM", "_jiC49eEp9" ],
-    "routingInstructions" : [ "_l3FkmT", "_xa3WxTaK" ],
+    "generalComments" : [ "_BmZ7e", "_EUMqG3Qr" ],
+    "routingInstructions" : [ "_CxLliYq", "_XwpGfrFh" ],
     "transactionLocations" : [ {
       "locationType" : "BookingOffice",
       "locationDate" : {
         "type" : "BLReleaseDate",
-        "dateValue" : "20180124",
-        "dateFormat" : "CCYYMMDDHHMM"
+        "dateValue" : "20180126",
+        "dateFormat" : "CCYYMMDDHHMMSS"
       },
-      "identifierType" : "UNLOC",
-      "identifierValue" : "IDENTIFIERVALUE_fwXdq",
-      "city" : "CITY_p16ATe",
-      "subdivision" : "SUBDIVISION_dCiMMEa1",
+      "identifierType" : "PartnerAlias",
+      "identifierValue" : "IDENTIFIERVALUE_ZLNrjHAX",
+      "city" : "CITY_Nca6TLF4G",
+      "subdivision" : "SUBDIVISION_KMJ5OQ",
       "country" : {
         "countryCodeType" : "ISO",
-        "country" : "COUNTRY_QL71xdvjB"
+        "country" : "COUNTRY_o4kHxG"
       },
-      "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_2A1PX"
+      "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_TGhl60s"
     }, {
-      "locationType" : "ProhibitedTransshipmentLocation",
+      "locationType" : "BLReleaseOffice",
       "locationDate" : {
-        "type" : "BLReleaseDate",
-        "dateValue" : "20180124",
+        "type" : "LatestDeliveryDate",
+        "dateValue" : "20180126",
         "dateFormat" : "CCYYMMDDHHMM"
       },
       "identifierType" : "PartnerAlias",
-      "identifierValue" : "IDENTIFIERVALUE_l86y8ROz1",
-      "city" : "CITY_HL4Z5f",
-      "subdivision" : "SUBDIVISION_nwjTh",
+      "identifierValue" : "IDENTIFIERVALUE_UQ7bM8Q9",
+      "city" : "CITY_FzOcm3",
+      "subdivision" : "SUBDIVISION_Q95m8biIm",
       "country" : {
         "countryCodeType" : "ISO",
-        "country" : "COUNTRY_bhPaOzDi"
+        "country" : "COUNTRY_9Xyilzz"
       },
-      "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_Aymkw"
+      "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_FKD0yZ"
     } ],
     "charges" : [ {
-      "chargeType" : "OriginHaulage",
-      "paymentTerm" : "Prepaid",
+      "chargeType" : "OceanFreight",
+      "paymentTerm" : "ThirdPartyToPay",
       "chargeParty" : {
-        "role" : "Shipper",
-        "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_Wzt5vGzH",
-        "partyAlias" : "PARTYALIAS_xXsiiCx2",
-        "partyName" : "PARTYNAME_DeRh0",
-        "dunsNumber" : "DUNSNUMBER_2hUMe",
-        "passThroughCode" : "PASSTHROUGHCODE_RmFvilQJW",
+        "role" : "Booker",
+        "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_A2hLW1jW",
+        "partyAlias" : "PARTYALIAS_4qtrN",
+        "partyName" : "PARTYNAME_3yIhSas",
+        "dunsNumber" : "DUNSNUMBER_i4p0uc",
+        "passThroughCode" : "PASSTHROUGHCODE_Kqz6E9Iua",
         "address" : {
-          "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_JsjBgjurR",
-          "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_PQIzQ0glP",
-          "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_oKRV2rLer",
-          "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_74Om8LEv",
-          "street01" : "STREET01_zVm8UPwt",
-          "street02" : "STREET02_W4El3Um",
-          "city" : "CITY_KZtfN9Fub",
-          "state" : "STATE_lFNfib",
-          "postalCode" : "POSTALCODE_zAxO24Bl",
+          "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_XX8Xw4X6",
+          "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_VL5hgWLL",
+          "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_HPSbc32",
+          "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_5fKGBV",
+          "street01" : "STREET01_YEfCrJqIX",
+          "street02" : "STREET02_sBoaEd",
+          "city" : "CITY_OnG0ClG",
+          "state" : "STATE_na9XKqa",
+          "postalCode" : "POSTALCODE_jaPWBLrSf",
           "country" : {
             "countryCodeType" : "ISO",
-            "country" : "COUNTRY_Mu5Kb8e0H"
+            "country" : "COUNTRY_QYLehnyV"
           }
         },
         "contacts" : [ {
-          "name" : "NAME_sh0CqNqPz",
-          "contactType" : "NotificationContact",
-          "phones" : [ "_MJrF5", "_RrVAqHq" ],
-          "faxes" : [ "_iepVVp7", "_QmUDSy" ],
-          "emails" : [ "_goBiCzBlB", "_W2bW11D6" ]
+          "name" : "NAME_KMBu5r",
+          "contactType" : "InformationContact",
+          "phones" : [ "_fKbyAOqT", "_rE4qkBw" ],
+          "faxes" : [ "_Qk7Ie", "_A20uFjk9D" ],
+          "emails" : [ "_KxS0rC", "_crpFfAh45" ]
         }, {
-          "name" : "NAME_Qn9xXMYmE",
-          "contactType" : "NotificationContact",
-          "phones" : [ "_7dwwexM8", "_69tOX" ],
-          "faxes" : [ "_Na2DlXrW", "_VmWRKl" ],
-          "emails" : [ "_bprnC", "_5QEAUsU" ]
+          "name" : "NAME_P8xQ4UpIj",
+          "contactType" : "AlternateContact",
+          "phones" : [ "_IwchjBGA", "_n0XVAuNn9" ],
+          "faxes" : [ "_jR9Q3Nrq", "_rfLNaQ" ],
+          "emails" : [ "_qmtqR9KCc", "_ENxpY" ]
         } ]
       },
       "chargeLocation" : {
         "identifierType" : "UNLOC",
-        "identifierValue" : "IDENTIFIERVALUE_XpVH7eKg",
-        "city" : "CITY_XjaUDXoeG",
-        "subdivision" : "SUBDIVISION_tRMiyRAo",
+        "identifierValue" : "IDENTIFIERVALUE_MZtjPaP",
+        "city" : "CITY_SuRsi5D",
+        "subdivision" : "SUBDIVISION_ZadWdir7",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_qpUdqf1ls"
+          "country" : "COUNTRY_BVU5G9fc3"
         },
-        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_hdTzMTF",
+        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_L4bvOO",
         "locationType" : "PlaceOfPayment"
       }
     }, {
-      "chargeType" : "Additional",
+      "chargeType" : "OriginTerminalHandling",
       "paymentTerm" : "Collect",
       "chargeParty" : {
-        "role" : "FreightPayer",
-        "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_rejuVuJi",
-        "partyAlias" : "PARTYALIAS_f93JigaMi",
-        "partyName" : "PARTYNAME_zpHO9XMOT",
-        "dunsNumber" : "DUNSNUMBER_VIHKIpWX2",
-        "passThroughCode" : "PASSTHROUGHCODE_gAksob",
+        "role" : "Shipper",
+        "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_G5jwhK",
+        "partyAlias" : "PARTYALIAS_mqCP740PK",
+        "partyName" : "PARTYNAME_CTZcVH",
+        "dunsNumber" : "DUNSNUMBER_JzFzm9b",
+        "passThroughCode" : "PASSTHROUGHCODE_V6uYmYZkc",
         "address" : {
-          "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_U0jMalB",
-          "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_4x83R",
-          "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_ByqXT",
-          "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_svTq2iCgu",
-          "street01" : "STREET01_kG6bE",
-          "street02" : "STREET02_K3RVug0k",
-          "city" : "CITY_HER0UnVi",
-          "state" : "STATE_lxq3S6p",
-          "postalCode" : "POSTALCODE_Y20yE",
+          "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_7We3zqEXL",
+          "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_veHjsODv",
+          "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_aFI8zjR",
+          "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_WQEVpBYCO",
+          "street01" : "STREET01_fTDrc",
+          "street02" : "STREET02_ADDDQYwe",
+          "city" : "CITY_8ZKkG",
+          "state" : "STATE_JP5VlJThs",
+          "postalCode" : "POSTALCODE_YEwrtUJ",
           "country" : {
             "countryCodeType" : "ISO",
-            "country" : "COUNTRY_jXB9tQes5"
+            "country" : "COUNTRY_iMyjiUR"
           }
         },
         "contacts" : [ {
-          "name" : "NAME_P5fZoVshl",
+          "name" : "NAME_vmAg3B1qG",
           "contactType" : "InformationContact",
-          "phones" : [ "_iZrMjDmP", "_Aceaep" ],
-          "faxes" : [ "_mgwFaGSt7", "_biJUyQ" ],
-          "emails" : [ "_Jq336dmv", "_x0tLQx9" ]
+          "phones" : [ "_XgjB1NYOj", "_3pqQD" ],
+          "faxes" : [ "_R1X65Ol", "_MpKjb" ],
+          "emails" : [ "_s44it", "_XBEGjbe" ]
         }, {
-          "name" : "NAME_jbguNqoaq",
-          "contactType" : "InformationContact",
-          "phones" : [ "_xD1K90", "_BAQvgZts" ],
-          "faxes" : [ "_U3xXmn9", "_3Gg6m" ],
-          "emails" : [ "_aPY2CN", "_OCG8iOAf" ]
+          "name" : "NAME_rYpllwLy8",
+          "contactType" : "NotificationContact",
+          "phones" : [ "_v2Upjk", "_DYKeKf5U0" ],
+          "faxes" : [ "_boOl5wN", "_Z0r8otPC" ],
+          "emails" : [ "_K5NzY", "_dFDebOH" ]
         } ]
       },
       "chargeLocation" : {
-        "identifierType" : "UNLOC",
-        "identifierValue" : "IDENTIFIERVALUE_wE9oAh8CB",
-        "city" : "CITY_hm9u4",
-        "subdivision" : "SUBDIVISION_ZO7gYp",
+        "identifierType" : "PartnerAlias",
+        "identifierValue" : "IDENTIFIERVALUE_f7Waq99s6",
+        "city" : "CITY_NqymFKAX",
+        "subdivision" : "SUBDIVISION_vAhzSZ",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_StScdPF68"
+          "country" : "COUNTRY_6utixN7JJ"
         },
-        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_jZpMsKPn",
+        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_gdIIGwmp",
         "locationType" : "PlaceOfPayment"
       }
     } ],
     "references" : [ {
       "referenceType" : "VehicleIdentificationNumber",
-      "dateFormat" : "CCYYMMDDHHMMSS",
-      "issueDate" : "ISSUEDATE_iAiDED",
-      "expiryDate" : "EXPIRYDATE_426XqOh17",
-      "reverenceValue" : "REVERENCEVALUE_Cl4XDJk"
+      "dateFormat" : "CCYYMMDD",
+      "issueDate" : "ISSUEDATE_jp8JvDX",
+      "expiryDate" : "EXPIRYDATE_PsJ9aP",
+      "reverenceValue" : "REVERENCEVALUE_M668cO"
     }, {
-      "referenceType" : "ContractNumber",
-      "dateFormat" : "CCYYMMDDHHMMSS",
-      "issueDate" : "ISSUEDATE_GrUAOQY",
-      "expiryDate" : "EXPIRYDATE_wrDOWog0",
-      "reverenceValue" : "REVERENCEVALUE_B0lMw"
+      "referenceType" : "INTTRAReferenceNumber",
+      "dateFormat" : "CCYYMMDDHHMM",
+      "issueDate" : "ISSUEDATE_ziR4O12",
+      "expiryDate" : "EXPIRYDATE_7k0Z3s",
+      "reverenceValue" : "REVERENCEVALUE_2RoWeZUzr"
     } ],
     "parties" : [ {
-      "role" : "Carrier",
-      "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_FPZfibO",
-      "partyAlias" : "PARTYALIAS_30LDTHA",
-      "partyName" : "PARTYNAME_OiiFQz",
-      "dunsNumber" : "DUNSNUMBER_ta0eZmFi7",
-      "passThroughCode" : "PASSTHROUGHCODE_hdwcCAM",
+      "role" : "Booker",
+      "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_OBHMA",
+      "partyAlias" : "PARTYALIAS_sbISln",
+      "partyName" : "PARTYNAME_0hPAt",
+      "dunsNumber" : "DUNSNUMBER_0QRIj5",
+      "passThroughCode" : "PASSTHROUGHCODE_2yVMLl",
       "address" : {
-        "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_RYvgzN",
-        "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_5SEyp",
-        "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_tZ6hn5",
-        "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_P4cFBd",
-        "street01" : "STREET01_BJGBhY",
-        "street02" : "STREET02_Lo04HjX",
-        "city" : "CITY_1Tsl0f",
-        "state" : "STATE_KSxewr",
-        "postalCode" : "POSTALCODE_syQqu",
+        "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_cffD9",
+        "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_vnrRO",
+        "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_yTjdFasl",
+        "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_qlatl7",
+        "street01" : "STREET01_gUafRn7Q",
+        "street02" : "STREET02_M6m7Jv0w",
+        "city" : "CITY_JJ6Gl",
+        "state" : "STATE_yiCBosN9",
+        "postalCode" : "POSTALCODE_Gfw1zXp",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_8BWzLe0VR"
+          "country" : "COUNTRY_CeIX0"
         }
       },
       "contacts" : [ {
-        "name" : "NAME_J5qfnfr",
-        "contactType" : "AlternateContact",
-        "phones" : [ "_QtrZcnlnN", "_XbiKnic6m" ],
-        "faxes" : [ "_8FVINVeS", "_GtCMi02TF" ],
-        "emails" : [ "_6vVXc54B3", "_atAMjrT1b" ]
+        "name" : "NAME_zQH3lnu4",
+        "contactType" : "NotificationContact",
+        "phones" : [ "_2Zmp5", "_6tA88Lqb" ],
+        "faxes" : [ "_YPtR73s3f", "_5Cfx3" ],
+        "emails" : [ "_o9iHvCTMA", "_ZvRID1Esz" ]
       }, {
-        "name" : "NAME_Aqkepi",
+        "name" : "NAME_y3XsYTd",
         "contactType" : "InformationContact",
-        "phones" : [ "_z077h", "_9nW0K" ],
-        "faxes" : [ "_OgwDk5", "_beRik" ],
-        "emails" : [ "_TtU2YXch", "_cz7L7" ]
+        "phones" : [ "_xzGeCTu", "_swMJk" ],
+        "faxes" : [ "_k0nEZ", "_nMP8m6Zn" ],
+        "emails" : [ "_jiUyW", "_C6UFrSSU" ]
       } ],
       "requestedDocuments" : [ {
-        "blType" : "HouseBill",
-        "blStatusType" : "Freighted",
-        "quantity" : null,
-        "houseBillNumber" : "HOUSEBILLNUMBER_Gl6RC"
-      }, {
         "blType" : "HouseBill",
         "blStatusType" : "NotFreighted",
         "quantity" : null,
-        "houseBillNumber" : "HOUSEBILLNUMBER_3yZmUW"
+        "houseBillNumber" : "HOUSEBILLNUMBER_VhzkdPqdo"
+      }, {
+        "blType" : "BillOfLadingOriginal",
+        "blStatusType" : "NotFreighted",
+        "quantity" : null,
+        "houseBillNumber" : "HOUSEBILLNUMBER_oToyVVTB"
       } ]
     }, {
-      "role" : "ContractParty",
-      "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_DR5Jcl",
-      "partyAlias" : "PARTYALIAS_F3nxDu5Az",
-      "partyName" : "PARTYNAME_udcj9FI3",
-      "dunsNumber" : "DUNSNUMBER_yHuNR",
-      "passThroughCode" : "PASSTHROUGHCODE_FFeMjqz",
+      "role" : "ShipAgentParty",
+      "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_gRnCJ",
+      "partyAlias" : "PARTYALIAS_qO4Jq",
+      "partyName" : "PARTYNAME_qwHn4",
+      "dunsNumber" : "DUNSNUMBER_QKconhQ",
+      "passThroughCode" : "PASSTHROUGHCODE_kJuqMoq",
       "address" : {
-        "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_RnJcFGrh",
-        "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_pgl3quX",
-        "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_DMS7D4",
-        "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_zg8vYz",
-        "street01" : "STREET01_riQttV",
-        "street02" : "STREET02_2q24Yk",
-        "city" : "CITY_a3GP5KkyV",
-        "state" : "STATE_mIlbz",
-        "postalCode" : "POSTALCODE_zxAv0",
+        "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_484jVL",
+        "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_Em4ULt",
+        "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_Vub26TXvH",
+        "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_o6yFhz3Rc",
+        "street01" : "STREET01_bUvv4F",
+        "street02" : "STREET02_yJjmdT",
+        "city" : "CITY_x8lKL7fm",
+        "state" : "STATE_52hQxpDer",
+        "postalCode" : "POSTALCODE_5MobCOyEg",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_wSOmW"
+          "country" : "COUNTRY_VrNxtl"
         }
       },
       "contacts" : [ {
-        "name" : "NAME_b50oKePR9",
-        "contactType" : "InformationContact",
-        "phones" : [ "_6Y8E2L", "_HIwWEMfsQ" ],
-        "faxes" : [ "_oaIeH6Ap", "_VXi2H" ],
-        "emails" : [ "_CjhhG", "_nDaTqqOp" ]
+        "name" : "NAME_rUXjs7K7",
+        "contactType" : "AlternateContact",
+        "phones" : [ "_qvZtts", "_NSR6jxiV" ],
+        "faxes" : [ "_jsoDW", "_GWsgy" ],
+        "emails" : [ "_sJoRgFr6L", "_8iq5IcGuH" ]
       }, {
-        "name" : "NAME_1lFi8ZTTl",
-        "contactType" : "InformationContact",
-        "phones" : [ "_nzkaRr", "_ONMmerPU" ],
-        "faxes" : [ "_en4jwrQ4F", "_eIhQfsup" ],
-        "emails" : [ "_eImni", "_ebAEdu" ]
+        "name" : "NAME_noWdej",
+        "contactType" : "AlternateContact",
+        "phones" : [ "_qD4AOC", "_qw3Hjhjm" ],
+        "faxes" : [ "_5gcCXSWm", "_5qoo8o" ],
+        "emails" : [ "_rOrh78Fp", "_OqbiV" ]
       } ],
       "requestedDocuments" : [ {
-        "blType" : "HouseBill",
-        "blStatusType" : "Freighted",
-        "quantity" : null,
-        "houseBillNumber" : "HOUSEBILLNUMBER_dCWEBI"
-      }, {
         "blType" : "SeaWayBill",
         "blStatusType" : "NotFreighted",
         "quantity" : null,
-        "houseBillNumber" : "HOUSEBILLNUMBER_XXwXKT"
+        "houseBillNumber" : "HOUSEBILLNUMBER_zT4ZPLd"
+      }, {
+        "blType" : "BillOfLadingOriginal",
+        "blStatusType" : "Freighted",
+        "quantity" : null,
+        "houseBillNumber" : "HOUSEBILLNUMBER_dpgDxO8kp"
       } ]
     } ],
     "transportLegs" : [ {
-      "sequenceNumber" : "SEQUENCENUMBER_FaVnYL",
-      "stage" : "PreCarriage",
-      "carrierScac" : "CARRIERSCAC_Ardh9H2H3",
+      "sequenceNumber" : "SEQUENCENUMBER_p2Lxao",
+      "stage" : "MainCarriage",
+      "carrierScac" : "CARRIERSCAC_tI9wOZRJF",
       "mode" : "InlandWaterTransport",
-      "means" : "BulkCarrier",
-      "vesselName" : "VESSELNAME_wQtH62mJM",
-      "lloydsCode" : "LLOYDSCODE_ufPQLoHF",
+      "means" : "RailOrRoad",
+      "vesselName" : "VESSELNAME_sVCDN",
+      "lloydsCode" : "LLOYDSCODE_F5KaPW",
       "vesselFlagCountry" : {
         "countryCodeType" : "ISO",
-        "country" : "COUNTRY_wzDCDBo"
+        "country" : "COUNTRY_AdsyBHjf"
       },
-      "serviceName" : "SERVICENAME_4Z2uGd",
-      "conveyanceNumber" : "CONVEYANCENUMBER_mrDbzIQ8u",
+      "serviceName" : "SERVICENAME_lwQqz",
+      "conveyanceNumber" : "CONVEYANCENUMBER_JPgt9R",
       "startLocation" : {
         "locationDate" : {
-          "dateValue" : "20180124",
-          "dateFormat" : "CCYYMMDDHHMMSS",
+          "dateValue" : "20180126",
+          "dateFormat" : "CCYYMMDDHHMM",
           "type" : "EstimatedDepartureDate"
         },
         "identifierType" : "PartnerAlias",
-        "identifierValue" : "IDENTIFIERVALUE_mIdgw",
-        "city" : "CITY_IKLgq",
-        "subdivision" : "SUBDIVISION_nHFzRf7",
+        "identifierValue" : "IDENTIFIERVALUE_8oMQ7hP",
+        "city" : "CITY_L0jdqut5",
+        "subdivision" : "SUBDIVISION_qfgpP",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_HqhFKgN"
+          "country" : "COUNTRY_5vlNqUe"
         },
-        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_1W4aKOf"
+        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_ZkL9cM"
       },
       "endLocation" : {
         "locationDate" : {
-          "dateValue" : "20180124",
+          "dateValue" : "20180126",
           "dateFormat" : "CCYYMMDDHHMMSS",
           "type" : "EstimatedArrivalDate"
         },
         "identifierType" : "PartnerAlias",
-        "identifierValue" : "IDENTIFIERVALUE_SNTJEy2",
-        "city" : "CITY_mx9pw",
-        "subdivision" : "SUBDIVISION_tvgZY",
+        "identifierValue" : "IDENTIFIERVALUE_ynZfd",
+        "city" : "CITY_lZ1z3x9mN",
+        "subdivision" : "SUBDIVISION_UMAbxDq2",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_yiqgJaa"
+          "country" : "COUNTRY_fTFWvWO"
         },
-        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_CfUSyUQ"
+        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_cIYR9l"
       }
     }, {
-      "sequenceNumber" : "SEQUENCENUMBER_k53Qf",
-      "stage" : "OnCarriage",
-      "carrierScac" : "CARRIERSCAC_6hi08B",
-      "mode" : "Rail_RoadTransport",
-      "means" : "RailOrRoad",
-      "vesselName" : "VESSELNAME_NadfS7",
-      "lloydsCode" : "LLOYDSCODE_scYeCl",
+      "sequenceNumber" : "SEQUENCENUMBER_YoI0Pv",
+      "stage" : "PreCarriage",
+      "carrierScac" : "CARRIERSCAC_gSr6QC4l",
+      "mode" : "RoadTransport",
+      "means" : "OceanVessel",
+      "vesselName" : "VESSELNAME_UZOXqkw",
+      "lloydsCode" : "LLOYDSCODE_Z0uZs",
       "vesselFlagCountry" : {
         "countryCodeType" : "ISO",
-        "country" : "COUNTRY_b4sHlK"
+        "country" : "COUNTRY_EnjJmR"
       },
-      "serviceName" : "SERVICENAME_xOYJF",
-      "conveyanceNumber" : "CONVEYANCENUMBER_cMoKZG",
+      "serviceName" : "SERVICENAME_wsPLcmWCC",
+      "conveyanceNumber" : "CONVEYANCENUMBER_5P20Kgx",
       "startLocation" : {
         "locationDate" : {
-          "dateValue" : "20180124",
+          "dateValue" : "20180126",
           "dateFormat" : "CCYYMMDDHHMMSS",
-          "type" : "EstimatedDepartureDate"
+          "type" : "EstimatedArrivalDate"
         },
-        "identifierType" : "UNLOC",
-        "identifierValue" : "IDENTIFIERVALUE_ZOuwhT",
-        "city" : "CITY_ILNNmxj8v",
-        "subdivision" : "SUBDIVISION_ZIOM6T",
+        "identifierType" : "PartnerAlias",
+        "identifierValue" : "IDENTIFIERVALUE_C8qklbxMe",
+        "city" : "CITY_biAkpIW",
+        "subdivision" : "SUBDIVISION_vqwy3",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_5OWlg6AL"
+          "country" : "COUNTRY_HGZRIc"
         },
-        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_XI90dMC"
+        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_ArT8eVa"
       },
       "endLocation" : {
         "locationDate" : {
-          "dateValue" : "20180124",
-          "dateFormat" : "CCYYMMDD",
-          "type" : "EstimatedDepartureDate"
+          "dateValue" : "20180126",
+          "dateFormat" : "CCYYMMDDHHMMSS",
+          "type" : "EstimatedArrivalDate"
         },
-        "identifierType" : "PartnerAlias",
-        "identifierValue" : "IDENTIFIERVALUE_4VaEcK",
-        "city" : "CITY_WX6HaG4",
-        "subdivision" : "SUBDIVISION_BiP04",
+        "identifierType" : "UNLOC",
+        "identifierValue" : "IDENTIFIERVALUE_XsPpAJE",
+        "city" : "CITY_ZVDnQZ",
+        "subdivision" : "SUBDIVISION_FBFDv",
         "country" : {
           "countryCodeType" : "ISO",
-          "country" : "COUNTRY_2YldAr"
+          "country" : "COUNTRY_EtZjCsw"
         },
-        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_Otw57"
+        "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_BhnL56pL"
       }
     } ],
     "cargoLines" : [ {
-      "lineNumber" : 2188,
+      "lineNumber" : 4587,
       "outerPackage" : {
         "packageDetails" : {
           "count" : null,
-          "typeCode" : "TYPECODE_IhTFSEUSK",
-          "typeValue" : "TYPEVALUE_hJ4DE",
-          "goodsDescription" : "GOODSDESCRIPTION_Caa75F81X",
+          "typeCode" : "TYPECODE_dub0kB",
+          "typeValue" : "TYPEVALUE_xQnFZ4Rxh",
+          "goodsDescription" : "GOODSDESCRIPTION_gdq5C",
           "goodsClassificationType" : "WCO",
-          "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_67Dee",
+          "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_iZ65g",
           "goodsGrossWeight" : {
             "weightType" : "KGM",
-            "weightValue" : 192.01778403963877
+            "weightValue" : 982.59274158455
           },
           "goodsGrossVolume" : {
-            "volumeType" : "FTQ",
-            "volumeValue" : 99.92643490604414
+            "volumeType" : "MTQ",
+            "volumeValue" : 904.5964878823233
           },
           "goodsReferences" : [ {
-            "type" : "StockKeepingUnit",
-            "dateFormat" : "CCYYMMDDHHMM",
-            "value" : "VALUE_ApufpWvx",
-            "issueDate" : "ISSUEDATE_kQWiz",
-            "expiryDate" : "EXPIRYDATE_6k0AmL"
+            "type" : "CanadianCargoControlNumber",
+            "dateFormat" : "CCYYMMDDHHMMSS",
+            "value" : "VALUE_iydOG",
+            "issueDate" : "ISSUEDATE_fWtEG",
+            "expiryDate" : "EXPIRYDATE_XhH7w"
           }, {
-            "type" : "ExportLicenseNumber",
-            "dateFormat" : "CCYYMMDDHHMM",
-            "value" : "VALUE_PWGPDN",
-            "issueDate" : "ISSUEDATE_ByB2O",
-            "expiryDate" : "EXPIRYDATE_zypaCiwi"
+            "type" : "CanadianCargoControlNumber",
+            "dateFormat" : "CCYYMMDDHHMMSS",
+            "value" : "VALUE_dJokF",
+            "issueDate" : "ISSUEDATE_pvjyoteyp",
+            "expiryDate" : "EXPIRYDATE_UYqFBtJe"
           } ],
-          "marks" : [ "_xqN8GmV", "_Zcx7usC" ],
+          "marks" : [ "_CLai0eD", "_NP1ZZ4PW" ],
           "outOfGaugeDetails" : {
             "length" : {
-              "type" : "Meter",
-              "value" : 373.8857064348681
+              "type" : "Feet",
+              "value" : 515.9130439804486
             },
             "width" : {
               "type" : "Meter",
-              "value" : 405.67340214232007
+              "value" : 960.693855405152
             },
             "height" : {
-              "type" : "Meter",
-              "value" : 791.190798186388
+              "type" : "Feet",
+              "value" : 149.98715864754686
             }
           },
           "splitGoodsDetailsList" : [ {
-            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_81AqjWKtg",
-            "packageCount" : null,
-            "grossWeight" : {
-              "weightType" : "KGM",
-              "weightValue" : 817.4877856893668
-            },
-            "grossVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 329.1866636894237
-            }
-          }, {
-            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_PAGsEZUw",
+            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_N355L",
             "packageCount" : null,
             "grossWeight" : {
               "weightType" : "LBR",
-              "weightValue" : 997.1300239965171
+              "weightValue" : 244.7864035563303
             },
             "grossVolume" : {
               "volumeType" : "MTQ",
-              "volumeValue" : 475.91773754353915
+              "volumeValue" : 999.7173559817337
+            }
+          }, {
+            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_ckT1NF",
+            "packageCount" : null,
+            "grossWeight" : {
+              "weightType" : "KGM",
+              "weightValue" : 10.284362953954517
+            },
+            "grossVolume" : {
+              "volumeType" : "FTQ",
+              "volumeValue" : 721.8539751199775
             }
           } ]
         }
       }
     }, {
-      "lineNumber" : 2502,
+      "lineNumber" : 7178,
       "outerPackage" : {
         "packageDetails" : {
           "count" : null,
-          "typeCode" : "TYPECODE_MAIuN",
-          "typeValue" : "TYPEVALUE_i22OmQlZb",
-          "goodsDescription" : "GOODSDESCRIPTION_96D9C",
+          "typeCode" : "TYPECODE_9LZdbcN",
+          "typeValue" : "TYPEVALUE_UHc5fMc",
+          "goodsDescription" : "GOODSDESCRIPTION_eXc90p",
           "goodsClassificationType" : "SchedB",
-          "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_SO0cSi",
+          "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_Faz1V",
           "goodsGrossWeight" : {
-            "weightType" : "LBR",
-            "weightValue" : 524.4572127074092
+            "weightType" : "KGM",
+            "weightValue" : 6.379382913214271
           },
           "goodsGrossVolume" : {
-            "volumeType" : "MTQ",
-            "volumeValue" : 633.6010490114945
+            "volumeType" : "FTQ",
+            "volumeValue" : 503.68809335884924
           },
           "goodsReferences" : [ {
-            "type" : "ExportLicenseNumber",
-            "dateFormat" : "CCYYMMDDHHMMSS",
-            "value" : "VALUE_ySnT2o0",
-            "issueDate" : "ISSUEDATE_8EIuoc",
-            "expiryDate" : "EXPIRYDATE_CR2Tlh3lx"
-          }, {
-            "type" : "StockKeepingUnit",
+            "type" : "UniqueConsignmentNumber",
             "dateFormat" : "CCYYMMDD",
-            "value" : "VALUE_UXgDXd",
-            "issueDate" : "ISSUEDATE_PaCb9o",
-            "expiryDate" : "EXPIRYDATE_ID5vqtkrV"
+            "value" : "VALUE_hAyuqKPK",
+            "issueDate" : "ISSUEDATE_NJJmqU4",
+            "expiryDate" : "EXPIRYDATE_3MunuMiu"
+          }, {
+            "type" : "CanadianCargoControlNumber",
+            "dateFormat" : "CCYYMMDDHHMMSS",
+            "value" : "VALUE_FA9CCC",
+            "issueDate" : "ISSUEDATE_c17GUp",
+            "expiryDate" : "EXPIRYDATE_O1S7Z"
           } ],
-          "marks" : [ "_9kyA8", "_SVHoADAM" ],
+          "marks" : [ "_eqO4Mam", "_3deDa" ],
           "outOfGaugeDetails" : {
             "length" : {
               "type" : "Feet",
-              "value" : 705.9827265299853
+              "value" : 439.44729953608316
             },
             "width" : {
               "type" : "Meter",
-              "value" : 589.0404837460958
+              "value" : 47.431092602267185
             },
             "height" : {
-              "type" : "Feet",
-              "value" : 936.4299584561727
+              "type" : "Meter",
+              "value" : 65.50642346605706
             }
           },
           "splitGoodsDetailsList" : [ {
-            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_2NXSU4M9",
+            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_1EWz3pL8",
             "packageCount" : null,
             "grossWeight" : {
               "weightType" : "KGM",
-              "weightValue" : 798.7381257564373
+              "weightValue" : 9.988073658254493
             },
             "grossVolume" : {
               "volumeType" : "FTQ",
-              "volumeValue" : 707.621288777431
+              "volumeValue" : 982.0096716723946
             }
           }, {
-            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_pXozpaSd",
+            "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_u4HVdUF",
             "packageCount" : null,
             "grossWeight" : {
-              "weightType" : "KGM",
-              "weightValue" : 52.65339039136041
+              "weightType" : "LBR",
+              "weightValue" : 389.0059775085697
             },
             "grossVolume" : {
-              "volumeType" : "FTQ",
-              "volumeValue" : 94.74503491101483
+              "volumeType" : "MTQ",
+              "volumeValue" : 986.9699398081003
             }
           } ]
         }
@@ -528,33 +528,33 @@
     "equipments" : [ {
       "count" : null,
       "identifierIsActual" : null,
-      "identifierValue" : "IDENTIFIERVALUE_ZeDMHo",
+      "identifierValue" : "IDENTIFIERVALUE_cvW3Nnv",
       "equipmentSizeCode" : {
         "sizeCodeType" : "ISO",
-        "sizeCodeValue" : 576.19426541739,
-        "sizeCodeDescription" : "SIZECODEDESCRIPTION_Y2lHZfl"
+        "sizeCodeValue" : 9.66639872314734,
+        "sizeCodeDescription" : "SIZECODEDESCRIPTION_4YwjwH"
       },
-      "supplierType" : "CarrierSupplied",
-      "serviceType" : "LCLLCL",
+      "supplierType" : "ShipperSupplied",
+      "serviceType" : "FCLFCL",
       "fullIndicator" : null,
       "netWeight" : {
-        "weightType" : "KGM",
-        "weightValue" : 493.2074649863732
+        "weightType" : "LBR",
+        "weightValue" : 856.3387149849725
       },
       "netVolume" : {
         "volumeType" : "MTQ",
-        "volumeValue" : 774.1785240785673
+        "volumeValue" : 682.6986752790506
       },
       "references" : [ {
         "equipmentReferenceType" : "ContainerReleaseNumber",
-        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_yT1yqU"
+        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_In6cZ"
       }, {
-        "equipmentReferenceType" : "CanadianCargoControlNumber",
-        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_kb5mi"
+        "equipmentReferenceType" : "ContainerReleaseNumber",
+        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_32KVG3"
       } ],
-      "commments" : [ "_pORD3M", "_nxHVolcK" ],
+      "commments" : [ "_wHPq3WB3a", "_4t0zQ" ],
       "specialServices" : {
-        "stowage" : "BelowDeck",
+        "stowage" : "AboveDeck",
         "foodGradeEquipmentRequested" : null,
         "fumigationRequested" : null,
         "garmentOnHangersRequested" : null,
@@ -566,143 +566,143 @@
       "equipmentOutOfGaugeDetails" : {
         "length" : {
           "type" : "Meter",
-          "value" : 775.5812420929002
+          "value" : 475.12519946143505
         },
         "width" : {
           "type" : "Feet",
-          "value" : 434.9108319490146
+          "value" : 805.3296372764753
         },
         "height" : {
           "type" : "Meter",
-          "value" : 172.31180412447077
+          "value" : 782.7864368088954
         }
       },
       "haulage" : {
-        "arrangement" : "MerchantMerchant",
+        "arrangement" : "MerchantCarrier",
         "points" : [ {
           "party" : {
-            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_J8XC0cNw0",
-            "partyAlias" : "PARTYALIAS_Cc7yvRN",
-            "partyName" : "PARTYNAME_fi8dYRm",
-            "dunsNumber" : "DUNSNUMBER_Fr7No",
-            "passThroughCode" : "PASSTHROUGHCODE_DUUfvzVy",
+            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_Dzop3",
+            "partyAlias" : "PARTYALIAS_GmUlst8xf",
+            "partyName" : "PARTYNAME_2spmezp",
+            "dunsNumber" : "DUNSNUMBER_viHly",
+            "passThroughCode" : "PASSTHROUGHCODE_mF0DJ",
             "address" : {
-              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_lCH5xQr",
-              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_SurNFPHqb",
-              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_IkKtbcym",
-              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_eFcTZVn",
-              "street01" : "STREET01_DytqeuQ",
-              "street02" : "STREET02_RWUOwkx",
-              "city" : "CITY_aMRIpY",
-              "state" : "STATE_1pbS9L9",
-              "postalCode" : "POSTALCODE_78neW0l",
+              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_laBiXQdYS",
+              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_DbQ8QRwa",
+              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_7gn2vy",
+              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_R70N4",
+              "street01" : "STREET01_DYDwIlpwV",
+              "street02" : "STREET02_cnukH",
+              "city" : "CITY_G7cmn",
+              "state" : "STATE_9X2qbkLC",
+              "postalCode" : "POSTALCODE_iqapkyX",
               "country" : {
                 "countryCodeType" : "ISO",
-                "country" : "COUNTRY_CV37Wtf2p"
+                "country" : "COUNTRY_96fix3Vc"
               }
             },
             "contacts" : [ {
-              "name" : "NAME_fei5WOk",
-              "contactType" : "AlternateContact",
-              "phones" : [ "_3ctRZfQO6", "_Ic8c7Z2A" ],
-              "faxes" : [ "_Tg3GY9f", "_nJmbunF" ],
-              "emails" : [ "_f7FdNCz", "_bpgoeBVc" ]
+              "name" : "NAME_nkSsPUMH",
+              "contactType" : "InformationContact",
+              "phones" : [ "_cEE7hg", "_eF9ut" ],
+              "faxes" : [ "_nhB4p9ty", "_0Ymdc" ],
+              "emails" : [ "_gfGMl2lO", "_SZy3pyax" ]
             }, {
-              "name" : "NAME_pVBmNVb7K",
-              "contactType" : "AlternateContact",
-              "phones" : [ "_bnS70Bcx", "_ZX9PMr" ],
-              "faxes" : [ "_RiK88eE81", "_gQEcT26WN" ],
-              "emails" : [ "_K7wcbe3", "_pXs9hdd" ]
+              "name" : "NAME_8njQTMFgj",
+              "contactType" : "InformationContact",
+              "phones" : [ "_nJvfbRd", "_RFT2b6yQ" ],
+              "faxes" : [ "_OQX2sR", "_qG4gPQmAf" ],
+              "emails" : [ "_DRwc6K", "_gElW7UzE" ]
             } ],
-            "role" : "ShipFromDoor"
+            "role" : "EmptyPickUp"
           },
           "dates" : [ {
-            "dateValue" : "20180124",
+            "dateValue" : "20180126",
             "dateFormat" : "CCYYMMDDHHMM",
-            "haulageDateType" : "RequestedEmptyPickUpDate"
+            "haulageDateType" : "RequestedPositionDateAtStopOff"
           }, {
-            "dateValue" : "20180124",
+            "dateValue" : "20180126",
             "dateFormat" : "CCYYMMDDHHMM",
             "haulageDateType" : "RequestedEmptyPickUpDate"
           } ]
         }, {
           "party" : {
-            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_Z9zgTW",
-            "partyAlias" : "PARTYALIAS_PcdSm",
-            "partyName" : "PARTYNAME_bYu2m",
-            "dunsNumber" : "DUNSNUMBER_OyLuh6N",
-            "passThroughCode" : "PASSTHROUGHCODE_fnr6cztEz",
+            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_C4XV8",
+            "partyAlias" : "PARTYALIAS_vPaRjPLzy",
+            "partyName" : "PARTYNAME_y2vryiiP",
+            "dunsNumber" : "DUNSNUMBER_T4ohQ",
+            "passThroughCode" : "PASSTHROUGHCODE_80SQeb9",
             "address" : {
-              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_LX3NX07A4",
-              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_hLIJgBDo",
-              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_YNjfO8",
-              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_aN50SJnMP",
-              "street01" : "STREET01_XkcaA",
-              "street02" : "STREET02_ShWPp",
-              "city" : "CITY_ULGLyY",
-              "state" : "STATE_7lSwnuhP",
-              "postalCode" : "POSTALCODE_tNVWX",
+              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_ftliNk",
+              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_Cu3tv",
+              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_qiSifUQ",
+              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_RglJL",
+              "street01" : "STREET01_v9RRqByCx",
+              "street02" : "STREET02_J1HzAv8",
+              "city" : "CITY_Bdiom",
+              "state" : "STATE_hDVikP8G",
+              "postalCode" : "POSTALCODE_2LYFV",
               "country" : {
                 "countryCodeType" : "ISO",
-                "country" : "COUNTRY_snrKDM"
+                "country" : "COUNTRY_iuEVV"
               }
             },
             "contacts" : [ {
-              "name" : "NAME_NL8rbi",
-              "contactType" : "InformationContact",
-              "phones" : [ "_PeO3APE1O", "_8D6jx" ],
-              "faxes" : [ "_qRknwM", "_EW7xLXGL" ],
-              "emails" : [ "_LAFNvQU", "_iUE7B" ]
+              "name" : "NAME_N5C0rdxSk",
+              "contactType" : "NotificationContact",
+              "phones" : [ "_lmX3F", "_2nhs7V7" ],
+              "faxes" : [ "_GWBAB5", "_XTdYvchv" ],
+              "emails" : [ "_w9jql5w", "_bM6X2ULv" ]
             }, {
-              "name" : "NAME_j9N8s",
-              "contactType" : "InformationContact",
-              "phones" : [ "_n04TxNTR", "_GKNrfSKu" ],
-              "faxes" : [ "_19HPoBp", "_Q0rrzXUnB" ],
-              "emails" : [ "_Pr4Btrd", "_D1nF7Rc1M" ]
+              "name" : "NAME_nFqlRngD",
+              "contactType" : "NotificationContact",
+              "phones" : [ "_7WNYmaA", "_wHSFg9" ],
+              "faxes" : [ "_mNNMTJ2xF", "_VjsmLH0p" ],
+              "emails" : [ "_aEdtx", "_SGBA0d0GN" ]
             } ],
-            "role" : "EmptyPickUp"
+            "role" : "ShipToDoor"
           },
           "dates" : [ {
-            "dateValue" : "20180124",
+            "dateValue" : "20180126",
             "dateFormat" : "CCYYMMDD",
             "haulageDateType" : "RequestedEmptyPickUpDate"
           }, {
-            "dateValue" : "20180124",
-            "dateFormat" : "CCYYMMDD",
-            "haulageDateType" : "EmptyPositioningDate"
+            "dateValue" : "20180126",
+            "dateFormat" : "CCYYMMDDHHMMSS",
+            "haulageDateType" : "RequestedDoorDeliveryDate"
           } ]
         } ]
       }
     }, {
       "count" : null,
       "identifierIsActual" : null,
-      "identifierValue" : "IDENTIFIERVALUE_VjQUQJzee",
+      "identifierValue" : "IDENTIFIERVALUE_svaCi",
       "equipmentSizeCode" : {
         "sizeCodeType" : "ISO",
-        "sizeCodeValue" : 741.0395534623299,
-        "sizeCodeDescription" : "SIZECODEDESCRIPTION_ujRScDZx"
+        "sizeCodeValue" : 738.9886181489421,
+        "sizeCodeDescription" : "SIZECODEDESCRIPTION_NGkCuc"
       },
       "supplierType" : "CarrierSupplied",
       "serviceType" : "LCLLCL",
       "fullIndicator" : null,
       "netWeight" : {
         "weightType" : "KGM",
-        "weightValue" : 808.7386725179517
+        "weightValue" : 419.26569758816856
       },
       "netVolume" : {
-        "volumeType" : "MTQ",
-        "volumeValue" : 898.0386088503005
+        "volumeType" : "FTQ",
+        "volumeValue" : 107.28364633518117
       },
       "references" : [ {
-        "equipmentReferenceType" : "UniqueConsignmentNumber",
-        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_1o4y1a0d"
+        "equipmentReferenceType" : "CustomerLoadReference",
+        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_zFK5uoXZG"
       }, {
         "equipmentReferenceType" : "CanadianCargoControlNumber",
-        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_TZhLaTlR"
+        "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_iSrnTIw"
       } ],
-      "commments" : [ "_RtUl35s", "_N8FJS8fas" ],
+      "commments" : [ "_c1zGqGmQ", "_gu0Uc" ],
       "specialServices" : {
-        "stowage" : "BelowDeck",
+        "stowage" : "AboveDeck",
         "foodGradeEquipmentRequested" : null,
         "fumigationRequested" : null,
         "garmentOnHangersRequested" : null,
@@ -713,111 +713,111 @@
       },
       "equipmentOutOfGaugeDetails" : {
         "length" : {
-          "type" : "Meter",
-          "value" : 974.3912506211004
+          "type" : "Feet",
+          "value" : 72.6645941452475
         },
         "width" : {
-          "type" : "Feet",
-          "value" : 457.48538132920737
+          "type" : "Meter",
+          "value" : 691.8463598361376
         },
         "height" : {
           "type" : "Feet",
-          "value" : 673.3828356498684
+          "value" : 49.93537414185234
         }
       },
       "haulage" : {
-        "arrangement" : "CarrierMerchant",
+        "arrangement" : "MerchantCarrier",
         "points" : [ {
           "party" : {
-            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_RF72QtU",
-            "partyAlias" : "PARTYALIAS_M14e9wg",
-            "partyName" : "PARTYNAME_UNXXG7R",
-            "dunsNumber" : "DUNSNUMBER_SbcCvPwS",
-            "passThroughCode" : "PASSTHROUGHCODE_A16SRU",
+            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_qfaDohIg",
+            "partyAlias" : "PARTYALIAS_29f6rd",
+            "partyName" : "PARTYNAME_PWPvAK",
+            "dunsNumber" : "DUNSNUMBER_EWh9DbhsN",
+            "passThroughCode" : "PASSTHROUGHCODE_8oDnYNQ37",
             "address" : {
-              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_qQnhQ",
-              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_jeGQGu8",
-              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_4G37YJNJZ",
-              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_3vE3Zmk6I",
-              "street01" : "STREET01_ht1OQHl",
-              "street02" : "STREET02_8IVGDjTu",
-              "city" : "CITY_Z4TaHwUyx",
-              "state" : "STATE_KOpvWiMys",
-              "postalCode" : "POSTALCODE_b5rAJ7w",
+              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_WBSeI4IkP",
+              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_aHg8JCQK",
+              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_IC4Ek3i",
+              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_NPYMBHje",
+              "street01" : "STREET01_mjBf05l",
+              "street02" : "STREET02_yWCYq",
+              "city" : "CITY_SiUdN",
+              "state" : "STATE_AqYue3Zt",
+              "postalCode" : "POSTALCODE_QksNQGl",
               "country" : {
                 "countryCodeType" : "ISO",
-                "country" : "COUNTRY_IAuMrt"
+                "country" : "COUNTRY_qVbTDB"
               }
             },
             "contacts" : [ {
-              "name" : "NAME_fTZT6a2H",
-              "contactType" : "InformationContact",
-              "phones" : [ "_Ql3ht", "_D0k79D" ],
-              "faxes" : [ "_cNaasaw", "_Y53Pbycda" ],
-              "emails" : [ "_pFdy5", "_V1Gxg0R" ]
+              "name" : "NAME_VMGNJXG",
+              "contactType" : "NotificationContact",
+              "phones" : [ "_k6uudp7ZO", "_kR7Iys" ],
+              "faxes" : [ "_3llf4", "_mFtAU9rES" ],
+              "emails" : [ "_pPS6d7gN", "_PecNV" ]
             }, {
-              "name" : "NAME_HcbKHt3",
-              "contactType" : "AlternateContact",
-              "phones" : [ "_lBrYH", "_JIIxtlFX" ],
-              "faxes" : [ "_nPnC0k2yl", "_x6qC7J5" ],
-              "emails" : [ "_DBAS8", "_D5rqU" ]
+              "name" : "NAME_3x2EcJB4Z",
+              "contactType" : "NotificationContact",
+              "phones" : [ "_cJ8NKf", "_5qyZnOx1" ],
+              "faxes" : [ "_klF2gQ9", "_6j7EPns8" ],
+              "emails" : [ "_KxFr8iR", "_r7JzmFW" ]
             } ],
             "role" : "EmptyPickUp"
           },
           "dates" : [ {
-            "dateValue" : "20180124",
-            "dateFormat" : "CCYYMMDDHHMMSS",
+            "dateValue" : "20180126",
+            "dateFormat" : "CCYYMMDD",
             "haulageDateType" : "RequestedPositionDateAtStopOff"
           }, {
-            "dateValue" : "20180124",
-            "dateFormat" : "CCYYMMDD",
+            "dateValue" : "20180126",
+            "dateFormat" : "CCYYMMDDHHMM",
             "haulageDateType" : "FullPickUpDateTime"
           } ]
         }, {
           "party" : {
-            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_hx2pnkO",
-            "partyAlias" : "PARTYALIAS_CHBII",
-            "partyName" : "PARTYNAME_2sNjbYEhN",
-            "dunsNumber" : "DUNSNUMBER_1Oo9L",
-            "passThroughCode" : "PASSTHROUGHCODE_OfpZGfJaO",
+            "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_h86yDe8H",
+            "partyAlias" : "PARTYALIAS_mJLEV0KCo",
+            "partyName" : "PARTYNAME_vI9lVko9",
+            "dunsNumber" : "DUNSNUMBER_iDtu0lpQL",
+            "passThroughCode" : "PASSTHROUGHCODE_481XW",
             "address" : {
-              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_Vj2ammn0",
-              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_z8qvthNLY",
-              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_UsA6ZNs8W",
-              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_GaqBht",
-              "street01" : "STREET01_dXlzzv",
-              "street02" : "STREET02_yW9j6",
-              "city" : "CITY_1bnIBgxK",
-              "state" : "STATE_i6C8v",
-              "postalCode" : "POSTALCODE_KBm4r",
+              "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_v7wGTzG36",
+              "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_wQ8eb2wBd",
+              "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_mNd790zh",
+              "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_Q3QjylVI",
+              "street01" : "STREET01_CYktj",
+              "street02" : "STREET02_O4pYwfYoj",
+              "city" : "CITY_UdyMCAw",
+              "state" : "STATE_cYCFVjvSQ",
+              "postalCode" : "POSTALCODE_17hHTk",
               "country" : {
                 "countryCodeType" : "ISO",
-                "country" : "COUNTRY_glaETuj0U"
+                "country" : "COUNTRY_Nq4d0gU7V"
               }
             },
             "contacts" : [ {
-              "name" : "NAME_BY8AbHHgx",
+              "name" : "NAME_4q34frIC",
               "contactType" : "AlternateContact",
-              "phones" : [ "_qDTSY6", "_iAGqpxic" ],
-              "faxes" : [ "_tbOV6BaSC", "_0OB4AJwSB" ],
-              "emails" : [ "_WDssTDfyo", "_CocwXyTrg" ]
+              "phones" : [ "_1wujKBP", "_CByIs" ],
+              "faxes" : [ "_NUBna", "_5Mdm4u" ],
+              "emails" : [ "_9Kh1OV", "_Uyc1ObVq" ]
             }, {
-              "name" : "NAME_7m9ul4",
+              "name" : "NAME_9xRGnGu5g",
               "contactType" : "NotificationContact",
-              "phones" : [ "_UKcQtQf17", "_vYPok8x5" ],
-              "faxes" : [ "_HMvqiLVZg", "_4xYlr5L" ],
-              "emails" : [ "_L3k2LJB4", "_ZhkWYZI7" ]
+              "phones" : [ "_ZUNNVTL", "_0LlydP9" ],
+              "faxes" : [ "_vRYrIm5M", "_1G070Mahy" ],
+              "emails" : [ "_EN1VWe45k", "_uiqS1" ]
             } ],
-            "role" : "EmptyPickUp"
+            "role" : "IntermediateStopOff"
           },
           "dates" : [ {
-            "dateValue" : "20180124",
-            "dateFormat" : "CCYYMMDDHHMMSS",
-            "haulageDateType" : "RequestedDoorDeliveryDate"
-          }, {
-            "dateValue" : "20180124",
+            "dateValue" : "20180126",
             "dateFormat" : "CCYYMMDDHHMMSS",
             "haulageDateType" : "RequestedPositionDateAtStopOff"
+          }, {
+            "dateValue" : "20180126",
+            "dateFormat" : "CCYYMMDDHHMMSS",
+            "haulageDateType" : "EmptyPositioningDate"
           } ]
         } ]
       }

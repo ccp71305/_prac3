@@ -11,7 +11,7 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-public class CarrierLocatorTest {
+public class OtherPartyLocatorTest {
 
     @Test
     public void testGetPartyWithInttraId() throws Exception {
@@ -29,9 +29,9 @@ public class CarrierLocatorTest {
         input.setTransaction(new BRTransaction());
         input.getTransaction().addTransactionParty(transactionParty);
 
-        CarrierLocator carrierLocator = new CarrierLocator(platformService);
+        OtherPartyLocator otherPartyLocator = new OtherPartyLocator(platformService);
 
-        Party carrier = carrierLocator.getParty(input);
+        Party carrier = otherPartyLocator.getParty(input);
 
         Assert.assertNotNull(carrier);
         Assert.assertNotNull(carrier.getPartyId());
@@ -56,9 +56,9 @@ public class CarrierLocatorTest {
         input.setTransaction(new BRTransaction());
         input.getTransaction().addTransactionParty(transactionParty);
 
-        CarrierLocator carrierLocator = new CarrierLocator(platformService);
+        OtherPartyLocator otherPartyLocator = new OtherPartyLocator(platformService);
 
-        carrierLocator.getParty(input);
+        otherPartyLocator.getParty(input);
     }
 
     @Test(expectedExceptions = IllegalArgumentException.class)
@@ -85,9 +85,9 @@ public class CarrierLocatorTest {
         input.setTransaction(new BRTransaction());
         input.getTransaction().addTransactionParty(transactionParty);
 
-        CarrierLocator carrierLocator = new CarrierLocator(platformService);
+        OtherPartyLocator otherPartyLocator = new OtherPartyLocator(platformService);
 
-        carrierLocator.getParty(input);
+        otherPartyLocator.getParty(input);
     }
 
     @Test
@@ -107,9 +107,9 @@ public class CarrierLocatorTest {
         input.setTransaction(new BRTransaction());
         input.getTransaction().addTransactionParty(transactionParty);
 
-        CarrierLocator carrierLocator = new CarrierLocator(platformService);
+        OtherPartyLocator otherPartyLocator = new OtherPartyLocator(platformService);
 
-        Party carrier = carrierLocator.getParty(input);
+        Party carrier = otherPartyLocator.getParty(input);
 
         Assert.assertNotNull(carrier);
         Assert.assertNotNull(carrier.getPartyId());
@@ -145,9 +145,9 @@ public class CarrierLocatorTest {
         transactionParty.setPartyINTTRACompanyId(aliasOwner);
         input.getTransaction().addTransactionParty(transactionParty);
 
-        CarrierLocator carrierLocator = new CarrierLocator(platformService);
+        OtherPartyLocator otherPartyLocator = new OtherPartyLocator(platformService);
 
-        Party carrier = carrierLocator.getParty(input);
+        Party carrier = otherPartyLocator.getParty(input);
 
         Assert.assertNotNull(carrier);
         Assert.assertNotNull(carrier.getPartyId());
@@ -168,9 +168,9 @@ public class CarrierLocatorTest {
         BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
         Mockito.when(input.getCarrier()).thenReturn(null);
 
-        CarrierLocator carrierLocator = new CarrierLocator(platformService);
+        OtherPartyLocator otherPartyLocator = new OtherPartyLocator(platformService);
 
-        Party carrier = carrierLocator.getParty(input);
+        Party carrier = otherPartyLocator.getParty(input);
 
         Assert.assertNull(carrier);
     }

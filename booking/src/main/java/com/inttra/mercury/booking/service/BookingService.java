@@ -44,7 +44,7 @@ public class BookingService {
 
   private BookingDetailDao bookingDetailDao;
 
-  private CarrierLocator carrierLocator;
+  private OtherPartyLocator otherPartyLocator;
 
   private BookerLocator bookerLocator;
 
@@ -64,7 +64,7 @@ public class BookingService {
   public BookingService(
       PlatformService platformService,
       BookingDetailDao bookingDetailDao,
-      CarrierLocator carrierLocator,
+      OtherPartyLocator otherPartyLocator,
       BookerLocator bookerLocator,
       BookingLocator bookingLocator,
       BookingEventRelay relay,
@@ -73,7 +73,7 @@ public class BookingService {
       GeographyService geographyService) {
     this.platformService = platformService;
     this.bookingDetailDao = bookingDetailDao;
-    this.carrierLocator = carrierLocator;
+    this.otherPartyLocator = otherPartyLocator;
     this.bookerLocator = bookerLocator;
     this.bookingLocator = bookingLocator;
     this.relay = relay;
@@ -135,7 +135,7 @@ public class BookingService {
 
     if (contract.getShipperId() != null) {
       Party shipper =
-          carrierLocator.getParty(
+          otherPartyLocator.getParty(
               new SimpleParty(PartyRole.Shipper, contract.getShipperId(), null),
               context.getBooker());
       detail.setShipperId(shipper.getPartyId());
@@ -144,7 +144,7 @@ public class BookingService {
 
     if (contract.getForwarderId() != null) {
       Party forwarder =
-          carrierLocator.getParty(
+          otherPartyLocator.getParty(
               new SimpleParty(PartyRole.Forwarder, contract.getForwarderId(), null),
               context.getBooker());
       detail.setShipperId(forwarder.getPartyId());
@@ -374,14 +374,16 @@ public class BookingService {
     if (booker != null) {
       resolvedParties.add(booker);
     } else {
-      throw new IllegalArgumentException("Booker must be provided.");
+      throw new IllegalArgumentException(
+          messages.resolveMessage("PV-23", MessageSupport.newELContext()));
     }
 
-    Party carrier = carrierLocator.getParty(contract);
+    Party carrier = otherPartyLocator.getParty(contract);
     if (carrier != null) {
       resolvedParties.add(carrier);
     } else {
-      throw new IllegalArgumentException("Carrier must be provided.");
+      throw new IllegalArgumentException(
+          messages.resolveMessage("PV-24", MessageSupport.newELContext()));
     }
 
     Booking booking =
@@ -439,8 +441,8 @@ public class BookingService {
     return platformService;
   }
 
-  PartyLocator getCarrierLocator() {
-    return carrierLocator;
+  PartyLocator getOtherPartyLocator() {
+    return otherPartyLocator;
   }
 
   PartyLocator getBookerLocator() {

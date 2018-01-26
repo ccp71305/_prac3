@@ -5,6 +5,8 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.util.MessageSupport;
+
 import javax.inject.Inject;
 
 /** Logic for deriving submitter identity from booking inputs. */
@@ -12,6 +14,7 @@ public class BookerLocator implements PartyLocator {
 
   public static final String INTTRA_ALIAS_OWNER = "1000";
 
+  private static final MessageSupport messages = new MessageSupport("PartyValidations");
   private PlatformService platformService;
 
   @Inject
@@ -36,9 +39,8 @@ public class BookerLocator implements PartyLocator {
             bookerNetworkNetworkParticpantFromId.getName());
       } else {
         throw new IllegalArgumentException(
-            String.format(
-                "Booker party ID '%s' is invalid. It must be either a valid INTTRA Company ID or a valid Partner Alias configured in INTTRA.",
-                booker.getPartyId()));
+            messages.resolveMessage(
+                "PV-12", MessageSupport.newELContext("partyId", booker.getPartyId())));
       }
     } else if (!isNullOrEmpty(booker.getPartyAlias())) {
       NetworkParticipant bookerNetworkNetworkParticpantFromAlias =
@@ -50,9 +52,8 @@ public class BookerLocator implements PartyLocator {
             bookerNetworkNetworkParticpantFromAlias.getName());
       } else {
         throw new IllegalArgumentException(
-            String.format(
-                "Booker party ID '%s' is invalid. It must be either a valid INTTRA Company ID or a valid Partner Alias configured in INTTRA.",
-                booker.getPartyAlias()));
+            messages.resolveMessage(
+                "PV-12", MessageSupport.newELContext("partyId", booker.getPartyAlias())));
       }
     }
     return null;
