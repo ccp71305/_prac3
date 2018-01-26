@@ -393,8 +393,19 @@ public class BookingService {
             contract);
 
     // add any other parties already present on the booking
+    if (booking != null) {
+      // have to inverse the loop once we git rid of party role enumerations and combine BRParty And
+      // BCParty
+      for (PartyRole role : PartyRole.values()) {
+        Party party = contract.getParty(role);
+        if (party != null) {
+          resolvedParties.add(otherPartyLocator.getParty(party, booker));
+        }
+      }
+    }
 
-    if (booking != null && booking.getShipperId() != null) {
+    //leaving the commented out code for now.
+    /*if (booking != null && booking.getShipperId() != null) {
       resolvedParties.add(
           new SimpleParty(PartyRole.Shipper, booking.getShipperId(), booking.getShipperName()));
     }
@@ -413,7 +424,7 @@ public class BookingService {
     if (booking != null && booking.getBookerId() != null) {
       resolvedParties.add(
           new SimpleParty(PartyRole.Booker, booking.getBookerId(), booking.getBookerName()));
-    }
+    }*/
 
     Set<LocationAdditionalInfo> locationAdditionalInfoSet =
         new HashSet<LocationAdditionalInfo>(
