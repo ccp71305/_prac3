@@ -8,7 +8,6 @@ import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
-import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
 import com.inttra.mercury.cam.excel.contract.ContractExcelRow;
@@ -57,9 +56,6 @@ public class ContractImportMapperServiceTest {
 
         given(networkParticipantServiceClient.findNetworkParticipantByScac(any()))
                 .willReturn(Optional.of(NetworkParticipant.builder().name("Carrier " + CARRIER_SCAC).id(CARRIER_ID).build()));
-
-        given(customerService.getByAlias(any(), any()))
-                .willAnswer(invocation -> Optional.of(Customer.builder().customerKey("Key " + invocation.getArgument(1)).build()));
     }
 
     @Test
@@ -74,7 +70,7 @@ public class ContractImportMapperServiceTest {
 
         //then
         assertThat(contracts.size()).isEqualTo(DEFAULT_AMOUNT_OF_ROWS);
-        contracts.stream().forEach(record -> assertThat(record.getErrors()).isEmpty());
+        contracts.forEach(record -> assertThat(record.getErrors()).isEmpty());
     }
 
     @Test

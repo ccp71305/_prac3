@@ -30,4 +30,8 @@ public interface ErrorMessages {
     String INVALID_CONTAINER_TYPE = "Invalid container type: %s";
     String CONTRACT_ALREADY_EXISTS = "Contract with the number and the dates already exists";
     String DUPLICATE_CONTRACTS = "Duplicate contracts found on rows %s.";
+
+    String DUPLICATE_CUSTOMERS = "Duplicate customer aliases found on rows %s.";
+    String CONTROLLING_BRANCH_ALIAS_INVALID = "Controlling branch alias '%s' is invalid.";
+    String PARENT_CUSTOMER_ALIAS_INVALID = "Parent customer alias '%s' is invalid.";
 }

@@ -1,0 +1,6 @@
+{
+  "uniqueId" : "7cfb1d1d-4a00-7166-b4be-d82ee1ae167d",
+  "validationErrors" : {
+    "2" : [ "Duplicate customer aliases found on rows 5, 6." ]
+  }
+}

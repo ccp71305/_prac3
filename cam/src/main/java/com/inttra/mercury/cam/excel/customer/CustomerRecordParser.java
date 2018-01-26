@@ -63,13 +63,13 @@ public class CustomerRecordParser {
                 Address.STREET1_MAX, ExcelErrorMessages.ADDRESS_STREET1_TOO_LONG);
         validateField(errors, row.getStreet2(), null,
                 Address.STREET2_MAX, ExcelErrorMessages.ADDRESS_STREET2_TOO_LONG);
-        validateField(errors, row.getStreet2(), null,
+        validateField(errors, row.getPostalCode(), null,
                 Address.POSTAL_CODE_MAX, ExcelErrorMessages.ADDRESS_POSTAL_CODE_TOO_LONG);
         validateField(errors, row.getCity(), ExcelErrorMessages.ADDRESS_CITY_BLANK,
                 Address.CITY_MAX, ExcelErrorMessages.ADDRESS_CITY_TOO_LONG);
         validateField(errors, row.getState(), null,
                 Address.STATE_MAX, ExcelErrorMessages.ADDRESS_STATE_TOO_LONG);
-        validateField(errors, row.getState(), ExcelErrorMessages.ADDRESS_COUNTRY_BLANK,
+        validateField(errors, row.getCountry(), ExcelErrorMessages.ADDRESS_COUNTRY_BLANK,
                 Address.COUNTRY_MAX, ExcelErrorMessages.ADDRESS_COUNTRY_TOO_LONG);
     }
 

@@ -2,7 +2,6 @@ package com.inttra.mercury.cam.customer;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.exceptions.NoInttraPrincipalInContextException;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
@@ -32,10 +31,8 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
 
@@ -98,8 +95,7 @@ public class CustomerResource {
 
     @POST
     @Path("/getbulk")
-    public List<Customer> getCustomersByKeys(@Context SecurityContext securityContext,
-                                    @NotEmpty List<String> customerKeys) {
+    public List<Customer> getCustomersByKeys(@NotEmpty List<String> customerKeys) {
         return customerService.getByKeys(customerKeys);
     }
 
@@ -128,11 +124,9 @@ public class CustomerResource {
     @POST
     @Path("/import")
     @RolesAllowed({"CONNECTION_EDIT"})
-    public Response importCustomers(@Context SecurityContext securityContext,
-                                    @Valid ExcelWorkbook workbook) {
-        final User user = (User) securityContext.getUserPrincipal();
+    public Response importCustomers(@Valid ExcelWorkbook workbook) {
         try {
-            ImportResult importResult = customerImportService.importContracts(workbook, user);
+            ImportResult importResult = customerImportService.importContracts(workbook);
             if (importResult.getValidationErrors().isEmpty()) {
                 return Response.status(Response.Status.OK).entity(importResult).build();
             }

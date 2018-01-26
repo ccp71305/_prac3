@@ -207,6 +207,45 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         //then
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(expectedResponse);
+        Optional<Customer> childCompany = customerService.getByAlias(190, "MITSUBISHIJET");
+        Optional<Customer> parentCompany = customerService.getByAlias(190, "MITSUBISHI");
+        assertThat(childCompany).isPresent();
+        assertThat(parentCompany).isPresent();
+        assertThat(childCompany.get().getParentCustomerKey())
+                .isEqualTo(parentCompany.get().getCustomerKey());
+    }
+
+
+    @Test
+    public void shouldFailParseExcelValues() throws Exception {
+        //given
+        String request = readFile("upload/fail_parse_customer_import_request.json", getClass());
+        String expectedResponse = readFile("upload/fail_parse_customer_import_response.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/customers/import").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(422);
+        assertThat(response.getBody()).isEqualTo(expectedResponse);
+    }
+
+    @Test
+    public void shouldFailBecauseOfDuplicateCustomers() throws Exception {
+        //given
+        String request = readFile("upload/fail_duplicate_customer_import_request.json", getClass());
+        String expectedResponse = readFile("upload/fail_duplicate_customer_import_response.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/customers/import").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(422);
+        assertThat(response.getBody()).isEqualTo(expectedResponse);
     }
 
     private Customer getCustomer(String alias) {
