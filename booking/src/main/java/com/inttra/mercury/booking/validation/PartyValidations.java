@@ -2,25 +2,22 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
 
@@ -154,14 +151,13 @@ public class PartyValidations {
         parties.stream().filter(f -> f.getPartyRole() == Forwarder).findFirst().orElse(null);
     if (bookingRequestContract.getBookingState() != BookingRequestStateType.BookingCancellation) {
       if ((shipper == null
-          || ((shipper.getPartyINTTRACompanyId() == null
-              || shipper.getPartyINTTRACompanyId().isEmpty())
+              || ((shipper.getPartyINTTRACompanyId() == null
+                      || shipper.getPartyINTTRACompanyId().isEmpty())
                   && (shipper.getPartyAlias() == null || shipper.getPartyAlias().isEmpty())))
           && (forwarder == null
               || ((forwarder.getPartyINTTRACompanyId() == null
                       || forwarder.getPartyINTTRACompanyId().isEmpty())
-                  && (forwarder.getPartyAlias() == null
-                      || forwarder.getPartyAlias().isEmpty())))) {
+                  && (forwarder.getPartyAlias() == null || forwarder.getPartyAlias().isEmpty())))) {
         errors.add(
             new ValidationError(
                 "PV-10", messages.resolveMessage("PV-10", MessageSupport.newELContext())));
@@ -221,18 +217,6 @@ public class PartyValidations {
       // Passthrough Code)
       // or Party Name is required, if the party is present in the transaction.
       errors = checkPartyIdentifierExists(brTransactionParty, errors);
-
-      // Rule - 215067 -- validate other parties INTTRA company id
-      if (brTransactionParty.getPartyINTTRACompanyId() != null
-          && !brTransactionParty.getPartyINTTRACompanyId().isEmpty()) {
-        errors = checkOtherPartyInttraCompanyId(brTransactionParty, errors);
-      }
-
-      // Rule - 221037 -- validate other parties  /Alias resolve
-      if (brTransactionParty.getPartyAlias() != null
-          && !brTransactionParty.getPartyAlias().isEmpty()) {
-        errors = checkOtherPartyAlias(brTransactionParty, errors, context);
-      }
     }
 
     // Rule - 200407 - check notification contact exists for MessageRecipient party
@@ -281,54 +265,6 @@ public class PartyValidations {
                   MessageSupport.newELContext("partyRole", brTransactionParty.getPartyRole()))));
     }
 
-    return errors;
-  }
-
-  // validate Party INTTRA company id  and resolve to network participant ID
-  // other than booker and carrier
-  private List<ValidationError> checkOtherPartyInttraCompanyId(
-      BRTransactionParty brTransactionParty, List<ValidationError> errors) {
-    try {
-      NetworkParticipant networkParticipant =
-          networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(
-              brTransactionParty.getPartyINTTRACompanyId());
-    } catch (Exception ex) {
-      errors.add(
-          new ValidationError(
-              "PV-14",
-              messages.resolveMessage(
-                  "PV-14",
-                  MessageSupport.newELContext(
-                      "partyRole",
-                      brTransactionParty.getPartyRole(),
-                      "partyId",
-                      brTransactionParty.getPartyINTTRACompanyId()))));
-    }
-    return errors;
-  }
-
-  // validate Party Alias and resolve to network participant ID
-  // other than booker and carrier
-  private List<ValidationError> checkOtherPartyAlias(
-      BRTransactionParty brTransactionParty,
-      List<ValidationError> errors,
-      ValidationContext context) {
-    try {
-      Alias alias =
-          networkParticipantServiceClient.getAlias(
-              context.getBooker().getPartyId(), brTransactionParty.getPartyAlias());
-    } catch (Exception ex) {
-      errors.add(
-          new ValidationError(
-              "PV-13",
-              messages.resolveMessage(
-                  "PV-13",
-                  MessageSupport.newELContext(
-                      "partyRole",
-                      brTransactionParty.getPartyRole(),
-                      "partyId",
-                      brTransactionParty.getPartyAlias()))));
-    }
     return errors;
   }
 

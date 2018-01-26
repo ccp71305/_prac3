@@ -24,26 +24,26 @@ public class CarrierLocator implements PartyLocator {
         return getParty(input.getCarrier(), booker);
     }
 
-    public Party getParty(Party carrier, Party booker) {
-        if (carrier == null) {
+    public Party getParty(Party party, Party booker) {
+        if (party == null) {
             return null;
         }
 
-        if (!isNullOrEmpty(carrier.getPartyId())) {
-            NetworkParticipant carrierNetworkNetworkParticpantFromId =
-                platformService.resolveInttraId(carrier.getPartyId());
-            if (carrierNetworkNetworkParticpantFromId != null) {
+        if (!isNullOrEmpty(party.getPartyId())) {
+            NetworkParticipant partyNetworkNetworkParticpantFromId =
+                platformService.resolveInttraId(party.getPartyId());
+            if (partyNetworkNetworkParticpantFromId != null) {
                 return new SimpleParty(
-                    PartyRole.Carrier,
-                    carrierNetworkNetworkParticpantFromId.getInttraCompanyId(),
-                    carrierNetworkNetworkParticpantFromId.getName());
+                        party.getPartyRole(),
+                    partyNetworkNetworkParticpantFromId.getInttraCompanyId(),
+                    partyNetworkNetworkParticpantFromId.getName());
             } else {
                 throw new IllegalArgumentException(
-                    String.format("Invalid carrierId: %s", carrier.getPartyId()));
+                    String.format(party.getPartyRole() + " identifier '%s' is an invalid INTTRA Company ID.", party.getPartyId()));
             }
-        } else if (!isNullOrEmpty(carrier.getPartyAlias())) {
+        } else if (!isNullOrEmpty(party.getPartyAlias())) {
             NetworkParticipant carrierNetworkParticipantFromScac =
-                platformService.resolveScac(carrier.getPartyAlias());
+                platformService.resolveScac(party.getPartyAlias());
             if (carrierNetworkParticipantFromScac != null) {
                 return new SimpleParty(
                     PartyRole.Carrier,
@@ -53,20 +53,21 @@ public class CarrierLocator implements PartyLocator {
                 if (booker == null) {
                     throw new IllegalArgumentException(
                         String.format(
-                            "Alias owned not resolved\found hence carrier resolution failed for:  %s",
-                            carrier.getPartyAlias()));
+                            "Carrier identifier '%s' is invalid. It must be a valid SCAC or a valid Partner Alias configured in INTTRA.",
+                            party.getPartyAlias()));
                 }
 
-                NetworkParticipant carrierNetworkParticipantFromAlias =
-                    platformService.resolvePartyAlias(booker.getPartyId(), carrier.getPartyAlias());
-                if (carrierNetworkParticipantFromAlias != null) {
+                NetworkParticipant partyNetworkParticipantFromAlias =
+                    platformService.resolvePartyAlias(booker.getPartyId(), party.getPartyAlias());
+                if (partyNetworkParticipantFromAlias != null) {
                     return new SimpleParty(
-                        PartyRole.Carrier,
-                        carrierNetworkParticipantFromAlias.getInttraCompanyId(),
-                        carrierNetworkParticipantFromAlias.getName());
+                        party.getPartyRole(),
+                        partyNetworkParticipantFromAlias.getInttraCompanyId(),
+                        partyNetworkParticipantFromAlias.getName());
                 } else {
                     throw new IllegalArgumentException(
-                        String.format("Can't resolve carrier from partyAlias %s", carrier.getPartyAlias()));
+                        String.format(party.getPartyRole() + " identifier '%s' is invalid. It must be a valid Partner Alias configured in INTTRA."
+                                , party.getPartyAlias()));
                 }
             }
         }

@@ -84,14 +84,14 @@ public class BookingService {
 
     }
 
-    /** 
+    /**
      * Compute a 400 day expiry date from the given instant.
      */
     public static final Date calcExpiresOn(OffsetDateTime odt) {
         OffsetDateTime expiresOn = odt.plusDays(400);
         return Date.from(expiresOn.toInstant());
     }
-    
+
     /**
      * Generate a new booking ID as a 32 character hex string without dashes.
      */
@@ -116,7 +116,7 @@ public class BookingService {
             return null;
         }
     }
-    
+
     BookingDetail newBookingDetail(Contract contract, ValidationContext context, BookingState to, String bookingId, Date expiresOn, Audit a)
     		throws Exception {
 
@@ -157,15 +157,15 @@ public class BookingService {
     }
 
     BookingResult create(Contract contract, ValidationContext context, BookingState to) throws Exception {
-    	
+
     	OffsetDateTime now = OffsetDateTime.now();
-    	
+
         Audit a = newAudit(context.getActor(), now);
 
     	BookingDetail detail = newBookingDetail(contract, context, to, calcBookingId(), calcExpiresOn(now), a);
-    	
+
     	Booking booking = new Booking(detail);
-    	
+
         relay.bookingWasCreated(booking, detail);
 
         logger.info(
@@ -175,19 +175,19 @@ public class BookingService {
         return new BookingResult(booking, detail);
 
     }
-    
+
     BookingResult update(Contract contract, ValidationContext context, BookingState to)
             throws Exception {
-    	
+
     	OffsetDateTime now = OffsetDateTime.now();
-    	
+
         Audit a = newAudit(context.getActor(), now);
-        
+
         Booking booking = context.getBooking();
 
         BookingDetail detail = newBookingDetail(contract, context, to, booking.getBookingId(), booking.getExpiresOn(), a);
         booking.addDetail(detail);
-    	
+
         relay.bookingWasUpdated(booking, detail);
 
         logger.info(
@@ -198,7 +198,7 @@ public class BookingService {
         return new BookingResult(booking, booking.getDetails());
 
     }
-    
+
     BookingResult ignore(BookingState state, Booking booking) {
         if (booking != null) {
             logger.info(
@@ -374,10 +374,18 @@ public class BookingService {
         if (booker != null) {
             resolvedParties.add(booker);
         }
+        else
+        {
+            throw new IllegalArgumentException("Booker must be provided.");
+        }
 
         Party carrier = carrierLocator.getParty(contract);
         if (carrier != null) {
             resolvedParties.add(carrier);
+        }
+        else
+        {
+            throw new IllegalArgumentException("Carrier must be provided.");
         }
 
         Booking booking =
