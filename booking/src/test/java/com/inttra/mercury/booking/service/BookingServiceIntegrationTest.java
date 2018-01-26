@@ -154,7 +154,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test(groups = {"integration"})
-    public void testMultipleRequestSameBooker_DiffShipmentId_WithCancelled() throws Exception {
+    public void testMultipleRequestSameBooker_SameShipmentId_WithCancelled() throws Exception {
 
         // This test case is for testing if BookerID & ShipmentID
         // can be re-used only when there is no active booking.
