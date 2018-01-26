@@ -3,9 +3,9 @@ package com.inttra.mercury.booking.model.INTTRACommon.Types;
 import com.inttra.mercury.booking.model.BookingState;
 
 public enum BookingConfirmationStateType {
-    BookingConfirmation(BookingState.CONFIRM),
+    BookingConfirm(BookingState.CONFIRM),
     BookingPending(BookingState.PENDING),
-    BookingDeclination(BookingState.DECLINE),
+    BookingDecline(BookingState.DECLINE),
     BookingReplace(BookingState.REPLACE);
 
     private BookingState state;

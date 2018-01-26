@@ -610,4 +610,50 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         
     }
 
+    @Test(groups = {"integration"})
+    public void testRequestConfirmed() throws Exception {
+        testRequestResponse("request.json","confirm.json");
+    }
+
+    @Test(groups = {"integration"})
+    public void testRequestPending() throws Exception {
+        testRequestResponse("request.json","pending.json");
+    }
+
+    @Test(groups = {"integration"})
+    public void testRequestDecline() throws Exception {
+        testRequestResponse("request.json","decline.json");
+    }
+
+
+    private void testRequestResponse(String bookingRequestFileName, String bookingConfirmFileName) throws Exception{
+        InttraPrincipal booker = Mockito.mock(InttraPrincipal.class);
+        Mockito.when(booker.getCompanyId()).thenReturn(999999);
+
+        BookingRequestContract request = TestSupport.getJsonResource(bookingRequestFileName, BookingRequestContract.class);
+
+        BookingService bookingService = newBookingService();
+        BookingResult res = bookingService.request(booker, request);
+        verifyRequested(bookingService, request, res);
+
+        Assert.assertNotNull(res.getBooking());
+        Assert.assertNotNull(res.getBooking().getBookingId());
+        Assert.assertNotNull(res.getBooking().getBookerId());
+        Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
+        Assert.assertNotNull(res.getBooking().getCarrierId());
+        Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
+
+        BookingConfirmContract confirm = TestSupport.getJsonResource(bookingConfirmFileName, BookingConfirmContract.class);
+        confirm.setBookingId(res.getBooking().getBookingId());
+
+        BookingResult confirmResult = bookingService.confirm(booker,confirm);
+
+        Assert.assertNotNull(confirmResult.getBooking());
+        Assert.assertNotNull(confirmResult.getBooking().getBookingId());
+        Assert.assertNotNull(confirmResult.getBooking().getBookerId());
+        Assert.assertEquals(confirmResult.getBooking().getBookerId(), request.getBookerId());
+        Assert.assertNotNull(confirmResult.getBooking().getCarrierId());
+        Assert.assertEquals(confirmResult.getBooking().getCarrierId(), request.getCarrierId());
+    }
+
 }

@@ -67,7 +67,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         
         BookingConfirmContract confirmContract = new BookingConfirmContract();
         confirmContract.setBookingId(bookingId);
-        confirmContract.setBookingState(BookingConfirmationStateType.BookingConfirmation);
+        confirmContract.setBookingState(BookingConfirmationStateType.BookingConfirm);
         
         BookingDetail detail1 = newBookingDetail(bookingId, confirmContract, detail0.getExpiresOn());
         
@@ -107,7 +107,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         
         BookingConfirmContract confirmContract = new BookingConfirmContract();
         confirmContract.setBookingId(bookingId);
-        confirmContract.setBookingState(BookingConfirmationStateType.BookingConfirmation);
+        confirmContract.setBookingState(BookingConfirmationStateType.BookingConfirm);
         confirmContract.setProperties(confirmProperties);
         
         Thread.sleep(10);
