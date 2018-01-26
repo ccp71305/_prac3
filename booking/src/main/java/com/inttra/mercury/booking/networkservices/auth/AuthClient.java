@@ -21,17 +21,14 @@ public class AuthClient {
 
     private final ServiceDefinition definition;
     private final Client client;
-    private final ParameterStoreLookup parameterStoreLookup;
     private Token token;
 
     @Inject
     public AuthClient(Client client,
-                      @Named(SERVICE_KEY) ServiceDefinition definition,
-                      ParameterStoreLookup parameterStoreLookup) {
+                      @Named(SERVICE_KEY) ServiceDefinition definition) {
         this.client = client;
         this.definition = definition;
-        this.parameterStoreLookup = parameterStoreLookup;
-        newToken();
+        this.token = null;
     }
 
     public Token getToken() {
@@ -48,7 +45,7 @@ public class AuthClient {
             token = target.request()
                     .header("grant_type", "client_credentials")
                     .header("client_id", definition.getClientId())
-                    .header("client_secret", parameterStoreLookup.lookup(definition.getClientSecret()))
+                    .header("client_secret", definition.getClientSecret())
                     .get(Token.class);
             log.info("Get call: " + definition.getUri() + " in (ms): " + (System.currentTimeMillis() - start));
             return true;
