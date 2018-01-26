@@ -1,12 +1,20 @@
 package com.inttra.mercury.booking.validation;
 
 import java.util.List;
+import java.util.Set;
+
 import javax.validation.constraints.NotNull;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import com.inttra.mercury.booking.dao.CarrierRuleDao;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.util.CollectionSupport;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 public class ValidationPlanFactoryTest {
 
@@ -17,9 +25,11 @@ public class ValidationPlanFactoryTest {
         BookerValidations bookerValidations = Mockito.mock(BookerValidations.class);
         PartyValidations partyValidations = Mockito.mock(PartyValidations.class);
         HeaderLocationValidations headerLocationValidations = Mockito.mock(HeaderLocationValidations.class);
-
+        OptionalValidations optionalValidations = Mockito.mock(OptionalValidations.class);
+        CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
+        
         ValidationPlanFactory factory =
-                new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations);
+            new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao);
 
         TestJsr303Rule input = new TestJsr303Rule();
         ValidationContext context = Mockito.mock(ValidationContext.class);
@@ -45,4 +55,117 @@ public class ValidationPlanFactoryTest {
     private static final class TestJsr303Rule extends TestContract {
         @NotNull private String fail;
     }
+    
+    @Test
+    public void testGetOptionalValidationRuleNames() {
+
+    	CarrierValidations carrierValidations = Mockito.mock(CarrierValidations.class);
+    	BookerValidations bookerValidations = Mockito.mock(BookerValidations.class);
+    	PartyValidations partyValidations = Mockito.mock(PartyValidations.class);
+    	HeaderLocationValidations headerLocationValidations = Mockito.mock(HeaderLocationValidations.class);
+    	CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
+    	
+    	OptionalValidations optionalValidations = new OptionalValidations() {
+    		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
+			public List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
+    			return CollectionSupport.list(new ValidationError("key", "message"));
+    		}
+    	};
+
+    	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao);
+    	
+    	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
+    	
+    	Assert.assertNotNull(ruleNames);
+    	Assert.assertEquals(ruleNames.size(), 2);
+    	Assert.assertTrue(ruleNames.contains("contractOrTariffNumberRequired"));
+    	Assert.assertTrue(ruleNames.contains("testLookupValidationRule"));
+    }
+    
+    @Test
+    public void testGetOptionalValidationRuleMethodNames() {
+
+    	CarrierValidations carrierValidations = Mockito.mock(CarrierValidations.class);
+    	BookerValidations bookerValidations = Mockito.mock(BookerValidations.class);
+    	PartyValidations partyValidations = Mockito.mock(PartyValidations.class);
+    	HeaderLocationValidations headerLocationValidations = Mockito.mock(HeaderLocationValidations.class);
+    	CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
+    	
+    	OptionalValidations optionalValidations = new OptionalValidations() {
+    		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
+			public List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
+    			return CollectionSupport.list(new ValidationError("key", "message"));
+    		}
+    	};
+
+    	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao);
+    	
+    	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
+
+    	for (String ruleName : ruleNames) {
+    		String methodName = factory.getOptionalValidationRuleMethodName(ruleName);
+    		Assert.assertNotNull(methodName);
+    		Assert.assertEquals(methodName, ruleName);
+    	}
+
+    }
+    
+    @Test
+    public void testLookupValidationRule() throws Throwable {
+    	
+    	Object target = new Object() {
+    		@SuppressWarnings("unused")
+			public List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
+    			return CollectionSupport.list(new ValidationError("key", "message"));
+    		}
+    	};
+    	
+    	ValidationRule rule = ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule");
+    	
+    	Assert.assertNotNull(rule);
+    	
+    	List<ValidationError> errors = rule.apply(null, null);
+    	Assert.assertNotNull(errors);
+    	Assert.assertEquals(errors.size(), 1);
+    	Assert.assertEquals(errors.get(0).getKey(), "key");
+    	Assert.assertEquals(errors.get(0).getMessage(), "message");
+    }
+    
+    @Test(expectedExceptions = NoSuchMethodException.class)
+    public void testLookupValidationRuleNonExistentMethod() throws Exception {
+
+    	Object target = new Object();
+    	
+    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule");
+    	
+    }
+    
+    @Test(expectedExceptions = NoSuchMethodException.class)
+    public void testLookupValidationRuleWrongSignature() throws Exception {
+    	
+    	Object target = new Object() {
+    		@SuppressWarnings("unused")
+			public List<ValidationError> testLookupValidationRule(String s) {
+    			return CollectionSupport.list(new ValidationError("key", "message"));
+    		}
+    	};
+    	
+    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule");
+    	
+    }
+    
+    @Test(expectedExceptions = IllegalAccessException.class)
+    public void testLookupValidationRuleNotPublic() throws Exception {
+    	
+    	Object target = new Object() {
+    		@SuppressWarnings("unused")
+			private List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
+    			return CollectionSupport.list(new ValidationError("key", "message"));
+    		}
+    	};
+    	
+    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule");
+    	
+    }
+
 }

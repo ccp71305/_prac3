@@ -9,4 +9,5 @@ public interface ValidationRule extends Serializable {
 
     List<ValidationError> apply(Contract contract, ValidationContext validationContext)
         throws Exception;
+    
 }
