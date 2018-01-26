@@ -12,6 +12,7 @@ import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.WebTarget;
+import java.lang.reflect.Parameter;
 
 @Singleton
 @Slf4j
@@ -20,12 +21,16 @@ public class AuthClient {
 
     private final ServiceDefinition definition;
     private final Client client;
+    private final ParameterStoreLookup parameterStoreLookup;
     private Token token;
 
     @Inject
-    public AuthClient(Client client, @Named(SERVICE_KEY) ServiceDefinition definition) {
+    public AuthClient(Client client,
+                      @Named(SERVICE_KEY) ServiceDefinition definition,
+                      ParameterStoreLookup parameterStoreLookup) {
         this.client = client;
         this.definition = definition;
+        this.parameterStoreLookup = parameterStoreLookup;
         newToken();
     }
 
@@ -40,8 +45,8 @@ public class AuthClient {
             WebTarget target = client.target(definition.getUri() + "/network/auth");
             token = target.request()
                     .header("grant_type", "client_credentials")
-                    .header("client_id", definition.getClientId())
-                    .header("client_secret", definition.getClientSecret())
+                    .header("client_id", parameterStoreLookup.lookup(definition.getClientId()))
+                    .header("client_secret", parameterStoreLookup.lookup(definition.getClientSecret()))
                     .get(Token.class);
             log.info("Get call: " + definition.getUri() + " in (ms): " + (System.currentTimeMillis() - start));
             return true;

@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.config.ConfigProcessingServerCommand;
+import io.dropwizard.cli.CheckCommand;
 import io.dropwizard.configuration.ConfigurationFactory;
 import io.dropwizard.servlets.tasks.LogConfigurationTask;
 import io.dropwizard.setup.Bootstrap;
