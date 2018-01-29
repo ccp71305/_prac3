@@ -28,6 +28,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -183,10 +184,10 @@ public class Contract implements Versioned, Auditable {
         return (effectiveFrom != null) == (effectiveUntil != null);
     }
 
-    @ValidationMethod(message = "Contract could contain only one commitment with type FAK")
+    @ValidationMethod(message = "Contract could contain only one term with type FAK.")
     @JsonIgnore
     @DynamoDBIgnore
-    public boolean isCommitmentListValid() {
+    public boolean isCommitmentListWithMaxOneFAK() {
         if (commitments != null && !commitments.isEmpty()) {
             final long fakTypeCount = commitments.stream()
                     .map(Commitment::getRateType)
@@ -195,6 +196,18 @@ public class Contract implements Versioned, Auditable {
             return fakTypeCount <= 1;
         }
         return true;
+    }
+
+    @ValidationMethod(message = "A named account cannot appear in multiple account terms.")
+    @JsonIgnore
+    @DynamoDBIgnore
+    public boolean isCommitmentListWithDistinctAccounts() {
+        return commitments == null ||
+                commitments.isEmpty() ||
+                commitments.stream()
+                        .map(Commitment::getAccountKey)
+                        .filter(StringUtils::isNotBlank)
+                        .allMatch(new HashSet<>()::add);
     }
 
     @Override

@@ -129,7 +129,7 @@ public class ContractRecordParserTest {
         ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
 
         //then
-        assertFailure(processedRecord, ExcelErrorMessages.NO_COMMITMENTS);
+        assertFailure(processedRecord, ExcelErrorMessages.NO_TERMS);
     }
 
     @Test

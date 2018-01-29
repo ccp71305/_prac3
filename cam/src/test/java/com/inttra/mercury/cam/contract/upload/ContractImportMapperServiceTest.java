@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
 import com.inttra.mercury.cam.excel.contract.ContractExcelRow;
@@ -19,10 +20,16 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.time.LocalDate;
+import java.util.AbstractMap;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,11 +38,13 @@ import static org.mockito.BDDMockito.given;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ContractImportMapperServiceTest {
-    private static final String CARRIER_SCAC = "123";
+    private static final String CARRIER_SCAC1 = "123";
+    private static final String CARRIER_SCAC2 = "124";
+    private static final int CARRIER_ID1 = 199;
+    private static final int CARRIER_ID2 = 152;
     private static final int DEFAULT_AMOUNT_OF_ROWS = 5;
     private static final int GLOBAL_PARTICIPANT_ID = 123;
     private static final User USER = User.builder().companyId(GLOBAL_PARTICIPANT_ID).build();
-    private static final int CARRIER_ID = 199;
 
     @Mock
     private CachingCompanyToParticipantResolver companyToParticipantResolver;
@@ -49,13 +58,36 @@ public class ContractImportMapperServiceTest {
     @InjectMocks
     private ContractImportMapperService contractImportMapperService;
 
+    private final Map<String, Integer> carrierIdByScac = Stream.of(
+            new AbstractMap.SimpleEntry<>(CARRIER_SCAC1, CARRIER_ID1),
+            new AbstractMap.SimpleEntry<>(CARRIER_SCAC2, CARRIER_ID2))
+            .collect(Collectors.toMap(AbstractMap.SimpleEntry::getKey, AbstractMap.SimpleEntry::getValue));
+
+    private final Map<Integer, Boolean> validityByCarrierId = Stream.of(
+            new AbstractMap.SimpleEntry<>(CARRIER_ID1, true),
+            new AbstractMap.SimpleEntry<>(CARRIER_ID2, false))
+            .collect(Collectors.toMap(AbstractMap.SimpleEntry::getKey, AbstractMap.SimpleEntry::getValue));
+
     @Before
     public void setUp() throws Exception {
         given(companyToParticipantResolver.getGlobalParticipantId(any()))
                 .willReturn(GLOBAL_PARTICIPANT_ID);
 
         given(networkParticipantServiceClient.findNetworkParticipantByScac(any()))
-                .willReturn(Optional.of(NetworkParticipant.builder().name("Carrier " + CARRIER_SCAC).id(CARRIER_ID).build()));
+                .willAnswer(invocationOnMock -> {
+                    String scac = invocationOnMock.getArgument(0);
+                    return Optional.of(NetworkParticipant.builder().name("Carrier " + scac).id(carrierIdByScac.get(scac)).build());
+                });
+
+        given(networkParticipantServiceClient.verifyConnectionBetweenParticipants(any(), any(), any()))
+                .willAnswer(invocationOnMock -> {
+                    List<Integer> carrierIds = invocationOnMock.getArgument(2);
+                    return carrierIds.stream()
+                            .collect(Collectors.toMap(id -> id, validityByCarrierId::get));
+                });
+
+        given(customerService.getByAlias(any(), any()))
+                .willReturn(Optional.of(Customer.builder().customerKey("Key").build()));
     }
 
     @Test
@@ -77,7 +109,7 @@ public class ContractImportMapperServiceTest {
     public void shouldDetectInvalidContracts() {
         //given
         List<ProcessedRecord<ContractExcelRow>> contractExcelRows = IntStream.rangeClosed(1, DEFAULT_AMOUNT_OF_ROWS)
-                .mapToObj(i -> new ProcessedRecord<>(i, createValidContractExcelRow(Integer.toString(i)), Arrays.asList()))
+                .mapToObj(i -> new ProcessedRecord<>(i, createValidContractExcelRow(Integer.toString(i)), Collections.emptyList()))
                 .collect(toList());
         contractExcelRows.get(0).getBean().setEffectiveFrom(LocalDate.of(2018, 1, 1));
         contractExcelRows.get(0).getBean().setEffectiveUntil(LocalDate.of(2017, 1, 1));
@@ -99,12 +131,12 @@ public class ContractImportMapperServiceTest {
     public void shouldDetectDuplicateContracts() {
         //given
         List<ProcessedRecord<ContractExcelRow>> contractExcelRows = IntStream.rangeClosed(1, DEFAULT_AMOUNT_OF_ROWS)
-                .mapToObj(i -> new ProcessedRecord<>(i, createValidContractExcelRow(Integer.toString(i)), Arrays.asList()))
+                .mapToObj(i -> new ProcessedRecord<>(i, createValidContractExcelRow(Integer.toString(i)), Collections.emptyList()))
                 .collect(toList());
         contractExcelRows.add(new ProcessedRecord<>(
                 DEFAULT_AMOUNT_OF_ROWS + 1,
                 createValidContractExcelRow(Integer.toString(DEFAULT_AMOUNT_OF_ROWS)),
-                Arrays.asList()));
+                Collections.emptyList()));
 
         //when
         List<ProcessedRecord<Contract>> contracts = contractImportMapperService.map(USER, contractExcelRows);
@@ -114,7 +146,46 @@ public class ContractImportMapperServiceTest {
 
         List<String> errors = contracts.get(DEFAULT_AMOUNT_OF_ROWS - 1).getErrors();
         assertThat(errors.size()).isEqualTo(1);
-        assertThat(errors.get(0)).isEqualTo(String.format("Duplicate contracts found on rows %s.", DEFAULT_AMOUNT_OF_ROWS + 1));
+        assertThat(errors.get(0)).isEqualTo(String.format("Duplicate contracts found on row(s) %s", DEFAULT_AMOUNT_OF_ROWS + 1));
+    }
+
+    @Test
+    public void shouldDetectNoConnectionToCarrier() {
+        //given
+        List<ProcessedRecord<ContractExcelRow>> contractExcelRows = IntStream.rangeClosed(1, DEFAULT_AMOUNT_OF_ROWS)
+                .mapToObj(i -> new ProcessedRecord<>(i, createValidContractExcelRow(Integer.toString(i)), Collections.emptyList()))
+                .collect(toList());
+        contractExcelRows.get(0).getBean().setCarrierScac(CARRIER_SCAC2);
+
+        //when
+        List<ProcessedRecord<Contract>> contracts = contractImportMapperService.map(USER, contractExcelRows);
+
+        //then
+        assertThat(contracts.size()).isEqualTo(DEFAULT_AMOUNT_OF_ROWS);
+
+        List<String> errors = contracts.get(0).getErrors();
+        assertThat(errors.size()).isEqualTo(1);
+        assertThat(errors.get(0)).isEqualTo("Carrier is invalid.");
+        contracts.stream().skip(1).forEach(record -> assertThat(record.getErrors()).isEmpty());
+    }
+
+    @Test
+    public void shouldDetectNACInMultipleCommitments() {
+        //given
+        List<ProcessedRecord<ContractExcelRow>> contractExcelRows = IntStream.rangeClosed(1, DEFAULT_AMOUNT_OF_ROWS)
+                .mapToObj(i -> new ProcessedRecord<>(i, createValidContractExcelRow(Integer.toString(i)), Arrays.asList()))
+                .collect(toList());
+        contractExcelRows.get(0).getBean().getCommitments().add(new ContractExcelRow.Commitment(RateType.NAC, 2, "The Account."));
+
+        //when
+        List<ProcessedRecord<Contract>> contracts = contractImportMapperService.map(USER, contractExcelRows);
+
+        //then
+        assertThat(contracts.size()).isEqualTo(DEFAULT_AMOUNT_OF_ROWS );
+
+        List<String> errors = contracts.get(0).getErrors();
+        assertThat(errors.size()).isEqualTo(1);
+        assertThat(errors.get(0)).isEqualTo("commitmentListWithDistinctAccounts: A named account cannot appear in multiple account terms.");
     }
 
     @Test
@@ -137,21 +208,21 @@ public class ContractImportMapperServiceTest {
 
     private ContractExcelRow createValidContractExcelRow(String contractNumber) {
         return ContractExcelRow.builder()
-                .carrierScac(CARRIER_SCAC)
+                .carrierScac(CARRIER_SCAC1)
                 .comment("No comment")
                 .contractId(contractNumber)
                 .effectiveFrom(LocalDate.of(2018, 1, 1))
                 .effectiveUntil(LocalDate.of(2019, 1, 1))
-                .commitments(Arrays.asList(new ContractExcelRow.Commitment(RateType.FAK, 2, "")))
+                .commitments(new ArrayList<>(Collections.singletonList(new ContractExcelRow.Commitment(RateType.NAC, 2, "The Account."))))
                 .build();
     }
 
     private Contract createContractFrom(ContractExcelRow contractExcelRow) {
         Contract contract = Contract.builder()
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
-                .carrierName("Carrier " + CARRIER_SCAC)
+                .carrierName("Carrier " + CARRIER_SCAC1)
                 .contractNumber(contractExcelRow.getContractId())
-                .carrierParticipantId(CARRIER_ID)
+                .carrierParticipantId(CARRIER_ID1)
                 .comments(contractExcelRow.getComment())
                 .effectiveFrom(contractExcelRow.getEffectiveFrom())
                 .effectiveUntil(contractExcelRow.getEffectiveUntil())

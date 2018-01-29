@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 
 @Singleton
 public class ContractImportMapperService {
+    private static final String CONNECTION_CARRIER_TYPE = "carrier";
     private final CachingCompanyToParticipantResolver companyToParticipantResolver;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final CustomerService customerService;
@@ -48,12 +49,48 @@ public class ContractImportMapperService {
         List<ProcessedRecord<Contract>> contracts = contractExcelRows.stream()
                 .map(contractExcelRow -> createContract(contractExcelRow, globalParticipantId))
                 .collect(Collectors.toList());
-
-        checkForDuplicates(contracts);
+        if (hasErrors(contracts)) {
+            return contracts;
+        }
 
         validateWithBeanAnnotations(contracts);
+        if (hasErrors(contracts)) {
+            return contracts;
+        }
+
+        checkForDuplicates(contracts);
+        if (hasErrors(contracts)) {
+            return contracts;
+        }
+
+        if (!contracts.isEmpty()) {
+            verifyConnections(globalParticipantId, contracts);
+        }
 
         return contracts;
+    }
+
+    private boolean hasErrors(List<ProcessedRecord<Contract>> contracts) {
+        return contracts.stream().anyMatch(contract -> !contract.getErrors().isEmpty());
+    }
+
+    private void verifyConnections(Integer globalParticpantId, List<ProcessedRecord<Contract>> contracts) {
+        List<Integer> carrierIds = contracts.stream()
+                .map(ProcessedRecord::getBean)
+                .map(Contract::getCarrierParticipantId)
+                .distinct()
+                .collect(Collectors.toList());
+
+        Map<Integer, Boolean> validityByCarrierId = networkParticipantServiceClient.verifyConnectionBetweenParticipants(
+                globalParticpantId,
+                CONNECTION_CARRIER_TYPE,
+                carrierIds);
+
+        for (ProcessedRecord<Contract> processedRecord : contracts) {
+            if (!validityByCarrierId.get(processedRecord.getBean().getCarrierParticipantId())) {
+                processedRecord.getErrors().add(ErrorMessages.CARRIER_INVALID);
+            }
+        }
     }
 
     private void validateWithBeanAnnotations(List<ProcessedRecord<Contract>> records) {

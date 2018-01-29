@@ -56,7 +56,7 @@ public class ContractRecordParser {
             ContractExcelRow.Commitment commitment = parseCommitment(rateTypeRaw, mqcRaw, accountAlias, errors);
             commitments.add(commitment);
         }
-        if (commitments.isEmpty()) errors.add(ExcelErrorMessages.NO_COMMITMENTS);
+        if (commitments.isEmpty()) errors.add(ExcelErrorMessages.NO_TERMS);
         return commitments;
     }
 

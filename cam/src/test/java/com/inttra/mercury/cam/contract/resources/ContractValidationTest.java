@@ -202,8 +202,8 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(new ValidationError(
-                        "commitmentListValid",
-                        "Contract could contain only one commitment with type FAK"),
+                        "commitmentListWithMaxOneFAK",
+                        "Contract could contain only one term with type FAK."),
                 new ValidationError(
                         "commitments[1].accountKeySetForNAC",
                         "accountKey is required for rate type of NAC")
