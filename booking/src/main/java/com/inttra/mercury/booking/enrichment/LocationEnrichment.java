@@ -33,10 +33,9 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
         NetworkParticipant networkParticipant =
             platformService.resolveInttraId(ownerInttraCompanyId);
 
-        if (contract.getTransaction() != null && contract.getTransaction().getTransactionLocationIdentifiers() != null) {
+        if (contract.getTransactionLocationIdentifiers() != null) {
         	List<LocationAdditionalInfo> locationAdditionalInfoList =
         			contract
-        			.getTransaction()
         			.getTransactionLocationIdentifiers()
         			.stream()
         			.map(locInfo -> getAdditionalInfo(locInfo, networkParticipant.getId()))

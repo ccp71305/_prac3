@@ -8,7 +8,6 @@ import java.util.stream.Collectors;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
@@ -28,8 +27,7 @@ public class OptionalValidations {
 			BookingRequestContract request = (BookingRequestContract)contract;
 
 			List<BRReference> refs = Optional.of(request)
-					.map(BookingRequestContract::getTransaction)
-					.map(BRTransaction::getReferences)
+					.map(BookingRequestContract::getReferences)
 					.map(x -> x.stream()
 							.filter(y -> y.getReferenceType() == BRReferenceType.ContractNumber || y.getReferenceType() == BRReferenceType.FreightTariffNumber)
 							.collect(Collectors.toList()))

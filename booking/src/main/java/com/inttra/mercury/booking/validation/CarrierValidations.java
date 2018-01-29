@@ -22,7 +22,7 @@ public class CarrierValidations {
                         messages.resolveMessage(
                             "",
                             MessageSupport.newELContext("input", contract, "context", validationContext))));
-            } else if (contract.getBookingId() != null) {
+            } else if (contract.getInttraReference() != null) {
                 errors.add(
                     new ValidationError(
                         "CV-2",

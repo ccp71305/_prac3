@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.service;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.Party;
@@ -26,8 +25,7 @@ public class PartyLocatorTest {
         BRTransactionParty transactionParty = new BRTransactionParty();
         transactionParty.setRole(BRTransactionPartyRole.Carrier);
         transactionParty.setPartyINTTRACompanyId(carrierId);
-        input.setTransaction(new BRTransaction());
-        input.getTransaction().addTransactionParty(transactionParty);
+        input.addTransactionParty(transactionParty);
 
         PartyLocator partyLocator = new PartyLocator(platformService);
 
@@ -53,8 +51,7 @@ public class PartyLocatorTest {
         BRTransactionParty transactionParty = new BRTransactionParty();
         transactionParty.setRole(BRTransactionPartyRole.Carrier);
         transactionParty.setPartyINTTRACompanyId(carrierId);
-        input.setTransaction(new BRTransaction());
-        input.getTransaction().addTransactionParty(transactionParty);
+        input.addTransactionParty(transactionParty);
 
         PartyLocator partyLocator = new PartyLocator(platformService);
 
@@ -81,9 +78,7 @@ public class PartyLocatorTest {
         BRTransactionParty transactionParty2 = new BRTransactionParty();
         transactionParty2.setRole(BRTransactionPartyRole.Booker);
         transactionParty2.setPartyINTTRACompanyId(aliasOwner);
-
-        input.setTransaction(new BRTransaction());
-        input.getTransaction().addTransactionParty(transactionParty);
+        input.addTransactionParty(transactionParty);
 
         PartyLocator partyLocator = new PartyLocator(platformService);
 
@@ -104,8 +99,7 @@ public class PartyLocatorTest {
         BRTransactionParty transactionParty = new BRTransactionParty();
         transactionParty.setRole(BRTransactionPartyRole.Carrier);
         transactionParty.setPartyAlias(carrierScac);
-        input.setTransaction(new BRTransaction());
-        input.getTransaction().addTransactionParty(transactionParty);
+        input.addTransactionParty(transactionParty);
 
         PartyLocator partyLocator = new PartyLocator(platformService);
 
@@ -137,10 +131,15 @@ public class PartyLocatorTest {
         BRTransactionParty transactionParty = new BRTransactionParty();
         transactionParty.setRole(BRTransactionPartyRole.Carrier);
         transactionParty.setPartyAlias(carrierAlias);
-        input.setTransaction(new BRTransaction());
-        input.getTransaction().addTransactionParty(transactionParty);
+        input.addTransactionParty(transactionParty);
+
 
         PartyLocator partyLocator = new PartyLocator(platformService);
+
+        transactionParty = new BRTransactionParty();
+        transactionParty.setRole(BRTransactionPartyRole.Booker);
+        transactionParty.setPartyINTTRACompanyId(aliasOwner);
+        input.addTransactionParty(transactionParty);
 
         Party carrier = partyLocator.resolveParty(transactionParty,aliasOwner);
 

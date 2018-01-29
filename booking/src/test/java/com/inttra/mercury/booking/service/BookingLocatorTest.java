@@ -17,18 +17,18 @@ import com.inttra.mercury.util.CollectionSupport;
 public class BookingLocatorTest {
 
     @Test
-    public void testGetBookingWithBookingId() throws Exception {
+    public void testGetBookingWithInttraReference() throws Exception {
 
-        String bookingId = TestSupport.genRandomString("BOOKING_");
+        String inttraReference = TestSupport.genRandomString("BOOKING_");
 
         BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
-        Mockito.when(input.getBookingId()).thenReturn(bookingId);
+        Mockito.when(input.getInttraReference()).thenReturn(inttraReference);
         Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.REQUEST);
 
         BookingDetail detail = Mockito.mock(BookingDetail.class);
         
         BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
-        Mockito.when(bookingDetailDao.findByBookingId(Mockito.eq(bookingId))).thenReturn(CollectionSupport.list(detail));
+        Mockito.when(bookingDetailDao.findByBookingId(Mockito.eq(inttraReference))).thenReturn(CollectionSupport.list(detail));
 
         BookingLocator locator = new BookingLocator(bookingDetailDao);
 
@@ -36,8 +36,8 @@ public class BookingLocatorTest {
 
         Assert.assertNotNull(booking);
 
-        Mockito.verify(input).getBookingId();
-        Mockito.verify(bookingDetailDao).findByBookingId(Mockito.eq(bookingId));
+        Mockito.verify(input).getInttraReference();
+        Mockito.verify(bookingDetailDao).findByBookingId(Mockito.eq(inttraReference));
         Mockito.verifyNoMoreInteractions(bookingDetailDao, input);
     }
 
@@ -46,15 +46,15 @@ public class BookingLocatorTest {
         expectedExceptionsMessageRegExp =
             "The INTTRA Reference .* provided with the incoming transaction is invalid."
     )
-    public void testGetBookingWithBookingIdNotFound() throws Exception {
+    public void testGetBookingWithInttraReferenceNotFound() throws Exception {
 
-        String bookingId = TestSupport.genRandomString("BOOKING_");
+        String inttraReference = TestSupport.genRandomString("BOOKING_");
 
         BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
-        Mockito.when(bookingDetailDao.findByBookingId(Mockito.eq(bookingId))).thenReturn(CollectionSupport.list());
+        Mockito.when(bookingDetailDao.findByBookingId(Mockito.eq(inttraReference))).thenReturn(CollectionSupport.list());
 
         BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
-        Mockito.when(input.getBookingId()).thenReturn(bookingId);
+        Mockito.when(input.getInttraReference()).thenReturn(inttraReference);
         Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.REQUEST);
 
         BookingLocator locator = new BookingLocator(bookingDetailDao);
@@ -97,7 +97,7 @@ public class BookingLocatorTest {
 
         Assert.assertNotNull(booking);
 
-        Mockito.verify(confirmContract).getBookingId();
+        Mockito.verify(confirmContract).getInttraReference();
         Mockito.verify(confirmContract).getBookingStateValue();
         Mockito.verify(confirmContract).getCarrierReferenceNumber();
         Mockito.verify(bookingDetailDao)
@@ -134,7 +134,7 @@ public class BookingLocatorTest {
 
         Assert.assertNull(booking);
 
-        Mockito.verify(confirmContract).getBookingId();
+        Mockito.verify(confirmContract).getInttraReference();
         Mockito.verify(confirmContract).getBookingStateValue();
         Mockito.verify(confirmContract).getCarrierReferenceNumber();
         Mockito.verify(bookingDetailDao)
@@ -182,7 +182,7 @@ public class BookingLocatorTest {
 
         Assert.assertNotNull(booking);
         
-        Mockito.verify(requestContract).getBookingId();
+        Mockito.verify(requestContract).getInttraReference();
         Mockito.verify(requestContract).getBookingStateValue();
         Mockito.verify(requestContract).getShipmentId();
         Mockito.verify(bookingDetailDao)
@@ -220,7 +220,7 @@ public class BookingLocatorTest {
 
         Assert.assertNull(booking);
 
-        Mockito.verify(requestContract).getBookingId();
+        Mockito.verify(requestContract).getInttraReference();
         Mockito.verify(requestContract).getBookingStateValue();
         Mockito.verify(requestContract).getShipmentId();
         Mockito.verify(bookingDetailDao)
@@ -324,7 +324,7 @@ public class BookingLocatorTest {
         Assert.assertNotNull(active);
         Assert.assertEquals(active.getBookingId(), bookingId1);
         
-        Mockito.verify(requestContract).getBookingId();
+        Mockito.verify(requestContract).getInttraReference();
         Mockito.verify(requestContract).getBookingStateValue();
         Mockito.verify(requestContract).getShipmentId();
         Mockito.verify(bookingDetailDao)

@@ -1,16 +1,32 @@
 package com.inttra.mercury.booking.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
+import com.inttra.mercury.booking.model.request.artifacts.BRCharge;
+import com.inttra.mercury.booking.model.request.artifacts.BREquipment;
+import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
+import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import java.util.stream.Collectors;
 import javax.validation.Valid;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.inttra.mercury.booking.model.request.artifacts.BRProperties;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -23,21 +39,117 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class BookingRequestContract implements Contract {
 
+    @JsonProperty
     @DynamoDBTypeConvertedEnum 
     private BookingRequestStateType bookingState;
 
-    @Valid
-    private BRProperties properties;
+    @JsonProperty
+    private String senderID;
+
+    @JsonProperty
+    private String payloadID;
+
+    @JsonProperty
+    private Date messageDate;
+
+    @JsonProperty
+    private Date creationDate;
+
+    @JsonProperty
+    private String inttraReference;
+
+    //@JsonProperty
+    //private String bookingId;
+
+    @JsonProperty
+    private String carrierReferenceNumber;
+
+    @JsonProperty
+    private String shipmentId;
+
+    @JsonProperty
+    private Contact transactionContact;
+
+    @JsonProperty
+    private String contractVersion;
+
+    @JsonProperty
+    private BigInteger totalEquipmentCount;
+
+    @JsonProperty
+    private BigInteger totalPackageCount;
+
+    @JsonProperty
+    private Weight totalGrossWeight;
+
+    @JsonProperty
+    private Volume totalGrossVolume;
+
+    @JsonProperty
+    private Boolean cargoHazardousIndicator;
+
+    @JsonProperty
+    private Boolean cargoControlledEnvironmentIndicator;
+
+    @JsonProperty
+    private Boolean cargoEnvironmentalPollutantIndicator;
+
+    @JsonProperty
+    private Boolean cargoOutofGaugeIndicator;
+
+    @JsonProperty
+    @DynamoDBTypeConvertedEnum
+    private MoveType moveType;
+
+    @JsonProperty
+    @DynamoDBTypeConvertedEnum
+    private ServiceType serviceType;
+
+    @JsonProperty
+    private ManifestFiler complianceDetails;
+
+    @JsonProperty
+    private List<String> generalComments = new ArrayList<String>();
+
+    @JsonProperty
+    private List<String> routingInstructions = new ArrayList<String>();
 
     @Valid
-    private BRTransaction transaction;
+    @JsonProperty
+    private List<BRTransactionLocation> transactionLocations
+        = new ArrayList<BRTransactionLocation>();
 
+    @Valid
+    @JsonProperty
+    private List<BRCharge> charges = new ArrayList<BRCharge>();
+
+    @Valid
+    @JsonProperty
+    private List<BRReference> references = new ArrayList<BRReference>();
+
+    @Valid
+    @JsonProperty
+    private List<BRTransactionParty> parties = new ArrayList<BRTransactionParty>();
+
+    @Valid
+    @JsonProperty
+    private List<BRLeg> transportLegs = new ArrayList<BRLeg>();
+
+    @Valid
+    @JsonProperty
+    private List<CargoLine> cargoLines = new ArrayList<CargoLine>();
+
+    @Valid
+    @JsonProperty
+    private List<BREquipment> equipments = new ArrayList<BREquipment>();
+
+    @JsonProperty
     private boolean perContainerReleaseFlag;
 
     @DynamoDBIgnore
     @JsonIgnore
     public Optional<BRTransactionParty> getSinglePartyOfType(PartyRole pr) {
-        return this.transaction.getParties().stream().filter(x -> x.getPartyRole() == pr).findFirst();
+        return this.getParties().stream().filter(x -> x.getPartyRole() == pr).findFirst();
     }
 
     @DynamoDBIgnore
@@ -80,23 +192,6 @@ public class BookingRequestContract implements Contract {
         return null;
     }
 
-    @Override
-    @DynamoDBIgnore
-    @JsonIgnore
-    public String getBookingId() {
-        return this.properties.getBookingId();
-    }
-
-    @Override
-    @DynamoDBIgnore
-    @JsonIgnore
-    public void setBookingId(String bookingId) {
-        if (properties == null) {
-            this.properties = new BRProperties();
-        }
-        this.properties.setBookingId(bookingId);
-    }
-
     @DynamoDBIgnore
     @JsonIgnore
     public Party getBooker() {
@@ -114,25 +209,91 @@ public class BookingRequestContract implements Contract {
         return this.getBookingState().getValue();
     }
 
-    @Override
-    @DynamoDBIgnore
-    @JsonIgnore
-    public String getCarrierReferenceNumber() {
-        return this.properties.getCarrierReferenceNumber();
-    }
-
-    @Override
-    @DynamoDBIgnore
-    @JsonIgnore
-    public String getShipmentId() {
-        return this.properties.getShipmentId();
-    }
 
     @DynamoDBIgnore
     @JsonIgnore
     public List<BRTransactionParty> getPartyList()
     {
-        return this.transaction.getParties();
+        return this.getParties();
+    }
+
+
+    public void addGeneralComment(String comment) {
+        if (this.generalComments == null) {
+            this.generalComments = new ArrayList<String>();
+        }
+        this.generalComments.add(comment);
+    }
+
+    public void addRoutingInstruction(String routingInstruction) {
+        if (this.routingInstructions == null) {
+            this.routingInstructions = new ArrayList<String>();
+        }
+        this.routingInstructions.add(routingInstruction);
+    }
+
+    public void addReference(BRReference reference) {
+        if (this.references == null) {
+            this.references = new ArrayList<BRReference>();
+        }
+        this.references.add(reference);
+    }
+
+    public void addTransactionParty(BRTransactionParty transactionParty) {
+        if (this.parties == null) {
+            this.parties = new ArrayList<BRTransactionParty>();
+        }
+        this.parties.add(transactionParty);
+    }
+
+    public void addTransportLeg(BRLeg leg) {
+        if (this.transportLegs == null) {
+            this.transportLegs = new ArrayList<BRLeg>();
+        }
+        this.transportLegs.add(leg);
+    }
+
+    public void addCargoLine(CargoLine cargoLine) {
+        if (this.cargoLines == null) {
+            this.cargoLines = new ArrayList<CargoLine>();
+        }
+        this.cargoLines.add(cargoLine);
+    }
+
+    public void addEquipment(BREquipment equipment) {
+        if (this.equipments == null) {
+            this.equipments = new ArrayList<BREquipment>();
+        }
+        this.equipments.add(equipment);
+    }
+
+    public void addCharge(BRCharge brCharge) {
+        if (this.charges == null) {
+            this.charges = new ArrayList<BRCharge>();
+        }
+        this.charges.add(brCharge);
+    }
+
+    public void addTransactionLocation(BRTransactionLocation brTransactionLocation) {
+        if (this.transactionLocations == null) {
+            this.transactionLocations = new ArrayList<BRTransactionLocation>();
+        }
+        this.transactionLocations.add(brTransactionLocation);
+    }
+
+    public List<LocationIdentifier> getTransactionLocationIdentifiers() {
+        if (this.transactionLocations == null) {
+            return null;
+        }
+        return this.transactionLocations
+            .stream()
+            .map(
+                trn ->
+                    new LocationIdentifier(
+                        trn.getLocationType().getLocationType(),
+                        trn.getIdentifierType(),
+                        trn.getIdentifierValue()))
+            .collect(Collectors.toList());
     }
 
     @DynamoDBIgnore

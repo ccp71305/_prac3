@@ -70,7 +70,7 @@ public class BookingLocator {
      */
     public Booking getBooking(String carrierId, String bookerId, Contract input) throws Exception {
 
-        String bookingId = input.getBookingId();
+        String bookingId = input.getInttraReference();
 
         if (bookingId != null) {
         	Booking booking = findByBookingId(bookingId);
