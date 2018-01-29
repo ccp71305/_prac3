@@ -79,11 +79,23 @@ public class UserResource {
         return newUser;
     }
 
+    @POST
+    @Timed
+    @Path("/{login}/resetpassword")
+    public void resetPassword(@PathParam("login") String loginName){
+        oktaUserService.resetPassword(loginName);
+    }
 
+    @POST
+    @Timed
+    @Path("/{login}/unlock")
+    public void unlockUser(@PathParam("login") String loginName){
+        oktaUserService.unlockUser(loginName);
+    }
 
     @PUT
-    @Path("/{userId}")
     @Timed
+    @Path("/{userId}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public User updateUser(User user, @PathParam("userId") int userId) {
         //ToDo: need to encrypt Client Secret

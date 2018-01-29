@@ -203,7 +203,7 @@ public class AuthResource {
 
     @GET
     @Timed
-    @Path(("/invalidate"))
+    @Path("/invalidate")
     public void invalidateToken(@HeaderParam("Authorization") String authorization) {
         tokenService.invalidateToken(authorization);
     }
