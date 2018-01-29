@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.request.types.BRTransactionLocationType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.NoArgsConstructor;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,14 +18,24 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequest
 @NoArgsConstructor
 public class HeaderLocationValidations {
     private static final MessageSupport messages = new MessageSupport("LocationValidations");
-    private List<ValidationError> errors;
-    private Contract contract;
-    private ValidationContext context;
-    private BookingRequestContract bookingRequestContract;
+    private HashMap<BRTransactionLocationType,String> userFriendlyLocationNames;
 
     public List<ValidationError> executeHeaderLocationRules(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
         BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
+        this.userFriendlyLocationNames = new HashMap<BRTransactionLocationType, String>()
+        {{
+            put(PlaceOfReceipt,"Place Of Receipt");
+            put(PlaceOfDelivery, "Place Of Delivery");
+            put(PlaceOfPayment, "Place Of Payment");
+            put(BLReleaseOffice,"BL Release Office");
+            put(GoodsOrigin, "Goods Origin");
+            put(RequestedTransshipmentLocation,"Requested Transshipment Location");
+            put(BookingOffice,"Booking Office");
+            put(ProhibitedTransshipmentLocation,"Prohibited Transshipment Location");
+        }};
+
+        //To do - Other International languages
 
         if (contract == null
                 || context == null
@@ -76,7 +87,7 @@ public class HeaderLocationValidations {
                                     "LV-2",
                                     messages.resolveMessage(
                                             "LV-2",
-                                            MessageSupport.newELContext("brTransactionLocationType", brTransactionLocationType))));
+                                            MessageSupport.newELContext("brTransactionLocationType", userFriendlyLocationNames.get(brTransactionLocationType)))));
                 }
             }
         }
