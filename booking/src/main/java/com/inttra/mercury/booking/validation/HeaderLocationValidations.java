@@ -23,7 +23,7 @@ public class HeaderLocationValidations {
     public List<ValidationError> executeHeaderLocationRules(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
         BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
-        this.userFriendlyLocationNames = new HashMap<BRTransactionLocationType,String>()
+        this.userFriendlyLocationNames = new HashMap<BRTransactionLocationType, String>()
         {{
             put(PlaceOfReceipt,"Place Of Receipt");
             put(PlaceOfDelivery, "Place Of Delivery");
@@ -34,6 +34,8 @@ public class HeaderLocationValidations {
             put(BookingOffice,"Booking Office");
             put(ProhibitedTransshipmentLocation,"Prohibited Transshipment Location");
         }};
+
+        //To do - Other International languages
 
         if (contract == null
                 || context == null
