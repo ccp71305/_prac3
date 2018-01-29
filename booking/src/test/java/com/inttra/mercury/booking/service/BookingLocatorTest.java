@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.service;
 
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -153,17 +154,23 @@ public class BookingLocatorTest {
 
         String bookingId = TestSupport.genRandomString("BOOKING_");
         
-        BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+        BookingDetail detail0 = Mockito.mock(BookingDetail.class,Mockito.RETURNS_DEEP_STUBS);
+
         Mockito.when(detail0.getBookingId()).thenReturn(bookingId);
         Mockito.when(detail0.getBookerId()).thenReturn(bookerId);
         Mockito.when(detail0.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
+
         
         BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
         Mockito.when(requestContract.getShipmentId()).thenReturn(shipmentId);
         Mockito.when(requestContract.getBookerId()).thenReturn(bookerId);
         Mockito.when(requestContract.getBookingStateValue()).thenReturn(BookingState.REQUEST);
-        
-        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        Mockito.when(requestContract.getBookingState()).thenReturn(BookingRequestStateType.BookingRequest);
+
+
+
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class,Mockito.RETURNS_DEEP_STUBS);
         Mockito.when(
             bookingDetailDao.findBySubmitterIdAndShipmentId(
                 Mockito.eq(bookerId), Mockito.eq(shipmentId)))
@@ -182,6 +189,7 @@ public class BookingLocatorTest {
             .findBySubmitterIdAndShipmentId(
                 Mockito.eq(bookerId), Mockito.eq(shipmentId));
         Mockito.verify(detail0).getBookingId();
+        Mockito.verify(detail0).getState();
         Mockito.verifyNoMoreInteractions(bookingDetailDao, detail0, requestContract);
 
     }

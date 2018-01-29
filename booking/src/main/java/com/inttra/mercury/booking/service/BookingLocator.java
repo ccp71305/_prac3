@@ -106,6 +106,12 @@ public class BookingLocator {
             String shipmentId = input.getShipmentId();
             if (bookerId != null && shipmentId != null) {
             	List<Booking> bookings = findByBookerIdAndShipmentId(bookerId, shipmentId);
+
+                // Get only active bookings when shipmentId is provided.
+            	bookings = bookings.stream()
+                    .filter(x -> x.calcState().isActive())
+                    .collect(Collectors.toList());
+
             	if (bookings.isEmpty()) {
                     return null;
                 } else if (bookings.size() == 1) {
