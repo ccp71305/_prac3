@@ -107,6 +107,10 @@ public class ClientResource {
 
         Client client = this.getClient(clientId);
 
+        if (null == client) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+
         if(Strings.isNullOrEmpty(client.getEmailAddress())) {
             throw new WebApplicationException(MISSING_EMAIL_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
         }
