@@ -1,9 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
 import com.inttra.mercury.booking.service.BookingServiceTest;
@@ -20,6 +18,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingRequest;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.PartnerAlias;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.UNLOC;
 import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.GoodsOrigin;
 import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.PlaceOfDelivery;
@@ -161,6 +160,32 @@ public class HeaderLocationValidationsTest {
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getKey().equals("LV-5")).collect(Collectors.toList());
+        Assert.assertEquals(errors.size(), 0);
+    }
+
+
+    @Test
+    public void invalidAlias() throws Exception {
+        BRTransactionLocation brTransactionLocation = new BRTransactionLocation();
+        brTransactionLocation.setLocationType(GoodsOrigin);
+        brTransactionLocation.setIdentifierType(PartnerAlias);
+        brTransactionLocation.setIdentifierValue("111111");
+        List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
+        brTransactionLocations.add(brTransactionLocation);
+        bookingRequestContract.setBookingState(BookingRequest);
+        BookingServiceTest bookingServiceTest = new BookingServiceTest();
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null);
+        List<ValidationError> errors =
+                validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getKey().equals("LV-6")).collect(Collectors.toList());
+        Assert.assertEquals(errors.size(), 1);
+        System.out.println(errors.get(0).getMessage());
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441);
+        errors =
+                validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getKey().equals("LV-6")).collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 0);
     }
 }

@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
 import com.inttra.mercury.booking.model.request.types.BRTransactionLocationType;
+import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.NoArgsConstructor;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import java.util.Iterator;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.UNLOC;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.PartnerAlias;
 import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.*;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingCancellation;
 
@@ -55,7 +57,7 @@ public class HeaderLocationValidations {
         checkLocationTypeCount(bookingRequestContract,errors);
         placeOfReceiptIsRequired(bookingRequestContract,errors);
         placeOfDeliveryIsRequired(bookingRequestContract,errors);
-        invalidUNLoc(bookingRequestContract,errors, context);
+        //validateResolvedLocationIdentifiers(bookingRequestContract,errors, context);
         return errors;
     }
 
@@ -136,6 +138,7 @@ public class HeaderLocationValidations {
     }
 
     //215020 -- Error Code for invalid UNLOC Code
+    //221023 -- Error Code for invalid Alias
     private void invalidUNLoc(BookingRequestContract bookingRequestContract, List<ValidationError> errors, ValidationContext context) {
         List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransactionLocations();
         Set<BRTransactionLocationType> validSet
@@ -153,28 +156,35 @@ public class HeaderLocationValidations {
                 List<BRTransactionLocation> currentLocation = getSpecificLocationType(brTransactionLocations, brTransactionLocationType);
                 if(currentLocation.size() == 1 && currentLocation.get(0).getIdentifierType() != null) {
                     LocationIdentifierType identifierType = currentLocation.get(0).getIdentifierType();
-                    String valueUNLOC = currentLocation.get(0).getIdentifierValue();
+                    String identifierValue = currentLocation.get(0).getIdentifierValue();
                     Set<LocationAdditionalInfo> resolvedLocations = new HashSet<>(context.getTransactionLocationAddInfoList());
-                    if(identifierType == UNLOC && resolvedLocations.isEmpty())
+                    String errorKey = "";
+                    if (identifierType == UNLOC) {
+                        errorKey="LV-5";
+                    }
+                    else if (identifierType == PartnerAlias) {
+                        errorKey="LV-6";
+                    }
+                    if(resolvedLocations.isEmpty())
                     {
                         errors.add(
                                 new ValidationError(
-                                        "LV-5",
+                                        errorKey,
                                         messages.resolveMessage(
-                                                "LV-5",
-                                                MessageSupport.newELContext("brTransactionLocationType", brTransactionLocationType, "valueUNLOC", valueUNLOC))));
+                                                errorKey,
+                                                MessageSupport.newELContext("brTransactionLocationType", brTransactionLocationType, "identifierValue", identifierValue))));
                     }
-                    else if (identifierType == UNLOC && !resolvedLocations.isEmpty()) {
+                    else if (!resolvedLocations.isEmpty()) {
                         for (Iterator<LocationAdditionalInfo> iterator = resolvedLocations.iterator(); iterator.hasNext(); ) {
                             LocationAdditionalInfo locationAdditionalInfo = iterator.next();
                             if (locationAdditionalInfo.getLocationType().name().equals(brTransactionLocationType.name())) {
                                 if (locationAdditionalInfo.getNetworkLocationId() == null) {
                                     errors.add(
                                             new ValidationError(
-                                                    "LV-5",
+                                                    errorKey,
                                                     messages.resolveMessage(
-                                                            "LV-5",
-                                                            MessageSupport.newELContext("brTransactionLocationType", brTransactionLocationType, "valueUNLOC", valueUNLOC))));
+                                                            errorKey,
+                                                            MessageSupport.newELContext("brTransactionLocationType", brTransactionLocationType, "identifierValue", identifierValue))));
                                 }
                             }
                         }
