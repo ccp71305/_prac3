@@ -18,11 +18,13 @@ import org.elasticsearch.index.query.TermQueryBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortOrder;
 
+import static org.apache.commons.lang3.StringUtils.trimToNull;
+
 @Singleton
 @Slf4j
 public class CustomerSearchService {
-    public static final String PREFIX_MATCHER = ".prefix";
-    public static final String WHITESPACE_CHARACTER = " ";
+    private static final String PREFIX_MATCHER = ".prefix";
+    private static final String WHITESPACE_CHARACTER = " ";
     private final CachingCompanyToParticipantResolver companyToParticipantResolver;
     private final ElasticSearchRepository elasticSearchRepository;
     private final InttraSecurityContext userContext;
@@ -44,7 +46,9 @@ public class CustomerSearchService {
         TermQueryBuilder tenantQuery = QueryBuilders.termQuery("globalManagingParticipantId", globalParticipantId);
         BoolQueryBuilder mainQuery = QueryBuilders.boolQuery()
                 .filter(tenantQuery);
-        if (StringUtils.isNotBlank(input)) {
+
+        input = trimToNull(input);
+        if (input != null) {
             BoolQueryBuilder inputSearchQuery = QueryBuilders.boolQuery()
                     .should(getMatchQuery("name", input))
                     .should(getMatchQuery("alias", input));

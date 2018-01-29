@@ -71,10 +71,6 @@ public class ElasticSearchCommand extends ConfiguredCommand<ContainerAllocationC
         ImmutableMap<String, Object> dest = ImmutableMap.of("index", destIndex);
         Reindex reindex1 = new Reindex.Builder(source, dest)
                 .waitForCompletion(true)
-                .script(ImmutableMap.of(
-                        "lang", "painless",
-                        "inline", "ctx._id = ctx._source['customerKey']"
-                ))
                 .build();
         jestExecute(reindex1);
         log.info("Done reindexing " + sourceIndex + " -> " + destIndex);
