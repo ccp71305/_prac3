@@ -33,39 +33,32 @@ import javax.inject.Singleton;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
+
 @Singleton
 public class BookingService {
 
+  public static final String INTTRA_ALIAS_OWNER = "1000";
+
   private static final Logger logger = LoggerFactory.getLogger(BookingService.class);
 
-  private static final MessageSupport messages = new MessageSupport("messages");
+  private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
   private PlatformService platformService;
-
   private BookingDetailDao bookingDetailDao;
-
-  private OtherPartyLocator otherPartyLocator;
-
-  private BookerLocator bookerLocator;
-
+  private PartyLocator partyLocator;
   private BookingLocator bookingLocator;
-
   private BookingEventRelay relay;
-
   private ValidationPlanFactory validationPlanFactory;
-
   private BookingAuthorizer authorizer;
-
   private GeographyService geographyService;
-
   private LocationEnrichment locationEnrichment;
 
   @Inject
   public BookingService(
       PlatformService platformService,
       BookingDetailDao bookingDetailDao,
-      OtherPartyLocator otherPartyLocator,
-      BookerLocator bookerLocator,
+      PartyLocator partyLocator,
       BookingLocator bookingLocator,
       BookingEventRelay relay,
       ValidationPlanFactory validationPlanFactory,
@@ -73,8 +66,7 @@ public class BookingService {
       GeographyService geographyService) {
     this.platformService = platformService;
     this.bookingDetailDao = bookingDetailDao;
-    this.otherPartyLocator = otherPartyLocator;
-    this.bookerLocator = bookerLocator;
+    this.partyLocator = partyLocator;
     this.bookingLocator = bookingLocator;
     this.relay = relay;
     this.validationPlanFactory = validationPlanFactory;
@@ -133,9 +125,9 @@ public class BookingService {
     detail.setCarrierReferenceNumber(contract.getCarrierReferenceNumber());
     detail.setShipmentId(contract.getShipmentId());
 
-    if (contract.getShipperId() != null) {
+    /*if (contract.getShipperId() != null) {
       Party shipper =
-          otherPartyLocator.getParty(
+              partyLocator.resolveParty(
               new SimpleParty(PartyRole.Shipper, contract.getShipperId(), null),
               context.getBooker());
       detail.setShipperId(shipper.getPartyId());
@@ -149,7 +141,7 @@ public class BookingService {
               context.getBooker());
       detail.setShipperId(forwarder.getPartyId());
       detail.setShipperName(forwarder.getPartyName());
-    }
+    }*/
 
     bookingDetailDao.save(detail);
 
@@ -225,7 +217,7 @@ public class BookingService {
     if (booking != null) {
       Optional<BookingState> to =
           BookingState.calcTransition(
-              booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
+              booking.calcState(), Carrier, contract.getBookingStateValue());
       return update(contract, context, to.get());
     } else {
       return create(contract, context, BookingState.CONFIRM);
@@ -246,7 +238,7 @@ public class BookingService {
     if (booking != null) {
       Optional<BookingState> to =
           BookingState.calcTransition(
-              booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
+              booking.calcState(), Carrier, contract.getBookingStateValue());
       return update(contract, context, to.get());
     } else {
       return ignore(BookingState.PENDING, booking);
@@ -270,7 +262,7 @@ public class BookingService {
         return ignore(BookingState.DECLINE, booking);
       } else {
         Optional<BookingState> to =
-            BookingState.calcTransition(state, PartyRole.Carrier, contract.getBookingStateValue());
+            BookingState.calcTransition(state, Carrier, contract.getBookingStateValue());
         return update(contract, context, to.get());
       }
     } else {
@@ -290,7 +282,7 @@ public class BookingService {
     Booking booking = context.getBooking();
     Optional<BookingState> to =
         BookingState.calcTransition(
-            booking.calcState(), PartyRole.Carrier_CounterParty, contract.getBookingStateValue());
+            booking.calcState(), Carrier_CounterParty, contract.getBookingStateValue());
     return update(contract, context, to.get());
   }
 
@@ -305,8 +297,7 @@ public class BookingService {
     Booking booking = context.getBooking();
     BookingState state = booking.calcState();
     Optional<BookingState> to =
-        BookingState.calcTransition(
-            state, PartyRole.Carrier_CounterParty, contract.getBookingStateValue());
+        BookingState.calcTransition(state, Carrier_CounterParty, contract.getBookingStateValue());
     if (state == BookingState.CANCEL
         || state == BookingState.DECLINE
         || state == BookingState.REPLACE) {
@@ -330,7 +321,7 @@ public class BookingService {
     if (booking != null) {
       Optional<BookingState> to =
           BookingState.calcTransition(
-              booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
+              booking.calcState(), Carrier, contract.getBookingStateValue());
       return update(contract, context, to.get());
     } else {
       return ignore(BookingState.REPLACE, booking);
@@ -370,7 +361,7 @@ public class BookingService {
 
     Set<Party> resolvedParties = new HashSet<Party>();
 
-    Party booker = bookerLocator.getParty(contract);
+    Party booker = partyLocator.resolveParty(contract.getBooker(), INTTRA_ALIAS_OWNER);
     if (booker != null) {
       resolvedParties.add(booker);
     } else {
@@ -378,7 +369,7 @@ public class BookingService {
           messages.resolveMessage("PV-23", MessageSupport.newELContext()));
     }
 
-    Party carrier = otherPartyLocator.getParty(contract);
+    Party carrier = partyLocator.resolveParty(contract.getCarrier(), booker.getPartyId());
     if (carrier != null) {
       resolvedParties.add(carrier);
     } else {
@@ -394,17 +385,17 @@ public class BookingService {
 
     // add any other parties already present on the booking
     if (booking != null) {
-      // have to inverse the loop once we git rid of party role enumerations and combine BRParty And
+      // have to inverse the loop once we get rid of party role enumerations and combine BRParty And
       // BCParty
-      for (PartyRole role : PartyRole.values()) {
+      for (PartyRole role : values()) {
         Party party = contract.getParty(role);
-        if (party != null) {
-          resolvedParties.add(otherPartyLocator.getParty(party, booker));
+        if (party != null && (party.getPartyRole() != Booker || party.getPartyRole() != Carrier)) {
+          resolvedParties.add(partyLocator.resolveParty(party, booker.getPartyId()));
         }
       }
     }
 
-    //leaving the commented out code for now.
+    // leaving the commented out code for now.
     /*if (booking != null && booking.getShipperId() != null) {
       resolvedParties.add(
           new SimpleParty(PartyRole.Shipper, booking.getShipperId(), booking.getShipperName()));
@@ -452,12 +443,12 @@ public class BookingService {
     return platformService;
   }
 
-  PartyLocator getOtherPartyLocator() {
-    return otherPartyLocator;
+  PartyLocator getPartyLocator() {
+    return partyLocator;
   }
 
-  PartyLocator getBookerLocator() {
-    return bookerLocator;
+  void setPartyLocator(PartyLocator partyLocator){
+    this.partyLocator = partyLocator;
   }
 
   BookingDetailDao getBookingDetailDao() {

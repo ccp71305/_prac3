@@ -1,14 +1,11 @@
 package com.inttra.mercury.booking.enrichment;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.LocationAlias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
-import com.inttra.mercury.booking.service.BookerLocator;
 import com.inttra.mercury.booking.service.PlatformService;
 
 import javax.inject.Inject;
@@ -36,12 +33,12 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
     	// all of the resolved parties from the current and all previous requests
     	
         // Get Booker Party.
-        BookerLocator bookerLocator = new BookerLocator(platformService);
-        Party bookerParty = bookerLocator.getParty(contract);
+       /* BookerLocator bookerLocator = new BookerLocator(platformService);
+        Party bookerParty = bookerLocator.getParty(contract);*/
 
         // Get networkParticipantID
         NetworkParticipant networkParticipant =
-            platformService.resolveInttraId(bookerParty.getPartyId());
+            platformService.resolveInttraId(contract.getBookerId());
 
         if (contract.getTransaction() != null && contract.getTransaction().getTransactionLocationIdentifiers() != null) {
         	List<LocationAdditionalInfo> locationAdditionalInfoList =
