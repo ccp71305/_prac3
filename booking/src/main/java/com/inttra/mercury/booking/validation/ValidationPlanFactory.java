@@ -14,9 +14,6 @@ import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.inttra.mercury.booking.dao.CarrierRuleDao;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -26,8 +23,6 @@ import com.inttra.mercury.booking.model.Party;
 
 @Singleton
 public class ValidationPlanFactory {
-
-	private static final Logger logger = LoggerFactory.getLogger(ValidationPlanFactory.class);
 
 	private CarrierValidations carrierValidations;
 
@@ -116,7 +111,7 @@ public class ValidationPlanFactory {
 						.isPresent())
 				.findFirst()
 				.map(x -> x.getName())
-				.orElse(null);
+				.orElseThrow(() -> new IllegalArgumentException(String.format("Unable to resolve optional rule %s: %s", ruleName)));
 	}
 
 	/**
@@ -128,8 +123,7 @@ public class ValidationPlanFactory {
 				return lookupValidationRule(optionalValidations, getOptionalValidationRuleMethodName(x));
 			}
 			catch (Exception e) {
-				logger.error(String.format("Unable to resolve optional rule %s: %s", ruleName, e.getMessage()));
-				return null;
+				throw new RuntimeException(e);
 			}
 		});
 	}
