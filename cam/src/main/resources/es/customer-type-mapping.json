@@ -1,109 +1,78 @@
 {
   "customer": {
     "properties": {
-      "address": {
-        "properties": {
-          "city": {
+      "customerKey": {
+        "type": "keyword"
+      },
+      "parentCustomerKey": {
+        "type": "keyword"
+      },
+      "parentCustomerName": {
+        "type": "text",
+        "index": false
+      },
+      "name": {
+        "type": "text",
+        "analyzer": "customer_analyzer",
+        "fields": {
+          "prefix": {
             "type": "text",
-            "fields": {
-              "keyword": {
-                "type": "keyword",
-                "ignore_above": 256
-              }
-            }
-          },
-          "country": {
-            "type": "text",
-            "fields": {
-              "keyword": {
-                "type": "keyword",
-                "ignore_above": 256
-              }
-            }
-          },
-          "street1": {
-            "type": "text",
-            "fields": {
-              "keyword": {
-                "type": "keyword",
-                "ignore_above": 256
-              }
-            }
-          },
-          "subdivision": {
-            "type": "text",
-            "fields": {
-              "keyword": {
-                "type": "keyword",
-                "ignore_above": 256
-              }
-            }
+            "analyzer": "autocomplete",
+            "search_analyzer": "customer_analyzer"
           }
         }
       },
       "alias": {
         "type": "text",
+        "analyzer": "customer_analyzer",
+        "search_analyzer": "customer_analyzer",
         "fields": {
-          "keyword": {
-            "type": "keyword",
-            "ignore_above": 256
+          "prefix": {
+            "type": "text",
+            "analyzer": "autocomplete",
+            "search_analyzer": "customer_analyzer"
+          }
+        }
+      },
+      "address": {
+        "properties": {
+          "city": {
+            "type": "text",
+            "index": false
+          },
+          "country": {
+            "type": "text",
+            "index": false
+          },
+          "street1": {
+            "type": "text",
+            "index": false
+          },
+          "street2": {
+            "type": "text",
+            "index": false
+          },
+          "subdivision": {
+            "type": "text",
+            "index": false
           }
         }
       },
       "audit": {
         "properties": {
           "createdBy": {
-            "type": "text",
-            "fields": {
-              "keyword": {
-                "type": "keyword",
-                "ignore_above": 256
-              }
-            }
+            "type": "text"
           },
           "createdDateUtc": {
             "type": "date",
             "format": "date_hour_minute_second"
           },
           "lastModifiedBy": {
-            "type": "text",
-            "fields": {
-              "keyword": {
-                "type": "keyword",
-                "ignore_above": 256
-              }
-            }
+            "type": "text"
           },
           "lastModifiedDateUtc": {
             "type": "date",
             "format": "date_hour_minute_second"
-          }
-        }
-      },
-      "customerKey": {
-        "type": "text",
-        "fields": {
-          "keyword": {
-            "type": "keyword",
-            "ignore_above": 256
-          }
-        }
-      },
-      "parentCustomerKey": {
-        "type": "text",
-        "fields": {
-          "keyword": {
-            "type": "keyword",
-            "ignore_above": 256
-          }
-        }
-      },
-      "parentCustomerName": {
-        "type": "text",
-        "fields": {
-          "keyword": {
-            "type": "keyword",
-            "ignore_above": 256
           }
         }
       },
@@ -118,21 +87,7 @@
       },
       "managingParticipantName": {
         "type": "text",
-        "fields": {
-          "keyword": {
-            "type": "keyword",
-            "ignore_above": 256
-          }
-        }
-      },
-      "name": {
-        "type": "text",
-        "fields": {
-          "keyword": {
-            "type": "keyword",
-            "ignore_above": 256
-          }
-        }
+        "index": false
       },
       "version": {
         "type": "long",

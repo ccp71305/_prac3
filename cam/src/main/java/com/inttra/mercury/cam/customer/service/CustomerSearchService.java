@@ -13,7 +13,6 @@ import com.inttra.mercury.cam.customer.model.Customer;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.index.query.MatchPhrasePrefixQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.index.query.TermQueryBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
@@ -22,7 +21,8 @@ import org.elasticsearch.search.sort.SortOrder;
 @Singleton
 @Slf4j
 public class CustomerSearchService {
-    public static final int PREFIX_ITEMS_TO_MATCH = 1024;
+    public static final String PREFIX_MATCHER = ".prefix";
+    public static final String WHITESPACE_CHARACTER = " ";
     private final CachingCompanyToParticipantResolver companyToParticipantResolver;
     private final ElasticSearchRepository elasticSearchRepository;
     private final InttraSecurityContext userContext;
@@ -67,8 +67,18 @@ public class CustomerSearchService {
                 query, Customer.class);
     }
 
-    private MatchPhrasePrefixQueryBuilder getMatchQuery(String name, String input) {
-        return QueryBuilders.matchPhrasePrefixQuery(name, input)
-                .maxExpansions(PREFIX_ITEMS_TO_MATCH);
+    private BoolQueryBuilder getMatchQuery(String fieldName, String input) {
+        int lastWhitespaceIdx = input.lastIndexOf(WHITESPACE_CHARACTER);
+
+        if (lastWhitespaceIdx == -1) {
+            return QueryBuilders.boolQuery()
+                    .must(QueryBuilders.matchQuery(fieldName + PREFIX_MATCHER, input));
+        } else {
+            String leadingWords = input.substring(0, lastWhitespaceIdx);
+            String lastWord = input.substring(lastWhitespaceIdx);
+            return QueryBuilders.boolQuery()
+                    .must(QueryBuilders.matchPhraseQuery(fieldName, leadingWords))
+                    .must(QueryBuilders.matchQuery(fieldName + PREFIX_MATCHER, lastWord));
+        }
     }
 }

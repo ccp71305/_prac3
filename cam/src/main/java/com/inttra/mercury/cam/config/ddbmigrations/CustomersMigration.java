@@ -68,10 +68,6 @@ public class CustomersMigration implements Migration {
     public void migrate(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDbConfig config) {
         initServices(dynamoDBMapper);
 
-        if (appConfig.isResetElasticSearchIndex()) {
-            resetElasticSearch();
-        }
-
         log.info("Skipping: " + appConfig.isSkipAllMigrations());
         if (!appConfig.isSkipAllMigrations()) {
             log.info("Created write service.");
@@ -94,55 +90,6 @@ public class CustomersMigration implements Migration {
 
             new ForecastCustomerKeyMigration(customerService, serviceClient).migrate(client, dynamoDBMapper, config);
             new ContractCustomerKeyMigration(customerService, serviceClient).migrate(client, dynamoDBMapper, config);
-        }
-    }
-
-    private void resetElasticSearch() {
-        GetAliases getAliases = new GetAliases.Builder().build();
-        JestResult result = jestExecute(getAliases);
-        JsonObject customerIndex = result.getJsonObject().getAsJsonObject(ElasticSearchIndex.CUSTOMER.getIndexName());
-        log.info("Customers index exists: " + customerIndex);
-        if (customerIndex != null) {
-            log.info("Deleting existing index");
-            DeleteIndex cleanIndex = new DeleteIndex.Builder(ElasticSearchIndex.CUSTOMER.getIndexName())
-                    .build();
-            JestResult indexCleanupResult = jestExecute(cleanIndex);
-            log.info("Existing index removed: " + indexCleanupResult.isSucceeded());
-        }
-
-        log.info("Creating index");
-        CreateIndex createIndex = new CreateIndex.Builder(ElasticSearchIndex.CUSTOMER.getIndexName())
-                .build();
-        JestResult createIndexResult = jestExecute(createIndex);
-        log.info("Index created: " + createIndexResult.isSucceeded());
-
-
-        log.info("Create mapping");
-        String mapping = getMappingStr();
-        PutMapping putMapping = new PutMapping.Builder(ElasticSearchIndex.CUSTOMER.getIndexName(),
-                ElasticSearchIndex.CUSTOMER.getIndexType(),
-                mapping).build();
-        JestResult mappingResult = jestExecute(putMapping);
-        log.info("Mapping created." + mappingResult.isSucceeded());
-    }
-
-    private String getMappingStr() {
-        try {
-            return Resources.toString(Resources.getResource("es/customer-type-mapping.json"), Charsets.UTF_8);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    private JestResult jestExecute(GenericResultAbstractAction action) {
-        try {
-            JestResult execute = jestClient.execute(action);
-            if (!execute.isSucceeded()) {
-                throw new RuntimeException("Jest op is not successful: " + execute.getErrorMessage());
-            }
-            return execute;
-        } catch (IOException e) {
-            throw new RuntimeException(e);
         }
     }
 

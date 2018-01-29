@@ -8,7 +8,7 @@ import com.inttra.mercury.cam.clientconfig.ClientConfigurationResource;
 import com.inttra.mercury.cam.config.ContainerAllocationApplicationModule;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.config.DynamoTableCommand;
-import com.inttra.mercury.cam.contract.resources.ContractImportCsvResource;
+import com.inttra.mercury.cam.config.elasticsearch.ElasticSearchCommand;
 import com.inttra.mercury.cam.contract.resources.ContractImportResource;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
 import com.inttra.mercury.cam.customer.CustomerResource;
@@ -47,6 +47,7 @@ public class ContainerAllocationApplication {
         InttraServer<ContainerAllocationConfig> server = InttraServer.<ContainerAllocationConfig>builder()
                 .moduleGenerator(ContainerAllocationApplicationModule::new)
                 .command(new DynamoTableCommand())
+                .command(new ElasticSearchCommand())
                 .configurationClass(ContainerAllocationConfig.class)
                 .resources(resourceList)
                 .build();

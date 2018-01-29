@@ -15,6 +15,8 @@ import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.indices.CreateIndex;
 import io.searchbox.indices.mapping.PutMapping;
+import org.elasticsearch.common.settings.Settings;
+import org.elasticsearch.common.xcontent.XContentType;
 import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -64,7 +66,10 @@ public class CustomerTestFixture extends TestDataContext {
 
     private static void createIndex(JestClient jestClient) {
         try {
-            JestResult jestResult = jestClient.execute(new CreateIndex.Builder("customers").build());
+            String settings = Resources.toString(Resources.getResource("es/customer-settings.json"), Charsets.UTF_8);
+            JestResult jestResult = jestClient.execute(new CreateIndex.Builder("customers")
+                    .settings(Settings.builder().loadFromSource(settings, XContentType.JSON).build().getAsMap())
+                    .build());
             if (!jestResult.isSucceeded()) {
                 throw new RuntimeException(jestResult.getErrorMessage());
             }
