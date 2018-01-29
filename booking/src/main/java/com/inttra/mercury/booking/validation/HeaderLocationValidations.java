@@ -25,9 +25,9 @@ public class HeaderLocationValidations {
         BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
         this.userFriendlyLocationNames = new HashMap<BRTransactionLocationType, String>()
         {{
-            put(PlaceOfReceipt,"Place Of Receipt");
-            put(PlaceOfDelivery, "Place Of Delivery");
-            put(PlaceOfPayment, "Place Of Payment");
+            put(PlaceOfReceipt,"Place of Receipt");
+            put(PlaceOfDelivery, "Place of Delivery");
+            put(PlaceOfPayment, "Place of Payment");
             put(BLReleaseOffice,"BL Release Office");
             put(GoodsOrigin, "Goods Origin");
             put(RequestedTransshipmentLocation,"Requested Transshipment Location");
