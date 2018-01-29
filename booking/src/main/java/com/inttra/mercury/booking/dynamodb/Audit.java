@@ -21,4 +21,10 @@ public class Audit {
     @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
     @JsonFormat(pattern = "yyyy-MM-dd")
     protected LocalDate createdDateUtc;
+
+    protected String lastModifiedBy;
+
+    @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    protected LocalDate lastModifiedDateUtc;
 }

@@ -103,6 +103,8 @@ public class BookingService {
         Audit a = new Audit();
         a.setCreatedBy(actor.getName());
         a.setCreatedDateUtc(now.toLocalDate());
+        a.setLastModifiedBy(actor.getName());
+        a.setLastModifiedDateUtc(now.toLocalDate());
         return a;
     }
 
