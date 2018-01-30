@@ -33,4 +33,5 @@ public interface ErrorMessages {
     String DUPLICATE_CUSTOMERS = "Duplicate customer aliases found on rows %s.";
     String CONTROLLING_BRANCH_ALIAS_INVALID = "Controlling branch alias '%s' is invalid.";
     String PARENT_CUSTOMER_ALIAS_INVALID = "Parent customer alias '%s' is invalid.";
+    String INCORRECT_WORKSHEET = "The given worksheet hasn't been made from the template.";
 }

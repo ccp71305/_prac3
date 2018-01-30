@@ -31,7 +31,8 @@ import static java.util.stream.Collectors.toMap;
 public class ContractImportService {
     private static final int RECORDS_THRESHOLD = 1000;
     private static final int HEADER_SIZE = 2;
-    public static final Integer GLOBAL_ERROR = -1;
+    private static final Integer GLOBAL_ERROR = -1;
+    private static final String CONTRACT_SHEET_NAME = "Contract Data Import";
 
     private final ContractImportMapperService contractImportMapperService;
     private final ContractService contractService;
@@ -45,8 +46,11 @@ public class ContractImportService {
 
     public ImportResult importContracts(ExcelWorkbook workbook, User user) {
         ExcelWorksheet excelWorksheet = workbook.getWorksheets().get(0);
-        List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
+        if (!excelWorksheet.getSheetName().equals(CONTRACT_SHEET_NAME)) {
+            return new ImportResult(workbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(ErrorMessages.INCORRECT_WORKSHEET)));
+        }
 
+        List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
         if (excelRows.size() > RECORDS_THRESHOLD) {
             return new ImportResult(workbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(String.format("Maximum number of rows allowed %s, but was %s", RECORDS_THRESHOLD, excelRows.size()))));
         }

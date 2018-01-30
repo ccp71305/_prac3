@@ -108,4 +108,21 @@ public class ContractImportFunctionalTest extends TestDataContext {
         ImportResult actual = fromJson(response.getBody(), ImportResult.class);
         assertThat(toJson(actual)).isEqualTo(expectedResponse);
     }
+
+    @Test
+    public void shouldNotImportIncorrectSheet() throws Exception {
+        //given
+        String request = readFile("fail_incorrect_sheet_contracts_template_request.json", getClass());
+        String expectedResponse = readFile("fail_incorrect_sheet_contracts_template_response.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/contracts/import").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(422);
+        ImportResult actual = fromJson(response.getBody(), ImportResult.class);
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
+    }
 }
