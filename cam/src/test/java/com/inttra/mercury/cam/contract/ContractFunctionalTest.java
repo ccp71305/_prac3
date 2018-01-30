@@ -5,14 +5,13 @@ import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
+import com.inttra.mercury.cam.core.SocketUtils;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
 import io.dropwizard.testing.junit.ResourceTestRule;
-import org.glassfish.jersey.media.multipart.MultiPartFeature;
-import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
 import org.junit.Rule;
 import org.junit.Test;
 
@@ -29,14 +28,12 @@ public class ContractFunctionalTest extends TestDataContext {
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
-            .setClientConfigurator(client -> client.register(MultiPartFeature.class))
-            .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
+            .setTestContainerFactory(SocketUtils.createTestContainerFactory())
             .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
             .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
                     .setAuthenticator(credentials -> Optional.of(user))
                     .setPrefix("Bearer")
                     .buildAuthFilter())
-            .addProvider(MultiPartFeature.class)
             .addResource(injector.getInstance(ContractResource.class))
             .build();
 

@@ -6,6 +6,7 @@ import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.allocation.model.AllocationDetails;
 import com.inttra.mercury.cam.allocation.resources.AllocationResource;
+import com.inttra.mercury.cam.core.SocketUtils;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
@@ -41,7 +42,7 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
-            .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
+            .setTestContainerFactory(SocketUtils.createTestContainerFactory())
             .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
             .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
                     .setAuthenticator(credentials -> Optional.of(user))

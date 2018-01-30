@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.resources.ContractImportCsvResource;
+import com.inttra.mercury.cam.core.SocketUtils;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -15,7 +16,6 @@ import io.dropwizard.testing.junit.ResourceTestRule;
 import org.glassfish.jersey.media.multipart.FormDataBodyPart;
 import org.glassfish.jersey.media.multipart.FormDataMultiPart;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
-import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -38,7 +38,7 @@ public class ContractImportCsvFunctionalTest extends TestDataContext {
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
             .setClientConfigurator(client -> client.register(MultiPartFeature.class))
-            .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
+            .setTestContainerFactory(SocketUtils.createTestContainerFactory())
             .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
             .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
                     .setAuthenticator(credentials -> Optional.of(user))

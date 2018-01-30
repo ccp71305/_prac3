@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
+import com.inttra.mercury.cam.core.SocketUtils;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 import com.inttra.mercury.cam.forecast.service.ForecastEnricher;
 import com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator;
@@ -16,7 +17,6 @@ import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
 import io.dropwizard.testing.junit.ResourceTestRule;
-import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
 import org.junit.Rule;
 
 import java.util.List;
@@ -29,7 +29,7 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
-            .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
+            .setTestContainerFactory(SocketUtils.createTestContainerFactory())
             .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
             .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
                     .setAuthenticator(credentials -> Optional.of(user))

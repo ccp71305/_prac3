@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.core.service.es;
 
+import com.inttra.mercury.cam.core.SocketUtils;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestClientFactory;
 import io.searchbox.client.config.HttpClientConfig;
@@ -10,7 +11,6 @@ import pl.allegro.tech.embeddedelasticsearch.EmbeddedElastic;
 import pl.allegro.tech.embeddedelasticsearch.PopularProperties;
 
 import java.io.File;
-import java.net.ServerSocket;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +28,7 @@ public class ElasticSearchNodeRule implements TestRule {
 
     public ElasticSearchNodeRule() {
         this.clusterName = "test" + new Random().nextInt();
-        this.httpPort = findFreePort();
+        this.httpPort = SocketUtils.findFreePort();
     }
 
     public ElasticSearchNodeRule addAction(Consumer<JestClient> clientAction) {
@@ -94,14 +94,5 @@ public class ElasticSearchNodeRule implements TestRule {
 
     public int getHttpPort() {
         return httpPort;
-    }
-
-
-    private int findFreePort() {
-        try (ServerSocket socket = new ServerSocket(0)) {
-            return socket.getLocalPort();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
     }
 }

@@ -13,6 +13,7 @@ import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeMapper;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
+import com.inttra.mercury.cam.core.SocketUtils;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
 import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
 import com.inttra.mercury.cam.redshift.model.BookingState;
@@ -21,8 +22,6 @@ import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import lombok.SneakyThrows;
 import org.apache.ibatis.jdbc.ScriptRunner;
-import org.glassfish.jersey.media.multipart.MultiPartFeature;
-import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.Rule;
 import org.junit.Test;
@@ -57,14 +56,12 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
     private BookingLoaderService bookingLoaderService = new BookingLoaderService(createBookingRepository(), new BookingNoticeMapper(networkParticipantClientMock), networkParticipantClientMock, containerAllocationConfig);
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
-            .setClientConfigurator(client -> client.register(MultiPartFeature.class))
-            .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
+            .setTestContainerFactory(SocketUtils.createTestContainerFactory())
             .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
             .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
                     .setAuthenticator(credentials -> Optional.of(user))
                     .setPrefix("Bearer")
                     .buildAuthFilter())
-            .addProvider(MultiPartFeature.class)
             .addResource(new BookingNoticeLoadResource(bookingNoticeServiceMock, bookingLoaderService))
             .build();
 
