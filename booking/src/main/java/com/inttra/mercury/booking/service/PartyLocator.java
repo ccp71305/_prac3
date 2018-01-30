@@ -24,6 +24,7 @@ public class PartyLocator {
       return null;
     }
 
+    // if party id is not null, validate if the ID is valid inttra company id or not
     if (!isNullOrEmpty(party.getPartyId())) {
       NetworkParticipant partyNetworkNetworkParticpantFromId =
           platformService.resolveInttraId(party.getPartyId());
@@ -40,7 +41,10 @@ public class PartyLocator {
                     "partyRole", party.getPartyRole(), "partyId", party.getPartyId())));
       }
     } else if (!isNullOrEmpty(party.getPartyAlias())) {
+      // if party alias is not null, validate if the alias is owned by
+      // Owner or not
       if (party.getPartyRole() == PartyRole.Carrier) {
+        // if party is carrier check for valid scac first
         NetworkParticipant carrierNetworkParticipantFromScac =
             platformService.resolveScac(party.getPartyAlias());
         if (carrierNetworkParticipantFromScac != null) {
@@ -57,6 +61,8 @@ public class PartyLocator {
         }
       }
 
+      // if party alias is not null, validate if the alias is owned by
+      // Owner or not
       NetworkParticipant partyNetworkParticipantFromAlias =
           platformService.resolvePartyAlias(ownerId, party.getPartyAlias());
       if (partyNetworkParticipantFromAlias != null) {
