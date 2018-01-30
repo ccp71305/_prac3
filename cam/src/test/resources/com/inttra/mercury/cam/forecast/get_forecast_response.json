@@ -22,6 +22,7 @@
       },
       "containerType": "R2D2",
       "containerTypeDescription": "Hemisphere Cylinder",
+      "containerTypeTeuSize" : 0.0,
       "comments": "comments...",
       "allocationPreferences" : [ {
         "rateType" : "NAC",

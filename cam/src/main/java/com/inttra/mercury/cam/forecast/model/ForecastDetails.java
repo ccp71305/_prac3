@@ -61,6 +61,11 @@ public class ForecastDetails {
     private String containerTypeDescription;
 
     /**
+     * enriched in outbound
+     */
+    private double containerTypeTeuSize;
+
+    /**
      * Comments should have a limit as DDB record is limited in size
      */
     @Size(max = 1024)

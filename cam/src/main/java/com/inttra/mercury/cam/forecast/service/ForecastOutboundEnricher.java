@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.forecast.service;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.core.enricher.AllocationPreferenceContractDatesEnricher;
+import com.inttra.mercury.cam.core.enricher.ContainerTypeSizeEnricher;
 import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.enricher.SeaportContinentEnricher;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -12,11 +13,13 @@ import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 public class ForecastOutboundEnricher implements Enricher<Forecast> {
     private final SeaportContinentEnricher seaportContinentEnricher;
     private final AllocationPreferenceContractDatesEnricher apContractDatesEnricher;
+    private final ContainerTypeSizeEnricher containerTypeSizeEnricher;
 
     @Inject
-    public ForecastOutboundEnricher(SeaportContinentEnricher seaportContinentEnricher, AllocationPreferenceContractDatesEnricher apContractDatesEnricher) {
+    public ForecastOutboundEnricher(SeaportContinentEnricher seaportContinentEnricher, AllocationPreferenceContractDatesEnricher apContractDatesEnricher, ContainerTypeSizeEnricher containerTypeSizeEnricher) {
         this.seaportContinentEnricher = seaportContinentEnricher;
         this.apContractDatesEnricher = apContractDatesEnricher;
+        this.containerTypeSizeEnricher = containerTypeSizeEnricher;
     }
 
     @Override
@@ -27,6 +30,7 @@ public class ForecastOutboundEnricher implements Enricher<Forecast> {
         ForecastDetails details = forecast.getDetails();
         seaportContinentEnricher.enrich(details.getPortOfLoad());
         seaportContinentEnricher.enrich(details.getPortOfDischarge());
+        containerTypeSizeEnricher.enrich(details);
         details.getAllocationPreferences()
                 .forEach(apContractDatesEnricher::enrich);
     }
