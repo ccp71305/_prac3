@@ -115,8 +115,8 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
 
         List<CreateTableRequest> creationRequests = new ArrayList<>();
         // Forecast.java and Allocation.java point to same table, here use Allocation which has an additional GSI(supplyId-index) to create table
-        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Allocation.class, false));
-        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Contract.class, false));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Allocation.class, true));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Contract.class, true));
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Supply.class, false));
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, ClientConfiguration.class, false));
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, BookingNotice.class, false));

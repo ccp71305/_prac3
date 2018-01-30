@@ -24,6 +24,7 @@
         <module>network/transaction-tracking</module>
         <module>network/configuration-service</module>
         <module>network/aliases</module>
+        <module>cfast-update-trigger</module>
         <module>cam</module>
         <module>booking</module>
     </modules>

@@ -12,9 +12,11 @@ import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.customer.CustomerNotFoundException;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
+import com.inttra.mercury.cam.customer.persistence.CustomerReferenceDao;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
@@ -26,6 +28,7 @@ import static com.inttra.mercury.cam.core.service.external.NetworkParticipantSer
 @Singleton
 public class CustomerService {
     private final CustomerDao customerDao;
+    private final CustomerReferenceDao customerReferenceDao;
     private final NetworkParticipantServiceClient participantServiceClient;
     private final AuditService auditService;
     private final ElasticSearchRepository elasticSearchRepository;
@@ -34,8 +37,16 @@ public class CustomerService {
     private final GeographyClient geographyClient;
 
     @Inject
-    public CustomerService(CustomerDao customerDao, NetworkParticipantServiceClient participantServiceClient, AuditService auditService, InttraSecurityContext userContext, ElasticSearchRepository elasticSearchRepository, CachingCompanyToParticipantResolver companyToParticipantResolver, GeographyClient geographyClient) {
+    public CustomerService(CustomerDao customerDao,
+                           CustomerReferenceDao customerReferenceDao,
+                           NetworkParticipantServiceClient participantServiceClient,
+                           AuditService auditService,
+                           InttraSecurityContext userContext,
+                           ElasticSearchRepository elasticSearchRepository,
+                           CachingCompanyToParticipantResolver companyToParticipantResolver,
+                           GeographyClient geographyClient) {
         this.customerDao = customerDao;
+        this.customerReferenceDao = customerReferenceDao;
         this.participantServiceClient = participantServiceClient;
         this.auditService = auditService;
         this.userContext = userContext;
@@ -94,10 +105,9 @@ public class CustomerService {
     }
 
     public Optional<Customer> getByKey(String customerKey) {
-        Optional<Integer> companyIdOptional = userContext.tryGetCompanyId();
-        if (companyIdOptional.isPresent()) {
-            final Integer companyId = companyIdOptional.get();
-            final Integer globalParticipantId = companyToParticipantResolver.getGlobalParticipantId(companyId);
+        Optional<Integer> userGlobalParticipantId = getUserGlobalParticipantId();
+        if (userGlobalParticipantId.isPresent()) {
+            Integer globalParticipantId = userGlobalParticipantId.get();
             return customerDao.findOne(customerKey)
                     .filter(customer -> Objects.equals(customer.getGlobalManagingParticipantId(), globalParticipantId));
         }
@@ -153,9 +163,45 @@ public class CustomerService {
         return controllingBranch;
     }
 
+    public boolean isDeletable(String customerKey) {
+        Optional<Customer> customerOptional = customerDao.findOne(customerKey);
+
+        customerOptional = customerOptional.filter(this::managedByCurrentUser);
+
+        if (!customerOptional.isPresent()) {
+            throw new CustomerNotFoundException("Customer does not exist");
+        }
+
+        return !customerReferenceDao.hasReferences(customerKey);
+    }
+
+    private boolean managedByCurrentUser(Customer customer) {
+        Optional<Integer> userGlobalParticipantId = getUserGlobalParticipantId();
+
+        return userGlobalParticipantId.isPresent()
+                && Objects.equals(customer.getGlobalManagingParticipantId(), userGlobalParticipantId.get());
+    }
+
+    public void deleteCustomer(String customerKey) {
+        if (isDeletable(customerKey)) {
+            customerDao.delete(customerKey);
+        }
+    }
+
     public static class CannotAddCustomerException extends RuntimeException {
         public CannotAddCustomerException(String message) {
             super(message);
         }
+    }
+
+    private Optional<Integer> getUserGlobalParticipantId() {
+        Optional<Integer> companyIdOptional = userContext.tryGetCompanyId();
+        if (companyIdOptional.isPresent()) {
+            final Integer companyId = companyIdOptional.get();
+            final Integer globalParticipantId = companyToParticipantResolver.getGlobalParticipantId(companyId);
+            return Optional.of(globalParticipantId);
+        }
+
+        return Optional.empty();
     }
 }

@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.model.CustomerReference;
 import com.inttra.mercury.cam.customer.service.CustomerSearchService;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.resources.HttpStatus;
@@ -304,6 +305,31 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         //then
         assertThat(response.getStatus()).isEqualTo(422);
         assertThat(response.getBody()).isEqualTo(expectedResponse);
+    }
+
+    @Test
+    public void shouldIdentifyCustomerAsNotDeletable() {
+        //given
+        final String customerId = "customer1";
+        Customer customer = Customer.builder()
+                .customerKey(customerId)
+                .globalManagingParticipantId(GLOBAL_PARTICIPANT_ID)
+                .build();
+
+        customerDao.save(customer);
+
+        CustomerReference ref = new CustomerReference();
+        ref.setContractId("contract1");
+        ref.setCustomerId(customerId);
+        customerReferenceDao.save(ref);
+
+        //when
+        boolean deletable = resources.target("/customers/{customerKey}/deletable")
+                .resolveTemplate("customerKey", customerId)
+                .request().header("Authorization", "Bearer TOKEN").get(Boolean.class);
+
+        //then
+        assertThat(deletable).isFalse();
     }
 
     private Customer getCustomer(String name, String alias) {

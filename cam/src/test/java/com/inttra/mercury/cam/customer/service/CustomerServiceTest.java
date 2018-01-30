@@ -6,9 +6,12 @@ import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.customer.CustomerNotFoundException;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
+import com.inttra.mercury.cam.customer.persistence.CustomerReferenceDao;
+import org.assertj.core.api.Assertions;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -20,7 +23,9 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -34,6 +39,8 @@ public class CustomerServiceTest {
     private NetworkParticipantServiceClient participantServiceClient;
     @Mock
     private CustomerDao customerDao;
+    @Mock
+    private CustomerReferenceDao customerReferenceDaoMock;
     @Mock
     private AuditService auditService;
     @Mock
@@ -169,6 +176,57 @@ public class CustomerServiceTest {
                 .hasMessage("Specified parent customer is a branch.");
     }
 
+    @Test
+    public void shouldNotDeleteCustomerIfHasReferences() {
+        //given
+        final String customerId = "1";
+
+        Customer customer = Customer.builder().globalManagingParticipantId(GLOBAL_PARENT_ID).build();
+        given(customerDao.findOne(customerId)).willReturn(Optional.of(customer));
+
+        setUpCurrentUserParticipant();
+        given(customerReferenceDaoMock.hasReferences(any())).willReturn(true);
+
+        //when
+        customerService.deleteCustomer("1");
+
+        //then
+        verify(customerDao, never()).delete(any());
+    }
+
+    @Test
+    public void shouldNotDeleteCustomerIfNotControlledByCurrentUser() {
+        //when
+        final String customerId = "1";
+
+        Customer customer = Customer.builder().globalManagingParticipantId(GLOBAL_PARENT_ID).build();
+        given(customerDao.findOne(customerId)).willReturn(Optional.of(customer));
+
+        Throwable throwable = Assertions.catchThrowable(() -> customerService.deleteCustomer(customerId));
+
+        //then
+        assertThat(throwable)
+                .isInstanceOf(CustomerNotFoundException.class);
+    }
+
+    @Test
+    public void shouldDeleteCustomerIfDeletable() {
+        //given
+        final String customerId = "1";
+
+        Customer customer = Customer.builder().globalManagingParticipantId(GLOBAL_PARENT_ID).build();
+        given(customerDao.findOne(customerId)).willReturn(Optional.of(customer));
+
+        setUpCurrentUserParticipant();
+        given(customerReferenceDaoMock.hasReferences(any())).willReturn(false);
+
+        //when
+        customerService.deleteCustomer(customerId);
+
+        //then
+        verify(customerDao).delete(customerId);
+    }
+
     private void setUpCurrentUserParticipant() {
         NetworkParticipant networkParticipant = new NetworkParticipant();
         networkParticipant.setId(PARTICIPANT_ID);
@@ -176,5 +234,6 @@ public class CustomerServiceTest {
         networkParticipant.setGlobalParentId(GLOBAL_PARENT_ID);
         given(resolver.getNetworkParticipantByInttraCompanyId(COMPANY_ID))
                 .willReturn(Optional.of(networkParticipant));
+        given(resolver.getGlobalParticipantId(COMPANY_ID)).willReturn(GLOBAL_PARENT_ID);
     }
 }

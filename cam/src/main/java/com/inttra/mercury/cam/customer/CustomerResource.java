@@ -25,6 +25,7 @@ import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -110,7 +111,7 @@ public class CustomerResource {
     @Timed
     @Path("/{customerKey}/deletable")
     public Boolean isDeletable(@PathParam("customerKey") String customerKey) {
-        return true;
+        return customerService.isDeletable(customerKey);
     }
 
     @DELETE
@@ -118,7 +119,11 @@ public class CustomerResource {
     @Path("/{customerKey}")
     @RolesAllowed({"CONNECTION_EDIT"})
     public void deleteCustomer(@PathParam("customerKey") String customerKey) {
-
+        try {
+            customerService.deleteCustomer(customerKey);
+        } catch (CustomerNotFoundException e) {
+            throw new NotFoundException(e.getMessage(), e);
+        }
     }
 
     @POST

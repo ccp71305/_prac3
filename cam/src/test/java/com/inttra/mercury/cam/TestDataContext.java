@@ -33,6 +33,7 @@ import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
+import com.inttra.mercury.cam.customer.persistence.CustomerReferenceDao;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
@@ -81,7 +82,7 @@ public abstract class TestDataContext {
     protected static final int COMPANY_ID = 123;
     protected static final int YEARANDWEEK = 201747;
     public final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
-    private final DynamoDBMapper dbMapper = createDynamoDBMapper();
+    protected final DynamoDBMapper dbMapper = createDynamoDBMapper();
 
     protected AllocationDao allocationDao = new AllocationDao(dbMapper, dynamoDB.getDynamoDB() , dynamoDB.getDynamoDbConfig());
     protected ForecastDao forecastDao = new ForecastDao(dbMapper, allocationDao);
@@ -90,6 +91,7 @@ public abstract class TestDataContext {
     protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(dbMapper);
     protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(dbMapper);
     protected CustomerDao customerDao = new CustomerDao(dbMapper);
+    protected CustomerReferenceDao customerReferenceDao = new CustomerReferenceDao(dbMapper);
     protected User user = createUser();
 
     protected Injector injector = createDependencyInjector();

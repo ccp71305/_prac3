@@ -1,0 +1,29 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: A function that processes data from a DynamoDB stream.
+Resources:
+  StreamProcessor:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: com.inttra.mercury.cfast.updatetrigger.CFastUpdateTrigger::handleRequest
+      Runtime: java8
+      Timeout: 60
+      MemorySize: 512
+      CodeUri: target/cfast-customer-update-trigger-1.0.jar
+      Role: arn:aws:iam::081020446316:role/DEV_LAMBDA_DYNAMO_STREAMS
+      Environment:
+            Variables:
+              dynamoDBPrefix: inttra_int_cfast_
+      Events:
+        ContractUpdateEvent:
+          Type: DynamoDB
+          Properties:
+            Stream: arn:aws:dynamodb:us-east-1:081020446316:table/inttra_int_cfast_contract/stream/2018-01-26T15:26:08.722
+            StartingPosition: TRIM_HORIZON
+            BatchSize: 10
+        ForecastUpdateEvent:
+          Type: DynamoDB
+          Properties:
+            Stream: arn:aws:dynamodb:us-east-1:081020446316:table/inttra_int_cfast_forecast/stream/2018-01-26T15:26:27.697
+            StartingPosition: TRIM_HORIZON
+            BatchSize: 10

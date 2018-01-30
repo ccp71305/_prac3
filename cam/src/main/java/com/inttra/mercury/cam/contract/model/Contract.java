@@ -34,14 +34,17 @@ import java.util.Optional;
 
 import static com.amazonaws.util.StringUtils.trim;
 import static com.amazonaws.util.StringUtils.upperCase;
+import static com.inttra.mercury.cam.contract.model.Contract.TABLE_NAME;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-@DynamoDBTable(tableName = "contract")
+@DynamoDBTable(tableName = TABLE_NAME)
 public class Contract implements Versioned, Auditable {
+
+    public static final String TABLE_NAME = "contract";
 
     @DynamoDBHashKey(attributeName = "uniqueId")
     private String uniqueId;

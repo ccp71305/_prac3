@@ -19,6 +19,7 @@ import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
+import com.inttra.mercury.cam.customer.persistence.CustomerReferenceDao;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.elasticsearch.JestClientBuilder;
 import com.inttra.mercury.rest.ServiceLocator;
@@ -102,6 +103,7 @@ public class CustomersMigration implements Migration {
 
     private void initServices(DynamoDBMapper dynamoDBMapper) {
         CustomerDao dao = new CustomerDao(dynamoDBMapper);
+        CustomerReferenceDao customerReferenceDao = new CustomerReferenceDao(dynamoDBMapper);
 
         InttraSecurityContext securityContext = new InttraSecurityContext(() -> null);
         Clock clock = Clock.systemUTC();
@@ -114,6 +116,6 @@ public class CustomersMigration implements Migration {
         jestClient = new JestClientBuilder(requestInterceptor, elasticSearchServiceConfig.
                 getEndpointUrl()).getJestClient();
         ElasticSearchRepository elasticSearchRepository = new ElasticSearchRepository(jestClient, Jackson.newObjectMapper());
-        customerService = new CustomerService(dao, serviceClient, new AuditService(clock, securityContext), securityContext, elasticSearchRepository, new CachingCompanyToParticipantResolver(serviceClient), geographyClient);
+        customerService = new CustomerService(dao, customerReferenceDao, serviceClient, new AuditService(clock, securityContext), securityContext, elasticSearchRepository, new CachingCompanyToParticipantResolver(serviceClient), geographyClient);
     }
 }
