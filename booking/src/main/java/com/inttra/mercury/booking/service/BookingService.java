@@ -366,7 +366,7 @@ public class BookingService {
       resolvedParties.add(booker);
     } else {
       throw new IllegalArgumentException(
-          messages.resolveMessage("PV-23", MessageSupport.newELContext()));
+          messages.resolveMessage("PV-17", MessageSupport.newELContext()));
     }
 
     Party carrier = partyLocator.resolveParty(contract.getCarrier(), booker.getPartyId());
@@ -374,7 +374,7 @@ public class BookingService {
       resolvedParties.add(carrier);
     } else {
       throw new IllegalArgumentException(
-          messages.resolveMessage("PV-24", MessageSupport.newELContext()));
+          messages.resolveMessage("PV-18", MessageSupport.newELContext()));
     }
 
     Booking booking =
