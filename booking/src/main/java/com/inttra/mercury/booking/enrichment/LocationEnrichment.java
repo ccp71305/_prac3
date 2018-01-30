@@ -27,18 +27,20 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
     }
 
     @Override
-    public List<LocationAdditionalInfo> enrichTransactionLocation(Contract contract) {
+    public List<LocationAdditionalInfo> enrichTransactionLocation(Contract contract,String ownerInttraCompanyId) {
 
     	// XXX should pass in a ValidationContext here instead, since it already has
     	// all of the resolved parties from the current and all previous requests
-    	
+
+        //Commenting since booker is already resolve by this time, no need to resolve again
+        //instead of resolving passing booker id
         // Get Booker Party.
-       /* BookerLocator bookerLocator = new BookerLocator(platformService);
+        /*BookerLocator bookerLocator = new BookerLocator(platformService);
         Party bookerParty = bookerLocator.getParty(contract);*/
 
         // Get networkParticipantID
         NetworkParticipant networkParticipant =
-            platformService.resolveInttraId(contract.getBookerId());
+            platformService.resolveInttraId(ownerInttraCompanyId);
 
         if (contract.getTransaction() != null && contract.getTransaction().getTransactionLocationIdentifiers() != null) {
         	List<LocationAdditionalInfo> locationAdditionalInfoList =

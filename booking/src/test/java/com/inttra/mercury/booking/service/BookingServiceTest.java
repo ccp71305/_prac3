@@ -119,7 +119,7 @@ public class BookingServiceTest {
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin,12345);
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         bookingService.setLocationEnrichment(locationEnrichment);
-        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input))).thenReturn(CollectionSupport.list(tranLocation1));
+        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
         ValidationContext context = bookingService.buildValidationContext(actor, input);
 
@@ -208,7 +208,7 @@ public class BookingServiceTest {
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin,12345);
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         bookingService.setLocationEnrichment(locationEnrichment);
-        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input))).thenReturn(CollectionSupport.list(tranLocation1));
+        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
         ValidationContext context = bookingService.buildValidationContext(actor,input);
         ValidationPlan plan = bookingService.getValidationPlanFactory().newValidationPlan(input,context);
@@ -438,7 +438,7 @@ public class BookingServiceTest {
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin,12345);
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         bookingService.setLocationEnrichment(locationEnrichment);
-        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input))).thenReturn(CollectionSupport.list(tranLocation1));
+        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
         ValidationContext context = bookingService.buildValidationContext(actor,input);
         ValidationPlan plan = bookingService.getValidationPlanFactory().newValidationPlan(input,context);

@@ -419,7 +419,7 @@ public class BookingService {
 
     Set<LocationAdditionalInfo> locationAdditionalInfoSet =
         new HashSet<LocationAdditionalInfo>(
-            this.locationEnrichment.enrichTransactionLocation(contract));
+            this.locationEnrichment.enrichTransactionLocation(contract,booker.getPartyId()));
 
     ValidationContext context =
         new ValidationContext(this, actor, booking, resolvedParties, locationAdditionalInfoSet);
