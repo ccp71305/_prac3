@@ -135,16 +135,10 @@ public class ConnectionsResource {
     @POST
     @Timed
     @Path("/link")
-    @RolesAllowed({"CONNECTION_EDIT"})
-    public Optional<Connection> connect(@Context SecurityContext securityContext,
-                                        @NotNull @Valid ParticipantConnection participantConnection) {
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Optional<Connection> connect(@NotNull @Valid ParticipantConnection participantConnection) {
         try {
-            final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
-            final Integer inttraCompanyId = Optional.ofNullable(principal)
-                    .map(InttraPrincipal::getCompanyId)
-                    .orElseThrow(ClientNotFoundException::new);
-
-            return connectionInvitationService.connect(inttraCompanyId, participantConnection);
+            return connectionInvitationService.connect(participantConnection.getSourceNetworkParticipantId(), participantConnection);
         } catch (ClientNotFoundException | ParticipantNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
@@ -153,16 +147,10 @@ public class ConnectionsResource {
     @POST
     @Timed
     @Path("/unlink")
-    @RolesAllowed({"CONNECTION_EDIT"})
-    public void deleteConnection(@Context SecurityContext securityContext,
-                                                @NotNull @Valid ParticipantConnection participantConnection) {
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void deleteConnection(@NotNull @Valid ParticipantConnection participantConnection) {
         try {
-            final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
-            final Integer inttraCompanyId = Optional.ofNullable(principal)
-                    .map(InttraPrincipal::getCompanyId)
-                    .orElseThrow(ClientNotFoundException::new);
-
-            connectionInvitationService.delete(inttraCompanyId, participantConnection);
+            connectionInvitationService.delete(participantConnection.getSourceNetworkParticipantId(), participantConnection);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }

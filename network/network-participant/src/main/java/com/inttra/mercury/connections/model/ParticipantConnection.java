@@ -15,6 +15,8 @@ import java.util.Date;
 @AllArgsConstructor
 public class ParticipantConnection {
 
+    private Integer sourceNetworkParticipantId;
+
     private Integer targetNetworkParticipantId;
 
     private Integer managingParticipantId;
