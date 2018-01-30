@@ -24,9 +24,11 @@ public class GeographyDao {
     public List<Geography> getAll() throws IOException {
         List<Geography> geographyList = mapper.selectAll();
         enrichGeoWithIdentifiers(geographyList);
-        return geographyList.stream()
+        List<Geography> geographies = geographyList.stream()
                 .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
                 .collect(Collectors.toList());
+        enrichWithIdentifierAssociations(geographies);
+        return geographies;
     }
 
     public Optional<Geography> getById(int locationId) {
@@ -41,7 +43,7 @@ public class GeographyDao {
     }
 
     public List<Geography> getAllByFunction(String function) {
-        List<Geography> geoResult =  mapper.selectAllByFunction(function);
+        List<Geography> geoResult = mapper.selectAllByFunction(function);
         enrichGeoWithIdentifiers(geoResult);
         return geoResult.stream()
                 .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
@@ -77,10 +79,6 @@ public class GeographyDao {
         Map<Integer, List<Aka>> geographyAKAMap =
                 mapper.getAllAka().stream().collect(Collectors.groupingBy(Aka::getParentId));
 
-        Map<Integer, List<LocationIdentifierAssociation>> geoLocIdentAssocMap =
-                mapper.getAllLocationIdentifierAssociation().stream()
-                        .collect(Collectors.groupingBy(LocationIdentifierAssociation::getParentId));
-
         geographyList.forEach(geography -> {
             if (geographyIdentifierMap.containsKey(geography.getLocationId())) {
                 geography.setIdentifiers(geographyIdentifierMap.get(geography.getLocationId()));
@@ -88,8 +86,37 @@ public class GeographyDao {
             if (geographyAKAMap.containsKey(geography.getLocationId())) {
                 geography.setAka(geographyAKAMap.get(geography.getLocationId()));
             }
+        });
+    }
+
+    public void enrichWithIdentifierAssociations(List<Geography> geographyList) {
+        List<LocationIdentifierAssociation> allLocationIdentifierAssociation = mapper.getAllLocationIdentifierAssociation();
+        enrichAssociationsWithGeoData(geographyList, allLocationIdentifierAssociation);
+
+        Map<Integer, List<LocationIdentifierAssociation>> geoLocIdentAssocMap =
+                allLocationIdentifierAssociation.stream()
+                        .collect(Collectors.groupingBy(LocationIdentifierAssociation::getParentId));
+
+        geographyList.forEach(geography -> {
             if (geoLocIdentAssocMap.containsKey(geography.getLocationId())) {
                 geography.setIdentifierAssociations(geoLocIdentAssocMap.get(geography.getLocationId()));
+            }
+        });
+    }
+
+    private void enrichAssociationsWithGeoData(List<Geography> geographyList, List<LocationIdentifierAssociation> allLocationIdentifierAssociation) {
+        Map<String, List<Geography>> unlocToGeo = geographyList.stream().collect(Collectors.groupingBy(Geography::getUnLocode));
+        allLocationIdentifierAssociation.forEach(association -> {
+            if (LocationIdentifierType.UNLOCODE == association.getType()) {
+                List<Geography> associatedGeo = unlocToGeo.get(association.getValue());
+                if (associatedGeo != null && !associatedGeo.isEmpty()) {
+                    Geography geography = associatedGeo.get(0);
+                    association.setLocationId(geography.getLocationId());
+                    association.setCountryName(geography.getCountryName());
+                    association.setSubdivisionName(geography.getSubdivisionName());
+                    association.setLocationName(geography.getLocationName());
+                    association.setUnLocode(geography.getUnLocode());
+                }
             }
         });
     }
