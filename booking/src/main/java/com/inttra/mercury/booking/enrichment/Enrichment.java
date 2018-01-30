@@ -4,5 +4,5 @@ import com.inttra.mercury.booking.model.Contract;
 import java.util.List;
 
 public interface Enrichment<T> {
-    List<T> enrichTransactionLocation(Contract contract);
+    List<T> enrichTransactionLocation(Contract contract, String ownerInttraCompanyId);
 }

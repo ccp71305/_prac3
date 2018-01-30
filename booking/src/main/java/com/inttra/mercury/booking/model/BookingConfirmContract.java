@@ -7,12 +7,14 @@ import javax.validation.Valid;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.confirmation.artifacts.BCProperties;
 import com.inttra.mercury.booking.model.confirmation.artifacts.BCTransaction;
 import com.inttra.mercury.booking.model.confirmation.artifacts.BCTransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -121,5 +123,15 @@ public class BookingConfirmContract implements Contract {
     	else {
     		return null;
     	}
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public Party getParty(PartyRole partyRole) {
+        Optional<BCTransactionParty> party = getSinglePartyOfType(partyRole);
+        if (party.isPresent()) {
+            return party.get();
+        }
+        return null;
     }
 }

@@ -4,32 +4,31 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.LocationAlias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
-import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import com.inttra.mercury.booking.service.BookerLocator;
 import com.inttra.mercury.booking.service.PlatformService;
-import java.util.List;
-import java.util.Optional;
-
 import org.junit.Assert;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
+
+import java.util.List;
+import java.util.Optional;
 
 public class LocationEnrichmentTest {
 
   @Test
   public void testEnrich() throws Exception {
+      //removed booker resolution code, since booker should be resolved initially
       PlatformService platformService = Mockito.mock(PlatformService.class);
       GeographyService geographyService =  Mockito.mock(GeographyService.class);
-      BookerLocator bookerLocator = Mockito.mock(BookerLocator.class);
 
       String uncLocationCode = "ABC123";
       String partyID =TestSupport.genRandomString("BOOKERID_");
@@ -58,12 +57,12 @@ public class LocationEnrichmentTest {
 
 
       SimpleParty party = new SimpleParty(PartyRole.Booker,partyID,TestSupport.genRandomString("PARTYNAME_"));
-      Mockito.when(bookerLocator.getParty(Mockito.eq(bookingRequest))).thenReturn(party);
+
       Mockito.when(platformService.resolveInttraId(Mockito.eq(partyID))).thenReturn(networkParticipant);
       Mockito.when(geographyService.getByLocationCode(Mockito.eq(uncLocationCode))).thenReturn(Optional.of(geography));
 
       LocationEnrichment enrichment = new LocationEnrichment(geographyService,platformService);
-      List<LocationAdditionalInfo> resultList =  enrichment.enrichTransactionLocation(bookingRequest);
+      List<LocationAdditionalInfo> resultList =  enrichment.enrichTransactionLocation(bookingRequest,partyID);
 
       Assert.assertNotNull(resultList);
       Assert.assertEquals(resultList.get(0).getNetworkLocationId(),networkLocationID);

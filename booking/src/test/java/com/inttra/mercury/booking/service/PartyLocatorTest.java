@@ -11,7 +11,7 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-public class CarrierLocatorTest {
+public class PartyLocatorTest {
 
     @Test
     public void testGetPartyWithInttraId() throws Exception {
@@ -29,9 +29,9 @@ public class CarrierLocatorTest {
         input.setTransaction(new BRTransaction());
         input.getTransaction().addTransactionParty(transactionParty);
 
-        CarrierLocator carrierLocator = new CarrierLocator(platformService);
+        PartyLocator partyLocator = new PartyLocator(platformService);
 
-        Party carrier = carrierLocator.getParty(input);
+        Party carrier = partyLocator.resolveParty(transactionParty,TestSupport.genRandomString("Booker_"));
 
         Assert.assertNotNull(carrier);
         Assert.assertNotNull(carrier.getPartyId());
@@ -56,9 +56,9 @@ public class CarrierLocatorTest {
         input.setTransaction(new BRTransaction());
         input.getTransaction().addTransactionParty(transactionParty);
 
-        CarrierLocator carrierLocator = new CarrierLocator(platformService);
+        PartyLocator partyLocator = new PartyLocator(platformService);
 
-        carrierLocator.getParty(input);
+        partyLocator.resolveParty(transactionParty,TestSupport.genRandomString("Booker_"));
     }
 
     @Test(expectedExceptions = IllegalArgumentException.class)
@@ -85,9 +85,9 @@ public class CarrierLocatorTest {
         input.setTransaction(new BRTransaction());
         input.getTransaction().addTransactionParty(transactionParty);
 
-        CarrierLocator carrierLocator = new CarrierLocator(platformService);
+        PartyLocator partyLocator = new PartyLocator(platformService);
 
-        carrierLocator.getParty(input);
+        partyLocator.resolveParty(transactionParty,aliasOwner);
     }
 
     @Test
@@ -107,9 +107,9 @@ public class CarrierLocatorTest {
         input.setTransaction(new BRTransaction());
         input.getTransaction().addTransactionParty(transactionParty);
 
-        CarrierLocator carrierLocator = new CarrierLocator(platformService);
+        PartyLocator partyLocator = new PartyLocator(platformService);
 
-        Party carrier = carrierLocator.getParty(input);
+        Party carrier = partyLocator.resolveParty(transactionParty,TestSupport.genRandomString("Booker_"));
 
         Assert.assertNotNull(carrier);
         Assert.assertNotNull(carrier.getPartyId());
@@ -140,20 +140,14 @@ public class CarrierLocatorTest {
         input.setTransaction(new BRTransaction());
         input.getTransaction().addTransactionParty(transactionParty);
 
-        transactionParty = new BRTransactionParty();
-        transactionParty.setRole(BRTransactionPartyRole.Booker);
-        transactionParty.setPartyINTTRACompanyId(aliasOwner);
-        input.getTransaction().addTransactionParty(transactionParty);
+        PartyLocator partyLocator = new PartyLocator(platformService);
 
-        CarrierLocator carrierLocator = new CarrierLocator(platformService);
-
-        Party carrier = carrierLocator.getParty(input);
+        Party carrier = partyLocator.resolveParty(transactionParty,aliasOwner);
 
         Assert.assertNotNull(carrier);
         Assert.assertNotNull(carrier.getPartyId());
         Assert.assertEquals(carrier.getPartyId(), carrierId);
 
-        Mockito.verify(platformService).resolveInttraId(Mockito.eq(aliasOwner));
         Mockito.verify(platformService).resolveScac(Mockito.eq(carrierAlias));
         Mockito.verify(platformService)
             .resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(carrierAlias));
@@ -168,9 +162,9 @@ public class CarrierLocatorTest {
         BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
         Mockito.when(input.getCarrier()).thenReturn(null);
 
-        CarrierLocator carrierLocator = new CarrierLocator(platformService);
+        PartyLocator partyLocator = new PartyLocator(platformService);
 
-        Party carrier = carrierLocator.getParty(input);
+        Party carrier = partyLocator.resolveParty(null,TestSupport.genRandomString("Booker_"));
 
         Assert.assertNull(carrier);
     }
