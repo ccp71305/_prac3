@@ -8,6 +8,8 @@ import com.inttra.mercury.booking.util.MessageSupport;
 
 import javax.inject.Inject;
 
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+
 /** Logic for deriving carrier identity from booking inputs. */
 public class PartyLocator {
 
@@ -24,68 +26,62 @@ public class PartyLocator {
       return null;
     }
 
-    // if party id is not null, validate if the ID is valid inttra company id or not
     if (!isNullOrEmpty(party.getPartyId())) {
-      NetworkParticipant partyNetworkNetworkParticpantFromId =
-          platformService.resolveInttraId(party.getPartyId());
-      if (partyNetworkNetworkParticpantFromId != null) {
-        return new SimpleParty(
-            party.getPartyRole(),
-            partyNetworkNetworkParticpantFromId.getInttraCompanyId(),
-            partyNetworkNetworkParticpantFromId.getName());
-      } else {
-        throw new IllegalArgumentException(
-            messages.resolveMessage(
-                "PV-14",
-                MessageSupport.newELContext(
-                    "partyRole", party.getPartyRole(), "partyId", party.getPartyId())));
-      }
-    } else if (!isNullOrEmpty(party.getPartyAlias())) {
-      // if party alias is not null, validate if the alias is owned by
-      // Owner or not
-      if (party.getPartyRole() == PartyRole.Carrier) {
-        // if party is carrier check for valid scac first
-        NetworkParticipant carrierNetworkParticipantFromScac =
-            platformService.resolveScac(party.getPartyAlias());
-        if (carrierNetworkParticipantFromScac != null) {
-          return new SimpleParty(
-              PartyRole.Carrier,
-              carrierNetworkParticipantFromScac.getInttraCompanyId(),
-              carrierNetworkParticipantFromScac.getName());
-        } else {
-          if (ownerId == null) {
-            throw new IllegalArgumentException(
-                messages.resolveMessage(
-                    "PV-22", MessageSupport.newELContext("SCAC", party.getPartyId())));
-          }
+      return resolveInttraCompanyId(party.getPartyRole(), party.getPartyId());
+    } else {
+      if (party.getPartyRole() == Carrier) {
+        Party resolvedParty = resolveCarrierScac(party.getPartyAlias());
+        if (resolvedParty == null) {
+          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, "PV-22");
         }
-      }
-
-      // if party alias is not null, validate if the alias is owned by
-      // Owner or not
-      NetworkParticipant partyNetworkParticipantFromAlias =
-          platformService.resolvePartyAlias(ownerId, party.getPartyAlias());
-      if (partyNetworkParticipantFromAlias != null) {
-        return new SimpleParty(
-            party.getPartyRole(),
-            partyNetworkParticipantFromAlias.getInttraCompanyId(),
-            partyNetworkParticipantFromAlias.getName());
+        return resolvedParty;
       } else {
-        throw new IllegalArgumentException(
-            messages.resolveMessage(
-                "PV-13",
-                MessageSupport.newELContext(
-                    "partyRole", party.getPartyRole(), "partyId", party.getPartyId())));
+        return resolveAlias(party.getPartyRole(), party.getPartyAlias(), ownerId, "PV-13");
       }
     }
-    return null;
+  }
+
+  // if party inttra company id is present, validate if the id is valid inttra company id or not
+  private Party resolveInttraCompanyId(PartyRole partyRole, String inttraCompanyId) {
+    NetworkParticipant networkParticipant = platformService.resolveInttraId(inttraCompanyId);
+    if (networkParticipant != null) {
+      return new SimpleParty(
+          partyRole, networkParticipant.getInttraCompanyId(), networkParticipant.getName());
+    } else {
+      throw new IllegalArgumentException(
+          messages.resolveMessage(
+              "PV-14",
+              MessageSupport.newELContext(
+                  "partyRole", partyRole.toString(), "partyId", inttraCompanyId)));
+    }
+  }
+
+  // resolve carrier by scac if alias is provided
+  private Party resolveCarrierScac(String scac) {
+    NetworkParticipant networkParticipant = platformService.resolveScac(scac);
+    if (networkParticipant != null) {
+      return new SimpleParty(
+          Carrier, networkParticipant.getInttraCompanyId(), networkParticipant.getName());
+    } else {
+      return null;
+    }
+  }
+
+  // if party alias is present, resolve the alias to valid inttra company ID
+  private Party resolveAlias(PartyRole partyRole, String alias, String ownerId, String messageKey) {
+    NetworkParticipant networkParticipant = platformService.resolvePartyAlias(ownerId, alias);
+    if (networkParticipant != null) {
+      return new SimpleParty(
+          partyRole, networkParticipant.getInttraCompanyId(), networkParticipant.getName());
+    } else {
+      throw new IllegalArgumentException(
+          messages.resolveMessage(
+              messageKey,
+              MessageSupport.newELContext("partyRole", partyRole.toString(), "partyAlias", alias)));
+    }
   }
 
   private Boolean isNullOrEmpty(String value) {
-    if (value == null || value.isEmpty()) {
-      return true;
-    } else {
-      return false;
-    }
+    return value == null || value.isEmpty();
   }
 }
