@@ -71,11 +71,11 @@ public class Booking {
     }
     
     public String getBookerId() {
-    	return CollectionSupport.lastOrNull(details, BookingDetail::getBookerId);
+    	return CollectionSupport.firstOrNull(details, BookingDetail::getBookerId);
     }
     
     public String getBookerName() {
-    	return CollectionSupport.lastOrNull(details, BookingDetail::getBookerName);
+    	return CollectionSupport.firstOrNull(details, BookingDetail::getBookerName);
     }
 
     public String getCarrierId() {
@@ -91,19 +91,19 @@ public class Booking {
     }
     
     public String getForwarderId() {
-    	return CollectionSupport.lastOrNull(details, BookingDetail::getForwarderId);
+    	return CollectionSupport.firstOrNull(details, BookingDetail::getForwarderId);
     }
 
     public String getForwarderName() {
-    	return CollectionSupport.lastOrNull(details, BookingDetail::getForwarderName);
+    	return CollectionSupport.firstOrNull(details, BookingDetail::getForwarderName);
     }
 
     public String getShipperId() {
-    	return CollectionSupport.lastOrNull(details, BookingDetail::getShipperId);
+    	return CollectionSupport.firstOrNull(details, BookingDetail::getShipperId);
     }
 
     public String getShipperName() {
-    	return CollectionSupport.lastOrNull(details, BookingDetail::getShipperName);
+    	return CollectionSupport.firstOrNull(details, BookingDetail::getShipperName);
     }
 
 }
