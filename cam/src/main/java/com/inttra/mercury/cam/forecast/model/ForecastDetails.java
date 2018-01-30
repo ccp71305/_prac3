@@ -63,6 +63,7 @@ public class ForecastDetails {
     /**
      * enriched in outbound
      */
+    @DynamoDBIgnore
     private double containerTypeTeuSize;
 
     /**
