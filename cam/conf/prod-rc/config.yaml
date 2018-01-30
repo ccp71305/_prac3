@@ -1,0 +1,99 @@
+server:
+  type: default
+  rootPath: /camrc
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://api.inttra.com/network/auth/validate
+  userInfoUri: https://api.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/network/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api.inttra.com
+    clientId: CAM_APP
+    clientSecret: ${awsps:/inttra2/prod/cam/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api.inttra.com
+  - name: geography
+    uri: https://api.inttra.com
+  - name: carrier-service
+    uri: https://api.inttra.com
+
+redshiftDataSource:
+  driverClass: com.amazon.redshift.jdbc42.Driver
+  user: ${awsps:/inttra2/prod/cam/mercuryservices/redshift/login}
+  password: ${awsps:/inttra2/prod/cam/mercuryservices/redshift/password}
+  url: jdbc:redshift://prarsdw.ckwtq04hxc8m.us-east-1.redshift.amazonaws.com:5439/inttrars
+  # Connection pool Settings
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
+auditDataSource:
+  driverClass: org.postgresql.Driver
+  user:  ${awsps:/inttra2/prod/cam/mercuryservices/auditdb/login}
+  password: ${awsps:/inttra2/prod/cam/mercuryservices/auditdb/password}
+  url: jdbc:postgresql://prpgudl.cnxcksehojac.us-east-1.rds.amazonaws.com:5432/inttrapg
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
+bookingNoticePollerConfig:
+  bookingNoticePollIntervalInSec: 3600
+  auditProcessQueryLimit: 50
+  defaultLastAuditProcessId: 2133462
+
+parentCompanyInttraIds: [834286]
+
+dynamoDBPrefix: inttra2_pr_cfast_
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - cfast-prod            # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
+      prefix: inttra.prod.cfast                # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds

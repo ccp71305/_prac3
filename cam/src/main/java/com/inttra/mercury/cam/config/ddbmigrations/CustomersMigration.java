@@ -57,8 +57,6 @@ public class CustomersMigration implements Migration {
     public void migrate(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, DynamoDbConfig config) {
         initServices(dynamoDBMapper);
 
-        log.info("Skipping: " + appConfig.isSkipAllMigrations());
-        if (!appConfig.isSkipAllMigrations()) {
             log.info("Created write service.");
             int chunk = 100;
             int wcu = DynamoDbUtilities.get90PercentOfWCUFor(Customer.class, client, config);
@@ -79,7 +77,6 @@ public class CustomersMigration implements Migration {
 
             new ForecastCustomerKeyMigration(customerService, serviceClient).migrate(client, dynamoDBMapper, config);
             new ContractCustomerKeyMigration(customerService, serviceClient).migrate(client, dynamoDBMapper, config);
-        }
     }
 
     private void saveCustomers(List<Customer> customers, int wcu) {

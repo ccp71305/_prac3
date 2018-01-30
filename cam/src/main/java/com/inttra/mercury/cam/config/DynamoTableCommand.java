@@ -83,12 +83,14 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
             createResources(dynamoDbConfig);
 
             //keep migrations until all envs are up to date
-            final List<Migration> migrations = ImmutableList.of(
-                    new CustomersMigration(config),
-                    PortNameSplitMigration.create(config),
-                    new ForecastDataMigration());
-            for (Migration migration : migrations) {
-                migration.migrate(client, dynamoDbConfig.createMapper(), dynamoDbConfig);
+            if (config.isMigrateData()) {
+                final List<Migration> migrations = ImmutableList.of(
+                        new CustomersMigration(config),
+                        PortNameSplitMigration.create(config),
+                        new ForecastDataMigration());
+                for (Migration migration : migrations) {
+                    migration.migrate(client, dynamoDbConfig.createMapper(), dynamoDbConfig);
+                }
             }
         } catch (Exception e) {
             log.error("Unable to execute Dropwizard command", e);

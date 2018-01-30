@@ -36,10 +36,6 @@ public class PortNameSplitMigration implements Migration {
     }
 
     public static Migration create(@NonNull ContainerAllocationConfig containerAllocationConfig) {
-        if (containerAllocationConfig.isSkipAllMigrations()) {
-            log.info("Skipping migration of port names.");
-            return (client, dynamoDBMapper, config) -> {};
-        }
         ServiceLocator serviceLocator = new ServiceLocator(containerAllocationConfig);
         Client client = ClientBuilder.newClient();
         AuthClient authClient = new AuthClient(client, serviceLocator);

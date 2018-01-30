@@ -1,0 +1,81 @@
+server:
+  type: default
+  rootPath: /camrc
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  ptuiAuthenticationUri: https://test.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://api-test.inttra.com/network/auth/validate
+  userInfoUri: https://api-test.inttra.com/network/auth/validate-user
+  userPrincipalUri: https://api-test.inttra.com/network/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-test.inttra.com
+    clientId: CAM_APP
+    clientSecret: ${awsps:/inttra2/cvt/cam/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api-test.inttra.com
+  - name: geography
+    uri: https://api-test.inttra.com
+  - name: carrier-service
+    uri: https://api-test.inttra.com
+
+dynamoDBPrefix: inttra2_test_cfast_
+
+elasticSearchServiceConfig:
+  endpointUrl: https://search-inttra-int-cfast-fe7w3tbebh4ct7xnz4darbh3aa.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es
+
+# Companies filter for booking import
+parentCompanyInttraIds: [834286]
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - cfast-test            # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
+      prefix: inttra.test.cfast                # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds

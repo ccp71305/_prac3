@@ -79,7 +79,3 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
-
-# TODO: remove after data migration
-skipAllMigrations: false
-resetElasticSearchIndex: true
