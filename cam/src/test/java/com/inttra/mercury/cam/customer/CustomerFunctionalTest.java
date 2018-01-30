@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.core.model.Geography;
+import com.inttra.mercury.cam.core.model.PaginatedResult;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerSearchService;
@@ -16,6 +17,7 @@ import javax.ws.rs.client.Entity;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
@@ -110,6 +112,62 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     }
 
     @Test
+    public void shouldSuggestByAliasOrName() throws Exception {
+        //given
+        customerService.addCustomer(getCustomer("Y Test Com", "A B C"));
+        customerService.addCustomer(getCustomer("Y Testing Company", "A B C1"));
+        customerService.addCustomer(getCustomer("Test Company", "A B C2"));
+        customerService.addCustomer(getCustomer("Company For Testing", "A B C3"));
+        NODE_RULE.refresh();
+
+        //when
+        PaginatedResult<Customer> suggestTest = customerSearchService.findCustomers("test", false, 0, 50);
+        PaginatedResult<Customer> suggestTest_ = customerSearchService.findCustomers("test ", false, 0, 50);
+        PaginatedResult<Customer> suggestYTest = customerSearchService.findCustomers("Y tEst", false, 0, 50);
+        PaginatedResult<Customer> suggestYTest_ = customerSearchService.findCustomers("Y TesT ", false, 0, 50);
+        PaginatedResult<Customer> suggestComp = customerSearchService.findCustomers("comP", false, 0, 50);
+        PaginatedResult<Customer> suggestABC = customerSearchService.findCustomers("A b c", false, 0, 50);
+        PaginatedResult<Customer> suggestABC_ = customerSearchService.findCustomers("A b c ", false, 0, 50);
+        PaginatedResult<Customer> suggestABC1 = customerSearchService.findCustomers("A b c1", false, 0, 50);
+
+        //then
+        assertThat(collectCustomerNames(suggestTest)).containsOnly(
+                "Y Test Com",
+                "Y Testing Company",
+                "Test Company",
+                "Company For Testing"
+        );
+        assertThat(collectCustomerNames(suggestTest_)).containsOnly(
+                "Y Test Com",
+                "Test Company"
+        );
+        assertThat(collectCustomerNames(suggestYTest)).containsOnly(
+                "Y Test Com",
+                "Y Testing Company"
+        );
+        assertThat(collectCustomerNames(suggestYTest_)).containsOnly(
+                "Y Test Com"
+        );
+        assertThat(collectCustomerNames(suggestComp)).containsOnly(
+                "Y Testing Company",
+                "Test Company",
+                "Company For Testing"
+        );
+        assertThat(collectCustomerNames(suggestABC)).containsOnly(
+                "Y Test Com",
+                "Y Testing Company",
+                "Test Company",
+                "Company For Testing"
+        );
+        assertThat(collectCustomerNames(suggestABC_)).containsOnly(
+                "Y Test Com"
+        );
+        assertThat(collectCustomerNames(suggestABC1)).containsOnly(
+                "Y Testing Company"
+        );
+    }
+
+    @Test
     public void shouldReturnCustomerByKey() throws Exception {
         //given
         String customersJson = readFile("get_customer_by_key_source.json", getClass());
@@ -135,9 +193,9 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     @Test
     public void shouldReturnCustomerByMultipleKeys() throws Exception {
         //given
-        Customer customer1 = customerService.addCustomer(getCustomer("ALIAS-TEST1"));
-        Customer customer2 = customerService.addCustomer(getCustomer("ALIAS-TEST2"));
-        Customer customer3 = customerService.addCustomer(getCustomer("ALIAS-TEST3"));
+        Customer customer1 = customerService.addCustomer(getCustomer("NAME","ALIAS-TEST1"));
+        Customer customer2 = customerService.addCustomer(getCustomer("NAME","ALIAS-TEST2"));
+        Customer customer3 = customerService.addCustomer(getCustomer("NAME","ALIAS-TEST3"));
         List<String> customerKeys = Arrays.asList(customer1.getCustomerKey(), customer2.getCustomerKey(), customer3.getCustomerKey(), "");
 
         //when
@@ -179,7 +237,7 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     @Test
     public void shouldFailAddingSameAliasCustomers() throws Exception {
         //given
-        Customer customer = getCustomer("SAME ALIAS");
+        Customer customer = getCustomer("NAME","SAME ALIAS");
         customerService.addCustomer(customer);
 
         //when
@@ -248,16 +306,22 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         assertThat(response.getBody()).isEqualTo(expectedResponse);
     }
 
-    private Customer getCustomer(String alias) {
+    private Customer getCustomer(String name, String alias) {
         return Customer.builder()
                 .alias(alias)
-                .name("NAME")
+                .name(name)
                 .address(Address.builder()
                         .street1("Street1")
                         .city("NY")
                         .country("USA")
                         .build())
                 .build();
+    }
+
+    private List<String> collectCustomerNames(PaginatedResult<Customer> suggestTest) {
+        return suggestTest.getItems().stream()
+                .map(Customer::getName)
+                .collect(Collectors.toList());
     }
 
     private Customer ignoreUniqueIds(Customer actual) {

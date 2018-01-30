@@ -18,8 +18,6 @@ import org.elasticsearch.index.query.TermQueryBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortOrder;
 
-import static org.apache.commons.lang3.StringUtils.trimToNull;
-
 @Singleton
 @Slf4j
 public class CustomerSearchService {
@@ -47,8 +45,7 @@ public class CustomerSearchService {
         BoolQueryBuilder mainQuery = QueryBuilders.boolQuery()
                 .filter(tenantQuery);
 
-        input = trimToNull(input);
-        if (input != null) {
+        if (StringUtils.isNotBlank(input)) {
             BoolQueryBuilder inputSearchQuery = QueryBuilders.boolQuery()
                     .should(getMatchQuery("name", input))
                     .should(getMatchQuery("alias", input));
@@ -72,17 +69,22 @@ public class CustomerSearchService {
     }
 
     private BoolQueryBuilder getMatchQuery(String fieldName, String input) {
-        int lastWhitespaceIdx = input.lastIndexOf(WHITESPACE_CHARACTER);
+        final int lastWhitespaceIdx = input.lastIndexOf(WHITESPACE_CHARACTER);
 
         if (lastWhitespaceIdx == -1) {
             return QueryBuilders.boolQuery()
                     .must(QueryBuilders.matchQuery(fieldName + PREFIX_MATCHER, input));
         } else {
-            String leadingWords = input.substring(0, lastWhitespaceIdx);
-            String lastWord = input.substring(lastWhitespaceIdx);
-            return QueryBuilders.boolQuery()
-                    .must(QueryBuilders.matchPhraseQuery(fieldName, leadingWords))
-                    .must(QueryBuilders.matchQuery(fieldName + PREFIX_MATCHER, lastWord));
+            final String leadingWords = input.substring(0, lastWhitespaceIdx);
+            final String lastWord = input.substring(lastWhitespaceIdx);
+            if (StringUtils.isBlank(lastWord)) {
+                return QueryBuilders.boolQuery()
+                        .must(QueryBuilders.matchPhraseQuery(fieldName, leadingWords));
+            } else {
+                return QueryBuilders.boolQuery()
+                        .must(QueryBuilders.matchPhraseQuery(fieldName, leadingWords))
+                        .must(QueryBuilders.matchQuery(fieldName + PREFIX_MATCHER, lastWord));
+            }
         }
     }
 }
