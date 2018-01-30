@@ -101,7 +101,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(res.getBooking().getCarrierId(), "888999");
     }
 
-    @Test(groups = {"integration"}, enabled = false)
+    @Test(groups = {"integration"})
     public void testRequestWithBookerAlias() throws Exception {
 
         InttraPrincipal booker = Mockito.mock(InttraPrincipal.class);
@@ -120,8 +120,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(res.getBooking().getCarrierId(), "888999");
     }
 
-    //@Test(groups = {"integration"})
-    @Test
+    @Test(groups = {"integration"}, enabled = false)
     public void testRequestWithBookerAliasAndCarrierScac() throws Exception {
 
         InttraPrincipal booker = Mockito.mock(InttraPrincipal.class);
