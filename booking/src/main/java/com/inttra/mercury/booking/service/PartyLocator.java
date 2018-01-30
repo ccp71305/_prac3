@@ -55,21 +55,21 @@ public class PartyLocator {
                     "PV-22", MessageSupport.newELContext("SCAC", party.getPartyId())));
           }
         }
+      }
 
-        NetworkParticipant partyNetworkParticipantFromAlias =
-            platformService.resolvePartyAlias(ownerId, party.getPartyAlias());
-        if (partyNetworkParticipantFromAlias != null) {
-          return new SimpleParty(
-              party.getPartyRole(),
-              partyNetworkParticipantFromAlias.getInttraCompanyId(),
-              partyNetworkParticipantFromAlias.getName());
-        } else {
-          throw new IllegalArgumentException(
-              messages.resolveMessage(
-                  "PV-13",
-                  MessageSupport.newELContext(
-                      "partyRole", party.getPartyRole(), "partyId", party.getPartyId())));
-        }
+      NetworkParticipant partyNetworkParticipantFromAlias =
+          platformService.resolvePartyAlias(ownerId, party.getPartyAlias());
+      if (partyNetworkParticipantFromAlias != null) {
+        return new SimpleParty(
+            party.getPartyRole(),
+            partyNetworkParticipantFromAlias.getInttraCompanyId(),
+            partyNetworkParticipantFromAlias.getName());
+      } else {
+        throw new IllegalArgumentException(
+            messages.resolveMessage(
+                "PV-13",
+                MessageSupport.newELContext(
+                    "partyRole", party.getPartyRole(), "partyId", party.getPartyId())));
       }
     }
     return null;
