@@ -6,12 +6,10 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
 import com.inttra.mercury.booking.service.BookingServiceTest;
 import com.inttra.mercury.booking.util.MessageSupport;
-import com.inttra.mercury.util.CollectionSupport;
 import org.junit.Assert;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.jvnet.hk2.internal.Collector;
 import org.mockito.Mockito;
 import javax.validation.Validation;
 import javax.validation.Validator;
@@ -33,6 +31,8 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdenti
 import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.GoodsOrigin;
 import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.PlaceOfDelivery;
 import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.PlaceOfReceipt;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingRequest;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.UNLOC;
 
 public class HeaderLocationValidationsTest {
 
