@@ -395,28 +395,6 @@ public class BookingService {
       }
     }
 
-    // leaving the commented out code for now.
-    /*if (booking != null && booking.getShipperId() != null) {
-      resolvedParties.add(
-          new SimpleParty(PartyRole.Shipper, booking.getShipperId(), booking.getShipperName()));
-    }
-
-    if (booking != null && booking.getForwarderId() != null) {
-      resolvedParties.add(
-          new SimpleParty(
-              PartyRole.Forwarder, booking.getForwarderId(), booking.getForwarderName()));
-    }
-
-    if (booking != null && booking.getCarrierId() != null) {
-      resolvedParties.add(
-          new SimpleParty(PartyRole.Carrier, booking.getCarrierId(), booking.getCarrierName()));
-    }
-
-    if (booking != null && booking.getBookerId() != null) {
-      resolvedParties.add(
-          new SimpleParty(PartyRole.Booker, booking.getBookerId(), booking.getBookerName()));
-    }*/
-
     Set<LocationAdditionalInfo> locationAdditionalInfoSet =
         new HashSet<LocationAdditionalInfo>(
             this.locationEnrichment.enrichTransactionLocation(contract,booker.getPartyId()));
