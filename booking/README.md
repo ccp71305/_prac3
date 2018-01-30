@@ -46,16 +46,10 @@ From the network-services directory:
 5. Connect to MySQL (`docker exec -it mysql-5.6 bash` then `mysql -u root -p`) and run the following statements:
 
 ```
-INSERT INTO Network.Token
-(accessToken, clientId, userId, grantType, tokenExpiryType, tokenTTL, tokenGeneratedUtc, tokenLastAccessUtc, userDetails)
-VALUES('CAM_APP:4fc8f457fd7fc0f6', 'CAM_APP', 0, 'password', 'InactivityTimeout', 1200, '2017-10-12 21:05:30.000', '2017-10-12 21:17:22.000', '{"userId":802287,"firstName":"Dev","surName":"Test","companyName":"INTTRA","companyId":1000,"loginName":"CU2000","roles":["CARRIER_WEB_BL_RECALL_USER_ROLE","SHARE_USER_ROLE","CUSTOMER_WEB_BL_SHARE_USER","VGM_VIEWER","PLATINUM_BOOKING_USER","EINVOICE_TRANSACION_HISTORY_VIEWER_USER","BUSINESS_RULE_VIEWER_USER","CUSTOMER_PARENT_CHILD_ADMIN","CONTAINER_MGT_ADMIN_ROLE","CARRIER_WEB_BL_INTERACTIVE_USER_ROLE","CUSTOMER_WEB_BL_APPROVAL_USER","BILLING_FINANCE_ROLE","EINVOICE_DISPUTE_SUBMISSION_USER","BUSINESS_RULE_MANAGER_USER","OS_PREMIUM_USER","CARRIER_SUPER_USER","CUSTOMER_WEB_BL_EDIT_USER","SHIPPING_INSTRUCTIONS_USER","CUSTOMER_WEB_BL_VIEW_USER","CUSTOMER_SECURITY_ADMINISTRATOR","REPORTS_USER","EINVOICE_AUTOMATCH_MANUAL_PROCESS_USER","CONTAINER_MGT_VIEW_ROLE","EINVOICE_DISPUTE_RESPONSE_USER","BOOKING_USER","EINVOICE_DISPUTE_VIEWER_USER","CARRIER_STAFF","EINVOICE_VIEWER_USER","TRACK_AND_TRACE_USER","VGM_CREATOR","CONTAINER_MGT_UPDATE_ROLE","CARRIER_SECURITY_ADMINISTRATOR","CARRIER_WEB_BL_UPLOAD_USER_ROLE"]}');
-
-update Token set tokenExpiryType = 'FixedTimeout';
-
-update Token set tokenTTL = 1234123412341234;
-
-update Token set grantType = 'client_credentials';
+insert into token values ('devtest@inttra.com', null, 100000, 'password', 'FixedTimeout', 2147483647, '2018-01-01 00:00:00', '2018-01-01 00:00:00', '{"userId":100000, "firstName":"Dev", "surName":"Test", "companyName":"INTTRA", "companyId":1000, "loginName":"CU2000","roles":["BOOKING_ADMIN", "NETWORK_USER"]}');
 ```
+
+This will add booking admin rights to user 100000 for testing the API.
 
 # DynamoDB Setup
 
