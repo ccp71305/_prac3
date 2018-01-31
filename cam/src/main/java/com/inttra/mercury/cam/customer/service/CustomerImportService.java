@@ -139,9 +139,8 @@ public class CustomerImportService {
     private void checkAliasesDoNotExist(List<ProcessedRecord<Customer>> customerProcessedRecords) {
         customerProcessedRecords.forEach(record -> {
             final String alias = record.getBean().getAlias();
-            customerService.getByAlias(alias).ifPresent(existingAlias -> {
-                record.getErrors().add(String.format(ErrorMessages.CUSTOMER_ALIAS_IS_INVALID, existingAlias));
-            });
+            customerService.getByAlias(alias).ifPresent(aliasedCustomer ->
+                    record.getErrors().add(String.format(ErrorMessages.CUSTOMER_ALIAS_IS_INVALID, alias)));
         });
     }
 
