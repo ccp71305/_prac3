@@ -27,5 +27,8 @@
         <module>cfast-update-trigger</module>
         <module>cam</module>
         <module>booking</module>
+        <module>oceanschedules-process/common</module>
+        <module>oceanschedules-process/inbound</module>
+        <module>oceanschedules-process/outbound</module>
     </modules>
 </project>
