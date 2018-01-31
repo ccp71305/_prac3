@@ -101,10 +101,10 @@ public class BookingService {
         return a;
     }
 
-    public BookingView getBooking(InttraPrincipal actor, String bookingId) throws Exception {
-        Booking booking = bookingLocator.findByBookingId(bookingId);
+    public BookingView getBooking(InttraPrincipal actor, String inttraReference) throws Exception {
+        Booking booking = bookingLocator.findByBookingId(inttraReference);
         if (booking != null) {
-            return new BookingView(booking, bookingDetailDao.findByBookingId(bookingId));
+            return new BookingView(booking, bookingDetailDao.findByBookingId(inttraReference));
         } else {
             return null;
         }

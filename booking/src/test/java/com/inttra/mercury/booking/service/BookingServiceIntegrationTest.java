@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.service;
 
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.resources.BookingView;
 import java.util.List;
 
 import org.mockito.Mockito;
@@ -79,6 +80,31 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
         Assert.assertNotNull(res.getBooking().getCarrierId());
         Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
+    }
+
+    @Test(groups = {"integration"})
+    public void testFindBooking() throws Exception {
+
+        InttraPrincipal booker = Mockito.mock(InttraPrincipal.class);
+        Mockito.when(booker.getCompanyId()).thenReturn(999999);
+
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+
+        BookingService bookingService = newBookingService();
+
+        BookingResult bookingResult = bookingService.request(booker, request);
+        verifyRequested(bookingService, request, bookingResult);
+
+
+        String inttraReference = bookingResult.getBooking().getBookingId();
+        BookingView resultView = bookingService.getBooking(booker,inttraReference);
+
+        Assert.assertNotNull(resultView);
+        Assert.assertNotNull(resultView.getBooking());
+        Assert.assertEquals(resultView.getBooking(),bookingResult.getBooking());
+
+
+
     }
 
 
