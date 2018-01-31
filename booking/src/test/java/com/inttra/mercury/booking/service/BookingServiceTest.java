@@ -519,6 +519,7 @@ public class BookingServiceTest {
 
     public ValidationContext getContext(BookingState expectedState,LocationType locationType,Integer networkId) throws Exception {
 
+
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
@@ -537,10 +538,14 @@ public class BookingServiceTest {
 
 
         BookingService bookingService = newBookingServiceWithMocks();
-        Mockito.when(bookingService.getPartyLocator().resolveParty(Mockito.eq(input.getCarrier()),Mockito.eq(bookerId)))
-                .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));
-        Mockito.when(bookingService.getPartyLocator().resolveParty(Mockito.eq(input.getBooker()),Mockito.eq(INTTRA_ALIAS_OWNER)))
-                .thenReturn(new SimpleParty(PartyRole.Booker, bookerId, bookerId));
+        SimpleParty booker  = new SimpleParty(Booker,bookerId,"Booker");
+        SimpleParty carrier  = new SimpleParty(Carrier,carrierId,"carrier");
+        Mockito.when(input.getBooker()).thenReturn(booker);
+        Mockito.when(input.getCarrier()).thenReturn(carrier);
+        PartyLocator partyLocator = Mockito.mock(PartyLocator.class);
+        bookingService.setPartyLocator(partyLocator);
+        Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
+        Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
 
         // emulate the behavior of dynamo by generating an ID and a version number
 
@@ -556,10 +561,10 @@ public class BookingServiceTest {
                             }
                         });
 
-        LocationAdditionalInfo locationAdditionalInfo = new LocationAdditionalInfo(locationType,networkId);
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(locationType,networkId);
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         bookingService.setLocationEnrichment(locationEnrichment);
-        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(networkId.toString()))).thenReturn(CollectionSupport.list(locationAdditionalInfo));
+        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
         ValidationContext context = bookingService.buildValidationContext(actor, input);
         return context;
     }
