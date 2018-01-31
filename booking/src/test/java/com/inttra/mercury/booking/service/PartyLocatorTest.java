@@ -127,19 +127,14 @@ public class PartyLocatorTest {
             platformService.resolvePartyAlias(Mockito.eq(aliasOwner), Mockito.eq(carrierAlias)))
             .thenReturn(new NetworkParticipant(1, carrierId, carrierId, null));
 
-        BookingRequestContract input = new BookingRequestContract();
+
         BRTransactionParty transactionParty = new BRTransactionParty();
         transactionParty.setRole(BRTransactionPartyRole.Carrier);
         transactionParty.setPartyAlias(carrierAlias);
-        input.addTransactionParty(transactionParty);
+
 
 
         PartyLocator partyLocator = new PartyLocator(platformService);
-
-        transactionParty = new BRTransactionParty();
-        transactionParty.setRole(BRTransactionPartyRole.Booker);
-        transactionParty.setPartyINTTRACompanyId(aliasOwner);
-        input.addTransactionParty(transactionParty);
 
         Party carrier = partyLocator.resolveParty(transactionParty,aliasOwner);
 
