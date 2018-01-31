@@ -9,7 +9,7 @@ Resources:
       Runtime: java8
       Timeout: 60
       MemorySize: 512
-      CodeUri: target/cfast-customer-update-trigger-1.0.jar
+      CodeUri: ../target/cfast-customer-update-trigger-1.0.jar
       Role: arn:aws:iam::642960533737:role/INTTRA2_CV_CFAST_LAMBDA_DYNAMO_STREAMS_Role
       Environment:
             Variables:
