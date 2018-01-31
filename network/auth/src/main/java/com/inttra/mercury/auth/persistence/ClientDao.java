@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
+import org.apache.ibatis.exceptions.PersistenceException;
 
 import java.util.List;
 
@@ -20,9 +21,14 @@ public class ClientDao {
         return mapper.selectById(client.getClientId());
     }
 
-    public Client createClientForCompanyId(Client client) {
+    public Client createClientForCompanyId(Client client) throws PersistenceException {
         int id = mapper.insertWithCompanyId(client);
-        return mapper.selectById(client.getClientId());
+        Client createdClient =  mapper.selectById(client.getClientId());
+        if (null == createdClient.getCompanyId()) {
+            delete(createdClient.getClientId());
+            throw new PersistenceException("Missing/ Wrong Company Id");
+        }
+        return createdClient;
     }
 
     public Client updateClient(Client client) {

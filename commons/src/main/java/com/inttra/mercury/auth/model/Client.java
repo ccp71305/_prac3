@@ -1,16 +1,11 @@
 package com.inttra.mercury.auth.model;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.*;
 import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
-import java.security.Principal;
 import java.util.Date;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -61,11 +56,14 @@ public class Client extends InttraPrincipal {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedByDateUtc;
 
+    private List<Entitlement> entitlements;
+
     private Set<String> roles;
 
-    public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType,
-                  int tokenTtl, Integer networkParticipantId, Integer companyId, String emailAddress, String status, String createdBy, Date createdDateUtc,
-                  String lastModifiedBy, Date lastModifiedByDateUtc, Set<String> roles) {
+    public Client() {
+    }
+
+    public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType, int tokenTtl, Integer networkParticipantId, Integer companyId, String emailAddress, String status, String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedByDateUtc, List<Entitlement> entitlements, Set<String> roles) {
         this.clientName = clientName;
         this.clientId = clientId;
         this.clientSecret = clientSecret;
@@ -80,10 +78,8 @@ public class Client extends InttraPrincipal {
         this.createdDateUtc = createdDateUtc;
         this.lastModifiedBy = lastModifiedBy;
         this.lastModifiedByDateUtc = lastModifiedByDateUtc;
+        this.entitlements = entitlements;
         this.roles = roles;
-    }
-
-    public Client() {
     }
 
     @Override

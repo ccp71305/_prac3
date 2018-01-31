@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.ClientDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.auth.providers.inttra.EntitlementsService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -67,7 +68,7 @@ public class ClientResourceTest {
         applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         EmailClient emailClient = mock(EmailClient.class);
 
-        instance = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine());
+        instance = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class));
         expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret(CLIENT_SECRET).companyId(1000).clientType("Application").status("Active").build();
         expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").companyId(1000).status("Active").build();
         clientIds = new ArrayList<>();

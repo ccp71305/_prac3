@@ -38,4 +38,8 @@ public class EntitlementsService {
         }
     }
 
+    public List<Entitlement> getEntitlements(int networkParticipantId) {
+        return entitlementsDao.getEntitlements(networkParticipantId);
+    }
+
 }

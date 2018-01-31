@@ -7,6 +7,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ClientRole;
 import com.inttra.mercury.auth.persistence.ClientDao;
+import com.inttra.mercury.auth.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
@@ -59,14 +60,16 @@ public class ClientResource {
     private final EmailValidator emailValidator;
     private final EmailClient emailClient;
     private final TemplateEngine templateEngine;
+    private final EntitlementsService entitlementsService;
 
     @Inject
-    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient, TemplateEngine templateEngine) {
+    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient, TemplateEngine templateEngine, EntitlementsService entitlementsService) {
         this.persistenceLayer = persistenceLayer;
         this.cryptoLib = cryptoLib;
         this.emailValidator = emailValidator;
         this.emailClient = emailClient;
         this.templateEngine = templateEngine;
+        this.entitlementsService = entitlementsService;
     }
 
     @POST
@@ -84,6 +87,7 @@ public class ClientResource {
         client.setClientType("API_Client");
         client.setTokenExpiryType(FIXED_TIMEOUT);
         client.setTokenTtl(TOKEN_TTL);
+
         Client createdClient = this.addClient(client);
 
         try {
@@ -139,6 +143,7 @@ public class ClientResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public Client getClient(@PathParam("clientId") String clientId) {
         Client client = persistenceLayer.getClient(clientId);
+        client.setEntitlements(entitlementsService.getEntitlements(client.getNetworkParticipantId()));
         List<ClientRole> clientRoles = persistenceLayer.getClientRoles(clientId);
         if (clientRoles != null) {
             client.setRoles(clientRoles.stream().map(ClientRole::getRole).collect(Collectors.toSet()));
@@ -174,7 +179,7 @@ public class ClientResource {
             return createdClient;
         } catch (PersistenceException pe) {
             log.error("Persistence Exception", pe);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            throw new WebApplicationException(pe.getMessage(), Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
