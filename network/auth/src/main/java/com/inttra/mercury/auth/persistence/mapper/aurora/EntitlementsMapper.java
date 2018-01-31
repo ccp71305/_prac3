@@ -1,6 +1,6 @@
 package com.inttra.mercury.auth.persistence.mapper.aurora;
 
-import com.inttra.mercury.auth.model.Entitlement;
+import com.inttra.mercury.entitlements.model.Entitlement;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;

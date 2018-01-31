@@ -1,4 +1,4 @@
-package com.inttra.mercury.auth.providers.inttra;
+package com.inttra.mercury.users.providers.inttra;
 
 import org.junit.Test;
 

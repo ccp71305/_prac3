@@ -1,14 +1,15 @@
-package com.inttra.mercury.auth.resources;
+package com.inttra.mercury.users.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.model.UserRole;
-import com.inttra.mercury.auth.persistence.UserDao;
-import com.inttra.mercury.auth.providers.inttra.EntitlementsService;
-import com.inttra.mercury.auth.providers.okta.OktaUserService;
+import com.inttra.mercury.entitlements.model.Entitlement;
+import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.persistence.UserDao;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
@@ -60,11 +61,17 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public User getUser(@PathParam("login") String loginName) {
         User user = persistenceLayer.getUserbyLogin(loginName);
-        user.setEntitlements(entitlementsService.getEntitlements(user.getNetworkParticipantId()));
+
+        List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
+        if (entitlements != null) {
+            user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+        }
+
         List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId());
         if (userRoles != null) {
             user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
         }
+
         return user;
     }
 

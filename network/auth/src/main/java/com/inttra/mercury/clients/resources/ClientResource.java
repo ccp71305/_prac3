@@ -1,13 +1,14 @@
-package com.inttra.mercury.auth.resources;
+package com.inttra.mercury.clients.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.model.ClientRole;
-import com.inttra.mercury.auth.persistence.ClientDao;
-import com.inttra.mercury.auth.providers.inttra.EntitlementsService;
+import com.inttra.mercury.clients.model.ClientRole;
+import com.inttra.mercury.clients.persistence.ClientDao;
+import com.inttra.mercury.entitlements.model.Entitlement;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
@@ -143,11 +144,17 @@ public class ClientResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public Client getClient(@PathParam("clientId") String clientId) {
         Client client = persistenceLayer.getClient(clientId);
-        client.setEntitlements(entitlementsService.getEntitlements(client.getNetworkParticipantId()));
+
+        List<Entitlement> entitlements = entitlementsService.getEntitlements(client.getNetworkParticipantId());
+        if (entitlements != null) {
+            client.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+        }
+
         List<ClientRole> clientRoles = persistenceLayer.getClientRoles(clientId);
         if (clientRoles != null) {
             client.setRoles(clientRoles.stream().map(ClientRole::getRole).collect(Collectors.toSet()));
         }
+
         return client;
     }
 

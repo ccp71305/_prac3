@@ -1,9 +1,9 @@
-package com.inttra.mercury.auth.persistence;
+package com.inttra.mercury.clients.persistence;
 
 import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.model.ClientRole;
-import com.inttra.mercury.auth.model.UserRole;
-import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.clients.model.ClientRole;
+import com.inttra.mercury.clients.persistence.ClientDao;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;

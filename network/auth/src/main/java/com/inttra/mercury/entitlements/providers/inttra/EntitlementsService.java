@@ -1,8 +1,8 @@
-package com.inttra.mercury.auth.providers.inttra;
+package com.inttra.mercury.entitlements.providers.inttra;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.Entitlement;
-import com.inttra.mercury.auth.persistence.EntitlementsDao;
+import com.inttra.mercury.entitlements.model.Entitlement;
+import com.inttra.mercury.entitlements.persistence.EntitlementsDao;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;

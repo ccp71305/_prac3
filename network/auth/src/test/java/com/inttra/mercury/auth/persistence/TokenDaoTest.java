@@ -1,7 +1,8 @@
 package com.inttra.mercury.auth.persistence;
 
 import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.clients.persistence.ClientDao;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.base.GuiceDatabaseRule;
@@ -14,8 +15,6 @@ import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.util.*;
-
-import junit.framework.Assert;
 
 import static org.junit.Assert.*;
 

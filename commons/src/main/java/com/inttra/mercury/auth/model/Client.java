@@ -56,14 +56,14 @@ public class Client extends InttraPrincipal {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedByDateUtc;
 
-    private List<Entitlement> entitlements;
+    private Set<String> entitlements;
 
     private Set<String> roles;
 
     public Client() {
     }
 
-    public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType, int tokenTtl, Integer networkParticipantId, Integer companyId, String emailAddress, String status, String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedByDateUtc, List<Entitlement> entitlements, Set<String> roles) {
+    public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType, int tokenTtl, Integer networkParticipantId, Integer companyId, String emailAddress, String status, String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedByDateUtc, Set<String> entitlements, Set<String> roles) {
         this.clientName = clientName;
         this.clientId = clientId;
         this.clientSecret = clientSecret;

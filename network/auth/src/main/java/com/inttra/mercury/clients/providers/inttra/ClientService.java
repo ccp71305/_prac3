@@ -1,9 +1,9 @@
-package com.inttra.mercury.auth.providers.inttra;
+package com.inttra.mercury.clients.providers.inttra;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.model.ClientRole;
-import com.inttra.mercury.auth.persistence.ClientDao;
+import com.inttra.mercury.clients.model.ClientRole;
+import com.inttra.mercury.clients.persistence.ClientDao;
 import com.inttra.mercury.security.CryptoLib;
 
 import javax.inject.Inject;

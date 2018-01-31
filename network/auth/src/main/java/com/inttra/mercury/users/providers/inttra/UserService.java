@@ -1,13 +1,12 @@
-package com.inttra.mercury.auth.providers.inttra;
+package com.inttra.mercury.users.providers.inttra;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.model.UserRole;
-import com.inttra.mercury.auth.persistence.UserDao;
+import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.persistence.UserDao;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
