@@ -63,7 +63,7 @@ public class CustomerRecordMapper {
                 String parentCustomerKey = parentCustomerOptional.map(Customer::getCustomerKey).get();
                 customer.setParentCustomerKey(parentCustomerKey);
             } else if (!parentCustomerAliases.contains(parentAlias)) {
-                errors.add(String.format(ErrorMessages.PARENT_CUSTOMER_ALIAS_INVALID, parentAlias));
+                errors.add(ErrorMessages.PARENT_CUSTOMER_ALIAS_INVALID);
             }
         }
 
@@ -77,7 +77,7 @@ public class CustomerRecordMapper {
             Alias alias = aliasOptional.get();
             return Optional.of(alias.getRefId());
         } else {
-            errors.add(String.format(ErrorMessages.CONTROLLING_BRANCH_ALIAS_INVALID, controllingBranchAlias));
+            errors.add(ErrorMessages.CONTROLLING_BRANCH_ALIAS_INVALID);
             return Optional.empty();
         }
     }

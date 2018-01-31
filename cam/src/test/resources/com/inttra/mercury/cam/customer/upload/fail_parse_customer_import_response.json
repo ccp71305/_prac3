@@ -2,13 +2,13 @@
   "uniqueId": "7cfb1d1d-4a00-7166-b4be-d82ee1ae167d",
   "validationErrors": {
     "2": [
-      "Customer company name cannot be blank.",
-      "Customer alias cannot exceed size of 35.",
-      "Parent customer alias cannot exceed size of 35.",
-      "Street address cannot be blank.",
+      "Company Name cannot be blank.",
+      "Customer Alias cannot exceed 35 characters.",
+      "Global Parent Alias cannot exceed 35 characters.",
+      "Street Address cannot be blank.",
       "City cannot be blank.",
       "Country cannot be blank.",
-      "Cannot parse headquarters flag."
+      "Headquarters value must be Y or N."
     ]
   }
 }

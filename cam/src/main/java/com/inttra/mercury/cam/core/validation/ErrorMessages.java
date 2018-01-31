@@ -13,6 +13,7 @@ public interface ErrorMessages {
     String CONTAINER_QUANTITY_INVALID = "Container quantity must be a positive non-zero number, and no larger than 4 digits.";
     String CUSTOMER_ALIAS_IS_REQUIRED = "Customer alias is required.";
     String CUSTOMER_ALIAS_IS_INVALID = "Customer alias '%s' is invalid.";
+    String CUSTOMER_ALIAS_IN_USE = "Customer Alias is already in use.";
     String POL_IS_REQUIRED = "Port of Load is required.";
     String POD_IS_REQUIRED = "Port of Discharge is required.";
     String CANT_FIND_POL_BY_UNLOCODE = "Cannot find Port of Load for given location: '%s'";
@@ -30,8 +31,8 @@ public interface ErrorMessages {
     String INVALID_CONTAINER_TYPE = "Invalid container type: %s";
     String CONTRACT_ALREADY_EXISTS = "Contract with the number and the dates already exists.";
     String DUPLICATE_CONTRACTS = "Duplicate contracts found on row(s) %s";
-    String DUPLICATE_CUSTOMERS = "Duplicate customer aliases found on rows %s.";
-    String CONTROLLING_BRANCH_ALIAS_INVALID = "Controlling branch alias '%s' is invalid.";
-    String PARENT_CUSTOMER_ALIAS_INVALID = "Parent customer alias '%s' is invalid.";
+    String DUPLICATE_CUSTOMERS = " Customer Alias must be unique. Duplicate values found on rows %s.";
+    String CONTROLLING_BRANCH_ALIAS_INVALID = "Controlling Branch Alias is invalid.";
+    String PARENT_CUSTOMER_ALIAS_INVALID = "Global Parent Alias is invalid.";
     String INCORRECT_WORKSHEET = "The given worksheet hasn't been made from the template.";
 }

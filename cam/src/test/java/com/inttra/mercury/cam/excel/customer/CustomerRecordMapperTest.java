@@ -107,8 +107,8 @@ public class CustomerRecordMapperTest {
         //then
         assertThat(customerProcessedRecord.getRowIndex()).isOne();
         assertThat(customerProcessedRecord.getErrors()).containsOnly(
-                "Controlling branch alias 'JASZ' is invalid.",
-                "Parent customer alias 'PARENTALIAS' is invalid."
+                "Controlling Branch Alias is invalid.",
+                "Global Parent Alias is invalid."
         );
     }
 

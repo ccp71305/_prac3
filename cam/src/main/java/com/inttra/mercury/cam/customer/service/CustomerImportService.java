@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
@@ -52,13 +53,15 @@ public class CustomerImportService {
         List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
 
         if (excelRows.size() <= HEADER_ROWS_COUNT) {
-            return new ImportResult(workbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList("No rows to process.")));
+            return new ImportResult(workbook.getUniqueId(),
+                    singletonMap(GLOBAL_ERROR, singletonList(ExcelErrorMessages.NO_DATA_TO_IMPORT)));
         }
 
         List<ExcelRow> customerRows = excelRows.subList(HEADER_ROWS_COUNT, excelRows.size());
 
         if (customerRows.size() > RECORDS_THRESHOLD) {
-            return new ImportResult(workbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(String.format("Maximum number of rows allowed %s, but was %s", RECORDS_THRESHOLD, excelRows.size()))));
+            return new ImportResult(workbook.getUniqueId(),
+                    singletonMap(GLOBAL_ERROR, singletonList(String.format(ExcelErrorMessages.TOO_MANY_RECORDS, excelRows.size(), RECORDS_THRESHOLD))));
         }
 
         List<ProcessedRecord<CustomerExcelRow>> parsedRecordsList = parseRows(customerRows);
@@ -139,8 +142,8 @@ public class CustomerImportService {
     private void checkAliasesDoNotExist(List<ProcessedRecord<Customer>> customerProcessedRecords) {
         customerProcessedRecords.forEach(record -> {
             final String alias = record.getBean().getAlias();
-            customerService.getByAlias(alias).ifPresent(aliasedCustomer ->
-                    record.getErrors().add(String.format(ErrorMessages.CUSTOMER_ALIAS_IS_INVALID, alias)));
+            customerService.getByAlias(alias).ifPresent(existingAlias ->
+                    record.getErrors().add(ErrorMessages.CUSTOMER_ALIAS_IN_USE));
         });
     }
 
