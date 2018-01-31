@@ -1,7 +1,9 @@
 package com.inttra.mercury.booking.service;
 
+import java.util.Collections;
 import java.util.List;
 
+import com.inttra.mercury.booking.model.BookingDetail;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -220,8 +222,11 @@ public class BookingAuthorizerTest {
         Party forwarder = new SimpleParty(PartyRole.Forwarder, "999994", "Gannet Services (Panama City)");
         Party booker = new SimpleParty(PartyRole.Booker, "999994", "Gannet Services (Panama City)");
 
-        ValidationContext context = Mockito.mock(ValidationContext.class);
-        Mockito.when(context.getResolvedParties()).thenReturn(CollectionSupport.set(carrier, shipper, forwarder, booker));
+        ValidationContext context = Mockito.mock(ValidationContext.class, Mockito.RETURNS_DEEP_STUBS);
+
+        //TODO need to figure a better way to setup this test. Too much knowledge of the implementation.
+        Mockito.when(context.getBooking().calcCarrierCounterParties())
+                .thenReturn(CollectionSupport.set(shipper, forwarder, booker));
         Mockito.when(context.getActor()).thenReturn(actor);
 
         PlatformService platformService = Mockito.mock(PlatformService.class);
@@ -282,7 +287,7 @@ public class BookingAuthorizerTest {
 
     	InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         Mockito.when(actor.getCompanyId()).thenReturn(new Integer(888999));
-        
+
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
         Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("888999");
 

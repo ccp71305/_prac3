@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.service;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -8,6 +9,7 @@ import javax.inject.Inject;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 
@@ -50,10 +52,12 @@ public class BookingAuthorizer {
     			.map(x -> x.getInttraCompanyId())
     			.collect(Collectors.toSet());
     	
-    	Set<String> counterPartyOrgIds = context.getResolvedParties()
-    			.stream()
-                .filter(x -> x.getPartyRole() == PartyRole.Shipper || x.getPartyRole() == PartyRole.Forwarder || x.getPartyRole() == PartyRole.Booker)
-                .map(x -> x.getPartyId())
+
+    	//Do not use resolved parties as a check for same
+    	Set<String> counterPartyOrgIds = context.getBooking()
+                .calcCarrierCounterParties()
+                .stream()
+                .map(Party::getPartyId)
                 .collect(Collectors.toSet());
     	
     	actorOrgIds.retainAll(counterPartyOrgIds);
