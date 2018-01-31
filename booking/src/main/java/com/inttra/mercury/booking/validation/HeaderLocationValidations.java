@@ -52,25 +52,10 @@ public class HeaderLocationValidations {
         }};
 
         //To do - Other International languages
-
         if (contract == null
                 || context == null
-<<<<<<< HEAD
-                || bookingRequestContract.getTransactionLocations() == null
-                || bookingRequestContract.getTransactionLocations().isEmpty()
-                ) {
-            return errors;
-        }
-        comparePlaceOfReceiptPlaceOfDelivery(bookingRequestContract,errors);
-        checkLocationTypeCount(bookingRequestContract,errors);
-        placeOfReceiptIsRequired(bookingRequestContract,errors);
-        placeOfDeliveryIsRequired(bookingRequestContract,errors);
-        //validateResolvedLocationIdentifiers(bookingRequestContract,errors, context);
-=======
-                || contract == null
-                || contract.getTransaction() == null
-                || contract.getTransaction().getTransactionLocationIdentifiers() == null
-                || contract.getTransaction().getTransactionLocationIdentifiers().isEmpty()
+                || contract.getTransactionLocationIdentifiers() == null
+                || contract.getTransactionLocationIdentifiers().isEmpty()
                 ) {
             return errors;
         }
@@ -79,7 +64,6 @@ public class HeaderLocationValidations {
         placeOfReceiptIsRequired(contract,errors);
         placeOfDeliveryIsRequired(contract,errors);
         validateResolvedLocationIdentifiers(contract,errors, context);
->>>>>>> used LocationIdentifier Class instead of BRTransactionLocation
         return errors;
     }
 
@@ -87,15 +71,10 @@ public class HeaderLocationValidations {
     private void comparePlaceOfReceiptPlaceOfDelivery(Contract contract, List<ValidationError> errors) {
         String placeOfReceipt = null;
         String placeOfDelivery = null;
-<<<<<<< HEAD
-        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransactionLocations();
-        List<BRTransactionLocation> allPlaceOfReceipt = getSpecificLocationType(brTransactionLocations, PlaceOfReceipt);
-        List<BRTransactionLocation> allPlaceOfDelivery = getSpecificLocationType(brTransactionLocations, PlaceOfDelivery);
-=======
-        List<LocationIdentifier> locationIdentifiers = contract.getTransaction().getTransactionLocationIdentifiers();
+        List<LocationIdentifier> locationIdentifiers = contract.getTransactionLocationIdentifiers();
         List<LocationIdentifier> allPlaceOfReceipt = getSpecificLocationType(locationIdentifiers, PlaceOfReceipt);
         List<LocationIdentifier> allPlaceOfDelivery = getSpecificLocationType(locationIdentifiers, PlaceOfDelivery);
->>>>>>> used LocationIdentifier Class instead of BRTransactionLocation
+
         if(allPlaceOfReceipt.size() == 1) {
             placeOfReceipt = allPlaceOfReceipt.get(0).getIdentifierValue();
         }
@@ -112,23 +91,14 @@ public class HeaderLocationValidations {
         }
     }
     //221020 -- Error Code
-<<<<<<< HEAD
-    private void checkLocationTypeCount(BookingRequestContract bookingRequestContract, List<ValidationError> errors) {
-        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransactionLocations();
-        for (BRTransactionLocationType brTransactionLocationType : BRTransactionLocationType.values()) {
-            if(!(ProhibitedTransshipmentLocation == brTransactionLocationType)
-                    && !(RequestedTransshipmentLocation == brTransactionLocationType)) {
-                if (getLocationTypeCount(brTransactionLocations, brTransactionLocationType) > 1) {
-=======
     private void checkLocationTypeCount(Contract contract, List<ValidationError> errors) {
 
-        List<LocationIdentifier> locationIdentifiers = contract.getTransaction().getTransactionLocationIdentifiers();
+        List<LocationIdentifier> locationIdentifiers = contract.getTransactionLocationIdentifiers();
         for (LocationType locationType : LocationType.values()) {
 
             if(!(ProhibitedTransshipmentLocation == locationType)
                     && !(RequestedTransshipmentLocation == locationType)) {
                 if (getLocationTypeCount(locationIdentifiers, locationType) > 1) {
->>>>>>> used LocationIdentifier Class instead of BRTransactionLocation
                     errors.add(
                             new ValidationError(
                                     "LV-2",
@@ -151,15 +121,10 @@ public class HeaderLocationValidations {
     }
 
     //200030 -- Error Code
-<<<<<<< HEAD
-    private void placeOfReceiptIsRequired(BookingRequestContract bookingRequestContract, List<ValidationError> errors) {
-        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransactionLocations();
-        if (getSpecificLocationType(brTransactionLocations,PlaceOfReceipt).isEmpty()) {
-=======
     private void placeOfReceiptIsRequired(Contract contract, List<ValidationError> errors) {
-        List<LocationIdentifier> locationIdentifiers = contract.getTransaction().getTransactionLocationIdentifiers();
+        List<LocationIdentifier> locationIdentifiers = contract.getTransactionLocationIdentifiers();
         if (getSpecificLocationType(locationIdentifiers,PlaceOfReceipt).isEmpty()) {
->>>>>>> used LocationIdentifier Class instead of BRTransactionLocation
+
             errors.add(
                     new ValidationError(
                             "LV-3",
@@ -170,15 +135,9 @@ public class HeaderLocationValidations {
     }
 
     //200042 -- Error Code
-<<<<<<< HEAD
-    private void placeOfDeliveryIsRequired(BookingRequestContract bookingRequestContract, List<ValidationError> errors) {
-        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransactionLocations();
-        if (getSpecificLocationType(brTransactionLocations,PlaceOfDelivery).isEmpty()) {
-=======
     private void placeOfDeliveryIsRequired(Contract contract, List<ValidationError> errors) {
-        List<LocationIdentifier> locationIdentifiers = contract.getTransaction().getTransactionLocationIdentifiers();
+        List<LocationIdentifier> locationIdentifiers = contract.getTransactionLocationIdentifiers();
         if (getSpecificLocationType(locationIdentifiers,PlaceOfDelivery).isEmpty()) {
->>>>>>> used LocationIdentifier Class instead of BRTransactionLocation
             errors.add(
                     new ValidationError(
                             "LV-4",
@@ -190,17 +149,10 @@ public class HeaderLocationValidations {
 
     //215020 -- Error Code for invalid UNLOC Code
     //221023 -- Error Code for invalid Alias
-<<<<<<< HEAD
-    private void invalidUNLoc(BookingRequestContract bookingRequestContract, List<ValidationError> errors, ValidationContext context) {
-        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransactionLocations();
-        Set<BRTransactionLocationType> validSet
-                = new HashSet<BRTransactionLocationType>
-=======
     private void validateResolvedLocationIdentifiers(Contract contract, List<ValidationError> errors, ValidationContext context) {
-        List<LocationIdentifier> locationIdentifiers = contract.getTransaction().getTransactionLocationIdentifiers();
+        List<LocationIdentifier> locationIdentifiers = contract.getTransactionLocationIdentifiers();
         Set<LocationType> validSet
                 = new HashSet<LocationType>
->>>>>>> used LocationIdentifier Class instead of BRTransactionLocation
                 (Arrays.asList(
                         BLReleaseOffice,
                         GoodsOrigin,
