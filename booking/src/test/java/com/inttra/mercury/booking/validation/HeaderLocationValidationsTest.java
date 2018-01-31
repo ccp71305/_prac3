@@ -1,24 +1,29 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
+import com.inttra.mercury.booking.service.BookingServiceTest;
 import com.inttra.mercury.booking.util.MessageSupport;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+import javax.validation.Validation;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.PlaceOfDelivery;
-import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.PlaceOfReceipt;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingRequest;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.UNLOC;
+import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.GoodsOrigin;
+import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.PlaceOfDelivery;
+import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.PlaceOfReceipt;
 
 public class HeaderLocationValidationsTest {
 
@@ -36,6 +41,11 @@ public class HeaderLocationValidationsTest {
         validations = new HeaderLocationValidations();
         bookingRequestContract = new BookingRequestContract();
         validationContext = Mockito.mock(ValidationContext.class);
+        LocationAdditionalInfo locationAdditionalInfo = new LocationAdditionalInfo(LocationType.PlaceOfReceipt,12345);
+        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        //bookingService.setLocationEnrichment(locationEnrichment);
+        //Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input))).thenReturn(CollectionSupport.list(locationAdditionalInfo));
+        //ValidationContext context = bookingService.buildValidationContext(actor, input);
     }
 
     @After
@@ -126,6 +136,37 @@ public class HeaderLocationValidationsTest {
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getKey(), "LV-4");
-        System.out.println(errors.iterator().next().getMessage());
+        System.out.println(errors.get(0).getMessage());
+    }
+
+    @Test
+    public void invalidUNLOC() throws Exception {
+        BRTransactionLocation brTransactionLocation = new BRTransactionLocation();
+        brTransactionLocation.setLocationType(GoodsOrigin);
+        brTransactionLocation.setIdentifierType(UNLOC);
+        brTransactionLocation.setIdentifierValue("111111");
+/*        BRTransactionLocation brTransactionLocationPOR = new BRTransactionLocation();
+        brTransactionLocationPOR.setLocationType(PlaceOfReceipt);
+        brTransactionLocationPOR.setIdentifierType(UNLOC);
+        brTransactionLocationPOR.setIdentifierValue("888888");
+        BRTransactionLocation brTransactionLocationPOD = new BRTransactionLocation();
+        brTransactionLocationPOD.setLocationType(PlaceOfDelivery);
+        brTransactionLocationPOD.setIdentifierType(UNLOC);
+        brTransactionLocationPOD.setIdentifierValue("");*/
+        List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
+        brTransactionLocations.add(brTransactionLocation);
+ /*       brTransactionLocations.add(brTransactionLocationPOD);
+        brTransactionLocations.add(brTransactionLocationPOR);*/
+
+        bookingRequestContract.setBookingState(BookingRequest);
+        bookingRequestContract.setTransactionLocations(brTransactionLocations);
+        BookingServiceTest bookingServiceTest = new BookingServiceTest();
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null);
+        List<ValidationError> errors =
+                validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getKey().equals("LV-5")).collect(Collectors.toList());
+        Assert.assertEquals(errors.size(), 1);
+        System.out.println(errors.get(0).getMessage());
     }
 }

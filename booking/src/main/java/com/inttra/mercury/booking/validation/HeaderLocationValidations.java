@@ -1,8 +1,9 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
 import com.inttra.mercury.booking.model.request.types.BRTransactionLocationType;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -10,8 +11,13 @@ import lombok.NoArgsConstructor;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.Arrays;
+import java.util.Iterator;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.UNLOC;
 import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.*;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingCancellation;
 
@@ -19,6 +25,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequest
 public class HeaderLocationValidations {
     private static final MessageSupport messages = new MessageSupport("LocationValidations");
     private HashMap<BRTransactionLocationType,String> userFriendlyLocationNames;
+    private Contract contract;
 
     public List<ValidationError> executeHeaderLocationRules(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
@@ -48,6 +55,7 @@ public class HeaderLocationValidations {
         checkLocationTypeCount(bookingRequestContract,errors);
         placeOfReceiptIsRequired(bookingRequestContract,errors);
         placeOfDeliveryIsRequired(bookingRequestContract,errors);
+        invalidUNLoc(bookingRequestContract,errors, context);
         return errors;
     }
 
@@ -124,6 +132,55 @@ public class HeaderLocationValidations {
                             messages.resolveMessage(
                                     "LV-4",
                                     MessageSupport.newELContext("PlaceOfDelivery", ""))));
+        }
+    }
+
+    //215020 -- Error Code for invalid UNLOC Code
+    private void invalidUNLoc(BookingRequestContract bookingRequestContract, List<ValidationError> errors, ValidationContext context) {
+        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransactionLocations();
+        Set<BRTransactionLocationType> validSet
+                = new HashSet<BRTransactionLocationType>
+                (Arrays.asList(
+                        BLReleaseOffice,
+                        GoodsOrigin,
+                        PlaceOfReceipt,
+                        PlaceOfDelivery,
+                        ProhibitedTransshipmentLocation,
+                        RequestedTransshipmentLocation,
+                        BookingOffice));
+        for (BRTransactionLocationType brTransactionLocationType : BRTransactionLocationType.values()) {
+            if(validSet.contains(brTransactionLocationType)) {
+                List<BRTransactionLocation> currentLocation = getSpecificLocationType(brTransactionLocations, brTransactionLocationType);
+                if(currentLocation.size() == 1 && currentLocation.get(0).getIdentifierType() != null) {
+                    LocationIdentifierType identifierType = currentLocation.get(0).getIdentifierType();
+                    String valueUNLOC = currentLocation.get(0).getIdentifierValue();
+                    Set<LocationAdditionalInfo> resolvedLocations = new HashSet<>(context.getTransactionLocationAddInfoList());
+                    if(identifierType == UNLOC && resolvedLocations.isEmpty())
+                    {
+                        errors.add(
+                                new ValidationError(
+                                        "LV-5",
+                                        messages.resolveMessage(
+                                                "LV-5",
+                                                MessageSupport.newELContext("brTransactionLocationType", brTransactionLocationType, "valueUNLOC", valueUNLOC))));
+                    }
+                    else if (identifierType == UNLOC && !resolvedLocations.isEmpty()) {
+                        for (Iterator<LocationAdditionalInfo> iterator = resolvedLocations.iterator(); iterator.hasNext(); ) {
+                            LocationAdditionalInfo locationAdditionalInfo = iterator.next();
+                            if (locationAdditionalInfo.getLocationType().name().equals(brTransactionLocationType.name())) {
+                                if (locationAdditionalInfo.getNetworkLocationId() == null) {
+                                    errors.add(
+                                            new ValidationError(
+                                                    "LV-5",
+                                                    messages.resolveMessage(
+                                                            "LV-5",
+                                                            MessageSupport.newELContext("brTransactionLocationType", brTransactionLocationType, "valueUNLOC", valueUNLOC))));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
