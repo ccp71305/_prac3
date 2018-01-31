@@ -28,7 +28,7 @@ public class PartyLocator {
 
     if (!isNullOrEmpty(party.getPartyId())) {
       return resolveInttraCompanyId(party.getPartyRole(), party.getPartyId());
-    } else {
+    } else if (!isNullOrEmpty(party.getPartyAlias())) { //added if missed condition.
       if (party.getPartyRole() == Carrier) {
         Party resolvedParty = resolveCarrierScac(party.getPartyAlias());
         if (resolvedParty == null) {
@@ -39,6 +39,7 @@ public class PartyLocator {
         return resolveAlias(party.getPartyRole(), party.getPartyAlias(), ownerId, "PV-13");
       }
     }
+    return null;
   }
 
   // if party inttra company id is present, validate if the id is valid inttra company id or not
