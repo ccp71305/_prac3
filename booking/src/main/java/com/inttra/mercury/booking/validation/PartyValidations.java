@@ -53,7 +53,7 @@ public class PartyValidations {
                   "PV-1",
                   messages.resolveMessage(
                       "PV-1",
-                      MessageSupport.newELContext("partyRole", partyRole, "context", context))));
+                      MessageSupport.newELContext("partyRole", partyRole.getPartyRole(), "context", context))));
         }
       }
     }
@@ -239,7 +239,7 @@ public class PartyValidations {
               "PV-19",
               messages.resolveMessage(
                   "PV-19",
-                  MessageSupport.newELContext("partyRole", brTransactionParty.getPartyRole()))));
+                  MessageSupport.newELContext("partyRole", brTransactionParty.getPartyRole().getPartyRole()))));
     }
 
     return errors;
@@ -262,7 +262,7 @@ public class PartyValidations {
               "PV-11",
               messages.resolveMessage(
                   "PV-11",
-                  MessageSupport.newELContext("partyRole", brTransactionParty.getPartyRole()))));
+                  MessageSupport.newELContext("partyRole", brTransactionParty.getPartyRole().getPartyRole()))));
     }
 
     return errors;
@@ -335,7 +335,7 @@ public class PartyValidations {
                     "PV-2",
                     MessageSupport.newELContext(
                         "partyRole",
-                        partyRole,
+                        partyRole.getPartyRole(),
                         "phoneNumber",
                         phoneNumber,
                         "name",
@@ -353,7 +353,7 @@ public class PartyValidations {
                 messages.resolveMessage(
                     "PV-8",
                     MessageSupport.newELContext(
-                        "partyRole", partyRole, "phoneNumber", phoneNumber, "contactName", name))));
+                        "partyRole", partyRole.getPartyRole(), "phoneNumber", phoneNumber, "contactName", name))));
       }
     }
     return errors;
@@ -404,7 +404,7 @@ public class PartyValidations {
                     "PV-4",
                     MessageSupport.newELContext(
                         "partyRole",
-                        partyRole,
+                        partyRole.getPartyRole(),
                         "faxNumber",
                         fax,
                         "name",
@@ -422,7 +422,7 @@ public class PartyValidations {
                 messages.resolveMessage(
                     "PV-21",
                     MessageSupport.newELContext(
-                        "partyRole", partyRole, "fax", fax, "contactName", name))));
+                        "partyRole", partyRole.getPartyRole(), "fax", fax, "contactName", name))));
       }
     }
     return errors;
@@ -444,7 +444,7 @@ public class PartyValidations {
               messages.resolveMessage(
                   key,
                   MessageSupport.newELContext(
-                      "partyRole", partyRole, "contactName", contact.getName()))));
+                      "partyRole", partyRole.getPartyRole(), "contactName", contact.getName()))));
     }
     return errors;
   }
@@ -463,7 +463,7 @@ public class PartyValidations {
               messages.resolveMessage(
                   key,
                   MessageSupport.newELContext(
-                      "partyRole", partyRole, "contactName", contact.getName()))));
+                      "partyRole", partyRole.getPartyRole(), "contactName", contact.getName()))));
     }
     return errors;
   }
@@ -496,7 +496,7 @@ public class PartyValidations {
               messages.resolveMessage(
                   "PV-16",
                   MessageSupport.newELContext(
-                      "partyRole", partyRole, "contactName", contact.getName()))));
+                      "partyRole", partyRole.getPartyRole(), "contactName", contact.getName()))));
     }
     return errors;
   }
@@ -514,7 +514,7 @@ public class PartyValidations {
           new ValidationError(
               "PV-20",
               messages.resolveMessage(
-                  "PV-20", MessageSupport.newELContext("partyRole", partyRole))));
+                  "PV-20", MessageSupport.newELContext("partyRole", partyRole.getPartyRole()))));
     }
 
     return errors;
