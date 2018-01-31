@@ -36,6 +36,7 @@ import static org.apache.commons.lang3.StringUtils.upperCase;
 @DynamoDBTable(tableName = "customer")
 public class Customer implements Versioned, Auditable {
     public static final String ALIAS_KEY_INDEX = "aliasKey-index";
+    public static final String PARENT_KEY_INDEX = "parentKey-index";
     public static final int NAME_MAX = 100;
     public static final int ALIAS_MAX = 35;
 
@@ -48,6 +49,7 @@ public class Customer implements Versioned, Auditable {
     @Deprecated
     private Integer parentCustomerParticipantId;
 
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = PARENT_KEY_INDEX)
     private String parentCustomerKey;
     private String parentCustomerName;
 

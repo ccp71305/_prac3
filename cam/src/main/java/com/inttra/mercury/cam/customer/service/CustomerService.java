@@ -166,13 +166,17 @@ public class CustomerService {
     public boolean isDeletable(String customerKey) {
         Optional<Customer> customerOptional = customerDao.findOne(customerKey);
 
-        customerOptional = customerOptional.filter(this::managedByCurrentUser);
+        customerOptional = customerOptional
+                .filter(this::managedByCurrentUser);
 
         if (!customerOptional.isPresent()) {
             throw new CustomerNotFoundException("Customer does not exist");
         }
 
-        return !customerReferenceDao.hasReferences(customerKey);
+        boolean hasNoReferences = !customerReferenceDao.hasReferences(customerKey);
+        boolean hasNoChildren = !customerDao.hasChildren(customerKey);
+
+        return hasNoReferences && hasNoChildren;
     }
 
     private boolean managedByCurrentUser(Customer customer) {

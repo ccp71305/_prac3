@@ -309,7 +309,7 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
 
     @Test
     public void shouldIdentifyCustomerAsNotDeletable() {
-        //given
+        //given: customer referenced by one contract
         final String customerId = "customer1";
         Customer customer = Customer.builder()
                 .customerKey(customerId)

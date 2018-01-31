@@ -6,7 +6,6 @@ import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
-import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -52,6 +51,26 @@ public class CustomerDaoTest {
 
         //then
         assertThat(customerOptional).isPresent();
+    }
+
+    @Test
+    public void shouldCheckIfCustomerHasChildren() {
+        //given
+        Customer parent = createCustomer();
+        Customer child = createCustomer();
+
+        tableMapper.save(parent);
+
+        child.setParentCustomerKey(parent.getCustomerKey());
+        tableMapper.save(child);
+
+        //when
+        boolean parentHasChildren = customerDao.hasChildren(parent.getCustomerKey());
+        boolean childHasChildren = customerDao.hasChildren(child.getCustomerKey());
+
+        //then
+        assertThat(parentHasChildren).isTrue();
+        assertThat(childHasChildren).isFalse();
     }
 
     private Customer createCustomer() {

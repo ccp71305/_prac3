@@ -16,6 +16,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.cam.customer.model.Customer.PARENT_KEY_INDEX;
+
 @Singleton
 public class CustomerDao extends AbstractDynamoDBRepository<Customer, String> {
 
@@ -51,5 +53,16 @@ public class CustomerDao extends AbstractDynamoDBRepository<Customer, String> {
                     return customer;
                 }).collect(Collectors.toList());
         return tableMapper.batchLoad(customers);
+    }
+
+    public boolean hasChildren(String customerKey) {
+        DynamoDBQueryExpression<Customer> query = new DynamoDBQueryExpression<>();
+        query
+                .withIndexName(PARENT_KEY_INDEX)
+                .withConsistentRead(false)
+                .withKeyConditionExpression("parentCustomerKey = :parentCustomerKey")
+                .withExpressionAttributeValues(Collections.singletonMap(":parentCustomerKey", new AttributeValue(customerKey)));
+
+        return exists(query);
     }
 }

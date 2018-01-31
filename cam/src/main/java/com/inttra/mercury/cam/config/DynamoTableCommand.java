@@ -22,6 +22,7 @@ import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.clientconfig.ClientConfiguration;
+import com.inttra.mercury.cam.config.ddbmigrations.CustomerAddParentKeyIndexMigration;
 import com.inttra.mercury.cam.config.ddbmigrations.CustomersMigration;
 import com.inttra.mercury.cam.config.ddbmigrations.ForecastDataMigration;
 import com.inttra.mercury.cam.config.ddbmigrations.Migration;
@@ -45,6 +46,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static java.util.Arrays.asList;
 import static java.util.stream.Collectors.toMap;
 
 /**
@@ -81,6 +83,9 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
 
             final DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(client, prefix);
             createResources(dynamoDbConfig);
+
+            List<CustomerAddParentKeyIndexMigration> resourceUpdateMigrations = asList(new CustomerAddParentKeyIndexMigration());
+            resourceUpdateMigrations.forEach(migration -> migration.migrate(dynamoDbConfig.getClient(), dynamoDbConfig.createMapper(), dynamoDbConfig));
 
             //keep migrations until all envs are up to date
             if (config.isMigrateData()) {

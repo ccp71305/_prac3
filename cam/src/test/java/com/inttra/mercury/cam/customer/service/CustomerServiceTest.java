@@ -57,6 +57,9 @@ public class CustomerServiceTest {
     @Before
     public void setUp() {
         given(userContext.tryGetCompanyId()).willReturn(Optional.of(COMPANY_ID));
+
+        given(customerDao.hasChildren(any())).willReturn(false);
+        given(customerReferenceDaoMock.hasReferences(any())).willReturn(false);
     }
 
     @Test
@@ -178,7 +181,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    public void shouldNotDeleteCustomerIfHasReferences() {
+    public void shouldNotDeleteCustomerIfItHasForecastOrContractReferences() {
         //given
         final String customerId = "1";
 
@@ -187,6 +190,24 @@ public class CustomerServiceTest {
 
         setUpCurrentUserParticipant();
         given(customerReferenceDaoMock.hasReferences(any())).willReturn(true);
+
+        //when
+        customerService.deleteCustomer("1");
+
+        //then
+        verify(customerDao, never()).delete(any());
+    }
+
+    @Test
+    public void shouldNotDeleteCustomerIfItHasChildren() {
+        //given
+        final String customerId = "1";
+
+        Customer customer = Customer.builder().globalManagingParticipantId(GLOBAL_PARENT_ID).build();
+        given(customerDao.findOne(customerId)).willReturn(Optional.of(customer));
+
+        setUpCurrentUserParticipant();
+        given(customerDao.hasChildren(any())).willReturn(true);
 
         //when
         customerService.deleteCustomer("1");
@@ -219,7 +240,6 @@ public class CustomerServiceTest {
         given(customerDao.findOne(customerId)).willReturn(Optional.of(customer));
 
         setUpCurrentUserParticipant();
-        given(customerReferenceDaoMock.hasReferences(any())).willReturn(false);
 
         //when
         customerService.deleteCustomer(customerId);
