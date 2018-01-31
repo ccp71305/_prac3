@@ -106,7 +106,7 @@ public class ForecastResource {
     @Path("/{uniqueId}")
     @Timed
     @RolesAllowed({"FORECAST_EDIT"})
-    public void deleteForecasts(@Context SecurityContext securityContext,
+    public Response deleteForecasts(@Context SecurityContext securityContext,
                                     @PathParam("uniqueId") String uniqueId) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
@@ -116,6 +116,7 @@ public class ForecastResource {
         } catch (NotFoundException e) {
             throw new WebApplicationException(e, Response.Status.NOT_FOUND);
         }
+        return Response.ok().build();
     }
 
     @POST

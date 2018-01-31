@@ -11,6 +11,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -46,6 +47,36 @@ public class ElasticSearchRepositoryTest {
         assertThat(customers.getItems()).hasSize(1);
         assertThat(customers.getCount()).isEqualTo(1);
         assertThat(customers.getItems().get(0)).isEqualTo(customer);
+    }
+
+    @Test
+    public void testDocumentDeletion() throws IOException {
+        //given
+        Customer customer = createCustomer();
+        String deletionKey = "deletionKey";
+        customer.setCustomerKey(deletionKey);
+
+        //when
+        repository.submit(INDEX_NAME, INDEX_TYPE, customer);
+        NODE_RULE.refresh();
+        PaginatedResult<Customer> customersBeforeDeletion = repository.search(INDEX_NAME, INDEX_TYPE,
+                getAllQuery().toString(), Customer.class);
+
+        repository.delete(INDEX_NAME, INDEX_TYPE, deletionKey);
+        NODE_RULE.refresh();
+
+        PaginatedResult<Customer> customerAfterDeletion = repository.search(INDEX_NAME, INDEX_TYPE,
+                getAllQuery().toString(), Customer.class);
+
+        //then
+        Optional<Customer> addedCustomer = customersBeforeDeletion.getItems().stream()
+                .filter(c -> c.getCustomerKey().equals(deletionKey))
+                .findFirst();
+        assertThat(addedCustomer).isPresent();
+        Optional<Customer> deletedCustomer = customerAfterDeletion.getItems().stream()
+                .filter(c -> c.getCustomerKey().equals(deletionKey))
+                .findFirst();
+        assertThat(deletedCustomer).isNotPresent();
     }
 
     private SearchSourceBuilder getAllQuery() {

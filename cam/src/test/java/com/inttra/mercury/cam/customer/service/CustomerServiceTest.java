@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.customer.service;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.es.ElasticSearchIndex;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -225,6 +226,8 @@ public class CustomerServiceTest {
 
         //then
         verify(customerDao).delete(customerId);
+        verify(elasticSearchRepository).delete(ElasticSearchIndex.CUSTOMER.getIndexName(),
+                ElasticSearchIndex.CUSTOMER.getIndexType(), customerId);
     }
 
     private void setUpCurrentUserParticipant() {

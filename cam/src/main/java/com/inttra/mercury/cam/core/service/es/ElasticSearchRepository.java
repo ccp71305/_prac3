@@ -10,6 +10,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
+import io.searchbox.core.Delete;
 import io.searchbox.core.DocumentResult;
 import io.searchbox.core.Index;
 import io.searchbox.core.Search;
@@ -101,9 +102,33 @@ public class ElasticSearchRepository {
         }
     }
 
+    public void delete(String indexName, String indexType, String documentId) {
+        try {
+            Delete index = new Delete.Builder(documentId)
+                    .index(indexName)
+                    .type(indexType)
+                    .build();
+
+            DocumentResult result = (DocumentResult) retryer.call(() -> jestClient.execute(index));
+            if (!result.isSucceeded()) {
+                log.error(result.getErrorMessage());
+                throw new UnableToDeleteException();
+            }
+        } catch (RetryException e) {
+            log.error("Unable to delete document after several attempts.", e);
+            throw new UnableToDeleteException();
+        } catch (ExecutionException e) {
+            log.error("Exception during retry execution.", e);
+            throw new UnableToDeleteException();
+        }
+    }
+
     private static class UnableToIndexDocumentException extends RuntimeException {
     }
 
     private static class UnableToPerformSearchException extends RuntimeException {
+    }
+
+    private static class UnableToDeleteException extends RuntimeException {
     }
 }

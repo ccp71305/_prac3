@@ -118,12 +118,13 @@ public class CustomerResource {
     @Timed
     @Path("/{customerKey}")
     @RolesAllowed({"CONNECTION_EDIT"})
-    public void deleteCustomer(@PathParam("customerKey") String customerKey) {
+    public Response deleteCustomer(@PathParam("customerKey") String customerKey) {
         try {
             customerService.deleteCustomer(customerKey);
         } catch (CustomerNotFoundException e) {
             throw new NotFoundException(e.getMessage(), e);
         }
+        return Response.ok().build();
     }
 
     @POST

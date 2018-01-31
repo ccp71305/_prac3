@@ -185,6 +185,8 @@ public class CustomerService {
     public void deleteCustomer(String customerKey) {
         if (isDeletable(customerKey)) {
             customerDao.delete(customerKey);
+            elasticSearchRepository.delete(ElasticSearchIndex.CUSTOMER.getIndexName(),
+                    ElasticSearchIndex.CUSTOMER.getIndexType(), customerKey);
         }
     }
 

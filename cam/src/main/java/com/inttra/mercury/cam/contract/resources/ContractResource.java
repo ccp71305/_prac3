@@ -102,10 +102,10 @@ public class ContractResource {
     @Timed
     @Path("/{contractNumber}")
     @RolesAllowed({"CONTRACT_EDIT"})
-    public void deleteById(@Context SecurityContext securityContext,
-                           @PathParam("contractNumber") String contractNumber,
-                           @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
-                           @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
+    public Response deleteById(@Context SecurityContext securityContext,
+                               @PathParam("contractNumber") String contractNumber,
+                               @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
+                               @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
 
         final User user = (User) securityContext.getUserPrincipal();
         final LocalDate effectiveFromDt = effectiveFrom.map(LocalDateParam::get).orElse(null);
@@ -116,5 +116,6 @@ public class ContractResource {
         } catch (NetworkParticipantNotFoundException | ContractAssociationExistsException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }
+        return Response.ok().build();
     }
 }
