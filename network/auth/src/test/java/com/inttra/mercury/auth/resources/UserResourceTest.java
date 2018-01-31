@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserRole;
 import com.inttra.mercury.auth.persistence.UserDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.auth.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.okta.OktaUserService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
@@ -61,7 +62,7 @@ public class UserResourceTest {
         oktaUserService = mock(OktaUserService.class);
         emailValidator = new EmailValidator();
 
-        instance = new UserResource(userDao, emailValidator, oktaUserService);
+        instance = new UserResource(userDao, emailValidator, oktaUserService, databaseRule.getInstance(EntitlementsService.class));
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
@@ -150,7 +151,7 @@ public class UserResourceTest {
 
     @Test
     public void getUser() throws Exception {
-        User user = instance.getUser(expectedUserResult.getUserId());
+        User user = instance.getUser(expectedUserResult.getLoginName());
         assertEquals(expectedUserResult.getLoginName(), user.getLoginName());
     }
 

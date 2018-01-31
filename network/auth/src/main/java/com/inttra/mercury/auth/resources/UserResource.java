@@ -7,6 +7,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserRole;
 import com.inttra.mercury.auth.persistence.UserDao;
+import com.inttra.mercury.auth.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.okta.OktaUserService;
 import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +21,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Resource for User Management
@@ -41,20 +43,29 @@ public class UserResource {
     private final UserDao persistenceLayer;
     private final EmailValidator emailValidator;
     private final OktaUserService oktaUserService;
+    private final EntitlementsService entitlementsService;
+
 
     @Inject
-    public UserResource(UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService) {
+    public UserResource(UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService, EntitlementsService entitlementsService) {
         this.persistenceLayer = persistenceLayer;
         this.emailValidator = emailValidator;
         this.oktaUserService = oktaUserService;
+        this.entitlementsService = entitlementsService;
     }
 
     @GET
     @Timed
-    @Path("/{userId}")
+    @Path("/{login}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public User getUser(@PathParam("userId") int userId) {
-        return persistenceLayer.getUserById(userId);
+    public User getUser(@PathParam("login") String loginName) {
+        User user = persistenceLayer.getUserbyLogin(loginName);
+        user.setEntitlements(entitlementsService.getEntitlements(user.getNetworkParticipantId()));
+        List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId());
+        if (userRoles != null) {
+            user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
+        }
+        return user;
     }
 
     @POST
