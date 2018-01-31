@@ -4,10 +4,10 @@ import io.dropwizard.Application;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
 
-public class OSIBProcessApplication extends Application<OSIBProcessConfiguration> {
+public class OceanSchedulesInboundProcessorApplication extends Application<OceanSchedulesInboundProcessorConfiguration> {
 
     public static void main(final String[] args) throws Exception {
-        new OSIBProcessApplication().run(args);
+        new OceanSchedulesInboundProcessorApplication().run(args);
     }
 
     @Override
@@ -16,12 +16,12 @@ public class OSIBProcessApplication extends Application<OSIBProcessConfiguration
     }
 
     @Override
-    public void initialize(final Bootstrap<OSIBProcessConfiguration> bootstrap) {
+    public void initialize(final Bootstrap<OceanSchedulesInboundProcessorConfiguration> bootstrap) {
         // TODO: application initialization
     }
 
     @Override
-    public void run(final OSIBProcessConfiguration configuration,
+    public void run(final OceanSchedulesInboundProcessorConfiguration configuration,
                     final Environment environment) {
         // TODO: implement application
     }
