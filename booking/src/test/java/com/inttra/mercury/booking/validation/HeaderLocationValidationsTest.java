@@ -73,8 +73,8 @@ public class HeaderLocationValidationsTest {
         brTransactionLocation2.setIdentifierType(UNLOC);
         brTransactionLocation2.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation2);
-
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
+
         errors = validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getKey().equals("LV-1")).collect(Collectors.toList());
