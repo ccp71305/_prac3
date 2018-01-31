@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Types;
 
+//Added Enum Descriptions
 public enum PartyRole {
   BookingOffice("Booking Office"),
   Carrier("Carrier"),
