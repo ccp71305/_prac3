@@ -22,7 +22,7 @@ public class EmbeddedMySqlLauncher implements Closeable {
     private final String password = "password";
 
     public EmbeddedMySqlLauncher() {
-        port = 12345;
+        port = getFreePort();
         jdbcUrl = "jdbc:mysql://localhost:" + port + "/Network";
     }
 
