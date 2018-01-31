@@ -23,12 +23,7 @@ public class GeographyDao {
 
     public List<Geography> getAll() throws IOException {
         List<Geography> geographyList = mapper.selectAll();
-        enrichGeoWithIdentifiers(geographyList);
-        List<Geography> geographies = geographyList.stream()
-                .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
-                .collect(Collectors.toList());
-        enrichWithIdentifierAssociations(geographies);
-        return geographies;
+        return joinToIdentifiers(geographyList);
     }
 
     public Optional<Geography> getById(int locationId) {
@@ -44,10 +39,7 @@ public class GeographyDao {
 
     public List<Geography> getAllByFunction(String function) {
         List<Geography> geoResult = mapper.selectAllByFunction(function);
-        enrichGeoWithIdentifiers(geoResult);
-        return geoResult.stream()
-                .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
-                .collect(Collectors.toList());
+        return joinToIdentifiers(geoResult);
     }
 
     public List<Geography> getByLocationCode(String locationCode, LocalDate effectiveDate) throws IOException {
@@ -121,4 +113,12 @@ public class GeographyDao {
         });
     }
 
+    private List<Geography> joinToIdentifiers(List<Geography> geographyList) {
+        enrichGeoWithIdentifiers(geographyList);
+        List<Geography> geographies = geographyList.stream()
+                .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
+                .collect(Collectors.toList());
+        enrichWithIdentifierAssociations(geographies);
+        return geographies;
+    }
 }

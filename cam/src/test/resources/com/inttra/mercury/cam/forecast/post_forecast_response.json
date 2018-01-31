@@ -24,7 +24,7 @@
       },
       "containerType": "42R1",
       "containerTypeDescription": "40 Reefer",
-      "containerTypeTeuSize" : 0.0,
+      "containerTypeTeuSize" : 2.0,
       "allocationPreferences": [
         {
           "rateType": "FAK"

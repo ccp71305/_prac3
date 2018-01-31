@@ -35,7 +35,6 @@ public class ForecastEnricher {
 
         final ContainerType containerType = data.getContainerType();
         if (containerType != null) {
-            details.setContainerTypeDescription(containerType.getDescription());
             forecast.setTeuQuantity(TeuUtil.calculateTeu(containerType, forecast.getQuantity()));
         }
     }

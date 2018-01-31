@@ -20,9 +20,9 @@
         "countryId" : 200,
         "locationName": "portname2"
       },
-      "containerType": "R2D2",
-      "containerTypeDescription": "Hemisphere Cylinder",
-      "containerTypeTeuSize" : 0.0,
+      "containerType" : "42R1",
+      "containerTypeDescription" : "40 Reefer",
+      "containerTypeTeuSize" : 2.0,
       "comments": "comments...",
       "allocationPreferences" : [ {
         "rateType" : "NAC",

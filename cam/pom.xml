@@ -235,7 +235,7 @@
             <groupId>pl.allegro.tech</groupId>
             <artifactId>embedded-elasticsearch</artifactId>
             <version>2.2.0</version>
-            <scope>testCompile</scope>
+            <scope>test</scope>
         </dependency>
         <!-- end of es dependencies -->
     </dependencies>
@@ -290,6 +290,10 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <excludedGroups>com.inttra.mercury.base.IntegrationTest</excludedGroups>
+                    <excludes>
+                        <exclude>**/CustomerFunctionalTest.java</exclude>
+                        <exclude>**/ElasticSearchRepositoryTest.java</exclude>
+                    </excludes>
                 </configuration>
             </plugin>
             <plugin>
@@ -343,7 +347,8 @@
                     <dotGitDirectory>${project.basedir}/.git</dotGitDirectory>
                     <dateFormat>yyyy-MM-dd'T'HH:mm:ssZ</dateFormat>
                     <generateGitPropertiesFile>true</generateGitPropertiesFile>
-                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties
+                    </generateGitPropertiesFilename>
                     <format>properties</format>
                     <failOnNoGitDirectory>false</failOnNoGitDirectory>
                     <failOnUnableToExtractRepoInfo>false</failOnUnableToExtractRepoInfo>

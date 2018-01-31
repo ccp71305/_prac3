@@ -131,7 +131,7 @@ public class ForecastServiceTest {
         verify(forecastExternalDataValidator).validate(any(), eq(externalData));
         verify(forecastEnricher, times(2)).enrichWithExternalData(any(), eq(externalData));
         verify(forecastDao).saveAll(any());
-        verifyZeroInteractions(forecastOutboundEnricher);
+        verify(forecastOutboundEnricher).enrich(anyList());
     }
 
     @Test

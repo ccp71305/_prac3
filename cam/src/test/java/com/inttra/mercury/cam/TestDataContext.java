@@ -1,8 +1,6 @@
 package com.inttra.mercury.cam;
 
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
@@ -177,7 +175,7 @@ public abstract class TestDataContext {
                 .customerKey(CUSTOMER_1_KEY)
                 .customerName("cuname")
                 .portOfLoad(seaport1).portOfDischarge(seaport2)
-                .containerType("R2D2").containerTypeDescription("Hemisphere Cylinder")
+                .containerType("42R1")
                 .comments("comments...")
                 .allocationPreferences(allocationPreferences)
                 .build());

@@ -98,6 +98,7 @@ public class ForecastService {
 
         // Execute after save to wait for forecastId generated
         savedForecasts.forEach(contractTrackerService::updateForecastTrackers);
+        forecastOutboundEnricher.enrich(savedForecasts);
         return savedForecasts;
     }
 

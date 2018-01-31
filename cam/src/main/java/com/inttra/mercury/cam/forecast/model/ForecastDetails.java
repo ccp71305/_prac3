@@ -58,6 +58,10 @@ public class ForecastDetails {
     @NotBlank
     private String containerType;
 
+    /**
+     * enriched in outbound
+     */
+    @DynamoDBIgnore
     private String containerTypeDescription;
 
     /**
