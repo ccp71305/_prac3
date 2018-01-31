@@ -1,8 +1,10 @@
 package com.inttra.mercury.booking.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransactionInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import java.util.List;
+
 
 public interface Contract {
 
@@ -22,10 +24,10 @@ public interface Contract {
     public Party getCarrier();
 
 	@JsonIgnore
-    public String getBookingId();
+    public String getInttraReference();
 
 	@JsonIgnore
-    public void setBookingId(String bookingId);
+    public void setInttraReference(String inttraReference);
 
 	@JsonIgnore
     public BookingState getBookingStateValue();
@@ -42,5 +44,7 @@ public interface Contract {
     @JsonIgnore
     public Party getParty(PartyRole partyRole);
 
-    TransactionInfo getTransaction();
+	@JsonIgnore
+    public List<LocationIdentifier>  getTransactionLocationIdentifiers();
+
 }

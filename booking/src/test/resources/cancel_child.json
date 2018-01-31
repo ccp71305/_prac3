@@ -1,138 +1,139 @@
 {
-    "bookingState" : "BookingCancellation",
-    "properties" : {
-	"senderID" : "INTTRA",
-	"payloadID" : "PAYLOADID_ThH6QohC01234567813498732874243",
-	"messageDate" : {
-	    "dateValue" : "20180108",
-	    "dateFormat" : "CCYYMMDD"
-	},
-	"creationDate" : {
-	    "dateValue" : "20180108",
-	    "dateFormat" : "CCYYMMDDHHMM"
-	    
-	},
-	"bookingId" : "f64701b791cb4aacbda3199ea2db3e5c",
-	"transactionContact" : {
-	    "name" : "Change",
-	    "contactType" : "NotificationContact",
-	    "phones" : [ "_w5JxT", "_Y4GhGlHAf" ],
-	    "faxes" : [ "_nkr8hTTLt", "_YUDoB" ],
-	    "emails" : [ "_vgzrzhm", "_FNJ65" ]
-	},
-	"cargoHazardousIndicator" : true,
-	"cargoControlledEnvironmentIndicator" : true,
-	"cargoEnvironmentalPollutantIndicator" : true,
-	"cargoOutofGaugeIndicator" : true
+  "bookingState": "BookingCancellation",
+  "senderID": "INTTRA",
+  "payloadID": "PAYLOADID_ThH6QohC01234567813498732874243",
+  "messageDate": {
+    "dateValue": "20180108",
+    "dateFormat": "CCYYMMDD"
+  },
+  "creationDate": {
+    "dateValue": "20180108",
+    "dateFormat": "CCYYMMDDHHMM"
+
+  },
+  "inttraReference": "f64701b791cb4aacbda3199ea2db3e5c",
+  "transactionContact": {
+    "name": "Change",
+    "contactType": "NotificationContact",
+    "phones": ["_w5JxT", "_Y4GhGlHAf"],
+    "faxes": ["_nkr8hTTLt", "_YUDoB"],
+    "emails": ["_vgzrzhm", "_FNJ65"]
+  },
+  "cargoHazardousIndicator": true,
+  "cargoControlledEnvironmentIndicator": true,
+  "cargoEnvironmentalPollutantIndicator": true,
+  "cargoOutofGaugeIndicator": true,
+
+  "generalComments": ["_2VpgLla", "_0ep3PAte0"],
+  "parties": [{
+    "role": "Carrier",
+    "partyINTTRACompanyId": "888999",
+
+    "partyName": "QATest-Booking-Carrier2",
+    "dunsNumber": "DUNSNUMBER_jxXlxaR",
+    "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
+    "address": {
+      "unstructuredAddress01": "QATest-Booking-Carrier2",
+      "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_qUc0sMoX",
+      "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_ELCpA",
+      "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_JyC6Y",
+      "street01": "1 Autobhan",
+      "street02": "S",
+      "city": "Meerbusch",
+      "state": "Berlin",
+      "postalCode": "POSTALCODE_dQ",
+      "country": {
+        "countryCodeType": "ISO",
+        "country": "DE"
+      }
     },
-    "transaction" : {
-	"generalComments" : [ "_2VpgLla", "_0ep3PAte0" ],
-	"parties" : [ {
-	    "role" : "Carrier",
-	    "partyINTTRACompanyId" : "888999",
-	    
-	    "partyName" : "QATest-Booking-Carrier2",
-	    "dunsNumber" : "DUNSNUMBER_jxXlxaR",
-	    "passThroughCode" : "PASSTHROUGHCODE_SeQvh9Tv",
-	    "address" : {
-		"unstructuredAddress01" : "QATest-Booking-Carrier2",
-		"unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_qUc0sMoX",
-		"unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_ELCpA",
-		"unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_JyC6Y",
-		"street01" : "1 Autobhan",
-		"street02" : "S",
-		"city" : "Meerbusch",
-		"state" : "Berlin",
-		"postalCode" : "POSTALCODE_dQ",
-		"country" : {
-		    "countryCodeType" : "ISO",
-		    "country" : "DE"
-		}
-	    },
-	    "contacts" : [ {
-		"name" : "NAME_aJgJohC",
-		"contactType" : "NotificationContact",
-		"phones" : [ "_ZQkqz56a", "_6goVWw8Ps" ],
-		"faxes" : [ "_Dy4yK", "_fe9XCb" ],
-		"emails" : [ "_0zDXa1BQ4", "_5MfAzCy" ]
-	    }, {
-		"name" : "NAME_wKiWVCc",
-		"contactType" : "NotificationContact",
-		"phones" : [ "_QQL0I", "_c8bc88y6" ],
-		"faxes" : [ "_vZKzHdCk", "_atvAnkAH" ],
-		"emails" : [ "_74fs6bw2D", "_4P1oCu" ]
-	    } ]
-	}, {
-	    "role" : "Booker",
-	    "partyINTTRACompanyId" : "999994",
-	    
-	    "partyName" : "QATest-Booking-Shipper",
-	    "dunsNumber" : "DUNSNUMBER_jxXlxaR",
-	    "passThroughCode" : "PASSTHROUGHCODE_SeQvh9Tv",
-	    "address" : {
-		"unstructuredAddress01" : "QATest-Booking-Shipper",
-		"unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_qUc0sMoX",
-		"unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_ELCpA",
-		"unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_JyC6Y",
-		"street01" : "1 Autobhan",
-		"street02" : "S",
-		"city" : "Meerbusch",
-		"state" : "Berlin",
-		"postalCode" : "POSTALCODE_dQ",
-		"country" : {
-		    "countryCodeType" : "ISO",
-		    "country" : "DE"
-		}
-	    },
-	    "contacts" : [ {
-		"name" : "NAME_aJgJohC",
-		"contactType" : "NotificationContact",
-		"phones" : [ "_ZQkqz56a", "_6goVWw8Ps" ],
-		"faxes" : [ "_Dy4yK", "_fe9XCb" ],
-		"emails" : [ "_0zDXa1BQ4", "_5MfAzCy" ]
-	    }, {
-		"name" : "NAME_wKiWVCc",
-		"contactType" : "NotificationContact",
-		"phones" : [ "_QQL0I", "_c8bc88y6" ],
-		"faxes" : [ "_vZKzHdCk", "_atvAnkAH" ],
-		"emails" : [ "_74fs6bw2D", "_4P1oCu" ]
-	    } ]
-	},{
-	    "role" : "Shipper",
-	    "partyINTTRACompanyId" : "999994",
-	    
-	    "partyName" : "QATest-Booking-Shipper",
-	    "dunsNumber" : "DUNSNUMBER_jxXlxaR",
-	    "passThroughCode" : "PASSTHROUGHCODE_SeQvh9Tv",
-	    "address" : {
-		"unstructuredAddress01" : "QATest-Booking-Shipper",
-		"unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_qUc0sMoX",
-		"unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_ELCpA",
-		"unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_JyC6Y",
-		"street01" : "1 Autobhan",
-		"street02" : "S",
-		"city" : "Meerbusch",
-		"state" : "Berlin",
-		"postalCode" : "POSTALCODE_dQ",
-		"country" : {
-		    "countryCodeType" : "ISO",
-		    "country" : "DE"
-		}
-	    },
-	    "contacts" : [ {
-		"name" : "NAME_aJgJohC",
-		"contactType" : "NotificationContact",
-		"phones" : [ "_ZQkqz56a", "_6goVWw8Ps" ],
-		"faxes" : [ "_Dy4yK", "_fe9XCb" ],
-		"emails" : [ "_0zDXa1BQ4", "_5MfAzCy" ]
-	    }, {
-		"name" : "NAME_wKiWVCc",
-		"contactType" : "NotificationContact",
-		"phones" : [ "_QQL0I", "_c8bc88y6" ],
-		"faxes" : [ "_vZKzHdCk", "_atvAnkAH" ],
-		"emails" : [ "_74fs6bw2D", "_4P1oCu" ]
-	    } ]
-	} ]
-	
+    "contacts": [{
+      "name": "NAME_aJgJohC",
+      "contactType": "NotificationContact",
+      "phones": ["_ZQkqz56a", "_6goVWw8Ps"],
+      "faxes": ["_Dy4yK", "_fe9XCb"],
+      "emails": ["_0zDXa1BQ4", "_5MfAzCy"]
+    }, {
+      "name": "NAME_wKiWVCc",
+      "contactType": "NotificationContact",
+      "phones": ["_QQL0I", "_c8bc88y6"],
+      "faxes": ["_vZKzHdCk", "_atvAnkAH"],
+      "emails": ["_74fs6bw2D", "_4P1oCu"]
     }
+    ]
+  }, {
+    "role": "Booker",
+    "partyINTTRACompanyId": "999994",
+
+    "partyName": "QATest-Booking-Shipper",
+    "dunsNumber": "DUNSNUMBER_jxXlxaR",
+    "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
+    "address": {
+      "unstructuredAddress01": "QATest-Booking-Shipper",
+      "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_qUc0sMoX",
+      "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_ELCpA",
+      "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_JyC6Y",
+      "street01": "1 Autobhan",
+      "street02": "S",
+      "city": "Meerbusch",
+      "state": "Berlin",
+      "postalCode": "POSTALCODE_dQ",
+      "country": {
+        "countryCodeType": "ISO",
+        "country": "DE"
+      }
+    },
+    "contacts": [{
+      "name": "NAME_aJgJohC",
+      "contactType": "NotificationContact",
+      "phones": ["_ZQkqz56a", "_6goVWw8Ps"],
+      "faxes": ["_Dy4yK", "_fe9XCb"],
+      "emails": ["_0zDXa1BQ4", "_5MfAzCy"]
+    }, {
+      "name": "NAME_wKiWVCc",
+      "contactType": "NotificationContact",
+      "phones": ["_QQL0I", "_c8bc88y6"],
+      "faxes": ["_vZKzHdCk", "_atvAnkAH"],
+      "emails": ["_74fs6bw2D", "_4P1oCu"]
+    }
+    ]
+  }, {
+    "role": "Shipper",
+    "partyINTTRACompanyId": "999994",
+
+    "partyName": "QATest-Booking-Shipper",
+    "dunsNumber": "DUNSNUMBER_jxXlxaR",
+    "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
+    "address": {
+      "unstructuredAddress01": "QATest-Booking-Shipper",
+      "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_qUc0sMoX",
+      "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_ELCpA",
+      "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_JyC6Y",
+      "street01": "1 Autobhan",
+      "street02": "S",
+      "city": "Meerbusch",
+      "state": "Berlin",
+      "postalCode": "POSTALCODE_dQ",
+      "country": {
+        "countryCodeType": "ISO",
+        "country": "DE"
+      }
+    },
+    "contacts": [{
+      "name": "NAME_aJgJohC",
+      "contactType": "NotificationContact",
+      "phones": ["_ZQkqz56a", "_6goVWw8Ps"],
+      "faxes": ["_Dy4yK", "_fe9XCb"],
+      "emails": ["_0zDXa1BQ4", "_5MfAzCy"]
+    }, {
+      "name": "NAME_wKiWVCc",
+      "contactType": "NotificationContact",
+      "phones": ["_QQL0I", "_c8bc88y6"],
+      "faxes": ["_vZKzHdCk", "_atvAnkAH"],
+      "emails": ["_74fs6bw2D", "_4P1oCu"]
+    }
+    ]
+  }
+  ]
+
 }

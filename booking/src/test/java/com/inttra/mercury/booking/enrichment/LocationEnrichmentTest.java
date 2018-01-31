@@ -4,14 +4,14 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.LocationAlias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
+
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
-import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.service.PlatformService;
@@ -38,11 +38,10 @@ public class LocationEnrichmentTest {
       BRTransactionParty transactionParty = new BRTransactionParty();
       transactionParty.setRole(BRTransactionPartyRole.Booker);
       transactionParty.setPartyINTTRACompanyId(partyID);
-      BRTransaction transaction = new BRTransaction();
-      transaction.addTransactionLocation(location);
-      transaction.addTransactionParty(transactionParty);
+
       BookingRequestContract bookingRequest = new BookingRequestContract();
-      bookingRequest.setTransaction(transaction);
+      bookingRequest.addTransactionLocation(location);
+      bookingRequest.addTransactionParty(transactionParty);
 
 
       NetworkParticipant networkParticipant = (NetworkParticipant)TestSupport.getObject(NetworkParticipant.class);

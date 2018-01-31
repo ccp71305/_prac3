@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.util;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
@@ -77,9 +76,8 @@ public class MessageSupportTest {
         BRTransactionParty transactionParty = new BRTransactionParty();
         transactionParty.setRole(BRTransactionPartyRole.Carrier);
         transactionParty.setPartyINTTRACompanyId("800000");
-        input.setTransaction(new BRTransaction());
-        input.getTransaction().addTransactionParty(transactionParty);
-        input.setBookingId("12345");
+        input.addTransactionParty(transactionParty);
+        input.setInttraReference("12345");
         input.setBookingState(BookingRequestStateType.BookingRequest);
 
         ELContext context = MessageSupport.newELContext("input", input);
@@ -91,6 +89,6 @@ public class MessageSupportTest {
         Assert.assertNotNull(value);
         Assert.assertEquals(
             value,
-            "The input with carrierId 800000, bookingId 12345 and state BookingRequest is being tested");
+            "The input with carrierId 800000, inttraReference 12345 and state BookingRequest is being tested");
     }
 }

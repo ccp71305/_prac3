@@ -16,9 +16,6 @@ import com.inttra.mercury.booking.model.BookingConfirmContract;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.confirmation.artifacts.BCProperties;
-import com.inttra.mercury.booking.model.request.artifacts.BRProperties;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
@@ -50,32 +47,33 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         BookingDetailDao bookingDetailDao = getInstance(BookingDetailDao.class);
 
-        String bookingId = TestSupport.genRandomString("BOOKING_");
+        String inttraReference = TestSupport.genRandomString("BOOKING_");
 
         OffsetDateTime now = OffsetDateTime.now();
 
         BookingRequestContract requestContract = new BookingRequestContract();
-        requestContract.setBookingId(bookingId);
+        requestContract.setInttraReference(inttraReference);
         requestContract.setBookingState(BookingRequestStateType.BookingRequest);
 
-        BookingDetail detail0 = newBookingDetail(bookingId, requestContract, BookingService.calcExpiresOn(now));
+        BookingDetail detail0 = newBookingDetail(inttraReference, requestContract, BookingService.calcExpiresOn(now));
         bookingDetailDao.save(detail0);
 
-        List<BookingDetail> bds0 = bookingDetailDao.findByBookingId(bookingId);
+        List<BookingDetail> bds0 = bookingDetailDao.findByBookingId(inttraReference);
 
         Assert.assertNotNull(bds0);
         Assert.assertEquals(bds0.size(), 1);
         Assert.assertEquals(bds0.get(0), detail0);
         
         BookingConfirmContract confirmContract = new BookingConfirmContract();
-        confirmContract.setBookingId(bookingId);
+        confirmContract.setInttraReference(inttraReference);
         confirmContract.setBookingState(BookingConfirmationStateType.BookingConfirm);
+
         
-        BookingDetail detail1 = newBookingDetail(bookingId, confirmContract, detail0.getExpiresOn());
+        BookingDetail detail1 = newBookingDetail(inttraReference, confirmContract, detail0.getExpiresOn());
         
         bookingDetailDao.save(detail1);
         
-        List<BookingDetail> bds1 = bookingDetailDao.findByBookingId(bookingId);
+        List<BookingDetail> bds1 = bookingDetailDao.findByBookingId(inttraReference);
         Assert.assertEquals(bds1.size(), 2);
         Assert.assertEquals(bds1.get(0), detail0);
         Assert.assertEquals(bds1.get(1), detail1);
@@ -86,31 +84,26 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         OffsetDateTime now = OffsetDateTime.now();
 
-        BRProperties requestProperties = new BRProperties();
-        requestProperties.setShipmentId(shipmentId);
-        
-        BRTransaction requestTransaction = new BRTransaction();
-        requestTransaction.getParties().add(new BRTransactionParty(carrierId, BRTransactionPartyRole.Carrier));
-        requestTransaction.getParties().add(new BRTransactionParty(bookerId, BRTransactionPartyRole.Booker));
-        
         BookingRequestContract requestContract = new BookingRequestContract();
-        requestContract.setBookingId(bookingId);
+        requestContract.setShipmentId(shipmentId);
+        requestContract.setInttraReference(bookingId);
         requestContract.setBookingState(BookingRequestStateType.BookingRequest);
-        requestContract.setProperties(requestProperties);
-        requestContract.setTransaction(requestTransaction);
+        requestContract.getParties().add(new BRTransactionParty(carrierId, BRTransactionPartyRole.Carrier));
+        requestContract.getParties().add(new BRTransactionParty(bookerId, BRTransactionPartyRole.Booker));
+
+
 
         BookingDetail detail0 = newBookingDetail(bookingId, requestContract, BookingService.calcExpiresOn(now));
         detail0.setCarrierId(carrierId);
         detail0.setBookerId(bookerId);
         detail0.setShipmentId(shipmentId);
-
-        BCProperties confirmProperties = new BCProperties();
-        confirmProperties.setCarrierReferenceNumber(carrierReferenceNumber);
         
         BookingConfirmContract confirmContract = new BookingConfirmContract();
-        confirmContract.setBookingId(bookingId);
+
+        confirmContract.setInttraReference(bookingId);
         confirmContract.setBookingState(BookingConfirmationStateType.BookingConfirm);
-        confirmContract.setProperties(confirmProperties);
+        confirmContract.setCarrierReferenceNumber(carrierReferenceNumber);
+
         
         Thread.sleep(10);
 

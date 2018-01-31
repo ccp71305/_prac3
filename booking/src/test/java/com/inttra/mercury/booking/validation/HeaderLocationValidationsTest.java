@@ -1,8 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
 import com.inttra.mercury.booking.util.MessageSupport;
 import org.junit.After;
@@ -19,7 +17,6 @@ import java.util.List;
 
 import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.PlaceOfDelivery;
 import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.PlaceOfReceipt;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingCancellation;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingRequest;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.UNLOC;
 
@@ -63,9 +60,7 @@ public class HeaderLocationValidationsTest {
         brTransactionLocation2.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation2);
 
-        BRTransaction brTransaction = new BRTransaction();
-        brTransaction.setTransactionLocations(brTransactionLocations);
-        bookingRequestContract.setTransaction(brTransaction);
+        bookingRequestContract.setTransactionLocations(brTransactionLocations);
         errors = validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
@@ -91,9 +86,8 @@ public class HeaderLocationValidationsTest {
         brTransactionLocation3.setIdentifierType(UNLOC);
         brTransactionLocation3.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation3);
-        BRTransaction brTransaction = new BRTransaction();
-        brTransaction.setTransactionLocations(brTransactionLocations);
-        bookingRequestContract.setTransaction(brTransaction);
+
+        bookingRequestContract.setTransactionLocations(brTransactionLocations);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -109,9 +103,7 @@ public class HeaderLocationValidationsTest {
         brTransactionLocation.setLocationType(PlaceOfDelivery);
         List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
-        BRTransaction brTransaction = BRTransaction.builder()
-                .transactionLocations(brTransactionLocations).build();
-        bookingRequestContract.setTransaction(brTransaction);
+        bookingRequestContract.setTransactionLocations(brTransactionLocations);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -126,9 +118,8 @@ public class HeaderLocationValidationsTest {
         brTransactionLocation.setLocationType(PlaceOfReceipt);
         List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
-        BRTransaction brTransaction = BRTransaction.builder()
-                .transactionLocations(brTransactionLocations).build();
-        bookingRequestContract.setTransaction(brTransaction);
+
+        bookingRequestContract.setTransactionLocations(brTransactionLocations);
         bookingRequestContract.setBookingState(BookingRequest);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);

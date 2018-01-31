@@ -39,10 +39,8 @@ public class HeaderLocationValidations {
 
         if (contract == null
                 || context == null
-                || bookingRequestContract == null
-                || bookingRequestContract.getTransaction() == null
-                || bookingRequestContract.getTransaction().getTransactionLocations() == null
-                || bookingRequestContract.getTransaction().getTransactionLocations().isEmpty()
+                || bookingRequestContract.getTransactionLocations() == null
+                || bookingRequestContract.getTransactionLocations().isEmpty()
                 ) {
             return errors;
         }
@@ -57,7 +55,7 @@ public class HeaderLocationValidations {
     private void comparePlaceOfReceiptPlaceOfDelivery(BookingRequestContract bookingRequestContract, List<ValidationError> errors) {
         String placeOfReceipt = null;
         String placeOfDelivery = null;
-        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransaction().getTransactionLocations();
+        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransactionLocations();
         List<BRTransactionLocation> allPlaceOfReceipt = getSpecificLocationType(brTransactionLocations, PlaceOfReceipt);
         List<BRTransactionLocation> allPlaceOfDelivery = getSpecificLocationType(brTransactionLocations, PlaceOfDelivery);
         if(allPlaceOfReceipt.size() == 1) {
@@ -77,7 +75,7 @@ public class HeaderLocationValidations {
     }
     //221020 -- Error Code
     private void checkLocationTypeCount(BookingRequestContract bookingRequestContract, List<ValidationError> errors) {
-        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransaction().getTransactionLocations();
+        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransactionLocations();
         for (BRTransactionLocationType brTransactionLocationType : BRTransactionLocationType.values()) {
             if(!(ProhibitedTransshipmentLocation == brTransactionLocationType)
                     && !(RequestedTransshipmentLocation == brTransactionLocationType)) {
@@ -105,7 +103,7 @@ public class HeaderLocationValidations {
 
     //200030 -- Error Code
     private void placeOfReceiptIsRequired(BookingRequestContract bookingRequestContract, List<ValidationError> errors) {
-        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransaction().getTransactionLocations();
+        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransactionLocations();
         if (getSpecificLocationType(brTransactionLocations,PlaceOfReceipt).isEmpty()) {
             errors.add(
                     new ValidationError(
@@ -118,7 +116,7 @@ public class HeaderLocationValidations {
 
     //200042 -- Error Code
     private void placeOfDeliveryIsRequired(BookingRequestContract bookingRequestContract, List<ValidationError> errors) {
-        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransaction().getTransactionLocations();
+        List<BRTransactionLocation> brTransactionLocations = bookingRequestContract.getTransactionLocations();
         if (getSpecificLocationType(brTransactionLocations,PlaceOfDelivery).isEmpty()) {
             errors.add(
                     new ValidationError(

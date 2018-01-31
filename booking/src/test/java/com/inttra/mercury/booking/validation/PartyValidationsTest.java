@@ -9,7 +9,6 @@ import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransaction;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
@@ -68,9 +67,7 @@ public class PartyValidationsTest {
     carrier.setPartyName("TestBooker1");
     brTransactionParties.add(carrier);
 
-    BRTransaction brTransaction = new BRTransaction();
-    brTransaction.setParties(brTransactionParties);
-    bookingRequestContract.setTransaction(brTransaction);
+    bookingRequestContract.setParties(brTransactionParties);
 
     List<ValidationError> errors =
             validations.checkBookerExists(bookingRequestContract, validationContext);
@@ -92,9 +89,7 @@ public class PartyValidationsTest {
     booker.setPartyName("TestBooker1");
     brTransactionParties.add(booker);
 
-    BRTransaction brTransaction = new BRTransaction();
-    brTransaction.setParties(brTransactionParties);
-    bookingRequestContract.setTransaction(brTransaction);
+    bookingRequestContract.setParties(brTransactionParties);
 
     List<ValidationError> errors =
             validations.checkCarrierExists(bookingRequestContract, validationContext);
@@ -116,9 +111,7 @@ public class PartyValidationsTest {
     booker1.setPartyName("TestBooker1");
     brTransactionParties.add(booker1);
 
-    BRTransaction brTransaction = new BRTransaction();
-    brTransaction.setParties(brTransactionParties);
-    bookingRequestContract.setTransaction(brTransaction);
+    bookingRequestContract.setParties(brTransactionParties);
 
     List<ValidationError> errors =
         validations.checkPartyRoleCount(bookingRequestContract, validationContext);
@@ -139,10 +132,7 @@ public class PartyValidationsTest {
     carrier.setRole(BRTransactionPartyRole.Carrier);
     carrier.setPartyName("TestCarrier1");
     brTransactionParties.add(carrier);
-
-    BRTransaction brTransaction = new BRTransaction();
-    brTransaction.setParties(brTransactionParties);
-    bookingRequestContract.setTransaction(brTransaction);
+    bookingRequestContract.setParties(brTransactionParties);
     bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
 
     List<ValidationError> errors =
@@ -164,10 +154,7 @@ public class PartyValidationsTest {
     forwarder.setRole(BRTransactionPartyRole.Forwarder);
     forwarder.setPartyName("TestForwarder");
     brTransactionParties.add(forwarder);
-
-    BRTransaction brTransaction = new BRTransaction();
-    brTransaction.setParties(brTransactionParties);
-    bookingRequestContract.setTransaction(brTransaction);
+    bookingRequestContract.setParties(brTransactionParties);
     bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
 
     List<ValidationError> errors =
