@@ -25,13 +25,13 @@ public enum PartyRole {
   FullDropOFF("Full DropOFF"),
   ReeferSubcontractor("Reefer Subcontractor");
 
-  private String partyRole;
+  private String description;
 
-  PartyRole(String partyRole) {
-    this.partyRole = partyRole;
+  PartyRole(String description) {
+    this.description = description;
   }
 
-  public String getPartyRole() {
-    return this.partyRole;
+  public String getDescription() {
+    return this.description;
   }
 }

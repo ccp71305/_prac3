@@ -211,7 +211,7 @@ public class PartyValidationsTest {
   @Test
   public void checkPartyIdentifierExists() {
     BRTransactionParty shipper = new BRTransactionParty();
-    shipper.setRole(BRTransactionPartyRole.Shipper);
+    shipper.setRole(BRTransactionPartyRole.FirstAdditionalNotifyParty);
 
     List<ValidationError> errors = new ArrayList<>();
     errors = validations.checkPartyIdentifierExists(shipper, errors);
