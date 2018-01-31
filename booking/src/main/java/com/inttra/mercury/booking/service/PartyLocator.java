@@ -28,7 +28,7 @@ public class PartyLocator {
 
     if (!isNullOrEmpty(party.getPartyId())) {
       return resolveInttraCompanyId(party.getPartyRole(), party.getPartyId());
-    } else if (!isNullOrEmpty(party.getPartyAlias())) { //added if missed condition
+    } else if (!isNullOrEmpty(party.getPartyAlias())) { //added if missed condition.
       if (party.getPartyRole() == Carrier) {
         Party resolvedParty = resolveCarrierScac(party.getPartyAlias());
         if (resolvedParty == null) {
