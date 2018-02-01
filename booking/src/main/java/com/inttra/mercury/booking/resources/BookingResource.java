@@ -44,19 +44,19 @@ public class BookingResource {
 
     @Timed
     @GET
-    @Path("/{bookingId}")
+    @Path("/{inttrareference}")
     public BookingResponse<BookingView> getBooking(
-        @Context SecurityContext sc, @NotNull @NotEmpty @PathParam("bookingId") String bookingId)
+        @Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference)
         throws Exception {
         BookingView bookingView =
-            bookingService.getBooking((InttraPrincipal) sc.getUserPrincipal(), bookingId);
+            bookingService.getBooking((InttraPrincipal) sc.getUserPrincipal(), inttraReference);
         if (bookingView != null) {
             return new BookingResponse<BookingView>(bookingView);
         } else {
             throw new NotFoundException(
                 messages.resolveMessage(
                     "bookingNotFound",
-                    MessageSupport.newELContext("bookingId", bookingId)));
+                    MessageSupport.newELContext("bookingId", inttraReference)));
         }
     }
 
@@ -79,6 +79,7 @@ public class BookingResource {
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
         BookingConfirmContract contract)
         throws Exception {
+        contract.setInttraReference(inttraReference);
         return Response.ok(bookingService.confirm((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
@@ -91,6 +92,7 @@ public class BookingResource {
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
         BookingRequestContract contract)
         throws Exception {
+        contract.setInttraReference(inttraReference);
         return Response.ok(bookingService.amend((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
@@ -103,6 +105,7 @@ public class BookingResource {
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
         BookingRequestContract contract)
         throws Exception {
+        contract.setInttraReference(inttraReference);
         return Response.ok(bookingService.cancel((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
@@ -115,6 +118,7 @@ public class BookingResource {
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
         BookingConfirmContract contract)
         throws Exception {
+        contract.setInttraReference(inttraReference);
         return Response.ok(bookingService.decline((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
@@ -127,6 +131,7 @@ public class BookingResource {
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
         BookingConfirmContract contract)
         throws Exception {
+        contract.setInttraReference(inttraReference);
         return Response.ok(bookingService.replace((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
@@ -139,6 +144,7 @@ public class BookingResource {
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
         BookingConfirmContract contract)
         throws Exception {
+        contract.setInttraReference(inttraReference);
         return Response.ok(bookingService.pending((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
