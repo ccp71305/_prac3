@@ -41,7 +41,6 @@ public class ParameterStoreLookup extends StrLookup<String> {
             throw new RuntimeException("AWS Parameter Store managed variable cannot be blank");
         }
         List<Parameter> parameters = fetchParameters(parameterName);
-        parameters.forEach(p->log.warn(p.getName() +"  -->  " + p.getValue()));
         return parameters.stream()
                 .findFirst().map(Parameter::getValue)
                 .orElseThrow(() -> new RuntimeException("AWS Parameter Store didn't return any value"));
