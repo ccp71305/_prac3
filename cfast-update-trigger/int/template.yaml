@@ -24,6 +24,6 @@ Resources:
         ForecastUpdateEvent:
           Type: DynamoDB
           Properties:
-            Stream: arn:aws:dynamodb:us-east-1:081020446316:table/inttra_int_cfast_forecast/stream/2018-01-26T15:26:27.697
+            Stream: arn:aws:dynamodb:us-east-1:081020446316:table/inttra_int_cfast_forecast_allocations/stream/2018-02-01T14:41:44.158
             StartingPosition: TRIM_HORIZON
             BatchSize: 10
