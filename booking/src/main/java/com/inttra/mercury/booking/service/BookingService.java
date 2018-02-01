@@ -11,7 +11,6 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -32,17 +31,15 @@ import java.util.UUID;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
 
 @Singleton
+@Slf4j
 public class BookingService {
 
     public static final String INTTRA_ALIAS_OWNER = "1000";
-
-    private static final Logger logger = LoggerFactory.getLogger(BookingService.class);
 
     private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
@@ -156,7 +153,7 @@ public class BookingService {
 
     BookingResult create(Contract contract, ValidationContext context, BookingState to)
             throws Exception {
-
+        log.debug("Creating booking in state {}", to);
         OffsetDateTime now = OffsetDateTime.now();
 
         Audit a = newAudit(context.getActor(), now);
@@ -168,7 +165,7 @@ public class BookingService {
 
         relay.bookingWasCreated(booking, detail);
 
-        logger.info(String.format("Created new booking %s in state %s", booking.getBookingId(), to));
+        log.info("Created new booking {} in state {}", booking.getBookingId(), to);
 
         return new BookingResult(booking, detail);
     }
@@ -188,23 +185,18 @@ public class BookingService {
 
         relay.bookingWasUpdated(booking, detail);
 
-        logger.info(
-                String.format(
-                        "Applied action %s to booking %s, current state is %s",
-                        contract.getBookingStateValue(), booking.getBookingId(), booking.calcState()));
+        log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
+                booking.getBookingId(), booking.calcState());
 
         return new BookingResult(booking, booking.getDetails());
     }
 
     BookingResult ignore(BookingState state, Booking booking) {
         if (booking != null) {
-            logger.info(
-                    String.format(
-                            "Ignoring action %s on booking %s in state %s",
-                            state, booking.getBookingId(), booking.calcState()));
+            log.info("Ignoring action {} on booking {} in state {}", state, booking.getBookingId(), booking.calcState());
             return new BookingResult();
         } else {
-            logger.info(String.format("Ignoring action %s on non-existent booking", state));
+            log.info("Ignoring action {} on non-existent booking", state);
             return new BookingResult();
         }
     }
@@ -347,6 +339,7 @@ public class BookingService {
 
     //TODO break this up so there isn't one path for all request types.
     public ValidationContext validate(InttraPrincipal actor, Contract contract) throws Exception {
+        log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
         ValidationContext context = buildValidationContext(actor, contract);
 
         authorizer.checkAccess(context, contract);
