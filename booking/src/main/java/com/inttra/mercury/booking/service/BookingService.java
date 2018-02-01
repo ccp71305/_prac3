@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.BookingConfirmContract;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelContract;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
@@ -277,7 +278,7 @@ public class BookingService {
         return update(contract, context, to.get());
     }
 
-    public BookingResult cancel(InttraPrincipal actor, BookingRequestContract contract)
+    public BookingResult cancel(InttraPrincipal actor, CancelContract contract)
             throws Exception {
         ValidationContext context = validate(actor, contract);
 

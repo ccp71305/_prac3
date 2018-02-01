@@ -1,5 +1,9 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Party;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
@@ -112,6 +116,7 @@ public class PartyValidationsTest {
     brTransactionParties.add(booker1);
 
     bookingRequestContract.setParties(brTransactionParties);
+    bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
 
     List<ValidationError> errors =
         validations.checkPartyRoleCount(bookingRequestContract, validationContext);
@@ -119,6 +124,48 @@ public class PartyValidationsTest {
     Assert.assertEquals(errors.size(), 1);
     Assert.assertEquals(errors.get(0).getKey(), "PV-1");
   }
+
+    @Test
+    public void checkPartyRoleCountForCancel() {
+
+        List<TransactionParty> partyList = new ArrayList<TransactionParty>();
+
+        TransactionParty party = new TransactionParty();
+        party.setPartyRole(PartyRole.Booker.toString());
+        party.setPartyINTTRACompanyId("80000");
+        partyList.add(party);
+
+        party = new TransactionParty();
+        party.setPartyRole(PartyRole.Booker.toString());
+        party.setPartyINTTRACompanyId("90000");
+        partyList.add(party);
+
+        party = new TransactionParty();
+        party.setPartyRole(PartyRole.Carrier.toString());
+        party.setPartyINTTRACompanyId("70000");
+        partyList.add(party);
+
+        party = new TransactionParty();
+        party.setPartyRole(PartyRole.Exporter.toString());
+        party.setPartyINTTRACompanyId("60000");
+        partyList.add(party);
+
+        party = new TransactionParty();
+        party.setPartyRole(PartyRole.Exporter.toString());
+        party.setPartyINTTRACompanyId("60000");
+        partyList.add(party);
+
+
+        CancelContract contract = Mockito.mock(CancelContract.class);
+        Mockito.when(contract.getBookingStateValue()).thenReturn(BookingState.CANCEL);
+        Mockito.when(contract.getTransactionParties()).thenReturn(partyList);
+
+        List<ValidationError> errors =
+            validations.checkPartyRoleCount(contract, validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getKey(), "PV-1");
+    }
 
   @Test
   public void checkShipperFreightForwarderExists() {
@@ -168,8 +215,8 @@ public class PartyValidationsTest {
   public void checkPartyRole() {
     List<ValidationError> errors = new ArrayList<>();
 
-    BRTransactionParty exporter = new BRTransactionParty();
-    exporter.setRole(BRTransactionPartyRole.Exporter);
+    TransactionParty exporter = new TransactionParty();
+    exporter.setPartyRole(PartyRole.Exporter.toString());
     exporter.setPartyName("TestExporter");
 
     errors = validations.checkPartyRole(exporter, errors, acceptedParties());
@@ -197,8 +244,8 @@ public class PartyValidationsTest {
 
   @Test
   public void checkPartyIdentifierExists() {
-    BRTransactionParty shipper = new BRTransactionParty();
-    shipper.setRole(BRTransactionPartyRole.FirstAdditionalNotifyParty);
+    TransactionParty shipper = new TransactionParty();
+    shipper.setPartyRole(PartyRole.FirstAdditionalNotifyParty.toString());
 
     List<ValidationError> errors = new ArrayList<>();
     errors = validations.checkPartyIdentifierExists(shipper, errors);
@@ -209,8 +256,8 @@ public class PartyValidationsTest {
 
   @Test
   public void checkMessageRecipientPartyNotificationContact() {
-    BRTransactionParty messageRecipient = new BRTransactionParty();
-    messageRecipient.setRole(BRTransactionPartyRole.MessageRecipient);
+    TransactionParty messageRecipient = new TransactionParty();
+    messageRecipient.setPartyRole(PartyRole.MessageRecipient.toString());
 
     List<ValidationError> errors = new ArrayList<>();
     errors = validations.checkMessageRecipientPartyNotificationContact(errors, messageRecipient);

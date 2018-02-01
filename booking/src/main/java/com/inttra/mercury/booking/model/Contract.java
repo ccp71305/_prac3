@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import java.util.List;
@@ -46,5 +47,8 @@ public interface Contract {
 
 	@JsonIgnore
     public List<LocationIdentifier>  getTransactionLocationIdentifiers();
+
+	@JsonIgnore
+    public List<TransactionParty> getTransactionParties();
 
 }

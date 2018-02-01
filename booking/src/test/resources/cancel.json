@@ -1,17 +1,16 @@
 {
-  "bookingState" : "BookingCancellation",
+  "bookingState" : "CANCEL",
   "senderID" : "INTTRA",
   "payloadID" : "PAYLOADID_ThH6QohC01234567813498732874243",
   "messageDate" : {
-    "dateValue" : "20180108",
+    "dateValue" : "20180201",
     "dateFormat" : "CCYYMMDD"
   },
   "creationDate" : {
-    "dateValue" : "20180108",
-    "dateFormat" : "CCYYMMDDHHMM"
-
+    "dateValue" : "20180201",
+    "dateFormat" : "CCYYMMDD"
   },
-  "inttraReference" : "f64701b791cb4aacbda3199ea2db3e5c",
+  "contractVersion" : "CONTRACTVERSION_oCQ3wG",
   "transactionContact" : {
     "name" : "Change",
     "contactType" : "NotificationContact",
@@ -19,24 +18,18 @@
     "faxes" : [ "_nkr8hTTLt", "_YUDoB" ],
     "emails" : [ "_vgzrzhm", "_FNJ65" ]
   },
-  "cargoHazardousIndicator" : true,
-  "cargoControlledEnvironmentIndicator" : true,
-  "cargoEnvironmentalPollutantIndicator" : true,
-  "cargoOutofGaugeIndicator" : true,
-
-  "generalComments" : [ "_2VpgLla", "_0ep3PAte0" ],
+  "generalComments": ["_2VpgLla", "_0ep3PAte0"],
   "parties" : [ {
-    "role" : "Carrier",
+    "partyRole" : "Carrier",
     "partyINTTRACompanyId" : "888999",
-
     "partyName" : "QATest-Booking-Carrier2",
-    "dunsNumber" : "DUNSNUMBER_jxXlxaR",
-    "passThroughCode" : "PASSTHROUGHCODE_SeQvh9Tv",
+    "dunsNumber" : "DUNSNUMBER_qhmKmnaK4",
+    "passThroughCode" : "PASSTHROUGHCODE_F7rmrFMW4",
     "address" : {
       "unstructuredAddress01" : "QATest-Booking-Carrier2",
-      "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_qUc0sMoX",
-      "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_ELCpA",
-      "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_JyC6Y",
+      "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_S0DPC149",
+      "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_9LVvVh2",
+      "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_9fl8sr0",
       "street01" : "1 Autobhan",
       "street02" : "S",
       "city" : "Meerbusch",
@@ -48,30 +41,29 @@
       }
     },
     "contacts" : [ {
-      "name" : "NAME_aJgJohC",
+      "name" : "NAME_kZBaTAy",
       "contactType" : "NotificationContact",
-      "phones" : [ "_ZQkqz56a", "_6goVWw8Ps" ],
-      "faxes" : [ "_Dy4yK", "_fe9XCb" ],
-      "emails" : [ "_0zDXa1BQ4", "_5MfAzCy" ]
+      "phones" : [ "_MLUMgf", "_mbmkq" ],
+      "faxes" : [ "_7z0pcm5I", "_FTSdEh" ],
+      "emails" : [ "_QFvOR5SQw", "_IHeXRGlJ" ]
     }, {
-      "name" : "NAME_wKiWVCc",
-      "contactType" : "NotificationContact",
-      "phones" : [ "_QQL0I", "_c8bc88y6" ],
-      "faxes" : [ "_vZKzHdCk", "_atvAnkAH" ],
-      "emails" : [ "_74fs6bw2D", "_4P1oCu" ]
+      "name" : "NAME_pDzonAys",
+      "contactType" : "AlternateContact",
+      "phones" : [ "_aqxPU9JjV", "_oKE6uGf" ],
+      "faxes" : [ "_Bjq0nd3u", "_U83bGM" ],
+      "emails" : [ "_KRxJ9HU", "_FPaRdrxFj" ]
     } ]
   }, {
-    "role" : "Booker",
+    "partyRole" : "Booker",
     "partyINTTRACompanyId" : "999999",
-
     "partyName" : "QATest-Booking-Shipper",
-    "dunsNumber" : "DUNSNUMBER_jxXlxaR",
-    "passThroughCode" : "PASSTHROUGHCODE_SeQvh9Tv",
+    "dunsNumber" : "DUNSNUMBER_qWpeIMIJ",
+    "passThroughCode" : "PASSTHROUGHCODE_nXbCCy",
     "address" : {
-      "unstructuredAddress01" : "QATest-Booking-Shipper",
-      "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_qUc0sMoX",
-      "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_ELCpA",
-      "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_JyC6Y",
+      "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_HpjPXDL6",
+      "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_0btYY89g",
+      "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_Xnl7h",
+      "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_n9BA0R",
       "street01" : "1 Autobhan",
       "street02" : "S",
       "city" : "Meerbusch",
@@ -83,53 +75,17 @@
       }
     },
     "contacts" : [ {
-      "name" : "NAME_aJgJohC",
-      "contactType" : "NotificationContact",
-      "phones" : [ "_ZQkqz56a", "_6goVWw8Ps" ],
-      "faxes" : [ "_Dy4yK", "_fe9XCb" ],
-      "emails" : [ "_0zDXa1BQ4", "_5MfAzCy" ]
+      "name" : "NAME_3aobWm",
+      "contactType" : "AlternateContact",
+      "phones" : [ "_VFiHu", "_RQM0y" ],
+      "faxes" : [ "_0BUCW4xo", "_c3O3SSWh7" ],
+      "emails" : [ "_3ze3oe", "_AWDUA" ]
     }, {
-      "name" : "NAME_wKiWVCc",
+      "name" : "NAME_vKBR5Ym6e",
       "contactType" : "NotificationContact",
-      "phones" : [ "_QQL0I", "_c8bc88y6" ],
-      "faxes" : [ "_vZKzHdCk", "_atvAnkAH" ],
-      "emails" : [ "_74fs6bw2D", "_4P1oCu" ]
-    } ]
-  },{
-    "role" : "Shipper",
-    "partyINTTRACompanyId" : "999999",
-
-    "partyName" : "QATest-Booking-Shipper",
-    "dunsNumber" : "DUNSNUMBER_jxXlxaR",
-    "passThroughCode" : "PASSTHROUGHCODE_SeQvh9Tv",
-    "address" : {
-      "unstructuredAddress01" : "QATest-Booking-Shipper",
-      "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_qUc0sMoX",
-      "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_ELCpA",
-      "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_JyC6Y",
-      "street01" : "1 Autobhan",
-      "street02" : "S",
-      "city" : "Meerbusch",
-      "state" : "Berlin",
-      "postalCode" : "POSTALCODE_dQ",
-      "country" : {
-        "countryCodeType" : "ISO",
-        "country" : "DE"
-      }
-    },
-    "contacts" : [ {
-      "name" : "NAME_aJgJohC",
-      "contactType" : "NotificationContact",
-      "phones" : [ "_ZQkqz56a", "_6goVWw8Ps" ],
-      "faxes" : [ "_Dy4yK", "_fe9XCb" ],
-      "emails" : [ "_0zDXa1BQ4", "_5MfAzCy" ]
-    }, {
-      "name" : "NAME_wKiWVCc",
-      "contactType" : "NotificationContact",
-      "phones" : [ "_QQL0I", "_c8bc88y6" ],
-      "faxes" : [ "_vZKzHdCk", "_atvAnkAH" ],
-      "emails" : [ "_74fs6bw2D", "_4P1oCu" ]
+      "phones" : [ "_hazG6", "_5YFZp8jM" ],
+      "faxes" : [ "_e5CfO", "_fxTc56JoB" ],
+      "emails" : [ "_agpWKsS", "_YuCCI0" ]
     } ]
   } ]
-
 }

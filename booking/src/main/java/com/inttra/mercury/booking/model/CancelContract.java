@@ -1,0 +1,170 @@
+package com.inttra.mercury.booking.model;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import javax.validation.Valid;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@DynamoDBDocument
+@AllArgsConstructor
+@NoArgsConstructor
+public class CancelContract implements Contract {
+
+    @JsonProperty
+    private String bookingState;
+
+    @JsonProperty
+    private String senderID;
+
+    @JsonProperty
+    private String payloadID;
+
+    @JsonProperty
+    private Date messageDate;
+
+    @JsonProperty
+    private Date creationDate;
+
+    @JsonProperty
+    private String inttraReference;
+
+    @JsonProperty
+    private String shipmentId;
+
+    @JsonProperty
+    private String contractVersion;
+
+    @JsonProperty
+    private Contact transactionContact;
+
+    @JsonProperty
+    @Valid
+    private List<String> generalComments = new ArrayList<String>();
+
+    @JsonProperty
+    private List<TransactionParty> parties = new ArrayList<TransactionParty>();
+
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    private TransactionParty getSingleParty(PartyRole partyRole){
+        return this.parties.stream()
+            .filter(party -> party.getPartyRole().equals(partyRole))
+            .findFirst()
+            .orElse(null);
+    }
+
+    public void addParty(TransactionParty party){
+        if(this.parties == null){
+            this.parties = new ArrayList<TransactionParty>();
+        }
+        this.parties.add(party);
+    }
+
+
+
+
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public String getCarrierId() {
+        return Optional.of(getSingleParty(PartyRole.Carrier)).map(TransactionParty::getPartyId).orElse(null);
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public String getShipperId() {
+        return Optional.of(getSingleParty(PartyRole.Shipper)).map(TransactionParty::getPartyId).orElse(null);
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public String getForwarderId() {
+        return Optional.of(getSingleParty(PartyRole.Forwarder)).map(TransactionParty::getPartyId).orElse(null);
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public String getBookerId() {
+        return Optional.of(getSingleParty(PartyRole.Booker)).map(TransactionParty::getPartyId).orElse(null);
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public Party getCarrier() {
+        return getSingleParty(PartyRole.Carrier);
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public BookingState getBookingStateValue() {
+        return Arrays.stream(BookingState.values())
+            .filter(value -> value.toString().equalsIgnoreCase(this.bookingState))
+            .findFirst()
+            .orElse(null);
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public String getCarrierReferenceNumber() {
+        return null;
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public Party getBooker() {
+        return getSingleParty(PartyRole.Booker);
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public Party getParty(PartyRole partyRole) {
+        return  getSingleParty(partyRole);
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<LocationIdentifier> getTransactionLocationIdentifiers() {
+        return null;
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<TransactionParty> getTransactionParties() {
+        return this.parties;
+    }
+
+    public void addGeneralComment(String comment) {
+        if (this.generalComments == null) {
+            this.generalComments = new ArrayList<String>();
+        }
+        this.generalComments.add(comment);
+    }
+}

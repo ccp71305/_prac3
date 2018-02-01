@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
@@ -43,18 +44,23 @@ public class BookingConfirmContract implements Contract {
 
     @DynamoDBTypeConvertedEnum
     @JsonProperty
+    @Valid
     private BookingConfirmationStateType bookingState;
 
     @JsonProperty
+    @Valid
     private String senderID;
 
     @JsonProperty
+    @Valid
     private String payloadID;
 
     @JsonProperty
+    @Valid
     private Date messageDate;
 
     @JsonProperty
+    @Valid
     private Date creationDate;
 
     @Valid
@@ -62,27 +68,34 @@ public class BookingConfirmContract implements Contract {
     private List<PartyIdentifier> partiesWithAccess = new ArrayList<PartyIdentifier>();
 
     @JsonProperty
+    @Valid
     private String inttraReference;
 
     @JsonProperty
+    @Valid
     private String currentVersionIdentifier;
 
     @JsonProperty
+    @Valid
     private long transactionSequence;
 
     @JsonProperty
+    @Valid
     private BookingResponseType bookingResponseType;
 
     //@JsonProperty
     //private String bookingId;
 
     @JsonProperty
+    @Valid
     private String carrierReferenceNumber;
 
     @JsonProperty
+    @Valid
     private String shipmentId;
 
     @JsonProperty
+    @Valid
     private Date siDueDate;
 
     @Valid
@@ -90,39 +103,51 @@ public class BookingConfirmContract implements Contract {
     private Contact transactionContact;
 
     @JsonProperty
+    @Valid
     private Boolean cargoHazardousIndicator;
 
     @JsonProperty
+    @Valid
     private Boolean cargoControlledEnvironmentIndicator;
 
     @JsonProperty
+    @Valid
     private Boolean cargoEnvironmentalPollutantIndicator;
 
     @JsonProperty
+    @Valid
     private Boolean cargoOutofGaugeIndicator;
 
     @JsonProperty
+    @Valid
     private MoveType moveType;
 
     @JsonProperty
+    @Valid
     private Boolean splitIndicator;
 
     @JsonProperty
+    @Valid
     private BCSplitReason splitReason;
 
     @JsonProperty
+    @Valid
     private String splitSpecifics;
 
     @JsonProperty
+    @Valid
     private String splitDescription;
 
     @JsonProperty
+    @Valid
     private String splitParentInttraReference;
 
     @JsonProperty
+    @Valid
     private BCPendingReasonType pendingReason;
 
     @JsonProperty
+    @Valid
     private String pendingDescription;
 
     @Valid
@@ -130,21 +155,27 @@ public class BookingConfirmContract implements Contract {
     private ManifestFiler complianceDetails;
 
     @JsonProperty
+    @Valid
     private List<String> generalComments = new ArrayList<String>();
 
     @JsonProperty
+    @Valid
     private List<String> carrierCommoditySummary = new ArrayList<String>();
 
     @JsonProperty
+    @Valid
     private List<String> carrierHazardousSummary = new ArrayList<String>();
 
     @JsonProperty
+    @Valid
     private List<String> vesselRateOfExchange = new ArrayList<String>();
 
     @JsonProperty
+    @Valid
     private List<String> carrierTermsAndConditions = new ArrayList<String>();
 
     @JsonProperty
+    @Valid
     private List<String> carrierReasonForChange = new ArrayList<String>();
 
     @Valid
@@ -177,6 +208,7 @@ public class BookingConfirmContract implements Contract {
     private List<BCEquipment> equipments = new ArrayList<BCEquipment>();
 
 
+    @JsonIgnore
     public void addPartyWithAccess(PartyIdentifier partyIdentifier) {
         if (this.partiesWithAccess == null) {
             this.partiesWithAccess = new ArrayList<PartyIdentifier>();
@@ -185,41 +217,48 @@ public class BookingConfirmContract implements Contract {
     }
 
     @DynamoDBIgnore
+    @JsonIgnore
     public Optional<BCTransactionParty> getSinglePartyOfType(PartyRole pr) {
         return getParties().stream().filter(x -> x.getPartyRole() == pr).findFirst();
     }
 
     @DynamoDBIgnore
+    @JsonIgnore
     public String getPartyID(PartyRole pr) {
         return getSinglePartyOfType(pr).map(x -> x.getPartyINTTRACompanyId()).orElse(null);
     }
 
     @Override
     @DynamoDBIgnore
+    @JsonIgnore
     public String getCarrierId() {
         return getPartyID(PartyRole.Carrier);
     }
 
     @Override
     @DynamoDBIgnore
+    @JsonIgnore
     public String getShipperId() {
         return getPartyID(PartyRole.Shipper);
     }
 
     @Override
     @DynamoDBIgnore
+    @JsonIgnore
     public String getForwarderId() {
         return getPartyID(PartyRole.Forwarder);
     }
 
     @Override
     @DynamoDBIgnore
+    @JsonIgnore
     public String getBookerId() {
         return getPartyID(PartyRole.Booker);
     }
 
     @Override
     @DynamoDBIgnore
+    @JsonIgnore
     public Party getCarrier() {
         Optional<BCTransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
         if (party.isPresent()) {
@@ -230,6 +269,7 @@ public class BookingConfirmContract implements Contract {
 
 
     @DynamoDBIgnore
+    @JsonIgnore
     public Party getBooker() {
         Optional<BCTransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
         if (party.isPresent()) {
@@ -240,6 +280,7 @@ public class BookingConfirmContract implements Contract {
 
     @Override
     @DynamoDBIgnore
+    @JsonIgnore
     public BookingState getBookingStateValue() {
     	if (bookingState != null) {
     		return bookingState.getValue();
@@ -307,6 +348,7 @@ public class BookingConfirmContract implements Contract {
 
     @Override
     @DynamoDBIgnore
+    @JsonIgnore
     public List<LocationIdentifier> getTransactionLocationIdentifiers() {
         if (this.transactionLocations == null) {
             return null;
@@ -322,6 +364,12 @@ public class BookingConfirmContract implements Contract {
             .collect(Collectors.toList());
     }
 
+    @Override
+    @JsonIgnore
+    public List<TransactionParty> getTransactionParties() {
+        return this.parties.stream().map(party -> getTransactionParty(party)).collect(Collectors.toList());
+    }
+
     @DynamoDBIgnore
     @JsonIgnore
     public Party getParty(PartyRole partyRole) {
@@ -330,5 +378,21 @@ public class BookingConfirmContract implements Contract {
             return party.get();
         }
         return null;
+    }
+
+    @JsonIgnore
+    private TransactionParty getTransactionParty(BCTransactionParty requestParty){
+        TransactionParty resultParty = new TransactionParty(
+            requestParty.getPartyRole().toString(),
+            requestParty.getPartyINTTRACompanyId(),
+            requestParty.getPartyAlias(),
+            requestParty.getPartyName(),
+            requestParty.getDunsNumber(),
+            requestParty.getPassThroughCode(),
+            requestParty.getAddress(),
+            requestParty.getContacts()
+        );
+
+        return resultParty;
     }
 }

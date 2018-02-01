@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.resources;
 
+import com.inttra.mercury.booking.model.CancelContract;
 import com.inttra.mercury.booking.model.Contract;
 import javax.inject.Inject;
 import javax.validation.Valid;
@@ -103,7 +104,7 @@ public class BookingResource {
     public Response cancel(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
-        BookingRequestContract contract)
+        CancelContract contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
         return Response.ok(bookingService.cancel((InttraPrincipal) sc.getUserPrincipal(), contract))

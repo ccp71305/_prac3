@@ -98,6 +98,11 @@ public class BookingServiceTest {
             expectedState.isCarrierStatus()
                 ? Mockito.mock(BookingConfirmContract.class)
                 : Mockito.mock(BookingRequestContract.class);
+
+        if(expectedState == BookingState.CANCEL){
+            input = Mockito.mock(BookingRequestContract.class);
+        }
+
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookerId()).thenReturn(bookerId);
         Mockito.when(input.getBookingStateValue()).thenReturn(expectedState);
@@ -194,11 +199,17 @@ public class BookingServiceTest {
     void testIsIgnored(BookingState state, Booking booking) throws Exception {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        Contract input;
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
         String bookerId = state.isCarrierStatus() ? carrierId : TestSupport.genRandomString("SHIPPER_");
 
-        Contract input = state.isCarrierStatus() ? Mockito.mock(BookingConfirmContract.class): Mockito.mock(BookingRequestContract.class);
+        input = state.isCarrierStatus() ? Mockito.mock(BookingConfirmContract.class): Mockito.mock(BookingRequestContract.class);
+
+        if(state == BookingState.CANCEL){
+            input = Mockito.mock(CancelContract.class);
+        }
+
         Mockito.when(input.getBookingStateValue()).thenReturn(state);
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookerId()).thenReturn(bookerId);
@@ -243,7 +254,7 @@ public class BookingServiceTest {
                 res = bookingService.replace(actor,(BookingConfirmContract)input);
                 break;
             case CANCEL:
-                res = bookingService.cancel(actor,(BookingRequestContract) input);
+                res = bookingService.cancel(actor,(CancelContract) input);
                 break;
         }
 
@@ -396,6 +407,8 @@ public class BookingServiceTest {
 
         BookingService bookingService = newBookingServiceWithMocks();
 
+        Contract input;
+
         OffsetDateTime now = OffsetDateTime.now();
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
@@ -406,10 +419,14 @@ public class BookingServiceTest {
         Date expiresOn = BookingService.calcExpiresOn(now);
 
         // XXX not correct -- the input needs to track to the proposed state
-        Contract input =
+        input =
             expectedState.isCarrierStatus()
                 ? Mockito.mock(BookingConfirmContract.class)
                 : Mockito.mock(BookingRequestContract.class);
+
+        if(expectedState == BookingState.CANCEL){
+            input = Mockito.mock(CancelContract.class);
+        }
 
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookerId()).thenReturn(bookerId);
@@ -482,7 +499,7 @@ public class BookingServiceTest {
                 res = bookingService.amend(actor,(BookingRequestContract) input);
                 break;
             case CANCEL:
-                res = bookingService.cancel(actor,(BookingRequestContract) input);
+                res = bookingService.cancel(actor,(CancelContract) input);
                 break;
         }
 

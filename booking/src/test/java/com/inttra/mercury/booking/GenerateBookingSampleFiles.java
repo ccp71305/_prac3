@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.inttra.mercury.booking.model.BookingConfirmContract;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.CancelContract;
 import com.inttra.mercury.booking.model.Contract;
 import java.io.File;
 import java.lang.reflect.Field;
@@ -47,6 +48,9 @@ public class GenerateBookingSampleFiles {
 
         filePath = System.getProperty("user.dir") + "\\BookingConfirmSample.json";
         WriteToFile(getBookingMaxConfirm(), filePath);
+
+        filePath = System.getProperty("user.dir") + "\\BookingCancelSample.json";
+        WriteToFile((CancelContract) TestSupport.getObject(CancelContract.class), filePath);
     }
 
     private void WriteToFile(Contract contract, String filePath) throws Exception {

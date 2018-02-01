@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
@@ -40,78 +41,101 @@ import lombok.NoArgsConstructor;
 public class BookingRequestContract implements Contract {
 
     @JsonProperty
-    @DynamoDBTypeConvertedEnum 
+    @DynamoDBTypeConvertedEnum
+    @Valid
     private BookingRequestStateType bookingState;
 
     @JsonProperty
+    @Valid
     private String senderID;
 
     @JsonProperty
+    @Valid
     private String payloadID;
 
     @JsonProperty
+    @Valid
     private Date messageDate;
 
     @JsonProperty
+    @Valid
     private Date creationDate;
 
     @JsonProperty
+    @Valid
     private String inttraReference;
 
     //@JsonProperty
     //private String bookingId;
 
     @JsonProperty
+    @Valid
     private String carrierReferenceNumber;
 
     @JsonProperty
+    @Valid
     private String shipmentId;
 
     @JsonProperty
+    @Valid
     private Contact transactionContact;
 
     @JsonProperty
+    @Valid
     private String contractVersion;
 
     @JsonProperty
+    @Valid
     private BigInteger totalEquipmentCount;
 
     @JsonProperty
+    @Valid
     private BigInteger totalPackageCount;
 
     @JsonProperty
+    @Valid
     private Weight totalGrossWeight;
 
     @JsonProperty
+    @Valid
     private Volume totalGrossVolume;
 
     @JsonProperty
+    @Valid
     private Boolean cargoHazardousIndicator;
 
     @JsonProperty
+    @Valid
     private Boolean cargoControlledEnvironmentIndicator;
 
     @JsonProperty
+    @Valid
     private Boolean cargoEnvironmentalPollutantIndicator;
 
     @JsonProperty
+    @Valid
     private Boolean cargoOutofGaugeIndicator;
 
     @JsonProperty
     @DynamoDBTypeConvertedEnum
+    @Valid
     private MoveType moveType;
 
     @JsonProperty
     @DynamoDBTypeConvertedEnum
+    @Valid
     private ServiceType serviceType;
 
     @JsonProperty
+    @Valid
     private ManifestFiler complianceDetails;
 
     @JsonProperty
+    @Valid
     private List<String> generalComments = new ArrayList<String>();
 
     @JsonProperty
+    @Valid
     private List<String> routingInstructions = new ArrayList<String>();
 
     @Valid
@@ -144,6 +168,7 @@ public class BookingRequestContract implements Contract {
     private List<BREquipment> equipments = new ArrayList<BREquipment>();
 
     @JsonProperty
+    @Valid
     private boolean perContainerReleaseFlag;
 
     @DynamoDBIgnore
@@ -281,6 +306,8 @@ public class BookingRequestContract implements Contract {
         this.transactionLocations.add(brTransactionLocation);
     }
 
+    @JsonIgnore
+    @DynamoDBIgnore
     public List<LocationIdentifier> getTransactionLocationIdentifiers() {
         if (this.transactionLocations == null) {
             return null;
@@ -296,6 +323,13 @@ public class BookingRequestContract implements Contract {
             .collect(Collectors.toList());
     }
 
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<TransactionParty> getTransactionParties() {
+        return this.parties.stream().map(party -> getTransactionParty(party)).collect(Collectors.toList());
+    }
+
     @DynamoDBIgnore
     @JsonIgnore
     public Party getParty(PartyRole partyRole) {
@@ -304,5 +338,22 @@ public class BookingRequestContract implements Contract {
             return party.get();
         }
         return null;
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    private TransactionParty getTransactionParty(BRTransactionParty requestParty){
+        TransactionParty resultParty = new TransactionParty(
+            requestParty.getPartyRole().toString(),
+            requestParty.getPartyINTTRACompanyId(),
+            requestParty.getPartyAlias(),
+            requestParty.getPartyName(),
+            requestParty.getDunsNumber(),
+            requestParty.getPassThroughCode(),
+            requestParty.getAddress(),
+            requestParty.getContacts()
+        );
+
+        return resultParty;
     }
 }

@@ -4,8 +4,7 @@ import com.inttra.mercury.booking.model.BookingState;
 
 public enum BookingRequestStateType {
     BookingRequest(BookingState.REQUEST),
-    BookingAmendment(BookingState.AMEND),
-    BookingCancellation(BookingState.CANCEL);
+    BookingAmendment(BookingState.AMEND);
 
     private BookingState state;
 
