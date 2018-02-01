@@ -1,5 +1,5 @@
 server:
-  type: sample
+  type: default
   rootPath: /booking
   applicationContextPath: /
   adminContextPath: /admin
@@ -46,12 +46,13 @@ serviceDefinitions:
   - name: network-participant
     uri: http://localhost:8095
   - name: geography
-    uri: http://localhost:8095
+    uri: http://localhost:8095/network/reference/geography
+  - name: geography-alias
+    uri: http://localhost:8095/network/geography/aliases
   - name: alias
     uri: http://localhost:8095
-
-# set this specify a prefix for DynamoDB tables of the form <acct>_<env>_booking, e.g:
-#environment: inttra_int_booking
+  - name: country
+    uri: http://localhost:8095/network/reference/country
 
 # set these when running the local Dynamo emulator
 #regionEndpoint: http://localhost:8000
@@ -60,3 +61,6 @@ serviceDefinitions:
 # specify read/write capacity, will be applied to all
 readCapacityUnits: 25
 writeCapacityUnits: 25
+
+# set this specify a prefix for DynamoDB tables of the form <acct>_<env>_booking, e.g:
+#environment: inttra_int_booking

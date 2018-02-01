@@ -1,18 +1,21 @@
 package com.inttra.mercury.booking.enrichment;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+import javax.inject.Inject;
+
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.service.PlatformService;
-
-import javax.inject.Inject;
-import java.util.Collections;
-import java.util.List;
-
-import static java.util.stream.Collectors.toList;
 
 public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
 
@@ -27,37 +30,43 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
     }
 
     @Override
-    public List<LocationAdditionalInfo> enrichTransactionLocation(Contract contract,String ownerInttraCompanyId) {
+    public List<LocationAdditionalInfo> enrichTransactionLocation(Contract contract, String ownerInttraCompanyId) {
 
     	// Get networkParticipantID
         NetworkParticipant networkParticipant =
             platformService.resolveInttraId(ownerInttraCompanyId);
 
-        if (contract.getTransactionLocationIdentifiers() != null) {
-        	List<LocationAdditionalInfo> locationAdditionalInfoList =
-        			contract
-        			.getTransactionLocationIdentifiers()
-        			.stream()
-        			.map(locInfo -> getAdditionalInfo(locInfo, networkParticipant.getId()))
-        			.filter(locInfo -> locInfo != null)
-        			.collect(toList());
-        	return locationAdditionalInfoList;
-        }
-        else {
+        if (contract.getTransactionLocationIdentifiers() != null && networkParticipant != null) {
+        	return enrichTransactionLocation(contract.getTransactionLocationIdentifiers(), networkParticipant.getId());
+        } else {
         	return Collections.emptyList();
         }
+        
+    }
+    
+    List<LocationAdditionalInfo> enrichTransactionLocation(List<LocationIdentifier> locs, Integer ownerId) {
+
+    	List<LocationAdditionalInfo> additional = new ArrayList<LocationAdditionalInfo>();
+
+    	for (LocationIdentifier loc : locs) {
+    		Optional<Geography> geo = getGeography(loc, ownerId);
+    		if (geo.isPresent()) {
+    			Optional<Country> country = geo.flatMap(x -> geographyService.getCountryById(x.getCountryId()));
+    			additional.add(new LocationAdditionalInfo(loc.getLocationType(), geo.orElse(null), country.orElse(null)));
+    		}
+    	}
+    	
+    	return additional;
     }
 
-    private LocationAdditionalInfo getAdditionalInfo(LocationIdentifier locationIdentifier, Integer ownerId) {
+    private Optional<Geography> getGeography(LocationIdentifier locationIdentifier, Integer ownerId) {
         if (locationIdentifier.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
-            return geographyService.getByLocationCode(locationIdentifier.getIdentifierValue())
-                    .map(l -> new LocationAdditionalInfo(locationIdentifier.getLocationType(), l.getLocationId()))
-                    .orElse(null);
+            return geographyService.getByLocationCode(locationIdentifier.getIdentifierValue());
         } else if (locationIdentifier.getIdentifierType().equals(LocationIdentifierType.PartnerAlias)) {
             return geographyService.getByAlias(locationIdentifier.getIdentifierValue(), ownerId)
-                    .map(alias -> new LocationAdditionalInfo(locationIdentifier.getLocationType(), alias.getRefId()))
-                    .orElse(null);
+                    .flatMap(alias -> geographyService.getGeographyById(alias.getRefId()));
+        } else {
+        	return Optional.empty();
         }
-        return null;
     }
 }

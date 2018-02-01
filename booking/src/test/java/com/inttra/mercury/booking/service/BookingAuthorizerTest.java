@@ -1,9 +1,7 @@
 package com.inttra.mercury.booking.service;
 
-import java.util.Collections;
 import java.util.List;
 
-import com.inttra.mercury.booking.model.BookingDetail;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -18,6 +16,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -77,7 +77,10 @@ public class BookingAuthorizerTest {
         Party forwarder = new SimpleParty(PartyRole.Forwarder, "999994", "Gannet Services (Panama City)");
         Party booker = new SimpleParty(PartyRole.Booker, "999994", "Gannet Services (Panama City)");
 
-        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin,12345);
+        Geography geo = Mockito.mock(Geography.class);
+        Country country = Mockito.mock(Country.class);
+        
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country);
 
         BookingService bookingService = Mockito.mock(BookingService.class);
 
