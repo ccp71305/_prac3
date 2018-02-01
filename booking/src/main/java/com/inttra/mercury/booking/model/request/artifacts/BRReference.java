@@ -17,7 +17,7 @@ public class BRReference {
     @DynamoDBTypeConvertedEnum 
     private BRReferenceType referenceType;
 
-    private String reverenceValue;
+    private String referenceValue;
 
     private DateFormat dateFormat;
 
