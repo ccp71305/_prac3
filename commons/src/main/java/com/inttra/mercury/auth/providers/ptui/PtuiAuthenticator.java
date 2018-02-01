@@ -67,7 +67,7 @@ public class PtuiAuthenticator {
                         .street3(companyAddress.getAddressLine3())
                         .city(companyAddress.getCityName())
                         .state(companyAddress.getStateName())
-                        .country(companyAddress.getStateName())
+                        .country(companyAddress.getCountryName())
                         .zip(companyAddress.getPostalCode())
                         .build();
             }
