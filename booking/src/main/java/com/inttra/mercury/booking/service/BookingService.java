@@ -129,13 +129,13 @@ public class BookingService {
         detail.setShipmentId(contract.getShipmentId());
 
         if (contract.getShipperId() != null) {
-          detail.setShipperId(context.getShipper().getPartyId());
-          detail.setShipperName(context.getShipper().getPartyName());
+            detail.setShipperId(context.getShipper().getPartyId());
+            detail.setShipperName(context.getShipper().getPartyName());
         }
 
         if (contract.getForwarderId() != null) {
-            detail.setShipperId(context.getForwarder().getPartyId());
-            detail.setShipperName(context.getForwarder().getPartyName());
+            detail.setForwarderId(context.getForwarder().getPartyId());
+            detail.setForwarderName(context.getForwarder().getPartyName());
         }
 
         bookingDetailDao.save(detail);
