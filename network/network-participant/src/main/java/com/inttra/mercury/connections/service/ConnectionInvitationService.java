@@ -13,6 +13,7 @@ import com.inttra.mercury.connections.persistence.ConnectionsDao;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -20,6 +21,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 public class ConnectionInvitationService {
     private final ConnectionsDao connectionsDao;
     private final NetworkParticipantService networkParticipantService;
@@ -66,7 +68,7 @@ public class ConnectionInvitationService {
 
     @Transactional
     public Optional<Connection> connect(Integer inttraCompanyId, ParticipantConnection participantConnection) throws ClientNotFoundException, ParticipantNotFoundException {
-        Optional<NetworkParticipant> clientByInttraCompanyId = networkParticipantService.findNetworkParticipant(inttraCompanyId);
+        Optional<NetworkParticipant> clientByInttraCompanyId = networkParticipantService.getNetworkParticipantById(inttraCompanyId);
         if (clientByInttraCompanyId.isPresent()) {
             final NetworkParticipant client = clientByInttraCompanyId.get();
             final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
@@ -89,9 +91,13 @@ public class ConnectionInvitationService {
 
             Optional<Alias> newAlias = Optional.empty();
             if (StringUtils.isNotBlank(participantConnection.getAlias())) {
-                validateAlias(participantConnection, clientParentId);
-                final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, clientParentId, invitedParticipantId, participantConnection.getAlias(), true, true);
-                newAlias = aliasService.create(alias);
+                try {
+                    validateAlias(participantConnection, clientParentId);
+                    final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, clientParentId, invitedParticipantId, participantConnection.getAlias(), true, true);
+                    newAlias = aliasService.create(alias);
+                } catch (InputValidationException ive) {
+                    log.info(participantConnection.getAlias() + " Already Exists");
+                }
             }
 
             String alias = newAlias.map(Alias::getAlias).orElse(null);
