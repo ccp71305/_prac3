@@ -1,10 +1,6 @@
-# Mercury Services Setup
+# Local Mercury Services Setup
 
-## Basic
-
-From the network-services directory:
-
-1. mkdir local (this will be .gitignored). You can put files of local use there such as MySQL and DynamoDB data files
+Do this first. Run all commands from the root of the `mercury-services` checkout. Presumes you have Docker installed.
 
 ## MySQL Setup
 
@@ -20,7 +16,7 @@ From the network-services directory:
 
 5. `create database Network character set UTF8`
 
-6. (exit shell)
+6. (exit mysql and container shell)
 
 7. Edit db-migration/src/main/resources/int.connection.properties and change the values of db.user and db.password to "root" and "yes"
 
@@ -28,8 +24,16 @@ From the network-services directory:
 
 9. `java -jar db-migration/target/db-migration-1.0.jar --env int --projects all`
 
-This will create a MySQL container that is reachable from the host machine via jdbc:mysql://localhost:3306/Network?characterEncoding=UTF-8
-and that contains the "int" test data set
+10. Connect to MySQL again (`docker exec -it mysql-5.6 bash` then `mysql -u root -p`) and run the following statement:
+
+```
+insert into token values ('devtest@inttra.com', null, 100000, 'password', 'FixedTimeout', 2147483647, '2018-01-01 00:00:00', '2018-01-01 00:00:00', '{"userId":100000, "firstName":"Dev", "surName":"Test", "companyName":"INTTRA", "companyId":1000, "loginName":"CU2000","roles":["BOOKING_ADMIN", "NETWORK_USER"]}');
+```
+
+This will add booking admin rights to user 100000 for testing the API. This user is part of the data set loaded in step 9.
+
+At this point you have a MySQL container that is reachable from the host machine via jdbc:mysql://localhost:3306/Network?characterEncoding=UTF-8
+and that contains the "int" test data set.
 
 ## Network Services Setup
 
@@ -37,21 +41,27 @@ From the network-services directory:
 
 1. Create network/server/conf/local.yaml as a copy of sample.yaml
 
-2. Edit the database URL, user and password to match the MySQL setup
+2. Edit the database URL, user and password to match the MySQL setup above
 
 3. `. alias.sh`
 
-4. `netrun`
+4. `netbuild`
 
-5. Connect to MySQL (`docker exec -it mysql-5.6 bash` then `mysql -u root -p`) and run the following statements:
+5. `netrun`
 
-```
-insert into token values ('devtest@inttra.com', null, 100000, 'password', 'FixedTimeout', 2147483647, '2018-01-01 00:00:00', '2018-01-01 00:00:00', '{"userId":100000, "firstName":"Dev", "surName":"Test", "companyName":"INTTRA", "companyId":1000, "loginName":"CU2000","roles":["BOOKING_ADMIN", "NETWORK_USER"]}');
-```
+At this point you have a running Jetty instance hosting network services that listening on port 8095.
 
-This will add booking admin rights to user 100000 for testing the API.
+# Booking Setup
 
-# DynamoDB Setup
+## Basic
+
+From the network-services directory:
+
+1. mkdir local (this will be .gitignored). You can put files of local use there such as MySQL and DynamoDB data files
+
+2. `mvn -pl booking -am clean package`
+
+## DynamoDB Setup
 
 0. Get the Dynamo container. 
 
@@ -70,11 +80,12 @@ This will add booking admin rights to user 100000 for testing the API.
 
 At any time you can drop your DynamoDB tables via `java -jar java -cp booking/target/booking-1.0.jar delete-tables conf/local.yaml`
 
-# Integration Test Configuration
+## Running the server
 
-If the system properties `regionEndpoint`, `signingRegion` and `environment` are set, the integration tests will use these to talk to a local Dynamo. Otherwise the AWS client will configure itself using its default behaviors.
+`java -jar booking/target/booking-1.0.jar server booking/conf/local.yaml`
+
+## Integration Tests
 
 The integration tests can be run with the command:
 
-`mvn -DregionEndpoint=http://localhost:8000 -DsigningRegion=us-west-2 -Denvironment=local -pl booking -am clean verify`
-
+`mvn -DbookingConfig=conf/local.yaml -pl booking -am clean verify`
