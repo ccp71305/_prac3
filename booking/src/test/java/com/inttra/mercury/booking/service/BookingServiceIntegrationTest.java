@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.service;
 
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.resources.BookingView;
 import java.util.List;
 
@@ -534,6 +536,39 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyCancelled(bookingService, request, cancel, res2);
     }
+
+    @Test(groups = { "integration" })
+    public void testAuthorizedAmend() throws Exception {
+
+        InttraPrincipal booker = Mockito.mock(InttraPrincipal.class);
+        Mockito.when(booker.getCompanyId()).thenReturn(999994);
+
+        BookingRequestContract request = TestSupport.getJsonResource("request_child.json", BookingRequestContract.class);
+
+        BookingService bookingService = newBookingService();
+
+        BookingResult res0 = bookingService.request(booker, request);
+
+        InttraPrincipal carrier = Mockito.mock(InttraPrincipal.class);
+        Mockito.when(carrier.getCompanyId()).thenReturn(888999);
+
+        BookingConfirmContract acknowledge =
+                TestSupport.getJsonResource("acknowledge_child.json", BookingConfirmContract.class);
+        acknowledge.setInttraReference(res0.getBooking().getBookingId());
+
+        BookingResult res1 = bookingService.pending(carrier, acknowledge);
+
+        verifyAcknowleged(bookingService, request, acknowledge, res1);
+
+        InttraPrincipal bookerParent = Mockito.mock(InttraPrincipal.class);
+        Mockito.when(bookerParent.getCompanyId()).thenReturn(999993);
+
+        BookingRequestContract amend = TestSupport.getJsonResource("amend_child.json", BookingRequestContract.class);
+        amend.setInttraReference(res0.getBooking().getBookingId());
+
+        bookingService.amend(bookerParent, amend);
+
+    }
     
     @Test(groups = { "integration" }, expectedExceptions = SecurityException.class, expectedExceptionsMessageRegExp = ".* is not authorized to amend this booking\\.")
     public void testUnauthorizedAmend() throws Exception {
@@ -561,10 +596,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         InttraPrincipal bookerParent = Mockito.mock(InttraPrincipal.class);
         Mockito.when(bookerParent.getCompanyId()).thenReturn(999996);
 
-        BookingRequestContract cancel = TestSupport.getJsonResource("amend_child.json", BookingRequestContract.class);
-        cancel.setInttraReference(res0.getBooking().getBookingId());
+        BookingRequestContract amend = TestSupport.getJsonResource("amend_child.json", BookingRequestContract.class);
+        amend.setInttraReference(res0.getBooking().getBookingId());
 
-        bookingService.cancel(bookerParent, cancel);
+        bookingService.amend(bookerParent, amend);
 
     }
     

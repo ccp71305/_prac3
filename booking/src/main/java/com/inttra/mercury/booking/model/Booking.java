@@ -42,11 +42,14 @@ public class Booking {
             .collect(Collectors.toSet());
     }
 
-    public Set<Party> calcCarrierCounterParties() {
-        return calcAllParties()
-            .stream()
-            .filter(x -> x.getPartyRole() != PartyRole.Carrier)
-            .collect(Collectors.toSet());
+    public Set<Party> calcValidRequestParties() {
+        return CollectionSupport.list(
+                new SimpleParty(PartyRole.Shipper, getShipperId(), getShipperName()),
+                new SimpleParty(PartyRole.Forwarder, getForwarderId(), getForwarderName()),
+                new SimpleParty(PartyRole.Booker, getBookerId(), getBookerName()))
+                .stream()
+                .filter(x -> x.getPartyId() != null)
+                .collect(Collectors.toSet());
     }
 
     public Party calcCarrier() {

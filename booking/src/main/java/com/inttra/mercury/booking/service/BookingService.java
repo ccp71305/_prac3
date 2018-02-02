@@ -128,23 +128,15 @@ public class BookingService {
         detail.setCarrierReferenceNumber(contract.getCarrierReferenceNumber());
         detail.setShipmentId(contract.getShipmentId());
 
-    /*if (contract.getShipperId() != null) {
-      Party shipper =
-              partyLocator.resolveParty(
-              new SimpleParty(PartyRole.Shipper, contract.getShipperId(), null),
-              context.getBooker());
-      detail.setShipperId(shipper.getPartyId());
-      detail.setShipperName(shipper.getPartyName());
-    }
+        if (contract.getShipperId() != null) {
+          detail.setShipperId(context.getShipper().getPartyId());
+          detail.setShipperName(context.getShipper().getPartyName());
+        }
 
-    if (contract.getForwarderId() != null) {
-      Party forwarder =
-          otherPartyLocator.getParty(
-              new SimpleParty(PartyRole.Forwarder, contract.getForwarderId(), null),
-              context.getBooker());
-      detail.setShipperId(forwarder.getPartyId());
-      detail.setShipperName(forwarder.getPartyName());
-    }*/
+        if (contract.getForwarderId() != null) {
+            detail.setShipperId(context.getForwarder().getPartyId());
+            detail.setShipperName(context.getForwarder().getPartyName());
+        }
 
         bookingDetailDao.save(detail);
 
@@ -386,14 +378,12 @@ public class BookingService {
                         contract);
 
         // add any other parties already present on the booking
-        if (booking != null) {
-            // have to inverse the loop once we get rid of party role enumerations and combine BRParty And
-            // BCParty
-            for (PartyRole role : values()) {
-                Party party = contract.getParty(role);
-                if (party != null && (party.getPartyRole() != Booker || party.getPartyRole() != Carrier)) {
-                    resolvedParties.add(partyLocator.resolveParty(party, booker.getPartyId()));
-                }
+        // have to inverse the loop once we get rid of party role enumerations and combine BRParty And
+        // BCParty
+        for (PartyRole role : values()) {
+            Party party = contract.getParty(role);
+            if (party != null && (party.getPartyRole() != Booker || party.getPartyRole() != Carrier)) {
+                resolvedParties.add(partyLocator.resolveParty(party, booker.getPartyId()));
             }
         }
 
