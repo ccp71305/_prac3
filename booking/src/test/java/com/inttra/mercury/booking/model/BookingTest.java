@@ -37,7 +37,7 @@ public class BookingTest {
         
         Booking booking0 = new Booking(detail0);
 
-        Set<Party> counterParties0 = booking0.calcCarrierCounterParties();
+        Set<Party> counterParties0 = booking0.calcValidRequestParties();
         Assert.assertNotNull(counterParties0);
         Assert.assertEquals(counterParties0.size(), 2);
         Assert.assertTrue(
@@ -53,7 +53,7 @@ public class BookingTest {
         
         Booking booking1 = new Booking(detail1);
 
-        Set<Party> counterParties1 = booking1.calcCarrierCounterParties();
+        Set<Party> counterParties1 = booking1.calcValidRequestParties();
         Assert.assertNotNull(counterParties1);
         Assert.assertEquals(counterParties1.size(), 1);
         Assert.assertTrue(
@@ -66,7 +66,7 @@ public class BookingTest {
         
         Booking booking2 = new Booking(detail2);
         
-        Set<Party> counterParties2 = booking2.calcCarrierCounterParties();
+        Set<Party> counterParties2 = booking2.calcValidRequestParties();
         Assert.assertNotNull(counterParties2);
         Assert.assertEquals(counterParties2.size(), 1);
         Assert.assertTrue(
@@ -75,7 +75,7 @@ public class BookingTest {
 
         // no counterparties
         Booking booking3 = new Booking();
-        Set<Party> counterParties3 = booking3.calcCarrierCounterParties();
+        Set<Party> counterParties3 = booking3.calcValidRequestParties();
         Assert.assertNotNull(counterParties3);
         Assert.assertTrue(counterParties3.isEmpty());
     }

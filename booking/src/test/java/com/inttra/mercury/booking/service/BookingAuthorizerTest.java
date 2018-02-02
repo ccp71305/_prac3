@@ -88,7 +88,7 @@ public class BookingAuthorizerTest {
         Mockito.when(platformService.getOrganizations(Mockito.eq(actor))).thenReturn(actorOrgs);
 
         Booking booking = Mockito.mock(Booking.class);
-        Mockito.when(booking.calcCarrierCounterParties())
+        Mockito.when(booking.calcValidRequestParties())
             .thenReturn(
                 CollectionSupport.set(shipper, forwarder, booker));
 
@@ -225,7 +225,7 @@ public class BookingAuthorizerTest {
         ValidationContext context = Mockito.mock(ValidationContext.class, Mockito.RETURNS_DEEP_STUBS);
 
         //TODO need to figure a better way to setup this test. Too much knowledge of the implementation.
-        Mockito.when(context.getBooking().calcCarrierCounterParties())
+        Mockito.when(context.getBooking().calcValidRequestParties())
                 .thenReturn(CollectionSupport.set(shipper, forwarder, booker));
         Mockito.when(context.getActor()).thenReturn(actor);
 

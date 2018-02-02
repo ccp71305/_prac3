@@ -51,11 +51,10 @@ public class BookingAuthorizer {
     			.stream()
     			.map(x -> x.getInttraCompanyId())
     			.collect(Collectors.toSet());
-    	
 
     	//Do not use resolved parties as a check for same
     	Set<String> counterPartyOrgIds = context.getBooking()
-                .calcCarrierCounterParties()
+                .calcValidRequestParties()
                 .stream()
                 .map(Party::getPartyId)
                 .collect(Collectors.toSet());
@@ -63,7 +62,6 @@ public class BookingAuthorizer {
     	actorOrgIds.retainAll(counterPartyOrgIds);
     	
     	return !actorOrgIds.isEmpty();
-    	
     }
 
     void checkCounterpartyAccess(ValidationContext context, Contract contract)
