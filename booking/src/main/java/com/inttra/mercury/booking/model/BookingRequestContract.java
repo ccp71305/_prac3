@@ -46,11 +46,9 @@ public class BookingRequestContract implements Contract {
     private BookingRequestStateType bookingState;
 
     @JsonProperty
-    @Valid
     private String senderID;
 
     @JsonProperty
-    @Valid
     private String payloadID;
 
     @JsonProperty
@@ -62,18 +60,15 @@ public class BookingRequestContract implements Contract {
     private Date creationDate;
 
     @JsonProperty
-    @Valid
     private String inttraReference;
 
     //@JsonProperty
     //private String bookingId;
 
     @JsonProperty
-    @Valid
     private String carrierReferenceNumber;
 
     @JsonProperty
-    @Valid
     private String shipmentId;
 
     @JsonProperty
@@ -81,7 +76,6 @@ public class BookingRequestContract implements Contract {
     private Contact transactionContact;
 
     @JsonProperty
-    @Valid
     private String contractVersion;
 
     @JsonProperty
@@ -101,19 +95,15 @@ public class BookingRequestContract implements Contract {
     private Volume totalGrossVolume;
 
     @JsonProperty
-    @Valid
     private Boolean cargoHazardousIndicator;
 
     @JsonProperty
-    @Valid
     private Boolean cargoControlledEnvironmentIndicator;
 
     @JsonProperty
-    @Valid
     private Boolean cargoEnvironmentalPollutantIndicator;
 
     @JsonProperty
-    @Valid
     private Boolean cargoOutofGaugeIndicator;
 
     @JsonProperty
@@ -168,7 +158,6 @@ public class BookingRequestContract implements Contract {
     private List<BREquipment> equipments = new ArrayList<BREquipment>();
 
     @JsonProperty
-    @Valid
     private boolean perContainerReleaseFlag;
 
     @DynamoDBIgnore

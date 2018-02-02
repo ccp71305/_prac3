@@ -36,9 +36,11 @@ public class CancelContract implements Contract {
     private String payloadID;
 
     @JsonProperty
+    @Valid
     private Date messageDate;
 
     @JsonProperty
+    @Valid
     private Date creationDate;
 
     @JsonProperty
@@ -51,6 +53,7 @@ public class CancelContract implements Contract {
     private String contractVersion;
 
     @JsonProperty
+    @Valid
     private Contact transactionContact;
 
     @JsonProperty
@@ -58,6 +61,7 @@ public class CancelContract implements Contract {
     private List<String> generalComments = new ArrayList<String>();
 
     @JsonProperty
+    @Valid
     private List<TransactionParty> parties = new ArrayList<TransactionParty>();
 
 

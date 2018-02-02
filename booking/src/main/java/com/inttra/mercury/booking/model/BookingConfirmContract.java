@@ -48,11 +48,9 @@ public class BookingConfirmContract implements Contract {
     private BookingConfirmationStateType bookingState;
 
     @JsonProperty
-    @Valid
     private String senderID;
 
     @JsonProperty
-    @Valid
     private String payloadID;
 
     @JsonProperty
@@ -68,11 +66,9 @@ public class BookingConfirmContract implements Contract {
     private List<PartyIdentifier> partiesWithAccess = new ArrayList<PartyIdentifier>();
 
     @JsonProperty
-    @Valid
     private String inttraReference;
 
     @JsonProperty
-    @Valid
     private String currentVersionIdentifier;
 
     @JsonProperty
@@ -87,11 +83,9 @@ public class BookingConfirmContract implements Contract {
     //private String bookingId;
 
     @JsonProperty
-    @Valid
     private String carrierReferenceNumber;
 
     @JsonProperty
-    @Valid
     private String shipmentId;
 
     @JsonProperty
@@ -103,19 +97,15 @@ public class BookingConfirmContract implements Contract {
     private Contact transactionContact;
 
     @JsonProperty
-    @Valid
     private Boolean cargoHazardousIndicator;
 
     @JsonProperty
-    @Valid
     private Boolean cargoControlledEnvironmentIndicator;
 
     @JsonProperty
-    @Valid
     private Boolean cargoEnvironmentalPollutantIndicator;
 
     @JsonProperty
-    @Valid
     private Boolean cargoOutofGaugeIndicator;
 
     @JsonProperty
@@ -123,7 +113,6 @@ public class BookingConfirmContract implements Contract {
     private MoveType moveType;
 
     @JsonProperty
-    @Valid
     private Boolean splitIndicator;
 
     @JsonProperty
@@ -131,15 +120,12 @@ public class BookingConfirmContract implements Contract {
     private BCSplitReason splitReason;
 
     @JsonProperty
-    @Valid
     private String splitSpecifics;
 
     @JsonProperty
-    @Valid
     private String splitDescription;
 
     @JsonProperty
-    @Valid
     private String splitParentInttraReference;
 
     @JsonProperty
@@ -147,7 +133,6 @@ public class BookingConfirmContract implements Contract {
     private BCPendingReasonType pendingReason;
 
     @JsonProperty
-    @Valid
     private String pendingDescription;
 
     @Valid
