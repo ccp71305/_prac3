@@ -1,7 +1,7 @@
-package com.inttra.mercury.auth.persistence.mapper.aurora;
+package com.inttra.mercury.users.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.model.UserRole;
+import com.inttra.mercury.users.model.UserRole;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;

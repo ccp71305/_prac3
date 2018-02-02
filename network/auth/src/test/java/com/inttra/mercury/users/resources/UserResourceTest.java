@@ -1,12 +1,15 @@
-package com.inttra.mercury.auth.resources;
+package com.inttra.mercury.users.resources;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.model.UserRole;
-import com.inttra.mercury.auth.persistence.UserDao;
-import com.inttra.mercury.auth.persistence.mapper.aurora.UserMapper;
-import com.inttra.mercury.auth.providers.okta.OktaUserService;
+import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.persistence.UserDao;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.users.resources.UserResource;
 import com.inttra.mercury.utils.email.EmailValidator;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -50,7 +53,7 @@ public class UserResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(UserMapper.class),
+            Arrays.asList(UserMapper.class, EntitlementsMapper.class),
             Collections.emptyList(),
             ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
     );
@@ -61,7 +64,7 @@ public class UserResourceTest {
         oktaUserService = mock(OktaUserService.class);
         emailValidator = new EmailValidator();
 
-        instance = new UserResource(userDao, emailValidator, oktaUserService);
+        instance = new UserResource(userDao, emailValidator, oktaUserService, databaseRule.getInstance(EntitlementsService.class));
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
@@ -150,7 +153,7 @@ public class UserResourceTest {
 
     @Test
     public void getUser() throws Exception {
-        User user = instance.getUser(expectedUserResult.getUserId());
+        User user = instance.getUser(expectedUserResult.getLoginName());
         assertEquals(expectedUserResult.getLoginName(), user.getLoginName());
     }
 

@@ -1,4 +1,4 @@
-package com.inttra.mercury.auth.model;
+package com.inttra.mercury.clients.model;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -14,9 +14,9 @@ import java.util.Date;
 @Data
 @Builder
 @NoArgsConstructor
-public class UserRole {
+public class ClientRole {
 
-    int userId;
+    String clientId;
 
     String role;
 
@@ -31,8 +31,8 @@ public class UserRole {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     Date lastModifiedDateUtc;
 
-    public UserRole(int userId, String role, Date effectiveStartDateUtc, Date effectiveEndDateUtc, String lastModifiedBy, Date lastModifiedDateUtc) {
-        this.userId = userId;
+    public ClientRole(String clientId, String role, Date effectiveStartDateUtc, Date effectiveEndDateUtc, String lastModifiedBy, Date lastModifiedDateUtc) {
+        this.clientId = clientId;
         this.role = role;
         this.effectiveStartDateUtc = effectiveStartDateUtc;
         this.effectiveEndDateUtc = effectiveEndDateUtc;

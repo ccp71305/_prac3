@@ -1,9 +1,9 @@
-package com.inttra.mercury.auth.persistence;
+package com.inttra.mercury.users.persistence;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.model.UserRole;
-import com.inttra.mercury.auth.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 
 import java.util.List;
 

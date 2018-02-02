@@ -1,11 +1,14 @@
-package com.inttra.mercury.auth.resources;
+package com.inttra.mercury.clients.resources;
 
 import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.model.ClientRole;
-import com.inttra.mercury.auth.persistence.ClientDao;
-import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.clients.model.ClientRole;
+import com.inttra.mercury.clients.persistence.ClientDao;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.clients.resources.ClientResource;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.db.migration.ServiceName;
@@ -55,7 +58,7 @@ public class ClientResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(ClientMapper.class),
+            Arrays.asList(ClientMapper.class, EntitlementsMapper.class),
             Collections.emptyList(),
             ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
     );
@@ -67,7 +70,7 @@ public class ClientResourceTest {
         applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         EmailClient emailClient = mock(EmailClient.class);
 
-        instance = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine());
+        instance = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class));
         expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret(CLIENT_SECRET).companyId(1000).clientType("Application").status("Active").build();
         expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").companyId(1000).status("Active").build();
         clientIds = new ArrayList<>();

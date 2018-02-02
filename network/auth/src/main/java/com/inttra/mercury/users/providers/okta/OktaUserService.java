@@ -1,9 +1,8 @@
-package com.inttra.mercury.auth.providers.okta;
+package com.inttra.mercury.users.providers.okta;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.config.OktaConfig;
 import com.okta.sdk.authc.credentials.ClientCredentials;
 import com.okta.sdk.authc.credentials.TokenClientCredentials;
 import com.okta.sdk.client.Client;

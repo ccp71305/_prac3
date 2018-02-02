@@ -1,19 +1,22 @@
 package com.inttra.mercury.auth.resources;
 
 import com.inttra.mercury.auth.model.*;
-import com.inttra.mercury.auth.persistence.ClientDao;
-import com.inttra.mercury.auth.persistence.EntitlementsDao;
-import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.clients.persistence.ClientDao;
+import com.inttra.mercury.entitlements.model.Entitlement;
+import com.inttra.mercury.entitlements.persistence.EntitlementsDao;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
-import com.inttra.mercury.auth.persistence.mapper.aurora.UserMapper;
-import com.inttra.mercury.auth.providers.inttra.ClientService;
-import com.inttra.mercury.auth.providers.inttra.EntitlementsService;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.clients.providers.inttra.ClientService;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.auth.providers.inttra.UserService;
+import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.clients.resources.ClientResource;
 import com.inttra.mercury.config.*;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.security.CryptoLib;
@@ -67,7 +70,7 @@ public class OAuthResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class),
+            Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class),
             Collections.emptyList(),
             ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
     );
@@ -84,7 +87,7 @@ public class OAuthResourceTest {
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
         EmailClient emailClient = new EmailClient(applicationConfiguration);
-        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine());
+        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class));
         tokenService = databaseRule.getInstance(TokenService.class);
         clientService = databaseRule.getInstance(ClientService.class);
         userService = databaseRule.getInstance(UserService.class);

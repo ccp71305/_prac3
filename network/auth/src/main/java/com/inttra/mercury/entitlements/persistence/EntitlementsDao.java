@@ -1,7 +1,7 @@
-package com.inttra.mercury.auth.persistence;
+package com.inttra.mercury.entitlements.persistence;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.Entitlement;
+import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
 
 import java.util.List;

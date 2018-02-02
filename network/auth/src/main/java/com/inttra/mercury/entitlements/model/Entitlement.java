@@ -1,4 +1,4 @@
-package com.inttra.mercury.auth.model;
+package com.inttra.mercury.entitlements.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
