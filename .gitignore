@@ -32,3 +32,5 @@ test-output/
 /oceanschedules/swagger/oceanschedules_swagger2p0.json
 /db-migration/nbactions.xml
 /cfast-update-trigger/template.yaml
+booking/native-libs
+
