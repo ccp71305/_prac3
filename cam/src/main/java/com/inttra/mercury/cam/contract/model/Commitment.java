@@ -40,7 +40,7 @@ public class Commitment {
 
     @JsonIgnore
     @DynamoDBIgnore
-    @ValidationMethod(message = "accountKey is required for rate type of NAC")
+    @ValidationMethod(message = "Account Key is required for rate type of NAC.")
     public boolean isAccountKeySetForNAC() {
         return RateType.NAC != rateType || StringUtils.isNotBlank(accountKey);
     }

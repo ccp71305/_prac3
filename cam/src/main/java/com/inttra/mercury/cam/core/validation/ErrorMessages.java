@@ -10,9 +10,9 @@ public interface ErrorMessages {
     String TRADE_LANE_INVALID = "Trade lane is invalid.";
     String CARRIER_SERVICE_INVALID = "Invalid service for carrier.";
     String INTERNAL_ERROR = "Internal error. Contact Service.";
-    String CONTAINER_QUANTITY_INVALID = "Container quantity must be a positive non-zero number, and no larger than 4 digits.";
+    String CONTAINER_QUANTITY_INVALID = "MQC must be a positive non-zero number, and no larger than 4 digits.";
     String CUSTOMER_ALIAS_IS_REQUIRED = "Customer alias is required.";
-    String CUSTOMER_ALIAS_IS_INVALID = "Customer alias '%s' is invalid.";
+    String CUSTOMER_ALIAS_IS_INVALID = "Account Alias '%s' is invalid.";
     String CUSTOMER_ALIAS_IN_USE = "Customer Alias is already in use.";
     String POL_IS_REQUIRED = "Port of Load is required.";
     String POD_IS_REQUIRED = "Port of Discharge is required.";
@@ -29,10 +29,10 @@ public interface ErrorMessages {
     String POD_IS_NOT_SEAPORT = "Port of Discharge must be a water port.";
     String POL_IS_NOT_SEAPORT = "Port of Load must be a water port.";
     String INVALID_CONTAINER_TYPE = "Invalid container type: %s";
-    String CONTRACT_ALREADY_EXISTS = "Contract with the number and the dates already exists.";
+    String CONTRACT_ALREADY_EXISTS = "Contract already exists.";
     String DUPLICATE_CONTRACTS = "Duplicate contracts found on row(s) %s";
     String DUPLICATE_CUSTOMERS = " Customer Alias must be unique. Duplicate values found on rows %s.";
     String CONTROLLING_BRANCH_ALIAS_INVALID = "Controlling Branch Alias is invalid.";
     String PARENT_CUSTOMER_ALIAS_INVALID = "Global Parent Alias is invalid.";
-    String INCORRECT_WORKSHEET = "The given worksheet hasn't been made from the template.";
+    String INCORRECT_WORKSHEET = "Invalid template.";
 }

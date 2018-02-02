@@ -52,7 +52,7 @@ public class ContractImportService {
 
         List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
         if (excelRows.size() > RECORDS_THRESHOLD) {
-            return new ImportResult(workbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(String.format("Maximum number of rows allowed %s, but was %s", RECORDS_THRESHOLD, excelRows.size()))));
+            return new ImportResult(workbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(String.format("File contains %s rows. No more than %s can be imported at once.", excelRows.size(), RECORDS_THRESHOLD))));
         }
 
         List<ExcelRow> contractRows = collectSignificantRows(excelRows);

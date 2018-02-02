@@ -99,7 +99,7 @@ public class ContractImportMapperService {
             if (violations.isEmpty()) continue;
 
             List<String> errors = violations.stream()
-                    .map(v -> String.format("%s: %s", v.getPropertyPath().toString(), v.getMessage()))
+                    .map(ConstraintViolation::getMessage)
                     .collect(Collectors.toList());
             record.getErrors().addAll(errors);
         }

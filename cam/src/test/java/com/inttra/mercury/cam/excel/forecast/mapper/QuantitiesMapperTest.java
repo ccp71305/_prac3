@@ -89,7 +89,7 @@ public class QuantitiesMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).containsExactly(
+        assertThat(actual.getErrors()).contains(
                 QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED,
                 CONTAINER_QUANTITY_INVALID);
     }

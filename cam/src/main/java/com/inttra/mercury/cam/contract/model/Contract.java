@@ -151,43 +151,25 @@ public class Contract implements Versioned, Auditable {
                 || !(now.isBefore(effectiveFrom) || now.isAfter(effectiveUntil));
     }
 
-    @ValidationMethod(message = "Incorrect effectiveFrom date. Should be in (-2 years, +3 years) range.")
+    @ValidationMethod(message = "Effective Until cannot occur sooner than Effective From.")
     @JsonIgnore
     @DynamoDBIgnore
-    public boolean isEffectiveFromValid() {
-        if (effectiveFrom != null) {
-            final LocalDate now = LocalDate.now();
-            final LocalDate startDateBoundary = now.minus(2, ChronoUnit.YEARS);
-            final LocalDate endDateBoundary = now.plus(3, ChronoUnit.YEARS);
-
-            return (effectiveFrom.isEqual(startDateBoundary) || effectiveFrom.isAfter(startDateBoundary))
-                    && (effectiveFrom.isBefore(endDateBoundary) || effectiveFrom.isEqual(endDateBoundary));
-        }
-        return true;
+    public boolean isEffectiveDateOrderValid() {
+        return effectiveFrom == null || effectiveUntil == null ||
+                effectiveFrom.isBefore(effectiveUntil) || effectiveFrom.isEqual(effectiveUntil);
     }
 
-    @ValidationMethod(message = "Incorrect effectiveUntil date. Should be in (effectiveFrom, +3 years) range.")
+    @ValidationMethod(message = "Effective Until cannot be blank when Effective From is present.")
     @JsonIgnore
     @DynamoDBIgnore
-    public boolean isEffectiveUntilValid() {
-        if (effectiveFrom != null && effectiveUntil != null) {
-            final LocalDate startDateBoundary = effectiveFrom;
-            final LocalDate endDateBoundary = effectiveFrom.plus(3, ChronoUnit.YEARS);
+    public boolean isEffectiveDateUntilPresent() { return effectiveFrom == null || effectiveUntil != null; }
 
-            return effectiveUntil.isAfter(startDateBoundary)
-                    && (effectiveUntil.isBefore(endDateBoundary) || effectiveUntil.isEqual(endDateBoundary));
-        }
-        return true;
-    }
-
-    @ValidationMethod(message = "Both effectiveFrom and effectiveUntil dates must be present or none of them.")
+    @ValidationMethod(message = "Effective From cannot be blank when Effective Until is present.")
     @JsonIgnore
     @DynamoDBIgnore
-    public boolean isEffectiveDateFromAndUntilPresent() {
-        return (effectiveFrom != null) == (effectiveUntil != null);
-    }
+    public boolean isEffectiveDateFromPresent() { return effectiveUntil == null || effectiveFrom != null; }
 
-    @ValidationMethod(message = "Contract could contain only one term with type FAK.")
+    @ValidationMethod(message = "A contract can contain only one FAK term.")
     @JsonIgnore
     @DynamoDBIgnore
     public boolean isCommitmentListWithMaxOneFAK() {

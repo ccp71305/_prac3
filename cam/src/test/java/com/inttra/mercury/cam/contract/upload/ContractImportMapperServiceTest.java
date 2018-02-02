@@ -120,9 +120,8 @@ public class ContractImportMapperServiceTest {
         //then
         assertThat(contracts.size()).isEqualTo(DEFAULT_AMOUNT_OF_ROWS);
 
-        List<String> errors = contracts.get(0).getErrors();
-        assertThat(errors.size()).isEqualTo(1);
-        assertThat(errors.get(0)).isEqualTo("effectiveUntilValid: Incorrect effectiveUntil date. Should be in (effectiveFrom, +3 years) range.");
+        assertThat(contracts.get(0).getErrors())
+                .containsExactly("Effective Until cannot occur sooner than Effective From.");
 
         contracts.stream().skip(1).forEach(record -> assertThat(record.getErrors()).isEmpty());
     }
@@ -145,8 +144,8 @@ public class ContractImportMapperServiceTest {
         assertThat(contracts.size()).isEqualTo(DEFAULT_AMOUNT_OF_ROWS + 1);
 
         List<String> errors = contracts.get(DEFAULT_AMOUNT_OF_ROWS - 1).getErrors();
-        assertThat(errors.size()).isEqualTo(1);
-        assertThat(errors.get(0)).isEqualTo(String.format("Duplicate contracts found on row(s) %s", DEFAULT_AMOUNT_OF_ROWS + 1));
+        assertThat(errors)
+                .containsExactly(String.format("Duplicate contracts found on row(s) %s", DEFAULT_AMOUNT_OF_ROWS + 1));
     }
 
     @Test
@@ -163,9 +162,8 @@ public class ContractImportMapperServiceTest {
         //then
         assertThat(contracts.size()).isEqualTo(DEFAULT_AMOUNT_OF_ROWS);
 
-        List<String> errors = contracts.get(0).getErrors();
-        assertThat(errors.size()).isEqualTo(1);
-        assertThat(errors.get(0)).isEqualTo("Carrier is invalid.");
+        assertThat(contracts.get(0).getErrors())
+                .containsExactly("Carrier is invalid.");
         contracts.stream().skip(1).forEach(record -> assertThat(record.getErrors()).isEmpty());
     }
 
@@ -183,9 +181,8 @@ public class ContractImportMapperServiceTest {
         //then
         assertThat(contracts.size()).isEqualTo(DEFAULT_AMOUNT_OF_ROWS );
 
-        List<String> errors = contracts.get(0).getErrors();
-        assertThat(errors.size()).isEqualTo(1);
-        assertThat(errors.get(0)).isEqualTo("commitmentListWithDistinctAccounts: A named account cannot appear in multiple account terms.");
+        assertThat(contracts.get(0).getErrors())
+                .containsExactly("A named account cannot appear in multiple account terms.");
     }
 
     @Test

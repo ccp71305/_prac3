@@ -77,19 +77,19 @@ public class ExcelDataParseUtilTest {
     @Test
     public void shouldThrowExceptionOnInvalidContractNumber() {
         Throwable throwable = catchThrowable(() -> ExcelDataParseUtil.parseContract("1234567891111111111! (05/10/17-06/10/18)"));
-        assertThat(throwable).hasMessage("Invalid contract number format: 1234567891111111111! (05/10/17-06/10/18)");
+        assertThat(throwable).hasMessage("Invalid Contract Number format: 1234567891111111111! (05/10/17-06/10/18)");
     }
 
     @Test
     public void shouldThrowExceptionOnInvalidContractStartDate() {
         Throwable throwable = catchThrowable(() -> ExcelDataParseUtil.parseContract("123456789111111 (052/10/17-06-Oct-18)"));
-        assertThat(throwable).hasMessage("Invalid contract number format: 123456789111111 (052/10/17-06-Oct-18)");
+        assertThat(throwable).hasMessage("Invalid Contract Number format: 123456789111111 (052/10/17-06-Oct-18)");
     }
 
     @Test
     public void shouldThrowExceptionOnInvalidContractEndDate() {
         Throwable throwable = catchThrowable(() -> ExcelDataParseUtil.parseContract("123456789111111 (05-Oct-2017-06/10/218)"));
-        assertThat(throwable).hasMessage("Invalid contract number format: 123456789111111 (05-Oct-2017-06/10/218)");
+        assertThat(throwable).hasMessage("Invalid Contract Number format: 123456789111111 (05-Oct-2017-06/10/218)");
     }
 
     @Test

@@ -52,7 +52,7 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
 
         // then
-        assertThat(validationResults).isNotEmpty().hasSize(1);
+        assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(nullError("carrierParticipantId"));
@@ -67,29 +67,10 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
 
         // then
-        assertThat(validationResults).isNotEmpty().hasSize(1);
+        assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(emptyError("contractNumber"));
-    }
-
-    @Test
-    public void validate_effectiveFromDate_beforeRange() {
-        // given
-        contractToValidate.setEffectiveFrom(LocalDate.MIN);
-        contractToValidate.setEffectiveUntil(LocalDate.MIN.plus(1, ChronoUnit.DAYS));
-
-        // when
-        final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
-
-        // then
-        assertThat(validationResults).isNotEmpty().hasSize(1);
-
-        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError(
-                "effectiveFromValid",
-                "Incorrect effectiveFrom date. Should be in (-2 years, +3 years) range."
-        ));
     }
 
     @Test
@@ -101,12 +82,12 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
 
         // then
-        assertThat(validationResults).isNotEmpty().hasSize(2);
+        assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(new ValidationError(
-                "effectiveFromValid",
-                "Incorrect effectiveFrom date. Should be in (-2 years, +3 years) range."
+                "effectiveDateOrderValid",
+                "Effective Until cannot occur sooner than Effective From."
         ));
     }
 
@@ -120,30 +101,12 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
 
         // then
-        assertThat(validationResults).isNotEmpty().hasSize(1);
+        assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(new ValidationError(
-                "effectiveUntilValid",
-                "Incorrect effectiveUntil date. Should be in (effectiveFrom, +3 years) range."
-        ));
-    }
-
-    @Test
-    public void validate_effectiveUntilDate_afterRange() {
-        // given
-        contractToValidate.setEffectiveUntil(LocalDate.MAX);
-
-        // when
-        final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
-
-        // then
-        assertThat(validationResults).isNotEmpty().hasSize(1);
-
-        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError(
-                "effectiveUntilValid",
-                "Incorrect effectiveUntil date. Should be in (effectiveFrom, +3 years) range."
+                "effectiveDateOrderValid",
+                "Effective Until cannot occur sooner than Effective From."
         ));
     }
 
@@ -156,12 +119,12 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
 
         // then
-        assertThat(validationResults).isNotEmpty().hasSize(1);
+        assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(new ValidationError(
-                "effectiveDateFromAndUntilPresent",
-                "Both effectiveFrom and effectiveUntil dates must be present or none of them."
+                "effectiveDateUntilPresent",
+                "Effective Until cannot be blank when Effective From is present."
         ));
     }
 
@@ -174,7 +137,7 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
 
         // then
-        assertThat(validationResults).isNotEmpty().hasSize(1);
+        assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(emptyError("commitments"));
@@ -198,15 +161,15 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
 
         // then
-        assertThat(validationResults).isNotEmpty().hasSize(2);
+        assertThat(validationResults).hasSize(2);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(new ValidationError(
                         "commitmentListWithMaxOneFAK",
-                        "Contract could contain only one term with type FAK."),
+                        "A contract can contain only one FAK term."),
                 new ValidationError(
                         "commitments[1].accountKeySetForNAC",
-                        "accountKey is required for rate type of NAC")
+                        "Account Key is required for rate type of NAC.")
         );
     }
 
