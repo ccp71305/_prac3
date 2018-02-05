@@ -21,6 +21,7 @@ public class Location {
 
     private LocationIdentifierType identifierType;
 
+    @Size(min = 1)
     private String identifierValue;
 
     @Size(max = 256)

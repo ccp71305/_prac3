@@ -1,55 +1,28 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
-import com.inttra.mercury.booking.model.request.types.BRTransactionLocationType;
-import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.util.MessageSupport;
-import lombok.NoArgsConstructor;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-import java.util.HashSet;
-import java.util.Arrays;
-import java.util.Iterator;
 import java.util.stream.Collectors;
-
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.UNLOC;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.PartnerAlias;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType.PlaceOfDelivery;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType.PlaceOfReceipt;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType.PlaceOfPayment;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType.BLReleaseOffice;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType.GoodsOrigin;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType.RequestedTransshipmentLocation;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType.BookingOffice;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType.ProhibitedTransshipmentLocation;
+import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
 public class HeaderLocationValidations {
     private static final MessageSupport messages = new MessageSupport("LocationValidations");
-    private HashMap<LocationType,String> userFriendlyLocationNames;
 
     public List<ValidationError> executeHeaderLocationRules(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
-
-        this.userFriendlyLocationNames = new HashMap<LocationType, String>()
-        {{
-            put(PlaceOfReceipt,"Place of Receipt");
-            put(PlaceOfDelivery, "Place of Delivery");
-            put(PlaceOfPayment, "Place of Payment");
-            put(BLReleaseOffice,"BL Release Office");
-            put(GoodsOrigin, "Goods Origin");
-            put(RequestedTransshipmentLocation,"Requested Transshipment Location");
-            put(BookingOffice,"Booking Office");
-            put(ProhibitedTransshipmentLocation,"Prohibited Transshipment Location");
-        }};
 
         //To do - Other International languages
         if (contract == null
@@ -59,10 +32,11 @@ public class HeaderLocationValidations {
                 ) {
             return errors;
         }
-        comparePlaceOfReceiptPlaceOfDelivery(contract,errors);
-        checkLocationTypeCount(contract,errors);
+
         placeOfReceiptIsRequired(contract,errors);
         placeOfDeliveryIsRequired(contract,errors);
+        comparePlaceOfReceiptPlaceOfDelivery(contract,errors);
+        checkLocationTypeCount(contract,errors);
         validateResolvedLocationIdentifiers(contract,errors, context);
         return errors;
     }
@@ -71,9 +45,13 @@ public class HeaderLocationValidations {
     private void comparePlaceOfReceiptPlaceOfDelivery(Contract contract, List<ValidationError> errors) {
         String placeOfReceipt = null;
         String placeOfDelivery = null;
-        List<LocationIdentifier> locationIdentifiers = contract.getTransactionLocationIdentifiers();
-        List<LocationIdentifier> allPlaceOfReceipt = getSpecificLocationType(locationIdentifiers, PlaceOfReceipt);
-        List<LocationIdentifier> allPlaceOfDelivery = getSpecificLocationType(locationIdentifiers, PlaceOfDelivery);
+        List<LocationIdentifier> allPlaceOfReceipt = getSpecificLocationType(
+            contract.getTransactionLocationIdentifiers(),
+            LocationType.PlaceOfReceipt);
+
+        List<LocationIdentifier> allPlaceOfDelivery = getSpecificLocationType(
+            contract.getTransactionLocationIdentifiers(),
+            LocationType.PlaceOfDelivery);
 
         if(allPlaceOfReceipt.size() == 1) {
             placeOfReceipt = allPlaceOfReceipt.get(0).getIdentifierValue();
@@ -93,18 +71,17 @@ public class HeaderLocationValidations {
     //221020 -- Error Code
     private void checkLocationTypeCount(Contract contract, List<ValidationError> errors) {
 
-        List<LocationIdentifier> locationIdentifiers = contract.getTransactionLocationIdentifiers();
         for (LocationType locationType : LocationType.values()) {
 
-            if(!(ProhibitedTransshipmentLocation == locationType)
-                    && !(RequestedTransshipmentLocation == locationType)) {
-                if (getLocationTypeCount(locationIdentifiers, locationType) > 1) {
+            if(!(LocationType.ProhibitedTransshipmentLocation == locationType)
+                    && !(LocationType.RequestedTransshipmentLocation == locationType)) {
+                if (getLocationTypeCount( contract.getTransactionLocationIdentifiers(), locationType) > 1) {
                     errors.add(
                             new ValidationError(
                                     "LV-2",
                                     messages.resolveMessage(
                                             "LV-2",
-                                            MessageSupport.newELContext("brTransactionLocationType", userFriendlyLocationNames.get(locationType)))));
+                                            MessageSupport.newELContext("locationType", locationType.getDescription()))));
                 }
             }
         }
@@ -122,8 +99,7 @@ public class HeaderLocationValidations {
 
     //200030 -- Error Code
     private void placeOfReceiptIsRequired(Contract contract, List<ValidationError> errors) {
-        List<LocationIdentifier> locationIdentifiers = contract.getTransactionLocationIdentifiers();
-        if (getSpecificLocationType(locationIdentifiers,PlaceOfReceipt).isEmpty()) {
+        if (getSpecificLocationType(contract.getTransactionLocationIdentifiers(),LocationType.PlaceOfReceipt).isEmpty()) {
 
             errors.add(
                     new ValidationError(
@@ -136,8 +112,7 @@ public class HeaderLocationValidations {
 
     //200042 -- Error Code
     private void placeOfDeliveryIsRequired(Contract contract, List<ValidationError> errors) {
-        List<LocationIdentifier> locationIdentifiers = contract.getTransactionLocationIdentifiers();
-        if (getSpecificLocationType(locationIdentifiers,PlaceOfDelivery).isEmpty()) {
+        if (getSpecificLocationType(contract.getTransactionLocationIdentifiers(),LocationType.PlaceOfDelivery).isEmpty()) {
             errors.add(
                     new ValidationError(
                             "LV-4",
@@ -147,58 +122,42 @@ public class HeaderLocationValidations {
         }
     }
 
+
+    // This method will check if the provided locationType is resolved.
+    private boolean locationIsResolved(LocationType locationType, ValidationContext context){
+
+        return context.getTransactionLocationAddInfoList()
+            .stream()
+            .filter(locationAdditionalInfo -> (locationAdditionalInfo.getLocationType() == locationType && locationAdditionalInfo.getNetworkLocationId() != null))
+            .count() == 1;
+
+    }
+
     //215020 -- Error Code for invalid UNLOC Code
     //221023 -- Error Code for invalid Alias
     private void validateResolvedLocationIdentifiers(Contract contract, List<ValidationError> errors, ValidationContext context) {
-        List<LocationIdentifier> locationIdentifiers = contract.getTransactionLocationIdentifiers();
         Set<LocationType> validSet
                 = new HashSet<LocationType>
                 (Arrays.asList(
-                        BLReleaseOffice,
-                        GoodsOrigin,
-                        PlaceOfReceipt,
-                        PlaceOfDelivery,
-                        ProhibitedTransshipmentLocation,
-                        RequestedTransshipmentLocation,
-                        BookingOffice));
-        for (LocationType locationType : LocationType.values()) {
-            if(validSet.contains(locationType)) {
-                List<LocationIdentifier> currentlocationIdentifiers = getSpecificLocationType(locationIdentifiers, locationType);
-                if(currentlocationIdentifiers.size() == 1 && currentlocationIdentifiers.get(0).getIdentifierType() != null) {
-                    LocationIdentifierType identifierType = currentlocationIdentifiers.get(0).getIdentifierType();
-                    String identifierValue = currentlocationIdentifiers.get(0).getIdentifierValue();
-                    Set<LocationAdditionalInfo> resolvedLocations = new HashSet<>(context.getTransactionLocationAddInfoList());
-                    String errorKey = "";
-                    if (identifierType == UNLOC) {
-                        errorKey="LV-5";
-                    }
-                    else if (identifierType == PartnerAlias) {
-                        errorKey="LV-6";
-                    }
-                    if(resolvedLocations.isEmpty())
-                    {
-                        errors.add(
-                                new ValidationError(
-                                        errorKey,
-                                        messages.resolveMessage(
-                                                errorKey,
-                                                MessageSupport.newELContext("brTransactionLocationType", userFriendlyLocationNames.get(locationType), "identifierValue",identifierValue ))));
-                    }
-                    else if (!resolvedLocations.isEmpty()) {
-                        for (Iterator<LocationAdditionalInfo> iterator = resolvedLocations.iterator(); iterator.hasNext(); ) {
-                            LocationAdditionalInfo locationAdditionalInfo = iterator.next();
-                            if (locationAdditionalInfo.getLocationType().name().equals(locationType.name())) {
-                                if (locationAdditionalInfo.getNetworkLocationId() == null) {
-                                    errors.add(
-                                            new ValidationError(
-                                                    errorKey,
-                                                    messages.resolveMessage(
-                                                            errorKey,
-                                                            MessageSupport.newELContext("brTransactionLocationType", userFriendlyLocationNames.get(locationType), "identifierValue", identifierValue))));
-                                }
-                            }
-                        }
-                    }
+                    LocationType.BLReleaseOffice,
+                    LocationType.GoodsOrigin,
+                    LocationType.PlaceOfReceipt,
+                    LocationType.PlaceOfDelivery,
+                    LocationType.ProhibitedTransshipmentLocation,
+                    LocationType.RequestedTransshipmentLocation,
+                    LocationType.BookingOffice));
+
+        for (LocationIdentifier locationIdentifier : contract.getTransactionLocationIdentifiers() ) {
+            if( validSet.contains(locationIdentifier.getLocationType()) && !Strings.isNullOrEmpty(locationIdentifier.getIdentifierValue()) ){
+                if(!locationIsResolved(locationIdentifier.getLocationType(),context)){
+                    String errorKey = locationIdentifier.getIdentifierType() == LocationIdentifierType.UNLOC ? "LV-5" : "LV-6";
+
+                    errors.add(
+                        new ValidationError(
+                            errorKey,
+                            messages.resolveMessage(
+                                errorKey,
+                                MessageSupport.newELContext("locationType", locationIdentifier.getLocationType().getDescription(), "identifierValue",locationIdentifier.getIdentifierValue() ))));
                 }
             }
         }

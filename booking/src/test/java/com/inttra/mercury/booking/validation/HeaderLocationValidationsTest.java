@@ -183,6 +183,7 @@ public class HeaderLocationValidationsTest {
         List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
         bookingRequestContract.setBookingState(BookingRequest);
+        bookingRequestContract.setTransactionLocations(brTransactionLocations);
         BookingServiceTest bookingServiceTest = new BookingServiceTest();
         validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null);
         List<ValidationError> errors =
