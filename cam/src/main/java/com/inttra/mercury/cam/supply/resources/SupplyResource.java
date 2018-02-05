@@ -112,7 +112,7 @@ public class SupplyResource {
     @Path("/{id}")
     @Timed
     @RolesAllowed({"SUPPLY_EDIT"})
-    public Response deleteById(@Context SecurityContext securityContext,
+    public void deleteById(@Context SecurityContext securityContext,
                                @PathParam("id") String supplyId) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
@@ -120,7 +120,6 @@ public class SupplyResource {
         } catch (SupplyService.CannotDeleteSupplyException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }
-        return Response.ok().build();
     }
 
     @POST
