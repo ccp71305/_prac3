@@ -10,7 +10,7 @@ Resources:
       Timeout: 60
       MemorySize: 512
       CodeUri: ../target/cfast-customer-update-trigger-1.0.jar
-      Role: arn:aws:iam::642960533737:role/INTTRA2_CV_CFAST_LAMBDA_DYNAMO_STREAMS_Role
+      Role: arn:aws:iam::642960533737:role/INTTRA2_CVT_LAMBDA_DYNAMO_STREAMS_CFAST_CUSTOMERREF_READ_WRITE
       Environment:
             Variables:
               dynamoDBPrefix: inttra2_test_cfast_
