@@ -67,10 +67,10 @@ public class ConnectionInvitationService {
     }
 
     @Transactional
-    public Optional<Connection> connect(Integer inttraCompanyId, ParticipantConnection participantConnection) throws ClientNotFoundException, ParticipantNotFoundException {
-        Optional<NetworkParticipant> clientByInttraCompanyId = networkParticipantService.getNetworkParticipantById(inttraCompanyId);
-        if (clientByInttraCompanyId.isPresent()) {
-            final NetworkParticipant client = clientByInttraCompanyId.get();
+    public Optional<Connection> connect(Integer sourceParticipantId, ParticipantConnection participantConnection) throws ClientNotFoundException, ParticipantNotFoundException {
+        Optional<NetworkParticipant> sourceNetworkParticipant = networkParticipantService.getNetworkParticipantById(sourceParticipantId);
+        if (sourceNetworkParticipant.isPresent()) {
+            final NetworkParticipant client = sourceNetworkParticipant.get();
             final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
 
             Optional<NetworkParticipant> invitedParticipant = networkParticipantService.getNetworkParticipantById(participantConnection.getTargetNetworkParticipantId());
@@ -102,8 +102,9 @@ public class ConnectionInvitationService {
 
             String alias = newAlias.map(Alias::getAlias).orElse(null);
             return Optional.of(new Connection(managingParticipant.get(), alias, invitedParticipant.get(), newParticipantsGlobalParent.orElse(null)));
+        } else {
+            throw new ClientNotFoundException();
         }
-        return Optional.empty();
     }
 
     @Transactional
