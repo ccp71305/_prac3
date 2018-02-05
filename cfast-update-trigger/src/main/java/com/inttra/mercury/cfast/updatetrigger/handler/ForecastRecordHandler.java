@@ -82,10 +82,6 @@ public class ForecastRecordHandler implements StreamRecordHandler {
         if (forecastKeyOptional.isPresent()) {
             String forecastKey = forecastKeyOptional.get();
             List<CustomerReference> references = repository.findByForecastId(forecastKey);
-            if (references.isEmpty()) {
-                throw new RuntimeException(String.format("Unable to delete reference: forecastKey=%s", forecastKey));
-            }
-
             repository.deleteAll(references);
         }
 
@@ -105,11 +101,6 @@ public class ForecastRecordHandler implements StreamRecordHandler {
 
     private void updateReference(String forecastKey, String customerKey) {
         List<CustomerReference> references = repository.findByForecastId(forecastKey);
-
-        if (references.isEmpty()) {
-            throw new RuntimeException(String.format("Unable to update reference: forecastKey=%s, customerKey=%s", forecastKey, customerKey));
-        }
-
         references.forEach(ref -> ref.setCustomerId(customerKey));
         repository.saveAll(references);
     }
