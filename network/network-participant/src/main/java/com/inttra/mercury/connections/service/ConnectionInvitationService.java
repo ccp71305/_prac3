@@ -68,9 +68,9 @@ public class ConnectionInvitationService {
 
     @Transactional
     public Optional<Connection> connect(Integer sourceParticipantId, ParticipantConnection participantConnection) throws ClientNotFoundException, ParticipantNotFoundException {
-        Optional<NetworkParticipant> sourceNetowkrParticipant = networkParticipantService.getNetworkParticipantById(sourceParticipantId);
-        if (sourceNetowkrParticipant.isPresent()) {
-            final NetworkParticipant client = sourceNetowkrParticipant.get();
+        Optional<NetworkParticipant> sourceNetworkParticipant = networkParticipantService.getNetworkParticipantById(sourceParticipantId);
+        if (sourceNetworkParticipant.isPresent()) {
+            final NetworkParticipant client = sourceNetworkParticipant.get();
             final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
 
             Optional<NetworkParticipant> invitedParticipant = networkParticipantService.getNetworkParticipantById(participantConnection.getTargetNetworkParticipantId());
