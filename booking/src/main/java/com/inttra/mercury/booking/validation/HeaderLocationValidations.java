@@ -128,6 +128,7 @@ public class HeaderLocationValidations {
 
         return context.getTransactionLocationAddInfoList()
             .stream()
+            .filter(locationAdditionalInfo -> locationAdditionalInfo != null && locationAdditionalInfo.getLocationType() != null)
             .filter(locationAdditionalInfo -> (locationAdditionalInfo.getLocationType() == locationType && locationAdditionalInfo.getNetworkLocationId() != null))
             .count() == 1;
 
