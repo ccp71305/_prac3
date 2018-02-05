@@ -1,8 +1,10 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,5 +15,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class LocationAdditionalInfo {
     private LocationType locationType;
-    private Integer networkLocationId;
+    private Geography geography;
+    private Country country;
 }

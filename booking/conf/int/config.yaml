@@ -49,6 +49,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/geography/aliases
   - name: alias
     uri: https://api-alpha.inttra.com
+  - name: country
+    uri: https://api-alpha.inttra.com/network/reference/country
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
@@ -69,9 +71,6 @@ metrics:
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
 
-# set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
-environment: inttra_int_booking
-
 # set these when running the local Dynamo emulator
 #regionEndpoint: http://localhost:8000
 #signingRegion: us-west-2
@@ -79,3 +78,6 @@ environment: inttra_int_booking
 # specify read/write capacity, will be applied to all
 readCapacityUnits: 25
 writeCapacityUnits: 25
+
+# set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
+environment: inttra_int_booking
