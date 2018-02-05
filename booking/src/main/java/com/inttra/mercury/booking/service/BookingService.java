@@ -39,20 +39,19 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.tuple.ImmutablePair;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.values;
+import java.util.stream.Collectors;
 
 
 @Singleton
@@ -420,32 +419,35 @@ public class BookingService {
                 new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
         actor.setCompanyName(actorParty.getPartyName());
 
-        final Set<Party> resolvedParties = new HashSet<>();
-        Party booker = partyLocator.resolveParty(contract.getBooker(), INTTRA_ALIAS_OWNER);
-        if (booker != null) {
-            resolvedParties.add(booker);
-        } else {
-            throw new IllegalArgumentException(PV_17_MESSAGE);
-        }
+        // Collect all request params for party validations
+        final String bookerPartyId = contract.getBooker().getPartyId();
+        final Set<ImmutablePair<Party, String>> requestParams = new HashSet<>();
+        requestParams.add(new ImmutablePair<>(contract.getBooker(), INTTRA_ALIAS_OWNER));
+        requestParams.add(new ImmutablePair<>(contract.getCarrier(), bookerPartyId));
+        requestParams.addAll(Arrays.stream(PartyRole.values())
+            .map(contract::getParty)
+            .filter(p -> p != null && p.getPartyRole() != PartyRole.Booker && p.getPartyRole() != PartyRole.Carrier)
+            .map(p -> new ImmutablePair<>(p, bookerPartyId))
+            .collect(Collectors.toSet())
+        );
 
-        Party carrier = partyLocator.resolveParty(contract.getCarrier(), booker.getPartyId());
-        if (carrier != null) {
-            resolvedParties.add(carrier);
-        } else {
-            throw new IllegalArgumentException(PV_18_MESSAGE);
-        }
+        // Get party in parallel
+        final Set<Party> resolvedParties = requestParams.parallelStream()
+            .map(param -> partyLocator.resolveParty(param.left, param.right))
+            .collect(Collectors.toSet());
 
-        // add any other parties already present on the booking
-        // have to inverse the loop once we get rid of party role enumerations and combine BRParty And BCParty
-        for (PartyRole role : values()) {
-            Party party = contract.getParty(role);
-            if (party != null && party.getPartyRole() != Booker && party.getPartyRole() != Carrier) {
-                resolvedParties.add(partyLocator.resolveParty(party, booker.getPartyId()));
-            }
-        }
+        resolvedParties.stream()
+            .filter(p -> p.getPartyRole() == PartyRole.Booker)
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException(PV_17_MESSAGE));
 
-        final List<LocationAdditionalInfo> locationInfos = this.locationEnrichment.enrichTransactionLocation(contract, booker.getPartyId());
-        final Booking booking = bookingLocator.getBooking(carrier.getPartyId(), booker.getPartyId(), contract);
+        resolvedParties.stream()
+                .filter(p -> p.getPartyRole() == PartyRole.Carrier)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(PV_18_MESSAGE));
+
+        final List<LocationAdditionalInfo> locationInfos = this.locationEnrichment.enrichTransactionLocation(contract, bookerPartyId);
+        final Booking booking = bookingLocator.getBooking(contract.getCarrier().getPartyId(), contract.getBooker().getPartyId(), contract);
 
         return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationInfos));
     }
