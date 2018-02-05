@@ -109,7 +109,7 @@ public class ConnectionInvitationServiceTest {
         loggedInClient.setName("Jas EU");
         loggedInClient.setId(2);
         loggedInClient.setGlobalParentId(1);
-        given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID))
+        given(networkParticipantService.getNetworkParticipantById(2))
                 .willReturn(Optional.of(loggedInClient));
 
         NetworkParticipant managingParticipant = new NetworkParticipant();
@@ -119,7 +119,7 @@ public class ConnectionInvitationServiceTest {
                 .willReturn(Optional.of(managingParticipant));
 
         ParticipantConnection participantConnection = new ParticipantConnection();
-        participantConnection.setManagingParticipantId(111);
+        participantConnection.setManagingParticipantId(11);
         participantConnection.setTargetNetworkParticipantId(1011);
         participantConnection.setModule(ModuleType.ContainerAllocationManagement);
         participantConnection.setType(ConnectionType.CARRIER);
@@ -127,7 +127,16 @@ public class ConnectionInvitationServiceTest {
         participantConnection.setActive(true);
 
         try {
-            Optional<Connection> connection = connectionInvitationService.connect(INTTRA_COMPANY_ID, participantConnection);
+            Optional<Connection> connection = connectionInvitationService.connect(0, participantConnection);
+            Assert.assertTrue(false);
+        } catch (ClientNotFoundException e) {
+            Assert.assertTrue(true);
+        }
+
+        participantConnection.setSourceNetworkParticipantId(2);
+
+        try {
+            Optional<Connection> connection = connectionInvitationService.connect(2, participantConnection);
             Assert.assertTrue(false);
         } catch (ParticipantNotFoundException e) {
             Assert.assertTrue(true);
@@ -136,7 +145,7 @@ public class ConnectionInvitationServiceTest {
         participantConnection.setTargetNetworkParticipantId(101);
 
         try {
-            Optional<Connection> connection = connectionInvitationService.connect(INTTRA_COMPANY_ID, participantConnection);
+            Optional<Connection> connection = connectionInvitationService.connect(2, participantConnection);
             Assert.assertTrue(false);
         } catch (ClientNotFoundException e) {
             Assert.assertTrue(true);
@@ -145,7 +154,7 @@ public class ConnectionInvitationServiceTest {
         participantConnection.setManagingParticipantId(1);
 
         // when
-        Optional<Connection> connection = connectionInvitationService.connect(INTTRA_COMPANY_ID, participantConnection);
+        Optional<Connection> connection = connectionInvitationService.connect(2, participantConnection);
 
         // then
         verify(connectionsDao).insert(detailsCaptor.capture());
