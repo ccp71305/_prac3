@@ -42,7 +42,7 @@ serviceDefinitions:
     clientId: booking_app
     clientSecret: ${awsps:/inttra2/qa/booking/mercuryservices/authclientsecret}
   - name: network-participant
-    uri: https://api-beta.inttra.com
+    uri: https://api-beta.inttra.com/network/reference/participants
   - name: geography
     uri: https://api-beta.inttra.com/network/reference/geography
   - name: geography-alias

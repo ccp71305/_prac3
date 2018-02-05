@@ -44,7 +44,7 @@ serviceDefinitions:
     clientId: booking_app
     clientSecret: UltraSecretKey
   - name: network-participant
-    uri: http://localhost:8095
+    uri: http://localhost:8095/network/reference/participants
   - name: geography
     uri: http://localhost:8095/network/reference/geography
   - name: geography-alias

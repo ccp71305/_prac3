@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.networkservices.participant;
 
-import com.inttra.mercury.booking.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 
 import java.util.List;
 

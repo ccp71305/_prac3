@@ -38,8 +38,22 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
-
 import lombok.extern.slf4j.Slf4j;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import java.time.OffsetDateTime;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.values;
+
 
 @Singleton
 @Slf4j
@@ -48,6 +62,8 @@ public class BookingService {
     public static final String INTTRA_ALIAS_OWNER = "1000";
 
     private static final MessageSupport messages = new MessageSupport("PartyValidations");
+    private static final String PV_17_MESSAGE = messages.resolveMessage("PV-17", MessageSupport.newELContext());
+    private static final String PV_18_MESSAGE = messages.resolveMessage("PV-18", MessageSupport.newELContext());
 
     private PlatformService platformService;
     private BookingDetailDao bookingDetailDao;
@@ -231,7 +247,7 @@ public class BookingService {
         if (booking != null) {
             Optional<BookingState> to =
                     BookingState.calcTransition(
-                            booking.calcState(), Carrier, contract.getBookingStateValue());
+                            booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
             return update(contract, context, to.get(), channel);
         } else {
             return create(contract, context, BookingState.CONFIRM, channel); 
@@ -255,7 +271,7 @@ public class BookingService {
         if (booking != null) {
             Optional<BookingState> to =
                     BookingState.calcTransition(
-                            booking.calcState(), Carrier, contract.getBookingStateValue());
+                            booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
             return update(contract, context, to.get(), channel);
         } else {
             return ignore(BookingState.PENDING, booking);
@@ -282,7 +298,7 @@ public class BookingService {
                 return ignore(BookingState.DECLINE, booking);
             } else {
                 Optional<BookingState> to =
-                        BookingState.calcTransition(state, Carrier, contract.getBookingStateValue());
+                        BookingState.calcTransition(state, PartyRole.Carrier, contract.getBookingStateValue());
                 return update(contract, context, to.get(), channel);
             }
         } else {
@@ -306,7 +322,7 @@ public class BookingService {
         Booking booking = context.getBooking();
         Optional<BookingState> to =
                 BookingState.calcTransition(
-                        booking.calcState(), Carrier_CounterParty, contract.getBookingStateValue());
+                        booking.calcState(), PartyRole.Carrier_CounterParty, contract.getBookingStateValue());
         return update(contract, context, to.get(), channel);
     }
     
@@ -326,7 +342,7 @@ public class BookingService {
         Booking booking = context.getBooking();
         BookingState state = booking.calcState();
         Optional<BookingState> to =
-                BookingState.calcTransition(state, Carrier_CounterParty, contract.getBookingStateValue());
+                BookingState.calcTransition(state, PartyRole.Carrier_CounterParty, contract.getBookingStateValue());
         if (state == BookingState.CANCEL
                 || state == BookingState.DECLINE
                 || state == BookingState.REPLACE) {
@@ -353,7 +369,7 @@ public class BookingService {
         if (booking != null) {
             Optional<BookingState> to =
                     BookingState.calcTransition(
-                            booking.calcState(), Carrier, contract.getBookingStateValue());
+                            booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
             return update(contract, context, to.get(), channel);
         } else {
             return ignore(BookingState.REPLACE, booking);
@@ -390,15 +406,13 @@ public class BookingService {
         return plan;
     }
 
-    ValidationContext buildValidationContext(InttraPrincipal actor, Contract contract)
-            throws Exception {
+    public ValidationContext buildValidationContext(final InttraPrincipal actor,
+                                                    final Contract contract) throws Exception {
 
         // Party P would like to take action A on booking B with input I
-        BookingState action = contract.getBookingStateValue();
-
+        final BookingState action = contract.getBookingStateValue();
         if (action == null) {
-            throw new IllegalArgumentException(
-                    String.format("Can't determine action for contract %s", contract));
+            throw new IllegalArgumentException(String.format("Can't determine action for contract %s", contract));
         }
 
         //TODO Remove this once Raghul adds CompanyName to InttraPrincipal.
@@ -406,48 +420,34 @@ public class BookingService {
                 new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
         actor.setCompanyName(actorParty.getPartyName());
 
-        Set<Party> resolvedParties = new HashSet<Party>();
-
+        final Set<Party> resolvedParties = new HashSet<>();
         Party booker = partyLocator.resolveParty(contract.getBooker(), INTTRA_ALIAS_OWNER);
         if (booker != null) {
             resolvedParties.add(booker);
         } else {
-            throw new IllegalArgumentException(
-                    messages.resolveMessage("PV-17", MessageSupport.newELContext()));
+            throw new IllegalArgumentException(PV_17_MESSAGE);
         }
 
         Party carrier = partyLocator.resolveParty(contract.getCarrier(), booker.getPartyId());
         if (carrier != null) {
             resolvedParties.add(carrier);
         } else {
-            throw new IllegalArgumentException(
-                    messages.resolveMessage("PV-18", MessageSupport.newELContext()));
+            throw new IllegalArgumentException(PV_18_MESSAGE);
         }
 
-        Booking booking =
-                bookingLocator.getBooking(
-                        carrier != null ? carrier.getPartyId() : null,
-                        booker != null ? booker.getPartyId() : null,
-                        contract);
-
         // add any other parties already present on the booking
-        // have to inverse the loop once we get rid of party role enumerations and combine BRParty And
-        // BCParty
+        // have to inverse the loop once we get rid of party role enumerations and combine BRParty And BCParty
         for (PartyRole role : values()) {
             Party party = contract.getParty(role);
-            if (party != null && (party.getPartyRole() != Booker || party.getPartyRole() != Carrier)) {
+            if (party != null && party.getPartyRole() != Booker && party.getPartyRole() != Carrier) {
                 resolvedParties.add(partyLocator.resolveParty(party, booker.getPartyId()));
             }
         }
 
-        Set<LocationAdditionalInfo> locationAdditionalInfoSet =
-                new HashSet<LocationAdditionalInfo>(
-                        this.locationEnrichment.enrichTransactionLocation(contract, booker.getPartyId()));
+        final List<LocationAdditionalInfo> locationInfos = this.locationEnrichment.enrichTransactionLocation(contract, booker.getPartyId());
+        final Booking booking = bookingLocator.getBooking(carrier.getPartyId(), booker.getPartyId(), contract);
 
-        ValidationContext context =
-                new ValidationContext(actor, booking, resolvedParties, locationAdditionalInfoSet);
-
-        return context;
+        return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationInfos));
     }
 
     public MessageSupport getMessages() {

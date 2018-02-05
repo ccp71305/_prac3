@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.service.cache.NetworkParticipantServiceCache;
 import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
 import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -15,10 +16,13 @@ import javax.inject.Inject;
 public class PlatformService {
 
     private NetworkParticipantServiceClient networkParticipantServiceClient;
+    private final NetworkParticipantServiceCache networkParticipantServiceCache;
 
     @Inject
-    public PlatformService(NetworkParticipantServiceClient networkParticipantServiceClient) {
+    public PlatformService(final NetworkParticipantServiceClient networkParticipantServiceClient,
+                           final NetworkParticipantServiceCache networkParticipantServiceCache) {
         this.networkParticipantServiceClient = networkParticipantServiceClient;
+        this.networkParticipantServiceCache = networkParticipantServiceCache;
     }
 
     /** Given an InttraPrincipal, return their organization, and parent if present. */
@@ -28,9 +32,8 @@ public class PlatformService {
 
     /** Given an INTTRA ID, return their organization and parent if present. */
     public List<NetworkParticipant> getOrganizationPath(String inttraId) {
-        List<NetworkParticipant> organizations = new ArrayList<NetworkParticipant>();
-        NetworkParticipant org =
-            networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(inttraId);
+        List<NetworkParticipant> organizations = new ArrayList<>();
+        NetworkParticipant org = resolveInttraId(inttraId);
         while (org != null) {
             organizations.add(org);
             if (org.getGlobalParentId() != null) {
@@ -49,10 +52,9 @@ public class PlatformService {
 
     /** Given an INTTRA ID, return the organization and all children, if any. */
     public List<NetworkParticipant> getOrganizations(String inttraId) {
-        NetworkParticipant org =
-            networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(inttraId);
+        NetworkParticipant org = resolveInttraId(inttraId);
         if (org != null) {
-            List<NetworkParticipant> orgs = new ArrayList<NetworkParticipant>();
+            List<NetworkParticipant> orgs = new ArrayList<>();
             orgs.add(org);
             orgs.addAll(networkParticipantServiceClient.getNetworkParticipantsByParentId(org.getId()));
             return orgs;
@@ -63,8 +65,7 @@ public class PlatformService {
 
     /** Given an alias, resolve it to a network participant. */
     public NetworkParticipant resolvePartyAlias(String aliasOwnerInttraId, String alias) {
-        NetworkParticipant aliasOwner =
-            networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(aliasOwnerInttraId);
+        NetworkParticipant aliasOwner = resolveInttraId(aliasOwnerInttraId);
         if (aliasOwner != null) {
             Alias a = networkParticipantServiceClient.getAlias(String.valueOf(aliasOwner.getId()), alias);
             if (a != null) {
@@ -89,8 +90,8 @@ public class PlatformService {
     }
 
     /** Given an INTTRA ID, resolve it to a network participant. */
-    public NetworkParticipant resolveInttraId(String inttraId) {
-        return networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(inttraId);
+    public NetworkParticipant resolveInttraId(String inttraCompanyId) {
+       return networkParticipantServiceCache.getNetworkParticipantByInttraCompanyId(inttraCompanyId).orElse(null);
     }
 
     /** Indicate whether a shipper or forwarder can book with the indicated carrier. */

@@ -5,7 +5,8 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
-import com.inttra.mercury.booking.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
@@ -17,15 +18,15 @@ import java.util.Optional;
 @Slf4j
 @Singleton
 public class NetworkParticipantServiceImpl implements NetworkParticipantService {
-
+    private static final String NETWORK_SERVICE_KEY = "network-participant";
     private final NetworkServiceClient client;
-    private final String path;
+    private final ServiceDefinition serviceDefinition;
 
     @Inject
-    public NetworkParticipantServiceImpl(@Named(PATH_KEY) final String path,
+    public NetworkParticipantServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
                                          final NetworkServiceClient client) {
         this.client = client;
-        this.path = path;
+        this.serviceDefinition = serviceDefinition;
     }
 
     @Override
@@ -34,7 +35,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(query.toMap());
 
         final List<NetworkParticipant> participants = client.get(
-                path,
+                serviceDefinition.getUri(),
                 params,
                 new GenericType<List<NetworkParticipant>>() {
                 });
