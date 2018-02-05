@@ -152,23 +152,23 @@ public class ContractImportMapperService {
         Commitment commitment = Commitment.builder()
                 .rateType(commitmentRaw.getRateType())
                 .mqcsInTEUs(commitmentRaw.getMqc())
-                .accountName(commitmentRaw.getAccountAlias())
                 .build();
 
         String accountAlias = commitmentRaw.getAccountAlias();
         if (StringUtils.isNotBlank(accountAlias)) {
-            Optional<String> accountKey = getAccountKey(commitmentRaw.getAccountAlias(), globalParticipantId, errors);
-            accountKey.ifPresent(commitment::setAccountKey);
+            Optional<Customer> customer = getCustomerByAlias(accountAlias, globalParticipantId, errors);
+            customer.map(Customer::getName).ifPresent(commitment::setAccountName);
+            customer.map(Customer::getCustomerKey).ifPresent(commitment::setAccountKey);
         }
 
         return commitment;
     }
 
-    private Optional<String> getAccountKey(String accountAlias, Integer globalParticipantId, List<String> errors) {
+    private Optional<Customer> getCustomerByAlias(String accountAlias, Integer globalParticipantId, List<String> errors) {
         Optional<Customer> customer = customerService.getByAlias(globalParticipantId, accountAlias);
         if (!customer.isPresent()) {
             errors.add(String.format(ErrorMessages.CUSTOMER_ALIAS_IS_INVALID, accountAlias));
         }
-        return customer.map(Customer::getCustomerKey);
+        return customer;
     }
 }

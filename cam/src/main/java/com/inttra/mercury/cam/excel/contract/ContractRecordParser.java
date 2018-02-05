@@ -75,11 +75,15 @@ public class ContractRecordParser {
         }
         mqc.ifPresent(term::setMqc);
 
-        if (rateType.isPresent() && rateType.get().equals(RateType.NAC) && StringUtils.isBlank(accountAlias)) {
-            errors.add(ExcelErrorMessages.NO_ACCOUNT_ALIAS);
-        } else {
-            term.setAccountAlias(accountAlias);
-        }
+        rateType.ifPresent(rt -> {
+            if (rt.equals(RateType.NAC)) {
+                if (StringUtils.isBlank(accountAlias)) {
+                    errors.add(ExcelErrorMessages.NO_ACCOUNT_ALIAS);
+                } else {
+                    term.setAccountAlias(accountAlias);
+                }
+            }
+        });
 
         return term;
     }

@@ -174,7 +174,7 @@ public class ContractRecordParserTest {
         //then
         assertSuccess(processedRecord, excelRow,
                 new ContractExcelRow.Commitment(RateType.NAC, 23, "The Account"),
-                new ContractExcelRow.Commitment(RateType.FAK, 2666, ""));
+                new ContractExcelRow.Commitment(RateType.FAK, 2666, null));
     }
 
     @Test
@@ -203,6 +203,20 @@ public class ContractRecordParserTest {
 
         //then
         assertFailure(processedRecord, ErrorMessages.CONTAINER_QUANTITY_INVALID);
+    }
+
+    @Test
+    public void shouldIgnoreFAKAccountAlias() {
+        //given
+        List<Cell> cells = createRowBodyCells();
+        cells.addAll(toCells("FAK", "123", "Account Alias"));
+        ExcelRow excelRow = new ExcelRow(rowIndex, cells);
+
+        //when
+        ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
+
+        //then
+        assertSuccess(processedRecord, excelRow, new ContractExcelRow.Commitment(RateType.FAK, 123, null));
     }
 
     private void assertContractExcelRowBody(ExcelRow excelRow, ContractExcelRow contractExcelRow) {
