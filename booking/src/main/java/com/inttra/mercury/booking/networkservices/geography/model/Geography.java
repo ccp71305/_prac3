@@ -13,9 +13,10 @@ public class Geography {
 
     private String subdivisionName;
 
+    private Integer countryId;
+
     private String countryName;
 
     private String unLocode;
     
-    private Integer countryId;
 }
