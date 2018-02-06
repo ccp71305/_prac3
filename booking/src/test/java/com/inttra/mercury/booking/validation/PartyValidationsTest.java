@@ -118,7 +118,7 @@ public class PartyValidationsTest {
     bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
 
     List<ValidationError> errors =
-        validations.checkPartyRoleCount_RequestAmend(bookingRequestContract, validationContext);
+        validations.checkPartyRoleCountForRequestAmend(bookingRequestContract, validationContext);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertEquals(errors.get(0).getKey(), "PV-1");
@@ -160,7 +160,7 @@ public class PartyValidationsTest {
         Mockito.when(contract.getTransactionParties()).thenReturn(partyList);
 
         List<ValidationError> errors =
-            validations.checkPartyRoleCount_Cancel(contract, validationContext);
+            validations.checkPartyRoleCountForCancel(contract, validationContext);
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getKey(), "PV-1");

@@ -90,10 +90,11 @@ public class CancelMessage implements Contract {
     @DynamoDBIgnore
     public String getCarrierId() {
         TransactionParty party = getSingleParty(PartyRole.Carrier);
-        if(party == null){
-            return null;
+        if(party != null){
+            return party.getPartyId();
         }
-        return Optional.of(party).map(TransactionParty::getPartyId).orElse(null);
+        return null;
+
     }
 
     @Override
@@ -101,10 +102,10 @@ public class CancelMessage implements Contract {
     @DynamoDBIgnore
     public String getShipperId() {
         TransactionParty party = getSingleParty(PartyRole.Shipper);
-        if(party == null){
-            return null;
+        if(party != null){
+            return party.getPartyId();
         }
-        return Optional.of(party).map(TransactionParty::getPartyId).orElse(null);
+        return null;
     }
 
     @Override
@@ -112,10 +113,10 @@ public class CancelMessage implements Contract {
     @DynamoDBIgnore
     public String getForwarderId() {
         TransactionParty party = getSingleParty(PartyRole.Forwarder);
-        if(party == null){
-            return null;
+        if(party != null){
+            return party.getPartyId();
         }
-        return Optional.of(party).map(TransactionParty::getPartyId).orElse(null);
+        return null;
     }
 
     @Override
@@ -123,10 +124,10 @@ public class CancelMessage implements Contract {
     @DynamoDBIgnore
     public String getBookerId() {
         TransactionParty party = getSingleParty(PartyRole.Booker);
-        if(party == null){
-            return null;
+        if(party != null){
+            return party.getPartyId();
         }
-        return Optional.of(party).map(TransactionParty::getPartyId).orElse(null);
+        return null;
     }
 
     @Override

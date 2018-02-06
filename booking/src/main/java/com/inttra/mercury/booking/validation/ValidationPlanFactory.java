@@ -69,7 +69,7 @@ public class ValidationPlanFactory {
 			
 			rules.add(partyValidations::checkBookerExists);
 			rules.add(partyValidations::checkCarrierExists);
-			rules.add(partyValidations::checkPartyRoleCount_RequestAmend);
+			rules.add(partyValidations::checkPartyRoleCountForRequestAmend);
 			rules.add(headerLocationValidations::executeHeaderLocationRules);
 			rules.add(partyValidations::checkShipperFreightForwarderExists);
 			rules.add(partyValidations::checkShipperFreightForwarderPartyId);
@@ -78,7 +78,7 @@ public class ValidationPlanFactory {
 		}
 
 		if(contract instanceof CancelMessage){
-            rules.add(partyValidations::checkPartyRoleCount_Cancel);
+            rules.add(partyValidations::checkPartyRoleCountForCancel);
             rules.add(carrierValidations::bookingMustExist);
             rules.add(partyValidations::checkParties);
         }

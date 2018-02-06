@@ -45,7 +45,7 @@ public class PartyValidations {
   }
 
   // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
-  public List<ValidationError> checkPartyRoleCount_RequestAmend(Contract contract, ValidationContext context) {
+  public List<ValidationError> checkPartyRoleCountForRequestAmend(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
       List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
     for (PartyRole partyRole : partyRoleWithMoreOccurances ) {
@@ -64,7 +64,7 @@ public class PartyValidations {
 
 
     // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
-    public List<ValidationError> checkPartyRoleCount_Cancel(Contract contract, ValidationContext context) {
+    public List<ValidationError> checkPartyRoleCountForCancel(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
         List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
 
