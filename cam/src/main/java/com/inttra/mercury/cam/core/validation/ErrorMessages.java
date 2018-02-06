@@ -20,7 +20,7 @@ public interface ErrorMessages {
     String CANT_FIND_POD_BY_UNLOCODE = "Cannot find Port of Discharge for given location: '%s'";
     String SERVICE_DOESNT_BELONG_TO_CARRIER = "'%s' is not a service of carrier '%s'.";
     String INVALID_RATE_TYPE_PREFERENCE = "Invalid rate type '%s', only FAK or NAC are allowed";
-    String INVALID_CARRIER = "C-FAST is not configured to use carrier '%s'.";
+    String CARRIER_UNCONFIGURED = "C-FAST is not configured to use carrier '%s'.";
     String CONTRACT_NOT_ACTIVE = "Contract '%s' is inactive.";
     String QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED = "Quantities for the past period are not allowed.";
     String NAC_AFTER_FAK_NOT_ALLOWED = "Allocation preference with only FAK rate type invalidates subsequent preferences.";

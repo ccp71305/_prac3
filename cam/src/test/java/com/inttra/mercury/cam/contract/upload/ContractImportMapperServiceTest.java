@@ -12,6 +12,7 @@ import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
 import com.inttra.mercury.cam.excel.contract.ContractExcelRow;
+import com.inttra.mercury.cam.forecast.validator.PartnershipValidator;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -61,6 +62,9 @@ public class ContractImportMapperServiceTest {
     @Mock
     private CustomerService customerService;
 
+    @Mock
+    private PartnershipValidator partnershipValidator;
+
     @InjectMocks
     private ContractImportMapperService contractImportMapperService;
 
@@ -82,14 +86,13 @@ public class ContractImportMapperServiceTest {
         given(networkParticipantServiceClient.findNetworkParticipantByScac(any()))
                 .willAnswer(invocationOnMock -> {
                     String scac = invocationOnMock.getArgument(0);
-                    return Optional.of(NetworkParticipant.builder().name("Carrier " + scac).id(carrierIdByScac.get(scac)).build());
+                    return Optional.of(NetworkParticipant.builder().scacCode(scac).name("Carrier " + scac).id(carrierIdByScac.get(scac)).build());
                 });
 
-        given(networkParticipantServiceClient.verifyConnectionBetweenParticipants(any(), any(), any()))
+        given(partnershipValidator.hasCarrierPartnership(any(), any()))
                 .willAnswer(invocationOnMock -> {
-                    List<Integer> carrierIds = invocationOnMock.getArgument(2);
-                    return carrierIds.stream()
-                            .collect(Collectors.toMap(id -> id, validityByCarrierId::get));
+                    Integer carrierId = invocationOnMock.getArgument(1);
+                    return validityByCarrierId.get(carrierId);
                 });
 
         given(customerService.getByAlias(any(), any()))
@@ -185,7 +188,7 @@ public class ContractImportMapperServiceTest {
         assertThat(contracts.size()).isEqualTo(DEFAULT_AMOUNT_OF_ROWS);
 
         assertThat(contracts.get(0).getErrors())
-                .containsExactly("Carrier is invalid.");
+                .containsExactly(String.format("C-FAST is not configured to use carrier '%s'.", CARRIER_SCAC2));
         contracts.stream().skip(1).forEach(record -> assertThat(record.getErrors()).isEmpty());
     }
 

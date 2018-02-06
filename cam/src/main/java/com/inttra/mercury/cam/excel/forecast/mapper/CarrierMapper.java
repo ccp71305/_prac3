@@ -11,7 +11,7 @@ import com.inttra.mercury.cam.forecast.validator.PartnershipValidator;
 import java.util.Optional;
 
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CARRIER_SCAC_IS_INVALID;
-import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_CARRIER;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.CARRIER_UNCONFIGURED;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
 public class CarrierMapper {
@@ -56,7 +56,7 @@ public class CarrierMapper {
         if (partnershipValidator.hasCarrierPartnership(globalParticipantId, carrier.getId())) {
             result = Result.success(carrier);
         } else {
-            result = Result.failure(String.format(INVALID_CARRIER, carrier.getScacCode()));
+            result = Result.failure(String.format(CARRIER_UNCONFIGURED, carrier.getScacCode()));
         }
 
         return result;

@@ -13,6 +13,7 @@ import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
 import com.inttra.mercury.cam.excel.contract.ContractExcelRow;
+import com.inttra.mercury.cam.forecast.validator.PartnershipValidator;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.validation.ConstraintViolation;
@@ -27,20 +28,23 @@ import java.util.stream.Collectors;
 
 @Singleton
 public class ContractImportMapperService {
-    private static final String CONNECTION_CARRIER_TYPE = "carrier";
     private final CachingCompanyToParticipantResolver companyToParticipantResolver;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final CustomerService customerService;
+    private final PartnershipValidator partnershipValidator;
+
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
     @Inject
     public ContractImportMapperService(
             CachingCompanyToParticipantResolver companyToParticipantResolver,
             NetworkParticipantServiceClient networkParticipantServiceClient,
-            CustomerService customerService) {
+            CustomerService customerService,
+            PartnershipValidator partnershipValidator) {
         this.companyToParticipantResolver = companyToParticipantResolver;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.customerService = customerService;
+        this.partnershipValidator = partnershipValidator;
     }
 
     public List<ProcessedRecord<Contract>> map(User user, List<ProcessedRecord<ContractExcelRow>> contractExcelRows) {
@@ -63,34 +67,11 @@ public class ContractImportMapperService {
             return contracts;
         }
 
-        if (!contracts.isEmpty()) {
-            verifyConnections(globalParticipantId, contracts);
-        }
-
         return contracts;
     }
 
     private boolean hasErrors(List<ProcessedRecord<Contract>> contracts) {
         return contracts.stream().anyMatch(contract -> !contract.getErrors().isEmpty());
-    }
-
-    private void verifyConnections(Integer globalParticpantId, List<ProcessedRecord<Contract>> contracts) {
-        List<Integer> carrierIds = contracts.stream()
-                .map(ProcessedRecord::getBean)
-                .map(Contract::getCarrierParticipantId)
-                .distinct()
-                .collect(Collectors.toList());
-
-        Map<Integer, Boolean> validityByCarrierId = networkParticipantServiceClient.verifyConnectionBetweenParticipants(
-                globalParticpantId,
-                CONNECTION_CARRIER_TYPE,
-                carrierIds);
-
-        for (ProcessedRecord<Contract> processedRecord : contracts) {
-            if (!validityByCarrierId.get(processedRecord.getBean().getCarrierParticipantId())) {
-                processedRecord.getErrors().add(ErrorMessages.CARRIER_INVALID);
-            }
-        }
     }
 
     private void validateWithBeanAnnotations(List<ProcessedRecord<Contract>> records) {
@@ -135,17 +116,26 @@ public class ContractImportMapperService {
                         .map(raw -> createCommitment(raw, globalParticipantId, errors))
                         .collect(Collectors.toList()))
                 .build();
-
-        Optional<NetworkParticipant> networkParticipant = networkParticipantServiceClient.findNetworkParticipantByScac(contractExcelRow.getCarrierScac());
-        if (!networkParticipant.isPresent()) {
-            errors.add(String.format(ErrorMessages.CARRIER_SCAC_IS_INVALID, contractExcelRow.getCarrierScac()));
-        }
-
-        networkParticipant.map(NetworkParticipant::getName).ifPresent(contract::setCarrierName);
-        networkParticipant.map(NetworkParticipant::getId).ifPresent(contract::setCarrierParticipantId);
         contract.setUniqueId(contract.constructPrimaryKey());
 
+        enrichContractWithCarrierInfo(globalParticipantId, contractExcelRow.getCarrierScac(), contract, errors);
+
         return new ProcessedRecord<>(record.getRowIndex(), contract, errors);
+    }
+
+    private void enrichContractWithCarrierInfo(Integer globalParticipantId, String scac, Contract contract, List<String> errors) {
+        Optional<NetworkParticipant> networkParticipantOptional = networkParticipantServiceClient.findNetworkParticipantByScac(scac);
+        if (networkParticipantOptional.isPresent()) {
+            NetworkParticipant networkParticipant = networkParticipantOptional.get();
+            if (partnershipValidator.hasCarrierPartnership(globalParticipantId, networkParticipant.getId())) {
+                contract.setCarrierName(networkParticipant.getName());
+                contract.setCarrierParticipantId(networkParticipant.getId());
+            } else {
+                errors.add(String.format(ErrorMessages.CARRIER_UNCONFIGURED, scac));
+            }
+        } else {
+            errors.add(String.format(ErrorMessages.CARRIER_SCAC_IS_INVALID, scac));
+        }
     }
 
     private Commitment createCommitment(ContractExcelRow.Commitment commitmentRaw, Integer globalParticipantId, List<String> errors) {
