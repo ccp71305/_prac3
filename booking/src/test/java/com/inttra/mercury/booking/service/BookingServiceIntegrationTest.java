@@ -1,9 +1,11 @@
 package com.inttra.mercury.booking.service;
 
-import com.inttra.mercury.booking.model.CancelContract;
+
+
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.resources.BookingView;
 import java.util.List;
 
@@ -174,7 +176,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
 
         // Send a cancellation request.
-        CancelContract cancelRequest = TestSupport.getJsonResource("cancel.json", CancelContract.class);
+        CancelMessage cancelRequest = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
         cancelRequest.setShipmentId(shipmentID);
         cancelRequest.setBookingState(BookingState.CANCEL.toString());
 
@@ -368,7 +370,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAcknowleged(bookingService, request, acknowledge, res1);
 
-        CancelContract cancel = TestSupport.getJsonResource("cancel.json", CancelContract.class);
+        CancelMessage cancel = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
         cancel.setInttraReference(res0.getBooking().getBookingId());
 
         BookingResult res2 = bookingService.cancel(booker, cancel);
@@ -529,7 +531,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         InttraPrincipal bookerParent = Mockito.mock(InttraPrincipal.class);
         Mockito.when(bookerParent.getCompanyId()).thenReturn(999997);
 
-        CancelContract cancel = TestSupport.getJsonResource("cancel_child.json", CancelContract.class);
+        CancelMessage cancel = TestSupport.getJsonResource("cancel_child.json", CancelMessage.class);
         cancel.setInttraReference(res0.getBooking().getBookingId());
 
         BookingResult res2 = bookingService.cancel(bookerParent, cancel);
@@ -629,7 +631,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         InttraPrincipal bookerParent = Mockito.mock(InttraPrincipal.class);
         Mockito.when(bookerParent.getCompanyId()).thenReturn(999996);
 
-        CancelContract cancel = TestSupport.getJsonResource("cancel_child.json", CancelContract.class);
+        CancelMessage cancel = TestSupport.getJsonResource("cancel_child.json", CancelMessage.class);
         cancel.setInttraReference(res0.getBooking().getBookingId());
 
         bookingService.cancel(bookerParent, cancel);

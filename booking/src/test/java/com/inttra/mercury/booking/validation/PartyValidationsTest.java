@@ -1,9 +1,8 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.CancelContract;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Party;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
@@ -119,7 +118,7 @@ public class PartyValidationsTest {
     bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
 
     List<ValidationError> errors =
-        validations.checkPartyRoleCount(bookingRequestContract, validationContext);
+        validations.checkPartyRoleCount_RequestAmend(bookingRequestContract, validationContext);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertEquals(errors.get(0).getKey(), "PV-1");
@@ -156,12 +155,12 @@ public class PartyValidationsTest {
         partyList.add(party);
 
 
-        CancelContract contract = Mockito.mock(CancelContract.class);
+        CancelMessage contract = Mockito.mock(CancelMessage.class);
         Mockito.when(contract.getBookingStateValue()).thenReturn(BookingState.CANCEL);
         Mockito.when(contract.getTransactionParties()).thenReturn(partyList);
 
         List<ValidationError> errors =
-            validations.checkPartyRoleCount(contract, validationContext);
+            validations.checkPartyRoleCount_Cancel(contract, validationContext);
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getKey(), "PV-1");

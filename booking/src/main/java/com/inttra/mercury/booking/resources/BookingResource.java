@@ -1,9 +1,7 @@
 package com.inttra.mercury.booking.resources;
 
-import com.inttra.mercury.booking.model.CancelContract;
-import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.CancelMessage;
 import javax.inject.Inject;
-import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -23,9 +21,6 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.BookingConfirmContract;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
-import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.util.MessageSupport;
 
@@ -104,7 +99,7 @@ public class BookingResource {
     public Response cancel(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
-        CancelContract contract)
+        CancelMessage contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
         return Response.ok(bookingService.cancel((InttraPrincipal) sc.getUserPrincipal(), contract))

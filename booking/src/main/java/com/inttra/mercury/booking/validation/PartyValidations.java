@@ -45,34 +45,9 @@ public class PartyValidations {
   }
 
   // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
-  public List<ValidationError> checkPartyRoleCount(Contract contract, ValidationContext context) {
+  public List<ValidationError> checkPartyRoleCount_RequestAmend(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
-
-    List<PartyRole> partyRoleList = contract.getTransactionParties()
-        .stream()
-        .map(party -> party.getPartyRole()).collect(Collectors.toList());
-
-      Map<PartyRole,Long> partyRoleCountMap = partyRoleList
-          .stream()
-          .collect(Collectors.groupingBy(Function.identity(),Collectors.counting()));
-
-      List<PartyRole> partyRoleWithMoreOccurances = partyRoleCountMap.entrySet()
-          .stream()
-          .filter(partyRole -> partyRole.getValue() > 1)
-          .map(partyRole -> partyRole.getKey())
-          .collect(Collectors.toList());
-
-
-      // if state is not cancel check all parties
-      // if state is cancel, the Rule applies only to booker and carrier
-      if(contract.getBookingStateValue() == BookingState.CANCEL) {
-          partyRoleWithMoreOccurances = partyRoleWithMoreOccurances
-              .stream()
-              .filter(partyRole -> ((partyRole == Booker) || (partyRole == Carrier)))
-              .collect(Collectors.toList());
-
-      }
-
+      List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
     for (PartyRole partyRole : partyRoleWithMoreOccurances ) {
           errors.add(
               new ValidationError(
@@ -85,6 +60,54 @@ public class PartyValidations {
       }
 
     return errors;
+  }
+
+
+    // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
+    public List<ValidationError> checkPartyRoleCount_Cancel(Contract contract, ValidationContext context) {
+        List<ValidationError> errors = new ArrayList<>();
+        List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
+
+        // if state is not cancel check all parties
+        // if state is cancel, the Rule applies only to booker and carrier
+        if(contract.getBookingStateValue() == BookingState.CANCEL) {
+            partyRoleWithMoreOccurances = partyRoleWithMoreOccurances
+                .stream()
+                .filter(partyRole -> ((partyRole == Booker) || (partyRole == Carrier)))
+                .collect(Collectors.toList());
+
+        }
+
+        for (PartyRole partyRole : partyRoleWithMoreOccurances ) {
+            errors.add(
+                new ValidationError(
+                    "PV-1",
+                    messages.resolveMessage(
+                        "PV-1",
+                        MessageSupport.newELContext(
+                            "partyRole", partyRole.getDescription(), "context", context))));
+
+        }
+
+        return errors;
+    }
+
+
+  private List<PartyRole> getPartyRolesWithMoreOccurances(Contract contract){
+
+      List<PartyRole> partyRoleList = contract.getTransactionParties()
+          .stream()
+          .map(party -> party.getPartyRole()).collect(Collectors.toList());
+
+      Map<PartyRole,Long> partyRoleCountMap = partyRoleList
+          .stream()
+          .collect(Collectors.groupingBy(Function.identity(),Collectors.counting()));
+
+      return partyRoleCountMap.entrySet()
+          .stream()
+          .filter(partyRole -> partyRole.getValue() > 1)
+          .map(partyRole -> partyRole.getKey())
+          .collect(Collectors.toList());
   }
 
   // get count per role
@@ -131,9 +154,7 @@ public class PartyValidations {
     long freightForwarderCount =
         parties.stream().filter(f -> f.getPartyRole() == Forwarder).count();
 
-    if (bookingRequestContract.getBookingStateValue() != BookingState.CANCEL
-        && shipperCount == 0
-        && freightForwarderCount == 0) {
+    if (shipperCount == 0 && freightForwarderCount == 0) {
       errors.add(
           new ValidationError(
               "PV-5", messages.resolveMessage("PV-5", MessageSupport.newELContext())));

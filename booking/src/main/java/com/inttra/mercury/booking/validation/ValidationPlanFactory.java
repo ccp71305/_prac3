@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.model.CancelContract;
+import com.inttra.mercury.booking.model.CancelMessage;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -69,7 +69,7 @@ public class ValidationPlanFactory {
 			
 			rules.add(partyValidations::checkBookerExists);
 			rules.add(partyValidations::checkCarrierExists);
-			rules.add(partyValidations::checkPartyRoleCount);
+			rules.add(partyValidations::checkPartyRoleCount_RequestAmend);
 			rules.add(headerLocationValidations::executeHeaderLocationRules);
 			rules.add(partyValidations::checkShipperFreightForwarderExists);
 			rules.add(partyValidations::checkShipperFreightForwarderPartyId);
@@ -77,8 +77,8 @@ public class ValidationPlanFactory {
 
 		}
 
-		if(contract instanceof CancelContract){
-            rules.add(partyValidations::checkPartyRoleCount);
+		if(contract instanceof CancelMessage){
+            rules.add(partyValidations::checkPartyRoleCount_Cancel);
             rules.add(carrierValidations::bookingMustExist);
             rules.add(partyValidations::checkParties);
         }

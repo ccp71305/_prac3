@@ -4,21 +4,9 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.inttra.mercury.booking.model.BookingConfirmContract;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.CancelContract;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
 import java.io.File;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
-import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.codehaus.jackson.map.SerializationConfig;
 import org.codehaus.jackson.schema.JsonSchema;
@@ -50,7 +38,7 @@ public class GenerateBookingSampleFiles {
         WriteToFile(getBookingMaxConfirm(), filePath);
 
         filePath = System.getProperty("user.dir") + "\\BookingCancelSample.json";
-        WriteToFile((CancelContract) TestSupport.getObject(CancelContract.class), filePath);
+        WriteToFile((CancelMessage) TestSupport.getObject(CancelMessage.class), filePath);
     }
 
     private void WriteToFile(Contract contract, String filePath) throws Exception {

@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.service;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
+import com.inttra.mercury.booking.model.CancelMessage;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -207,7 +208,7 @@ public class BookingServiceTest {
         input = state.isCarrierStatus() ? Mockito.mock(BookingConfirmContract.class): Mockito.mock(BookingRequestContract.class);
 
         if(state == BookingState.CANCEL){
-            input = Mockito.mock(CancelContract.class);
+            input = Mockito.mock(CancelMessage.class);
         }
 
         Mockito.when(input.getBookingStateValue()).thenReturn(state);
@@ -254,7 +255,7 @@ public class BookingServiceTest {
                 res = bookingService.replace(actor,(BookingConfirmContract)input);
                 break;
             case CANCEL:
-                res = bookingService.cancel(actor,(CancelContract) input);
+                res = bookingService.cancel(actor,(CancelMessage) input);
                 break;
         }
 
@@ -425,7 +426,7 @@ public class BookingServiceTest {
                 : Mockito.mock(BookingRequestContract.class);
 
         if(expectedState == BookingState.CANCEL){
-            input = Mockito.mock(CancelContract.class);
+            input = Mockito.mock(CancelMessage.class);
         }
 
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
@@ -499,7 +500,7 @@ public class BookingServiceTest {
                 res = bookingService.amend(actor,(BookingRequestContract) input);
                 break;
             case CANCEL:
-                res = bookingService.cancel(actor,(CancelContract) input);
+                res = bookingService.cancel(actor,(CancelMessage) input);
                 break;
         }
 

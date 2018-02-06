@@ -24,7 +24,7 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 @AllArgsConstructor
 @NoArgsConstructor
-public class CancelContract implements Contract {
+public class CancelMessage implements Contract {
 
     @JsonProperty
     private String bookingState;
