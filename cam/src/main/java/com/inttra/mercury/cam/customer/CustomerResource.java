@@ -43,7 +43,7 @@ import java.util.Optional;
 @Produces(MediaType.APPLICATION_JSON)
 public class CustomerResource {
     public static final String COUNT_HEADER = "X-Total-Count";
-    public static final int SEARCH_RESULT_LIMIT = 50;
+    public static final int SEARCH_RESULT_LIMIT = 100;
     public static final String SEARCH_RESULT_LIMIT_STR = "" + SEARCH_RESULT_LIMIT;
 
     private final CustomerService customerService;

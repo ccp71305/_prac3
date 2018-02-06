@@ -12,6 +12,7 @@ import java.util.stream.Stream;
 
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.ADDRESS_CITY_BLANK;
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.ADDRESS_COUNTRY_BLANK;
+import static com.inttra.mercury.cam.excel.ExcelErrorMessages.ADDRESS_STATE_BLANK;
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.ADDRESS_STREET1_BLANK;
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.CUSTOMER_ALIAS_BLANK;
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.CUSTOMER_NAME_BLANK;
@@ -28,7 +29,7 @@ public class CustomerRecordParserTest {
         //given
         ExcelRow row = createRow("name ", " alias",
                 " street1 ", "street2 ", " city", " state", "country ", "postalCode ",
-                "Y", "parentAlias\t", "\tmanagingParticipantAlias");
+                "N", "parentAlias\t", "\tmanagingParticipantAlias");
 
         //when
         ProcessedRecord<CustomerExcelRow> parsed = parser.parse(row);
@@ -47,7 +48,7 @@ public class CustomerRecordParserTest {
         assertThat(customerRow.getState()).isEqualTo("state");
         assertThat(customerRow.getCountry()).isEqualTo("country");
         assertThat(customerRow.getPostalCode()).isEqualTo("postalCode");
-        assertThat(customerRow.getHeadquarters()).isTrue();
+        assertThat(customerRow.getHeadquarters()).isFalse();
         assertThat(customerRow.getParentAlias()).isEqualTo("parentAlias");
         assertThat(customerRow.getControllingBranchAlias()).isEqualTo("managingParticipantAlias");
     }
@@ -55,7 +56,7 @@ public class CustomerRecordParserTest {
     @Test
     public void shouldFailParseBlankFields() {
         //given
-        ExcelRow row = createRow(" ", " ", "  ", " ", " ", " ", " ", " ", "", "\t", "\t");
+        ExcelRow row = createRow(" ", " ", "  ", " ", " ", " ", " ", " ", "X", "\t", "\t");
 
         //when
         ProcessedRecord<CustomerExcelRow> parsed = parser.parse(row);
@@ -65,6 +66,7 @@ public class CustomerRecordParserTest {
                 CUSTOMER_NAME_BLANK,
                 CUSTOMER_ALIAS_BLANK,
                 ADDRESS_STREET1_BLANK,
+                ADDRESS_STATE_BLANK,
                 ADDRESS_CITY_BLANK,
                 ADDRESS_COUNTRY_BLANK,
                 HEADQUARTERS_INVALID
@@ -108,6 +110,23 @@ public class CustomerRecordParserTest {
                 ExcelErrorMessages.ADDRESS_POSTAL_CODE_TOO_LONG,
                 ExcelErrorMessages.ADDRESS_STREET1_TOO_LONG,
                 ExcelErrorMessages.ADDRESS_STREET2_TOO_LONG
+        );
+    }
+
+    @Test
+    public void shouldNotAllowChildRecordToBeHeadquarter() {
+        //given
+        ExcelRow row = createRow("Child Record", "alias",
+                " street1 ", "street2 ", " city", " state", "country ", "postalCode ",
+                "Y", "parentAlias\t", "\tmanagingParticipantAlias");
+
+        //when
+        ProcessedRecord<CustomerExcelRow> parsed = parser.parse(row);
+
+        //then
+        assertThat(parsed.getRowIndex()).isEqualTo(ROW_INDEX);
+        assertThat(parsed.getErrors()).containsOnly(
+                ExcelErrorMessages.INVALID_CHILD_HEADQUARTER
         );
     }
 

@@ -60,8 +60,13 @@ public class CustomerRecordMapper {
         if (parentAlias != null) {
             Optional<Customer> parentCustomerOptional = customerService.getByAlias(parentAlias);
             if (parentCustomerOptional.isPresent()) {
-                String parentCustomerKey = parentCustomerOptional.map(Customer::getCustomerKey).get();
-                customer.setParentCustomerKey(parentCustomerKey);
+                Customer parentCustomer = parentCustomerOptional.get();
+                if (parentCustomer.isGlobalParent()) {
+                    String parentCustomerKey = parentCustomer.getCustomerKey();
+                    customer.setParentCustomerKey(parentCustomerKey);
+                } else {
+                    errors.add(ErrorMessages.PARENT_CUSTOMER_ALIAS_INVALID);
+                }
             } else if (!parentCustomerAliases.contains(parentAlias)) {
                 errors.add(ErrorMessages.PARENT_CUSTOMER_ALIAS_INVALID);
             }

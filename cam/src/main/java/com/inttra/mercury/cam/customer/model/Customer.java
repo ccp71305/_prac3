@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.model.Versioned;
+import com.inttra.mercury.cam.core.validation.CustomerAlias;
 import io.searchbox.annotations.JestId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -63,6 +64,7 @@ public class Customer implements Versioned, Auditable {
 
     @NotBlank
     @Size(min=1, max = ALIAS_MAX)
+    @CustomerAlias
     private String alias;
 
     private boolean globalParent;

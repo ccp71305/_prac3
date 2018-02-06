@@ -13,9 +13,8 @@ import java.util.Optional;
 import static org.apache.commons.lang3.StringUtils.trimToNull;
 
 public class CustomerRecordParser {
-
-    private static final String YES = "Y";
-    private static final String NO = "N";
+    public static final String YES = "Y";
+    public static final String NO = "N";
 
     public ProcessedRecord<CustomerExcelRow> parse(ExcelRow valueRow) {
         final CustomerExcelRow row = new CustomerExcelRow();
@@ -35,14 +34,6 @@ public class CustomerRecordParser {
 
         initAddressFields(valueRow, row);
 
-        getTrimmed(valueRow, CustomerExcelRow.Column.HEADQUARTERS)
-                .ifPresent(headquarters -> {
-                    if (headquarters.equalsIgnoreCase(YES)) {
-                        row.setHeadquarters(true);
-                    } else if (headquarters.equalsIgnoreCase(NO)) {
-                        row.setHeadquarters(false);
-                    }
-                });
 
         validateField(errors, row.getName(), ExcelErrorMessages.CUSTOMER_NAME_BLANK,
                 Customer.NAME_MAX, ExcelErrorMessages.CUSTOMER_NAME_TOO_LONG);
@@ -51,10 +42,9 @@ public class CustomerRecordParser {
         validateField(errors, row.getParentAlias(), null,
                 Customer.ALIAS_MAX, ExcelErrorMessages.PARENT_CUSTOMER_ALIAS_TOO_LONG);
         validateAddress(row, errors);
+        validateHeadquartersFlag(valueRow, row, errors);
+        validateChildIsNotHeadquarter(row, errors);
 
-        if (row.getHeadquarters() == null) {
-            errors.add(ExcelErrorMessages.HEADQUARTERS_INVALID);
-        }
         return new ProcessedRecord<>(valueRow.getRowIndex(), row, errors);
     }
 
@@ -67,10 +57,26 @@ public class CustomerRecordParser {
                 Address.POSTAL_CODE_MAX, ExcelErrorMessages.ADDRESS_POSTAL_CODE_TOO_LONG);
         validateField(errors, row.getCity(), ExcelErrorMessages.ADDRESS_CITY_BLANK,
                 Address.CITY_MAX, ExcelErrorMessages.ADDRESS_CITY_TOO_LONG);
-        validateField(errors, row.getState(), null,
+        validateField(errors, row.getState(), ExcelErrorMessages.ADDRESS_STATE_BLANK,
                 Address.STATE_MAX, ExcelErrorMessages.ADDRESS_STATE_TOO_LONG);
         validateField(errors, row.getCountry(), ExcelErrorMessages.ADDRESS_COUNTRY_BLANK,
                 Address.COUNTRY_MAX, ExcelErrorMessages.ADDRESS_COUNTRY_TOO_LONG);
+    }
+
+    private void validateHeadquartersFlag(ExcelRow valueRow, CustomerExcelRow row, List<String> errors) {
+        Optional<String> headquartersOpt = getTrimmed(valueRow, CustomerExcelRow.Column.HEADQUARTERS);
+        if (headquartersOpt.isPresent()) {
+            String headquarters = headquartersOpt.get();
+            if (headquarters.equalsIgnoreCase(YES)) {
+                row.setHeadquarters(true);
+            } else if (headquarters.equalsIgnoreCase(NO)) {
+                row.setHeadquarters(false);
+            } else {
+                errors.add(ExcelErrorMessages.HEADQUARTERS_INVALID);
+            }
+        } else {
+            row.setHeadquarters(false);
+        }
     }
 
     private void validateField(List<String> errors, String field, String fieldBlankError, int fieldMaxLength, String lengthExceededError) {
@@ -99,6 +105,13 @@ public class CustomerRecordParser {
 
         getTrimmed(valueRow, CustomerExcelRow.Column.POSTAL_CODE)
                 .ifPresent(row::setPostalCode);
+    }
+
+    private void validateChildIsNotHeadquarter(CustomerExcelRow row, List<String> errors) {
+        final boolean isHeadquarter = row.getHeadquarters() != null && row.getHeadquarters();
+        if (isHeadquarter && row.getParentAlias() != null) {
+            errors.add(ExcelErrorMessages.INVALID_CHILD_HEADQUARTER);
+        }
     }
 
     private Optional<String> getTrimmed(ExcelRow valueRow, int column) {

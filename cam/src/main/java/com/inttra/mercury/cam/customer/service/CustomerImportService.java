@@ -134,6 +134,7 @@ public class CustomerImportService {
     private Set<String> collectParentAliases(List<ProcessedRecord<CustomerExcelRow>> parsedRecordsList) {
         return parsedRecordsList.stream()
                 .map(ProcessedRecord::getBean)
+                .filter(CustomerExcelRow::getHeadquarters)
                 .filter(customerExcelRow -> customerExcelRow.getParentAlias() == null)
                 .map(CustomerExcelRow::getAlias)
                 .collect(toSet());

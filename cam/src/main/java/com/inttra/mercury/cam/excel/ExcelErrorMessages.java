@@ -23,10 +23,12 @@ public interface ExcelErrorMessages {
     String ADDRESS_STREET2_TOO_LONG = String.format("Street Address 2 cannot exceed %d characters.", Address.STREET2_MAX);
     String ADDRESS_CITY_BLANK = "City cannot be blank.";
     String ADDRESS_CITY_TOO_LONG = String.format("City cannot exceed %d characters.", Address.CITY_MAX);
+    String ADDRESS_STATE_BLANK = "State/Province/Municipality cannot be blank.";
     String ADDRESS_STATE_TOO_LONG = String.format("State/Province/Municipality cannot exceed %d characters.", Address.STATE_MAX);
     String ADDRESS_COUNTRY_BLANK = "Country cannot be blank.";
     String ADDRESS_COUNTRY_TOO_LONG = String.format("Country cannot exceed %d characters.", Address.COUNTRY_MAX);
     String ADDRESS_POSTAL_CODE_TOO_LONG = String.format("Postal Code cannot exceed %d characters.", Address.POSTAL_CODE_MAX);
     String HEADQUARTERS_INVALID = "Headquarters value must be Y or N.";
     String PARENT_CUSTOMER_ALIAS_TOO_LONG = String.format("Global Parent Alias cannot exceed %d characters.", Customer.ALIAS_MAX);
+    String INVALID_CHILD_HEADQUARTER = "Global Parent Alias field must be empty when Headquarters value is Y";
 }

@@ -40,6 +40,7 @@ public class CustomerRecordMapperTest {
         given(customerService.getByAlias("PARENTALIAS"))
                 .willReturn(Optional.of(Customer.builder()
                         .customerKey("parentCustomerKey")
+                        .globalParent(true)
                         .build()));
 
         Alias alias = new Alias();
