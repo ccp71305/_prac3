@@ -74,14 +74,14 @@ public class ValidationService {
 
         final String bookerPartyId = contract.getBooker().getPartyId();
         final String carrierPartyId = contract.getCarrier().getPartyId();
-        final Set<Party> resolvedParties = this.collectPartiesInParallel(contract);
+        final Set<Party> resolvedParties = this.collectParties(contract);
         final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment.enrichTransactionLocation(contract, bookerPartyId);
         final Booking booking = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
 
         return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos));
     }
 
-    private Set<Party> collectPartiesInParallel(Contract contract) {
+    private Set<Party> collectParties(Contract contract) {
 
         // Collect all request params for fetching parties
         final Set<PartyRequestParams> partyRequestParams = new HashSet<>();
@@ -94,7 +94,7 @@ public class ValidationService {
                 .collect(Collectors.toSet()));
 
         // Get parties in parallel
-        return partyRequestParams.parallelStream()
+        return partyRequestParams.stream()
                 .map(this::resolvePartyAndVerify)
                 .collect(Collectors.toSet());
     }
