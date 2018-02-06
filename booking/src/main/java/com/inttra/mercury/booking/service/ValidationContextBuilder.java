@@ -12,8 +12,9 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.tuple.ImmutablePair;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -50,7 +51,6 @@ public class ValidationContextBuilder {
             throw new IllegalArgumentException(String.format("Can't determine action for contract %s", contract));
         }
 
-        // Collect all request params for fetching parties
         final String bookerPartyId = contract.getBooker().getPartyId();
         final String carrierPartyId = contract.getCarrier().getPartyId();
         final Set<Party> resolvedParties = this.collectPartiesInParallel(contract);
@@ -61,27 +61,39 @@ public class ValidationContextBuilder {
     }
 
     private Set<Party> collectPartiesInParallel(Contract contract) {
-        final Set<ImmutablePair<Party, String>> requestParams = new HashSet<>();
 
-        requestParams.add(new ImmutablePair<>(contract.getBooker(), INTTRA_ALIAS_OWNER));
-        requestParams.add(new ImmutablePair<>(contract.getCarrier(), contract.getBooker().getPartyId()));
-        requestParams.addAll(Arrays.stream(PartyRole.values())
+        // Collect all request params for fetching parties
+        final Set<PartyRequestParams> partyRequestParams = new HashSet<>();
+        partyRequestParams.add(new PartyRequestParams(contract.getBooker(), INTTRA_ALIAS_OWNER));
+        partyRequestParams.add(new PartyRequestParams(contract.getCarrier(), contract.getBooker().getPartyId()));
+        partyRequestParams.addAll(Arrays.stream(PartyRole.values())
                 .map(contract::getParty)
                 .filter(p -> p != null && p.getPartyRole() != PartyRole.Booker && p.getPartyRole() != PartyRole.Carrier)
-                .map(p -> new ImmutablePair<>(p, contract.getBooker().getPartyId()))
+                .map(p -> new PartyRequestParams(p, contract.getBooker().getPartyId()))
                 .collect(Collectors.toSet()));
 
         // Get parties in parallel
-        return requestParams.parallelStream()
-                .map(param -> {
-                    Party resolvedParty = partyLocator.resolveParty(param.left, param.right);
-                    if (param.left.getPartyRole() == PartyRole.Booker && resolvedParty == null) {
-                        throw new IllegalArgumentException(PV_17_MESSAGE);
-                    } else if (param.left.getPartyRole() == PartyRole.Carrier && resolvedParty == null) {
-                        throw new IllegalArgumentException(PV_18_MESSAGE);
-                    }
-                    return resolvedParty;
-                })
+        return partyRequestParams.parallelStream()
+                .map(this::resolvePartyAndVerify)
                 .collect(Collectors.toSet());
     }
+
+    private Party resolvePartyAndVerify(PartyRequestParams partyRequestParams) {
+        final PartyRole partyRole = partyRequestParams.getParty().getPartyRole();
+        final Party resolvedParty = partyLocator.resolveParty(partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
+
+        if (partyRole == PartyRole.Booker && resolvedParty == null) {
+            throw new IllegalArgumentException(PV_17_MESSAGE);
+        } else if (partyRole == PartyRole.Carrier && resolvedParty == null) {
+            throw new IllegalArgumentException(PV_18_MESSAGE);
+        }
+        return resolvedParty;
+    }
+}
+
+@AllArgsConstructor
+@Data
+class PartyRequestParams {
+    private Party party;
+    private String ownerInttraCompanyId;
 }
