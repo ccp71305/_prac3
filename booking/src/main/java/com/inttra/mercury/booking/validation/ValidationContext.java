@@ -10,6 +10,8 @@ import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.validation.ValidationError;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,13 +35,14 @@ public class ValidationContext {
     @Getter
     private Booking booking;
 
+    private Map<PartyRole, Party> resolvedParties= new HashMap<>();
+
     @Getter
     private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<>();
 
     @Getter
-    private List<ValidationError> validationErrors = new ArrayList<>();
-
-    private Map<PartyRole, Party> resolvedParties= new HashMap<>();
+    @Setter
+    private List<ValidationError> validationErrors = new ArrayList<ValidationError>();
 
     public ValidationContext(final InttraPrincipal actor,
                              final Booking booking,

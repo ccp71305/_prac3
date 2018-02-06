@@ -54,7 +54,7 @@ public class BookingServiceTest {
     private BookingAuthorizer bookingAuthorizer = Mockito.mock(BookingAuthorizer.class);
     private GeographyService geographyService = Mockito.mock(GeographyService.class);
     private LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
-    private ValidationContextBuilder validationContextBuilder = new ValidationContextBuilder(bookingLocator, locationEnrichment, partyLocator);
+    private ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, bookingAuthorizer, validationPlanFactory);
 
     BookingService newBookingServiceWithMocks() {
 
@@ -64,10 +64,8 @@ public class BookingServiceTest {
                 bookingDetailDao,
                 bookingLocator,
                 bookingEventRelay,
-                validationPlanFactory,
-                bookingAuthorizer,
                 geographyService,
-                validationContextBuilder);
+                    validationService);
 
         return bookingService;
     }
@@ -184,7 +182,7 @@ public class BookingServiceTest {
         bookingService.setLocationEnrichment(locationEnrichment);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
-        ValidationContext context = validationContextBuilder.buildValidationContext(actor, input);
+        ValidationContext context = validationService.buildValidationContext(actor, input);
 
         BookingResult res =
             bookingService.create(
@@ -288,7 +286,7 @@ public class BookingServiceTest {
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
-        ValidationContext context = validationContextBuilder.buildValidationContext(actor,input);
+        ValidationContext context = validationService.buildValidationContext(actor,input);
         ValidationPlan plan = validationPlanFactory.newValidationPlan(input,context);
         List<ValidationError> errorList = new ArrayList<ValidationError>();
 
@@ -535,7 +533,7 @@ public class BookingServiceTest {
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
-        ValidationContext context = validationContextBuilder.buildValidationContext(actor,input);
+        ValidationContext context = validationService.buildValidationContext(actor,input);
         ValidationPlan plan = validationPlanFactory.newValidationPlan(input,context);
 
         BookingResult res = null;
@@ -654,7 +652,7 @@ public class BookingServiceTest {
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         bookingService.setLocationEnrichment(locationEnrichment);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1,tranLocation2));
-        ValidationContext context = validationContextBuilder.buildValidationContext(actor, input);
+        ValidationContext context = validationService.buildValidationContext(actor, input);
 
         return context;
     }

@@ -41,7 +41,6 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.time.OffsetDateTime;
 import java.util.Date;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -57,10 +56,9 @@ public class BookingService {
     private BookingLocator bookingLocator;
     private BookingEventRelay relay;
     private ValidationPlanFactory validationPlanFactory;
-    private BookingAuthorizer authorizer;
     private GeographyService geographyService;
     private LocationEnrichment locationEnrichment;
-    private ValidationContextBuilder validationContextBuilder;
+    private ValidationService validationService;
 
     @Inject
     public BookingService(
@@ -68,19 +66,15 @@ public class BookingService {
             BookingDetailDao bookingDetailDao,
             BookingLocator bookingLocator,
             BookingEventRelay relay,
-            ValidationPlanFactory validationPlanFactory,
-            BookingAuthorizer authorizer,
             GeographyService geographyService,
-            ValidationContextBuilder validationContextBuilder) {
+            ValidationService validationService) {
         this.platformService = platformService;
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
         this.relay = relay;
-        this.validationPlanFactory = validationPlanFactory;
-        this.authorizer = authorizer;
         this.geographyService = geographyService;
         this.locationEnrichment = new LocationEnrichment(this.geographyService, this.platformService);
-        this.validationContextBuilder = validationContextBuilder;
+        this.validationService = validationService;
     }
 
     /**
@@ -225,7 +219,7 @@ public class BookingService {
     public BookingResult confirm(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
-        final ValidationContext context = validate(actor, contract);
+        final ValidationContext context = validationService.validate(actor, contract);
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
@@ -249,7 +243,7 @@ public class BookingService {
     public BookingResult pending(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
-        final ValidationContext context = validate(actor, contract);
+        final ValidationContext context = validationService.validate(actor, contract);
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
@@ -273,7 +267,7 @@ public class BookingService {
     public BookingResult decline(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
-        final ValidationContext context = validate(actor, contract);
+        final ValidationContext context = validationService.validate(actor, contract);
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
@@ -300,7 +294,7 @@ public class BookingService {
 
     public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel)
             throws Exception {
-        ValidationContext context = validate(actor, contract);
+        ValidationContext context = validationService.validate(actor, contract);
 
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
@@ -320,7 +314,7 @@ public class BookingService {
 
     public BookingResult cancel(InttraPrincipal actor, CancelMessage contract, Channel channel)
             throws Exception {
-        ValidationContext context = validate(actor, contract);
+        ValidationContext context = validationService.validate(actor, contract);
 
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
@@ -347,7 +341,7 @@ public class BookingService {
     public BookingResult replace(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
-        final ValidationContext context = validate(actor, contract);
+        final ValidationContext context = validationService.validate(actor, contract);
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
@@ -369,24 +363,11 @@ public class BookingService {
     
     public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel)
             throws Exception {
-        final ValidationContext context = validate(actor, contract);
+        final ValidationContext context = validationService.validate(actor, contract);
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
         return create(contract, context, BookingState.REQUEST, channel);
-    }
-
-    //TODO break this up so there isn't one path for all request types.
-    public ValidationContext validate(InttraPrincipal actor, Contract contract) throws Exception {
-        log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
-        ValidationContext validationContext = validationContextBuilder.buildValidationContext(actor, contract);
-
-        authorizer.checkAccess(validationContext, contract);
-
-        ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, validationContext);
-        plan.apply(contract, validationContext);
-
-        return validationContext;
     }
 
     public MessageSupport getMessages() {
@@ -409,7 +390,4 @@ public class BookingService {
         this.locationEnrichment = locationEnrichment;
     }
 
-    ValidationPlanFactory getValidationPlanFactory() {
-        return this.validationPlanFactory;
-    }
 }

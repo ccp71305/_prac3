@@ -12,6 +12,9 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.booking.validation.ValidationPlan;
+import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +27,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
-public class ValidationContextBuilder {
+public class ValidationService {
     private static final String INTTRA_ALIAS_OWNER = "1000";
     private static final MessageSupport messages = new MessageSupport("PartyValidations");
     private static final String PV_17_MESSAGE = messages.resolveMessage("PV-17", MessageSupport.newELContext());
@@ -33,14 +36,32 @@ public class ValidationContextBuilder {
     private final BookingLocator bookingLocator;
     private final LocationEnrichment locationEnrichment;
     private final PartyLocator partyLocator;
+    private final BookingAuthorizer bookingAuthorizer;
+    private final ValidationPlanFactory validationPlanFactory;
 
     @Inject
-    public ValidationContextBuilder(final BookingLocator bookingLocator,
-                                    final LocationEnrichment locationEnrichment,
-                                    final PartyLocator partyLocator) {
+    public ValidationService(final BookingLocator bookingLocator,
+                             final LocationEnrichment locationEnrichment,
+                             final PartyLocator partyLocator,
+                             final BookingAuthorizer bookingAuthorizer,
+                             final ValidationPlanFactory validationPlanFactory) {
         this.bookingLocator = bookingLocator;
         this.locationEnrichment = locationEnrichment;
         this.partyLocator = partyLocator;
+        this.bookingAuthorizer = bookingAuthorizer;
+        this.validationPlanFactory = validationPlanFactory;
+    }
+
+    //TODO break this up so there isn't one path for all request types.
+    public ValidationContext validate(InttraPrincipal actor, Contract contract) throws Exception {
+        log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
+        ValidationContext context = buildValidationContext(actor, contract);
+
+        bookingAuthorizer.checkAccess(context, contract);
+
+        ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
+        plan.apply(contract, context);
+        return context;
     }
 
     public ValidationContext buildValidationContext(final InttraPrincipal actor,
