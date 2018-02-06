@@ -517,7 +517,7 @@ public class BookingServiceTest {
             bookingService.getBookingEventRelay());
     }
 
-    public ValidationContext getContext(BookingState expectedState,LocationType locationType,Integer networkId) throws Exception {
+    public ValidationContext getContext(BookingState expectedState,LocationType locationType,Integer locationId) throws Exception {
 
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
@@ -534,8 +534,6 @@ public class BookingServiceTest {
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookerId()).thenReturn(bookerId);
         Mockito.when(input.getBookingStateValue()).thenReturn(expectedState);
-
-
 
         BookingService bookingService = newBookingServiceWithMocks();
         SimpleParty booker  = new SimpleParty(Booker,bookerId,"Booker");
@@ -561,11 +559,17 @@ public class BookingServiceTest {
                             }
                         });
 
-        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(locationType,networkId);
+        Geography geo = Mockito.mock(Geography.class);
+        geo.setLocationId(locationId);
+        Country country = Mockito.mock(Country.class);
+
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(locationType, geo, country);
+        LocationAdditionalInfo tranLocation2 = new LocationAdditionalInfo(LocationType.PlaceOfReceipt, geo, country);
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         bookingService.setLocationEnrichment(locationEnrichment);
-        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
+        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1,tranLocation2));
         ValidationContext context = bookingService.buildValidationContext(actor, input);
+
         return context;
     }
 }
