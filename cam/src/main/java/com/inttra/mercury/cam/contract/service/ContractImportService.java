@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
+import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
@@ -51,8 +52,13 @@ public class ContractImportService {
         }
 
         List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
+        if (excelRows.size() <= HEADER_SIZE) {
+            return new ImportResult(workbook.getUniqueId(),
+                    singletonMap(GLOBAL_ERROR, singletonList(ExcelErrorMessages.NO_DATA_TO_IMPORT)));
+        }
+
         if (excelRows.size() > RECORDS_THRESHOLD) {
-            return new ImportResult(workbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(String.format("File contains %s rows. No more than %s can be imported at once.", excelRows.size(), RECORDS_THRESHOLD))));
+            return new ImportResult(workbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(String.format(ExcelErrorMessages.TOO_MANY_RECORDS, excelRows.size(), RECORDS_THRESHOLD))));
         }
 
         List<ExcelRow> contractRows = collectSignificantRows(excelRows);
