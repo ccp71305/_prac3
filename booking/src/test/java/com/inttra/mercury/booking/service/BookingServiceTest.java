@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.service;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
 
 import com.inttra.mercury.booking.model.CancelMessage;
 import java.time.OffsetDateTime;
@@ -93,6 +94,7 @@ public class BookingServiceTest {
         String carrierId = TestSupport.genRandomString("CARRIER_");
         String bookerId =
             expectedState.isCarrierStatus() ? carrierId : TestSupport.genRandomString("SHIPPER_");
+        Integer requestorId = TestSupport.getRandomNumber();
 
         // XXX not correct -- the input needs to track to the proposed state
         Contract input =
@@ -107,16 +109,26 @@ public class BookingServiceTest {
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookerId()).thenReturn(bookerId);
         Mockito.when(input.getBookingStateValue()).thenReturn(expectedState);
+        Mockito.when(actor.getCompanyId()).thenReturn(requestorId);
 
         BookingService bookingService = newBookingServiceWithMocks();
         SimpleParty booker  = new SimpleParty(Booker,bookerId,"Booker");
         SimpleParty carrier  = new SimpleParty(Carrier,carrierId,"carrier");
+        SimpleParty requestor = new SimpleParty(Requestor,requestorId.toString(),"Requestor");
+
         Mockito.when(input.getBooker()).thenReturn(booker);
         Mockito.when(input.getCarrier()).thenReturn(carrier);
         PartyLocator partyLocator = Mockito.mock(PartyLocator.class);
         bookingService.setPartyLocator(partyLocator);
         Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
+        Mockito.when(
+            partyLocator.resolveParty(
+                (new SimpleParty(PartyRole.Requestor,
+                    String.valueOf(requestorId.toString()),
+                    null,
+                    null)),
+                null)).thenReturn(requestor);
 
         // emulate the behavior of dynamo by generating an ID and a version number
 
@@ -204,6 +216,7 @@ public class BookingServiceTest {
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
         String bookerId = state.isCarrierStatus() ? carrierId : TestSupport.genRandomString("SHIPPER_");
+        Integer requestorId = TestSupport.getRandomNumber();
 
         input = state.isCarrierStatus() ? Mockito.mock(BookingConfirmContract.class): Mockito.mock(BookingRequestContract.class);
 
@@ -214,7 +227,7 @@ public class BookingServiceTest {
         Mockito.when(input.getBookingStateValue()).thenReturn(state);
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookerId()).thenReturn(bookerId);
-
+        Mockito.when(actor.getCompanyId()).thenReturn(requestorId);
         BookingService bookingService = newBookingServiceWithMocks();
 
         Mockito.when(bookingService
@@ -223,12 +236,20 @@ public class BookingServiceTest {
             .thenReturn(booking);
         SimpleParty booker  = new SimpleParty(Booker,bookerId,"Booker");
         SimpleParty carrier  = new SimpleParty(Carrier,carrierId,"carrier");
+        SimpleParty requestor = new SimpleParty(Requestor,requestorId.toString(),"Requestor");
         Mockito.when(input.getBooker()).thenReturn(booker);
         Mockito.when(input.getCarrier()).thenReturn(carrier);
         PartyLocator partyLocator = Mockito.mock(PartyLocator.class);
         bookingService.setPartyLocator(partyLocator);
         Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
+        Mockito.when(
+            partyLocator.resolveParty(
+                (new SimpleParty(PartyRole.Requestor,
+                    String.valueOf(requestorId.toString()),
+                    null,
+                    null)),
+                null)).thenReturn(requestor);
 
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
@@ -414,9 +435,11 @@ public class BookingServiceTest {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
+
         String bookingId = TestSupport.genRandomString("BOOKING_");
         String carrierId = TestSupport.genRandomString("CARRIER_");
         String bookerId = TestSupport.genRandomString("SHIPPER_");
+        Integer requestorId = TestSupport.getRandomNumber();
         Date expiresOn = BookingService.calcExpiresOn(now);
 
         // XXX not correct -- the input needs to track to the proposed state
@@ -432,6 +455,7 @@ public class BookingServiceTest {
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookerId()).thenReturn(bookerId);
         Mockito.when(input.getBookingStateValue()).thenReturn(expectedState);
+        Mockito.when(actor.getCompanyId()).thenReturn(requestorId);
 
         Mockito.when(bookingService.getBookingDetailDao().save(Mockito.any(BookingDetail.class)))
             .thenAnswer(
@@ -462,12 +486,20 @@ public class BookingServiceTest {
 
         SimpleParty booker  = new SimpleParty(Booker,bookerId,"Booker");
         SimpleParty carrier  = new SimpleParty(Carrier,carrierId,"carrier");
+        SimpleParty requestor = new SimpleParty(Requestor,requestorId.toString(),"Requestor");
         Mockito.when(input.getBooker()).thenReturn(booker);
         Mockito.when(input.getCarrier()).thenReturn(carrier);
         PartyLocator partyLocator = Mockito.mock(PartyLocator.class);
         bookingService.setPartyLocator(partyLocator);
         Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
+        Mockito.when(
+            partyLocator.resolveParty(
+                (new SimpleParty(PartyRole.Requestor,
+                    String.valueOf(requestorId.toString()),
+                    null,
+                    null)),
+                null)).thenReturn(requestor);
 
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
@@ -544,6 +576,8 @@ public class BookingServiceTest {
         String bookerId =
                 expectedState.isCarrierStatus() ? carrierId : TestSupport.genRandomString("SHIPPER_");
 
+        Integer requestorId = TestSupport.getRandomNumber();
+
         // XXX not correct -- the input needs to track to the proposed state
         Contract input =
                 expectedState.isCarrierStatus()
@@ -552,16 +586,26 @@ public class BookingServiceTest {
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookerId()).thenReturn(bookerId);
         Mockito.when(input.getBookingStateValue()).thenReturn(expectedState);
+        Mockito.when(actor.getCompanyId()).thenReturn(requestorId);
 
         BookingService bookingService = newBookingServiceWithMocks();
         SimpleParty booker  = new SimpleParty(Booker,bookerId,"Booker");
         SimpleParty carrier  = new SimpleParty(Carrier,carrierId,"carrier");
+        SimpleParty requestor = new SimpleParty(Requestor,requestorId.toString(),"Requestor");
+
         Mockito.when(input.getBooker()).thenReturn(booker);
         Mockito.when(input.getCarrier()).thenReturn(carrier);
         PartyLocator partyLocator = Mockito.mock(PartyLocator.class);
         bookingService.setPartyLocator(partyLocator);
         Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
+        Mockito.when(
+            partyLocator.resolveParty(
+                (new SimpleParty(PartyRole.Requestor,
+                    String.valueOf(requestorId.toString()),
+                    null,
+                    null)),
+                null)).thenReturn(requestor);
 
         // emulate the behavior of dynamo by generating an ID and a version number
 
