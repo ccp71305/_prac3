@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import com.inttra.mercury.booking.TestSupport;
 import java.util.List;
 
 import org.mockito.Mockito;
@@ -31,15 +30,15 @@ public class BookingAuthorizerTest {
 
         PlatformService platformService = Mockito.mock(PlatformService.class);
         Mockito.when(
-            platformService.bookingRelationshipExists(Mockito.anyString(), Mockito.anyString()))
-            .thenReturn(true);
+                platformService.bookingRelationshipExists(Mockito.anyString(), Mockito.anyString()))
+                .thenReturn(true);
 
         testBookingRelationshipBetweenParties(platformService);
     }
 
     @Test(
-        expectedExceptions = SecurityException.class,
-        expectedExceptionsMessageRegExp = "'.* is not setup to submit bookings to .*"
+            expectedExceptions = SecurityException.class,
+            expectedExceptionsMessageRegExp = "'.* is not setup to submit bookings to .*"
     )
     public void testBookingRelationshipBetweenPartiesDoesNotExist() {
 
@@ -54,7 +53,7 @@ public class BookingAuthorizerTest {
         Party booker = new SimpleParty(PartyRole.Forwarder, "999999", "Cormorant Inc.");
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        
+
         ValidationContext context = Mockito.mock(ValidationContext.class);
         Mockito.when(context.getCarrier()).thenReturn(carrier);
         Mockito.when(context.getBooker()).thenReturn(booker);
@@ -68,7 +67,7 @@ public class BookingAuthorizerTest {
         authorizer.checkAccess(context, contract);
 
         Mockito.verify(platformService)
-            .bookingRelationshipExists(carrier.getPartyId(), booker.getPartyId());
+                .bookingRelationshipExists(carrier.getPartyId(), booker.getPartyId());
 
         Mockito.verifyNoMoreInteractions(platformService);
     }
@@ -82,24 +81,24 @@ public class BookingAuthorizerTest {
 
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
-        
+
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country, TestSupport.genRandomString("LOCATIONIDENTIFIER_"));
 
         BookingService bookingService = Mockito.mock(BookingService.class);
 
         PlatformService platformService = Mockito.mock(PlatformService.class);
         Mockito.when(
-            platformService.bookingRelationshipExists(carrier.getPartyId(), booker.getPartyId()))
-            .thenReturn(true);
+                platformService.bookingRelationshipExists(carrier.getPartyId(), booker.getPartyId()))
+                .thenReturn(true);
         Mockito.when(platformService.getOrganizations(Mockito.eq(actor))).thenReturn(actorOrgs);
 
         Booking booking = Mockito.mock(Booking.class);
         Mockito.when(booking.calcValidRequestParties())
-            .thenReturn(
-                CollectionSupport.set(shipper, forwarder, booker));
+                .thenReturn(
+                        CollectionSupport.set(shipper, forwarder, booker));
 
         ValidationContext context =
-            new ValidationContext(actor, booking, CollectionSupport.set(carrier, shipper, forwarder, booker), CollectionSupport.set(tranLocation1), Channel.WEB);
+                new ValidationContext(actor, booking, CollectionSupport.set(carrier, shipper, forwarder, booker), CollectionSupport.set(tranLocation1), Channel.WEB);
 
         Contract input = Mockito.mock(Contract.class);
         Mockito.when(input.getBookingStateValue()).thenReturn(action);
@@ -110,15 +109,15 @@ public class BookingAuthorizerTest {
     }
 
     @Test(
-        expectedExceptions = SecurityException.class,
-        expectedExceptionsMessageRegExp = ".* is not authorized to amend this booking\\."
+            expectedExceptions = SecurityException.class,
+            expectedExceptionsMessageRegExp = ".* is not authorized to amend this booking\\."
     )
     public void testAmendNotCounterParty() {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         Mockito.when(actor.getCompanyId()).thenReturn(800000);
         Mockito.when(actor.getCompanyName()).thenReturn("Beluga Ocean Logistics");
-        
+
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
         Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("800000");
 
@@ -165,8 +164,8 @@ public class BookingAuthorizerTest {
     }
 
     @Test(
-        expectedExceptions = SecurityException.class,
-        expectedExceptionsMessageRegExp = ".* is not authorized to cancel this booking\\."
+            expectedExceptions = SecurityException.class,
+            expectedExceptionsMessageRegExp = ".* is not authorized to cancel this booking\\."
     )
     public void testCancelNotCounterParty() {
 
@@ -185,19 +184,19 @@ public class BookingAuthorizerTest {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         Mockito.when(actor.getCompanyId()).thenReturn(999999);
-        
+
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
         Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("999999");
 
         testAction(actor, CollectionSupport.list(actorOrg), BookingState.CANCEL);
     }
-    
+
     @Test
     public void testCancelCounterPartyForwarder() {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         Mockito.when(actor.getCompanyId()).thenReturn(999994);
-        
+
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
         Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("999994");
 
@@ -219,7 +218,7 @@ public class BookingAuthorizerTest {
         testAction(actor, CollectionSupport.list(actorOrgParent, actorOrgChild1), BookingState.CANCEL);
     }
 
-    
+
     private boolean testIsActorAssociatedWithCounterParty(InttraPrincipal actor, List<NetworkParticipant> actorOrgs) {
 
         Party carrier = new SimpleParty(PartyRole.Carrier, "888999", "Beluga Ocean Logistics");
@@ -241,13 +240,13 @@ public class BookingAuthorizerTest {
 
         return authorizer.isActorAssociatedWithCounterParty(context);
     }
-    
+
     @Test
     public void testIsActorAssociatedWithCounterPartyShipper() {
 
-    	InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         Mockito.when(actor.getCompanyId()).thenReturn(new Integer(999999));
-        
+
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
         Mockito.when(actorOrg.getInttraCompanyId()).thenReturn("999999");
 
@@ -257,7 +256,7 @@ public class BookingAuthorizerTest {
     @Test
     public void testIsActorAssociatedWithCounterPartyForwarder() {
 
-    	InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         Mockito.when(actor.getCompanyId()).thenReturn(new Integer(999998));
 
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
@@ -265,16 +264,16 @@ public class BookingAuthorizerTest {
 
         Assert.assertTrue(testIsActorAssociatedWithCounterParty(actor, CollectionSupport.list(actorOrg)));
     }
-    
+
     @Test
     public void testIsActorAssociatedWithCounterPartyForwarderParent() {
 
-    	InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         Mockito.when(actor.getCompanyId()).thenReturn(new Integer(999997));
 
         NetworkParticipant actorOrgParent = Mockito.mock(NetworkParticipant.class);
         Mockito.when(actorOrgParent.getInttraCompanyId()).thenReturn("999997");
-        
+
         NetworkParticipant actorOrgChild1 = Mockito.mock(NetworkParticipant.class);
         Mockito.when(actorOrgParent.getInttraCompanyId()).thenReturn("999996");
 
@@ -290,7 +289,7 @@ public class BookingAuthorizerTest {
     @Test
     public void testIsActorAssociatedWithCounterPartyCarrier() {
 
-    	InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         Mockito.when(actor.getCompanyId()).thenReturn(new Integer(888999));
 
         NetworkParticipant actorOrg = Mockito.mock(NetworkParticipant.class);
