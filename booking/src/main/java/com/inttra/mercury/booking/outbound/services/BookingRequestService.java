@@ -35,5 +35,6 @@ public class BookingRequestService {
 
     public void processBookingOutbound(BookingRequestContract inputContract, ResolvedAttributes resolvedAttributes){
 
+        inputContract.getTransactionLocations()
     }
 }
