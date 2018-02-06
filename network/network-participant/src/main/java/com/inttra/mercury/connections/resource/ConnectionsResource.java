@@ -138,7 +138,7 @@ public class ConnectionsResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public Optional<Connection> connect(@NotNull @Valid ParticipantConnection participantConnection) {
         try {
-            return connectionInvitationService.connect(participantConnection.getSourceNetworkParticipantId(), participantConnection);
+            return connectionInvitationService.connect(participantConnection);
         } catch (ClientNotFoundException | ParticipantNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
@@ -150,7 +150,7 @@ public class ConnectionsResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteConnection(@NotNull @Valid ParticipantConnection participantConnection) {
         try {
-            connectionInvitationService.delete(participantConnection.getSourceNetworkParticipantId(), participantConnection);
+            connectionInvitationService.delete(participantConnection);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
