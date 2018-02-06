@@ -517,5 +517,59 @@ public class BookingServiceTest {
             bookingService.getBookingEventRelay());
     }
 
+    public ValidationContext getContext(BookingState expectedState,LocationType locationType,Integer locationId) throws Exception {
 
+
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+        String bookerId =
+                expectedState.isCarrierStatus() ? carrierId : TestSupport.genRandomString("SHIPPER_");
+
+        // XXX not correct -- the input needs to track to the proposed state
+        Contract input =
+                expectedState.isCarrierStatus()
+                        ? Mockito.mock(BookingConfirmContract.class)
+                        : Mockito.mock(BookingRequestContract.class);
+        Mockito.when(input.getCarrierId()).thenReturn(carrierId);
+        Mockito.when(input.getBookerId()).thenReturn(bookerId);
+        Mockito.when(input.getBookingStateValue()).thenReturn(expectedState);
+
+        BookingService bookingService = newBookingServiceWithMocks();
+        SimpleParty booker  = new SimpleParty(Booker,bookerId,"Booker");
+        SimpleParty carrier  = new SimpleParty(Carrier,carrierId,"carrier");
+        Mockito.when(input.getBooker()).thenReturn(booker);
+        Mockito.when(input.getCarrier()).thenReturn(carrier);
+        PartyLocator partyLocator = Mockito.mock(PartyLocator.class);
+        bookingService.setPartyLocator(partyLocator);
+        Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
+        Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
+
+        // emulate the behavior of dynamo by generating an ID and a version number
+
+        Mockito.when(bookingService.getBookingDetailDao().save(Mockito.any(BookingDetail.class)))
+                .thenAnswer(
+                        new Answer<BookingDetail>() {
+
+                            @Override
+                            public BookingDetail answer(InvocationOnMock invocation) throws Throwable {
+                                BookingDetail detail = (BookingDetail) invocation.getArgument(0);
+                                detail.setVersion(1);
+                                return detail;
+                            }
+                        });
+
+        Geography geography = new Geography();
+        geography.setLocationId(locationId);
+        Country country = Mockito.mock(Country.class);
+
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(locationType, geography, country);
+        LocationAdditionalInfo tranLocation2 = new LocationAdditionalInfo(LocationType.PlaceOfReceipt, geography, country);
+        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        bookingService.setLocationEnrichment(locationEnrichment);
+        Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1,tranLocation2));
+        ValidationContext context = bookingService.buildValidationContext(actor, input);
+
+        return context;
+    }
 }
