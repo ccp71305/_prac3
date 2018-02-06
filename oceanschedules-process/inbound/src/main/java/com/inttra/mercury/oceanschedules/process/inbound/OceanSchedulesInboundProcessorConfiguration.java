@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
-import io.dropwizard.Configuration;
+import com.inttra.mercury.config.ApplicationConfiguration;
 
-public class OceanSchedulesInboundProcessorConfiguration extends Configuration {
+public class OceanSchedulesInboundProcessorConfiguration extends ApplicationConfiguration {
     // TODO: implement service configuration
 }
