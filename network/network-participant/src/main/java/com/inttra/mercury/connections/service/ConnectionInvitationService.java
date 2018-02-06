@@ -67,8 +67,8 @@ public class ConnectionInvitationService {
     }
 
     @Transactional
-    public Optional<Connection> connect(Integer sourceParticipantId, ParticipantConnection participantConnection) throws ClientNotFoundException, ParticipantNotFoundException {
-        Optional<NetworkParticipant> sourceNetworkParticipant = networkParticipantService.getNetworkParticipantById(sourceParticipantId);
+    public Optional<Connection> connect(ParticipantConnection participantConnection) throws ClientNotFoundException, ParticipantNotFoundException {
+        Optional<NetworkParticipant> sourceNetworkParticipant = networkParticipantService.getNetworkParticipantById(participantConnection.getSourceNetworkParticipantId());
         if (sourceNetworkParticipant.isPresent()) {
             final NetworkParticipant client = sourceNetworkParticipant.get();
             final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
@@ -108,8 +108,8 @@ public class ConnectionInvitationService {
     }
 
     @Transactional
-    public void delete(Integer inttraCompanyId, ParticipantConnection participantConnection) throws ClientNotFoundException {
-        Optional<NetworkParticipant> clientByInttraCompanyId = networkParticipantService.findNetworkParticipant(inttraCompanyId);
+    public void delete(ParticipantConnection participantConnection) throws ClientNotFoundException {
+        Optional<NetworkParticipant> clientByInttraCompanyId = networkParticipantService.getNetworkParticipantById(participantConnection.getSourceNetworkParticipantId());
         if (clientByInttraCompanyId.isPresent()) {
             final NetworkParticipant client = clientByInttraCompanyId.get();
             final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
