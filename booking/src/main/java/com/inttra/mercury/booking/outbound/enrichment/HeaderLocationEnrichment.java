@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.enrichment;
 
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -21,18 +22,30 @@ public class HeaderLocationEnrichment {
     }
     
     public Contract enrichOutboundHeaderLocation(Contract inputContract,ResolvedAttributes resolvedAttributes){
+        try{
+            NetworkParticipant carrierNetworkParticipant =  getCarrierNetworkParticipant(resolvedAttributes);
+
+            if(carrierNetworkParticipant == null){
+                throw  new IllegalArgumentException("Not able to resolve carrier.");
+            }
+
+            ((BookingRequestContract)inputContract).getTransactionLocations().forEach(brTransactionLocation -> brTransactionLocation.);
+        }
+        catch (Exception ex){
+            ex.printStackTrace();
+        }
+
         
     }
     
     
-    private String getCarrierNetworkParticipantId(ResolvedAttributes resolvedAttributes){
+    private NetworkParticipant getCarrierNetworkParticipant(ResolvedAttributes resolvedAttributes){
         String carrierInttraCompanyId = resolvedAttributes.getTransactionPartyList()
             .stream()
             .filter(party -> party.getPartyRole() == PartyRole.Carrier)
             .map(party -> party.getPartyId())
             .findFirst().orElse(null);
         
-        NetworkParticipant networkParticipant = platformService.resolveInttraId(carrierInttraCompanyId);
-    return ((a) ntworkParticipant.getId());
+        return platformService.resolveInttraId(carrierInttraCompanyId);
     }
 }
