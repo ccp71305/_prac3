@@ -35,4 +35,6 @@ public class Location {
 
     private String locationSystemLiteral;
 
+    private String locationResolvedAlias;
+
 }

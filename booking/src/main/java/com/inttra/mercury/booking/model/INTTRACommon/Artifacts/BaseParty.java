@@ -66,4 +66,6 @@ public abstract class BaseParty {
     public String getPartyId() {
         return partyINTTRACompanyId;
     }
+
+    private String partyResolvedAlias;
 }
