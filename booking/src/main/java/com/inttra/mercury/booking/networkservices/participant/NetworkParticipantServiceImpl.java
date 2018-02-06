@@ -18,7 +18,7 @@ import java.util.Optional;
 @Slf4j
 @Singleton
 public class NetworkParticipantServiceImpl implements NetworkParticipantService {
-    private static final String NETWORK_SERVICE_KEY = "network-participant";
+    private static final String NETWORK_SERVICE_KEY = "network-participants";
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
 
