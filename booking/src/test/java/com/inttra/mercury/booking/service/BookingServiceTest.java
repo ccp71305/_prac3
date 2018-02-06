@@ -559,12 +559,12 @@ public class BookingServiceTest {
                             }
                         });
 
-        Geography geo = Mockito.mock(Geography.class);
-        geo.setLocationId(locationId);
+        Geography geography = new Geography();
+        geography.setLocationId(locationId);
         Country country = Mockito.mock(Country.class);
 
-        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(locationType, geo, country);
-        LocationAdditionalInfo tranLocation2 = new LocationAdditionalInfo(LocationType.PlaceOfReceipt, geo, country);
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(locationType, geography, country);
+        LocationAdditionalInfo tranLocation2 = new LocationAdditionalInfo(LocationType.PlaceOfReceipt, geography, country);
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         bookingService.setLocationEnrichment(locationEnrichment);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1,tranLocation2));
