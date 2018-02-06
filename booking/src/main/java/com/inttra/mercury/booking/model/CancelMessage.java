@@ -89,28 +89,44 @@ public class CancelMessage implements Contract {
     @JsonIgnore
     @DynamoDBIgnore
     public String getCarrierId() {
-        return Optional.of(getSingleParty(PartyRole.Carrier)).map(TransactionParty::getPartyId).orElse(null);
+        TransactionParty party = getSingleParty(PartyRole.Carrier);
+        if(party == null){
+            return null;
+        }
+        return Optional.of(party).map(TransactionParty::getPartyId).orElse(null);
     }
 
     @Override
     @JsonIgnore
     @DynamoDBIgnore
     public String getShipperId() {
-        return Optional.of(getSingleParty(PartyRole.Shipper)).map(TransactionParty::getPartyId).orElse(null);
+        TransactionParty party = getSingleParty(PartyRole.Shipper);
+        if(party == null){
+            return null;
+        }
+        return Optional.of(party).map(TransactionParty::getPartyId).orElse(null);
     }
 
     @Override
     @JsonIgnore
     @DynamoDBIgnore
     public String getForwarderId() {
-        return Optional.of(getSingleParty(PartyRole.Forwarder)).map(TransactionParty::getPartyId).orElse(null);
+        TransactionParty party = getSingleParty(PartyRole.Forwarder);
+        if(party == null){
+            return null;
+        }
+        return Optional.of(party).map(TransactionParty::getPartyId).orElse(null);
     }
 
     @Override
     @JsonIgnore
     @DynamoDBIgnore
     public String getBookerId() {
-        return Optional.of(getSingleParty(PartyRole.Booker)).map(TransactionParty::getPartyId).orElse(null);
+        TransactionParty party = getSingleParty(PartyRole.Booker);
+        if(party == null){
+            return null;
+        }
+        return Optional.of(party).map(TransactionParty::getPartyId).orElse(null);
     }
 
     @Override
