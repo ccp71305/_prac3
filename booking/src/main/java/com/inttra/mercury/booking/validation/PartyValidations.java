@@ -2,7 +2,9 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
@@ -11,6 +13,8 @@ import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
 
+import java.util.Map;
+import java.util.function.Function;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.ArrayList;
@@ -18,6 +22,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import javax.naming.Context;
+import org.apache.ibatis.transaction.Transaction;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
 
@@ -39,15 +45,10 @@ public class PartyValidations {
   }
 
   // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
-  public List<ValidationError> checkPartyRoleCount(Contract contract, ValidationContext context) {
+  public List<ValidationError> checkPartyRoleCountForRequestAmend(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
-    BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
-    List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
-
-    // if state is not cancel check all parties
-    if (bookingRequestContract.getBookingState() != BookingRequestStateType.BookingCancellation) {
-      for (PartyRole partyRole : PartyRole.values()) {
-        if (getPartyCount(parties, partyRole) > 1) {
+      List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
+    for (PartyRole partyRole : partyRoleWithMoreOccurances ) {
           errors.add(
               new ValidationError(
                   "PV-1",
@@ -55,33 +56,58 @@ public class PartyValidations {
                       "PV-1",
                       MessageSupport.newELContext(
                           "partyRole", partyRole.getDescription(), "context", context))));
-        }
-      }
-    }
 
-    // if state is cancel, the Rule applies only to booker and carrier
-    if (bookingRequestContract.getBookingState() == BookingRequestStateType.BookingCancellation) {
-      // check booker occurrence
-      if (getPartyCount(parties, Booker) > 1) {
-        errors.add(
-            new ValidationError(
-                "PV-1",
-                messages.resolveMessage(
-                    "PV-1", MessageSupport.newELContext("partyRole", Booker, "context", context))));
       }
-
-      // check Carrier occurrence
-      if (getPartyCount(parties, Carrier) > 1) {
-        errors.add(
-            new ValidationError(
-                "PV-1",
-                messages.resolveMessage(
-                    "PV-1",
-                    MessageSupport.newELContext("partyRole", Carrier, "context", context))));
-      }
-    }
 
     return errors;
+  }
+
+
+    // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
+    public List<ValidationError> checkPartyRoleCountForCancel(Contract contract, ValidationContext context) {
+        List<ValidationError> errors = new ArrayList<>();
+        List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
+
+        // if state is not cancel check all parties
+        // if state is cancel, the Rule applies only to booker and carrier
+        if(contract.getBookingStateValue() == BookingState.CANCEL) {
+            partyRoleWithMoreOccurances = partyRoleWithMoreOccurances
+                .stream()
+                .filter(partyRole -> ((partyRole == Booker) || (partyRole == Carrier)))
+                .collect(Collectors.toList());
+
+        }
+
+        for (PartyRole partyRole : partyRoleWithMoreOccurances ) {
+            errors.add(
+                new ValidationError(
+                    "PV-1",
+                    messages.resolveMessage(
+                        "PV-1",
+                        MessageSupport.newELContext(
+                            "partyRole", partyRole.getDescription(), "context", context))));
+
+        }
+
+        return errors;
+    }
+
+
+  private List<PartyRole> getPartyRolesWithMoreOccurances(Contract contract){
+
+      List<PartyRole> partyRoleList = contract.getTransactionParties()
+          .stream()
+          .map(party -> party.getPartyRole()).collect(Collectors.toList());
+
+      Map<PartyRole,Long> partyRoleCountMap = partyRoleList
+          .stream()
+          .collect(Collectors.groupingBy(Function.identity(),Collectors.counting()));
+
+      return partyRoleCountMap.entrySet()
+          .stream()
+          .filter(partyRole -> partyRole.getValue() > 1)
+          .map(partyRole -> partyRole.getKey())
+          .collect(Collectors.toList());
   }
 
   // get count per role
@@ -128,9 +154,7 @@ public class PartyValidations {
     long freightForwarderCount =
         parties.stream().filter(f -> f.getPartyRole() == Forwarder).count();
 
-    if (bookingRequestContract.getBookingState() != BookingRequestStateType.BookingCancellation
-        && shipperCount == 0
-        && freightForwarderCount == 0) {
+    if (shipperCount == 0 && freightForwarderCount == 0) {
       errors.add(
           new ValidationError(
               "PV-5", messages.resolveMessage("PV-5", MessageSupport.newELContext())));
@@ -150,7 +174,7 @@ public class PartyValidations {
         parties.stream().filter(f -> f.getPartyRole() == Shipper).findFirst().orElse(null);
     BRTransactionParty forwarder =
         parties.stream().filter(f -> f.getPartyRole() == Forwarder).findFirst().orElse(null);
-    if (bookingRequestContract.getBookingState() != BookingRequestStateType.BookingCancellation) {
+    if (bookingRequestContract.getBookingStateValue() != BookingState.CANCEL) {
       if ((shipper == null
               || ((shipper.getPartyINTTRACompanyId() == null
                       || shipper.getPartyINTTRACompanyId().isEmpty())
@@ -171,9 +195,8 @@ public class PartyValidations {
   // check party rules
   public List<ValidationError> checkParties(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
-    List<BRTransactionParty> parties = ((BookingRequestContract) contract).getPartyList();
 
-    for (BRTransactionParty party : parties) {
+    for (TransactionParty party : contract.getTransactionParties()) {
 
       // Rule - 228003 - check party Enumeration
       errors = checkPartyRole(party, errors, acceptedParties());
@@ -207,22 +230,22 @@ public class PartyValidations {
 
   // validate party
   private List<ValidationError> validateParty(
-      BRTransactionParty brTransactionParty,
+      TransactionParty transactionParty,
       List<ValidationError> errors,
       ValidationContext context) {
 
-    if (brTransactionParty.getPartyRole() != Booker
-        && brTransactionParty.getPartyRole() != Carrier) {
+    if (transactionParty.getPartyRole() != Booker
+        && transactionParty.getPartyRole() != Carrier) {
 
       // Rule - 215066 - One of Party Identifier (Partner Alias, INTTRA Company ID, DUNS Number,
       // Passthrough Code)
       // or Party Name is required, if the party is present in the transaction.
-      errors = checkPartyIdentifierExists(brTransactionParty, errors);
+      errors = checkPartyIdentifierExists(transactionParty, errors);
     }
 
     // Rule - 200407 - check notification contact exists for MessageRecipient party
-    if (brTransactionParty.getPartyRole() == MessageRecipient) {
-      errors = checkMessageRecipientPartyNotificationContact(errors, brTransactionParty);
+    if (transactionParty.getPartyRole() == MessageRecipient) {
+      errors = checkMessageRecipientPartyNotificationContact(errors, transactionParty);
     }
 
     return errors;
@@ -230,18 +253,18 @@ public class PartyValidations {
 
   // Rule - 228003 -- validate party Enumeration
   public List<ValidationError> checkPartyRole(
-      BRTransactionParty brTransactionParty,
+      TransactionParty transactionParty,
       List<ValidationError> errors,
       Set<PartyRole> acceptedPartyRoles) {
 
-    if (!acceptedPartyRoles.contains(brTransactionParty.getPartyRole())) {
+    if (!acceptedPartyRoles.contains(transactionParty.getPartyRole())) {
       errors.add(
           new ValidationError(
               "PV-19",
               messages.resolveMessage(
                   "PV-19",
                   MessageSupport.newELContext(
-                      "partyRole", brTransactionParty.getPartyRole().getDescription()))));
+                      "partyRole", transactionParty.getPartyRole().getDescription()))));
     }
 
     return errors;
@@ -249,23 +272,23 @@ public class PartyValidations {
 
   // check party identifiers exists and party name exists
   public List<ValidationError> checkPartyIdentifierExists(
-      BRTransactionParty brTransactionParty, List<ValidationError> errors) {
-    if ((brTransactionParty.getPartyAlias() == null || brTransactionParty.getPartyAlias().isEmpty())
-        && (brTransactionParty.getPartyINTTRACompanyId() == null
-            || brTransactionParty.getPartyINTTRACompanyId().isEmpty())
-        && (brTransactionParty.getDunsNumber() == null
-            || brTransactionParty.getDunsNumber().isEmpty())
-        && (brTransactionParty.getPassThroughCode() == null
-            || brTransactionParty.getPassThroughCode().isEmpty())
-        && (brTransactionParty.getPartyName() == null
-            || brTransactionParty.getPartyName().isEmpty())) {
+      TransactionParty transactionParty, List<ValidationError> errors) {
+    if ((transactionParty.getPartyAlias() == null || transactionParty.getPartyAlias().isEmpty())
+        && (transactionParty.getPartyINTTRACompanyId() == null
+            || transactionParty.getPartyINTTRACompanyId().isEmpty())
+        && (transactionParty.getDunsNumber() == null
+            || transactionParty.getDunsNumber().isEmpty())
+        && (transactionParty.getPassThroughCode() == null
+            || transactionParty.getPassThroughCode().isEmpty())
+        && (transactionParty.getPartyName() == null
+            || transactionParty.getPartyName().isEmpty())) {
       errors.add(
           new ValidationError(
               "PV-11",
               messages.resolveMessage(
                   "PV-11",
                   MessageSupport.newELContext(
-                      "partyRole", brTransactionParty.getPartyRole().getDescription()))));
+                      "partyRole", transactionParty.getPartyRole().getDescription()))));
     }
 
     return errors;
@@ -273,7 +296,7 @@ public class PartyValidations {
 
   // iterate through contacts and add execute rules
   private List<ValidationError> validateContacts(
-      BRTransactionParty party, List<ValidationError> errors) {
+      TransactionParty party, List<ValidationError> errors) {
     List<Contact> contacts = party.getContacts();
 
     if (!contacts.isEmpty()) {
@@ -484,7 +507,7 @@ public class PartyValidations {
   // Rule - 200407 - When Message Recipient Party is provided, at least one Notification Contact and
   // Communication Email is required per Notification Contact.
   public List<ValidationError> checkMessageRecipientPartyNotificationContact(
-      List<ValidationError> errors, BRTransactionParty party) {
+      List<ValidationError> errors, TransactionParty party) {
     if (party.getPartyRole() == MessageRecipient
         && party
             .getContacts()

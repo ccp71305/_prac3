@@ -1,0 +1,74 @@
+package com.inttra.mercury.booking.model.Common.Artifacts;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import javax.validation.Valid;
+import javax.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@DynamoDBDocument
+@AllArgsConstructor
+@NoArgsConstructor
+public class TransactionParty implements Party{
+
+    @JsonProperty
+    private String partyRole;
+
+    @Size(max = 35)
+    @JsonProperty
+    private String partyINTTRACompanyId;
+
+    @Size(max = 35)
+    @JsonProperty
+    private String partyAlias;
+
+    @Size(max = 35)
+    @JsonProperty
+    private String partyName;
+
+    @Size(max = 35)
+    @JsonProperty
+    private String dunsNumber;
+
+    @Size(max = 35)
+    @JsonProperty
+    private String passThroughCode;
+
+    @Valid
+    @JsonProperty
+    private Address address;
+
+    @Valid
+    @JsonProperty
+    private List<Contact> contacts = new ArrayList<Contact>();
+
+    @JsonIgnore
+    public void addContact(Contact contact) {
+        if (this.contacts == null) {
+            this.contacts = new ArrayList<Contact>();
+        }
+        this.contacts.add(contact);
+    }
+
+    @JsonIgnore
+    public PartyRole getPartyRole() {
+        return Arrays.stream(PartyRole.values())
+            .filter(value -> value.toString().equalsIgnoreCase(this.partyRole))
+            .findFirst()
+            .orElse(null);
+    }
+
+    @JsonIgnore
+    public String getPartyId() {
+        return partyINTTRACompanyId;
+    }
+}

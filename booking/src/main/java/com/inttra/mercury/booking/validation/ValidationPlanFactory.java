@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.model.CancelMessage;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -68,7 +69,7 @@ public class ValidationPlanFactory {
 			
 			rules.add(partyValidations::checkBookerExists);
 			rules.add(partyValidations::checkCarrierExists);
-			rules.add(partyValidations::checkPartyRoleCount);
+			rules.add(partyValidations::checkPartyRoleCountForRequestAmend);
 			rules.add(headerLocationValidations::executeHeaderLocationRules);
 			rules.add(partyValidations::checkShipperFreightForwarderExists);
 			rules.add(partyValidations::checkShipperFreightForwarderPartyId);
@@ -76,11 +77,16 @@ public class ValidationPlanFactory {
 
 		}
 
+		if(contract instanceof CancelMessage){
+            rules.add(partyValidations::checkPartyRoleCountForCancel);
+            rules.add(carrierValidations::bookingMustExist);
+            rules.add(partyValidations::checkParties);
+        }
+
 		if (contract.getBookingStateValue() == BookingState.REQUEST) {
 			rules.add(carrierValidations::bookingMustNotExist);
 			rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
-		} else if (contract.getBookingStateValue() == BookingState.AMEND
-				|| contract.getBookingStateValue() == BookingState.CANCEL) {
+		} else if (contract.getBookingStateValue() == BookingState.AMEND) {
 			rules.add(carrierValidations::bookingMustExist);
 			rules.add(bookerValidations::carrierReferenceNumberMustMatch);
 		}
