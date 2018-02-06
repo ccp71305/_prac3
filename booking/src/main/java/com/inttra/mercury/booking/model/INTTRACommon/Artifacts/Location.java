@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
 import javax.validation.Valid;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.Size;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
@@ -35,6 +36,7 @@ public class Location {
 
     private String locationSystemLiteral;
 
+    @Min(0)
     private String locationResolvedAlias;
 
 }

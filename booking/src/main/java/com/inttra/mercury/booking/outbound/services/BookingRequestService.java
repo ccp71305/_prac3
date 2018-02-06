@@ -20,7 +20,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class BookingRequestService {
 
-    private LocationEnrichment locationEnrichment;
     private PlatformService platformService;
     private GeographyService geographyService;
 
@@ -31,7 +30,6 @@ public class BookingRequestService {
         GeographyService geographyService) {
         this.platformService = platformService;
         this.geographyService = geographyService;
-        this.locationEnrichment = new LocationEnrichment(this.geographyService, this.platformService);
     }
 
 
