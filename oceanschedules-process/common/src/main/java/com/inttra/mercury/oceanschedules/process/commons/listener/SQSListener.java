@@ -3,12 +3,14 @@ package com.inttra.mercury.oceanschedules.process.commons.listener;
 import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.google.common.base.Strings;
-import com.inttra.mercury.shared.messaging.SQSClient;
-import com.inttra.mercury.shared.threaddispatcher.Dispatcher;
+import com.inttra.mercury.oceanschedules.process.commons.messaging.SQSClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 
 /**
  * Listener Implementation - fetches AWS SQS messages.
@@ -19,7 +21,7 @@ public class SQSListener implements Listener {
     private static final Logger logger = LoggerFactory.getLogger(SQSListener.class);
     private final SQSClient sqs;
     private final int waitTimeSeconds;
-    private final Dispatcher dispatcher;
+    private final Consumer<List<Message>> taskProcessor;
     private final String queueUrl;
     private final int maxNumberOfMessages;
     private volatile boolean interrupted = false;
@@ -37,10 +39,10 @@ public class SQSListener implements Listener {
      *                                  empty or null
      */
     public SQSListener(SQSClient sqs, int waitTimeSeconds, int maxNumberOfMessages,
-                       String queueUrl, Dispatcher dispatcher) {
+                       String queueUrl, Consumer<List<Message>> taskProcessor) {
         this.sqs = sqs;
         this.waitTimeSeconds = waitTimeSeconds;
-        this.dispatcher = dispatcher;
+        this.taskProcessor = taskProcessor;
         this.maxNumberOfMessages = maxNumberOfMessages;
 
         if (Strings.isNullOrEmpty(queueUrl)) {
@@ -65,7 +67,7 @@ public class SQSListener implements Listener {
 
     private void submitMessage(List<Message> messages) {
         if (!messages.isEmpty()) {
-            dispatcher.submit(messages, sqs, queueUrl);
+            taskProcessor.accept(messages);
         }
     }
 
