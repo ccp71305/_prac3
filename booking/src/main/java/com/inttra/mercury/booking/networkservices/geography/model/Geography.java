@@ -7,7 +7,7 @@ import lombok.Data;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Geography {
 
-    private int locationId;
+    private Integer locationId;
 
     private String locationName;
 

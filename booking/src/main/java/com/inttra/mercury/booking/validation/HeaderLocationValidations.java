@@ -126,11 +126,16 @@ public class HeaderLocationValidations {
     // This method will check if the provided locationType is resolved.
     private boolean locationIsResolved(LocationType locationType, ValidationContext context){
 
-        return context.getTransactionLocationAddInfoList()
+        List<LocationAdditionalInfo> locationAdditionalInfos = context.getTransactionLocationAddInfoList()
             .stream()
-            .filter(locationAdditionalInfo -> locationAdditionalInfo != null && locationAdditionalInfo.getLocationType() != null)
-            .filter(locationAdditionalInfo -> (locationAdditionalInfo.getLocationType() == locationType && locationAdditionalInfo.getGeography().getLocationId() != 0))
-            .count() == 1;
+            .filter(locationAdditionalInfo -> locationAdditionalInfo != null
+                    && locationAdditionalInfo.getLocationType() != null
+                    && locationAdditionalInfo.getGeography() != null)
+            .filter(locationAdditionalInfo -> (locationAdditionalInfo.getLocationType() == locationType))
+            .filter(locationAdditionalInfo -> (locationAdditionalInfo.getGeography().getLocationId() != null))
+            .collect(Collectors.toList());
+
+        return  locationAdditionalInfos.size() == 1;
 
     }
 
