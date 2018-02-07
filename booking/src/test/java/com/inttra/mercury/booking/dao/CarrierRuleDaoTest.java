@@ -10,12 +10,23 @@ import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.CarrierRule;
+import com.inttra.mercury.booking.model.Condition;
+import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.util.CollectionSupport;
 
 public class CarrierRuleDaoTest extends AbstractIntegrationTest {
 
 	private CarrierRule newConfiguredValidationRule(String carrierId) {
 
-		CarrierRule rule = new CarrierRule(carrierId, "contractOrTariffNumberRequired");
+		Condition condition0 = new Condition();
+		condition0.setTarget(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID);
+		condition0.setValues(CollectionSupport.set("304030"));
+
+		Condition condition1 = new Condition();
+		condition1.setTarget(ConditionTarget.BOOKER_COMPANY_ID);
+		condition1.setValues(CollectionSupport.set("202", "219", "230"));
+
+		CarrierRule rule = new CarrierRule(carrierId, "contractOrTariffNumberRequired", CollectionSupport.list(condition0, condition1));
 
 		OffsetDateTime now = OffsetDateTime.now();
 
@@ -25,7 +36,7 @@ public class CarrierRuleDaoTest extends AbstractIntegrationTest {
 		a.setCreatedDateUtc(now.toLocalDate());
 		a.setLastModifiedDateUtc(now.toLocalDate());
 		rule.setAudit(a);
-
+		
 		return rule;
 
 	}

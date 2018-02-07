@@ -17,6 +17,9 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.booking.config.BookingConfig;
 
+import io.dropwizard.jetty.HttpConnectorFactory;
+import io.dropwizard.server.DefaultServerFactory;
+
 /**
  * Base class for tests that initializes DynamoDB and Mercury clients via Guice and a Dropwizard
  * config file.
@@ -58,6 +61,14 @@ public class AbstractIntegrationTest {
         ObjectMapper om = io.dropwizard.jackson.Jackson.newObjectMapper(f);
 
         BookingConfig config = om.readValue(new File(filename), BookingConfig.class);
+        
+        // run the started server on random ports so it doesn't
+        // conflict with another server we might have running locally
+        
+        DefaultServerFactory serverFactory = (DefaultServerFactory)config.getServerFactory();
+        serverFactory.getAdminConnectors().forEach(x -> ((HttpConnectorFactory)x).setPort(getAvailablePort()));
+        serverFactory.getApplicationConnectors().forEach(x -> ((HttpConnectorFactory)x).setPort(getAvailablePort()));
+
         config.setRegionEndpoint(String.format("http://localhost:%d", dynamoServerPort));
         config.setSigningRegion("us-west-2");
         config.setEnvironment("AbstractIntegrationTest_");
@@ -72,10 +83,13 @@ public class AbstractIntegrationTest {
 
     }
     
-    static int getAvailablePort() throws Exception {
+    static int getAvailablePort() {
         try (final ServerSocket serverSocket = new ServerSocket(0)) {
             return serverSocket.getLocalPort();
-        } 
+        }
+    	catch (Exception e) {
+    		throw new RuntimeException(e);
+    	}
     }
     
     static void startBookingServer(File config) throws Exception {

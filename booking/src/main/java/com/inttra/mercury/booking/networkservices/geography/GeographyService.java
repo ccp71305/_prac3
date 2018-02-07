@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 
@@ -77,12 +78,19 @@ public class GeographyService {
     @ExternalCall
     public Optional<Country> getCountryById(Integer id) {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
+    	// service returns null if record doesn't exist
     	return Optional.ofNullable(client.get(countryDefinition.getUri() + "/" + id, params, Country.class));
     }
     
     @ExternalCall
     public Optional<Geography> getGeographyById(Integer id) {
-        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
-        return Optional.ofNullable(client.get(geoDefinition.getUri() + "/" + id, params, Geography.class));
+    	final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
+    	// service throws NotFoundException if record doesn't exist
+    	try { 
+    		return Optional.of(client.get(geoDefinition.getUri() + "/search/" + id, params, Geography.class));	
+    	}
+    	catch (NotFoundException e) {
+    		return Optional.empty();
+    	}
     }
 }

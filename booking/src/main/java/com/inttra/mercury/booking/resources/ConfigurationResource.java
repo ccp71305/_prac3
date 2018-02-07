@@ -5,6 +5,7 @@ import java.util.Set;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
+import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
@@ -13,7 +14,6 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -72,9 +72,9 @@ public class ConfigurationResource {
 	@Path("/{carrierId}/rule")
 	public CarrierRule createCarrierRule(@Context SecurityContext secCtx, 
 			@NotNull @NotEmpty @PathParam("carrierId") String carrierId,
-			@NotNull @NotEmpty @QueryParam("ruleName") String ruleName) {
+			@NotNull @Valid CreateCarrierRuleRequest req) {
 		InttraPrincipal actor = (InttraPrincipal)secCtx.getUserPrincipal();
-		return configurationService.createCarrierRule(actor, carrierId, ruleName);
+		return configurationService.createCarrierRule(actor, carrierId, req.getRuleName(), req.getConditions());
 	}
 	
 }
