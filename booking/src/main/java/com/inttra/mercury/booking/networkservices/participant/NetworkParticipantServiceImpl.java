@@ -53,7 +53,8 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return Optional.ofNullable(participants).orElse(Collections.emptyList());
     }
 
-    public Optional<NetworkParticipant> getFromCacheByInttraCompanyId(String inttraCompanyId) {
+    public Optional<NetworkParticipant> getByInttraCompanyIdFromCache(String inttraCompanyId) {
+        // if absent then trigger cache loader to load from network service
         return serviceCache.getValue(inttraCompanyId);
     }
 

@@ -93,8 +93,7 @@ public class ValidationService {
         final Set<PartyRequestParams> partyRequestParams = new HashSet<>();
         partyRequestParams.add(new PartyRequestParams(contract.getBooker(), INTTRA_ALIAS_OWNER));
         partyRequestParams.add(new PartyRequestParams(contract.getCarrier(), contract.getBooker().getPartyId()));
-        partyRequestParams.addAll(Arrays.stream(PartyRole.values())
-                .map(contract::getParty)
+        partyRequestParams.addAll(contract.getParties().stream()
                 .filter(p -> p != null && p.getPartyRole() != PartyRole.Booker && p.getPartyRole() != PartyRole.Carrier)
                 .map(p -> new PartyRequestParams(p, contract.getBooker().getPartyId()))
                 .collect(Collectors.toSet()));

@@ -45,6 +45,9 @@ public interface Contract {
     @JsonIgnore
     public Party getParty(PartyRole partyRole);
 
+    @JsonIgnore
+    public List<? extends Party> getParties();
+
 	@JsonIgnore
     public List<LocationIdentifier>  getTransactionLocationIdentifiers();
 

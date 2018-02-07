@@ -56,7 +56,7 @@ public class NetworkParticipantServiceClient {
   }
 
   public NetworkParticipant getNetworkParticipantByInttraCompanyId(String inttraCompanyId) {
-    return networkParticipantService.getFromCacheByInttraCompanyId(inttraCompanyId).orElse(null);
+    return networkParticipantService.getByInttraCompanyIdFromCache(inttraCompanyId).orElse(null);
   }
 
   public NetworkParticipant getNetworkParticipantByScac(String scac) {
