@@ -23,7 +23,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     private static final String NETWORK_SERVICE_KEY = "network-participants";
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
-    private final ServiceCache<NetworkParticipant> serviceCache;
+    private final ServiceCache<NetworkParticipant> companyIdToParticipantCache;
 
     @Inject
     public NetworkParticipantServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
@@ -31,8 +31,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         this.client = client;
         this.serviceDefinition = serviceDefinition;
         final NetworkParticipantServiceImpl service = this;
-        this.serviceCache = new ServiceCache<>(
-                new CacheLoader<String, Optional<NetworkParticipant>>() {
+        this.companyIdToParticipantCache = new ServiceCache<>(new CacheLoader<String, Optional<NetworkParticipant>>() {
                     @Override
                     public Optional<NetworkParticipant> load(final String key) throws Exception {
                         return service.getByInttraCompanyId(key);
@@ -55,9 +54,10 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
 
     public Optional<NetworkParticipant> getByInttraCompanyIdFromCache(String inttraCompanyId) {
         // if absent then trigger cache loader to load from network service
-        return serviceCache.getValue(inttraCompanyId);
+        return companyIdToParticipantCache.getValue(inttraCompanyId);
     }
 
+    @ExternalCall
     private Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .inttraCompanyId(inttraCompanyId)
