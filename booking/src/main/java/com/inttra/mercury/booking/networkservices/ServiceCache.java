@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.networkservices.participant;
+package com.inttra.mercury.booking.networkservices;
 
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;

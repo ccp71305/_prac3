@@ -13,6 +13,7 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,9 +38,13 @@ public class NetworkParticipantServiceClient {
 
   private final AuthClient authClient;
 
+  private final NetworkParticipantServiceImpl networkParticipantService;
+
   @Inject
   public NetworkParticipantServiceClient(
-      final Client jerseyClient, final ServiceLocator serviceLocator, final AuthClient authClient) {
+      final Client jerseyClient, final ServiceLocator serviceLocator, final AuthClient authClient,
+      final NetworkParticipantServiceImpl networkParticipantService) {
+    this.networkParticipantService = networkParticipantService;
     this.jerseyClient = jerseyClient;
     final ServiceDefinition npService =
         serviceLocator
@@ -51,7 +56,7 @@ public class NetworkParticipantServiceClient {
   }
 
   public NetworkParticipant getNetworkParticipantByInttraCompanyId(String inttraCompanyId) {
-    return getNetworkParticipantById("inttraCompanyId", inttraCompanyId);
+    return networkParticipantService.getFromCacheByInttraCompanyId(inttraCompanyId).orElse(null);
   }
 
   public NetworkParticipant getNetworkParticipantByScac(String scac) {

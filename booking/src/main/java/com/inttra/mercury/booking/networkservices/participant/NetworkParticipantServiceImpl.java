@@ -7,6 +7,7 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.ServiceCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
@@ -52,8 +53,8 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return Optional.ofNullable(participants).orElse(Collections.emptyList());
     }
 
-    public NetworkParticipant getFromCacheByInttraCompanyId(String inttraCompanyId) {
-        return serviceCache.getValue(inttraCompanyId).orElse(null);
+    public Optional<NetworkParticipant> getFromCacheByInttraCompanyId(String inttraCompanyId) {
+        return serviceCache.getValue(inttraCompanyId);
     }
 
     private Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
