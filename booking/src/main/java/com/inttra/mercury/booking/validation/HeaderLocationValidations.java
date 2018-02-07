@@ -143,7 +143,10 @@ public class HeaderLocationValidations {
             .filter(locationAdditionalInfo -> (locationAdditionalInfo.getGeography().getLocationId() != null))
             .collect(Collectors.toList());
 
-        return  locationAdditionalInfos.size() == 1;
+        return  (locationType == LocationType.ProhibitedTransshipmentLocation ||
+            locationType == LocationType.RequestedTransshipmentLocation) ?
+            locationAdditionalInfos.size() > 0 :
+            locationAdditionalInfos.size() == 1;
 
     }
 
