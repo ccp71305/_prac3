@@ -58,7 +58,9 @@ public class GeographyService {
     @ExternalCall
     public Optional<Alias> getByAlias(String alias, int ownerId) {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
-        params.putSingle("ownerId", ownerId);
+        // temp fix to queryparameter issue. network service currently uses ownerid but the QP is named as "participantid",
+        // this will be changed when its fixed in Network services.
+        params.putSingle("participantId", ownerId);
         final Alias al = client.get(geoAliasDefinition.getUri() + "/" + alias,  params , Alias.class);
         return Optional.ofNullable(al);
     }
