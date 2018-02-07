@@ -2,7 +2,11 @@ package com.inttra.mercury.booking.service;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
@@ -14,7 +18,10 @@ import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
 import com.inttra.mercury.booking.dao.CarrierRuleDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.CarrierRule;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 
 public class ConfigurationService {
@@ -23,15 +30,19 @@ public class ConfigurationService {
 	
 	private NetworkParticipantServiceClient networkParticipantServiceClient;
 	
+	private GeographyService geographyService;
+	
 	private CarrierRuleDao carrierRuleDao;
 
 	private ValidationPlanFactory validationPlanFactory;
 	
 	@Inject
 	public ConfigurationService(NetworkParticipantServiceClient networkParticipantServiceClient,
+			GeographyService geographyService,
 			CarrierRuleDao carrierRuleDao,
 			ValidationPlanFactory validationPlanFactory) {
 		this.networkParticipantServiceClient = networkParticipantServiceClient;
+		this.geographyService = geographyService;
 		this.carrierRuleDao = carrierRuleDao;
 		this.validationPlanFactory = validationPlanFactory;
 	}
@@ -53,7 +64,7 @@ public class ConfigurationService {
         return a;
     }
 
-    public CarrierRule createCarrierRule(InttraPrincipal actor, String carrierId, String ruleName) {
+    public CarrierRule createCarrierRule(InttraPrincipal actor, String carrierId, String ruleName, List<Condition> conditions) {
 
     	NetworkParticipant carrier = networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(carrierId);
     	if (carrier == null) {
@@ -63,13 +74,26 @@ public class ConfigurationService {
     	if (!getOptionalValidationRuleNames().contains(ruleName)) {
     		throw new IllegalArgumentException(String.format("No such rule %s", ruleName));
     	}
+    	
+    	if (conditions != null) {
+    		conditions.forEach(this::validateCondition);
+    	}
+    	
+    	CarrierRule configured = new CarrierRule(carrierId, ruleName, conditions);
 
-    	CarrierRule configured = new CarrierRule(carrierId, ruleName);
+    	List<CarrierRule> all = carrierRuleDao.findByCarrierId(carrierId);
 
+    	List<CarrierRule> dups = all
+    			.stream()
+    			.filter(x -> eq(x::getRuleName, configured::getRuleName) && eq(x::getConditions, configured::getConditions))
+    			.collect(Collectors.toList());
+    	
+    	if (dups.size() != 0) {
+    		throw new IllegalArgumentException(String.format("Duplicate of rule %s for carrier %s", dups.get(0).getRuleId(), configured.getCarrierId()));
+    	}
+    	
     	Audit audit = newAudit(actor, OffsetDateTime.now());
-
     	configured.setAudit(audit);
-
     	carrierRuleDao.save(configured);
 
     	logger.info(String.format("Configured rule %s for carrier %s", ruleName, carrierId, configured.getRuleId()));
@@ -77,6 +101,34 @@ public class ConfigurationService {
     	return configured;
 
 	}
+    
+    void validateCondition(Condition ruleCondition) {
+    	Set<String> values = ruleCondition.getValues();
+    	if (values != null && values.size() > 0) {
+    		Consumer<String> f;
+    		switch (ruleCondition.getTarget()) {
+    		case BOOKER_COMPANY_ID:
+    			f = x -> Optional.ofNullable(networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(x))
+    			.orElseThrow(() -> new IllegalArgumentException(String.format("No such booker %s", x)));
+    			break;
+    		case PLACE_OF_RECEIPT_COUNTRY_ID:
+    			f = x -> geographyService.getCountryById(Integer.parseInt(x))
+    			.orElseThrow(() -> new IllegalArgumentException(String.format("No such country %s", x)));
+    			break;
+    		case PLACE_OF_RECEIPT_LOCATION_ID:
+    			f = x -> geographyService.getGeographyById(Integer.parseInt(x))
+    			.orElseThrow(() -> new IllegalArgumentException(String.format("No such location %s", x)));
+    			break;
+    		case CHANNEL:
+    			f = x -> Optional.ofNullable(Channel.valueOf(x))
+    			.orElseThrow(() -> new IllegalArgumentException(String.format("No such channel %s", x)));
+    			break;
+    		default:
+    			throw new IllegalArgumentException(String.format("Unknown rule target %s", ruleCondition.getTarget()));
+    		}
+    		values.forEach(value -> f.accept(value));
+    	}
+    }
     
     public void deleteCarrierRule(InttraPrincipal actor, String carrierId, String ruleId) {
     	
@@ -90,5 +142,13 @@ public class ConfigurationService {
     	logger.info(String.format("Deleted rule %s for carrier %s", configured.getRuleName(), carrierId, configured.getRuleId()));
 
     }
-	
+    
+    static final boolean eq(Supplier<Object> f1, Supplier<Object> f2) {
+    	return f1 != null && f2 != null && eq(f1.get(), f2.get());
+    }
+    
+    static final boolean eq(Object o1, Object o2) {
+    	return o1 != null && o2 != null && o1.equals(o2);
+    }
+    
 }
