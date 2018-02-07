@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.service.cache.NetworkParticipantServiceCache;
 import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
 import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -16,13 +15,10 @@ import javax.inject.Inject;
 public class PlatformService {
 
     private NetworkParticipantServiceClient networkParticipantServiceClient;
-    private final NetworkParticipantServiceCache networkParticipantServiceCache;
 
     @Inject
-    public PlatformService(final NetworkParticipantServiceClient networkParticipantServiceClient,
-                           final NetworkParticipantServiceCache networkParticipantServiceCache) {
+    public PlatformService(final NetworkParticipantServiceClient networkParticipantServiceClient) {
         this.networkParticipantServiceClient = networkParticipantServiceClient;
-        this.networkParticipantServiceCache = networkParticipantServiceCache;
     }
 
     /** Given an InttraPrincipal, return their organization, and parent if present. */
@@ -91,7 +87,7 @@ public class PlatformService {
 
     /** Given an INTTRA ID, resolve it to a network participant. */
     public NetworkParticipant resolveInttraId(String inttraCompanyId) {
-       return networkParticipantServiceCache.getNetworkParticipantByInttraCompanyId(inttraCompanyId).orElse(null);
+       return networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(inttraCompanyId);
     }
 
     /** Indicate whether a shipper or forwarder can book with the indicated carrier. */

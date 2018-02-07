@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.networkservices.participant;
 
+import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
@@ -21,12 +22,21 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     private static final String NETWORK_SERVICE_KEY = "network-participants";
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
+    private final ServiceCache<NetworkParticipant> serviceCache;
 
     @Inject
     public NetworkParticipantServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
                                          final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
+        final NetworkParticipantServiceImpl service = this;
+        this.serviceCache = new ServiceCache<>(
+                new CacheLoader<String, Optional<NetworkParticipant>>() {
+                    @Override
+                    public Optional<NetworkParticipant> load(final String key) throws Exception {
+                        return service.getByInttraCompanyId(key);
+                    }
+                });
     }
 
     @Override
@@ -40,5 +50,26 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
                 new GenericType<List<NetworkParticipant>>() {
                 });
         return Optional.ofNullable(participants).orElse(Collections.emptyList());
+    }
+
+    public NetworkParticipant getFromCacheByInttraCompanyId(String inttraCompanyId) {
+        return serviceCache.getValue(inttraCompanyId).orElse(null);
+    }
+
+    private Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
+        NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+                .inttraCompanyId(inttraCompanyId)
+                .build();
+        List<NetworkParticipant> networkParticipants = this.getNetworkParticipants(query);
+
+        if (networkParticipants == null || networkParticipants.size() == 0) {
+            return Optional.empty();
+        } else if (networkParticipants.size() == 1) {
+            return Optional.ofNullable(networkParticipants.get(0));
+        } else {
+            throw new IllegalStateException(
+                    String.format("Found multiple NetworkParticipant objects with id type %s and id %s", "inttraCompanyId",
+                            inttraCompanyId));
+        }
     }
 }
