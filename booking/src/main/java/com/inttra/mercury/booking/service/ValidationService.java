@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -71,6 +72,11 @@ public class ValidationService {
         if (action == null) {
             throw new IllegalArgumentException(String.format("Can't determine action for contract %s", contract));
         }
+
+        //TODO Remove this once Raghul adds CompanyName to InttraPrincipal.
+        Party actorParty = partyLocator.resolveParty(
+                new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
+        actor.setCompanyName(actorParty.getPartyName());
 
         final String bookerPartyId = contract.getBooker().getPartyId();
         final String carrierPartyId = contract.getCarrier().getPartyId();
