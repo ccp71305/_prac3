@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.outbound.services;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.outbound.model.ResolvedAttributes;
 import com.inttra.mercury.booking.service.BookingAuthorizer;
@@ -18,14 +19,14 @@ import lombok.extern.slf4j.Slf4j;
 
 @Singleton
 @Slf4j
-public class BookingRequestService {
+public class RequestService {
 
     private PlatformService platformService;
     private GeographyService geographyService;
 
 
     @Inject
-    public BookingRequestService(
+    public RequestService(
         PlatformService platformService,
         GeographyService geographyService) {
         this.platformService = platformService;
@@ -35,6 +36,7 @@ public class BookingRequestService {
 
     public void processBookingOutbound(BookingRequestContract inputContract, ResolvedAttributes resolvedAttributes){
 
-        inputContract.getTransactionLocations()
+
     }
+
 }

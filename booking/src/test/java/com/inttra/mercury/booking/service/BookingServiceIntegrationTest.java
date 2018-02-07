@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.service;
 
 
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.resources.BookingView;

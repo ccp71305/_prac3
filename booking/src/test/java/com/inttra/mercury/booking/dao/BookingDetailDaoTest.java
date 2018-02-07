@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.dao;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -16,7 +18,6 @@ import com.inttra.mercury.booking.model.BookingConfirmContract;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
@@ -88,8 +89,8 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         requestContract.setShipmentId(shipmentId);
         requestContract.setInttraReference(bookingId);
         requestContract.setBookingState(BookingRequestStateType.BookingRequest);
-        requestContract.getParties().add(new BRTransactionParty(carrierId, BRTransactionPartyRole.Carrier));
-        requestContract.getParties().add(new BRTransactionParty(bookerId, BRTransactionPartyRole.Booker));
+        requestContract.getParties().add(new TransactionParty(carrierId, PartyRole.Carrier));
+        requestContract.getParties().add(new TransactionParty(bookerId, PartyRole.Booker));
 
 
 

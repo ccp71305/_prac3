@@ -1,36 +1,37 @@
 package com.inttra.mercury.booking.outbound.resources;
 
+import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.outbound.model.ResolvedAttributes;
-import com.inttra.mercury.booking.outbound.services.BookingRequestService;
+import com.inttra.mercury.booking.outbound.services.RequestService;
 import javax.inject.Inject;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
-import javax.ws.rs.Produces;
 import javax.ws.rs.container.AsyncResponse;
 import javax.ws.rs.container.Suspended;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import org.glassfish.jersey.server.ManagedAsync;
 
-@Path("/Outbound/BookingRequest")
+@Path("/Outbound")
 @Consumes(MediaType.APPLICATION_JSON)
-public class BookingRequestResource {
+public class RequestResource {
 
-    private BookingRequestService bookingRequestService;
+    private RequestService requestService;
 
     @Inject
-    public BookingRequestResource(BookingRequestService bookingRequestService) {
-        this.bookingRequestService = bookingRequestService;
+    public RequestResource(RequestService requestService) {
+        this.requestService = requestService;
     }
 
 
+    @Timed
     @POST
-    @Path("Process")
+    @Path("/ProcessRequest")
     @ManagedAsync
     void ProcessBookingOutbound(BookingRequestContract inputContract, ResolvedAttributes resolvedAttributes, @Suspended final AsyncResponse asyncResponse){
         asyncResponse.resume(Response.ok().build());
-        bookingRequestService.processBookingOutbound(inputContract,resolvedAttributes);
+        requestService.processBookingOutbound(inputContract,resolvedAttributes);
     }
 }

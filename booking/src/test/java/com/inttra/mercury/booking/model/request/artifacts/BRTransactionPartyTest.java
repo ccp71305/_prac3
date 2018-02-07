@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.model.request.artifacts;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
@@ -28,45 +29,45 @@ public class BRTransactionPartyTest {
 
   @Test
   public void getPartyINTTRACompanyId() {
-    BRTransactionParty brTransactionParty = new BRTransactionParty();
+    TransactionParty brTransactionParty = new TransactionParty();
     brTransactionParty.setPartyINTTRACompanyId(TestSupport.genRandomString("",36));
-    Set<ConstraintViolation<BRTransactionParty>> constraintViolations = validator.validate(brTransactionParty);
+    Set<ConstraintViolation<TransactionParty>> constraintViolations = validator.validate(brTransactionParty);
     Assert.assertEquals(1,constraintViolations.size());
     Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("partyINTTRACompanyId"));
   }
 
   @Test
   public void getPartyAlias() {
-      BRTransactionParty brTransactionParty = new BRTransactionParty();
+      TransactionParty brTransactionParty = new TransactionParty();
       brTransactionParty.setPartyAlias(TestSupport.genRandomString("",36));
-      Set<ConstraintViolation<BRTransactionParty>> constraintViolations = validator.validate(brTransactionParty);
+      Set<ConstraintViolation<TransactionParty>> constraintViolations = validator.validate(brTransactionParty);
       Assert.assertEquals(1,constraintViolations.size());
       Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("partyAlias"));
   }
 
   @Test
   public void getPartyName() {
-      BRTransactionParty brTransactionParty = new BRTransactionParty();
+      TransactionParty brTransactionParty = new TransactionParty();
       brTransactionParty.setPartyName(TestSupport.genRandomString("",36));
-      Set<ConstraintViolation<BRTransactionParty>> constraintViolations = validator.validate(brTransactionParty);
+      Set<ConstraintViolation<TransactionParty>> constraintViolations = validator.validate(brTransactionParty);
       Assert.assertEquals(1,constraintViolations.size());
       Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("partyName"));
   }
 
   @Test
   public void getDunsNumber() {
-      BRTransactionParty brTransactionParty = new BRTransactionParty();
+      TransactionParty brTransactionParty = new TransactionParty();
       brTransactionParty.setDunsNumber(TestSupport.genRandomString("",36));
-      Set<ConstraintViolation<BRTransactionParty>> constraintViolations = validator.validate(brTransactionParty);
+      Set<ConstraintViolation<TransactionParty>> constraintViolations = validator.validate(brTransactionParty);
       Assert.assertEquals(1,constraintViolations.size());
       Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("dunsNumber"));
   }
 
   @Test
   public void getPassThroughCode() {
-      BRTransactionParty brTransactionParty = new BRTransactionParty();
+      TransactionParty brTransactionParty = new TransactionParty();
       brTransactionParty.setPassThroughCode(TestSupport.genRandomString("",36));
-      Set<ConstraintViolation<BRTransactionParty>> constraintViolations = validator.validate(brTransactionParty);
+      Set<ConstraintViolation<TransactionParty>> constraintViolations = validator.validate(brTransactionParty);
       Assert.assertEquals(1,constraintViolations.size());
       Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("passThroughCode"));
   }

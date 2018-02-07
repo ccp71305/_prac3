@@ -2,7 +2,8 @@ package com.inttra.mercury.booking.util;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import java.util.Locale;
@@ -73,8 +74,8 @@ public class MessageSupportTest {
         MessageSupport messages = new MessageSupport("MessageSupportTest");
 
         BookingRequestContract input = new BookingRequestContract();
-        BRTransactionParty transactionParty = new BRTransactionParty();
-        transactionParty.setRole(BRTransactionPartyRole.Carrier);
+        TransactionParty transactionParty = new TransactionParty();
+        transactionParty.setRole(PartyRole.Carrier);
         transactionParty.setPartyINTTRACompanyId("800000");
         input.addTransactionParty(transactionParty);
         input.setInttraReference("12345");

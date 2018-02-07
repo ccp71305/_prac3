@@ -12,7 +12,6 @@ import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -59,14 +58,14 @@ public class PartyValidationsTest {
 
   @Test
   public void checkBookerExists() {
-    List<BRTransactionParty> brTransactionParties = new ArrayList<>();
-    BRTransactionParty shipper = new BRTransactionParty();
-    shipper.setRole(BRTransactionPartyRole.Shipper);
+    List<TransactionParty> brTransactionParties = new ArrayList<>();
+      TransactionParty shipper = new TransactionParty();
+    shipper.setRole(PartyRole.Shipper);
     shipper.setPartyName("TestBooker2");
     brTransactionParties.add(shipper);
 
-    BRTransactionParty carrier = new BRTransactionParty();
-    carrier.setRole(BRTransactionPartyRole.Carrier);
+      TransactionParty carrier = new TransactionParty();
+    carrier.setRole(PartyRole.Carrier);
     carrier.setPartyName("TestBooker1");
     brTransactionParties.add(carrier);
 
@@ -81,14 +80,14 @@ public class PartyValidationsTest {
 
   @Test
   public void checkCarrierExists() {
-    List<BRTransactionParty> brTransactionParties = new ArrayList<>();
-    BRTransactionParty shipper = new BRTransactionParty();
-    shipper.setRole(BRTransactionPartyRole.Shipper);
+    List<TransactionParty> brTransactionParties = new ArrayList<>();
+      TransactionParty shipper = new TransactionParty();
+    shipper.setRole(PartyRole.Shipper);
     shipper.setPartyName("TestBooker2");
     brTransactionParties.add(shipper);
 
-    BRTransactionParty booker = new BRTransactionParty();
-    booker.setRole(BRTransactionPartyRole.Booker);
+      TransactionParty booker = new TransactionParty();
+    booker.setRole(PartyRole.Booker);
     booker.setPartyName("TestBooker1");
     brTransactionParties.add(booker);
 
@@ -103,14 +102,14 @@ public class PartyValidationsTest {
 
   @Test
   public void checkPartyRoleCount() {
-    List<BRTransactionParty> brTransactionParties = new ArrayList<>();
-    BRTransactionParty booker2 = new BRTransactionParty();
-    booker2.setRole(BRTransactionPartyRole.Booker);
+    List<TransactionParty> brTransactionParties = new ArrayList<>();
+      TransactionParty booker2 = new TransactionParty();
+    booker2.setRole(PartyRole.Booker);
     booker2.setPartyName("TestBooker2");
     brTransactionParties.add(booker2);
 
-    BRTransactionParty booker1 = new BRTransactionParty();
-    booker1.setRole(BRTransactionPartyRole.Booker);
+      TransactionParty booker1 = new TransactionParty();
+    booker1.setRole(PartyRole.Booker);
     booker1.setPartyName("TestBooker1");
     brTransactionParties.add(booker1);
 
@@ -168,14 +167,14 @@ public class PartyValidationsTest {
 
   @Test
   public void checkShipperFreightForwarderExists() {
-    List<BRTransactionParty> brTransactionParties = new ArrayList<>();
-    BRTransactionParty booker = new BRTransactionParty();
-    booker.setRole(BRTransactionPartyRole.Booker);
+    List<TransactionParty> brTransactionParties = new ArrayList<>();
+      TransactionParty booker = new TransactionParty();
+    booker.setRole(PartyRole.Booker);
     booker.setPartyName("TestBooker2");
     brTransactionParties.add(booker);
 
-    BRTransactionParty carrier = new BRTransactionParty();
-    carrier.setRole(BRTransactionPartyRole.Carrier);
+      TransactionParty carrier = new TransactionParty();
+    carrier.setRole(PartyRole.Carrier);
     carrier.setPartyName("TestCarrier1");
     brTransactionParties.add(carrier);
     bookingRequestContract.setParties(brTransactionParties);
@@ -190,14 +189,14 @@ public class PartyValidationsTest {
 
   @Test
   public void checkShipperFreightForwarderPartyId() {
-    List<BRTransactionParty> brTransactionParties = new ArrayList<>();
-    BRTransactionParty shipper = new BRTransactionParty();
-    shipper.setRole(BRTransactionPartyRole.Shipper);
+    List<TransactionParty> brTransactionParties = new ArrayList<>();
+      TransactionParty shipper = new TransactionParty();
+    shipper.setRole(PartyRole.Shipper);
     shipper.setPartyName("TestShipper");
     brTransactionParties.add(shipper);
 
-    BRTransactionParty forwarder = new BRTransactionParty();
-    forwarder.setRole(BRTransactionPartyRole.Forwarder);
+      TransactionParty forwarder = new TransactionParty();
+    forwarder.setRole(PartyRole.Forwarder);
     forwarder.setPartyName("TestForwarder");
     brTransactionParties.add(forwarder);
     bookingRequestContract.setParties(brTransactionParties);
