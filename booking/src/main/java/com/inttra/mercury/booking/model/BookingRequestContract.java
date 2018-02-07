@@ -28,7 +28,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
@@ -143,7 +142,7 @@ public class BookingRequestContract implements Contract {
 
     @Valid
     @JsonProperty
-    private List<BRTransactionParty> parties = new ArrayList<BRTransactionParty>();
+    private List<TransactionParty> parties = new ArrayList<TransactionParty>();
 
     @Valid
     @JsonProperty
@@ -162,7 +161,7 @@ public class BookingRequestContract implements Contract {
 
     @DynamoDBIgnore
     @JsonIgnore
-    public Optional<BRTransactionParty> getSinglePartyOfType(PartyRole pr) {
+    public Optional<TransactionParty> getSinglePartyOfType(PartyRole pr) {
         return this.getParties().stream().filter(x -> x.getPartyRole() == pr).findFirst();
     }
 
@@ -199,7 +198,7 @@ public class BookingRequestContract implements Contract {
     @DynamoDBIgnore
     @JsonIgnore
     public Party getCarrier() {
-        Optional<BRTransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
+        Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
         if (party.isPresent()) {
             return party.get();
         }
@@ -209,7 +208,7 @@ public class BookingRequestContract implements Contract {
     @DynamoDBIgnore
     @JsonIgnore
     public Party getBooker() {
-        Optional<BRTransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
+        Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
         if (party.isPresent()) {
             return party.get();
         }
@@ -226,7 +225,7 @@ public class BookingRequestContract implements Contract {
 
     @DynamoDBIgnore
     @JsonIgnore
-    public List<BRTransactionParty> getPartyList()
+    public List<TransactionParty> getPartyList()
     {
         return this.getParties();
     }
@@ -253,9 +252,9 @@ public class BookingRequestContract implements Contract {
         this.references.add(reference);
     }
 
-    public void addTransactionParty(BRTransactionParty transactionParty) {
+    public void addTransactionParty(TransactionParty transactionParty) {
         if (this.parties == null) {
-            this.parties = new ArrayList<BRTransactionParty>();
+            this.parties = new ArrayList<TransactionParty>();
         }
         this.parties.add(transactionParty);
     }
@@ -316,33 +315,16 @@ public class BookingRequestContract implements Contract {
     @JsonIgnore
     @DynamoDBIgnore
     public List<TransactionParty> getTransactionParties() {
-        return this.parties.stream().map(party -> getTransactionParty(party)).collect(Collectors.toList());
+        return this.parties;
     }
 
     @DynamoDBIgnore
     @JsonIgnore
     public Party getParty(PartyRole partyRole) {
-        Optional<BRTransactionParty> party = getSinglePartyOfType(partyRole);
+        Optional<TransactionParty> party = getSinglePartyOfType(partyRole);
         if (party.isPresent()) {
             return party.get();
         }
         return null;
-    }
-
-    @JsonIgnore
-    @DynamoDBIgnore
-    private TransactionParty getTransactionParty(BRTransactionParty requestParty){
-        TransactionParty resultParty = new TransactionParty(
-            requestParty.getPartyRole().toString(),
-            requestParty.getPartyINTTRACompanyId(),
-            requestParty.getPartyAlias(),
-            requestParty.getPartyName(),
-            requestParty.getDunsNumber(),
-            requestParty.getPassThroughCode(),
-            requestParty.getAddress(),
-            requestParty.getContacts()
-        );
-
-        return resultParty;
     }
 }

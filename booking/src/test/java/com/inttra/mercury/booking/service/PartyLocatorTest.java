@@ -3,7 +3,8 @@ package com.inttra.mercury.booking.service;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.model.Party;
 import org.mockito.Mockito;
@@ -22,8 +23,8 @@ public class PartyLocatorTest {
             .thenReturn(new NetworkParticipant(0, carrierId, carrierId, null));
 
         BookingRequestContract input = new BookingRequestContract();
-        BRTransactionParty transactionParty = new BRTransactionParty();
-        transactionParty.setRole(BRTransactionPartyRole.Carrier);
+        TransactionParty transactionParty = new TransactionParty();
+        transactionParty.setPartyRole(PartyRole.Carrier.toString());
         transactionParty.setPartyINTTRACompanyId(carrierId);
         input.addTransactionParty(transactionParty);
 
@@ -48,8 +49,8 @@ public class PartyLocatorTest {
         Mockito.when(platformService.resolveInttraId(Mockito.eq(carrierId))).thenReturn(null);
 
         BookingRequestContract input = new BookingRequestContract();
-        BRTransactionParty transactionParty = new BRTransactionParty();
-        transactionParty.setRole(BRTransactionPartyRole.Carrier);
+        TransactionParty transactionParty = new TransactionParty();
+        transactionParty.setRole(PartyRole.Carrier);
         transactionParty.setPartyINTTRACompanyId(carrierId);
         input.addTransactionParty(transactionParty);
 
@@ -71,12 +72,12 @@ public class PartyLocatorTest {
 
         BookingRequestContract input = new BookingRequestContract();
 
-        BRTransactionParty transactionParty = new BRTransactionParty();
-        transactionParty.setRole(BRTransactionPartyRole.Carrier);
+        TransactionParty transactionParty = new TransactionParty();
+        transactionParty.setRole(PartyRole.Carrier);
         transactionParty.setPartyAlias(carrierAlias);
 
-        BRTransactionParty transactionParty2 = new BRTransactionParty();
-        transactionParty2.setRole(BRTransactionPartyRole.Booker);
+        TransactionParty transactionParty2 = new TransactionParty();
+        transactionParty2.setRole(PartyRole.Booker);
         transactionParty2.setPartyINTTRACompanyId(aliasOwner);
         input.addTransactionParty(transactionParty);
 
@@ -96,8 +97,8 @@ public class PartyLocatorTest {
             .thenReturn(new NetworkParticipant(0, carrierId, carrierId, null));
 
         BookingRequestContract input = new BookingRequestContract();
-        BRTransactionParty transactionParty = new BRTransactionParty();
-        transactionParty.setRole(BRTransactionPartyRole.Carrier);
+        TransactionParty transactionParty = new TransactionParty();
+        transactionParty.setRole(PartyRole.Carrier);
         transactionParty.setPartyAlias(carrierScac);
         input.addTransactionParty(transactionParty);
 
@@ -128,8 +129,8 @@ public class PartyLocatorTest {
             .thenReturn(new NetworkParticipant(1, carrierId, carrierId, null));
 
 
-        BRTransactionParty transactionParty = new BRTransactionParty();
-        transactionParty.setRole(BRTransactionPartyRole.Carrier);
+        TransactionParty transactionParty = new TransactionParty();
+        transactionParty.setRole(PartyRole.Carrier);
         transactionParty.setPartyAlias(carrierAlias);
 
 

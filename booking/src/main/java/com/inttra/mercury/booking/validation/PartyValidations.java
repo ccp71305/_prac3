@@ -9,7 +9,6 @@ import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
 
@@ -111,16 +110,14 @@ public class PartyValidations {
   }
 
   // get count per role
-  private long getPartyCount(List<BRTransactionParty> parties, PartyRole partyRole) {
+  private long getPartyCount(List<TransactionParty> parties, PartyRole partyRole) {
     return parties.stream().filter(p -> p.getPartyRole() == partyRole).count();
   }
 
   // Rule - 221030 -- Booker  mandatory check
   public List<ValidationError> checkBookerExists(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
-    BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
-
-    List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
+    List<TransactionParty> parties = contract.getTransactionParties();
     if (parties.stream().noneMatch(f -> f.getPartyRole() == Booker)) {
       errors.add(
           new ValidationError(
@@ -132,9 +129,8 @@ public class PartyValidations {
   // Rule - 215053 - carrier mandatory check
   public List<ValidationError> checkCarrierExists(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
-    BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
 
-    List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
+    List<TransactionParty> parties = contract.getTransactionParties();
     if (parties.stream().noneMatch(f -> f.getPartyRole() == Carrier)) {
       errors.add(
           new ValidationError(
@@ -147,9 +143,8 @@ public class PartyValidations {
   public List<ValidationError> checkShipperFreightForwarderExists(
       Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
-    BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
 
-    List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
+    List<TransactionParty> parties = contract.getTransactionParties();
     long shipperCount = parties.stream().filter(f -> f.getPartyRole() == Shipper).count();
     long freightForwarderCount =
         parties.stream().filter(f -> f.getPartyRole() == Forwarder).count();
@@ -167,14 +162,13 @@ public class PartyValidations {
   public List<ValidationError> checkShipperFreightForwarderPartyId(
       Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
-    BookingRequestContract bookingRequestContract = ((BookingRequestContract) contract);
 
-    List<BRTransactionParty> parties = bookingRequestContract.getPartyList();
-    BRTransactionParty shipper =
+    List<TransactionParty> parties = contract.getTransactionParties();
+      TransactionParty shipper =
         parties.stream().filter(f -> f.getPartyRole() == Shipper).findFirst().orElse(null);
-    BRTransactionParty forwarder =
+      TransactionParty forwarder =
         parties.stream().filter(f -> f.getPartyRole() == Forwarder).findFirst().orElse(null);
-    if (bookingRequestContract.getBookingStateValue() != BookingState.CANCEL) {
+
       if ((shipper == null
               || ((shipper.getPartyINTTRACompanyId() == null
                       || shipper.getPartyINTTRACompanyId().isEmpty())
@@ -187,7 +181,7 @@ public class PartyValidations {
             new ValidationError(
                 "PV-10", messages.resolveMessage("PV-10", MessageSupport.newELContext())));
       }
-    }
+
 
     return errors;
   }

@@ -33,7 +33,6 @@ import com.inttra.mercury.booking.model.confirmation.artifacts.BCTransactionPart
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -375,7 +374,9 @@ public class BookingConfirmContract implements Contract {
             requestParty.getDunsNumber(),
             requestParty.getPassThroughCode(),
             requestParty.getAddress(),
-            requestParty.getContacts()
+            requestParty.getContacts(),
+            null,
+            null
         );
 
         return resultParty;

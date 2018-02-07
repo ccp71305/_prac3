@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.enrichment;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,7 +18,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifie
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionParty;
 import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -42,8 +43,8 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       BRTransactionLocation location2 = (BRTransactionLocation)TestSupport.getObject(BRTransactionLocation.class);
       location2.setIdentifierType(LocationIdentifierType.PartnerAlias);
       location2.setIdentifierValue(partnerAlias);
-      BRTransactionParty transactionParty = new BRTransactionParty();
-      transactionParty.setRole(BRTransactionPartyRole.Booker);
+      TransactionParty transactionParty = new TransactionParty();
+      transactionParty.setRole(PartyRole.Booker);
       transactionParty.setPartyINTTRACompanyId(partyID);
 
       BookingRequestContract bookingRequest = new BookingRequestContract();
