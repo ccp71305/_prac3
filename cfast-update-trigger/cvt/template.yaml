@@ -18,12 +18,12 @@ Resources:
         ContractUpdateEvent:
           Type: DynamoDB
           Properties:
-            Stream: TOBEADDED
+            Stream: arn:aws:dynamodb:us-east-1:642960533737:table/inttra2_test_cfast_contract/stream/2018-02-06T19:56:54.724
             StartingPosition: TRIM_HORIZON
             BatchSize: 10
         ForecastUpdateEvent:
           Type: DynamoDB
           Properties:
-            Stream: TOBEADDED
+            Stream: arn:aws:dynamodb:us-east-1:642960533737:table/inttra2_test_cfast_forecast_allocations/stream/2018-02-06T19:55:54.542
             StartingPosition: TRIM_HORIZON
             BatchSize: 10
