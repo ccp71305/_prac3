@@ -115,11 +115,11 @@ public class ValidationService {
         }
         return resolvedParty;
     }
-}
 
-@AllArgsConstructor
-@Data
-class PartyRequestParams {
-    private Party party;
-    private String ownerInttraCompanyId;
+    @AllArgsConstructor
+    @Data
+    private static class PartyRequestParams {
+        private Party party;
+        private String ownerInttraCompanyId;
+    }
 }
