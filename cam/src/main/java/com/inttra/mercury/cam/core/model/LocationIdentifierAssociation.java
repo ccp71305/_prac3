@@ -13,4 +13,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class LocationIdentifierAssociation {
     private String value;
+
+    private int locationId;
+
+    private boolean active;
 }

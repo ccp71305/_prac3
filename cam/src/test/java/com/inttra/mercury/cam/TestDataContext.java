@@ -67,6 +67,7 @@ public abstract class TestDataContext {
     protected static final String MAERSK_SCAC = "MAEU";
     protected static final int MAERSK_SERVICE_ID = 242;
     protected static final String MAERSK_SERVICE_NAME = "Amazonia Caribbean Express - Southbound";
+    protected static final String MAERSK_TRADE_LANE = "AS-OC";
     protected static final int MAERSK_INTTRA_ID = 800000;
     protected static final int JAS_INTTRA_ID = 896990;
     protected static final int GLOBAL_PARTICIPANT_ID = 190;
@@ -207,6 +208,7 @@ public abstract class TestDataContext {
                 .functions(singletonList(LocationFunction.builder()
                         .functionCode(LocationFunction.Code.SEAPORT)
                         .build()))
+                .identifierAssociations(emptyList())
                 .unLocode(USNYC_UNLOCODE)
                 .build();
         Geography locationNingboLishe = Geography.builder()
@@ -216,6 +218,7 @@ public abstract class TestDataContext {
                 .functions(singletonList(LocationFunction.builder()
                         .functionCode(LocationFunction.Code.SEAPORT)
                         .build()))
+                .identifierAssociations(emptyList())
                 .unLocode(CNNGB_UNLOCODE)
                 .build();
 
@@ -294,10 +297,14 @@ public abstract class TestDataContext {
         maerskService.setPorts(asList(carrierServicePort1, carrierServicePort2));
 
         given(carrierServiceClientMock.getServiceById(MAERSK_SERVICE_ID)).willReturn(Optional.of(maerskService));
+        given(carrierServiceClientMock.getPorts(MAERSK_SERVICE_ID, MAERSK_TRADE_LANE))
+                .willReturn(asList(
+                        new CarrierServicePort(MAERSK_SERVICE_ID, 1),
+                        new CarrierServicePort(MAERSK_SERVICE_ID, 2)));
 
         given(carrierServiceClientMock.findServicesBy(eq(MAERSK_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(MAERSK_SERVICE_NAME))).willReturn(singletonList(maerskService));
         given(carrierServiceClientMock.findServicesBy(eq(CMA_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(cmaServiceName))).willReturn(singletonList(cmaService));
         given(carrierServiceClientMock.getTradeLane(eq(MAERSK_SERVICE_ID), anyInt()))
-                .willReturn(Optional.of(new TradeLane("AS-OC", "Asia - Oceania")));
+                .willReturn(Optional.of(new TradeLane(MAERSK_TRADE_LANE, "Asia - Oceania")));
     }
 }

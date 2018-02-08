@@ -66,6 +66,10 @@ public class SupplyService {
         return supplies;
     }
 
+    public List<Supply> find(Integer inttraCompanyId, YearAndWeek week) throws NetworkParticipantNotFoundException {
+        return find(inttraCompanyId, week, week);
+    }
+
     public List<Supply> save(MultiSupply multiSupply) throws ValidationException, NetworkParticipantNotFoundException {
         final MultiSupplyExternalData collectedData = supplyExternalDataCollector.collectData(multiSupply);
         supplyExternalDataValidator.validate(multiSupply, collectedData);

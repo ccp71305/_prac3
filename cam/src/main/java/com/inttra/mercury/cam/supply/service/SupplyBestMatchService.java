@@ -1,74 +1,69 @@
 package com.inttra.mercury.cam.supply.service;
 
-import com.inttra.mercury.cam.core.model.RateType;
-import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
-import com.inttra.mercury.cam.core.service.external.CachingCarrierServicePortsService;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
-import com.inttra.mercury.cam.supply.model.MatchedSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
-import com.inttra.mercury.cam.supply.search.SeaportPredicate;
 import com.inttra.mercury.cam.supply.search.SearchResultsSortComparator;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.Set;
+
+import static java.util.stream.Collectors.toList;
 
 @Singleton
 public class SupplyBestMatchService {
     private final SupplyService supplyService;
-    private final CachingCarrierServicePortsService cachingServicePortsService;
-    private final SearchResultsSortComparator sortingComparator = new SearchResultsSortComparator();
+    private final SearchResultsSortComparator sortingComparator;
+    private final LocationHelper locationHelper;
+    private final SupplyByPreferenceMatcher supplyMatcher;
 
     @Inject
-    public SupplyBestMatchService(SupplyService supplyService, CachingCarrierServicePortsService cachingServicePortsService) {
+    public SupplyBestMatchService(SupplyService supplyService,
+                                  LocationHelper locationHelper,
+                                  SupplyByPreferenceMatcher supplyMatcher,
+                                  SearchResultsSortComparator sortingComparator) {
         this.supplyService = supplyService;
-        this.cachingServicePortsService = cachingServicePortsService;
+        this.locationHelper = locationHelper;
+        this.supplyMatcher = supplyMatcher;
+        this.sortingComparator = sortingComparator;
     }
 
-    public MatchedSupply findMatchedSupplies(int inttraCompanyId, Forecast forecast) {
+    public Map<AllocationPreference, List<Supply>> findMatchingSupplies(int inttraCompanyId, Forecast forecast) {
         final YearAndWeek yearAndWeek = YearAndWeek.valueOf(forecast.getYearAndWeek());
 
-        final List<Supply> matchedSuppliesByWeek = supplyService.find(inttraCompanyId, yearAndWeek, yearAndWeek);
-        return findMatchedSupplies(matchedSuppliesByWeek, forecast);
-    }
+        final List<Supply> supplies = supplyService.find(inttraCompanyId, yearAndWeek);
+        final List<Supply> filteredByPortOfLoad = filterByPortOfLoad(forecast, supplies);
 
-    MatchedSupply findMatchedSupplies(final List<Supply> supplies,
-                                      final Forecast forecast) {
-        final Seaport portOfLoad = forecast.getDetails().getPortOfLoad();
         final List<AllocationPreference> allocationPreferences = forecast.getDetails().getAllocationPreferences();
 
-        final List<Supply> matchedSuppliesByPortOfLoad = supplies.stream()
-                .filter(new SeaportPredicate(cachingServicePortsService, portOfLoad.getLocationId(), false))
-                .collect(Collectors.toList());
+        Map<AllocationPreference, List<Supply>> matchedSupplies = new LinkedHashMap<>();
 
-        final List<List<Supply>> matchedSuppliesByAllocationPreferences = allocationPreferences.stream()
-                .map(allocationPreference -> {
-                    final List<Supply> matchedSupplies = filterByAllocationPreference(allocationPreference, matchedSuppliesByPortOfLoad);
+        allocationPreferences.forEach(allocationPreference -> {
+            List<Supply> matchedByPreference = filteredByPortOfLoad.stream()
+                    .filter(supply -> supplyMatcher.isMatching(allocationPreference, supply))
+                    .sorted(sortingComparator)
+                    .collect(toList());
 
-                    // Remove supplies already matched so that no duplicate supplies for next allocation preference
-                    matchedSuppliesByPortOfLoad.removeAll(matchedSupplies);
-                    return matchedSupplies;
-                }).collect(Collectors.toList());
-        return MatchedSupply.builder()
-                .allocationPreferenceMatches(matchedSuppliesByAllocationPreferences)
-                .build();
+            matchedSupplies.put(allocationPreference, matchedByPreference);
+            filteredByPortOfLoad.removeAll(matchedByPreference);
+        });
+
+        return matchedSupplies;
     }
 
-    private List<Supply> filterByAllocationPreference(AllocationPreference allocationPreference, List<Supply> supplies) {
-        final RateType rateType = allocationPreference.getRateType();
-        final Integer carrierParticipantId = allocationPreference.getCarrierParticipantId();
-        final String contractId = allocationPreference.getContractId();
-        final Integer serviceId = allocationPreference.getServiceId();
-
-        return supplies.stream()
-                .filter(s -> rateType == s.getRateType())
-                .filter(s -> carrierParticipantId == null || carrierParticipantId.equals(s.getDetails().getCarrierParticipantId()))
-                .filter(s -> contractId == null || contractId.equals(s.getDetails().getContractId()))
-                .filter(s -> serviceId == null || serviceId.equals(s.getDetails().getServiceId()))
-                .sorted(sortingComparator)
-                .collect(Collectors.toList());
+    private List<Supply> filterByPortOfLoad(Forecast forecast, List<Supply> filteredByWeek) {
+        return filteredByWeek.stream()
+                .filter(supply -> {
+                    Set<Integer> supplyLocations = locationHelper.getPortOfLoadLocations(supply);
+                    Set<Integer> forecastLocations = locationHelper.getPortOfLoadLocations(forecast);
+                    return supplyLocations.stream().anyMatch(forecastLocations::contains);
+                })
+                .collect(toList());
     }
+
 }

@@ -1,0 +1,41 @@
+{
+  "allocationPreferenceMatches": [
+    [
+      {
+        "uniqueId": "$IGNORED$",
+        "globalParticipantId": 190,
+        "yearAndWeek": 201747,
+        "details": {
+          "carrierParticipantId": 120,
+          "contractId": "119|1CONTRACT112|17178|17543",
+          "contractFrom": "2017-01-12",
+          "contractUntil": "2018-01-12",
+          "tradeLane": "AS-OC",
+          "serviceId": 242
+        },
+        "rateType": "NAC",
+        "teuQuantity": 0,
+        "teuAllocated": 0,
+        "teuRemaining": 0,
+        "version": 1
+      }
+    ],
+    [
+      {
+        "uniqueId": "$IGNORED$",
+        "globalParticipantId": 190,
+        "yearAndWeek": 201747,
+        "details": {
+          "carrierParticipantId": 120,
+          "tradeLane": "AS-OC",
+          "serviceId": 242
+        },
+        "rateType": "FAK",
+        "teuQuantity": 0,
+        "teuAllocated": 0,
+        "teuRemaining": 0,
+        "version": 1
+      }
+    ]
+  ]
+}
