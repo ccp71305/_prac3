@@ -84,6 +84,10 @@ public class BookingDetail implements Versioned, Auditable, Expires {
 
     @DynamoDBAttribute
     private String bookerName;
+    
+    @DynamoDBAttribute
+    @DynamoDBTypeConvertedEnum
+    private Channel channel;
 
 	public BookingDetail(String bookingId, Contract payload, Date expiresOn) {
 		this.bookingId = bookingId;
