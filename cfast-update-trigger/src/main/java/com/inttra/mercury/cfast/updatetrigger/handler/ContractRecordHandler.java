@@ -8,6 +8,7 @@ import com.inttra.mercury.cfast.updatetrigger.handler.model.ContractItemAttribut
 import com.inttra.mercury.cfast.updatetrigger.handler.model.CustomerReference;
 import com.inttra.mercury.cfast.updatetrigger.handler.model.ModifiedItem;
 import com.inttra.mercury.cfast.updatetrigger.handler.repository.CustomerReferenceRepository;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static com.inttra.mercury.cfast.updatetrigger.handler.ItemUtil.getCreatedItems;
 import static com.inttra.mercury.cfast.updatetrigger.handler.ItemUtil.getModifiedItems;
@@ -85,7 +87,16 @@ public class ContractRecordHandler implements StreamRecordHandler {
     private Set<String> getCustomerKeys(Item item) {
         List<Map<String, Object>> commitments = item.getList(ContractItemAttribute.COMMITMENTS);
         return commitments.stream()
-                .map(commitment -> (String) commitment.get(ContractItemAttribute.CUSTOMER_KEY))
+                .flatMap(commitment -> {
+                    List<Map<String, Object>> customers = (List<Map<String, Object>>) commitment.get(ContractItemAttribute.CUSTOMERS);
+                    String oldCustomer = (String) commitment.get(ContractItemAttribute.OLD_CUSTOMER_KEY);
+                    if (customers != null && !customers.isEmpty()) {
+                        return customers.stream().map(account -> (String) account.get(ContractItemAttribute.CUSTOMER_KEY));
+                    } else if (StringUtils.isNotBlank(oldCustomer)) {
+                        return Stream.of(oldCustomer);
+                    }
+                    return Stream.empty();
+                })
                 .filter(Objects::nonNull)
                 .collect(toSet());
     }

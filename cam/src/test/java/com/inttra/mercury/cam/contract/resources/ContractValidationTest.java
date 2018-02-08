@@ -1,9 +1,11 @@
 package com.inttra.mercury.cam.contract.resources;
 
 import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.cam.contract.model.Account;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.ValidationTestBase;
+import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.RateType;
 import org.junit.Test;
 
@@ -13,6 +15,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -122,10 +126,23 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError(
-                "effectiveDateUntilPresent",
-                "Effective Until cannot be blank when Effective From is present."
+        assertThat(validationErrors).contains(new ValidationError("effectiveUntilDatePresent","Effective Until cannot be blank when Effective From is present."
         ));
+    }
+
+    @Test
+    public void validate_emptyMqcType() {
+        //given
+        contractToValidate.setMqcType(null);
+
+        //when
+        final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
+
+        // then
+        assertThat(validationResults).hasSize(1);
+
+        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
+        assertThat(validationErrors).contains(new ValidationError("mqcType", "may not be null"));
     }
 
     @Test
@@ -140,7 +157,108 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(emptyError("commitments"));
+        assertThat(validationErrors).contains(
+                emptyError("commitments"));
+    }
+
+    @Test
+    public void validate_whenContractMqc_contractLevelMqcsNotEmpty() {
+        // given
+        contractToValidate.setMqcType(MqcType.CONTRACT);
+        contractToValidate.setContractLevelMqcs(null);
+
+        // when
+        final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
+
+        // then
+        assertThat(validationResults).hasSize(1);
+
+        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
+        assertThat(validationErrors).contains(new ValidationError("mqcValid", "Contract data must contain either a Contract MQC or a Term MQC."));
+    }
+
+    @Test
+    public void validate_whenTermMqc_commitmentMqcsNotEmpy() {
+        // given
+        contractToValidate.setMqcType(MqcType.TERM);
+        contractToValidate.setCommitments(Stream.of(Commitment.builder().rateType(RateType.FAK).build()).collect(Collectors.toList()));
+
+        // when
+        final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
+
+        // then
+        assertThat(validationResults).hasSize(1);
+
+        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
+        assertThat(validationErrors).contains(new ValidationError("mqcValid", "Contract data must contain either a Contract MQC or a Term MQC."));
+    }
+
+    @Test
+    public void validate_contractMqcAndTermMqcBothNotEmpty() {
+        //given
+        contractToValidate.setContractLevelMqcs(54);
+        contractToValidate.setCommitments(Stream.of(Commitment.builder().rateType(RateType.FAK).mqcsInTEUs(552).build()).collect(Collectors.toList()));
+
+        //when
+        final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
+
+        //then
+        assertThat(validationResults).hasSize(1);
+
+        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
+        assertThat(validationErrors).contains(new ValidationError("mqcValid", "Contract data must contain either a Contract MQC or a Term MQC."));
+    }
+
+    @Test
+    public void validate_contractMqcWithinRange() {
+        //given
+        contractToValidate.setContractLevelMqcs(9999999);
+        contractToValidate.setMqcType(MqcType.CONTRACT);
+        contractToValidate.getCommitments().get(0).setMqcsInTEUs(null);
+
+        //when
+        final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
+
+        //then
+        assertThat(validationResults).hasSize(1);
+
+        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
+        assertThat(validationErrors).contains(new ValidationError("contractLevelMqcs", "must be a positive non-zero number, and no larger than 4 digits."));
+    }
+
+    @Test
+    public void validate_termMqcWithinRange() {
+        //given
+        contractToValidate.getCommitments().get(0).setMqcsInTEUs(9999999);
+
+        //when
+        final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
+
+        //then
+        assertThat(validationResults).hasSize(1);
+
+        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
+        assertThat(validationErrors).contains(new ValidationError("commitments[0].mqcsInTEUs", "must be a positive non-zero number, and no larger than 4 digits."));
+    }
+
+    @Test
+    public void validate_fakTermHasAccount() {
+        //given
+        Commitment commitment = Commitment.builder()
+                .rateType(RateType.FAK)
+                .mqcsInTEUs(552)
+                .accounts(Collections.singletonList(Account.builder().key("key").name("name").build()))
+                .build();
+        contractToValidate.setCommitments(Stream.of(commitment).collect(Collectors.toList()));
+
+        //when
+        final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
+
+        //then
+        assertThat(validationResults).hasSize(1);
+
+        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
+        assertThat(validationErrors).contains(new ValidationError("commitments[0].accountListValid", "Term accounts not valid for given RateType."));
     }
 
     @Test
@@ -155,21 +273,33 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         final Commitment c3 = Commitment.builder()
                 .mqcsInTEUs(10)
                 .rateType(RateType.FAK).build();
-        contractToValidate.setCommitments(ImmutableList.of(c1, c2, c3));
+        List<Account> accounts = Stream.of(
+                new Account("100", "Name100"),
+                new Account("100", "Name100"))
+                .collect(Collectors.toList());
+        final Commitment c4 = Commitment.builder()
+                .mqcsInTEUs(10)
+                .rateType(RateType.NAC)
+                .accounts(accounts).build();
+        contractToValidate.setCommitments(ImmutableList.of(c1, c2, c3, c4));
 
         // when
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
 
         // then
-        assertThat(validationResults).hasSize(2);
+        assertThat(validationResults).hasSize(3);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError(
-                        "commitmentListWithMaxOneFAK",
+        assertThat(validationErrors).contains(
+                new ValidationError(
+                        "commitmentListWithDistinctAccounts",
+                        "A named account cannot appear multiple times in a contract."),
+                new ValidationError(
+                        "commitmentListWithOnlyOneFak",
                         "A contract can contain only one FAK term."),
                 new ValidationError(
-                        "commitments[1].accountKeySetForNAC",
-                        "Account Key is required for rate type of NAC.")
+                        "commitments[1].accountListValid",
+                        "Term accounts not valid for given RateType.")
         );
     }
 
@@ -186,6 +316,7 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
                 .carrierName("carrierName")
                 .comments("some comment")
                 .commitments(ImmutableList.of(commitment))
+                .mqcType(MqcType.TERM)
                 .build();
     }
 }

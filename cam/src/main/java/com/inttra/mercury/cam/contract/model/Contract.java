@@ -6,16 +6,20 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.core.converter.LocalDateTypeConverter;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
+import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Versioned;
+import com.inttra.mercury.cam.core.validation.ContainerQuantity;
 import io.dropwizard.validation.ValidationMethod;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,9 +31,9 @@ import org.hibernate.validator.constraints.NotEmpty;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import static com.amazonaws.util.StringUtils.trim;
@@ -41,6 +45,7 @@ import static com.inttra.mercury.cam.contract.model.Contract.TABLE_NAME;
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @DynamoDBTable(tableName = TABLE_NAME)
 public class Contract implements Versioned, Auditable {
 
@@ -73,6 +78,14 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBAttribute(attributeName = "carrierName")
     private String carrierName;
 
+    @NotNull
+    @DynamoDBTypeConvertedEnum
+    private MqcType mqcType;
+
+    @DynamoDBAttribute
+    @ContainerQuantity
+    private Integer contractLevelMqcs;
+
     @DynamoDBAttribute(attributeName = "comments")
     private String comments;
 
@@ -90,8 +103,8 @@ public class Contract implements Versioned, Auditable {
 
     @DynamoDBIgnore
     @JsonGetter("totalBookedTeu")
-    protected Double totalBookedTeu(){
-        if(this.bookings == null)
+    protected Double totalBookedTeu() {
+        if (this.bookings == null)
             return 0d;
         return bookings.stream().mapToDouble(Booking::getBookedTeu).sum();
     }
@@ -156,23 +169,27 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBIgnore
     public boolean isEffectiveDateOrderValid() {
         return effectiveFrom == null || effectiveUntil == null ||
-                effectiveFrom.isBefore(effectiveUntil) || effectiveFrom.isEqual(effectiveUntil);
+                effectiveFrom.isBefore(effectiveUntil);
     }
 
     @ValidationMethod(message = "Effective Until cannot be blank when Effective From is present.")
     @JsonIgnore
     @DynamoDBIgnore
-    public boolean isEffectiveDateUntilPresent() { return effectiveFrom == null || effectiveUntil != null; }
+    public boolean isEffectiveUntilDatePresent() {
+        return !(effectiveFrom != null && effectiveUntil == null);
+    }
 
     @ValidationMethod(message = "Effective From cannot be blank when Effective Until is present.")
     @JsonIgnore
     @DynamoDBIgnore
-    public boolean isEffectiveDateFromPresent() { return effectiveUntil == null || effectiveFrom != null; }
+    public boolean isEffectiveFromDatePresent() {
+        return !(effectiveUntil != null && effectiveFrom == null);
+    }
 
     @ValidationMethod(message = "A contract can contain only one FAK term.")
     @JsonIgnore
     @DynamoDBIgnore
-    public boolean isCommitmentListWithMaxOneFAK() {
+    public boolean isCommitmentListWithOnlyOneFak() {
         if (commitments != null && !commitments.isEmpty()) {
             final long fakTypeCount = commitments.stream()
                     .map(Commitment::getRateType)
@@ -183,16 +200,31 @@ public class Contract implements Versioned, Auditable {
         return true;
     }
 
-    @ValidationMethod(message = "A named account cannot appear in multiple account terms.")
+    @ValidationMethod(message = "A named account cannot appear multiple times in a contract.")
     @JsonIgnore
     @DynamoDBIgnore
     public boolean isCommitmentListWithDistinctAccounts() {
-        return commitments == null ||
-                commitments.isEmpty() ||
-                commitments.stream()
-                        .map(Commitment::getAccountKey)
-                        .filter(StringUtils::isNotBlank)
-                        .allMatch(new HashSet<>()::add);
+        return commitments == null || commitments.stream()
+                .map(Commitment::getAccounts)
+                .filter(Objects::nonNull)
+                .flatMap(List::stream)
+                .map(Account::getKey)
+                .filter(StringUtils::isNotBlank)
+                .allMatch(new HashSet<>()::add);
+    }
+
+    @ValidationMethod(message = "Contract data must contain either a Contract MQC or a Term MQC.")
+    @JsonIgnore
+    @DynamoDBIgnore
+    public boolean isMqcValid() {
+        if (mqcType == MqcType.CONTRACT) {
+            return contractLevelMqcs != null && commitments.stream()
+                    .allMatch(commitment -> commitment.getMqcsInTEUs() == null);
+        } else if (mqcType == MqcType.TERM) {
+            return contractLevelMqcs == null && commitments.stream()
+                    .allMatch(commitment -> commitment.getMqcsInTEUs() != null);
+        }
+        return true;
     }
 
     @Override

@@ -207,7 +207,7 @@ public class ContractImportMapperServiceTest {
         assertThat(contracts.size()).isEqualTo(DEFAULT_AMOUNT_OF_ROWS );
 
         assertThat(contracts.get(0).getErrors())
-                .containsExactly("A named account cannot appear in multiple account terms.");
+                .containsExactly("A named account cannot appear multiple times in a contract.");
     }
 
     @Test

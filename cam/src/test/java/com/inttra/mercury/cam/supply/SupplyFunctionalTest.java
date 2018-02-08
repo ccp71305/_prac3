@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.SocketUtils;
 import com.inttra.mercury.cam.core.model.Audit;
+import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
@@ -165,7 +166,18 @@ public class SupplyFunctionalTest extends TestDataContext {
     @Test
     public void shouldImportSupplies() throws Exception {
         // given
-        contractDao.save(new Contract("190|123||", GLOBAL_PARTICIPANT_ID, MAERSK_PARTICIPANT_ID, "123", null, null, "", "", null, emptyList(), null, null, false));
+        Contract contract = Contract.builder()
+                .uniqueId("190|123||")
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .carrierParticipantId(MAERSK_PARTICIPANT_ID)
+                .contractNumber("123")
+                .carrierName("")
+                .comments("")
+                .commitments(emptyList())
+                .associationExists(false)
+                .mqcType(MqcType.TERM)
+                .build();
+        contractDao.save(contract);
 
         String request = readFile("import/post_import_supplies_request.json", getClass());
         String expectedResponse = readFile("import/post_import_supplies_response.json", getClass());

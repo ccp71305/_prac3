@@ -17,6 +17,7 @@ import com.amazonaws.services.dynamodbv2.model.ShardIteratorType;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.inttra.mercury.cam.TestDataContext;
+import com.inttra.mercury.cam.contract.model.Account;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.RateType;
@@ -29,6 +30,7 @@ import org.junit.Test;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.singletonMap;
@@ -176,6 +178,34 @@ public class CFastUpdateTriggerIntegrationTest extends TestDataContext {
         assertThat(findReferences(customerKey4)).hasSize(1);
     }
 
+    @Test
+    public void shouldUpdateCustomerReferencesOnPreBasketContractModification() {
+        String customerKey1 = "someCustomerKey1";
+        String customerKey2 = "someCustomerKey2";
+        String customerKey3 = "someCustomerKey3";
+        String customerKey4 = "someCustomerKey4";
+
+        //given
+        Contract contract = createContract();
+        contract.setCommitments(asList(createPreBasketCommitment(customerKey1), createPreBasketCommitment(customerKey2)));
+        contract = contractDao.save(contract);
+
+        contract.setCommitments(asList(createPreBasketCommitment(customerKey2), createPreBasketCommitment(customerKey3), createPreBasketCommitment(customerKey4)));
+        contractDao.save(contract);
+
+        //when
+        DynamodbEvent dynamodbEvent = generateEventFromStreamRecords(CONTRACT_TABLE_NAME);
+        TriggerResponse response = new CFastUpdateTrigger(dbMapper).handleRequest(dynamodbEvent, mock(Context.class));
+
+        //then
+        assertThat(response.getStatusCode()).isEqualTo(200);
+
+        assertThat(findReferences(customerKey1)).isEmpty();
+        assertThat(findReferences(customerKey2)).hasSize(1);
+        assertThat(findReferences(customerKey3)).hasSize(1);
+        assertThat(findReferences(customerKey4)).hasSize(1);
+    }
+
     private Forecast createForecast(String customerKey) {
         final Forecast forecast = new Forecast();
         forecast.setDetails(new ForecastDetails());
@@ -243,6 +273,13 @@ public class CFastUpdateTriggerIntegrationTest extends TestDataContext {
     }
 
     private Commitment createCommitment(String customerKey) {
+        Commitment commitment = new Commitment();
+        commitment.setRateType(RateType.NAC);
+        commitment.setAccounts(Stream.of(Account.builder().key(customerKey).build()).collect(Collectors.toList()));
+        return commitment;
+    }
+
+    private Commitment createPreBasketCommitment(String customerKey) {
         Commitment commitment = new Commitment();
         commitment.setRateType(RateType.NAC);
         commitment.setAccountKey(customerKey);

@@ -6,6 +6,7 @@
   "effectiveFrom": "2017-09-20",
   "effectiveUntil": "2019-10-29",
   "carrierName": "Maersk",
+  "mqcType": "TERM",
   "comments": "aaa",
   "audit": {
     "createdBy": "Somename Somelastname",
@@ -21,8 +22,12 @@
     {
       "rateType": "NAC",
       "mqcsInTEUs": 20,
-      "accountKey": "accountHashKey",
-      "accountName": "My Customer"
+      "accounts": [
+        {
+          "key": "accountHashKey",
+          "name": "My Customer"
+        }
+      ]
     }
   ],
   "version": 1,

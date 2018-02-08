@@ -5,6 +5,7 @@
   "effectiveFrom": "2017-09-20",
   "effectiveUntil": "2019-10-29",
   "comments": "aaa",
+  "mqcType": "TERM",
   "commitments": [
     {
       "rateType": "FAK",
@@ -13,8 +14,12 @@
     {
       "rateType": "NAC",
       "mqcsInTEUs": 20,
-      "accountKey": "accountHashKey",
-      "accountName": "Account name does not matter"
+      "accounts": [
+        {
+          "key": "accountHashKey",
+          "name": "Account name does not matter"
+        }
+      ]
     }
   ]
 }

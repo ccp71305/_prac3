@@ -3,8 +3,10 @@ package com.inttra.mercury.cam.contract.service;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.model.Account;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -20,6 +22,7 @@ import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -109,6 +112,7 @@ public class ContractImportMapperService {
         Contract contract = Contract.builder()
                 .contractNumber(contractExcelRow.getContractId())
                 .comments(contractExcelRow.getComment())
+                .mqcType(MqcType.TERM)
                 .globalParticipantId(globalParticipantId)
                 .effectiveFrom(contractExcelRow.getEffectiveFrom())
                 .effectiveUntil(contractExcelRow.getEffectiveUntil())
@@ -147,8 +151,10 @@ public class ContractImportMapperService {
         String accountAlias = commitmentRaw.getAccountAlias();
         if (StringUtils.isNotBlank(accountAlias)) {
             Optional<Customer> customer = getCustomerByAlias(accountAlias, globalParticipantId, errors);
-            customer.map(Customer::getName).ifPresent(commitment::setAccountName);
-            customer.map(Customer::getCustomerKey).ifPresent(commitment::setAccountKey);
+            Account account = new Account();
+            customer.map(Customer::getName).ifPresent(account::setName);
+            customer.map(Customer::getCustomerKey).ifPresent(account::setKey);
+            commitment.setAccounts(new ArrayList<>(Arrays.asList(account)));
         }
 
         return commitment;

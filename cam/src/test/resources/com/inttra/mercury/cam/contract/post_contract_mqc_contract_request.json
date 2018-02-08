@@ -1,0 +1,24 @@
+{
+  "carrierParticipantId": 120,
+  "carrierName": "Carrier name should not matter",
+  "contractNumber": "My contract number",
+  "effectiveFrom": "2017-09-20",
+  "effectiveUntil": "2019-10-29",
+  "comments": "aaa",
+  "mqcType": "CONTRACT",
+  "contractLevelMqcs": 10,
+  "commitments": [
+    {
+      "rateType": "FAK"
+    },
+    {
+      "rateType": "NAC",
+      "accounts": [
+        {
+          "key": "accountHashKey",
+          "name": "Account name does not matter"
+        }
+      ]
+    }
+  ]
+}

@@ -21,6 +21,7 @@ import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.LocationFunction;
+import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
@@ -183,7 +184,17 @@ public abstract class TestDataContext {
     }
 
     protected Contract createContract() {
-        return new Contract("123", GLOBAL_PARTICIPANT_ID, MAERSK_PARTICIPANT_ID, "", null, null, "", "", null, emptyList(), null, null, false);
+        return Contract.builder()
+                .uniqueId("123")
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .carrierParticipantId(MAERSK_PARTICIPANT_ID)
+                .contractNumber("")
+                .carrierName("")
+                .comments("")
+                .commitments(emptyList())
+                .associationExists(false)
+                .mqcType(MqcType.TERM)
+                .build();
     }
 
     private void initGeographyData() {

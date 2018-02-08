@@ -40,7 +40,7 @@ public class ContractFunctionalTest extends TestDataContext {
     private CustomerService customerService = injector.getInstance(CustomerService.class);
 
     @Test
-    public void shouldCreateContract() throws Exception {
+    public void shouldCreateTermMqcContract() throws Exception {
         // given
         customerService.addCustomer(Customer.builder()
                 .customerKey("accountHashKey")
@@ -49,8 +49,34 @@ public class ContractFunctionalTest extends TestDataContext {
                 .address(Address.builder().build())
                 .globalManagingParticipantId(GLOBAL_PARTICIPANT_ID)
                 .build());
-        String request = readFile("post_contract_request.json", getClass());
-        String expectedResponse = readFile("post_contract_response.json", getClass());
+        String request = readFile("post_term_mqc_contract_request.json", getClass());
+        String expectedResponse = readFile("post_term_mqc_contract_response.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/contracts").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(200);
+
+        Contract actual = fromJson(response.getBody(), Contract.class);
+
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
+    }
+
+    @Test
+    public void shouldCreateContractMqcContract() throws Exception {
+        // given
+        customerService.addCustomer(Customer.builder()
+                .customerKey("accountHashKey")
+                .name("My Customer")
+                .alias("The Customer")
+                .address(Address.builder().build())
+                .globalManagingParticipantId(GLOBAL_PARTICIPANT_ID)
+                .build());
+        String request = readFile("post_contract_mqc_contract_request.json", getClass());
+        String expectedResponse = readFile("post_contract_mqc_contract_response.json", getClass());
 
         //when
         HttpResponse response = executeRequest(() -> resources.target("/contracts").request()

@@ -10,12 +10,14 @@ import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.CarrierIsNotConnectedException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
+import com.inttra.mercury.cam.contract.model.Account;
 import com.inttra.mercury.cam.contract.model.Booking;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -25,10 +27,10 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import static java.util.Collections.singletonList;
@@ -145,21 +147,29 @@ public class ContractService {
     }
 
     private void setUpAccounts(List<Commitment> commitments) {
-        for (Commitment commitment : commitments) {
-            if (StringUtils.isNotBlank(commitment.getAccountKey())) {
-                Optional<Customer> customerByKey = customerService.getByKey(commitment.getAccountKey());
-                if (customerByKey.isPresent()) {
-                    Customer customer = customerByKey.get();
-                    commitment.setAccountName(customer.getName());
-                } else {
-                    throw new AccountIsNotFoundException(commitment.getAccountKey());
-                }
-            }
-        }
+        commitments.stream()
+                .filter(commitment -> commitment.getRateType().equals(RateType.NAC))
+                .forEach(commitment -> {
+                    List<Account> accounts = commitment.getAccounts();
+
+                    List<String> keys = accounts.stream()
+                            .map(Account::getKey)
+                            .collect(toList());
+
+                    List<Customer> customers = customerService.getByKeys(keys);
+
+                    accounts.forEach(account -> {
+                        Customer customer = customers.stream()
+                                .filter(c -> c.getCustomerKey().equals(account.getKey()))
+                                .findFirst()
+                                .orElseThrow(() -> new AccountIsNotFoundException(account.getKey()));
+                        account.setName(customer.getName());
+                    });
+        });
     }
 
     private void setUpCarrier(Contract contract, Integer globalParticipantId, Integer carrierParticipantId) {
-        Map<Integer, Boolean> connectedCarriers = networkParticipantServiceClient.verifyConnectionBetweenParticipants(globalParticipantId, "carrier", Arrays.asList(carrierParticipantId));
+        Map<Integer, Boolean> connectedCarriers = networkParticipantServiceClient.verifyConnectionBetweenParticipants(globalParticipantId, "carrier", Collections.singletonList(carrierParticipantId));
         Boolean isCarrierConnected = connectedCarriers.getOrDefault(carrierParticipantId, false);
 
         if (!isCarrierConnected) {

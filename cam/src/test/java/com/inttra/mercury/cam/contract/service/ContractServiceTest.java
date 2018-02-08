@@ -4,16 +4,24 @@ import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.exceptions.AccountIsNotFoundException;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
+import com.inttra.mercury.cam.contract.model.Account;
+import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Audit;
+import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerService;
+import org.assertj.core.api.ThrowableAssert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -24,6 +32,8 @@ import org.mockito.stubbing.Answer;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,6 +58,8 @@ public class ContractServiceTest {
     private static final int EXISTING_INTTRA_COMPANY_ID = 56789;
     private static final int NON_EXISTING_INTTRA_COMPANY_ID = 10000;
     private static final Integer CARRIER_ID = 444;
+    private static final String CUSTOMER_ID = "123";
+    private static final String CUSTOMER_NAME = "Customer Name";
 
     @Mock
     private ContractDao contractDao;
@@ -60,6 +72,9 @@ public class ContractServiceTest {
 
     @Mock
     private NetworkParticipantServiceClient npClient;
+
+    @Mock
+    private CustomerService customerService;
 
     @Mock
     private ContractTrackerService contractTrackerService;
@@ -78,6 +93,9 @@ public class ContractServiceTest {
 
         given(npClient.getNetworkParticipantById(eq(CARRIER_ID)))
                 .willReturn(Optional.of(new NetworkParticipant()));
+
+        given(customerService.getByKeys(eq(Collections.singletonList(CUSTOMER_ID))))
+                .willReturn(Collections.singletonList(Customer.builder().customerKey(CUSTOMER_ID).name(CUSTOMER_NAME).build()));
     }
 
     @Test
@@ -116,17 +134,53 @@ public class ContractServiceTest {
     }
 
     @Test
-    public void saveContract_shouldEnrichContractWithSomeData() throws Exception {
-        // given
+    public void saveContract_shouldThrowException_whenCustomerNotFound() {
+        //given
+        final Commitment commitmentToSave = Commitment.builder()
+                .rateType(RateType.NAC)
+                .mqcsInTEUs(12)
+                .accounts(Collections.singletonList(Account.builder().key("8282").build()))
+                .build();
         final Contract contractToSave = Contract.builder()
                 .contractNumber(CONTRACT_NUMBER)
                 .carrierParticipantId(CARRIER_ID)
-                .commitments(ImmutableList.of())
+                .mqcType(MqcType.CONTRACT)
+                .commitments(Collections.singletonList(commitmentToSave))
+                .build();
+        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+
+        //when
+        ThrowableAssert.ThrowingCallable saveContract = () -> contractService.saveContract(contractToSave, user);
+
+        //then
+        assertThatThrownBy(saveContract).isExactlyInstanceOf(AccountIsNotFoundException.class);
+    }
+
+    @Test
+    public void saveContract_shouldEnrichTermMQCContract() throws Exception {
+        // given
+        final Commitment commitmentToSave = Commitment.builder()
+                .rateType(RateType.NAC)
+                .mqcsInTEUs(12)
+                .accounts(Collections.singletonList(Account.builder().key(CUSTOMER_ID).build()))
+                .build();
+        final Contract contractToSave = Contract.builder()
+                .contractNumber(CONTRACT_NUMBER)
+                .carrierParticipantId(CARRIER_ID)
+                .mqcType(MqcType.TERM)
+                .commitments(Collections.singletonList(commitmentToSave))
+                .build();
+        final Commitment expectedCommitment = Commitment.builder()
+                .rateType(RateType.NAC)
+                .mqcsInTEUs(12)
+                .accounts(Collections.singletonList(Account.builder().key(CUSTOMER_ID).name(CUSTOMER_NAME).build()))
                 .build();
         final Contract expectedContract = Contract.builder()
                 .carrierParticipantId(CARRIER_ID)
                 .contractNumber(CONTRACT_NUMBER)
+                .mqcType(MqcType.TERM)
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .commitments(Collections.singletonList(expectedCommitment))
                 .build();
         final String expectedUniqueId = expectedContract.constructPrimaryKey();
         expectedContract.setUniqueId(expectedUniqueId);
@@ -159,7 +213,7 @@ public class ContractServiceTest {
     }
 
     @Test
-    public void updateContract_shouldThrowException_whenContractModifiedSimultaneously() throws Exception {
+    public void updateContract_shouldThrowException_whenContractModifiedSimultaneously() {
         // given
         final Contract contractFromDB = createTestContract();
         final Contract contractToUpdate = createTestContract();
@@ -272,6 +326,7 @@ public class ContractServiceTest {
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .effectiveFrom(EFFECTIVE_FROM)
                 .effectiveUntil(EFFECTIVE_UNTIL)
+                .mqcType(MqcType.TERM)
                 .carrierParticipantId(CARRIER_ID)
                 .commitments(ImmutableList.of())
                 .audit(Audit.builder().createdBy("test").createdDateUtc(LocalDateTime.now()).build())
