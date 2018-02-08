@@ -109,4 +109,7 @@ public class Booking {
     	return CollectionSupport.firstOrNull(details, BookingDetail::getShipperName);
     }
 
+    public Channel getChannel() {
+    	return CollectionSupport.firstOrNull(details, BookingDetail::getChannel);
+    }
 }

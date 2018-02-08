@@ -4,7 +4,6 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Book
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
 
-import com.inttra.mercury.booking.model.CancelMessage;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -17,6 +16,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
@@ -25,6 +25,8 @@ import com.inttra.mercury.booking.model.BookingConfirmContract;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -81,15 +83,44 @@ public class BookingServiceTest {
     public void testCreateFromConfirm() throws Exception {
         testCreate(Carrier, BookingState.CONFIRM);
     }
+    
+    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Must specify channel.*")
+    public void testCreateFromConfirmNoChannel() throws Exception {
+    	
+        User actor = Mockito.mock(User.class);
+
+        BookingConfirmContract confirm = Mockito.mock(BookingConfirmContract.class);
+        Mockito.when(confirm.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
+        
+        BookingService bookingService = newBookingServiceWithMocks();
+        Mockito.when(bookingService.getPartyLocator().resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
+
+        bookingService.confirm(actor, confirm, null);
+    }
+
 
     @Test
     public void testCreateFromRequest() throws Exception {
         testCreate(PartyRole.Carrier_CounterParty, BookingState.REQUEST);
     }
 
+    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Must specify channel.*")
+    public void testCreateFromRequestNoChannel() throws Exception {
+    	
+        User actor = Mockito.mock(User.class);
+
+        BookingRequestContract request = Mockito.mock(BookingRequestContract.class);
+        Mockito.when(request.getBookingStateValue()).thenReturn(BookingState.REQUEST);
+
+        BookingService bookingService = newBookingServiceWithMocks();
+        Mockito.when(bookingService.getPartyLocator().resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
+
+        bookingService.request(actor, request, null);
+    }
+
     void testCreate(PartyRole role, BookingState expectedState) throws Exception {
 
-        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        User actor = Mockito.mock(User.class);
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
         String bookerId =
@@ -158,7 +189,8 @@ public class BookingServiceTest {
             bookingService.create(
                 input,
                 context,
-                expectedState == BookingState.REQUEST ? BookingState.REQUEST : BookingState.CONFIRM);
+                expectedState == BookingState.REQUEST ? BookingState.REQUEST : BookingState.CONFIRM,
+                BookingService.calcDefaultChannel(actor));
 
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
@@ -168,6 +200,8 @@ public class BookingServiceTest {
         Assert.assertEquals(res.getBooking().getBookerId(), bookerId);
         Assert.assertEquals(res.getBooking().calcState(), expectedState);
         Assert.assertNotNull(res.getBooking().getExpiresOn());
+        Assert.assertNotNull(res.getBooking().getChannel());
+        Assert.assertEquals(res.getBooking().getChannel(), Channel.WEB);
 
         Assert.assertNotNull(res.getBookingDetails());
         Assert.assertEquals(res.getBookingDetails().size(), 1);
@@ -476,6 +510,7 @@ public class BookingServiceTest {
 
         BookingDetail detail = new BookingDetail(bookingId, input, expiresOn);
         detail.setState(currentState);
+        detail.setChannel(Channel.WEB);
         Booking booking = new Booking(detail);
 
         BookingLocator bookingLocator = bookingService.getBookingLocator();
@@ -537,6 +572,8 @@ public class BookingServiceTest {
         Assert.assertEquals(res.getBooking(), booking);
         Assert.assertEquals(res.getBooking().calcState(), expectedState);
         Assert.assertNotNull(res.getBooking().getExpiresOn());
+        Assert.assertNotNull(res.getBooking().getChannel());
+        Assert.assertEquals(res.getBooking().getChannel(), Channel.WEB);
         Assert.assertNotNull(res.getBookingDetails());
         Assert.assertTrue(res.getBookingDetails().size() > 0);
         int last = res.getBookingDetails().size() - 1;
@@ -546,6 +583,7 @@ public class BookingServiceTest {
         Assert.assertEquals(res.getBookingDetails().get(last).getPayload(), input);
         Assert.assertEquals(res.getBookingDetails().get(last).getVersion(), new Integer(1));
         Assert.assertNotNull(res.getBookingDetails().get(last).getAudit());
+        Assert.assertNotNull(res.getBookingDetails().get(last).getChannel());
         Assert.assertTrue(res.getBookingDetails().stream().allMatch(x -> x.getExpiresOn() != null));
         Date bExpiresOn = res.getBooking().getExpiresOn();
         Assert.assertTrue(
@@ -630,4 +668,5 @@ public class BookingServiceTest {
 
         return context;
     }
+    
 }

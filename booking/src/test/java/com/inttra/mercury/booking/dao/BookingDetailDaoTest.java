@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.dao;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -17,10 +15,12 @@ import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.BookingConfirmContract;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -29,6 +29,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 	private BookingDetail newBookingDetail(String bookingId, Contract contract, Date expiresOn) {
 		
 		BookingDetail detail = new BookingDetail(bookingId, contract, expiresOn);
+		detail.setChannel(Channel.WEB);
 		
 		OffsetDateTime now = OffsetDateTime.now();
 		
