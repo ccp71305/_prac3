@@ -78,4 +78,8 @@ public class ValidationContext {
         this.validationErrors.add(validationError);
     }
 
+    public boolean hasValidationError() {
+        return !this.validationErrors.isEmpty();
+    }
+
 }
