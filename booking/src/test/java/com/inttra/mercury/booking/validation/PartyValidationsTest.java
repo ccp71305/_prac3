@@ -33,22 +33,13 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Book
 
 public class PartyValidationsTest {
 
-  private Validator validator;
-  private MessageSupport messages;
   private PartyValidations validations;
-  private BookingLocator bookingLocator;
   private BookingRequestContract bookingRequestContract;
   private ValidationContext validationContext;
-  private NetworkParticipantServiceClient networkParticipantServiceClient;
 
   @Before
   public void setUp() throws Exception {
-    ValidatorFactory validatorFactory = Validation.buildDefaultValidatorFactory();
-    validator = validatorFactory.getValidator();
-    messages = new MessageSupport("PartyValidations");
-    bookingLocator = Mockito.mock(BookingLocator.class);
-    networkParticipantServiceClient = Mockito.mock(NetworkParticipantServiceClient.class);
-    validations = new PartyValidations(bookingLocator, networkParticipantServiceClient);
+    validations = new PartyValidations();
     bookingRequestContract = new BookingRequestContract();
     validationContext = Mockito.mock(ValidationContext.class);
   }
