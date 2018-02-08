@@ -75,13 +75,14 @@ public class CustomerResource {
     @GET
     @Timed
     public Response getCustomers(@QueryParam("input") final String input,
+                                 @QueryParam("header") String nameFirstLetter,
                                  @QueryParam("onlyGlobal") boolean onlyGlobalCustomers,
                                  @Min(0) @DefaultValue("0")
                                  @QueryParam("from") Integer from,
                                  @Max(SEARCH_RESULT_LIMIT) @DefaultValue(SEARCH_RESULT_LIMIT_STR)
                                  @QueryParam("size") Integer size) {
 
-        PaginatedResult<Customer> customers = customerSearchService.findCustomers(input, onlyGlobalCustomers, from, size);
+        PaginatedResult<Customer> customers = customerSearchService.findCustomers(input, nameFirstLetter, onlyGlobalCustomers, from, size);
         return Response.ok(customers.getItems())
                 .header(COUNT_HEADER, String.valueOf(customers.getCount()))
                 .build();

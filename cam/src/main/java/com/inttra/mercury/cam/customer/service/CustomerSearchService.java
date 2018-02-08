@@ -34,7 +34,7 @@ public class CustomerSearchService {
         this.elasticSearchRepository = elasticSearchRepository;
     }
 
-    public PaginatedResult<Customer> findCustomers(String input, boolean onlyGlobalCustomers, Integer from, Integer size) {
+    public PaginatedResult<Customer> findCustomers(String input, String nameFirstLetter, boolean onlyGlobalCustomers, Integer from, Integer size) {
         InttraPrincipal user = userContext.tryGetCurrentPrincipal()
                 .orElseThrow(NoInttraPrincipalInContextException::new);
         final int globalParticipantId = companyToParticipantResolver.getGlobalParticipantId(user.getCompanyId());
@@ -45,6 +45,9 @@ public class CustomerSearchService {
         BoolQueryBuilder mainQuery = QueryBuilders.boolQuery()
                 .filter(tenantQuery);
 
+        if (StringUtils.isNotBlank(nameFirstLetter)) {
+            mainQuery.must(QueryBuilders.matchQuery("name.first_letter", nameFirstLetter));
+        }
         if (StringUtils.isNotBlank(input)) {
             BoolQueryBuilder inputSearchQuery = QueryBuilders.boolQuery()
                     .should(getMatchQuery("name", input))

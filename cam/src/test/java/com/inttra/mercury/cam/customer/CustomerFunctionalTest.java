@@ -56,7 +56,7 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         actual = ignoreUniqueIds(actual);
         assertThat(toJson(actual)).isEqualTo(expectedResponse);
 
-        List<Customer> customers = customerSearchService.findCustomers("New customer", false, 0, 50)
+        List<Customer> customers = customerSearchService.findCustomers("New customer", null, false, 0, 50)
                 .getItems();
         assertThat(customers).hasSize(1);
     }
@@ -122,14 +122,14 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         NODE_RULE.refresh();
 
         //when
-        PaginatedResult<Customer> suggestTest = customerSearchService.findCustomers("test", false, 0, 50);
-        PaginatedResult<Customer> suggestTest_ = customerSearchService.findCustomers("test ", false, 0, 50);
-        PaginatedResult<Customer> suggestYTest = customerSearchService.findCustomers("Y tEst", false, 0, 50);
-        PaginatedResult<Customer> suggestYTest_ = customerSearchService.findCustomers("Y TesT ", false, 0, 50);
-        PaginatedResult<Customer> suggestComp = customerSearchService.findCustomers("comP", false, 0, 50);
-        PaginatedResult<Customer> suggestABC = customerSearchService.findCustomers("A b c", false, 0, 50);
-        PaginatedResult<Customer> suggestABC_ = customerSearchService.findCustomers("A b c ", false, 0, 50);
-        PaginatedResult<Customer> suggestABC1 = customerSearchService.findCustomers("A b c1", false, 0, 50);
+        PaginatedResult<Customer> suggestTest = customerSearchService.findCustomers("test", null, false, 0, 50);
+        PaginatedResult<Customer> suggestTest_ = customerSearchService.findCustomers("test ", null, false, 0, 50);
+        PaginatedResult<Customer> suggestYTest = customerSearchService.findCustomers("Y tEst", null, false, 0, 50);
+        PaginatedResult<Customer> suggestYTest_ = customerSearchService.findCustomers("Y TesT ", null, false, 0, 50);
+        PaginatedResult<Customer> suggestComp = customerSearchService.findCustomers("comP", null, false, 0, 50);
+        PaginatedResult<Customer> suggestABC = customerSearchService.findCustomers("A b c", null, false, 0, 50);
+        PaginatedResult<Customer> suggestABC_ = customerSearchService.findCustomers("A b c ", null, false, 0, 50);
+        PaginatedResult<Customer> suggestABC1 = customerSearchService.findCustomers("A b c1", null, false, 0, 50);
 
         //then
         assertThat(collectCustomerNames(suggestTest)).containsOnly(
@@ -194,9 +194,9 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     @Test
     public void shouldReturnCustomerByMultipleKeys() throws Exception {
         //given
-        Customer customer1 = customerService.addCustomer(getCustomer("NAME","ALIAS-TEST1"));
-        Customer customer2 = customerService.addCustomer(getCustomer("NAME","ALIAS-TEST2"));
-        Customer customer3 = customerService.addCustomer(getCustomer("NAME","ALIAS-TEST3"));
+        Customer customer1 = customerService.addCustomer(getCustomer("NAME", "ALIAS-TEST1"));
+        Customer customer2 = customerService.addCustomer(getCustomer("NAME", "ALIAS-TEST2"));
+        Customer customer3 = customerService.addCustomer(getCustomer("NAME", "ALIAS-TEST3"));
         List<String> customerKeys = Arrays.asList(customer1.getCustomerKey(), customer2.getCustomerKey(), customer3.getCustomerKey(), "");
 
         //when
@@ -238,7 +238,7 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     @Test
     public void shouldFailAddingSameAliasCustomers() throws Exception {
         //given
-        Customer customer = getCustomer("NAME","SAME ALIAS");
+        Customer customer = getCustomer("NAME", "SAME ALIAS");
         customerService.addCustomer(customer);
 
         //when
@@ -331,6 +331,43 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         //then
         assertThat(deletable).isFalse();
     }
+
+    @Test
+    public void shouldFilterNameByFirstLetter() throws Exception {
+        //given
+        customerService.addCustomer(getCustomer("Q Is not Very Popular", "1"));
+        customerService.addCustomer(getCustomer("Question starts with q", "2"));
+        customerService.addCustomer(getCustomer("$omething $pecial", "3"));
+        customerService.addCustomer(getCustomer(" Space in front", "4"));
+        NODE_RULE.refresh();
+
+        //when
+        PaginatedResult<Customer> startsWithQ = customerSearchService.findCustomers(null, "q", false, 0, 50);
+        PaginatedResult<Customer> startsWithQ_ = customerSearchService.findCustomers(null, "Q7", false, 0, 50);
+        PaginatedResult<Customer> startsWithSpecialChar = customerSearchService.findCustomers(null, "$pecial", false, 0, 50);
+        PaginatedResult<Customer> startsWithSpace = customerSearchService.findCustomers(null, " <-- space", false, 0, 50);
+        PaginatedResult<Customer> combinedSearch = customerSearchService.findCustomers("Very", "Q popular", false, 0, 50);
+
+        //then
+        assertThat(collectCustomerNames(startsWithQ)).containsOnly(
+                "Q Is not Very Popular",
+                "Question starts with q"
+        );
+        assertThat(collectCustomerNames(startsWithQ_)).containsOnly(
+                "Q Is not Very Popular",
+                "Question starts with q"
+        );
+        assertThat(collectCustomerNames(startsWithSpecialChar)).containsOnly(
+                "$omething $pecial"
+        );
+        assertThat(collectCustomerNames(startsWithSpace)).containsOnly(
+                " Space in front"
+        );
+        assertThat(collectCustomerNames(combinedSearch)).containsOnly(
+                "Q Is not Very Popular"
+        );
+    }
+
 
     private Customer getCustomer(String name, String alias) {
         return Customer.builder()

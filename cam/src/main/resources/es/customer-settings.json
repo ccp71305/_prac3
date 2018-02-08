@@ -5,6 +5,11 @@
         "type": "edge_ngram",
         "min_gram": 1,
         "max_gram": 100
+      },
+      "first_letter_filter": {
+        "type": "edge_ngram",
+        "min_gram": 1,
+        "max_gram": 1
       }
     },
     "analyzer": {
@@ -22,6 +27,14 @@
           "lowercase",
           "autocomplete_filter"
         ]
+      },
+      "first_letter_analyzer": {
+        "filter": [
+          "lowercase",
+          "first_letter_filter"
+        ],
+        "type": "custom",
+        "tokenizer": "keyword"
       }
     }
   }
