@@ -1,7 +1,16 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
-import io.dropwizard.Configuration;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
-public class OceanSchedulesInboundProcessorConfiguration extends Configuration {
-    // TODO: implement service configuration
+@Setter
+@Getter
+public class OceanSchedulesInboundProcessorConfiguration extends ApplicationConfiguration {
+    private String inQueueUrl;
+    private int waitTimeSeconds;
+    private int maxNumberOfMessages;
+
+    private String s3WorkspaceBucket;
 }
