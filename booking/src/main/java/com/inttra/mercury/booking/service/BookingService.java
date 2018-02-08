@@ -1,6 +1,23 @@
 package com.inttra.mercury.booking.service;
 
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier_CounterParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.values;
+
+import java.time.OffsetDateTime;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
@@ -10,11 +27,12 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.resources.BookingView;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -23,19 +41,7 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 
-import java.time.OffsetDateTime;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import javax.inject.Inject;
-import javax.inject.Singleton;
-
 import lombok.extern.slf4j.Slf4j;
-
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
 
 @Singleton
 @Slf4j
@@ -90,6 +96,14 @@ public class BookingService {
     public static final String calcBookingId() {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
+    
+    /**
+     * Calculate the default channel for a given actor. Assumes users are coming in
+     * through the web, clients through EDI.
+     */
+    public static final Channel calcDefaultChannel(InttraPrincipal actor) {
+    	return actor instanceof User ? Channel.WEB : Channel.EDI; // XXX how to handle desktop?
+    }
 
     Audit newAudit(InttraPrincipal actor, OffsetDateTime now) {
         Audit a = new Audit();
@@ -115,7 +129,8 @@ public class BookingService {
             BookingState to,
             String bookingId,
             Date expiresOn,
-            Audit a)
+            Audit a,
+            Channel channel)
             throws Exception {
 
         BookingDetail detail = new BookingDetail(bookingId, contract, expiresOn);
@@ -129,6 +144,8 @@ public class BookingService {
         detail.setBookerName(context.getBooker().getPartyName());
         detail.setCarrierReferenceNumber(contract.getCarrierReferenceNumber());
         detail.setShipmentId(contract.getShipmentId());
+        
+        detail.setChannel(channel);
 
         if (contract.getShipperId() != null) {
             detail.setShipperId(context.getShipper().getPartyId());
@@ -145,7 +162,7 @@ public class BookingService {
         return detail;
     }
 
-    BookingResult create(Contract contract, ValidationContext context, BookingState to)
+    BookingResult create(Contract contract, ValidationContext context, BookingState to, Channel channel)
             throws Exception {
         log.debug("Creating booking in state {}", to);
         OffsetDateTime now = OffsetDateTime.now();
@@ -153,7 +170,7 @@ public class BookingService {
         Audit a = newAudit(context.getActor(), now);
 
         BookingDetail detail =
-                newBookingDetail(contract, context, to, calcBookingId(), calcExpiresOn(now), a);
+                newBookingDetail(contract, context, to, calcBookingId(), calcExpiresOn(now), a, channel);
 
         Booking booking = new Booking(detail);
 
@@ -174,7 +191,7 @@ public class BookingService {
         Booking booking = context.getBooking();
 
         BookingDetail detail =
-                newBookingDetail(contract, context, to, booking.getBookingId(), booking.getExpiresOn(), a);
+                newBookingDetail(contract, context, to, booking.getBookingId(), booking.getExpiresOn(), a, null);
         booking.addDetail(detail);
 
         relay.bookingWasUpdated(booking, detail);
@@ -195,7 +212,11 @@ public class BookingService {
         }
     }
 
-    public BookingResult confirm(InttraPrincipal actor, BookingConfirmContract contract)
+    public BookingResult confirm(InttraPrincipal actor, BookingConfirmContract contract) throws Exception {
+    	return confirm(actor, contract, calcDefaultChannel(actor));
+    }
+    
+    public BookingResult confirm(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
         ValidationContext context = validate(actor, contract);
@@ -212,7 +233,7 @@ public class BookingService {
                             booking.calcState(), Carrier, contract.getBookingStateValue());
             return update(contract, context, to.get());
         } else {
-            return create(contract, context, BookingState.CONFIRM);
+            return create(contract, context, BookingState.CONFIRM, channel); 
         }
     }
 
@@ -319,8 +340,12 @@ public class BookingService {
             return ignore(BookingState.REPLACE, booking);
         }
     }
-
-    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract)
+    
+    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract) throws Exception {
+    	return request(actor, contract, calcDefaultChannel(actor));
+    }
+    
+    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel)
             throws Exception {
         ValidationContext context = validate(actor, contract);
 
@@ -328,7 +353,7 @@ public class BookingService {
         if (result != null) {
             return result;
         }
-        return create(contract, context, BookingState.REQUEST);
+        return create(contract, context, BookingState.REQUEST, channel);
     }
 
     //TODO break this up so there isn't one path for all request types.
@@ -338,10 +363,15 @@ public class BookingService {
 
         authorizer.checkAccess(context, contract);
 
-        ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
+        ValidationPlan plan = buildValidationPlan(contract, context);
         List<ValidationError> errors = plan.apply(contract, context);
         context.setValidationErrors(errors);
         return context;
+    }
+    
+    ValidationPlan buildValidationPlan(Contract contract, ValidationContext context) {
+        ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
+        return plan;
     }
 
     ValidationContext buildValidationContext(InttraPrincipal actor, Contract contract)
