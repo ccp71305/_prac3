@@ -30,13 +30,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
                                          final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
-        final NetworkParticipantServiceImpl service = this;
-        this.companyIdToParticipantCache = new ServiceCache<>(new CacheLoader<String, Optional<NetworkParticipant>>() {
-                    @Override
-                    public Optional<NetworkParticipant> load(final String key) throws Exception {
-                        return service.getByInttraCompanyId(key);
-                    }
-                });
+        this.companyIdToParticipantCache = new ServiceCache<>(createCacheLoaderForCompanyIdToParticipantCache());
     }
 
     @Override
@@ -52,26 +46,31 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return Optional.ofNullable(participants).orElse(Collections.emptyList());
     }
 
-    public Optional<NetworkParticipant> getByInttraCompanyIdFromCache(String inttraCompanyId) {
+    public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
         // if absent then trigger cache loader to load from network service
         return companyIdToParticipantCache.getValue(inttraCompanyId);
     }
 
-    @ExternalCall
-    private Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
-        NetworkParticipantQuery query = NetworkParticipantQuery.builder()
-                .inttraCompanyId(inttraCompanyId)
-                .build();
-        List<NetworkParticipant> networkParticipants = this.getNetworkParticipants(query);
+    private CacheLoader<String, Optional<NetworkParticipant>> createCacheLoaderForCompanyIdToParticipantCache() {
+        final NetworkParticipantServiceImpl service = this;
+        return new CacheLoader<String, Optional<NetworkParticipant>>() {
+            @Override
+            public Optional<NetworkParticipant> load(final String inttraCompanyId) throws Exception {
+                NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+                        .inttraCompanyId(inttraCompanyId)
+                        .build();
+                final List<NetworkParticipant> networkParticipants = service.getNetworkParticipants(query);
 
-        if (networkParticipants == null || networkParticipants.size() == 0) {
-            return Optional.empty();
-        } else if (networkParticipants.size() == 1) {
-            return Optional.ofNullable(networkParticipants.get(0));
-        } else {
-            throw new IllegalStateException(
-                    String.format("Found multiple NetworkParticipant objects with id type %s and id %s", "inttraCompanyId",
-                            inttraCompanyId));
-        }
+                if (networkParticipants == null || networkParticipants.size() == 0) {
+                    return Optional.empty();
+                } else if (networkParticipants.size() == 1) {
+                    return Optional.ofNullable(networkParticipants.get(0));
+                } else {
+                    throw new IllegalStateException(
+                            String.format("Found multiple NetworkParticipant objects with id type %s and id %s", "inttraCompanyId",
+                                    inttraCompanyId));
+                }
+            }
+        };
     }
 }
