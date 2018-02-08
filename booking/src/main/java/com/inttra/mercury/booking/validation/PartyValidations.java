@@ -1,47 +1,38 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
-import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
 
-import java.util.Map;
-import java.util.function.Function;
-import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.naming.Context;
-import org.apache.ibatis.transaction.Transaction;
 
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Consignee;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.ContractParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FirstAdditionalNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Forwarder;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FreightPayer;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MainNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MessageRecipient;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.SecondAdditionalNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Shipper;
 
 @Singleton
 public class PartyValidations {
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
   private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces.
-
-  private BookingLocator bookingLocator;
-  private NetworkParticipantServiceClient networkParticipantServiceClient;
-
-  @Inject
-  public PartyValidations(
-      BookingLocator bookingLocator,
-      NetworkParticipantServiceClient networkParticipantServiceClient) {
-    this.bookingLocator = bookingLocator;
-    this.networkParticipantServiceClient = networkParticipantServiceClient;
-  }
 
   // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
   public List<ValidationError> checkPartyRoleCountForRequestAmend(Contract contract, ValidationContext context) {
@@ -93,25 +84,14 @@ public class PartyValidations {
 
 
   private List<PartyRole> getPartyRolesWithMoreOccurances(Contract contract){
-
-      List<PartyRole> partyRoleList = contract.getTransactionParties()
-          .stream()
-          .map(party -> party.getPartyRole()).collect(Collectors.toList());
-
-      Map<PartyRole,Long> partyRoleCountMap = partyRoleList
-          .stream()
-          .collect(Collectors.groupingBy(Function.identity(),Collectors.counting()));
-
-      return partyRoleCountMap.entrySet()
-          .stream()
-          .filter(partyRole -> partyRole.getValue() > 1)
-          .map(partyRole -> partyRole.getKey())
+      List<PartyRole> partyRoleList = contract.getTransactionParties().stream()
+          .map(party -> party.getPartyRole())
           .collect(Collectors.toList());
-  }
 
-  // get count per role
-  private long getPartyCount(List<TransactionParty> parties, PartyRole partyRole) {
-    return parties.stream().filter(p -> p.getPartyRole() == partyRole).count();
+      return partyRoleList.stream()
+          .filter(i -> Collections.frequency(partyRoleList, i) >1)
+          .distinct()
+          .collect(Collectors.toList());
   }
 
   // Rule - 221030 -- Booker  mandatory check

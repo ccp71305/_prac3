@@ -295,8 +295,6 @@ public class BookingServiceTest {
 
         ValidationContext context = bookingService.buildValidationContext(actor,input);
         ValidationPlan plan = bookingService.getValidationPlanFactory().newValidationPlan(input,context);
-        List<ValidationError> errorList = new ArrayList<ValidationError>();
-        Mockito.when(plan.apply(Mockito.any(BookingRequestContract.class),Mockito.any(ValidationContext.class))).thenReturn(errorList);
 
         BookingResult res = null;
         switch (state) {
@@ -546,8 +544,6 @@ public class BookingServiceTest {
 
         ValidationContext context = bookingService.buildValidationContext(actor,input);
         ValidationPlan plan = bookingService.getValidationPlanFactory().newValidationPlan(input,context);
-        List<ValidationError> errorList = new ArrayList<ValidationError>();
-        Mockito.when(plan.apply(Mockito.any(BookingRequestContract.class),Mockito.any(ValidationContext.class))).thenReturn(errorList);
 
         BookingResult res = null;
         switch (expectedState) {

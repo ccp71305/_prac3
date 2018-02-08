@@ -8,7 +8,6 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.valu
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -37,7 +36,6 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.resources.BookingView;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
-import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 
@@ -224,11 +222,9 @@ public class BookingService {
     public BookingResult confirm(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
-        ValidationContext context = validate(actor, contract);
-
-        BookingResult result = getBookingResultFromValidationContext(context);
-        if (result != null) {
-            return result;
+        final ValidationContext context = validate(actor, contract);
+        if (context.hasValidationError()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
 
         Booking booking = context.getBooking();
@@ -250,11 +246,9 @@ public class BookingService {
     public BookingResult pending(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
-        ValidationContext context = validate(actor, contract);
-
-        BookingResult result = getBookingResultFromValidationContext(context);
-        if (result != null) {
-            return result;
+        final ValidationContext context = validate(actor, contract);
+        if (context.hasValidationError()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
 
         Booking booking = context.getBooking();
@@ -276,11 +270,9 @@ public class BookingService {
     public BookingResult decline(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
-        ValidationContext context = validate(actor, contract);
-
-        BookingResult result = getBookingResultFromValidationContext(context);
-        if (result != null) {
-            return result;
+        final ValidationContext context = validate(actor, contract);
+        if (context.hasValidationError()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
 
         Booking booking = context.getBooking();
@@ -307,9 +299,8 @@ public class BookingService {
             throws Exception {
         ValidationContext context = validate(actor, contract);
 
-        BookingResult result = getBookingResultFromValidationContext(context);
-        if (result != null) {
-            return result;
+        if (context.hasValidationError()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
 
         Booking booking = context.getBooking();
@@ -328,10 +319,10 @@ public class BookingService {
             throws Exception {
         ValidationContext context = validate(actor, contract);
 
-        BookingResult result = getBookingResultFromValidationContext(context);
-        if (result != null) {
-            return result;
+        if (context.hasValidationError()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
+
         Booking booking = context.getBooking();
         BookingState state = booking.calcState();
         Optional<BookingState> to =
@@ -353,11 +344,9 @@ public class BookingService {
     public BookingResult replace(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
-        ValidationContext context = validate(actor, contract);
-
-        BookingResult result = getBookingResultFromValidationContext(context);
-        if (result != null) {
-            return result;
+        final ValidationContext context = validate(actor, contract);
+        if (context.hasValidationError()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
 
         Booking booking = context.getBooking();
@@ -377,11 +366,9 @@ public class BookingService {
     
     public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel)
             throws Exception {
-        ValidationContext context = validate(actor, contract);
-
-        BookingResult result = getBookingResultFromValidationContext(context);
-        if (result != null) {
-            return result;
+        final ValidationContext context = validate(actor, contract);
+        if (context.hasValidationError()) {
+            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
         return create(contract, context, BookingState.REQUEST, channel);
     }
@@ -393,9 +380,8 @@ public class BookingService {
 
         authorizer.checkAccess(context, contract);
 
-        ValidationPlan plan = buildValidationPlan(contract, context);
-        List<ValidationError> errors = plan.apply(contract, context);
-        context.setValidationErrors(errors);
+        ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
+        plan.apply(contract, context);
         return context;
     }
     
@@ -459,23 +445,13 @@ public class BookingService {
                         this.locationEnrichment.enrichTransactionLocation(contract, booker.getPartyId()));
 
         ValidationContext context =
-                new ValidationContext(this, actor, booking, resolvedParties, locationAdditionalInfoSet);
+                new ValidationContext(actor, booking, resolvedParties, locationAdditionalInfoSet);
 
         return context;
     }
 
-    private BookingResult getBookingResultFromValidationContext(ValidationContext context) {
-        return (context.getValidationErrors().size() > 0
-                ? new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED)
-                : null);
-    }
-
     public MessageSupport getMessages() {
         return messages;
-    }
-
-    PlatformService getPlatformService() {
-        return platformService;
     }
 
     PartyLocator getPartyLocator() {
@@ -496,10 +472,6 @@ public class BookingService {
 
     BookingEventRelay getBookingEventRelay() {
         return relay;
-    }
-
-    LocationEnrichment getLocationEnrichment() {
-        return this.locationEnrichment;
     }
 
     void setLocationEnrichment(LocationEnrichment locationEnrichment) {
