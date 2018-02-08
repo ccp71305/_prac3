@@ -63,9 +63,9 @@ public class ContractRecordHandlerTest {
         final String contract1 = "contract1";
         final String someCustomerKey1 = "someCustomerKey1";
 
-        Item oldItem = createContractItem(contract1,
+        Item oldItem = createPreBasketContractItem(contract1,
                 someCustomerKey1, "someCustomerKey2", "someCustomerKey3");
-        Item newItem = createContractItem(contract1,
+        Item newItem = createPreBasketContractItem(contract1,
                 "someCustomerKey2", "someCustomerKey3");
 
         ModifiedItem modifiedItem = new ModifiedItem(oldItem, newItem);
@@ -88,9 +88,9 @@ public class ContractRecordHandlerTest {
         final String contract1 = "contract1";
         final String someCustomerKey2 = "someCustomerKey2";
 
-        Item oldItem = createContractItem(contract1,
+        Item oldItem = createPreBasketContractItem(contract1,
                 "someCustomerKey1", "someCustomerKey1");
-        Item newItem = createContractItem(contract1,
+        Item newItem = createPreBasketContractItem(contract1,
                 "someCustomerKey1", someCustomerKey2, someCustomerKey2);
 
         ModifiedItem modifiedItem = new ModifiedItem(oldItem, newItem);
@@ -113,8 +113,8 @@ public class ContractRecordHandlerTest {
         final String contract1 = "contract1";
         final String someCustomerKey1 = "someCustomerKey1";
 
-        Item oldItem = createContractItem(contract1, someCustomerKey1, someCustomerKey1);
-        Item newItem = createContractItem(contract1, someCustomerKey1, someCustomerKey1, someCustomerKey1);
+        Item oldItem = createPreBasketContractItem(contract1, someCustomerKey1, someCustomerKey1);
+        Item newItem = createPreBasketContractItem(contract1, someCustomerKey1, someCustomerKey1, someCustomerKey1);
 
         ModifiedItem modifiedItem = new ModifiedItem(oldItem, newItem);
 
@@ -153,6 +153,29 @@ public class ContractRecordHandlerTest {
     }
 
     @Test
+    public void shouldCreateReferencesOnPreBasketContractCreation() {
+        //given
+        final String contract1 = "contract1";
+        final String someCustomerKey1 = "someCustomerKey1";
+        final String someCustomerKey2 = "someCustomerKey2";
+
+        Item contractItem = createPreBasketContractItem(contract1, someCustomerKey1, someCustomerKey2, someCustomerKey1);
+
+        //when
+        testInstance.onCreate(contractItem);
+
+        //then
+        verify(referenceRepositoryMock).saveAll(referencesCaptor.capture());
+
+        List<CustomerReference> references = new ArrayList<>(referencesCaptor.getValue());
+        assertThat(references).hasSize(2);
+        assertThat(references)
+                .anyMatch(ref -> ref.getContractId().equals(contract1) && ref.getCustomerId().equals(someCustomerKey1));
+        assertThat(references)
+                .anyMatch(ref -> ref.getContractId().equals(contract1) && ref.getCustomerId().equals(someCustomerKey2));
+    }
+
+    @Test
     public void shouldDeleteReferencesOnContractRemoval() {
         //given
         final String contract1 = "contract1";
@@ -164,7 +187,7 @@ public class ContractRecordHandlerTest {
         given(referenceRepositoryMock.findByContractId(contract1))
                 .willReturn(asList(customerReference1, customerReference2));
 
-        Item item = createContractItem(contract1, someCustomerKey);
+        Item item = createPreBasketContractItem(contract1, someCustomerKey);
 
         //when
         testInstance.onRemove(item);
@@ -180,7 +203,7 @@ public class ContractRecordHandlerTest {
         //given
         final String contract1 = "contract1";
 
-        Item contractItem = createContractItem(contract1);
+        Item contractItem = createPreBasketContractItem(contract1);
 
         //when
         testInstance.onCreate(contractItem);
@@ -197,7 +220,7 @@ public class ContractRecordHandlerTest {
         final String contract1 = "contract1";
         final String someCustomerKey = "someCustomerKey";
 
-        Item contractItem = createContractItem(contract1, null, someCustomerKey);
+        Item contractItem = createPreBasketContractItem(contract1, null, someCustomerKey);
 
         //when
         testInstance.onCreate(contractItem);
@@ -212,12 +235,26 @@ public class ContractRecordHandlerTest {
     }
 
     private Map<String, Object> createCommitmentAttributes(String customerKey) {
-        return singletonMap(ContractItemAttribute.CUSTOMER_KEY, customerKey);
+        return singletonMap(ContractItemAttribute.CUSTOMERS, singletonList(singletonMap(ContractItemAttribute.CUSTOMER_KEY, customerKey)));
     }
 
     private Item createContractItem(String contractKey, String... commitmentCustomerKey) {
         List<Map<String, Object>> commitments = Arrays.stream(commitmentCustomerKey)
                 .map(this::createCommitmentAttributes).collect(Collectors.toList());
+
+        return new Item()
+                .withString(ContractItemAttribute.CONTRACT_KEY, contractKey)
+                .withString("someRandomAttribute", UUID.randomUUID().toString())
+                .withList(ContractItemAttribute.COMMITMENTS, commitments);
+    }
+
+    private Map<String, Object> createPreBasketCommitmentAttributes(String customerKey) {
+        return singletonMap(ContractItemAttribute.OLD_CUSTOMER_KEY, customerKey);
+    }
+
+    private Item createPreBasketContractItem(String contractKey, String... commitmentCustomerKey) {
+        List<Map<String, Object>> commitments = Arrays.stream(commitmentCustomerKey)
+                .map(this::createPreBasketCommitmentAttributes).collect(Collectors.toList());
 
         return new Item()
                 .withString(ContractItemAttribute.CONTRACT_KEY, contractKey)
