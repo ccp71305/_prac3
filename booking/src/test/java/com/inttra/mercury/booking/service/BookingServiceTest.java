@@ -83,10 +83,39 @@ public class BookingServiceTest {
     public void testCreateFromConfirm() throws Exception {
         testCreate(Carrier, BookingState.CONFIRM);
     }
+    
+    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Must specify channel.*")
+    public void testCreateFromConfirmNoChannel() throws Exception {
+    	
+        User actor = Mockito.mock(User.class);
+
+        BookingConfirmContract confirm = Mockito.mock(BookingConfirmContract.class);
+        Mockito.when(confirm.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
+        
+        BookingService bookingService = newBookingServiceWithMocks();
+        Mockito.when(bookingService.getPartyLocator().resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
+
+        bookingService.confirm(actor, confirm, null);
+    }
+
 
     @Test
     public void testCreateFromRequest() throws Exception {
         testCreate(PartyRole.Carrier_CounterParty, BookingState.REQUEST);
+    }
+
+    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Must specify channel.*")
+    public void testCreateFromRequestNoChannel() throws Exception {
+    	
+        User actor = Mockito.mock(User.class);
+
+        BookingRequestContract request = Mockito.mock(BookingRequestContract.class);
+        Mockito.when(request.getBookingStateValue()).thenReturn(BookingState.REQUEST);
+
+        BookingService bookingService = newBookingServiceWithMocks();
+        Mockito.when(bookingService.getPartyLocator().resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
+
+        bookingService.request(actor, request, null);
     }
 
     void testCreate(PartyRole role, BookingState expectedState) throws Exception {
@@ -642,4 +671,5 @@ public class BookingServiceTest {
 
         return context;
     }
+    
 }
