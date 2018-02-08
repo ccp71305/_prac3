@@ -81,9 +81,6 @@ public class GeographyResource {
             }
 
             return persistenceLayer.getByLocationCode(code, localDate);
-        } catch (IOException e) {
-            e.printStackTrace();
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
         } catch (ParseException e) {
             e.printStackTrace();
             throw new WebApplicationException(Response.Status.BAD_REQUEST);

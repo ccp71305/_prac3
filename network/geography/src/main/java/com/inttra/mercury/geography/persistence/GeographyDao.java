@@ -32,7 +32,15 @@ public class GeographyDao {
             geography.setFunctions(mapper.getLocationFunctions(geography.getLocationId()));
             geography.setIdentifiers(mapper.getIdentifier(geography.getLocationId()));
             geography.setAka(mapper.getAka(geography.getLocationId()));
-            geography.setIdentifierAssociations(mapper.getLocationIdentifierAssociation(geography.getLocationId()));
+
+            List<LocationIdentifierAssociation> locationIdentifierAssociation = mapper.getLocationIdentifierAssociation(geography.getLocationId());
+            locationIdentifierAssociation.forEach(association -> {
+                if (association.getType() == LocationIdentifierType.UNLOCODE) {
+                    List<Geography> byLocationCode = getByLocationCode(association.getValue(), null);
+                    enrichWithGeography(association, byLocationCode);
+                }
+            });
+            geography.setIdentifierAssociations(locationIdentifierAssociation);
         });
         return geographyOptional;
     }
@@ -42,7 +50,7 @@ public class GeographyDao {
         return joinToIdentifiers(geoResult);
     }
 
-    public List<Geography> getByLocationCode(String locationCode, LocalDate effectiveDate) throws IOException {
+    public List<Geography> getByLocationCode(String locationCode, LocalDate effectiveDate) {
         List<Geography> geoResult = mapper.selectByLocationCode(locationCode, effectiveDate);
         return geoResult.stream()
                 .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
@@ -101,16 +109,20 @@ public class GeographyDao {
         allLocationIdentifierAssociation.forEach(association -> {
             if (LocationIdentifierType.UNLOCODE == association.getType()) {
                 List<Geography> associatedGeo = unlocToGeo.get(association.getValue());
-                if (associatedGeo != null && !associatedGeo.isEmpty()) {
-                    Geography geography = associatedGeo.get(0);
-                    association.setLocationId(geography.getLocationId());
-                    association.setCountryName(geography.getCountryName());
-                    association.setSubdivisionName(geography.getSubdivisionName());
-                    association.setLocationName(geography.getLocationName());
-                    association.setUnLocode(geography.getUnLocode());
-                }
+                enrichWithGeography(association, associatedGeo);
             }
         });
+    }
+
+    private void enrichWithGeography(LocationIdentifierAssociation association, List<Geography> associatedGeo) {
+        if (associatedGeo != null && !associatedGeo.isEmpty()) {
+            Geography geography = associatedGeo.get(0);
+            association.setLocationId(geography.getLocationId());
+            association.setCountryName(geography.getCountryName());
+            association.setSubdivisionName(geography.getSubdivisionName());
+            association.setLocationName(geography.getLocationName());
+            association.setUnLocode(geography.getUnLocode());
+        }
     }
 
     private List<Geography> joinToIdentifiers(List<Geography> geographyList) {
