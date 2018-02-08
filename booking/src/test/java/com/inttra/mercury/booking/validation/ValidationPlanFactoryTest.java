@@ -32,7 +32,7 @@ public class ValidationPlanFactoryTest {
             new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao);
 
         TestJsr303Rule input = new TestJsr303Rule();
-        ValidationContext context = Mockito.mock(ValidationContext.class);
+        ValidationContext context = new ValidationContext();
 
         // create a validation plan for an object that will fail on a JSR-303 validation
         // to verify that it is always added by the factory as the first rule
@@ -42,7 +42,8 @@ public class ValidationPlanFactoryTest {
         List<ValidationRule> rules = vp.getRules();
 
         Assert.assertNotNull(rules);
-        List<ValidationError> errors = vp.apply(input, context);
+		vp.apply(input, context);
+		List<ValidationError> errors = context.getValidationErrors();
 
         Assert.assertNotNull(errors);
         Assert.assertTrue(errors.size() > 0);

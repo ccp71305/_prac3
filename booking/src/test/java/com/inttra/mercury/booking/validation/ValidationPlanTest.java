@@ -39,11 +39,12 @@ public class ValidationPlanTest {
         Booking booking = Mockito.mock(Booking.class);
 
         ValidationContext vc =
-            new ValidationContext(bookingService, actor, booking, Collections.emptySet(),Collections.emptySet());
+            new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet());
 
-        List<ValidationError> errors = plan.apply(input, vc);
+        plan.apply(input, vc);
+        List<ValidationError> errors = vc.getValidationErrors();
 
-        Assert.assertNotNull(errors);
+                Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 3);
         Assert.assertEquals(errors.get(0).getKey(), "key0");
         Assert.assertEquals(errors.get(0).getMessage(), "message0");
@@ -77,9 +78,10 @@ public class ValidationPlanTest {
         Booking booking = Mockito.mock(Booking.class);
 
         ValidationContext vc =
-            new ValidationContext(bookingService, actor, booking, Collections.emptySet(),Collections.emptySet());
+            new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet());
 
-        List<ValidationError> errors = plan.apply(input, vc);
+        plan.apply(input, vc);
+        List<ValidationError> errors = vc.getValidationErrors();
 
         Assert.assertNotNull(errors);
         Assert.assertTrue(errors.isEmpty());
