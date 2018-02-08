@@ -1,7 +1,11 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
+import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
+import com.inttra.mercury.oceanschedules.process.common.listener.support.ListenerManager;
 import com.inttra.mercury.util.CollectionSupport;
 import io.dropwizard.Application;
 import io.dropwizard.setup.Bootstrap;
@@ -28,8 +32,20 @@ public class OceanSchedulesInboundProcessorApplication {
                 .build();
     }
 
+    private static void startListener(OceanSchedulesInboundProcessorConfiguration config, Environment env, Injector injector)
+            throws Exception {
+        final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class));
+        env.lifecycle().manage(listenerManager);
+
+        listenerManager.start();
+
+    }
+
     public static void main(final String[] args) throws Exception {
-        newServer().run(args);
+        InttraServer<OceanSchedulesInboundProcessorConfiguration> server = newServer();
+        server.run(args);
+
+        startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
     }
 
 }

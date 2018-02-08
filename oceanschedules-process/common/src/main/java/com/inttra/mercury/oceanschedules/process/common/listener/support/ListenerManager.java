@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.common.listener.support;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import io.dropwizard.lifecycle.Managed;
 
@@ -10,6 +11,7 @@ public class ListenerManager implements Managed {
 
     private final Listener sqsListener;
 
+    @Inject
     public ListenerManager(Listener sqsListener) {
         this.sqsListener = sqsListener;
     }
