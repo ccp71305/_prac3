@@ -48,7 +48,7 @@ public class HeaderLocationValidations {
         Integer placeOfDelivery = null;
 
         List<LocationAdditionalInfo> allPlaceOfReceipt = getSpecificLocationInfoList(context,LocationType.PlaceOfReceipt);
-        List<LocationAdditionalInfo> allPlaceOfDelivery = getSpecificLocationInfoList(context,LocationType.PlaceOfReceipt);
+        List<LocationAdditionalInfo> allPlaceOfDelivery = getSpecificLocationInfoList(context,LocationType.PlaceOfDelivery);
 
         if(allPlaceOfReceipt.size() == 1) {
             placeOfReceipt = allPlaceOfReceipt.get(0).getGeography().getLocationId();
