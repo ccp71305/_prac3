@@ -5,86 +5,77 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
-import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.validation.ValidationError;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
+/**
+ * Only Getters and Adders
+ */
+@NoArgsConstructor
 public class ValidationContext {
 
-    private BookingService bookingService;
-
+    @Getter
     private InttraPrincipal actor;
 
+    @Getter
     private Booking booking;
 
-    private Set<Party> resolvedParties = new HashSet<Party>();
+    @Getter
+    private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<>();
 
-    private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<LocationAdditionalInfo>();
+    @Getter
+    private List<ValidationError> validationErrors = new ArrayList<>();
 
-    private List<ValidationError> validationErrors = new ArrayList<ValidationError>();
+    private Map<PartyRole, Party> resolvedParties= new HashMap<>();
 
-    public ValidationContext(
-        BookingService bookingService,
-        InttraPrincipal actor,
-        Booking booking,
-        Set<Party> resolvedParties,
-        Set<LocationAdditionalInfo> transactionLocationAddInfoList) {
-        this.bookingService = bookingService;
+    public ValidationContext(final InttraPrincipal actor,
+                             final Booking booking,
+                             final Set<Party> resolvedParties,
+                             final Set<LocationAdditionalInfo> transactionLocationAddInfoList) {
         this.actor = actor;
         this.booking = booking;
-        this.resolvedParties = resolvedParties;
+        this.resolvedParties = Optional.ofNullable(resolvedParties)
+                .orElse(Collections.emptySet())
+                .stream()
+                .collect(Collectors.toMap(Party::getPartyRole, p -> p));
         this.transactionLocationAddInfoList = transactionLocationAddInfoList;
     }
 
-    public BookingService getBookingService() {
-        return bookingService;
-    }
-
-    public InttraPrincipal getActor() {
-        return actor;
-    }
-
-    public Booking getBooking() {
-        return booking;
-    }
-
-    public Optional<Party> getSingleResolvedPartyOfType(PartyRole pr) {
-        return resolvedParties.stream().filter(x -> x.getPartyRole() == pr).findFirst();
-    }
-
     public Party getCarrier() {
-        return getSingleResolvedPartyOfType(PartyRole.Carrier).orElse(null);
+        return resolvedParties.getOrDefault(PartyRole.Carrier,null);
     }
 
     public Party getBooker() {
-        return getSingleResolvedPartyOfType(PartyRole.Booker).orElse(null);
+        return resolvedParties.getOrDefault(PartyRole.Booker,null);
     }
 
     public Party getShipper() {
-        return getSingleResolvedPartyOfType(PartyRole.Shipper).orElse(null);
+        return resolvedParties.getOrDefault(PartyRole.Shipper,null);
     }
 
     public Party getForwarder() {
-        return getSingleResolvedPartyOfType(PartyRole.Forwarder).orElse(null);
+        return resolvedParties.getOrDefault(PartyRole.Forwarder,null);
     }
 
-    public Set<Party> getResolvedParties() {
-    	return resolvedParties;
+    public void addAllValidationError(List<ValidationError> validationErrors) {
+        this.validationErrors.addAll(validationErrors);
     }
 
-    public Set<LocationAdditionalInfo> getTransactionLocationAddInfoList(){
-        return this.transactionLocationAddInfoList;
+    public void addValidationError(ValidationError validationError) {
+        this.validationErrors.add(validationError);
     }
 
-    public List<ValidationError> getValidationErrors(){
-        return this.validationErrors;
-    }
-
-    public void setValidationErrors(List<ValidationError> validationErrors){
-        this.validationErrors = validationErrors;
-    }
 }

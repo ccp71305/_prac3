@@ -339,8 +339,7 @@ public class BookingService {
         authorizer.checkAccess(context, contract);
 
         ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
-        List<ValidationError> errors = plan.apply(contract, context);
-        context.setValidationErrors(errors);
+        plan.apply(contract, context);
         return context;
     }
 
@@ -399,7 +398,7 @@ public class BookingService {
                         this.locationEnrichment.enrichTransactionLocation(contract, booker.getPartyId()));
 
         ValidationContext context =
-                new ValidationContext(this, actor, booking, resolvedParties, locationAdditionalInfoSet);
+                new ValidationContext(actor, booking, resolvedParties, locationAdditionalInfoSet);
 
         return context;
     }
@@ -412,10 +411,6 @@ public class BookingService {
 
     public MessageSupport getMessages() {
         return messages;
-    }
-
-    PlatformService getPlatformService() {
-        return platformService;
     }
 
     PartyLocator getPartyLocator() {
@@ -436,10 +431,6 @@ public class BookingService {
 
     BookingEventRelay getBookingEventRelay() {
         return relay;
-    }
-
-    LocationEnrichment getLocationEnrichment() {
-        return this.locationEnrichment;
     }
 
     void setLocationEnrichment(LocationEnrichment locationEnrichment) {

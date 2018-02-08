@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
-import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,26 +17,19 @@ public class ValidationPlan {
         this.rules = rules;
     }
 
-    public List<ValidationError> apply(Contract contract, ValidationContext context) {
-
-        List<ValidationError> errors = new ArrayList<ValidationError>();
+    public void apply(Contract contract, ValidationContext context) {
 
         for (ValidationRule rule : rules) {
             try {
-                errors.addAll(rule.apply(contract, context));
+                context.addAllValidationError(rule.apply(contract, context));
             } catch (Exception e) {
-                errors.add(
-                    new ValidationError(
-                        UNHANDLED_EXCEPTION_KEY,
-                        messages.resolveMessage(
-                            UNHANDLED_EXCEPTION_KEY,
-                            MessageSupport.newELContext(
-                                "exception", e, "rule", rule, "input", contract, "context", context))));
+                final String message = messages.resolveMessage(
+                        UNHANDLED_EXCEPTION_KEY, MessageSupport.newELContext(
+                        "exception", e, "rule", rule, "input", contract, "context", context));
+                context.addValidationError(new ValidationError(UNHANDLED_EXCEPTION_KEY, message));
                 logger.error(e.toString(), e);
             }
         }
-
-        return errors;
     }
 
     List<ValidationRule> getRules() {
