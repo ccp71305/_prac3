@@ -164,8 +164,14 @@ public class BookingService {
 
     BookingResult create(Contract contract, ValidationContext context, BookingState to, Channel channel)
             throws Exception {
-        log.debug("Creating booking in state {}", to);
-        OffsetDateTime now = OffsetDateTime.now();
+    	
+    	if (channel == null) {
+    		throw new IllegalArgumentException("Must specify channel when creating new booking");
+    	}
+
+    	log.debug("Creating booking in state {}", to);
+        
+    	OffsetDateTime now = OffsetDateTime.now();
 
         Audit a = newAudit(context.getActor(), now);
 
