@@ -587,6 +587,7 @@ public class BookingServiceTest {
         Assert.assertEquals(res.getBookingDetails().get(last).getPayload(), input);
         Assert.assertEquals(res.getBookingDetails().get(last).getVersion(), new Integer(1));
         Assert.assertNotNull(res.getBookingDetails().get(last).getAudit());
+        Assert.assertNotNull(res.getBookingDetails().get(last).getChannel());
         Assert.assertTrue(res.getBookingDetails().stream().allMatch(x -> x.getExpiresOn() != null));
         Date bExpiresOn = res.getBooking().getExpiresOn();
         Assert.assertTrue(
