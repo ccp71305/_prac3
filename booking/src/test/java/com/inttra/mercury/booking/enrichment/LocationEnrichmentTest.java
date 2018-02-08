@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.enrichment;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import java.util.List;
 import java.util.Optional;
@@ -17,8 +18,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
-import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
@@ -37,10 +36,10 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       String uncLocationCode = "ABC123";
       String partnerAlias = "Alias";
       String partyID =TestSupport.genRandomString("BOOKERID_");
-      BRTransactionLocation location1 = (BRTransactionLocation)TestSupport.getObject(BRTransactionLocation.class);
+      Location location1 = (Location)TestSupport.getObject(Location.class);
       location1.setIdentifierType(LocationIdentifierType.UNLOC);
       location1.setIdentifierValue(uncLocationCode);
-      BRTransactionLocation location2 = (BRTransactionLocation)TestSupport.getObject(BRTransactionLocation.class);
+      Location location2 = (Location)TestSupport.getObject(Location.class);
       location2.setIdentifierType(LocationIdentifierType.PartnerAlias);
       location2.setIdentifierValue(partnerAlias);
       TransactionParty transactionParty = new TransactionParty();

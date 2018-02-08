@@ -2,18 +2,12 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
 import com.inttra.mercury.booking.service.BookingServiceTest;
 import com.inttra.mercury.booking.util.MessageSupport;
-import org.junit.Assert;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.Mockito;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -25,14 +19,6 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingRequest;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.PartnerAlias;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.UNLOC;
-import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.GoodsOrigin;
-import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.PlaceOfDelivery;
-import static com.inttra.mercury.booking.model.request.types.BRTransactionLocationType.PlaceOfReceipt;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType.BookingRequest;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType.UNLOC;
 
 public class HeaderLocationValidationsTest {
 
@@ -62,15 +48,15 @@ public class HeaderLocationValidationsTest {
         Assert.assertNotNull(errors);
         System.out.println("Comparison skipped for null");
 
-        BRTransactionLocation brTransactionLocation1 = new BRTransactionLocation();
-        List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
-        brTransactionLocation1.setLocationType(PlaceOfReceipt);
-        brTransactionLocation1.setIdentifierType(UNLOC);
+        Location brTransactionLocation1 = new Location();
+        List<Location> brTransactionLocations = new ArrayList<>();
+        brTransactionLocation1.setLocationType(LocationType.PlaceOfReceipt);
+        brTransactionLocation1.setIdentifierType(LocationIdentifierType.UNLOC);
         brTransactionLocation1.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation1);
-        BRTransactionLocation brTransactionLocation2 = new BRTransactionLocation();
-        brTransactionLocation2.setLocationType(PlaceOfDelivery);
-        brTransactionLocation2.setIdentifierType(UNLOC);
+        Location brTransactionLocation2 = new Location();
+        brTransactionLocation2.setLocationType(LocationType.PlaceOfDelivery);
+        brTransactionLocation2.setIdentifierType(LocationIdentifierType.UNLOC);
         brTransactionLocation2.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation2);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
@@ -85,20 +71,20 @@ public class HeaderLocationValidationsTest {
 
     @Test
     public void checkLocationTypeCount() {
-        BRTransactionLocation brTransactionLocation1 = new BRTransactionLocation();
-        List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
-        brTransactionLocation1.setLocationType(PlaceOfReceipt);
-        brTransactionLocation1.setIdentifierType(UNLOC);
+        Location brTransactionLocation1 = new Location();
+        List<Location> brTransactionLocations = new ArrayList<>();
+        brTransactionLocation1.setLocationType(LocationType.PlaceOfReceipt);
+        brTransactionLocation1.setIdentifierType(LocationIdentifierType.UNLOC);
         brTransactionLocation1.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation1);
-        BRTransactionLocation brTransactionLocation2 = new BRTransactionLocation();
-        brTransactionLocation2.setLocationType(PlaceOfReceipt);
-        brTransactionLocation2.setIdentifierType(UNLOC);
+        Location brTransactionLocation2 = new Location();
+        brTransactionLocation2.setLocationType(LocationType.PlaceOfReceipt);
+        brTransactionLocation2.setIdentifierType(LocationIdentifierType.UNLOC);
         brTransactionLocation2.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation2);
-        BRTransactionLocation brTransactionLocation3 = new BRTransactionLocation();
-        brTransactionLocation3.setLocationType(PlaceOfDelivery);
-        brTransactionLocation3.setIdentifierType(UNLOC);
+        Location brTransactionLocation3 = new Location();
+        brTransactionLocation3.setLocationType(LocationType.PlaceOfDelivery);
+        brTransactionLocation3.setIdentifierType(LocationIdentifierType.UNLOC);
         brTransactionLocation3.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation3);
 
@@ -115,9 +101,9 @@ public class HeaderLocationValidationsTest {
 
     @Test
     public void checkEmptyPlaceOfReceipt() {
-        BRTransactionLocation brTransactionLocation = new BRTransactionLocation();
-        brTransactionLocation.setLocationType(PlaceOfDelivery);
-        List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
+        Location brTransactionLocation = new Location();
+        brTransactionLocation.setLocationType(LocationType.PlaceOfDelivery);
+        List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
         List<ValidationError> errors =
@@ -131,13 +117,13 @@ public class HeaderLocationValidationsTest {
 
     @Test
     public void checkEmptyPlaceOfDelivery() {
-        BRTransactionLocation brTransactionLocation = new BRTransactionLocation();
-        brTransactionLocation.setLocationType(PlaceOfReceipt);
-        List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
+        Location brTransactionLocation = new Location();
+        brTransactionLocation.setLocationType(LocationType.PlaceOfReceipt);
+        List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
 
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
-        bookingRequestContract.setBookingState(BookingRequest);
+        bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -149,13 +135,13 @@ public class HeaderLocationValidationsTest {
 
     @Test
     public void invalidUNLOC() throws Exception {
-        BRTransactionLocation brTransactionLocation = new BRTransactionLocation();
-        brTransactionLocation.setLocationType(GoodsOrigin);
-        brTransactionLocation.setIdentifierType(UNLOC);
+        Location brTransactionLocation = new Location();
+        brTransactionLocation.setLocationType(LocationType.GoodsOrigin);
+        brTransactionLocation.setIdentifierType(LocationIdentifierType.UNLOC);
         brTransactionLocation.setIdentifierValue("111111");
-        List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
+        List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
-        bookingRequestContract.setBookingState(BookingRequest);
+        bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
         BookingServiceTest bookingServiceTest = new BookingServiceTest();
         validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null);
@@ -176,13 +162,13 @@ public class HeaderLocationValidationsTest {
 
     @Test
     public void invalidAlias() throws Exception {
-        BRTransactionLocation brTransactionLocation = new BRTransactionLocation();
-        brTransactionLocation.setLocationType(GoodsOrigin);
-        brTransactionLocation.setIdentifierType(PartnerAlias);
+        Location brTransactionLocation = new Location();
+        brTransactionLocation.setLocationType(LocationType.GoodsOrigin);
+        brTransactionLocation.setIdentifierType(LocationIdentifierType.PartnerAlias);
         brTransactionLocation.setIdentifierValue("111111");
-        List<BRTransactionLocation> brTransactionLocations = new ArrayList<>();
+        List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
-        bookingRequestContract.setBookingState(BookingRequest);
+        bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
         BookingServiceTest bookingServiceTest = new BookingServiceTest();
         validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null);
