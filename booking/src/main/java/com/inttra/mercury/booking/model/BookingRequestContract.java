@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
@@ -15,7 +16,6 @@ import com.inttra.mercury.booking.model.request.artifacts.BRCharge;
 import com.inttra.mercury.booking.model.request.artifacts.BREquipment;
 import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
-import com.inttra.mercury.booking.model.request.artifacts.BRTransactionLocation;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
@@ -129,8 +129,8 @@ public class BookingRequestContract implements Contract {
 
     @Valid
     @JsonProperty
-    private List<BRTransactionLocation> transactionLocations
-        = new ArrayList<BRTransactionLocation>();
+    private List<Location> transactionLocations
+        = new ArrayList<Location>();
 
     @Valid
     @JsonProperty
@@ -287,11 +287,11 @@ public class BookingRequestContract implements Contract {
         this.charges.add(brCharge);
     }
 
-    public void addTransactionLocation(BRTransactionLocation brTransactionLocation) {
+    public void addTransactionLocation(Location transactionLocation) {
         if (this.transactionLocations == null) {
-            this.transactionLocations = new ArrayList<BRTransactionLocation>();
+            this.transactionLocations = new ArrayList<Location>();
         }
-        this.transactionLocations.add(brTransactionLocation);
+        this.transactionLocations.add(transactionLocation);
     }
 
     @JsonIgnore
@@ -305,7 +305,7 @@ public class BookingRequestContract implements Contract {
             .map(
                 trn ->
                     new LocationIdentifier(
-                        trn.getLocationType().getLocationType(),
+                        trn.getLocationType(),
                         trn.getIdentifierType(),
                         trn.getIdentifierValue()))
             .collect(Collectors.toList());

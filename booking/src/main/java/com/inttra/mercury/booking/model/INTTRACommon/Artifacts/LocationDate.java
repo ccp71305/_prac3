@@ -1,8 +1,9 @@
-package com.inttra.mercury.booking.model.confirmation.artifacts;
+package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.confirmation.types.BCTransactionLocationDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -11,6 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @DynamoDBDocument
-public class BCTransactionLocationDate extends Date {
-    private BCTransactionLocationDateType type;
+@AllArgsConstructor
+public class LocationDate extends Date {
+    private LocationDateType type;
 }

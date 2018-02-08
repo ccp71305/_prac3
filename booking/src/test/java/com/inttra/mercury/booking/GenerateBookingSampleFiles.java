@@ -380,8 +380,8 @@ public class GenerateBookingSampleFiles {
 
   private BRTransactionLocation getTransactionLocation() throws Exception{
       BRTransactionLocation transactionLocation = getLocation(BRTransactionLocation.class);
-      BRTransactionLocationDate date = new BRTransactionLocationDate();
-      date.setType(TestSupport.getRandomEnumValue(BRTransactionLocationDateType.class));
+      LocationDate date = new LocationDate();
+      date.setType(TestSupport.getRandomEnumValue(LocationDateType.class));
       date.setDateValue("20171222");
       date.setDateFormat(DateFormat.CCYYMMDD);
 

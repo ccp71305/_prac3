@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.Size;
@@ -17,8 +18,20 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @EqualsAndHashCode
 @DynamoDBDocument
-@JsonPropertyOrder({ "identifierType", "identifierValue", "city", "subdivision", "country", "locationSystemLiteral" })
+@JsonPropertyOrder({
+    "locationType",
+    "locationDate" ,
+    "identifierType",
+    "identifierValue",
+    "city",
+    "subdivision",
+    "country",
+    "locationSystemLiteral" })
 public class Location {
+
+    private LocationType locationType;
+
+    private LocationDate locationDate;
 
     private LocationIdentifierType identifierType;
 

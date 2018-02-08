@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(callSuper = true)
 @DynamoDBDocument
 @JsonPropertyOrder({"locationDate"})
+// This class will be removed in future refactor
 public class TransportLocation extends Location {
-    private TransportLocationDate locationDate;
+
 }

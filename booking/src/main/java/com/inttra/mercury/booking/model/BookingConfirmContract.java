@@ -1,38 +1,34 @@
 package com.inttra.mercury.booking.model;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PartyIdentifier;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.confirmation.artifacts.BCCharge;
 import com.inttra.mercury.booking.model.confirmation.artifacts.BCEquipment;
 import com.inttra.mercury.booking.model.confirmation.artifacts.BCLeg;
 import com.inttra.mercury.booking.model.confirmation.artifacts.BCReference;
-import com.inttra.mercury.booking.model.confirmation.artifacts.BCTransactionLocation;
+import com.inttra.mercury.booking.model.confirmation.artifacts.BCTransactionParty;
 import com.inttra.mercury.booking.model.confirmation.types.BCPendingReasonType;
 import com.inttra.mercury.booking.model.confirmation.types.BCSplitReason;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
 import java.util.stream.Collectors;
 import javax.validation.Valid;
-
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.inttra.mercury.booking.model.confirmation.artifacts.BCTransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -164,8 +160,8 @@ public class BookingConfirmContract implements Contract {
 
     @Valid
     @JsonProperty
-    private List<BCTransactionLocation> transactionLocations =
-        new ArrayList<BCTransactionLocation>();
+    private List<Location> transactionLocations =
+        new ArrayList<Location>();
 
     @Valid
     @JsonProperty
@@ -316,11 +312,11 @@ public class BookingConfirmContract implements Contract {
         this.acknowledgedCharges.add(bcCharge);
     }
 
-    public void addTransactionLocation(BCTransactionLocation bcTransactionLocation) {
+    public void addTransactionLocation(Location transactionLocation) {
         if (this.transactionLocations == null) {
-            this.transactionLocations = new ArrayList<BCTransactionLocation>();
+            this.transactionLocations = new ArrayList<Location>();
         }
-        this.transactionLocations.add(bcTransactionLocation);
+        this.transactionLocations.add(transactionLocation);
     }
 
     public void addGeneralComment(String comment) {
@@ -342,7 +338,7 @@ public class BookingConfirmContract implements Contract {
             .map(
                 trn ->
                     new LocationIdentifier(
-                        trn.getLocationType().getLocationType(),
+                        trn.getLocationType(),
                         trn.getIdentifierType(),
                         trn.getIdentifierValue()))
             .collect(Collectors.toList());
