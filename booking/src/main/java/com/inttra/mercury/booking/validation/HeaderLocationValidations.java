@@ -36,29 +36,25 @@ public class HeaderLocationValidations {
 
         placeOfReceiptIsRequired(contract,errors);
         placeOfDeliveryIsRequired(contract,errors);
-        comparePlaceOfReceiptPlaceOfDelivery(contract,errors);
+        comparePlaceOfReceiptPlaceOfDelivery(context,errors);
         checkLocationTypeCount(contract,errors);
         validateResolvedLocationIdentifiers(contract,errors, context);
         return errors;
     }
 
     //200031 -- Error Code
-    private void comparePlaceOfReceiptPlaceOfDelivery(Contract contract, List<ValidationError> errors) {
-        String placeOfReceipt = null;
-        String placeOfDelivery = null;
-        List<LocationIdentifier> allPlaceOfReceipt = getSpecificLocationType(
-            contract.getTransactionLocationIdentifiers(),
-            LocationType.PlaceOfReceipt);
+    private void comparePlaceOfReceiptPlaceOfDelivery(ValidationContext context, List<ValidationError> errors) {
+        Integer placeOfReceipt = null;
+        Integer placeOfDelivery = null;
 
-        List<LocationIdentifier> allPlaceOfDelivery = getSpecificLocationType(
-            contract.getTransactionLocationIdentifiers(),
-            LocationType.PlaceOfDelivery);
+        List<LocationAdditionalInfo> allPlaceOfReceipt = getSpecificLocationInfoList(context,LocationType.PlaceOfReceipt);
+        List<LocationAdditionalInfo> allPlaceOfDelivery = getSpecificLocationInfoList(context,LocationType.PlaceOfReceipt);
 
         if(allPlaceOfReceipt.size() == 1) {
-            placeOfReceipt = allPlaceOfReceipt.get(0).getIdentifierValue();
+            placeOfReceipt = allPlaceOfReceipt.get(0).getGeography().getLocationId();
         }
         if(allPlaceOfDelivery.size() == 1) {
-            placeOfDelivery = allPlaceOfDelivery.get(0).getIdentifierValue();
+            placeOfDelivery = allPlaceOfDelivery.get(0).getGeography().getLocationId();
         }
         if (placeOfReceipt != null && placeOfDelivery != null && placeOfReceipt.equals(placeOfDelivery)) {
             errors.add(
@@ -95,6 +91,17 @@ public class HeaderLocationValidations {
     private List<LocationIdentifier> getSpecificLocationType(List<LocationIdentifier> locationIdentifiers, LocationType locationType) {
         return locationIdentifiers.stream()
                 .filter(p -> p.getLocationType() != null && p.getLocationType().equals(locationType))
+                .collect(Collectors.toList());
+    }
+
+    private List<LocationAdditionalInfo> getSpecificLocationInfoList(ValidationContext context, LocationType locationType) {
+        return context.getTransactionLocationAddInfoList()
+                .stream()
+                .filter(locationAdditionalInfo -> locationAdditionalInfo != null
+                        && locationAdditionalInfo.getLocationType() != null
+                        && locationAdditionalInfo.getGeography() != null)
+                .filter(locationAdditionalInfo -> (locationAdditionalInfo.getLocationType() == locationType))
+                .filter(locationAdditionalInfo -> (locationAdditionalInfo.getGeography().getLocationId() != null))
                 .collect(Collectors.toList());
     }
 

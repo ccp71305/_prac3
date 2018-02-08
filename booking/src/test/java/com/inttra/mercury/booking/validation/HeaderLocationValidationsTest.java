@@ -42,31 +42,27 @@ public class HeaderLocationValidationsTest {
     public void tearDown() {}
 
     @Test
-    public void comparePlaceOfReceiptPlaceOfDelivery() {
-        List<ValidationError> errors =
-                validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
-        Assert.assertNotNull(errors);
-        System.out.println("Comparison skipped for null");
-
-        Location brTransactionLocation1 = new Location();
-        List<Location> brTransactionLocations = new ArrayList<>();
-        brTransactionLocation1.setLocationType(LocationType.PlaceOfReceipt);
-        brTransactionLocation1.setIdentifierType(LocationIdentifierType.UNLOC);
-        brTransactionLocation1.setIdentifierValue("9999");
-        brTransactionLocations.add(brTransactionLocation1);
+    public void comparePlaceOfReceiptPlaceOfDelivery() throws Exception {
+        Location brTransactionLocation = new Location();
+        brTransactionLocation.setLocationType(LocationType.PlaceOfDelivery);
+        brTransactionLocation.setIdentifierType(LocationIdentifierType.UNLOC);
+        brTransactionLocation.setIdentifierValue("802441");
         Location brTransactionLocation2 = new Location();
         brTransactionLocation2.setLocationType(LocationType.PlaceOfDelivery);
         brTransactionLocation2.setIdentifierType(LocationIdentifierType.UNLOC);
-        brTransactionLocation2.setIdentifierValue("9999");
+        brTransactionLocation2.setIdentifierValue("802441");
+        List<Location> brTransactionLocations = new ArrayList<>();
+        brTransactionLocations.add(brTransactionLocation);
         brTransactionLocations.add(brTransactionLocation2);
+        bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
-
-        errors = validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
+        BookingServiceTest bookingServiceTest = new BookingServiceTest();
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441);
+        List<ValidationError> errors =
+                validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getKey().equals("LV-1")).collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getKey(), "LV-1");
-        System.out.println(errors.iterator().next().getMessage());
     }
 
     @Test
