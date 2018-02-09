@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.NoArgsConstructor;
@@ -130,26 +131,6 @@ public class HeaderLocationValidations {
         }
     }
 
-
-    // This method will check if the provided locationType is resolved.
-    private boolean locationIsResolved(LocationType locationType, ValidationContext context){
-
-        List<LocationAdditionalInfo> locationAdditionalInfos = context.getTransactionLocationAddInfoList()
-            .stream()
-            .filter(locationAdditionalInfo -> locationAdditionalInfo != null
-                    && locationAdditionalInfo.getLocationType() != null
-                    && locationAdditionalInfo.getGeography() != null)
-            .filter(locationAdditionalInfo -> (locationAdditionalInfo.getLocationType() == locationType))
-            .filter(locationAdditionalInfo -> (locationAdditionalInfo.getGeography().getLocationId() != null))
-            .collect(Collectors.toList());
-
-        return  (locationType == LocationType.ProhibitedTransshipmentLocation ||
-            locationType == LocationType.RequestedTransshipmentLocation) ?
-            locationAdditionalInfos.size() > 0 :
-            locationAdditionalInfos.size() == 1;
-
-    }
-
     //215020 -- Error Code for invalid UNLOC Code
     //221023 -- Error Code for invalid Alias
     private void validateResolvedLocationIdentifiers(Contract contract, List<ValidationError> errors, ValidationContext context) {
@@ -166,7 +147,14 @@ public class HeaderLocationValidations {
 
         for (LocationIdentifier locationIdentifier : contract.getTransactionLocationIdentifiers() ) {
             if( validSet.contains(locationIdentifier.getLocationType()) && !Strings.isNullOrEmpty(locationIdentifier.getIdentifierValue()) ){
-                if(!locationIsResolved(locationIdentifier.getLocationType(),context)){
+
+                Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
+                    .filter(locaAddInfo -> locaAddInfo.getIdentifierValue() == locationIdentifier.getIdentifierValue())
+                    .findFirst();
+                // If LocationAdditionalInfo is not found Or not resolved.
+                if((!locationAdditionalInfo.isPresent()) ||
+                    (locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolved())){
+
                     String errorKey = locationIdentifier.getIdentifierType() == LocationIdentifierType.UNLOC ? "LV-5" : "LV-6";
 
                     errors.add(

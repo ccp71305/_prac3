@@ -178,7 +178,7 @@ public class BookingServiceTest {
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
         
-        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country);
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"));
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         bookingService.setLocationEnrichment(locationEnrichment);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
@@ -288,7 +288,7 @@ public class BookingServiceTest {
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
         
-        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country);
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"));
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         bookingService.setLocationEnrichment(locationEnrichment);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
@@ -537,7 +537,7 @@ public class BookingServiceTest {
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
         
-        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country);
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"));
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         bookingService.setLocationEnrichment(locationEnrichment);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
@@ -601,7 +601,7 @@ public class BookingServiceTest {
             bookingService.getBookingEventRelay());
     }
 
-    public ValidationContext getContext(BookingState expectedState,LocationType locationType,Integer locationId) throws Exception {
+    public ValidationContext getContext(BookingState expectedState,LocationType locationType,Integer locationId,String locationIdentifier) throws Exception {
 
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
@@ -659,8 +659,8 @@ public class BookingServiceTest {
         geography.setLocationId(locationId);
         Country country = Mockito.mock(Country.class);
 
-        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(locationType, geography, country);
-        LocationAdditionalInfo tranLocation2 = new LocationAdditionalInfo(LocationType.PlaceOfReceipt, geography, country);
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(locationType, geography, country,locationIdentifier);
+        LocationAdditionalInfo tranLocation2 = new LocationAdditionalInfo(LocationType.PlaceOfReceipt, geography, country,locationIdentifier);
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         bookingService.setLocationEnrichment(locationEnrichment);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1,tranLocation2));

@@ -17,4 +17,18 @@ public class LocationAdditionalInfo {
     private LocationType locationType;
     private Geography geography;
     private Country country;
+    private String identifierValue;
+
+
+    // This logic will be updated with Country condition in future stories.
+    public boolean isResolved(){
+        if(this.getLocationType() != null
+            && this.geography != null
+            && this.geography.getLocationId() != null){
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
 }

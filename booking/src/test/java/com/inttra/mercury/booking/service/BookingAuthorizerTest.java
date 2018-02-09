@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.service;
 
+import com.inttra.mercury.booking.TestSupport;
 import java.util.List;
 
 import org.mockito.Mockito;
@@ -80,7 +81,7 @@ public class BookingAuthorizerTest {
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
         
-        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country);
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country, TestSupport.genRandomString("LOCATIONIDENTIFIER_"));
 
         BookingService bookingService = Mockito.mock(BookingService.class);
 
