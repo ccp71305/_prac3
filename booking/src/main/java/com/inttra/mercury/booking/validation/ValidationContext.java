@@ -1,18 +1,5 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.service.BookingDisposition;
-import com.inttra.mercury.booking.service.BookingResult;
-import com.inttra.mercury.booking.validation.ValidationError;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -22,6 +9,15 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /**
  * Only Getters and Adders
@@ -40,6 +36,9 @@ public class ValidationContext {
     @Getter
     private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<>();
 
+    @Getter
+    private List<ValidationRule> validationRules = new ArrayList<>();
+    
     @Getter
     private List<ValidationError> validationErrors = new ArrayList<>();
 
@@ -71,7 +70,11 @@ public class ValidationContext {
     public Party getForwarder() {
         return resolvedParties.getOrDefault(PartyRole.Forwarder,null);
     }
-
+    
+    public void addValidationRule(ValidationRule validationRule) {
+    	validationRules.add(validationRule);
+    }
+    
     public void addAllValidationError(List<ValidationError> validationErrors) {
         this.validationErrors.addAll(validationErrors);
     }
