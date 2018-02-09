@@ -42,7 +42,7 @@ public class ValidationPlanFactoryTest {
         List<ValidationRule> rules = vp.getRules();
 
         Assert.assertNotNull(rules);
-		vp.apply(input, context);
+		vp.execute(input, context);
 		List<ValidationError> errors = context.getValidationErrors();
 
         Assert.assertNotNull(errors);
