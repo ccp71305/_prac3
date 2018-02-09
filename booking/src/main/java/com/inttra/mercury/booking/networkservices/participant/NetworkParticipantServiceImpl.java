@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.networkservices.ServiceCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
@@ -46,6 +47,29 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return Optional.ofNullable(participants).orElse(Collections.emptyList());
     }
 
+    @ExternalCall
+    public Optional<NetworkParticipant> getByNetworkParticipantId(int networkParticipantId) {
+        try {
+            final NetworkParticipant networkParticipant = client.get(serviceDefinition.getUri()
+                    + "/" + networkParticipantId, null, NetworkParticipant.class);
+            return  Optional.ofNullable(networkParticipant);
+        } catch (NotFoundException e) {
+            log.warn(e.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    @ExternalCall
+    public Optional<NetworkParticipant> getByScacCode(String scacCode) {
+        final NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+                .scacCode(scacCode)
+                .build();
+        final List<NetworkParticipant> networkParticipants = this.getNetworkParticipants(query);
+
+        return getSingleResult(networkParticipants);
+    }
+
+    @ExternalCall
     public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
         // if absent then trigger cache loader to load from network service
         return companyIdToParticipantCache.getValue(inttraCompanyId);
@@ -61,16 +85,18 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
                         .build();
                 final List<NetworkParticipant> networkParticipants = service.getNetworkParticipants(query);
 
-                if (networkParticipants == null || networkParticipants.size() == 0) {
-                    return Optional.empty();
-                } else if (networkParticipants.size() == 1) {
-                    return Optional.ofNullable(networkParticipants.get(0));
-                } else {
-                    throw new IllegalStateException(
-                            String.format("Found multiple NetworkParticipant objects with id type %s and id %s", "inttraCompanyId",
-                                    inttraCompanyId));
-                }
+                return service.getSingleResult(networkParticipants);
             }
         };
+    }
+
+    private Optional<NetworkParticipant> getSingleResult(List<NetworkParticipant> networkParticipants) {
+        if (networkParticipants == null || networkParticipants.size() == 0) {
+            return Optional.empty();
+        } else if (networkParticipants.size() == 1) {
+            return Optional.ofNullable(networkParticipants.get(0));
+        } else {
+            throw new IllegalStateException("Found multiple NetworkParticipant objects");
+        }
     }
 }

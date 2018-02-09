@@ -13,6 +13,7 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantQuery;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,64 +60,19 @@ public class NetworkParticipantServiceClient {
     return networkParticipantService.getByInttraCompanyId(inttraCompanyId).orElse(null);
   }
 
-  public NetworkParticipant getNetworkParticipantByScac(String scac) {
-    return getNetworkParticipantById("scacCode", scac);
+  public NetworkParticipant getNetworkParticipantByScac(String scacCode) {
+    return this.networkParticipantService.getByScacCode(scacCode).orElse(null);
   }
 
   public NetworkParticipant getNetworkParticipant(Integer networkParticipantId) {
-    Token token = authClient.getToken();
-    Invocation.Builder request =
-        jerseyClient
-            .target(
-                String.format(
-                    "%s/network/reference/participants/{networkParticipantId}", npServiceUrl))
-            .resolveTemplate("networkParticipantId", networkParticipantId)
-            .request(MediaType.APPLICATION_JSON_TYPE)
-            .header(
-                HttpHeaders.AUTHORIZATION,
-                String.format("%s %s", token.getTokenType(), token.getAccessToken()));
-    try {
-      return request.get(NetworkParticipant.class);
-    } catch (NotFoundException e) {
-      return null;
-    }
-    
-  }
-
-  public NetworkParticipant getNetworkParticipantById(String idType, String id) {
-    Token token = authClient.getToken();
-    Invocation.Builder request =
-        jerseyClient
-            .target(String.format("%s/network/reference/participants", npServiceUrl))
-            .queryParam(idType, id)
-            .request(MediaType.APPLICATION_JSON_TYPE)
-            .header(
-                HttpHeaders.AUTHORIZATION,
-                String.format("%s %s", token.getTokenType(), token.getAccessToken()));
-    List<NetworkParticipant> networkParticipants =
-        request.get(new GenericType<List<NetworkParticipant>>() {});
-    if (networkParticipants != null) {
-      if (networkParticipants.size() == 1) {
-        return networkParticipants.get(0);
-      } else if (networkParticipants.size() == 0) {
-        return null;
-      } else {
-        throw new IllegalStateException(
-            String.format(
-                "Found multiple NetworkParticipant objects with id type %s and id %s", idType, id));
-      }
-    } else {
-      return null;
-    }
+    return this.networkParticipantService.getByNetworkParticipantId(networkParticipantId).orElse(null);
   }
   
   public List<NetworkParticipant> getNetworkParticipantsByParentId(Integer networkParticipantId) {
-      Token token = authClient.getToken();
-      Invocation.Builder request = jerseyClient.target(String.format("%s/network/reference/participants", npServiceUrl))
-      		.queryParam("globalParentId", networkParticipantId)
-              .request(MediaType.APPLICATION_JSON_TYPE)
-              .header(HttpHeaders.AUTHORIZATION, String.format("%s %s", token.getTokenType(), token.getAccessToken()));
-      return request.get(new GenericType<List<NetworkParticipant>>() {});
+      NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+              .globalParentId(String.valueOf(networkParticipantId))
+              .build();
+      return networkParticipantService.getNetworkParticipants(query);
   }
 
   public Alias getAlias(String aliasOwner, String alias) {
