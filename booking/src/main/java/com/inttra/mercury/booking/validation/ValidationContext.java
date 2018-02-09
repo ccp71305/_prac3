@@ -111,32 +111,28 @@ public class ValidationContext {
     		Party booker = getBooker();
     		if (booker != null) {
     			return test(condition.getOperator(), CollectionSupport.set(booker.getPartyId()), condition.getValues());
-    		}
-    		else {
+    		} else {
     			return false;
     		}
     	case PLACE_OF_RECEIPT_COUNTRY_ID:
     		if (addInfo != null) {
     			Set<String> countryIds = addInfo.stream().filter(x -> x.getCountry() != null).map(x -> String.valueOf(x.getCountry().getId())).collect(Collectors.toSet());
     			return test(condition.getOperator(), countryIds, condition.getValues());
-    		}
-    		else {
+    		} else {
     			return false;
     		}
     	case PLACE_OF_RECEIPT_LOCATION_ID:
     		if (addInfo != null) {
     			Set<String> locationIds = addInfo.stream().filter(x -> x.getGeography() != null).map(x -> String.valueOf(x.getGeography().getLocationId())).collect(Collectors.toSet());
     			return test(condition.getOperator(), locationIds, condition.getValues());
-    		}
-    		else {
+    		} else {
     			return false;
     		}
     	case CHANNEL:
     		Channel channel = booking != null ? booking.getChannel() : this.channel;
     		if (channel != null) {
         		return test(condition.getOperator(), CollectionSupport.set(String.valueOf(channel)), condition.getValues());
-    		}
-    		else {
+    		} else {
     			return false;
     		}
     	default:
