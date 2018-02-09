@@ -61,8 +61,16 @@ public class GeographyService {
         // temp fix to queryparameter issue. network service currently uses ownerid but the QP is named as "participantid",
         // this will be changed when its fixed in Network services.
         params.putSingle("participantId", ownerId);
-        final Alias al = client.get(geoAliasDefinition.getUri() + "/" + alias,  params , Alias.class);
-        return Optional.ofNullable(al);
+        try {
+            final Alias al = client.get(geoAliasDefinition.getUri() + "/" + alias, params, Alias.class);
+            return Optional.ofNullable(al);
+        }
+        catch (NotFoundException ex){
+            // Network service throws Not found exception if Alias is not found.
+            // hence enclosed in try/catch block
+            return Optional.empty();
+        }
+
     }
 
     @ExternalCall
