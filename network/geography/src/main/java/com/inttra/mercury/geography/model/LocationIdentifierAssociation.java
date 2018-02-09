@@ -36,17 +36,6 @@ public class LocationIdentifierAssociation {
     @NotEmpty
     private String value;
 
-    // names/unloc/locationId are required for typeahead for selecting umbrella ports
-    private int locationId;
-
-    private String locationName;
-
-    private String subdivisionName;
-
-    private String countryName;
-
-    private String unLocode;
-
     @NotBlank
     @NotEmpty
     private boolean active;

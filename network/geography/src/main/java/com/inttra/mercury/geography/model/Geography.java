@@ -46,6 +46,8 @@ public class Geography implements Searchable {
 
     private List<LocationFunction> functions;
 
+    private List<Geography> portsOfEquivalence;
+
     @JsonIgnore
     public String getSearchString() {
         String result = "|" + this.unLocode + "|" + this.locationName + "|" + this.countryName + "|" + this.subdivisionName;

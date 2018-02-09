@@ -23,13 +23,13 @@ public class GeographySearchServiceTest {
     public void setUp() throws IOException {
         geographyDao = mock(GeographyDao.class);
         given(geographyDao.getAll()).willReturn(Arrays.asList(
-                new Geography(1, "Location1", "Sub", 10, "Country", "UNLOC", null, null, null, null),
-                new Geography(2, "Location2", "Sub", 10, "Country", "UNLOC", null, null, null, null),
-                new Geography(3, "Location3", "Sub", 10, "Country", "UNLOC", null, null, null, null)
+                new Geography(1, "Location1", "Sub", 10, "Country", "UNLOC", null, null, null, null, null),
+                new Geography(2, "Location2", "Sub", 10, "Country", "UNLOC", null, null, null, null, null),
+                new Geography(3, "Location3", "Sub", 10, "Country", "UNLOC", null, null, null, null, null)
         ));
         given(geographyDao.getAllByFunction(GeographySearchService.SEAPORT_FUNCTION)).willReturn(Arrays.asList(
-                new Geography(10, "WaterPort1", "Sub", 10, "Country", "UNLOC", null, null, null, null),
-                new Geography(20, "WaterPort2", "Sub", 10, "Country", "UNLOC", null, null, null, null)
+                new Geography(10, "WaterPort1", "Sub", 10, "Country", "UNLOC", null, null, null, null, null),
+                new Geography(20, "WaterPort2", "Sub", 10, "Country", "UNLOC", null, null, null, null, null)
         ));
         geographySearchService = new GeographySearchService(geographyDao);
 
