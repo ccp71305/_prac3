@@ -1,19 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
-
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-
-import org.mockito.Mockito;
-import org.mockito.invocation.InvocationOnMock;
-import org.mockito.stubbing.Answer;
-import org.testng.Assert;
-
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
@@ -42,12 +28,13 @@ import com.inttra.mercury.booking.validation.HeaderLocationValidations;
 import com.inttra.mercury.booking.validation.OptionalValidations;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
-import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -57,9 +44,7 @@ import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
@@ -118,12 +103,15 @@ public class BookingServiceTest {
 
     private BookingService bookingService;
 
+    @Rule
+    public ExpectedException expectedEx = ExpectedException.none();
+
     @Before
     public void setup() {
         validationPlanFactory = new ValidationPlanFactory(carrierValidations, bookerValidations,
                 partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao);
-        validationService = new ValidationService(bookingLocator, locationEnrichment,
-                partyLocator, bookingAuthorizer, validationPlanFactory);
+        validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
+                partyLocator, bookingAuthorizer, validationPlanFactory));
         bookingService = new BookingService(
                         platformService,
                         bookingDetailDao,
@@ -145,15 +133,18 @@ public class BookingServiceTest {
     public void testCreateFromConfirm() throws Exception {
         testCreate(Carrier, BookingState.CONFIRM);
     }
-    
-    @Test(expected = IllegalArgumentException.class)
-    public void testCreateFromConfirmNoChannel() throws Exception {
-    	
-        User actor = Mockito.mock(User.class);
 
+    @Test
+    public void testCreateFromConfirmNoChannel() throws Exception {
+        expectedEx.expect(IllegalArgumentException.class);
+        expectedEx.expectMessage("Must specify channel");
+
+        User actor = Mockito.mock(User.class);
         BookingConfirmContract confirm = Mockito.mock(BookingConfirmContract.class);
         Mockito.when(confirm.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
-        
+        Mockito.when(confirm.getCarrier()).thenReturn(new SimpleParty());
+        Mockito.when(confirm.getBooker()).thenReturn(new SimpleParty());
+        Mockito.when(confirm.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
         Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
 
         bookingService.confirm(actor, confirm, null);
@@ -165,12 +156,15 @@ public class BookingServiceTest {
         testCreate(PartyRole.Carrier_CounterParty, BookingState.REQUEST);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void testCreateFromRequestNoChannel() throws Exception {
-    	
-        User actor = Mockito.mock(User.class);
+        expectedEx.expect(IllegalArgumentException.class);
+        expectedEx.expectMessage("Must specify channel");
 
+        User actor = Mockito.mock(User.class);
         BookingRequestContract request = Mockito.mock(BookingRequestContract.class);
+        Mockito.when(request.getCarrier()).thenReturn(new SimpleParty());
+        Mockito.when(request.getBooker()).thenReturn(new SimpleParty());
         Mockito.when(request.getBookingStateValue()).thenReturn(BookingState.REQUEST);
 
         Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
@@ -234,7 +228,7 @@ public class BookingServiceTest {
 
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
-        
+
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"));
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         bookingService.setLocationEnrichment(locationEnrichment);
@@ -337,7 +331,7 @@ public class BookingServiceTest {
 
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
-        
+
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"));
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
@@ -579,7 +573,7 @@ public class BookingServiceTest {
 
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
-        
+
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"));
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
@@ -709,5 +703,5 @@ public class BookingServiceTest {
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1,tranLocation2));
         return validationService.buildValidationContext(actor, input);
     }
-    
+
 }

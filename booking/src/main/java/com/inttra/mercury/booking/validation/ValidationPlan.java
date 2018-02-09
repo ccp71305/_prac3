@@ -17,7 +17,7 @@ public class ValidationPlan {
         this.rules = rules;
     }
 
-    public void apply(Contract contract, ValidationContext context) {
+    public void execute(Contract contract, ValidationContext context) {
 
         for (ValidationRule rule : rules) {
             try {

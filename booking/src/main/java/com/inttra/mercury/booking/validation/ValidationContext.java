@@ -41,8 +41,7 @@ public class ValidationContext {
     private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<>();
 
     @Getter
-    @Setter
-    private List<ValidationError> validationErrors = new ArrayList<ValidationError>();
+    private List<ValidationError> validationErrors = new ArrayList<>();
 
     public ValidationContext(final InttraPrincipal actor,
                              final Booking booking,

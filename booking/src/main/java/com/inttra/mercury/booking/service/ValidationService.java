@@ -13,14 +13,12 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
-import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -61,7 +59,7 @@ public class ValidationService {
         bookingAuthorizer.checkAccess(context, contract);
 
         ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
-        plan.apply(contract, context);
+        plan.execute(contract, context);
         return context;
     }
 
@@ -78,16 +76,20 @@ public class ValidationService {
                 new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
         actor.setCompanyName(actorParty.getPartyName());
 
-        final String bookerPartyId = contract.getBooker().getPartyId();
-        final String carrierPartyId = contract.getCarrier().getPartyId();
         final Set<Party> resolvedParties = this.collectParties(contract);
-        final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment.enrichTransactionLocation(contract, bookerPartyId);
-        final Booking booking = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
+        final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment.enrichTransactionLocation(contract, contract.getBooker().getPartyId());
+        final Booking booking = bookingLocator.getBooking(contract.getCarrier().getPartyId(), contract.getBooker().getPartyId(), contract);
 
         return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos));
     }
 
     private Set<Party> collectParties(Contract contract) {
+        if (contract.getBooker() == null) {
+            throw new IllegalArgumentException(PV_17_MESSAGE);
+        }
+        if (contract.getCarrier() == null) {
+            throw new IllegalArgumentException(PV_18_MESSAGE);
+        }
 
         // Collect all request params for fetching parties
         final Set<PartyRequestParams> partyRequestParams = new HashSet<>();
