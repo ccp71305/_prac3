@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import com.inttra.mercury.booking.TestSupport;
 import java.util.List;
 
 import org.mockito.Mockito;
@@ -8,8 +7,10 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -97,8 +98,7 @@ public class BookingAuthorizerTest {
                 CollectionSupport.set(shipper, forwarder, booker));
 
         ValidationContext context =
-            new ValidationContext(
-                actor, booking, CollectionSupport.set(carrier, shipper, forwarder, booker), CollectionSupport.set(tranLocation1));
+            new ValidationContext(actor, booking, CollectionSupport.set(carrier, shipper, forwarder, booker), CollectionSupport.set(tranLocation1), Channel.WEB);
 
         Contract input = Mockito.mock(Contract.class);
         Mockito.when(input.getBookingStateValue()).thenReturn(action);

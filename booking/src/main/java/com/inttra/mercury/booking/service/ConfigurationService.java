@@ -128,6 +128,9 @@ public class ConfigurationService {
     		}
     		values.forEach(value -> f.accept(value));
     	}
+    	else {
+    		throw new IllegalArgumentException("No values specified for rule");
+    	}
     }
     
     public void deleteCarrierRule(InttraPrincipal actor, String carrierId, String ruleId) {

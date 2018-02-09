@@ -219,7 +219,7 @@ public class BookingService {
     public BookingResult confirm(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
-        final ValidationContext context = validationService.validate(actor, contract);
+        final ValidationContext context = validationService.validate(actor, contract, channel);
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
@@ -243,7 +243,7 @@ public class BookingService {
     public BookingResult pending(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
-        final ValidationContext context = validationService.validate(actor, contract);
+        final ValidationContext context = validationService.validate(actor, contract, channel);
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
@@ -267,7 +267,7 @@ public class BookingService {
     public BookingResult decline(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
-        final ValidationContext context = validationService.validate(actor, contract);
+        final ValidationContext context = validationService.validate(actor, contract, channel);
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
@@ -294,7 +294,7 @@ public class BookingService {
 
     public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel)
             throws Exception {
-        ValidationContext context = validationService.validate(actor, contract);
+        ValidationContext context = validationService.validate(actor, contract, channel);
 
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
@@ -314,7 +314,7 @@ public class BookingService {
 
     public BookingResult cancel(InttraPrincipal actor, CancelMessage contract, Channel channel)
             throws Exception {
-        ValidationContext context = validationService.validate(actor, contract);
+        ValidationContext context = validationService.validate(actor, contract, channel);
 
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
@@ -341,7 +341,7 @@ public class BookingService {
     public BookingResult replace(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
-        final ValidationContext context = validationService.validate(actor, contract);
+        final ValidationContext context = validationService.validate(actor, contract, channel);
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
@@ -363,7 +363,7 @@ public class BookingService {
     
     public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel)
             throws Exception {
-        final ValidationContext context = validationService.validate(actor, contract);
+        final ValidationContext context = validationService.validate(actor, contract, channel);
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }

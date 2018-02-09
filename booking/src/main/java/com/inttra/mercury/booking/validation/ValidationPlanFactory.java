@@ -1,12 +1,13 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.model.CancelMessage;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -18,6 +19,7 @@ import javax.inject.Singleton;
 import com.inttra.mercury.booking.dao.CarrierRuleDao;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.CarrierRule;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
@@ -86,20 +88,34 @@ public class ValidationPlanFactory {
 		if (contract.getBookingStateValue() == BookingState.REQUEST) {
 			rules.add(carrierValidations::bookingMustNotExist);
 			rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
+			addCarrierRules(rules, context);
 		} else if (contract.getBookingStateValue() == BookingState.AMEND) {
 			rules.add(carrierValidations::bookingMustExist);
 			rules.add(bookerValidations::carrierReferenceNumberMustMatch);
+			addCarrierRules(rules, context);
 		}
 
+		return new ValidationPlan(rules);
+	}
+	
+	void addCarrierRules(List<ValidationRule> rules, ValidationContext context) {
 		Party carrier = context.getCarrier();
 		if (carrier != null) {
 			List<CarrierRule> carrierRules = carrierRuleDao.findByCarrierId(carrier.getPartyId());
 			if (carrierRules != null) {
-				rules.addAll(carrierRules.stream().map(x -> getOptionalValidationRule(x.getRuleName())).collect(Collectors.toList()));
+				Map<String, CarrierRule> activatedRules = new HashMap<String, CarrierRule>();
+				for (CarrierRule carrierRule : carrierRules) {
+					if (context.isActivated(carrierRule.getConditions())) {
+						activatedRules.put(carrierRule.getRuleName(), carrierRule);
+					}
+				}
+				rules.addAll(activatedRules.values()
+						.stream()
+						.map(x -> getOptionalValidationRule(x.getRuleName()))
+						.collect(Collectors.toList()));
 			}
 		}
 
-		return new ValidationPlan(rules);
 	}
 	
 	public Set<String> getOptionalValidationRuleNames() {
