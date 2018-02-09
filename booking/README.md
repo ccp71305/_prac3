@@ -27,7 +27,9 @@ From the network-services directory:
 10. Connect to MySQL again (`docker exec -it mysql-5.6 bash` then `mysql -u root -p`) and run the following statement:
 
 ```
-insert into token values ('devtest@inttra.com', null, 100000, 'password', 'FixedTimeout', 2147483647, '2018-01-01 00:00:00', '2018-01-01 00:00:00', '{"userId":100000, "firstName":"Dev", "surName":"Test", "companyName":"INTTRA", "companyId":1000, "loginName":"CU2000","roles":["BOOKING_ADMIN", "NETWORK_USER"]}');
+use Network;
+
+insert into Token values ('devtest@inttra.com', null, 100000, 'password', 'FixedTimeout', 2147483647, '2018-01-01 00:00:00', '2018-01-01 00:00:00', '{"userId":100000, "firstName":"Dev", "surName":"Test", "companyName":"INTTRA", "companyId":1000, "loginName":"CU2000","roles":["BOOKING_ADMIN", "NETWORK_USER"]}');
 ```
 
 This will add booking admin rights to user 100000 for testing the API. This user is part of the data set loaded in step 9.
