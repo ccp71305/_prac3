@@ -75,6 +75,11 @@ parentCompanyInttraIds: [834286]
 
 dynamoDBPrefix: inttra2_pr_cfast_
 
+elasticSearchServiceConfig:
+  endpointUrl: https://search-inttra2-pr-es-cfast-e4d6dxj523a2r2rfmu73hnhzmm.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es
+
 metrics:
   frequency: 5 second                       # Default is 1 second.
   reporters:
