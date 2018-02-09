@@ -10,11 +10,18 @@ import com.inttra.mercury.model.Aka;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.toList;
 
 public class GeographyDao {
 
@@ -23,8 +30,69 @@ public class GeographyDao {
 
     public List<Geography> getAll() throws IOException {
         List<Geography> geographyList = mapper.selectAll();
-        return joinToIdentifiers(geographyList);
+        enrichGeoWithIdentifiers(geographyList);
+        List<Geography> collect = geographyList.stream()
+                .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
+                .collect(Collectors.toList());
+        enrichGeoWithPortsOfEquivalence(collect);
+        return collect;
     }
+
+    private void enrichGeoWithPortsOfEquivalence(List<Geography> geographyList) {
+        Map<String, List<Geography>> unlocToGeography = geographyList.stream()
+                .collect(groupingBy(Geography::getUnLocode));
+        Function<String, List<Geography>> getGeographiesByUnloc = unlocToGeography::get;
+
+        for (Geography geography : geographyList) {
+            setPortsOfEquivalence(getGeographiesByUnloc, geography);
+        }
+    }
+
+    private void setPortsOfEquivalence(Function<String, List<Geography>> getGeographiesByUnloc, Geography geography) {
+        List<String> equivalenceUnlocs = collectEquivalenceUnlocs(geography);
+        List<Geography> portsOfEquivalence = equivalenceUnlocs.stream()
+                .distinct()
+                .map(unloc -> Optional.ofNullable(getGeographiesByUnloc.apply(unloc)))
+                .flatMap(geoOptional -> geoOptional.map(Collection::stream).orElseGet(Stream::empty))
+                .map(realGeo ->
+                    Geography.builder()
+                            .locationId(realGeo.getLocationId())
+                            .locationName(realGeo.getLocationName())
+                            .countryId(realGeo.getCountryId())
+                            .countryName(realGeo.getCountryName())
+                            .subdivisionName(realGeo.getSubdivisionName())
+                            .unLocode(realGeo.getUnLocode())
+                            .build()
+                )
+                .collect(toList());
+
+        if (!portsOfEquivalence.isEmpty()) {
+            geography.setPortsOfEquivalence(portsOfEquivalence);
+        }
+    }
+
+    private List<String> collectEquivalenceUnlocs(Geography geography) {
+        List<String> identifierUnlocs = new ArrayList<>();
+        if (geography.getIdentifiers() != null) {
+            identifierUnlocs = geography.getIdentifiers().stream()
+                    .filter(identifier -> identifier.getType() == LocationIdentifierType.UNLOCODE)
+                    .map(GeographyIdentifier::getValue)
+                    .filter(unloc -> !unloc.equals(geography.getUnLocode()))
+                    .collect(toList());
+        }
+
+        if (geography.getIdentifierAssociations() != null) {
+            List<String> associatedUnlocs = geography.getIdentifierAssociations().stream()
+                    .filter(association -> association.getType() == LocationIdentifierType.UNLOCODE)
+                    .map(LocationIdentifierAssociation::getValue)
+                    .filter(unloc -> !unloc.equals(geography.getUnLocode()))
+                    .collect(toList());
+            identifierUnlocs.addAll(associatedUnlocs);
+        }
+
+        return identifierUnlocs;
+    }
+
 
     public Optional<Geography> getById(int locationId) {
         Optional<Geography> geographyOptional = Optional.ofNullable(mapper.selectById(locationId));
@@ -32,22 +100,18 @@ public class GeographyDao {
             geography.setFunctions(mapper.getLocationFunctions(geography.getLocationId()));
             geography.setIdentifiers(mapper.getIdentifier(geography.getLocationId()));
             geography.setAka(mapper.getAka(geography.getLocationId()));
-
-            List<LocationIdentifierAssociation> locationIdentifierAssociation = mapper.getLocationIdentifierAssociation(geography.getLocationId());
-            locationIdentifierAssociation.forEach(association -> {
-                if (association.getType() == LocationIdentifierType.UNLOCODE) {
-                    List<Geography> byLocationCode = getByLocationCode(association.getValue(), null);
-                    enrichWithGeography(association, byLocationCode);
-                }
-            });
-            geography.setIdentifierAssociations(locationIdentifierAssociation);
+            geography.setIdentifierAssociations(mapper.getLocationIdentifierAssociation(geography.getLocationId()));
+            setPortsOfEquivalence((String unloc) -> getByLocationCode(unloc, null), geography);
         });
         return geographyOptional;
     }
 
     public List<Geography> getAllByFunction(String function) {
-        List<Geography> geoResult = mapper.selectAllByFunction(function);
-        return joinToIdentifiers(geoResult);
+        List<Geography> geoResult =  mapper.selectAllByFunction(function);
+        enrichGeoWithIdentifiers(geoResult);
+        return geoResult.stream()
+                .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
+                .collect(Collectors.toList());
     }
 
     public List<Geography> getByLocationCode(String locationCode, LocalDate effectiveDate) {
@@ -74,10 +138,14 @@ public class GeographyDao {
 
     private void enrichGeoWithIdentifiers(List<Geography> geographyList) {
         Map<Integer, List<GeographyIdentifier<LocationIdentifierType>>> geographyIdentifierMap =
-                mapper.getAllIdentifiers().stream().collect(Collectors.groupingBy(GeographyIdentifier::getParentId));
+                mapper.getAllIdentifiers().stream().collect(groupingBy(GeographyIdentifier::getParentId));
 
         Map<Integer, List<Aka>> geographyAKAMap =
-                mapper.getAllAka().stream().collect(Collectors.groupingBy(Aka::getParentId));
+                mapper.getAllAka().stream().collect(groupingBy(Aka::getParentId));
+
+        Map<Integer, List<LocationIdentifierAssociation>> geoLocIdentAssocMap =
+                mapper.getAllLocationIdentifierAssociation().stream()
+                        .collect(groupingBy(LocationIdentifierAssociation::getParentId));
 
         geographyList.forEach(geography -> {
             if (geographyIdentifierMap.containsKey(geography.getLocationId())) {
@@ -86,51 +154,10 @@ public class GeographyDao {
             if (geographyAKAMap.containsKey(geography.getLocationId())) {
                 geography.setAka(geographyAKAMap.get(geography.getLocationId()));
             }
-        });
-    }
-
-    public void enrichWithIdentifierAssociations(List<Geography> geographyList) {
-        List<LocationIdentifierAssociation> allLocationIdentifierAssociation = mapper.getAllLocationIdentifierAssociation();
-        enrichAssociationsWithGeoData(geographyList, allLocationIdentifierAssociation);
-
-        Map<Integer, List<LocationIdentifierAssociation>> geoLocIdentAssocMap =
-                allLocationIdentifierAssociation.stream()
-                        .collect(Collectors.groupingBy(LocationIdentifierAssociation::getParentId));
-
-        geographyList.forEach(geography -> {
             if (geoLocIdentAssocMap.containsKey(geography.getLocationId())) {
                 geography.setIdentifierAssociations(geoLocIdentAssocMap.get(geography.getLocationId()));
             }
         });
     }
 
-    private void enrichAssociationsWithGeoData(List<Geography> geographyList, List<LocationIdentifierAssociation> allLocationIdentifierAssociation) {
-        Map<String, List<Geography>> unlocToGeo = geographyList.stream().collect(Collectors.groupingBy(Geography::getUnLocode));
-        allLocationIdentifierAssociation.forEach(association -> {
-            if (LocationIdentifierType.UNLOCODE == association.getType()) {
-                List<Geography> associatedGeo = unlocToGeo.get(association.getValue());
-                enrichWithGeography(association, associatedGeo);
-            }
-        });
-    }
-
-    private void enrichWithGeography(LocationIdentifierAssociation association, List<Geography> associatedGeo) {
-        if (associatedGeo != null && !associatedGeo.isEmpty()) {
-            Geography geography = associatedGeo.get(0);
-            association.setLocationId(geography.getLocationId());
-            association.setCountryName(geography.getCountryName());
-            association.setSubdivisionName(geography.getSubdivisionName());
-            association.setLocationName(geography.getLocationName());
-            association.setUnLocode(geography.getUnLocode());
-        }
-    }
-
-    private List<Geography> joinToIdentifiers(List<Geography> geographyList) {
-        enrichGeoWithIdentifiers(geographyList);
-        List<Geography> geographies = geographyList.stream()
-                .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
-                .collect(Collectors.toList());
-        enrichWithIdentifierAssociations(geographies);
-        return geographies;
-    }
 }

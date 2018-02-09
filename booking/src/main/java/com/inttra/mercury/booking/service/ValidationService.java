@@ -1,0 +1,127 @@
+package com.inttra.mercury.booking.service;
+
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationPlan;
+import com.inttra.mercury.booking.validation.ValidationPlanFactory;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Singleton
+public class ValidationService {
+    private static final String INTTRA_ALIAS_OWNER = "1000";
+    private static final MessageSupport messages = new MessageSupport("PartyValidations");
+    private static final String PV_17_MESSAGE = messages.resolveMessage("PV-17", MessageSupport.newELContext());
+    private static final String PV_18_MESSAGE = messages.resolveMessage("PV-18", MessageSupport.newELContext());
+
+    private final BookingLocator bookingLocator;
+    private final LocationEnrichment locationEnrichment;
+    private final PartyLocator partyLocator;
+    private final BookingAuthorizer bookingAuthorizer;
+    private final ValidationPlanFactory validationPlanFactory;
+
+    @Inject
+    public ValidationService(final BookingLocator bookingLocator,
+                             final LocationEnrichment locationEnrichment,
+                             final PartyLocator partyLocator,
+                             final BookingAuthorizer bookingAuthorizer,
+                             final ValidationPlanFactory validationPlanFactory) {
+        this.bookingLocator = bookingLocator;
+        this.locationEnrichment = locationEnrichment;
+        this.partyLocator = partyLocator;
+        this.bookingAuthorizer = bookingAuthorizer;
+        this.validationPlanFactory = validationPlanFactory;
+    }
+
+    //TODO break this up so there isn't one path for all request types.
+    public ValidationContext validate(InttraPrincipal actor, Contract contract) throws Exception {
+        log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
+        ValidationContext context = buildValidationContext(actor, contract);
+
+        bookingAuthorizer.checkAccess(context, contract);
+
+        ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
+        plan.execute(contract, context);
+        return context;
+    }
+
+    public ValidationContext buildValidationContext(final InttraPrincipal actor,
+                                                    final Contract contract) throws Exception {
+        // Party P would like to take action A on booking B with input I
+        final BookingState action = contract.getBookingStateValue();
+        if (action == null) {
+            throw new IllegalArgumentException(String.format("Can't determine action for contract %s", contract));
+        }
+
+        //TODO Remove this once Raghul adds CompanyName to InttraPrincipal.
+        Party actorParty = partyLocator.resolveParty(
+                new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
+        actor.setCompanyName(actorParty.getPartyName());
+
+        final Set<Party> resolvedParties = this.collectParties(contract);
+        final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment.enrichTransactionLocation(contract, contract.getBooker().getPartyId());
+        final Booking booking = bookingLocator.getBooking(contract.getCarrier().getPartyId(), contract.getBooker().getPartyId(), contract);
+
+        return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos));
+    }
+
+    private Set<Party> collectParties(Contract contract) {
+        if (contract.getBooker() == null) {
+            throw new IllegalArgumentException(PV_17_MESSAGE);
+        }
+        if (contract.getCarrier() == null) {
+            throw new IllegalArgumentException(PV_18_MESSAGE);
+        }
+
+        // Collect all request params for fetching parties
+        final Set<PartyRequestParams> partyRequestParams = new HashSet<>();
+        partyRequestParams.add(new PartyRequestParams(contract.getBooker(), INTTRA_ALIAS_OWNER));
+        partyRequestParams.add(new PartyRequestParams(contract.getCarrier(), contract.getBooker().getPartyId()));
+        partyRequestParams.addAll(contract.getParties().stream()
+                .filter(p -> p != null && p.getPartyRole() != PartyRole.Booker && p.getPartyRole() != PartyRole.Carrier)
+                .map(p -> new PartyRequestParams(p, contract.getBooker().getPartyId()))
+                .collect(Collectors.toSet()));
+
+        // Get parties in parallel
+        return partyRequestParams.stream()
+                .map(this::resolvePartyAndVerify)
+                .collect(Collectors.toSet());
+    }
+
+    private Party resolvePartyAndVerify(PartyRequestParams partyRequestParams) {
+        final PartyRole partyRole = partyRequestParams.getParty().getPartyRole();
+        final Party resolvedParty = partyLocator.resolveParty(partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
+
+        if (partyRole == PartyRole.Booker && resolvedParty == null) {
+            throw new IllegalArgumentException(PV_17_MESSAGE);
+        } else if (partyRole == PartyRole.Carrier && resolvedParty == null) {
+            throw new IllegalArgumentException(PV_18_MESSAGE);
+        }
+        return resolvedParty;
+    }
+
+    @AllArgsConstructor
+    @Data
+    private static class PartyRequestParams {
+        private Party party;
+        private String ownerInttraCompanyId;
+    }
+}

@@ -162,7 +162,7 @@ public class BookingRequestContract implements Contract {
     @DynamoDBIgnore
     @JsonIgnore
     public Optional<TransactionParty> getSinglePartyOfType(PartyRole pr) {
-        return this.getParties().stream().filter(x -> x.getPartyRole() == pr).findFirst();
+        return this.parties.stream().filter(x -> x.getPartyRole() == pr).findFirst();
     }
 
     @DynamoDBIgnore
@@ -227,7 +227,7 @@ public class BookingRequestContract implements Contract {
     @JsonIgnore
     public List<TransactionParty> getPartyList()
     {
-        return this.getParties();
+        return this.parties;
     }
 
 

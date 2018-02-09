@@ -31,6 +31,8 @@ public class ValidationContext {
     @Getter
     private Booking booking;
 
+    private Map<PartyRole, Party> resolvedParties= new HashMap<>();
+
     @Getter
     private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<>();
 
@@ -39,8 +41,6 @@ public class ValidationContext {
     
     @Getter
     private List<ValidationError> validationErrors = new ArrayList<>();
-
-    private Map<PartyRole, Party> resolvedParties = new HashMap<>();
 
     public ValidationContext(final InttraPrincipal actor,
                              final Booking booking,
@@ -86,5 +86,5 @@ public class ValidationContext {
     public boolean hasValidationError() {
         return !this.validationErrors.isEmpty();
     }
-    
+
 }

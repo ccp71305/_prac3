@@ -41,7 +41,7 @@ public class ValidationPlanTest {
         ValidationContext vc =
             new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet());
 
-        plan.apply(input, vc);
+        plan.execute(input, vc);
         List<ValidationError> errors = vc.getValidationErrors();
 
                 Assert.assertNotNull(errors);
@@ -80,7 +80,7 @@ public class ValidationPlanTest {
         ValidationContext vc =
             new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet());
 
-        plan.apply(input, vc);
+        plan.execute(input, vc);
         List<ValidationError> errors = vc.getValidationErrors();
 
         Assert.assertNotNull(errors);

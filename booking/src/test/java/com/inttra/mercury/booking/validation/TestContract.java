@@ -38,6 +38,11 @@ public class TestContract implements Contract {
         return null;
     }
 
+    @Override
+    public List<Party> getParties() {
+        return null;
+    }
+
     public List<LocationIdentifier> getTransactionLocationIdentifiers() {
         return null;
     }

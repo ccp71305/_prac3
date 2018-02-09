@@ -52,7 +52,7 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
     		Optional<Geography> geo = getGeography(loc, ownerId);
     		if (geo.isPresent()) {
     			Optional<Country> country = geo.flatMap(x -> geographyService.getCountryById(x.getCountryId()));
-    			additional.add(new LocationAdditionalInfo(loc.getLocationType(), geo.orElse(null), country.orElse(null)));
+    			additional.add(new LocationAdditionalInfo(loc.getLocationType(), geo.orElse(null), country.orElse(null),loc.getIdentifierValue()));
     		}
     	}
     	

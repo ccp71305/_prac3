@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.service;
 
+import com.inttra.mercury.booking.TestSupport;
 import java.util.List;
 
 import org.mockito.Mockito;
@@ -80,7 +81,7 @@ public class BookingAuthorizerTest {
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
         
-        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country);
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country, TestSupport.genRandomString("LOCATIONIDENTIFIER_"));
 
         BookingService bookingService = Mockito.mock(BookingService.class);
 
@@ -96,7 +97,8 @@ public class BookingAuthorizerTest {
                 CollectionSupport.set(shipper, forwarder, booker));
 
         ValidationContext context =
-            new ValidationContext(actor, booking, CollectionSupport.set(carrier, shipper, forwarder, booker), CollectionSupport.set(tranLocation1));
+            new ValidationContext(
+                actor, booking, CollectionSupport.set(carrier, shipper, forwarder, booker), CollectionSupport.set(tranLocation1));
 
         Contract input = Mockito.mock(Contract.class);
         Mockito.when(input.getBookingStateValue()).thenReturn(action);
