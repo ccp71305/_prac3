@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.resources;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 import org.hibernate.validator.constraints.NotEmpty;
@@ -18,6 +19,7 @@ public class CreateCarrierRuleRequest {
 	@NotEmpty
 	private String ruleName;
 	
+	@Valid
 	private List<Condition> conditions = new ArrayList<Condition>();
 
 }

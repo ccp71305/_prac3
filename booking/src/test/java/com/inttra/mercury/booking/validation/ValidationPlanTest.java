@@ -1,16 +1,19 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.service.BookingService;
-import com.inttra.mercury.util.CollectionSupport;
 import java.util.Collections;
 import java.util.List;
+
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.util.CollectionSupport;
 
 public class ValidationPlanTest {
 
@@ -30,8 +33,6 @@ public class ValidationPlanTest {
 
         ValidationPlan plan = new ValidationPlan(CollectionSupport.list(rule0, rule1, rule2));
 
-        BookingService bookingService = Mockito.mock(BookingService.class);
-
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
         Contract input = Mockito.mock(BookingRequestContract.class);
@@ -39,7 +40,7 @@ public class ValidationPlanTest {
         Booking booking = Mockito.mock(Booking.class);
 
         ValidationContext vc =
-            new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet());
+            new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet(), Channel.WEB);
 
         plan.execute(input, vc);
         List<ValidationError> errors = vc.getValidationErrors();
@@ -69,8 +70,6 @@ public class ValidationPlanTest {
 
         ValidationPlan plan = new ValidationPlan(CollectionSupport.list(rule0, rule1, rule2));
 
-        BookingService bookingService = Mockito.mock(BookingService.class);
-
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
         Contract input = Mockito.mock(BookingRequestContract.class);
@@ -78,7 +77,7 @@ public class ValidationPlanTest {
         Booking booking = Mockito.mock(Booking.class);
 
         ValidationContext vc =
-            new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet());
+            new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet(), Channel.WEB);
 
         plan.execute(input, vc);
         List<ValidationError> errors = vc.getValidationErrors();

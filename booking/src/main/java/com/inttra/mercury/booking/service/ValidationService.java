@@ -1,28 +1,30 @@
 package com.inttra.mercury.booking.service;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
-
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
@@ -51,10 +53,14 @@ public class ValidationService {
         this.validationPlanFactory = validationPlanFactory;
     }
 
-    //TODO break this up so there isn't one path for all request types.
     public ValidationContext validate(InttraPrincipal actor, Contract contract) throws Exception {
+    	return validate(actor, contract, BookingService.calcDefaultChannel(actor));
+    }
+    
+    //TODO break this up so there isn't one path for all request types.
+    public ValidationContext validate(InttraPrincipal actor, Contract contract, Channel channel) throws Exception {
         log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
-        ValidationContext context = buildValidationContext(actor, contract);
+        ValidationContext context = buildValidationContext(actor, contract, channel);
 
         bookingAuthorizer.checkAccess(context, contract);
 
@@ -62,9 +68,14 @@ public class ValidationService {
         plan.execute(contract, context);
         return context;
     }
+    
+    public ValidationContext buildValidationContext(InttraPrincipal actor, Contract contract) throws Exception {
+    	return buildValidationContext(actor, contract, BookingService.calcDefaultChannel(actor));
+    }
 
     public ValidationContext buildValidationContext(final InttraPrincipal actor,
-                                                    final Contract contract) throws Exception {
+                                                    final Contract contract,
+                                                    final Channel channel) throws Exception {
         // Party P would like to take action A on booking B with input I
         final BookingState action = contract.getBookingStateValue();
         if (action == null) {
@@ -80,7 +91,7 @@ public class ValidationService {
         final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment.enrichTransactionLocation(contract, contract.getBooker().getPartyId());
         final Booking booking = bookingLocator.getBooking(contract.getCarrier().getPartyId(), contract.getBooker().getPartyId(), contract);
 
-        return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos));
+        return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);
     }
 
     private Set<Party> collectParties(Contract contract) {
