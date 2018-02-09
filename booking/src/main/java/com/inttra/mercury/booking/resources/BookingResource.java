@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.resources;
 
-import com.inttra.mercury.booking.model.CancelMessage;
-
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
@@ -23,7 +21,9 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.BookingConfirmContract;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.service.ValidationService;
 import com.inttra.mercury.booking.util.MessageSupport;
 
 @Path("/")
@@ -34,10 +34,13 @@ public class BookingResource {
     private static final MessageSupport messages = new MessageSupport("BookingResource");
 
     private BookingService bookingService;
+    
+    private ValidationService validationService;
 
     @Inject
-    public BookingResource(BookingService bookingService) {
+    public BookingResource(BookingService bookingService, ValidationService validationService) {
         this.bookingService = bookingService;
+        this.validationService = validationService;
     }
 
     @Timed
@@ -77,7 +80,7 @@ public class BookingResource {
             @Context SecurityContext sc,
             BookingRequestContract contract)
             throws Exception {
-            return Response.ok(bookingService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
+            return Response.ok(validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
                 .build();
         }
     
@@ -105,7 +108,7 @@ public class BookingResource {
         BookingConfirmContract contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
-        return Response.ok(bookingService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
+        return Response.ok(validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
     
@@ -132,7 +135,7 @@ public class BookingResource {
         BookingRequestContract contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
-        return Response.ok(bookingService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
+        return Response.ok(validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
 
@@ -159,7 +162,7 @@ public class BookingResource {
         CancelMessage contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
-        return Response.ok(bookingService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
+        return Response.ok(validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
 
@@ -186,7 +189,7 @@ public class BookingResource {
         BookingConfirmContract contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
-        return Response.ok(bookingService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
+        return Response.ok(validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
 
@@ -213,7 +216,7 @@ public class BookingResource {
         BookingConfirmContract contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
-        return Response.ok(bookingService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
+        return Response.ok(validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
 
@@ -240,7 +243,7 @@ public class BookingResource {
         BookingConfirmContract contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
-        return Response.ok(bookingService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
+        return Response.ok(validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
             .build();
     }
 
