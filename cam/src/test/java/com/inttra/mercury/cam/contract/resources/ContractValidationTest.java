@@ -157,8 +157,22 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(
-                emptyError("commitments"));
+        assertThat(validationErrors).contains(emptyError("commitments"));
+    }
+
+    @Test
+    public void validate_nullCommitments() {
+        // given
+        contractToValidate.setCommitments(Collections.singletonList(null));
+
+        // when
+        final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
+
+        // then
+        assertThat(validationResults).hasSize(1);
+
+        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
+        assertThat(validationErrors).contains(new ValidationError("commitmentListWithoutNulls", "Commitments cannot contain null."));
     }
 
     @Test

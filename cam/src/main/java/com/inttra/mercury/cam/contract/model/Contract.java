@@ -192,8 +192,9 @@ public class Contract implements Versioned, Auditable {
     public boolean isCommitmentListWithOnlyOneFak() {
         if (commitments != null && !commitments.isEmpty()) {
             final long fakTypeCount = commitments.stream()
+                    .filter(Objects::nonNull)
                     .map(Commitment::getRateType)
-                    .filter(rateType -> RateType.FAK == rateType)
+                    .filter(rateType -> rateType == RateType.FAK)
                     .count();
             return fakTypeCount <= 1;
         }
@@ -205,12 +206,21 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBIgnore
     public boolean isCommitmentListWithDistinctAccounts() {
         return commitments == null || commitments.stream()
+                .filter(Objects::nonNull)
                 .map(Commitment::getAccounts)
                 .filter(Objects::nonNull)
                 .flatMap(List::stream)
+                .filter(Objects::nonNull)
                 .map(Account::getKey)
                 .filter(StringUtils::isNotBlank)
                 .allMatch(new HashSet<>()::add);
+    }
+
+    @ValidationMethod(message = "Commitments cannot contain null.")
+    @JsonIgnore
+    @DynamoDBIgnore
+    public boolean isCommitmentListWithoutNulls() {
+        return commitments == null || commitments.stream().allMatch(Objects::nonNull);
     }
 
     @ValidationMethod(message = "Contract data must contain either a Contract MQC or a Term MQC.")
@@ -218,11 +228,11 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBIgnore
     public boolean isMqcValid() {
         if (mqcType == MqcType.CONTRACT) {
-            return contractLevelMqcs != null && commitments.stream()
-                    .allMatch(commitment -> commitment.getMqcsInTEUs() == null);
+            return contractLevelMqcs != null && (commitments == null || commitments.stream()
+                    .allMatch(commitment -> commitment == null || commitment.getMqcsInTEUs() == null));
         } else if (mqcType == MqcType.TERM) {
-            return contractLevelMqcs == null && commitments.stream()
-                    .allMatch(commitment -> commitment.getMqcsInTEUs() != null);
+            return contractLevelMqcs == null && commitments != null && commitments.stream()
+                    .filter(Objects::nonNull).allMatch(commitment -> commitment.getMqcsInTEUs() != null);
         }
         return true;
     }
