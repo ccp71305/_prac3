@@ -5,7 +5,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalScheduleWrapper;
 
-import java.io.*;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.IOException;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.BufferedReader;
 
 public class JsonMapper {
 
@@ -13,19 +18,19 @@ public class JsonMapper {
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     public static void main(String args[]) throws IOException {
-        File file = new File("C:\\hs.json");
+        File file = new File("pathname");
         InputStream inputStream = new FileInputStream(file);
         BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream));
         String line = bufferedReader.readLine();
         StringBuilder stringBuilder = new StringBuilder();
-        while(line!=null){
+        while (line != null) {
             stringBuilder.append(line);
             line = bufferedReader.readLine();
         }
         String responseString = stringBuilder.toString();
         CanonicalScheduleWrapper canonicalScheduleWrapper = OBJECT_MAPPER.readValue(responseString, CanonicalScheduleWrapper.class);
-        for(CanonicalSchedule canonicalSchedule: canonicalScheduleWrapper.getSchedule()) {
-            System.out.println(canonicalSchedule.getActionType());
+        for (CanonicalSchedule canonicalSchedule : canonicalScheduleWrapper.getSchedule()) {
+
         }
     }
 }
