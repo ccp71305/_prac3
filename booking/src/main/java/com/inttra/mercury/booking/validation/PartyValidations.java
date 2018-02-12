@@ -152,17 +152,35 @@ public class PartyValidations {
         parties.stream().filter(f -> f.getPartyRole() == Forwarder).findFirst().orElse(null);
 
     if (!(shipper == null && forwarder == null)) {
-      if ((shipper == null
-              || ((shipper.getPartyINTTRACompanyId() == null
-                      || shipper.getPartyINTTRACompanyId().isEmpty())
-                  && (shipper.getPartyAlias() == null || shipper.getPartyAlias().isEmpty())))
-          && (forwarder == null
-              || ((forwarder.getPartyINTTRACompanyId() == null
-                      || forwarder.getPartyINTTRACompanyId().isEmpty())
-                  && (forwarder.getPartyAlias() == null || forwarder.getPartyAlias().isEmpty())))) {
-        errors.add(
-            new ValidationError(
-                "PV-10", messages.resolveMessage("PV-10", MessageSupport.newELContext())));
+
+      if (shipper != null && forwarder == null) {
+        if (isNullOrEmpty(shipper.getPartyId()) && isNullOrEmpty(shipper.getPartyAlias())) {
+          errors.add(
+              new ValidationError(
+                  "PV-10", messages.resolveMessage("PV-10", MessageSupport.newELContext())));
+          return errors;
+        }
+      }
+
+      if (forwarder != null && shipper == null) {
+        if (isNullOrEmpty(forwarder.getPartyId()) && isNullOrEmpty(forwarder.getPartyAlias())) {
+          errors.add(
+              new ValidationError(
+                  "PV-10", messages.resolveMessage("PV-10", MessageSupport.newELContext())));
+          return errors;
+        }
+      }
+
+      if (forwarder != null && shipper != null) {
+        if (isNullOrEmpty(shipper.getPartyId())
+            && isNullOrEmpty(shipper.getPartyAlias())
+            && isNullOrEmpty(forwarder.getPartyId())
+            && isNullOrEmpty(forwarder.getPartyAlias())) {
+          errors.add(
+              new ValidationError(
+                  "PV-10", messages.resolveMessage("PV-10", MessageSupport.newELContext())));
+          return errors;
+        }
       }
     }
 
@@ -526,5 +544,9 @@ public class PartyValidations {
     }
 
     return errors;
+  }
+
+  private Boolean isNullOrEmpty(String value) {
+    return value == null || value.isEmpty();
   }
 }
