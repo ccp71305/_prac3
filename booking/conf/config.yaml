@@ -49,6 +49,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/reference/participants
   - name: participants-alias
     uri: https://api-alpha.inttra.com/network/participants/aliases
+  - name: connections
+    uri: https://api-alpha.inttra.com/network/connections
   - name: geography
     uri: https://api-alpha.inttra.com/network/reference/geography
   - name: geography-alias

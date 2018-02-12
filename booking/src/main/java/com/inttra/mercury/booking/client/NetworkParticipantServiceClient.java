@@ -15,9 +15,12 @@ import javax.ws.rs.core.MediaType;
 
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceImpl;
+import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
+import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantQuery;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.model.ModuleType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,13 +49,17 @@ public class NetworkParticipantServiceClient {
 
   private final ParticipantsAliasService participantsAliasService;
 
+  private final ConnectionsService connectionsService;
+
   @Inject
   public NetworkParticipantServiceClient(
       final Client jerseyClient, final ServiceLocator serviceLocator, final AuthClient authClient,
       final NetworkParticipantServiceImpl networkParticipantService,
-      final ParticipantsAliasServiceImpl participantsAliasService) {
+      final ParticipantsAliasServiceImpl participantsAliasService,
+      final ConnectionsService connectionsService) {
     this.networkParticipantService = networkParticipantService;
     this.participantsAliasService = participantsAliasService;
+    this.connectionsService = connectionsService;
     this.jerseyClient = jerseyClient;
     final ServiceDefinition npService =
         serviceLocator
@@ -87,17 +94,7 @@ public class NetworkParticipantServiceClient {
   }
     
   public Map<Integer, Boolean> verifyConnection(Integer globalParticipantId, Set<Integer> targetNetworkParticipantIds) {
-        Token token = authClient.getToken();
-        WebTarget target = jerseyClient.target(String.format("%s/network/connections/verify", npServiceUrl))
-    			.queryParam("globalParticipantId", globalParticipantId)
-    			.queryParam("type", "carrier")
-    			.queryParam("module", "booking");
-        for (Integer targetId : targetNetworkParticipantIds) {
-        	target = target.queryParam("targetId", targetId);
-        }
-        Invocation.Builder request = target.request(MediaType.APPLICATION_JSON_TYPE)
-                .header(HttpHeaders.AUTHORIZATION, String.format("%s %s", token.getTokenType(), token.getAccessToken()));
-        return request.get(new GenericType<Map<Integer, Boolean>>() {});
-    }
+      return connectionsService.verify(globalParticipantId, ConnectionType.CARRIER, ModuleType.Booking, targetNetworkParticipantIds);
+  }
 
 }
