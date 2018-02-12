@@ -92,7 +92,7 @@ public class ContractService {
             contract.setAudit(auditService.generateAudit(existingContract));
             return contractDao.save(contract);
         } catch (ConditionalCheckFailedException ex) {
-            throw new CannotEditContractException("Required contract with version: " + existingContract.getVersion() + ". Found version: " + contract.getVersion());
+            throw new CannotEditContractException("Contract has been modified in the meantime.");
         }
     }
 

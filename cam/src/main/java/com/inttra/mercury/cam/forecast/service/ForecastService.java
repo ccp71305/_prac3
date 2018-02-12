@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.forecast.service;
 
 
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.common.base.Preconditions;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
@@ -121,11 +122,15 @@ public class ForecastService {
         final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(singletonList(forecast), inttraPrincipal.getCompanyId());
         forecastEnricher.enrichWithExternalData(forecast, externalData);
 
-        forecast.setAudit(auditService.generateAudit(existingForecast));
-        Forecast forecastSaved = forecastDao.save(forecast);
-        contractTrackerService.updateForecastTrackers(forecast);
-        forecastOutboundEnricher.enrich(forecastSaved);
-        return forecastSaved;
+        try {
+            forecast.setAudit(auditService.generateAudit(existingForecast));
+            Forecast forecastSaved = forecastDao.save(forecast);
+            contractTrackerService.updateForecastTrackers(forecast);
+            forecastOutboundEnricher.enrich(forecastSaved);
+            return forecastSaved;
+        } catch (ConditionalCheckFailedException ex) {
+            throw new CannotEditForecastException("Forecast has been modified in the meantime.");
+        }
     }
 
     public void delete(final InttraPrincipal inttraPrincipal, final String uniqueId) {

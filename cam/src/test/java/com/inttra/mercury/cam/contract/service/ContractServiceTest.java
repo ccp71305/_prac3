@@ -225,7 +225,7 @@ public class ContractServiceTest {
         // when / then
         assertThatThrownBy(() -> contractService.updateContract(contractToUpdate, user))
                 .isExactlyInstanceOf(CannotEditContractException.class)
-                .hasMessageStartingWith("Required contract with version:");
+                .hasMessageStartingWith("Contract has been modified in the meantime.");
         verify(contractDao).findOne(eq(contractToUpdate.getUniqueId()));
         verify(contractDao).save(eq(contractToUpdate));
     }

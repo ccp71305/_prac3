@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.supply.service;
 
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
@@ -100,9 +101,13 @@ public class SupplyService {
             }
             supply.setVersion(changedSupply.getVersion());
             auditService.fillAuditInfo(supply);
-            Supply supplySaved = supplyDao.save(supply);
-            supplyOutboundEnricher.enrich(supplySaved);
-            return supplySaved;
+            try {
+                Supply supplySaved = supplyDao.save(supply);
+                supplyOutboundEnricher.enrich(supplySaved);
+                return supplySaved;
+            } catch (ConditionalCheckFailedException ex) {
+                throw new CannotEditSupplyException("Supply has been modified in the meantime.");
+            }
         }
         throw new CannotEditSupplyException("Supply not found");
     }
