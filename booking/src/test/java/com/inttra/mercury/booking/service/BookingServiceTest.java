@@ -114,11 +114,9 @@ public class BookingServiceTest {
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory));
         bookingService = new BookingService(
-                        platformService,
                         bookingDetailDao,
                         bookingLocator,
                         bookingEventRelay,
-                        geographyService,
                         validationService);
     }
 
@@ -231,8 +229,6 @@ public class BookingServiceTest {
         Country country = Mockito.mock(Country.class);
 
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"));
-        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
-        bookingService.setLocationEnrichment(locationEnrichment);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
         ValidationContext context = validationService.buildValidationContext(actor, input);
@@ -699,7 +695,6 @@ public class BookingServiceTest {
 
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(locationType, geography, country,locationIdentifier);
         LocationAdditionalInfo tranLocation2 = new LocationAdditionalInfo(LocationType.PlaceOfReceipt, geography, country,locationIdentifier);
-        bookingService.setLocationEnrichment(locationEnrichment);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1,tranLocation2));
         return validationService.buildValidationContext(actor, input);
     }

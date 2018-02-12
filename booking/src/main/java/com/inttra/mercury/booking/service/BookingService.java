@@ -1,20 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier_CounterParty;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.values;
-
-import java.time.OffsetDateTime;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
-
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
@@ -33,8 +18,6 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.resources.BookingView;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
-import com.inttra.mercury.booking.validation.ValidationPlan;
-import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -49,31 +32,20 @@ import java.util.UUID;
 @Slf4j
 public class BookingService {
 
-    private static final MessageSupport messages = new MessageSupport("PartyValidations");
-
-    private PlatformService platformService;
     private BookingDetailDao bookingDetailDao;
     private BookingLocator bookingLocator;
     private BookingEventRelay relay;
-    private ValidationPlanFactory validationPlanFactory;
-    private GeographyService geographyService;
-    private LocationEnrichment locationEnrichment;
     private ValidationService validationService;
 
     @Inject
     public BookingService(
-            PlatformService platformService,
             BookingDetailDao bookingDetailDao,
             BookingLocator bookingLocator,
             BookingEventRelay relay,
-            GeographyService geographyService,
             ValidationService validationService) {
-        this.platformService = platformService;
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
         this.relay = relay;
-        this.geographyService = geographyService;
-        this.locationEnrichment = new LocationEnrichment(this.geographyService, this.platformService);
         this.validationService = validationService;
     }
 
@@ -370,24 +342,12 @@ public class BookingService {
         return create(contract, context, BookingState.REQUEST, channel);
     }
 
-    public MessageSupport getMessages() {
-        return messages;
-    }
-
     BookingDetailDao getBookingDetailDao() {
         return bookingDetailDao;
     }
 
     BookingLocator getBookingLocator() {
         return bookingLocator;
-    }
-
-    BookingEventRelay getBookingEventRelay() {
-        return relay;
-    }
-
-    void setLocationEnrichment(LocationEnrichment locationEnrichment) {
-        this.locationEnrichment = locationEnrichment;
     }
 
 }
