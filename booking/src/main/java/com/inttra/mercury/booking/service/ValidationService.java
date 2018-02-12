@@ -33,6 +33,8 @@ public class ValidationService {
     private static final MessageSupport messages = new MessageSupport("PartyValidations");
     private static final String PV_17_MESSAGE = messages.resolveMessage("PV-17", MessageSupport.newELContext());
     private static final String PV_18_MESSAGE = messages.resolveMessage("PV-18", MessageSupport.newELContext());
+    private static final String PV_23_MESSAGE = messages.resolveMessage("PV-23", MessageSupport.newELContext());
+    private static final String PV_24_MESSAGE = messages.resolveMessage("PV-24", MessageSupport.newELContext());
 
     private final BookingLocator bookingLocator;
     private final LocationEnrichment locationEnrichment;
@@ -96,10 +98,10 @@ public class ValidationService {
 
     private Set<Party> collectParties(Contract contract) {
         if (contract.getBooker() == null) {
-            throw new IllegalArgumentException(PV_17_MESSAGE);
+            throw new IllegalArgumentException(PV_23_MESSAGE);
         }
         if (contract.getCarrier() == null) {
-            throw new IllegalArgumentException(PV_18_MESSAGE);
+            throw new IllegalArgumentException(PV_24_MESSAGE);
         }
 
         // Collect all request params for fetching parties
