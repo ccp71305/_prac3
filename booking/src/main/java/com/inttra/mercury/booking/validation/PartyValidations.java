@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.MessageSupport;
+import org.apache.commons.lang.StringUtils;
 
 import javax.inject.Singleton;
 import java.util.ArrayList;
@@ -154,7 +155,8 @@ public class PartyValidations {
     if (!(shipper == null && forwarder == null)) {
 
       if (shipper != null && forwarder == null) {
-        if (isNullOrEmpty(shipper.getPartyId()) && isNullOrEmpty(shipper.getPartyAlias())) {
+        if (StringUtils.isBlank(shipper.getPartyId())
+            && StringUtils.isBlank(shipper.getPartyAlias())) {
           errors.add(
               new ValidationError(
                   "PV-10", messages.resolveMessage("PV-10", MessageSupport.newELContext())));
@@ -163,7 +165,8 @@ public class PartyValidations {
       }
 
       if (forwarder != null && shipper == null) {
-        if (isNullOrEmpty(forwarder.getPartyId()) && isNullOrEmpty(forwarder.getPartyAlias())) {
+        if (StringUtils.isBlank(forwarder.getPartyId())
+            && StringUtils.isBlank(forwarder.getPartyAlias())) {
           errors.add(
               new ValidationError(
                   "PV-10", messages.resolveMessage("PV-10", MessageSupport.newELContext())));
@@ -172,10 +175,10 @@ public class PartyValidations {
       }
 
       if (forwarder != null && shipper != null) {
-        if (isNullOrEmpty(shipper.getPartyId())
-            && isNullOrEmpty(shipper.getPartyAlias())
-            && isNullOrEmpty(forwarder.getPartyId())
-            && isNullOrEmpty(forwarder.getPartyAlias())) {
+        if (StringUtils.isBlank(shipper.getPartyId())
+            && StringUtils.isBlank(shipper.getPartyAlias())
+            && StringUtils.isBlank(forwarder.getPartyId())
+            && StringUtils.isBlank(forwarder.getPartyAlias())) {
           errors.add(
               new ValidationError(
                   "PV-10", messages.resolveMessage("PV-10", MessageSupport.newELContext())));
@@ -544,9 +547,5 @@ public class PartyValidations {
     }
 
     return errors;
-  }
-
-  private Boolean isNullOrEmpty(String value) {
-    return value == null || value.isEmpty();
   }
 }
