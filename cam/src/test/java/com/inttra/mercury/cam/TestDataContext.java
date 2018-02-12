@@ -209,6 +209,7 @@ public abstract class TestDataContext {
                         .functionCode(LocationFunction.Code.SEAPORT)
                         .build()))
                 .identifierAssociations(emptyList())
+                .portsOfEquivalence(emptyList())
                 .unLocode(USNYC_UNLOCODE)
                 .build();
         Geography locationNingboLishe = Geography.builder()
@@ -219,6 +220,7 @@ public abstract class TestDataContext {
                         .functionCode(LocationFunction.Code.SEAPORT)
                         .build()))
                 .identifierAssociations(emptyList())
+                .portsOfEquivalence(emptyList())
                 .unLocode(CNNGB_UNLOCODE)
                 .build();
 

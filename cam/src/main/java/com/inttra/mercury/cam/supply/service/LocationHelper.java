@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableSet;
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.Geography;
-import com.inttra.mercury.cam.core.model.LocationIdentifierAssociation;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.CachingCarrierServicePortsService;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
@@ -57,9 +56,8 @@ public class LocationHelper {
         Geography geography = geographyClient.getGeographyById(portLocationId)
                 .orElseThrow(() -> new CannotFindPortException("Can't find port for given locationId: " + portLocationId));
 
-        Set<Integer> associatedLocations = geography.getIdentifierAssociations().stream()
-                .filter(LocationIdentifierAssociation::isActive)
-                .map(LocationIdentifierAssociation::getLocationId).collect(toSet());
+        Set<Integer> associatedLocations = geography.getPortsOfEquivalence().stream()
+                .map(Geography::getLocationId).collect(toSet());
 
         return ImmutableSet.<Integer>builder()
                 .add(portLocationId)

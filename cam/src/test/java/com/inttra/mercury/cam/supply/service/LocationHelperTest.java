@@ -2,7 +2,6 @@ package com.inttra.mercury.cam.supply.service;
 
 import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.Geography;
-import com.inttra.mercury.cam.core.model.LocationIdentifierAssociation;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.CachingCarrierServicePortsService;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
@@ -41,10 +40,10 @@ public class LocationHelperTest {
     public void shouldReturnForecastPortsOfLoad() {
         //given
         int portOfLoadLocationId = 42;
-        Geography portOfLoadGeography = createGeographyWithAssociations(portOfLoadLocationId,
+        Geography portOfLoadGeography = createGeographyWithEquivalentPorts(portOfLoadLocationId,
                 asList(
-                        new LocationIdentifierAssociation("", 1, true),
-                        new LocationIdentifierAssociation("", 2, true)
+                        Geography.builder().locationId(1).build(),
+                        Geography.builder().locationId(2).build()
                 ));
         given(geographyClientMock.getGeographyById(portOfLoadLocationId)).willReturn(Optional.of(portOfLoadGeography));
 
@@ -54,25 +53,6 @@ public class LocationHelperTest {
 
         //then
         assertThat(portOfLoadLocations).containsExactlyInAnyOrder(42, 1, 2);
-    }
-
-    @Test
-    public void shouldReturnForecastPortsOfLoadExcludingInactiveLocations() {
-        //given
-        int portOfLoadLocationId = 42;
-        Geography portOfLoadGeography = createGeographyWithAssociations(portOfLoadLocationId,
-                asList(
-                        new LocationIdentifierAssociation("", 1, false),
-                        new LocationIdentifierAssociation("", 2, true)
-                ));
-        given(geographyClientMock.getGeographyById(portOfLoadLocationId)).willReturn(Optional.of(portOfLoadGeography));
-
-        //when
-        Forecast forecast = createForecast(portOfLoadLocationId);
-        Set<Integer> portOfLoadLocations = testInstance.getPortOfLoadLocations(forecast);
-
-        //then
-        assertThat(portOfLoadLocations).containsExactlyInAnyOrder(42, 2);
     }
 
     @Test
@@ -125,10 +105,10 @@ public class LocationHelperTest {
         return forecast;
     }
 
-    private Geography createGeographyWithAssociations(Integer locationId, List<LocationIdentifierAssociation> associations) {
+    private Geography createGeographyWithEquivalentPorts(Integer locationId, List<Geography> equivalentLocations) {
         Geography geography = new Geography();
         geography.setLocationId(locationId);
-        geography.setIdentifierAssociations(associations);
+        geography.setPortsOfEquivalence(equivalentLocations);
         return geography;
     }
 }
