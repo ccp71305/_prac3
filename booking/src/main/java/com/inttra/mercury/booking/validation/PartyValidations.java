@@ -35,63 +35,65 @@ public class PartyValidations {
   private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces.
 
   // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
-  public List<ValidationError> checkPartyRoleCountForRequestAmend(Contract contract, ValidationContext context) {
+  public List<ValidationError> checkPartyRoleCountForRequestAmend(
+      Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
-      List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
-    for (PartyRole partyRole : partyRoleWithMoreOccurances ) {
-          errors.add(
-              new ValidationError(
+    List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
+    for (PartyRole partyRole : partyRoleWithMoreOccurances) {
+      errors.add(
+          new ValidationError(
+              "PV-1",
+              messages.resolveMessage(
                   "PV-1",
-                  messages.resolveMessage(
-                      "PV-1",
-                      MessageSupport.newELContext(
-                          "partyRole", partyRole.getDescription(), "context", context))));
-
-      }
+                  MessageSupport.newELContext(
+                      "partyRole", partyRole.getDescription(), "context", context))));
+    }
 
     return errors;
   }
 
+  // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
+  public List<ValidationError> checkPartyRoleCountForCancel(
+      Contract contract, ValidationContext context) {
+    List<ValidationError> errors = new ArrayList<>();
+    List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
 
-    // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
-    public List<ValidationError> checkPartyRoleCountForCancel(Contract contract, ValidationContext context) {
-        List<ValidationError> errors = new ArrayList<>();
-        List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
-
-        // if state is not cancel check all parties
-        // if state is cancel, the Rule applies only to booker and carrier
-        if(contract.getBookingStateValue() == BookingState.CANCEL) {
-            partyRoleWithMoreOccurances = partyRoleWithMoreOccurances
-                .stream()
-                .filter(partyRole -> ((partyRole == Booker) || (partyRole == Carrier)))
-                .collect(Collectors.toList());
-
-        }
-
-        for (PartyRole partyRole : partyRoleWithMoreOccurances ) {
-            errors.add(
-                new ValidationError(
-                    "PV-1",
-                    messages.resolveMessage(
-                        "PV-1",
-                        MessageSupport.newELContext(
-                            "partyRole", partyRole.getDescription(), "context", context))));
-
-        }
-
-        return errors;
+    // if state is not cancel check all parties
+    // if state is cancel, the Rule applies only to booker and carrier
+    if (contract.getBookingStateValue() == BookingState.CANCEL) {
+      partyRoleWithMoreOccurances =
+          partyRoleWithMoreOccurances
+              .stream()
+              .filter(partyRole -> ((partyRole == Booker) || (partyRole == Carrier)))
+              .collect(Collectors.toList());
     }
 
+    for (PartyRole partyRole : partyRoleWithMoreOccurances) {
+      errors.add(
+          new ValidationError(
+              "PV-1",
+              messages.resolveMessage(
+                  "PV-1",
+                  MessageSupport.newELContext(
+                      "partyRole", partyRole.getDescription(), "context", context))));
+    }
 
-  private List<PartyRole> getPartyRolesWithMoreOccurances(Contract contract){
-      List<PartyRole> partyRoleList = contract.getTransactionParties().stream()
-          .map(party -> party.getPartyRole())
-          .collect(Collectors.toList());
+    return errors;
+  }
 
-      return partyRoleList.stream()
-          .filter(i -> Collections.frequency(partyRoleList, i) >1)
-          .distinct()
-          .collect(Collectors.toList());
+  private List<PartyRole> getPartyRolesWithMoreOccurances(Contract contract) {
+    List<PartyRole> partyRoleList =
+        contract
+            .getTransactionParties()
+            .stream()
+            .map(party -> party.getPartyRole())
+            .collect(Collectors.toList());
+
+    return partyRoleList
+        .stream()
+        .filter(i -> Collections.frequency(partyRoleList, i) > 1)
+        .distinct()
+        .collect(Collectors.toList());
   }
 
   // Rule - 221030 -- Booker  mandatory check
@@ -144,24 +146,25 @@ public class PartyValidations {
     List<ValidationError> errors = new ArrayList<>();
 
     List<TransactionParty> parties = contract.getTransactionParties();
-      TransactionParty shipper =
+    TransactionParty shipper =
         parties.stream().filter(f -> f.getPartyRole() == Shipper).findFirst().orElse(null);
-      TransactionParty forwarder =
+    TransactionParty forwarder =
         parties.stream().filter(f -> f.getPartyRole() == Forwarder).findFirst().orElse(null);
 
-      if ((shipper == null
-              || ((shipper.getPartyINTTRACompanyId() == null
+    if (!(shipper == null && forwarder == null)) {
+      if ((shipper != null
+              && ((shipper.getPartyINTTRACompanyId() == null
                       || shipper.getPartyINTTRACompanyId().isEmpty())
                   && (shipper.getPartyAlias() == null || shipper.getPartyAlias().isEmpty())))
-          && (forwarder == null
-              || ((forwarder.getPartyINTTRACompanyId() == null
+          && (forwarder != null
+              && ((forwarder.getPartyINTTRACompanyId() == null
                       || forwarder.getPartyINTTRACompanyId().isEmpty())
                   && (forwarder.getPartyAlias() == null || forwarder.getPartyAlias().isEmpty())))) {
         errors.add(
             new ValidationError(
                 "PV-10", messages.resolveMessage("PV-10", MessageSupport.newELContext())));
       }
-
+    }
 
     return errors;
   }
@@ -204,12 +207,9 @@ public class PartyValidations {
 
   // validate party
   private List<ValidationError> validateParty(
-      TransactionParty transactionParty,
-      List<ValidationError> errors,
-      ValidationContext context) {
+      TransactionParty transactionParty, List<ValidationError> errors, ValidationContext context) {
 
-    if (transactionParty.getPartyRole() != Booker
-        && transactionParty.getPartyRole() != Carrier) {
+    if (transactionParty.getPartyRole() != Booker && transactionParty.getPartyRole() != Carrier) {
 
       // Rule - 215066 - One of Party Identifier (Partner Alias, INTTRA Company ID, DUNS Number,
       // Passthrough Code)
@@ -250,12 +250,10 @@ public class PartyValidations {
     if ((transactionParty.getPartyAlias() == null || transactionParty.getPartyAlias().isEmpty())
         && (transactionParty.getPartyINTTRACompanyId() == null
             || transactionParty.getPartyINTTRACompanyId().isEmpty())
-        && (transactionParty.getDunsNumber() == null
-            || transactionParty.getDunsNumber().isEmpty())
+        && (transactionParty.getDunsNumber() == null || transactionParty.getDunsNumber().isEmpty())
         && (transactionParty.getPassThroughCode() == null
             || transactionParty.getPassThroughCode().isEmpty())
-        && (transactionParty.getPartyName() == null
-            || transactionParty.getPartyName().isEmpty())) {
+        && (transactionParty.getPartyName() == null || transactionParty.getPartyName().isEmpty())) {
       errors.add(
           new ValidationError(
               "PV-11",
