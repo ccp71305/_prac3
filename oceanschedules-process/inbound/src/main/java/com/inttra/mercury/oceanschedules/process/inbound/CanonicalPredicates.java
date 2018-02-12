@@ -1,0 +1,50 @@
+package com.inttra.mercury.oceanschedules.process.inbound;
+
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+public class CanonicalPredicates {
+
+    public static Predicate<CanonicalSchedule> buildPredicates() {
+        List<Predicate<CanonicalSchedule>> predicateList = new ArrayList<>();
+        predicateList.add(isInterchangeDatePresent());
+        predicateList.add(isActionTypePresent());
+        predicateList.add(isScacCodePresent());
+        predicateList.add(isConveyanceReferenceNumberPresent());
+        predicateList.add(isVoyageNumberPresent());
+        predicateList.add(isServiceNamePresent());
+        return predicateList.stream().reduce(Predicate::and).orElse(p -> false);
+    }
+
+    private static Predicate<CanonicalSchedule> isInterchangeDatePresent() {
+        return p -> !p.getInterchangeTimestamp().isEmpty();
+    }
+
+    private static Predicate<CanonicalSchedule> isActionTypePresent() {
+        return p -> !p.getActionType().isEmpty();
+    }
+
+    private static Predicate<CanonicalSchedule> isScacCodePresent() {
+        return p -> !p.getScacCode().isEmpty();
+    }
+
+    private static Predicate<CanonicalSchedule> isConveyanceReferenceNumberPresent() {
+        return p -> !p.getConveyanceReferenceNumber().isEmpty();
+    }
+
+    private static Predicate<CanonicalSchedule> isVoyageNumberPresent() {
+        return p -> !p.getVoyageNumber().isEmpty();
+    }
+
+    private static Predicate<CanonicalSchedule> isServiceNamePresent() {
+        return p -> !p.getServiceName().isEmpty();
+    }
+
+    public static List<CanonicalSchedule> filterCanonicalSchedules(List<CanonicalSchedule> canonicalSchedules, Predicate<CanonicalSchedule> predicate) {
+        return canonicalSchedules.stream().filter(predicate).collect(Collectors.toList());
+    }
+}
