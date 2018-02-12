@@ -49,6 +49,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return Optional.ofNullable(participants).orElse(Collections.emptyList());
     }
 
+    @Override
     @ExternalCall
     public Optional<NetworkParticipant> getByNetworkParticipantId(int networkParticipantId) {
         try {
@@ -61,6 +62,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         }
     }
 
+    @Override
     @ExternalCall
     public Optional<NetworkParticipant> getByScacCode(String scacCode) {
         final NetworkParticipantQuery query = NetworkParticipantQuery.builder()
@@ -71,6 +73,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return getSingleResult(networkParticipants);
     }
 
+    @Override
     @ExternalCall
     public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
         // if absent then trigger cache loader to load from network service
