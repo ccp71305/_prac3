@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.model.ModuleType;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,19 +32,9 @@ import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 
+@Slf4j
 @Singleton
 public class NetworkParticipantServiceClient {
-
-  private static final Logger logger =
-      LoggerFactory.getLogger(NetworkParticipantServiceClient.class);
-
-  private static final String SERVICE_NAME = "network-participant";
-
-  private final Client jerseyClient;
-
-  private final String npServiceUrl;
-
-  private final AuthClient authClient;
 
   private final NetworkParticipantService networkParticipantService;
 
@@ -53,21 +44,12 @@ public class NetworkParticipantServiceClient {
 
   @Inject
   public NetworkParticipantServiceClient(
-      final Client jerseyClient, final ServiceLocator serviceLocator, final AuthClient authClient,
       final NetworkParticipantServiceImpl networkParticipantService,
       final ParticipantsAliasServiceImpl participantsAliasService,
       final ConnectionsService connectionsService) {
     this.networkParticipantService = networkParticipantService;
     this.participantsAliasService = participantsAliasService;
     this.connectionsService = connectionsService;
-    this.jerseyClient = jerseyClient;
-    final ServiceDefinition npService =
-        serviceLocator
-            .findService(SERVICE_NAME)
-            .orElseThrow(() -> new RuntimeException("Cannot find service:" + SERVICE_NAME));
-    this.npServiceUrl = npService.getUri();
-    this.authClient = authClient;
-    logger.info(String.format("NetworkParticipantServiceClient service URL is %s", npServiceUrl));
   }
 
   public NetworkParticipant getNetworkParticipantByInttraCompanyId(String inttraCompanyId) {
