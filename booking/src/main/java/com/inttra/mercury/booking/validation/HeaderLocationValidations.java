@@ -1,5 +1,14 @@
 package com.inttra.mercury.booking.validation;
 
+import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.util.MessageSupport;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -7,14 +16,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import com.google.common.base.Strings;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.util.MessageSupport;
 
 import lombok.NoArgsConstructor;
 
@@ -35,11 +36,11 @@ public class HeaderLocationValidations {
             return errors;
         }
 
-        placeOfReceiptIsRequired(contract,errors);
-        placeOfDeliveryIsRequired(contract,errors);
-        comparePlaceOfReceiptPlaceOfDelivery(context,errors);
-        checkLocationTypeCount(contract,errors);
-        validateResolvedLocationIdentifiers(contract,errors, context);
+        placeOfReceiptIsRequired(contract, errors);
+        placeOfDeliveryIsRequired(contract, errors);
+        comparePlaceOfReceiptPlaceOfDelivery(context, errors);
+        checkLocationTypeCount(contract, errors);
+        validateResolvedLocationIdentifiers(contract, errors, context);
         return errors;
     }
 
@@ -48,13 +49,13 @@ public class HeaderLocationValidations {
         Integer placeOfReceipt = null;
         Integer placeOfDelivery = null;
 
-        List<LocationAdditionalInfo> allPlaceOfReceipt = getSpecificLocationInfoList(context,LocationType.PlaceOfReceipt);
-        List<LocationAdditionalInfo> allPlaceOfDelivery = getSpecificLocationInfoList(context,LocationType.PlaceOfDelivery);
+        List<LocationAdditionalInfo> allPlaceOfReceipt = getSpecificLocationInfoList(context, LocationType.PlaceOfReceipt);
+        List<LocationAdditionalInfo> allPlaceOfDelivery = getSpecificLocationInfoList(context, LocationType.PlaceOfDelivery);
 
-        if(allPlaceOfReceipt.size() == 1) {
+        if (allPlaceOfReceipt.size() == 1) {
             placeOfReceipt = allPlaceOfReceipt.get(0).getGeography().getLocationId();
         }
-        if(allPlaceOfDelivery.size() == 1) {
+        if (allPlaceOfDelivery.size() == 1) {
             placeOfDelivery = allPlaceOfDelivery.get(0).getGeography().getLocationId();
         }
         if (placeOfReceipt != null && placeOfDelivery != null && placeOfReceipt.equals(placeOfDelivery)) {
@@ -64,12 +65,13 @@ public class HeaderLocationValidations {
             		.build()); // XXX capitalization
         }
     }
+
     //221020 -- Error Code
     private void checkLocationTypeCount(Contract contract, List<ValidationError> errors) {
 
         for (LocationType locationType : LocationType.values()) {
 
-            if(!(LocationType.ProhibitedTransshipmentLocation == locationType)
+            if (!(LocationType.ProhibitedTransshipmentLocation == locationType)
                     && !(LocationType.RequestedTransshipmentLocation == locationType)) {
                 if (getLocationTypeCount( contract.getTransactionLocationIdentifiers(), locationType) > 1) {
                     errors.add(ValidationError.builder(messages, "LV-2")
@@ -121,31 +123,44 @@ public class HeaderLocationValidations {
         Set<LocationType> validSet
                 = new HashSet<LocationType>
                 (Arrays.asList(
-                    LocationType.BLReleaseOffice,
-                    LocationType.GoodsOrigin,
-                    LocationType.PlaceOfReceipt,
-                    LocationType.PlaceOfDelivery,
-                    LocationType.ProhibitedTransshipmentLocation,
-                    LocationType.RequestedTransshipmentLocation,
-                    LocationType.BookingOffice));
+                        LocationType.BLReleaseOffice,
+                        LocationType.GoodsOrigin,
+                        LocationType.PlaceOfReceipt,
+                        LocationType.PlaceOfDelivery,
+                        LocationType.ProhibitedTransshipmentLocation,
+                        LocationType.RequestedTransshipmentLocation,
+                        LocationType.BookingOffice));
 
-        for (LocationIdentifier locationIdentifier : contract.getTransactionLocationIdentifiers() ) {
-            if( validSet.contains(locationIdentifier.getLocationType()) && !Strings.isNullOrEmpty(locationIdentifier.getIdentifierValue()) ){
+        for (LocationIdentifier locationIdentifier : contract.getTransactionLocationIdentifiers()) {
+            if (validSet.contains(locationIdentifier.getLocationType()) && !Strings.isNullOrEmpty(locationIdentifier.getIdentifierValue())) {
 
                 Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
                     .filter(locaAddInfo -> locaAddInfo.getIdentifierValue().equalsIgnoreCase(locationIdentifier.getIdentifierValue()))
                     .findFirst();
                 // If LocationAdditionalInfo is not found Or not resolved.
-                if((!locationAdditionalInfo.isPresent()) ||
-                    (locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolved())){
+                if ((!locationAdditionalInfo.isPresent()) ||
+                        (locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolved())) {
 
                     String errorKey = locationIdentifier.getIdentifierType() == LocationIdentifierType.UNLOC ? "LV-5" : "LV-6";
 
                     errors.add(ValidationError.builder(messages, errorKey)
-                    		.locationType(locationIdentifier.getLocationType().getDescription())
-                    		.identifierValue(locationIdentifier.getIdentifierValue())
-                    		.build());
+                            .locationType(locationIdentifier.getLocationType().getDescription())
+                            .identifierValue(locationIdentifier.getIdentifierValue())
+                            .build());
                 }
+            }
+        }
+        for (Location location : contract.getTransactionLocations()) {
+            Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
+                    .filter(locationAdditionalInfo1 -> locationAdditionalInfo1.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
+                    .findFirst();
+            // If LocationAdditionalInfo is not found Or not resolved.
+            if (locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolvedCountry()) {
+                String errorKey = "LV-7";
+                errors.add(ValidationError.builder(messages,errorKey)
+                        .locationType(location.getLocationType().getDescription())
+                        .identifierValue(location.getCountry().getCountry())
+                        .build());
             }
         }
     }

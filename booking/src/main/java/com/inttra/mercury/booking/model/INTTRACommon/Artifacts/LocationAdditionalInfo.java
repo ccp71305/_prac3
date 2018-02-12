@@ -20,11 +20,20 @@ public class LocationAdditionalInfo {
     private String identifierValue;
 
 
-    // This logic will be updated with Country condition in future stories.
     public boolean isResolved(){
         if(this.getLocationType() != null
-            && this.geography != null
-            && this.geography.getLocationId() != null){
+                && this.geography != null
+                && this.geography.getLocationId() != null) {
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
+    public boolean isResolvedCountry(){
+        if(this.getLocationType() != null
+                && this.country != null
+                && this.country.getId() != null) {
             return true;
         }
         else{
