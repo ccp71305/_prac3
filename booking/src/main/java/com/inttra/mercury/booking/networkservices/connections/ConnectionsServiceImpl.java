@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.networkservices.connections.model.ConnectionTy
 import com.inttra.mercury.booking.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
@@ -41,8 +42,8 @@ public class ConnectionsServiceImpl implements ConnectionsService {
         final MultivaluedMap<String, Object> params = new MultivaluedHashMap<>();
         params.add("globalParticipantId", globalParticipantId);
         params.add("type", connectionType);
-        params.add("type", moduleType);
-        params.add("targetId", idsToVerify);
+        params.add("module", moduleType);
+        params.add("targetId", StringUtils.join(idsToVerify, ","));
 
         return this.client.get(serviceDefinition.getUri() + "/verify", params, new GenericType<Map<Integer, Boolean>>(){});
     }
