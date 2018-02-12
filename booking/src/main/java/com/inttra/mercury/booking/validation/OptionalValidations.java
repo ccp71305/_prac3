@@ -33,7 +33,7 @@ public class OptionalValidations {
 							.collect(Collectors.toList()))
 					.orElse(Collections.emptyList());
 
-			if (refs.size() != 1 || !ValidationSupport.notNullNotEmpty(refs.get(0).getReferenceValue())) {
+			if (refs.isEmpty() || !ValidationSupport.notNullNotEmpty(refs.get(0).getReferenceValue())) {
 				return CollectionSupport.list(new ValidationError("ContractOrTariffNumberRequired",
 						messages.resolveMessage("ContractOrTariffNumberRequired", 
 								MessageSupport.newELContext("context", context))));
