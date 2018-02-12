@@ -11,7 +11,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = CustomerAliasValidator.class)
 public @interface CustomerAlias {
-        String INVALID_MESSAGE = "is not correct, ~ is an invalid character.";
+        String INVALID_MESSAGE = "~ is an invalid character.";
 
         String message() default INVALID_MESSAGE;
         Class<?>[] groups() default {};
