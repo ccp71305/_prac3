@@ -25,6 +25,7 @@ public class CanonicalPredicates {
         List<Predicate<Port>> predicateList = new ArrayList<>();
         predicateList.add(isPortTypePresent());
         predicateList.add(isUnLocCodePresent());
+        predicateList.add(isDatePresent());
         return predicateList.stream().reduce(Predicate::and).orElse(p -> false);
     }
 
@@ -34,7 +35,7 @@ public class CanonicalPredicates {
 
     private static Predicate<CanonicalSchedule> isActionTypePresent() {
         return p -> !p.getActionType().isEmpty();
-}
+    }
 
     private static Predicate<CanonicalSchedule> isScacCodePresent() {
         return p -> !p.getScacCode().isEmpty();
@@ -58,6 +59,20 @@ public class CanonicalPredicates {
 
     private static Predicate<Port> isUnLocCodePresent() {
         return p -> !p.getUnLocCode().isEmpty();
+    }
+
+    private static Predicate<Port> isDatePresent() {
+        return p -> testDate(p);
+    }
+
+    private static Boolean testDate(Port p) {
+        if ((p.getPortType().equalsIgnoreCase("Place of Delivery")) || (p.getPortType().equalsIgnoreCase("Port of Discharge"))) {
+            return !p.getActualArrivalTimestamp().isEmpty() || !p.getEstimatedArrivalTimestamp().isEmpty();
+        }
+        if ((p.getPortType().equalsIgnoreCase("Place of Receipt")) || (p.getPortType().equalsIgnoreCase("Port of Loading"))) {
+            return !p.getActualDepartureTimestamp().isEmpty() || !p.getEstimatedDepartureTimestamp().isEmpty();
+        }
+        return false;
     }
 
     public static List<CanonicalSchedule> filterCanonicalSchedules(List<CanonicalSchedule> canonicalSchedules, Predicate<CanonicalSchedule> canonicalPredicate, Predicate<Port> portPredicate) {
