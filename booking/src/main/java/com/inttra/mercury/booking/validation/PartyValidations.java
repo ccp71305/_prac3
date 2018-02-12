@@ -152,12 +152,12 @@ public class PartyValidations {
         parties.stream().filter(f -> f.getPartyRole() == Forwarder).findFirst().orElse(null);
 
     if (!(shipper == null && forwarder == null)) {
-      if ((shipper != null
-              && ((shipper.getPartyINTTRACompanyId() == null
+      if ((shipper == null
+              || ((shipper.getPartyINTTRACompanyId() == null
                       || shipper.getPartyINTTRACompanyId().isEmpty())
                   && (shipper.getPartyAlias() == null || shipper.getPartyAlias().isEmpty())))
-          && (forwarder != null
-              && ((forwarder.getPartyINTTRACompanyId() == null
+          && (forwarder == null
+              || ((forwarder.getPartyINTTRACompanyId() == null
                       || forwarder.getPartyINTTRACompanyId().isEmpty())
                   && (forwarder.getPartyAlias() == null || forwarder.getPartyAlias().isEmpty())))) {
         errors.add(
