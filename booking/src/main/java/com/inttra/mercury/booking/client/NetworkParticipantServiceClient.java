@@ -1,36 +1,23 @@
 package com.inttra.mercury.booking.client;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import javax.inject.Singleton;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.client.Client;
-import javax.ws.rs.client.Invocation;
-import javax.ws.rs.client.WebTarget;
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.HttpHeaders;
-import javax.ws.rs.core.MediaType;
-
+import com.google.inject.Inject;
+import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceImpl;
 import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
+import com.inttra.mercury.booking.networkservices.connections.ConnectionsServiceImpl;
 import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantQuery;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.model.ModuleType;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.rest.ServiceLocator;
+import javax.inject.Singleton;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 @Singleton
@@ -46,7 +33,7 @@ public class NetworkParticipantServiceClient {
   public NetworkParticipantServiceClient(
       final NetworkParticipantServiceImpl networkParticipantService,
       final ParticipantsAliasServiceImpl participantsAliasService,
-      final ConnectionsService connectionsService) {
+      final ConnectionsServiceImpl connectionsService) {
     this.networkParticipantService = networkParticipantService;
     this.participantsAliasService = participantsAliasService;
     this.connectionsService = connectionsService;
