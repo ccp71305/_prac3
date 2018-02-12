@@ -45,6 +45,8 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com
   - name: network-participants
     uri: https://api-beta.inttra.com/network/reference/participants
+  - name: participants-alias
+    uri: https://api-beta.inttra.com/network/reference/participants/aliases
   - name: geography
     uri: https://api-beta.inttra.com/network/reference/geography
   - name: geography-alias

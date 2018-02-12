@@ -54,7 +54,7 @@ public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest
 
         Assert.assertNotNull(aliasOwner);
 
-        Alias alias = client.getAlias(String.valueOf(aliasOwner.getId()), "CA20");
+        Alias alias = client.getAlias("CA20", aliasOwner.getId());
 
         Assert.assertNotNull(alias);
     }
@@ -68,9 +68,7 @@ public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest
 
         Assert.assertNotNull(aliasOwner);
 
-        Alias alias =
-            client.getAlias(
-                String.valueOf(aliasOwner.getId()), TestSupport.genRandomString("NOT_FOUND_"));
+        Alias alias = client.getAlias(TestSupport.genRandomString("NOT_FOUND_"), aliasOwner.getId());
 
         Assert.assertNull(alias);
     }

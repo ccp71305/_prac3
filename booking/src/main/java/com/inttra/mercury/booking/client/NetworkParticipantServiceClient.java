@@ -13,7 +13,10 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantQuery;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,13 +42,17 @@ public class NetworkParticipantServiceClient {
 
   private final AuthClient authClient;
 
-  private final NetworkParticipantServiceImpl networkParticipantService;
+  private final NetworkParticipantService networkParticipantService;
+
+  private final ParticipantsAliasService participantsAliasService;
 
   @Inject
   public NetworkParticipantServiceClient(
       final Client jerseyClient, final ServiceLocator serviceLocator, final AuthClient authClient,
-      final NetworkParticipantServiceImpl networkParticipantService) {
+      final NetworkParticipantServiceImpl networkParticipantService,
+      final ParticipantsAliasServiceImpl participantsAliasService) {
     this.networkParticipantService = networkParticipantService;
+    this.participantsAliasService = participantsAliasService;
     this.jerseyClient = jerseyClient;
     final ServiceDefinition npService =
         serviceLocator
@@ -75,21 +82,8 @@ public class NetworkParticipantServiceClient {
       return networkParticipantService.getNetworkParticipants(query);
   }
 
-  public Alias getAlias(String aliasOwner, String alias) {
-    final Token token = authClient.getToken();
-    final Invocation.Builder request =
-        jerseyClient
-            .target(npServiceUrl)
-            .path("/network/participants/aliases/{alias}")
-            .resolveTemplate("alias", alias)
-            .queryParam("participantId", aliasOwner)
-            .request(MediaType.APPLICATION_JSON_TYPE)
-            .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
-    try {
-      return request.get(Alias.class);
-    } catch (NotFoundException e) {
-      return null;
-    }
+  public Alias getAlias(String alias, int participantId) {
+    return this.participantsAliasService.getByParticipantId(alias, participantId).orElse(null);
   }
     
   public Map<Integer, Boolean> verifyConnection(Integer globalParticipantId, Set<Integer> targetNetworkParticipantIds) {
