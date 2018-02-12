@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalScheduleWrapper;
+import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 
 import static com.inttra.mercury.oceanschedules.process.inbound.CanonicalPredicates.*;
 
@@ -33,7 +34,17 @@ public class JsonMapper {
         }
         String responseString = stringBuilder.toString();
         CanonicalScheduleWrapper canonicalScheduleWrapper = OBJECT_MAPPER.readValue(responseString, CanonicalScheduleWrapper.class);
-        Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildPredicates();
-        List<CanonicalSchedule> canonicalSchedules = filterCanonicalSchedules(canonicalScheduleWrapper.getSchedule(), canonicalSchedulePredicate);
+        Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalPredicates();
+        Predicate<Port> portPredicate = buildPortPredicates();
+        List<CanonicalSchedule> canonicalSchedules = filterCanonicalSchedules(canonicalScheduleWrapper.getSchedule(), canonicalSchedulePredicate, portPredicate);
+        for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
+            canonicalSchedule.getPorts()
+                    .forEach(p -> {
+                        if (p.getUnLocCode().equalsIgnoreCase("BLAH")) {
+                            System.out.println("Failed");
+                        }
+                    });
+        }
     }
 }
+

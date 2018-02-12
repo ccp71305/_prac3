@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 @Data
 @NoArgsConstructor
-public class Ports implements Serializable{
+public class Port implements Serializable{
     private String portType;
     private String unLocCode;
     private String name;

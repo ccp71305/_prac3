@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +10,7 @@ import java.util.stream.Collectors;
 
 public class CanonicalPredicates {
 
-    public static Predicate<CanonicalSchedule> buildPredicates() {
+    public static Predicate<CanonicalSchedule> buildCanonicalPredicates() {
         List<Predicate<CanonicalSchedule>> predicateList = new ArrayList<>();
         predicateList.add(isInterchangeDatePresent());
         predicateList.add(isActionTypePresent());
@@ -20,13 +21,20 @@ public class CanonicalPredicates {
         return predicateList.stream().reduce(Predicate::and).orElse(p -> false);
     }
 
+    public static Predicate<Port> buildPortPredicates() {
+        List<Predicate<Port>> predicateList = new ArrayList<>();
+        predicateList.add(isPortTypePresent());
+        predicateList.add(isUnLocCodePresent());
+        return predicateList.stream().reduce(Predicate::and).orElse(p -> false);
+    }
+
     private static Predicate<CanonicalSchedule> isInterchangeDatePresent() {
         return p -> !p.getInterchangeTimestamp().isEmpty();
     }
 
     private static Predicate<CanonicalSchedule> isActionTypePresent() {
         return p -> !p.getActionType().isEmpty();
-    }
+}
 
     private static Predicate<CanonicalSchedule> isScacCodePresent() {
         return p -> !p.getScacCode().isEmpty();
@@ -44,7 +52,24 @@ public class CanonicalPredicates {
         return p -> !p.getServiceName().isEmpty();
     }
 
-    public static List<CanonicalSchedule> filterCanonicalSchedules(List<CanonicalSchedule> canonicalSchedules, Predicate<CanonicalSchedule> predicate) {
-        return canonicalSchedules.stream().filter(predicate).collect(Collectors.toList());
+    private static Predicate<Port> isPortTypePresent() {
+        return p -> !p.getPortType().isEmpty();
+    }
+
+    private static Predicate<Port> isUnLocCodePresent() {
+        return p -> !p.getUnLocCode().isEmpty();
+    }
+
+    public static List<CanonicalSchedule> filterCanonicalSchedules(List<CanonicalSchedule> canonicalSchedules, Predicate<CanonicalSchedule> canonicalPredicate, Predicate<Port> portPredicate) {
+        return canonicalSchedules.stream()
+                .parallel()
+                .filter(canonicalPredicate)
+                .map(canonicalSchedule -> {
+                    List<Port> ports = canonicalSchedule.getPorts();
+                    ports = ports.stream().filter(portPredicate).collect(Collectors.toList());
+                    canonicalSchedule.setPorts(ports);
+                    return canonicalSchedule;
+                })
+                .collect(Collectors.toList());
     }
 }

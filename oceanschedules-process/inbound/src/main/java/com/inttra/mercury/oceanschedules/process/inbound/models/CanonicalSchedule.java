@@ -19,7 +19,7 @@ public class CanonicalSchedule implements Serializable {
     private String vesselName;
     private String voyageNumber;
     private String serviceName;
-    private List<Ports> ports;
+    private List<Port> ports;
 }
 
 
