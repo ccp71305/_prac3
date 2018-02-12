@@ -9,31 +9,37 @@ import com.inttra.mercury.booking.networkservices.alias.AliasService;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.alias.model.OwnerEntityType;
 import com.inttra.mercury.booking.networkservices.alias.model.ReferencedEntityType;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.service.PlatformService;
+import java.util.Optional;
 import javax.inject.Inject;
 
 public class PartyEnrichment {
 
-    private PlatformService platformService;
-    private AliasService aliasService;
+    private NetworkParticipantServiceImpl networkParticipantService;
 
     @Inject
-    public PartyEnrichment(PlatformService platformService, AliasService aliasService) {
-        this.platformService = platformService;
-        this.aliasService = aliasService;
+    public PartyEnrichment(NetworkParticipantServiceImpl networkParticipantService) {
+        this.networkParticipantService = networkParticipantService;
     }
 
     public void enrichTransactionParties(
-        Contract contract,
-        EnrichedAttributes enrichedAttributes,
-        Integer carrierNetworkParticipantId) {
+        Contract contract, EnrichedAttributes enrichedAttributes, NetworkParticipant carrier) {
         try {
 
             for (int index = 0; index < contract.getTransactionParties().size(); index++) {
-                contract.getTransactionParties().set(index, contract.getTransactionParties().get(index));
+                contract
+                    .getTransactionParties()
+                    .set(
+                        index,
+                        enrichParty(
+                            contract.getTransactionParties().get(index),
+                            enrichedAttributes,
+                            carrier.getId()));
             }
         } catch (Exception ex) {
+            //Todo: Need exceptionHandling mechanism
             ex.printStackTrace();
         }
     }
@@ -56,17 +62,11 @@ public class PartyEnrichment {
 
     private String getPartyAlias(String inttraCompanyId, Integer ownerNetworkId) {
 
-        NetworkParticipant participant = platformService.resolveInttraId(inttraCompanyId);
-        Alias alias =
-            aliasService.getAliasBetween(
-                OwnerEntityType.PARTICIPANT,
-                ownerNetworkId,
-                ReferencedEntityType.PARTICIPANT,
-                participant.getId());
-        if (alias != null) {
-            return alias.getAlias();
+        NetworkParticipant participant = networkParticipantService.getByInttraCompanyId(inttraCompanyId).orElse(null);
+        if(participant != null){
+            Optional<Alias> alias = networkParticipantService.findAlias(participant.getId(),ownerNetworkId);
+            return alias.isPresent()? alias.get().getAlias(): null;
         }
-
         return null;
     }
 
@@ -80,7 +80,9 @@ public class PartyEnrichment {
                 .orElse(null);
 
         if (carrierParty != null) {
-            return platformService.resolveInttraId(carrierParty.getPartyId());
+            return networkParticipantService
+                .getByInttraCompanyId(carrierParty.getPartyId())
+                .orElse(null);
         }
 
         return null;
@@ -93,9 +95,7 @@ public class PartyEnrichment {
             .filter(
                 resolvedParty ->
                     resolvedParty.getPartyRole() == party.getPartyRole()
-                        && resolvedParty.getPartyId() == party.getPartyId()
-                        && resolvedParty.getPartyAlias() == party.getPartyAlias()
-                        && resolvedParty.getPartyName() == party.getPartyName())
+                        && resolvedParty.getPartyId() == party.getPartyId())
             .findFirst()
             .orElse(null);
     }

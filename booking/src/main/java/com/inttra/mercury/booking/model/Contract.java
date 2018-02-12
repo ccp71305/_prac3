@@ -58,4 +58,5 @@ public interface Contract {
     @JsonIgnore
     public List<Location> getTransactionLocations();
 
+
 }
