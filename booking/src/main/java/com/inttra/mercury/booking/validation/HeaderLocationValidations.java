@@ -155,7 +155,7 @@ public class HeaderLocationValidations {
                     .filter(locationAdditionalInfo1 -> locationAdditionalInfo1.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
                     .findFirst();
             // If LocationAdditionalInfo is not found Or not resolved.
-            if (locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolvedCountry()) {
+            if (location.getCountry() != null && locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolvedCountry()) {
                 String errorKey = "LV-7";
                 errors.add(ValidationError.builder(messages,errorKey)
                         .locationType(location.getLocationType().getDescription())
