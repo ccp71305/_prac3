@@ -63,13 +63,13 @@ public class BookingService {
     public static final String calcBookingId() {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
-
+    
     /**
      * Calculate the default channel for a given actor. Assumes users are coming in
      * through the web, clients through EDI.
      */
     public static final Channel calcDefaultChannel(InttraPrincipal actor) {
-        return actor instanceof User ? Channel.WEB : Channel.EDI; // XXX how to handle desktop?
+    	return actor instanceof User ? Channel.WEB : Channel.EDI; // XXX how to handle desktop?
     }
 
     Audit newAudit(InttraPrincipal actor, OffsetDateTime now) {
@@ -100,9 +100,9 @@ public class BookingService {
             Channel channel)
             throws Exception {
 
-        if (channel == null) {
-            throw new IllegalArgumentException("Must specify channel when adding booking detail");
-        }
+    	if (channel == null) {
+    		throw new IllegalArgumentException("Must specify channel when adding booking detail");
+    	}
 
         BookingDetail detail = new BookingDetail(bookingId, contract, expiresOn);
 
@@ -134,10 +134,10 @@ public class BookingService {
 
     BookingResult create(Contract contract, ValidationContext context, BookingState to, Channel channel)
             throws Exception {
-
-        log.debug("Creating booking in state {}", to);
-
-        OffsetDateTime now = OffsetDateTime.now();
+    	
+    	log.debug("Creating booking in state {}", to);
+        
+    	OffsetDateTime now = OffsetDateTime.now();
 
         Audit a = newAudit(context.getActor(), now);
 
@@ -185,9 +185,9 @@ public class BookingService {
     }
 
     public BookingResult confirm(InttraPrincipal actor, BookingConfirmContract contract) throws Exception {
-        return confirm(actor, contract, calcDefaultChannel(actor));
+    	return confirm(actor, contract, calcDefaultChannel(actor));
     }
-
+    
     public BookingResult confirm(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
@@ -203,15 +203,15 @@ public class BookingService {
                             booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
             return update(contract, context, to.get(), channel);
         } else {
-            return create(contract, context, BookingState.CONFIRM, channel);
+            return create(contract, context, BookingState.CONFIRM, channel); 
         }
     }
 
     public BookingResult pending(InttraPrincipal actor, BookingConfirmContract contract)
             throws Exception {
-        return pending(actor, contract, calcDefaultChannel(actor));
+    	return pending(actor, contract, calcDefaultChannel(actor));
     }
-
+    
     public BookingResult pending(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
@@ -233,9 +233,9 @@ public class BookingService {
 
     public BookingResult decline(InttraPrincipal actor, BookingConfirmContract contract)
             throws Exception {
-        return decline(actor, contract, calcDefaultChannel(actor));
+       	return decline(actor, contract, calcDefaultChannel(actor));
     }
-
+            
     public BookingResult decline(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
             throws Exception {
 
@@ -258,10 +258,10 @@ public class BookingService {
             return ignore(BookingState.DECLINE, booking);
         }
     }
-
+    
     public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract)
             throws Exception {
-        return amend(actor, contract, calcDefaultChannel(actor));
+    	return amend(actor, contract, calcDefaultChannel(actor));
     }
 
     public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel)
@@ -278,10 +278,10 @@ public class BookingService {
                         booking.calcState(), PartyRole.Carrier_CounterParty, contract.getBookingStateValue());
         return update(contract, context, to.get(), channel);
     }
-
+    
     public BookingResult cancel(InttraPrincipal actor, CancelMessage contract)
             throws Exception {
-        return cancel(actor, contract, calcDefaultChannel(actor));
+    	return cancel(actor, contract, calcDefaultChannel(actor));
     }
 
     public BookingResult cancel(InttraPrincipal actor, CancelMessage contract, Channel channel)
@@ -304,10 +304,10 @@ public class BookingService {
             return update(contract, context, to.get(), channel);
         }
     }
-
+    
     public BookingResult replace(InttraPrincipal actor, BookingConfirmContract contract)
             throws Exception {
-        return replace(actor, contract, calcDefaultChannel(actor));
+    	return replace(actor, contract, calcDefaultChannel(actor));
     }
 
     public BookingResult replace(InttraPrincipal actor, BookingConfirmContract contract, Channel channel)
@@ -328,11 +328,11 @@ public class BookingService {
             return ignore(BookingState.REPLACE, booking);
         }
     }
-
+    
     public BookingResult request(InttraPrincipal actor, BookingRequestContract contract) throws Exception {
-        return request(actor, contract, calcDefaultChannel(actor));
+    	return request(actor, contract, calcDefaultChannel(actor));
     }
-
+    
     public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel)
             throws Exception {
         final ValidationContext context = validationService.validate(actor, contract, channel);

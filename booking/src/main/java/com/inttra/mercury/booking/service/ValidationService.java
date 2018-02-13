@@ -32,13 +32,13 @@ public class ValidationService {
   private static final String INTTRA_ALIAS_OWNER = "1000";
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
   private static final String PV_17_MESSAGE =
-      messages.resolveMessage("PV-17", MessageSupport.newELContext());
+          messages.resolveMessage("PV-17", MessageSupport.newELContext());
   private static final String PV_18_MESSAGE =
-      messages.resolveMessage("PV-18", MessageSupport.newELContext());
+          messages.resolveMessage("PV-18", MessageSupport.newELContext());
   private static final String PV_23_MESSAGE =
-      messages.resolveMessage("PV-23", MessageSupport.newELContext());
+          messages.resolveMessage("PV-23", MessageSupport.newELContext());
   private static final String PV_24_MESSAGE =
-      messages.resolveMessage("PV-24", MessageSupport.newELContext());
+          messages.resolveMessage("PV-24", MessageSupport.newELContext());
 
   private final BookingLocator bookingLocator;
   private final LocationEnrichment locationEnrichment;
@@ -48,11 +48,11 @@ public class ValidationService {
 
   @Inject
   public ValidationService(
-      final BookingLocator bookingLocator,
-      final LocationEnrichment locationEnrichment,
-      final PartyLocator partyLocator,
-      final BookingAuthorizer bookingAuthorizer,
-      final ValidationPlanFactory validationPlanFactory) {
+          final BookingLocator bookingLocator,
+          final LocationEnrichment locationEnrichment,
+          final PartyLocator partyLocator,
+          final BookingAuthorizer bookingAuthorizer,
+          final ValidationPlanFactory validationPlanFactory) {
     this.bookingLocator = bookingLocator;
     this.locationEnrichment = locationEnrichment;
     this.partyLocator = partyLocator;
@@ -66,7 +66,7 @@ public class ValidationService {
 
   // TODO break this up so there isn't one path for all request types.
   public ValidationContext validate(InttraPrincipal actor, Contract contract, Channel channel)
-      throws Exception {
+          throws Exception {
     log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
     ValidationContext context = buildValidationContext(actor, contract, channel);
 
@@ -80,36 +80,36 @@ public class ValidationService {
   }
 
   public ValidationContext buildValidationContext(InttraPrincipal actor, Contract contract)
-      throws Exception {
+          throws Exception {
     return buildValidationContext(actor, contract, BookingService.calcDefaultChannel(actor));
   }
 
   public ValidationContext buildValidationContext(
-      final InttraPrincipal actor, final Contract contract, final Channel channel)
-      throws Exception {
+          final InttraPrincipal actor, final Contract contract, final Channel channel)
+          throws Exception {
     // Party P would like to take action A on booking B with input I
     final BookingState action = contract.getBookingStateValue();
     if (action == null) {
       throw new IllegalArgumentException(
-          String.format("Can't determine action for contract %s", contract));
+              String.format("Can't determine action for contract %s", contract));
     }
 
     // TODO Remove this once Raghul adds CompanyName to InttraPrincipal.
     Party actorParty =
-        partyLocator.resolveParty(
-            new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
+            partyLocator.resolveParty(
+                    new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
     actor.setCompanyName(actorParty.getPartyName());
 
     final Set<Party> resolvedParties = this.collectParties(contract);
     final List<LocationAdditionalInfo> locationAdditionalInfos =
-        this.locationEnrichment.enrichTransactionLocation(
-            contract, contract.getBooker().getPartyId());
+            this.locationEnrichment.enrichTransactionLocation(
+                    contract, contract.getBooker().getPartyId());
     final Booking booking =
-        bookingLocator.getBooking(
-            contract.getCarrier().getPartyId(), contract.getBooker().getPartyId(), contract);
+            bookingLocator.getBooking(
+                    contract.getCarrier().getPartyId(), contract.getBooker().getPartyId(), contract);
 
     return new ValidationContext(
-        actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);
+            actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);
   }
 
   private Set<Party> collectParties(Contract contract) {
@@ -122,24 +122,24 @@ public class ValidationService {
 
     final Set<PartyRequestParams> partyRequestParams = new HashSet<>();
     Party resolvedBooker =
-        resolvePartyAndVerify(new PartyRequestParams(contract.getBooker(), INTTRA_ALIAS_OWNER));
+            resolvePartyAndVerify(new PartyRequestParams(contract.getBooker(), INTTRA_ALIAS_OWNER));
     partyRequestParams.add(
-        new PartyRequestParams(contract.getCarrier(), resolvedBooker.getPartyId()));
+            new PartyRequestParams(contract.getCarrier(), resolvedBooker.getPartyId()));
     partyRequestParams.addAll(
-        contract
-            .getParties()
-            .stream()
-            .filter(
-                p ->
-                    p != null
-                        && p.getPartyRole() != PartyRole.Booker
-                        && p.getPartyRole() != PartyRole.Carrier)
-            .map(p -> new PartyRequestParams(p, resolvedBooker.getPartyId()))
-            .collect(Collectors.toSet()));
+            contract
+                    .getParties()
+                    .stream()
+                    .filter(
+                            p ->
+                                    p != null
+                                            && p.getPartyRole() != PartyRole.Booker
+                                            && p.getPartyRole() != PartyRole.Carrier)
+                    .map(p -> new PartyRequestParams(p, resolvedBooker.getPartyId()))
+                    .collect(Collectors.toSet()));
 
     // Get parties in parallel
     Set<Party> resolvedParties =
-        partyRequestParams.stream().map(this::resolvePartyAndVerify).collect(Collectors.toSet());
+            partyRequestParams.stream().map(this::resolvePartyAndVerify).collect(Collectors.toSet());
     resolvedParties.add(resolvedBooker);
     return resolvedParties;
   }
@@ -147,8 +147,8 @@ public class ValidationService {
   private Party resolvePartyAndVerify(PartyRequestParams partyRequestParams) {
     final PartyRole partyRole = partyRequestParams.getParty().getPartyRole();
     final Party resolvedParty =
-        partyLocator.resolveParty(
-            partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
+            partyLocator.resolveParty(
+                    partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
 
     if (partyRole == PartyRole.Booker && resolvedParty == null) {
       throw new IllegalArgumentException(PV_17_MESSAGE);
