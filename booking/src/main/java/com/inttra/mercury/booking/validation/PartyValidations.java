@@ -292,7 +292,7 @@ public class PartyValidations {
       TransactionParty party, List<ValidationError> errors) {
     List<Contact> contacts = party.getContacts();
 
-    if (!contacts.isEmpty()) {
+    if (contacts != null && !contacts.isEmpty()) {
       // Information Contact Validation Rules
       for (Contact contact :
           contacts
