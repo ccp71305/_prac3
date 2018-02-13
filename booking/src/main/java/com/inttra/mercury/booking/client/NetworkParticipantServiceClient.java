@@ -4,9 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
-import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceImpl;
 import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
-import com.inttra.mercury.booking.networkservices.connections.ConnectionsServiceImpl;
 import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantQuery;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
@@ -32,8 +30,8 @@ public class NetworkParticipantServiceClient {
   @Inject
   public NetworkParticipantServiceClient(
       final NetworkParticipantServiceImpl networkParticipantService,
-      final ParticipantsAliasServiceImpl participantsAliasService,
-      final ConnectionsServiceImpl connectionsService) {
+      final ParticipantsAliasService participantsAliasService,
+      final ConnectionsService connectionsService) {
     this.networkParticipantService = networkParticipantService;
     this.participantsAliasService = participantsAliasService;
     this.connectionsService = connectionsService;
