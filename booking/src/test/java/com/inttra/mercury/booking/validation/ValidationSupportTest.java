@@ -110,7 +110,7 @@ public class ValidationSupportTest {
 
         Address addressInvalid = new Address();
         addressInvalid.setCity(TestSupport.genRandomString("CITY_", 99)); // exceeds 35 char max
-        addressInvalid.setCountry(new Country(CountryCodeType.ISO, TestSupport.genRandomString("COUNTRY_", 99))); // exceeds 70 char max
+        addressInvalid.setCountry(new Country(CountryCodeType.ISO.toString(), TestSupport.genRandomString("COUNTRY_", 99))); // exceeds 70 char max
         
         TestNested contractInvalid = new TestNested(addressInvalid);
         
