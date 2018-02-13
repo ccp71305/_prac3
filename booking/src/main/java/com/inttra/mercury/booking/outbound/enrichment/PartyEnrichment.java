@@ -39,8 +39,7 @@ public class PartyEnrichment {
                             carrier.getId()));
             }
         } catch (Exception ex) {
-            //Todo: Need exceptionHandling mechanism
-            ex.printStackTrace();
+            throw ex;
         }
     }
 
@@ -52,7 +51,7 @@ public class PartyEnrichment {
 
         if (resolvedParty == null) {
             // Todo: Need review on error message.
-            throw new IllegalArgumentException("Not able to resolve " + party.getPartyRole().toString());
+            throw new IllegalArgumentException("Not able to resolve " + party.getPartyRole());
         }
 
         party.setPartyResolvedAlias(getPartyAlias(party.getPartyId(), carrierNetworkParticipantId));
@@ -62,26 +61,25 @@ public class PartyEnrichment {
 
     private String getPartyAlias(String inttraCompanyId, Integer ownerNetworkId) {
 
-        NetworkParticipant participant = networkParticipantService.getByInttraCompanyId(inttraCompanyId).orElse(null);
-        if(participant != null){
-            Optional<Alias> alias = networkParticipantService.findAlias(participant.getId(),ownerNetworkId);
+        Optional<NetworkParticipant> participant = networkParticipantService.getByInttraCompanyId(inttraCompanyId);
+        if(participant.isPresent()){
+            Optional<Alias> alias = networkParticipantService.findAlias(participant.get().getId(),ownerNetworkId);
             return alias.isPresent()? alias.get().getAlias(): null;
         }
         return null;
     }
 
     public NetworkParticipant getCarrierNetworkParticipant(EnrichedAttributes resolvedAttributes) {
-        Party carrierParty =
+        Optional<Party> carrierParty =
             resolvedAttributes
                 .getTransactionPartyList()
                 .stream()
                 .filter(party -> party.getPartyRole() == PartyRole.Carrier)
-                .findFirst()
-                .orElse(null);
+                .findFirst();
 
-        if (carrierParty != null) {
+        if (carrierParty.isPresent()) {
             return networkParticipantService
-                .getByInttraCompanyId(carrierParty.getPartyId())
+                .getByInttraCompanyId(carrierParty.get().getPartyId())
                 .orElse(null);
         }
 

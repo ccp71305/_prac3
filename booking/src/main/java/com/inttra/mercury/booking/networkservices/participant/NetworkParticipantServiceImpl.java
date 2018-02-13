@@ -91,8 +91,6 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
             }
         };
     }
-
-<<<<<<< HEAD
     private Optional<NetworkParticipant> getSingleResult(List<NetworkParticipant> networkParticipants) {
         if (networkParticipants == null || networkParticipants.size() == 0) {
             return Optional.empty();
@@ -101,8 +99,9 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         } else {
             throw new IllegalStateException("Found multiple NetworkParticipant objects");
         }
-=======
+    }
 
+    @ExternalCall
     public Optional<Alias> findAlias(Integer participantId, Integer ownerId){
 
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
@@ -118,7 +117,5 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
             return Optional.empty();
         }
 
-
->>>>>>> Outbound Transaction Location & Transaction parties enrichment.
     }
 }

@@ -36,7 +36,7 @@ public class LocationEnrichment {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            throw ex;
         }
     }
 
@@ -60,7 +60,7 @@ public class LocationEnrichment {
         Optional<Alias> alias =
             geographyService.findAlias(
                 locationAdditionalInfo.getGeography().getLocationId(), carrierNetworkParticipantId);
-        return alias.isPresent() ? alias.get().getAlias() : null;
+        return alias.map(Alias::getAlias).orElse(null);
     }
 
     private LocationAdditionalInfo getSingleLocationAdditionalInfo(
