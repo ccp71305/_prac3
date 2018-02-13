@@ -118,11 +118,11 @@ public class ValidationService {
       throw new IllegalArgumentException(PV_24_MESSAGE);
     }
 
-    // Collect all request params for fetching parties
     final Set<PartyRequestParams> partyRequestParams = new HashSet<>();
-    partyRequestParams.add(new PartyRequestParams(contract.getBooker(), INTTRA_ALIAS_OWNER));
+    Party resolvedBooker =
+        resolvePartyAndVerify(new PartyRequestParams(contract.getBooker(), INTTRA_ALIAS_OWNER));
     partyRequestParams.add(
-        new PartyRequestParams(contract.getCarrier(), contract.getBooker().getPartyId()));
+        new PartyRequestParams(contract.getCarrier(), resolvedBooker.getPartyId()));
     partyRequestParams.addAll(
         contract
             .getParties()
@@ -132,11 +132,14 @@ public class ValidationService {
                     p != null
                         && p.getPartyRole() != PartyRole.Booker
                         && p.getPartyRole() != PartyRole.Carrier)
-            .map(p -> new PartyRequestParams(p, contract.getBooker().getPartyId()))
+            .map(p -> new PartyRequestParams(p, resolvedBooker.getPartyId()))
             .collect(Collectors.toSet()));
 
     // Get parties in parallel
-    return partyRequestParams.stream().map(this::resolvePartyAndVerify).collect(Collectors.toSet());
+    Set<Party> resolvedParties =
+        partyRequestParams.stream().map(this::resolvePartyAndVerify).collect(Collectors.toSet());
+    resolvedParties.add(resolvedBooker);
+    return resolvedParties;
   }
 
   private Party resolvePartyAndVerify(PartyRequestParams partyRequestParams) {
