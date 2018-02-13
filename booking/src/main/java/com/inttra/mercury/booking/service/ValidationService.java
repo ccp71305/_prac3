@@ -70,10 +70,12 @@ public class ValidationService {
     log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
     ValidationContext context = buildValidationContext(actor, contract, channel);
 
-    bookingAuthorizer.checkAccess(context, contract);
-
     ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
     plan.execute(contract, context);
+
+    if (!context.hasValidationError()) {
+        bookingAuthorizer.checkAccess(context, contract);
+    }
     return context;
   }
 
