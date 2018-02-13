@@ -1,2 +1,2 @@
 INSERT INTO udl.udl_booking (udl_booking_id, source_version_id, status_id, status_desc, booker_company_id, carrier_company_id, main_pol_city_un_code, main_pol_etd, main_transport_name, main_conveyance_number, main_pod_city_un_code, inserted_process_id)
-VALUES (1047998929, 312518305, 3, 'Confirmed', 896990, 802725, 'NZTRG', '2017-05-21 19:30:00.000000', 'OOCL SAVANNAH', '082ZENANL', 'CNSHA', 2);
+VALUES (1047998929, 312518305, 3, 'Confirmed', 834286, 802725, 'NZTRG', '2017-05-21 19:30:00.000000', 'OOCL SAVANNAH', '082ZENANL', 'CNSHA', 2);
