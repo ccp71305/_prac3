@@ -55,20 +55,18 @@ public class GeographyDao {
                 .map(unloc -> Optional.ofNullable(getGeographiesByUnloc.apply(unloc)))
                 .flatMap(geoOptional -> geoOptional.map(Collection::stream).orElseGet(Stream::empty))
                 .map(realGeo ->
-                    Geography.builder()
-                            .locationId(realGeo.getLocationId())
-                            .locationName(realGeo.getLocationName())
-                            .countryId(realGeo.getCountryId())
-                            .countryName(realGeo.getCountryName())
-                            .subdivisionName(realGeo.getSubdivisionName())
-                            .unLocode(realGeo.getUnLocode())
-                            .build()
+                        Geography.builder()
+                                .locationId(realGeo.getLocationId())
+                                .locationName(realGeo.getLocationName())
+                                .countryId(realGeo.getCountryId())
+                                .countryName(realGeo.getCountryName())
+                                .subdivisionName(realGeo.getSubdivisionName())
+                                .unLocode(realGeo.getUnLocode())
+                                .build()
                 )
                 .collect(toList());
 
-        if (!portsOfEquivalence.isEmpty()) {
-            geography.setPortsOfEquivalence(portsOfEquivalence);
-        }
+        geography.setPortsOfEquivalence(portsOfEquivalence);
     }
 
     private List<String> collectEquivalenceUnlocs(Geography geography) {
@@ -107,11 +105,13 @@ public class GeographyDao {
     }
 
     public List<Geography> getAllByFunction(String function) {
-        List<Geography> geoResult =  mapper.selectAllByFunction(function);
+        List<Geography> geoResult = mapper.selectAllByFunction(function);
         enrichGeoWithIdentifiers(geoResult);
-        return geoResult.stream()
+        List<Geography> geographyList = geoResult.stream()
                 .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
                 .collect(Collectors.toList());
+        enrichGeoWithPortsOfEquivalence(geographyList);
+        return geographyList;
     }
 
     public List<Geography> getByLocationCode(String locationCode, LocalDate effectiveDate) {
