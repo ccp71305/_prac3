@@ -16,6 +16,7 @@ public class NetworkParticipantQuery {
 
     private final static String TYPE = "type";
     private final static String GLOBAL_ID = "globalId";
+    private final static String GLOBAL_PARENT_ID = "globalParentId";
     private final static String NAME = "name";
     private final static String NAME1 = "name1";
     private final static String NAME2 = "name2";
@@ -27,6 +28,7 @@ public class NetworkParticipantQuery {
 
     private final String type;
     private final String globalId;
+    private final String globalParentId;
     private final String name;
     private final String name1;
     private final String name2;
@@ -42,6 +44,10 @@ public class NetworkParticipantQuery {
 
         if (type != null) {
             mapBuilder.put(TYPE, type);
+        }
+
+        if (globalParentId != null) {
+            mapBuilder.put(GLOBAL_PARENT_ID, globalParentId);
         }
 
         if (globalId != null) {
