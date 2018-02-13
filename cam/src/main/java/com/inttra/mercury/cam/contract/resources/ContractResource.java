@@ -12,6 +12,7 @@ import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsExcep
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.resources.HttpStatus;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import lombok.extern.slf4j.Slf4j;
@@ -95,6 +96,8 @@ public class ContractResource {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         } catch (CarrierIsNotConnectedException | AccountIsNotFoundException e) {
             throw new WebApplicationException(e.getMessage(), HttpStatus.UNPROCESSABLE_ENTITY);
+        } catch (StaleDataException e) {
+            throw new WebApplicationException(e.getMessage(), Response.Status.CONFLICT);
         }
     }
 

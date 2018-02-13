@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.forecast.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
@@ -99,6 +100,8 @@ public class ForecastResource {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
             throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
+        } catch (StaleDataException e) {
+            throw new WebApplicationException(e.getMessage(), Response.Status.CONFLICT);
         }
     }
 

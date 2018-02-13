@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -122,14 +123,14 @@ public class ForecastService {
         final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(singletonList(forecast), inttraPrincipal.getCompanyId());
         forecastEnricher.enrichWithExternalData(forecast, externalData);
 
+        forecast.setAudit(auditService.generateAudit(existingForecast));
         try {
-            forecast.setAudit(auditService.generateAudit(existingForecast));
             Forecast forecastSaved = forecastDao.save(forecast);
             contractTrackerService.updateForecastTrackers(forecast);
             forecastOutboundEnricher.enrich(forecastSaved);
             return forecastSaved;
         } catch (ConditionalCheckFailedException ex) {
-            throw new CannotEditForecastException("Forecast has been modified in the meantime.");
+            throw new StaleDataException("Forecast has been modified in the meantime.");
         }
     }
 

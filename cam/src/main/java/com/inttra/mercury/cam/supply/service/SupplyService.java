@@ -6,6 +6,7 @@ import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -106,7 +107,7 @@ public class SupplyService {
                 supplyOutboundEnricher.enrich(supplySaved);
                 return supplySaved;
             } catch (ConditionalCheckFailedException ex) {
-                throw new CannotEditSupplyException("Supply has been modified in the meantime.");
+                throw new StaleDataException("Supply has been modified in the meantime.");
             }
         }
         throw new CannotEditSupplyException("Supply not found");

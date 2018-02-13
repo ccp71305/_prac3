@@ -16,6 +16,7 @@ import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -23,14 +24,12 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 import static java.util.Collections.singletonList;
@@ -88,11 +87,11 @@ public class ContractService {
         setUpCarrier(contract, globalParticipantId, contract.getCarrierParticipantId());
         setUpAccounts(contract.getCommitments());
 
+        contract.setAudit(auditService.generateAudit(existingContract));
         try {
-            contract.setAudit(auditService.generateAudit(existingContract));
             return contractDao.save(contract);
         } catch (ConditionalCheckFailedException ex) {
-            throw new CannotEditContractException("Contract has been modified in the meantime.");
+            throw new StaleDataException("Contract has been modified in the meantime.");
         }
     }
 

@@ -13,6 +13,7 @@ import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
@@ -32,7 +33,6 @@ import org.mockito.stubbing.Answer;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -224,7 +224,7 @@ public class ContractServiceTest {
 
         // when / then
         assertThatThrownBy(() -> contractService.updateContract(contractToUpdate, user))
-                .isExactlyInstanceOf(CannotEditContractException.class)
+                .isExactlyInstanceOf(StaleDataException.class)
                 .hasMessageStartingWith("Contract has been modified in the meantime.");
         verify(contractDao).findOne(eq(contractToUpdate.getUniqueId()));
         verify(contractDao).save(eq(contractToUpdate));
