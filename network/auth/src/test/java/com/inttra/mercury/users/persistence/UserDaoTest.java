@@ -1,0 +1,80 @@
+package com.inttra.mercury.users.persistence;
+
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.users.persistence.UserDao;
+import org.junit.*;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.Assert.*;
+
+public class UserDaoTest {
+
+    private static UserDao persistenceLayer;
+
+    private static User expectedUserResult;
+
+    private static List<String> userRoles = new ArrayList<>();
+
+    private static List<Integer> userIds;
+
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            Arrays.asList(UserMapper.class, EntitlementsMapper.class),
+            Collections.emptyList(),
+            ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
+    );
+
+    @BeforeClass
+    public static void setUp() throws Exception {
+        persistenceLayer = databaseRule.getInstance(UserDao.class);
+        User user = User.builder().firstName("Joe").surName("Coder").networkParticipantId(1).loginName("joecoder@dev.org")
+                .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
+
+        expectedUserResult = persistenceLayer.addUser(user);
+        userIds = Arrays.asList(expectedUserResult.getUserId());
+
+        UserRole role1 = UserRole.builder().userId(expectedUserResult.getUserId()).role("NETWORK_USER").build();
+        persistenceLayer.addUserRole(role1);
+        userRoles.add(role1.getRole());
+
+        UserRole role2 = UserRole.builder().userId(expectedUserResult.getUserId()).role("OCEANSCHEDULE_USER").build();
+        persistenceLayer.addUserRole(role2);
+        userRoles.add(role2.getRole());
+    }
+
+    @Test
+    public void getUserById() throws Exception {
+        User user = persistenceLayer.getUserById(userIds.get(0));
+        assertEquals(expectedUserResult.getLoginName(), user.getLoginName());
+    }
+
+    @Test
+    public void getUserbyLogin() throws Exception {
+        User user = persistenceLayer.getUserbyLogin(expectedUserResult.getLoginName());
+        assertEquals(expectedUserResult.getLoginName(), user.getLoginName());
+    }
+
+    @Test
+    public void getUserRoles() throws Exception {
+        List<UserRole> userRolesResult = persistenceLayer.getUserRoles(expectedUserResult.getUserId());
+        assertEquals(userRoles.size(), userRolesResult.size());
+        for (UserRole role : userRolesResult) {
+            assertTrue(userRoles.contains(role.getRole()));
+        }
+    }
+
+    @After
+    public void tearDown() throws Exception {
+    }
+
+}
