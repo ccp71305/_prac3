@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.inbound.Predicates;
 
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
+import com.inttra.mercury.oceanschedules.process.inbound.util.PortType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,10 +30,10 @@ public class PortPredicates {
     }
 
     private static Boolean testDate(Port p) {
-        if ((p.getPortType().equalsIgnoreCase("Place of Delivery")) || (p.getPortType().equalsIgnoreCase("Port of Discharge"))) {
+        if ((p.getPortType().equalsIgnoreCase(PortType.PLACE_OF_DELIVERY.toString())) || (p.getPortType().equalsIgnoreCase(PortType.PORT_OF_DISCHARGE.toString()))) {
             return !p.getActualArrivalTimestamp().isEmpty() || !p.getEstimatedArrivalTimestamp().isEmpty();
         }
-        if ((p.getPortType().equalsIgnoreCase("Place of Receipt")) || (p.getPortType().equalsIgnoreCase("Port of Loading"))) {
+        if ((p.getPortType().equalsIgnoreCase(PortType.PLACE_OF_RECEIPT.toString())) || (p.getPortType().equalsIgnoreCase(PortType.PORT_OF_LOADING.toString()))) {
             return !p.getActualDepartureTimestamp().isEmpty() || !p.getEstimatedDepartureTimestamp().isEmpty();
         }
         return false;
