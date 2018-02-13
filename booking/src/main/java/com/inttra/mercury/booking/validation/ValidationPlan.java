@@ -10,19 +10,19 @@ import com.inttra.mercury.booking.util.MessageSupport;
 
 public class ValidationPlan {
 
-	static final MessageSupport messages = new MessageSupport("ValidationPlan");
-	static final String UNHANDLED_EXCEPTION_KEY = "unhandledException";
-	private static final Logger logger = LoggerFactory.getLogger(ValidationPlan.class);
-	private List<ValidationRule> rules;
+    static final MessageSupport messages = new MessageSupport("ValidationPlan");
+    static final String UNHANDLED_EXCEPTION_KEY = "unhandledException";
+    private static final Logger logger = LoggerFactory.getLogger(ValidationPlan.class);
+    private List<ValidationRule> rules;
 
-	public ValidationPlan(List<ValidationRule> rules) {
-		this.rules = rules;
-	}
+    public ValidationPlan(List<ValidationRule> rules) {
+        this.rules = rules;
+    }
 
-	public void execute(Contract contract, ValidationContext context) {
+    public void execute(Contract contract, ValidationContext context) {
 
-		for (ValidationRule rule : rules) {
-			try {
+        for (ValidationRule rule : rules) {
+            try {
 				context.addValidationRule(rule);
 				List<ValidationError> errors = rule.apply(contract, context);
 				errors.forEach(x -> x.calcMessage(contract, context));
