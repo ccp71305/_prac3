@@ -1,6 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.inbound.Predicates;
 
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
+import com.inttra.mercury.oceanschedules.process.inbound.util.PortType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +18,7 @@ public class CanonicalPredicates {
         predicateList.add(isConveyanceReferenceNumberPresent());
         predicateList.add(isVoyageNumberPresent());
         predicateList.add(isServiceNamePresent());
+        predicateList.add(isOriginDeparturePortPresent());
         return predicateList.stream().reduce(Predicate::and).orElse(p -> false);
     }
 
@@ -41,5 +44,27 @@ public class CanonicalPredicates {
 
     private static Predicate<CanonicalSchedule> isServiceNamePresent() {
         return p -> !p.getServiceName().isEmpty();
+    }
+
+    private static Predicate<CanonicalSchedule> isOriginDeparturePortPresent() {
+        return p -> checkOriginDeparturePort(p);
+    }
+
+    private static Boolean checkOriginDeparturePort(CanonicalSchedule canonicalSchedule) {
+        List<Port> ports = canonicalSchedule.getPorts();
+        boolean departurePortFlag = false;
+        boolean arrivalPortFlag = false;
+        for (Port port : ports) {
+            if ((port.getPortType().equalsIgnoreCase(PortType.PLACE_OF_DELIVERY.getAttribute())) || (port.getPortType().equalsIgnoreCase(PortType.PORT_OF_DISCHARGE.getAttribute()))) {
+                arrivalPortFlag = true;
+            }
+            if ((port.getPortType().equalsIgnoreCase(PortType.PLACE_OF_RECEIPT.getAttribute())) || (port.getPortType().equalsIgnoreCase(PortType.PORT_OF_LOADING.getAttribute()))) {
+                departurePortFlag = true;
+            }
+            if (arrivalPortFlag && departurePortFlag) {
+                return true;
+            }
+        }
+        return false;
     }
 }
