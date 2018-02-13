@@ -133,7 +133,7 @@ public class HeaderLocationValidations {
             if( validSet.contains(locationIdentifier.getLocationType()) && !Strings.isNullOrEmpty(locationIdentifier.getIdentifierValue()) ){
 
                 Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
-                    .filter(locaAddInfo -> locaAddInfo.getIdentifierValue() == locationIdentifier.getIdentifierValue())
+                    .filter(locaAddInfo -> locaAddInfo.getIdentifierValue().equalsIgnoreCase(locationIdentifier.getIdentifierValue()))
                     .findFirst();
                 // If LocationAdditionalInfo is not found Or not resolved.
                 if((!locationAdditionalInfo.isPresent()) ||
