@@ -1,35 +1,37 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
-
-import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.service.BookingLocator;
-import com.inttra.mercury.booking.util.MessageSupport;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.Mockito;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Consignee;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.ContractParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FirstAdditionalNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Forwarder;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FreightPayer;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MainNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MessageRecipient;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.SecondAdditionalNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Shipper;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.BeforeTest;
+import org.testng.annotations.Test;
+
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
 public class PartyValidationsTest {
 
@@ -37,15 +39,12 @@ public class PartyValidationsTest {
   private BookingRequestContract bookingRequestContract;
   private ValidationContext validationContext;
 
-  @Before
+  @BeforeTest
   public void setUp() throws Exception {
     validations = new PartyValidations();
     bookingRequestContract = new BookingRequestContract();
     validationContext = Mockito.mock(ValidationContext.class);
   }
-
-  @After
-  public void tearDown() throws Exception {}
 
   @Test
   public void checkBookerExists() {
@@ -66,7 +65,7 @@ public class PartyValidationsTest {
             validations.checkBookerExists(bookingRequestContract, validationContext);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getKey(), "PV-17");
+    Assert.assertEquals(errors.get(0).getCode(), "PV-17");
   }
 
   @Test
@@ -88,7 +87,7 @@ public class PartyValidationsTest {
             validations.checkCarrierExists(bookingRequestContract, validationContext);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getKey(), "PV-18");
+    Assert.assertEquals(errors.get(0).getCode(), "PV-18");
   }
 
   @Test
@@ -111,7 +110,7 @@ public class PartyValidationsTest {
         validations.checkPartyRoleCountForRequestAmend(bookingRequestContract, validationContext);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getKey(), "PV-1");
+    Assert.assertEquals(errors.get(0).getCode(), "PV-1");
   }
 
     @Test
@@ -153,7 +152,7 @@ public class PartyValidationsTest {
             validations.checkPartyRoleCountForCancel(contract, validationContext);
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getKey(), "PV-1");
+        Assert.assertEquals(errors.get(0).getCode(), "PV-1");
     }
 
   @Test
@@ -175,7 +174,7 @@ public class PartyValidationsTest {
         validations.checkShipperFreightForwarderExists(bookingRequestContract, validationContext);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getKey(), "PV-5");
+    Assert.assertEquals(errors.get(0).getCode(), "PV-5");
   }
 
   @Test
@@ -197,7 +196,7 @@ public class PartyValidationsTest {
         validations.checkShipperFreightForwarderPartyId(bookingRequestContract, validationContext);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getKey(), "PV-10");
+    Assert.assertEquals(errors.get(0).getCode(), "PV-10");
   }
 
   @Test
@@ -211,7 +210,7 @@ public class PartyValidationsTest {
     errors = validations.checkPartyRole(exporter, errors, acceptedParties());
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getKey(), "PV-19");
+    Assert.assertEquals(errors.get(0).getCode(), "PV-19");
   }
 
   private Set<PartyRole> acceptedParties() {
@@ -240,7 +239,7 @@ public class PartyValidationsTest {
     errors = validations.checkPartyIdentifierExists(shipper, errors);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getKey(), "PV-11");
+    Assert.assertEquals(errors.get(0).getCode(), "PV-11");
   }
 
   @Test
@@ -252,7 +251,7 @@ public class PartyValidationsTest {
     errors = validations.checkMessageRecipientPartyNotificationContact(errors, messageRecipient);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getKey(), "PV-15");
+    Assert.assertEquals(errors.get(0).getCode(), "PV-15");
   }
 
   @Test
@@ -271,8 +270,8 @@ public class PartyValidationsTest {
     errors = validations.checkPhone(errors, phoneNumbers, PartyRole.Shipper, "TestShipper");
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 2);
-    Assert.assertEquals(errors.get(0).getKey(), "PV-2");
-    Assert.assertEquals(errors.get(1).getKey(), "PV-8");
+    Assert.assertEquals(errors.get(0).getCode(), "PV-2");
+    Assert.assertEquals(errors.get(1).getCode(), "PV-8");
   }
 
   @Test
@@ -291,7 +290,7 @@ public class PartyValidationsTest {
     errors = validations.checkFax(errors, faxes, PartyRole.Shipper, "TestShipper");
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getKey(), "PV-4");
+    Assert.assertEquals(errors.get(0).getCode(), "PV-4");
   }
 
   @Test
@@ -308,6 +307,7 @@ public class PartyValidationsTest {
 
     List<ValidationError> errors = new ArrayList<>();
     errors = validations.checkEmail(errors, Emails, PartyRole.Shipper, "TestShipper", "PV-3");
+    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), Mockito.mock(ValidationContext.class)));
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertTrue(errors.get(0).getMessage().contains("Information Contact Email Address"));
@@ -321,6 +321,7 @@ public class PartyValidationsTest {
 
     List<ValidationError> errors = new ArrayList<>();
     errors = validations.checkAnyOneContactExists(errors, contact, PartyRole.Shipper, "PV-7");
+    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), Mockito.mock(ValidationContext.class)));
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertTrue(
@@ -339,6 +340,7 @@ public class PartyValidationsTest {
 
     List<ValidationError> errors = new ArrayList<>();
     errors = validations.checkAnyOneEmailExists(errors, contact, PartyRole.Shipper, "PV-9");
+    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), Mockito.mock(ValidationContext.class)));
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertTrue(
@@ -355,7 +357,7 @@ public class PartyValidationsTest {
     errors = validations.checkContactName(errors, contact, PartyRole.Shipper);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getKey(), "PV-16");
+    Assert.assertEquals(errors.get(0).getCode(), "PV-16");
   }
 
   @Test
@@ -377,6 +379,6 @@ public class PartyValidationsTest {
     errors = validations.checkContactNameExists(errors, contact, PartyRole.Shipper);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getKey(), "PV-20");
+    Assert.assertEquals(errors.get(0).getCode(), "PV-20");
   }
 }

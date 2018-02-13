@@ -39,11 +39,7 @@ public class BookerValidations {
             && inputCarrierReferenceNumber.equals(bookingCarrierReferenceNumber)) {
             // ok
         } else {
-            errors.add(
-                new ValidationError(
-                    "SV-1",
-                    messages.resolveMessage(
-                        "SV-1", MessageSupport.newELContext("input", contract, "context", context))));
+        	errors.add(ValidationError.builder(messages, "SV-1").build());
         }
 
         return errors;
@@ -65,11 +61,7 @@ public class BookerValidations {
                     .collect(Collectors.toList())
                     .size()
                     > 0) {
-                    errors.add(
-                        new ValidationError(
-                            "SV-2",
-                            messages.resolveMessage(
-                                "SV-2", MessageSupport.newELContext("input", contract, "context", context))));
+                    errors.add(ValidationError.builder(messages, "SV-2").build());
                 }
             }
         }

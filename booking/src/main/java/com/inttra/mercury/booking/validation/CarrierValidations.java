@@ -16,19 +16,9 @@ public class CarrierValidations {
         List<ValidationError> errors = new ArrayList<ValidationError>();
         if (validationContext.getBooking() == null) {
             if (contract.getCarrierReferenceNumber() != null) {
-                errors.add(
-                    new ValidationError(
-                        "CV-1",
-                        messages.resolveMessage(
-                            "",
-                            MessageSupport.newELContext("input", contract, "context", validationContext))));
+                errors.add(ValidationError.builder(messages, "CV-1").build());
             } else if (contract.getInttraReference() != null) {
-                errors.add(
-                    new ValidationError(
-                        "CV-2",
-                        messages.resolveMessage(
-                            "",
-                            MessageSupport.newELContext("input", contract, "context", validationContext))));
+                errors.add(ValidationError.builder(messages, "CV-2").build());
             }
         }
         return errors;
@@ -38,12 +28,7 @@ public class CarrierValidations {
         Contract contract, ValidationContext validationContext) {
         List<ValidationError> errors = new ArrayList<ValidationError>();
         if (validationContext.getBooking() != null) {
-            errors.add(
-                new ValidationError(
-                    "CV-3",
-                    messages.resolveMessage(
-                        "",
-                        MessageSupport.newELContext("input", contract, "context", validationContext))));
+            errors.add(ValidationError.builder(messages, "CV-2").build());
         }
         return errors;
     }
