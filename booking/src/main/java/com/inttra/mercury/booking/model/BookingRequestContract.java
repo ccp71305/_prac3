@@ -79,7 +79,7 @@ public class BookingRequestContract implements Contract {
 
     @JsonProperty
     @Valid
-    private BigInteger totalEquipmentount;
+    private BigInteger totalEquipmentCount;
 
     @JsonProperty
     @Valid
