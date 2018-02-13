@@ -153,5 +153,4 @@ public class ValidationContext {
 			return Collections.disjoint(actualFiltered, configuredFiltered);
 		}
 	}
-
 }
