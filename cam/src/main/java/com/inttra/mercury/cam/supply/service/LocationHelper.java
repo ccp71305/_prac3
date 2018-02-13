@@ -56,12 +56,16 @@ public class LocationHelper {
         Geography geography = geographyClient.getGeographyById(portLocationId)
                 .orElseThrow(() -> new CannotFindPortException("Can't find port for given locationId: " + portLocationId));
 
-        Set<Integer> associatedLocations = geography.getPortsOfEquivalence().stream()
-                .map(Geography::getLocationId).collect(toSet());
+        if (geography.getPortsOfEquivalence() != null) {
+            Set<Integer> associatedLocations = geography.getPortsOfEquivalence().stream()
+                    .map(Geography::getLocationId).collect(toSet());
 
-        return ImmutableSet.<Integer>builder()
-                .add(portLocationId)
-                .addAll(associatedLocations).build();
+            return ImmutableSet.<Integer>builder()
+                    .add(portLocationId)
+                    .addAll(associatedLocations).build();
+        }
+
+        return singleton(portLocationId);
     }
 
     class CannotFindPortException extends RuntimeException {

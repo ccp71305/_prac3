@@ -52,7 +52,23 @@ public class LocationHelperTest {
         Set<Integer> portOfLoadLocations = testInstance.getPortOfLoadLocations(forecast);
 
         //then
-        assertThat(portOfLoadLocations).containsExactlyInAnyOrder(42, 1, 2);
+        assertThat(portOfLoadLocations).containsExactlyInAnyOrder(portOfLoadLocationId, 1, 2);
+    }
+
+    @Test
+    public void shouldReturnForecastPortsOfLoadWithoutEquivalentPorts() {
+        //given
+        int portOfLoadLocationId = 42;
+        Geography portOfLoadGeography = new Geography();
+        portOfLoadGeography.setLocationId(portOfLoadLocationId);
+        given(geographyClientMock.getGeographyById(portOfLoadLocationId)).willReturn(Optional.of(portOfLoadGeography));
+
+        //when
+        Forecast forecast = createForecast(portOfLoadLocationId);
+        Set<Integer> portOfLoadLocations = testInstance.getPortOfLoadLocations(forecast);
+
+        //then
+        assertThat(portOfLoadLocations).containsExactlyInAnyOrder(portOfLoadLocationId);
     }
 
     @Test
