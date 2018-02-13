@@ -33,10 +33,11 @@ public class ValidationSupportTest {
         TestNotNull contract = new TestNotNull();
 
         List<ValidationError> errors = rule.apply(contract, validationContext);
+        errors.forEach(x -> x.calcMessage(contract, validationContext));
 
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getKey(), "javax.validation.constraints.NotNull.message");
+        Assert.assertEquals(errors.get(0).getCode(), "javax.validation.constraints.NotNull.message");
         Assert.assertTrue(errors.get(0).getMessage().endsWith("may not be null"));
     }
 
@@ -51,21 +52,23 @@ public class ValidationSupportTest {
         contractTooShort.setSize("ab");
 
         List<ValidationError> errorsTooShort = rule.apply(contractTooShort, validationContext);
+        errorsTooShort.forEach(x -> x.calcMessage(contractTooShort, validationContext));
 
         Assert.assertNotNull(errorsTooShort);
         Assert.assertEquals(errorsTooShort.size(), 1);
         Assert.assertEquals(
-            errorsTooShort.get(0).getKey(), "javax.validation.constraints.Size.message");
+            errorsTooShort.get(0).getCode(), "javax.validation.constraints.Size.message");
         Assert.assertTrue(errorsTooShort.get(0).getMessage().endsWith("between 5 and 10"));
 
         TestSize contractTooLong = new TestSize();
         contractTooLong.setSize("abcdefghijk");
 
         List<ValidationError> errorsTooLong = rule.apply(contractTooLong, validationContext);
+        errorsTooLong.forEach(x -> x.calcMessage(contractTooLong, validationContext));
 
         Assert.assertNotNull(errorsTooLong);
         Assert.assertEquals(errorsTooLong.size(), 1);
-        Assert.assertEquals(errorsTooLong.get(0).getKey(), "javax.validation.constraints.Size.message");
+        Assert.assertEquals(errorsTooLong.get(0).getCode(), "javax.validation.constraints.Size.message");
         Assert.assertTrue(errorsTooLong.get(0).getMessage().endsWith("between 5 and 10"));
     }
 
@@ -79,20 +82,22 @@ public class ValidationSupportTest {
         TestMinMax contractTooSmall = new TestMinMax();
 
         List<ValidationError> errorsTooSmall = rule.apply(contractTooSmall, validationContext);
+        errorsTooSmall.forEach(x -> x.calcMessage(contractTooSmall, validationContext));
 
         Assert.assertNotNull(errorsTooSmall);
         Assert.assertEquals(errorsTooSmall.size(), 1);
-        Assert.assertEquals(errorsTooSmall.get(0).getKey(), "javax.validation.constraints.Min.message");
+        Assert.assertEquals(errorsTooSmall.get(0).getCode(), "javax.validation.constraints.Min.message");
         Assert.assertTrue(errorsTooSmall.get(0).getMessage().endsWith("must be at least 10"));
 
         TestMinMax contractTooLarge = new TestMinMax();
         contractTooLarge.setMinMax(2000);
 
         List<ValidationError> errorsTooLarge = rule.apply(contractTooLarge, validationContext);
+        errorsTooLarge.forEach(x -> x.calcMessage(contractTooLarge, validationContext));
 
         Assert.assertNotNull(errorsTooLarge);
         Assert.assertEquals(errorsTooLarge.size(), 1);
-        Assert.assertEquals(errorsTooLarge.get(0).getKey(), "javax.validation.constraints.Max.message");
+        Assert.assertEquals(errorsTooLarge.get(0).getCode(), "javax.validation.constraints.Max.message");
         Assert.assertTrue(errorsTooLarge.get(0).getMessage().endsWith("must be no more than 20"));
     }
     
@@ -110,6 +115,7 @@ public class ValidationSupportTest {
         TestNested contractInvalid = new TestNested(addressInvalid);
         
         List<ValidationError> errorsInvalid = rule.apply(contractInvalid, validationContext);
+        errorsInvalid.forEach(x -> x.calcMessage(contractInvalid, validationContext));
 
         Assert.assertNotNull(errorsInvalid);
         Assert.assertEquals(errorsInvalid.size(), 2);
@@ -117,11 +123,11 @@ public class ValidationSupportTest {
         // order of validation errors is not guaranteed
         for (int i = 0, len = errorsInvalid.size(); i < len; i++) {
         	if (errorsInvalid.get(i).getMessage().contains("country")) {
-                Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size.message");
+                Assert.assertEquals(errorsInvalid.get(i).getCode(), "javax.validation.constraints.Size.message");
                 Assert.assertTrue(errorsInvalid.get(i).getMessage().endsWith("must be between 0 and 70"));
         	}
         	else if (errorsInvalid.get(i).getMessage().contains("city")) {
-                Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size.message");
+                Assert.assertEquals(errorsInvalid.get(i).getCode(), "javax.validation.constraints.Size.message");
                 Assert.assertTrue(errorsInvalid.get(i).getMessage().endsWith("must be between 0 and 35"));
         	}
         	else {

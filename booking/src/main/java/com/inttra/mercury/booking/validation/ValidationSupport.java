@@ -1,15 +1,17 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.util.MessageSupport;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+
 import javax.validation.ConstraintViolation;
 import javax.validation.Valid;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
+
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.util.MessageSupport;
 
 public class ValidationSupport {
 
@@ -29,21 +31,9 @@ public class ValidationSupport {
         List<ValidationError> errors = new ArrayList<ValidationError>();
         for (ConstraintViolation<Contract> cv : cvs) {
             String key = cv.getMessageTemplate().replaceAll("(\\{)|(\\})", "");
-            String message =
-                messages.resolveMessage(
-                    key,
-                    MessageSupport.newELContext(
-                        "input",
-                        contract,
-                        "context",
-                        context,
-                        "path",
-                        cv.getPropertyPath(),
-                        "value",
-                        cv.getInvalidValue(),
-                        "constraintDescriptor",
-                        cv.getConstraintDescriptor()));
-            errors.add(new ValidationError(key, message));
+            errors.add(ValidationError.builder(messages, key)
+            		.constraintViolation(cv)
+            		.build());
         }
         return errors;
     }

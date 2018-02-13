@@ -24,12 +24,16 @@ public class ValidationPlan {
         for (ValidationRule rule : rules) {
             try {
 				context.addValidationRule(rule);
-                context.addAllValidationError(rule.apply(contract, context));
+				List<ValidationError> errors = rule.apply(contract, context);
+				errors.forEach(x -> x.calcMessage(contract, context));
+                context.addAllValidationError(errors);
             } catch (Exception e) {
-                final String message = messages.resolveMessage(
-                        UNHANDLED_EXCEPTION_KEY, MessageSupport.newELContext(
-                        "exception", e, "rule", rule, "input", contract, "context", context));
-                context.addValidationError(new ValidationError(UNHANDLED_EXCEPTION_KEY, message));
+            	ValidationError error = ValidationError.builder(messages, UNHANDLED_EXCEPTION_KEY)
+            			.exception(e)
+            			.rule(rule)
+            			.build();
+            	error.calcMessage(contract, context);
+                context.addValidationError(error);
                 logger.error(e.toString(), e);
             }
         }

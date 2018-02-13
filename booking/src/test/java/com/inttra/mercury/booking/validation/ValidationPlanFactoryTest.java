@@ -6,11 +6,14 @@ import java.util.Set;
 import javax.validation.constraints.NotNull;
 
 import org.mockito.Mockito;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.dao.CarrierRuleDao;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
 
 import lombok.Data;
@@ -48,7 +51,7 @@ public class ValidationPlanFactoryTest {
         Assert.assertNotNull(errors);
         Assert.assertTrue(errors.size() > 0);
         Assert.assertEquals(errors.get(0).getMessage(), "fail may not be null");
-        Assert.assertEquals(errors.get(0).getKey(), "javax.validation.constraints.NotNull.message");
+        Assert.assertEquals(errors.get(0).getCode(), "javax.validation.constraints.NotNull.message");
     }
 
     @Data
@@ -69,7 +72,7 @@ public class ValidationPlanFactoryTest {
     	OptionalValidations optionalValidations = new OptionalValidations() {
     		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
 			public List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
-    			return CollectionSupport.list(new ValidationError("key", "message"));
+    			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};
 
@@ -95,7 +98,7 @@ public class ValidationPlanFactoryTest {
     	OptionalValidations optionalValidations = new OptionalValidations() {
     		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
 			public List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
-    			return CollectionSupport.list(new ValidationError("key", "message"));
+    			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};
 
@@ -117,7 +120,7 @@ public class ValidationPlanFactoryTest {
     	Object target = new Object() {
     		@SuppressWarnings("unused")
 			public List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
-    			return CollectionSupport.list(new ValidationError("key", "message"));
+    			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};
     	
@@ -128,8 +131,7 @@ public class ValidationPlanFactoryTest {
     	List<ValidationError> errors = rule.apply(null, null);
     	Assert.assertNotNull(errors);
     	Assert.assertEquals(errors.size(), 1);
-    	Assert.assertEquals(errors.get(0).getKey(), "key");
-    	Assert.assertEquals(errors.get(0).getMessage(), "message");
+    	Assert.assertEquals(errors.get(0).getCode(), "code");
     }
     
     @Test(expectedExceptions = NoSuchMethodException.class)
@@ -147,7 +149,7 @@ public class ValidationPlanFactoryTest {
     	Object target = new Object() {
     		@SuppressWarnings("unused")
 			public List<ValidationError> testLookupValidationRule(String s) {
-    			return CollectionSupport.list(new ValidationError("key", "message"));
+    			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};
     	
@@ -161,7 +163,7 @@ public class ValidationPlanFactoryTest {
     	Object target = new Object() {
     		@SuppressWarnings("unused")
 			private List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
-    			return CollectionSupport.list(new ValidationError("key", "message"));
+    			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};
     	

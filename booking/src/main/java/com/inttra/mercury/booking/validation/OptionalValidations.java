@@ -34,9 +34,7 @@ public class OptionalValidations {
 					.orElse(Collections.emptyList());
 
 			if (refs.isEmpty() || !ValidationSupport.notNullNotEmpty(refs.get(0).getReferenceValue())) {
-				return CollectionSupport.list(new ValidationError("ContractOrTariffNumberRequired",
-						messages.resolveMessage("ContractOrTariffNumberRequired", 
-								MessageSupport.newELContext("context", context))));
+				return CollectionSupport.list(ValidationError.builder(messages, "ContractOrTariffNumberRequired").build());
 			}
 		}
 	

@@ -74,7 +74,7 @@ public class BookerValidationsTest {
 
         Assert.assertNotNull(differentErrors);
         Assert.assertEquals(differentErrors.size(), 1);
-        Assert.assertEquals(differentErrors.get(0).getKey(), "SV-1");
+        Assert.assertEquals(differentErrors.get(0).getCode(), "SV-1");
     }
 
     @Test
@@ -107,6 +107,6 @@ public class BookerValidationsTest {
 
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getKey(), "SV-2");
+        Assert.assertEquals(errors.get(0).getCode(), "SV-2");
     }
 }

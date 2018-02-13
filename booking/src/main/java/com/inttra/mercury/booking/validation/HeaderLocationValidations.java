@@ -1,5 +1,13 @@
 package com.inttra.mercury.booking.validation;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -7,15 +15,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifie
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.util.MessageSupport;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
+
 import lombok.NoArgsConstructor;
 
 
@@ -58,12 +58,10 @@ public class HeaderLocationValidations {
             placeOfDelivery = allPlaceOfDelivery.get(0).getGeography().getLocationId();
         }
         if (placeOfReceipt != null && placeOfDelivery != null && placeOfReceipt.equals(placeOfDelivery)) {
-            errors.add(
-                    new ValidationError(
-                            "LV-1",
-                            messages.resolveMessage(
-                                    "LV-1",
-                                    MessageSupport.newELContext("PlaceOfReceipt", placeOfReceipt, "PlaceOfDelivery", placeOfDelivery))));
+            errors.add(ValidationError.builder(messages, "LV-1")
+            		.placeOfReceipt(placeOfReceipt)
+            		.placeOfDelivery(placeOfDelivery)
+            		.build()); // XXX capitalization
         }
     }
     //221020 -- Error Code
@@ -74,12 +72,9 @@ public class HeaderLocationValidations {
             if(!(LocationType.ProhibitedTransshipmentLocation == locationType)
                     && !(LocationType.RequestedTransshipmentLocation == locationType)) {
                 if (getLocationTypeCount( contract.getTransactionLocationIdentifiers(), locationType) > 1) {
-                    errors.add(
-                            new ValidationError(
-                                    "LV-2",
-                                    messages.resolveMessage(
-                                            "LV-2",
-                                            MessageSupport.newELContext("locationType", locationType.getDescription()))));
+                    errors.add(ValidationError.builder(messages, "LV-2")
+                    		.locationType(locationType.getDescription())
+                    		.build());
                 }
             }
         }
@@ -109,25 +104,14 @@ public class HeaderLocationValidations {
     //200030 -- Error Code
     private void placeOfReceiptIsRequired(Contract contract, List<ValidationError> errors) {
         if (getSpecificLocationType(contract.getTransactionLocationIdentifiers(),LocationType.PlaceOfReceipt).isEmpty()) {
-
-            errors.add(
-                    new ValidationError(
-                            "LV-3",
-                            messages.resolveMessage(
-                                    "LV-3",
-                                    MessageSupport.newELContext("PlaceOfReceipt", ""))));
+            errors.add(ValidationError.builder(messages, "LV-3").build()); // XXX logic
         }
     }
 
     //200042 -- Error Code
     private void placeOfDeliveryIsRequired(Contract contract, List<ValidationError> errors) {
         if (getSpecificLocationType(contract.getTransactionLocationIdentifiers(),LocationType.PlaceOfDelivery).isEmpty()) {
-            errors.add(
-                    new ValidationError(
-                            "LV-4",
-                            messages.resolveMessage(
-                                    "LV-4",
-                                    MessageSupport.newELContext("PlaceOfDelivery", ""))));
+            errors.add(ValidationError.builder(messages, "LV-4").build()); // XXX logic
         }
     }
 
@@ -157,12 +141,10 @@ public class HeaderLocationValidations {
 
                     String errorKey = locationIdentifier.getIdentifierType() == LocationIdentifierType.UNLOC ? "LV-5" : "LV-6";
 
-                    errors.add(
-                        new ValidationError(
-                            errorKey,
-                            messages.resolveMessage(
-                                errorKey,
-                                MessageSupport.newELContext("locationType", locationIdentifier.getLocationType().getDescription(), "identifierValue",locationIdentifier.getIdentifierValue() ))));
+                    errors.add(ValidationError.builder(messages, errorKey)
+                    		.locationType(locationIdentifier.getLocationType().getDescription())
+                    		.identifierValue(locationIdentifier.getIdentifierValue())
+                    		.build());
                 }
             }
         }
