@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
+import com.inttra.mercury.oceanschedules.process.inbound.util.EnrichmentProperties;
 
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.CanonicalPredicates.*;
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.PortPredicates.*;
@@ -46,13 +47,13 @@ public class JsonMapper {
     private static Consumer<CanonicalSchedule> enrichCanonicalSchedules() {
         return (canonicalSchedule) -> {
             if (canonicalSchedule.getLloydsNumber().isEmpty()) {
-                canonicalSchedule.setLloydsNumber("9999999");
+                canonicalSchedule.setLloydsNumber(EnrichmentProperties.DEFAULT_LLOYDS_NUMBER.getAttribute());
             }
             if (canonicalSchedule.getVesselName().isEmpty()) {
-                canonicalSchedule.setVesselName("TO BE DECIDED");
+                canonicalSchedule.setVesselName(EnrichmentProperties.DEFAULT_VESSEL_NAME.getAttribute());
             }
-            if (canonicalSchedule.getServiceName().length() > 60) {
-                canonicalSchedule.setServiceName(canonicalSchedule.getServiceName().substring(0, 60));
+            if (canonicalSchedule.getServiceName().length() > Integer.parseInt(EnrichmentProperties.SERVICE_NAME_LENGTH.getAttribute())) {
+                canonicalSchedule.setServiceName(canonicalSchedule.getServiceName().substring(0, Integer.parseInt(EnrichmentProperties.SERVICE_NAME_LENGTH.getAttribute())));
             }
         };
     }
