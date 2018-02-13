@@ -42,6 +42,9 @@ public class ConnectionsService {
         params.add("globalParticipantId", globalParticipantId);
         params.add("type", connectionType);
         params.add("module", moduleType);
+        if (idsToVerify != null) {
+            idsToVerify.forEach(id -> params.add("targetId", id));
+        }
         params.add("targetId", StringUtils.join(idsToVerify, ","));
 
         return this.client.get(serviceDefinition.getUri() + "/verify", params, new GenericType<Map<Integer, Boolean>>(){});
