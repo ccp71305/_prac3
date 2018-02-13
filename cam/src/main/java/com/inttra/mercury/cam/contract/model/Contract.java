@@ -29,6 +29,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -83,7 +84,7 @@ public class Contract implements Versioned, Auditable {
     private MqcType mqcType;
 
     @DynamoDBAttribute
-    @ContainerQuantity
+    @Min(ContainerQuantity.MIN)
     private Integer contractLevelMqcs;
 
     @DynamoDBAttribute(attributeName = "comments")
@@ -228,10 +229,9 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBIgnore
     public boolean isMqcValid() {
         if (mqcType == MqcType.CONTRACT) {
-            return contractLevelMqcs != null && (commitments == null || commitments.stream()
-                    .allMatch(commitment -> commitment == null || commitment.getMqcsInTEUs() == null));
+            return contractLevelMqcs != null;
         } else if (mqcType == MqcType.TERM) {
-            return contractLevelMqcs == null && commitments != null && commitments.stream()
+            return commitments != null && commitments.stream()
                     .filter(Objects::nonNull).allMatch(commitment -> commitment.getMqcsInTEUs() != null);
         }
         return true;
