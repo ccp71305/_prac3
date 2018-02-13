@@ -5,7 +5,7 @@
     "yearAndWeek": 201703,
     "details": {
       "carrierParticipantId": 120,
-      "carrierName": "Maersk",
+      "carrierName": "MAERSK LINE",
       "contractId": "123",
       "tradeLane": "AF-EU",
       "serviceId": 242,
@@ -39,7 +39,7 @@
     "yearAndWeek": 201720,
     "details": {
       "carrierParticipantId": 120,
-      "carrierName": "Maersk",
+      "carrierName": "MAERSK LINE",
       "contractId": "123",
       "tradeLane": "AF-EU",
       "serviceId": 242,
@@ -73,7 +73,7 @@
     "yearAndWeek": 201701,
     "details": {
       "carrierParticipantId": 120,
-      "carrierName": "Maersk",
+      "carrierName": "MAERSK LINE",
       "contractId": "123",
       "tradeLane": "AF-EU",
       "serviceId": 242,

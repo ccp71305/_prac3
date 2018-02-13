@@ -1,6 +1,5 @@
 package com.inttra.mercury.cam.contract.csv;
 
-import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.TestDataContext;
@@ -29,10 +28,6 @@ import java.util.Optional;
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.readFile;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
 @Ignore
 public class ContractImportCsvFunctionalTest extends TestDataContext {
@@ -55,20 +50,15 @@ public class ContractImportCsvFunctionalTest extends TestDataContext {
     @Before
     public void setUp() throws Exception {
         super.setUp();
-        NetworkParticipant maerskCarrier = new NetworkParticipant();
-        maerskCarrier.setId(120);
-        maerskCarrier.setName("Maersk Line");
-        given(networkParticipantClientMock.findNetworkParticipantByScac("MAEU"))
-                .willReturn(Optional.of(maerskCarrier));
 
         NetworkParticipant cmaCarrier = new NetworkParticipant();
         cmaCarrier.setId(125);
         cmaCarrier.setName("CMA Line");
-        given(networkParticipantClientMock.findNetworkParticipantByScac("CMDU"))
-                .willReturn(Optional.of(cmaCarrier));
-
-        given(networkParticipantClientMock.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("carrier"), anyList()))
-                .willReturn(ImmutableMap.of(120, true, 125, true));
+//        given(networkParticipantClientMock.findNetworkParticipantByScac("CMDU"))
+//                .willReturn(Optional.of(cmaCarrier));
+//
+//        given(networkParticipantClientMock.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("carrier"), anyList()))
+//                .willReturn(ImmutableMap.of(120, true, 125, true));
 
         customerService.addCustomer(Customer.builder()
                 .customerKey("customerHashKey")
@@ -94,7 +84,6 @@ public class ContractImportCsvFunctionalTest extends TestDataContext {
                 .post(Entity.entity(multiPart, MediaType.MULTIPART_FORM_DATA)));
 
         //then
-        verify(networkParticipantClientMock).findNetworkParticipantByScac("MAEU");
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(expectedResponse);
     }
@@ -115,7 +104,6 @@ public class ContractImportCsvFunctionalTest extends TestDataContext {
                 .post(Entity.entity(multiPart, MediaType.MULTIPART_FORM_DATA)));
 
         //then
-        verify(networkParticipantClientMock).findNetworkParticipantByScac("MAEU");
         assertThat(response.getStatus()).isEqualTo(422);
         assertThat(response.getBody()).isEqualTo(expectedResponse);
     }

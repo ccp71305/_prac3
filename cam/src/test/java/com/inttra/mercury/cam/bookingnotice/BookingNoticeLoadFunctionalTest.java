@@ -14,6 +14,7 @@ import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeMapper;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.core.SocketUtils;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
 import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
 import com.inttra.mercury.cam.redshift.model.BookingState;
@@ -36,6 +37,9 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.COMPANY_ID;
+import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.JAS_INTTRA_ID;
+import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.MAERSK_SCAC;
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -45,7 +49,7 @@ import static org.mockito.Mockito.verify;
 
 public class BookingNoticeLoadFunctionalTest extends TestDataContext {
 
-    private static final int KNOWN_PARENT_INTTRA_ID = 896990;
+    private static final int KNOWN_PARENT_INTTRA_ID = JAS_INTTRA_ID;
     private static final String SQL_FOLDER = "redshift/sql/";
     private final ContainerAllocationConfig containerAllocationConfig = initContainerAllocationConfig();
     private InttraPrincipal inttraPrincipal = createInttraPrincipal();
@@ -53,7 +57,8 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
     private ArgumentCaptor<List<BookingNotice>> bookingNoticeCaptor = ArgumentCaptor.forClass(List.class);
     private JdbcDataSource h2DataSource;
     private MyBatisRedshiftModule myBatisRedshiftModule = new MyBatisRedshiftModule(createH2DataSource());
-    private BookingLoaderService bookingLoaderService = new BookingLoaderService(createBookingRepository(), new BookingNoticeMapper(networkParticipantClientMock), networkParticipantClientMock, containerAllocationConfig);
+    private BookingLoaderService bookingLoaderService = new BookingLoaderService(createBookingRepository(), new BookingNoticeMapper(injector.getInstance(NetworkParticipantServiceClient.class)), injector.getInstance(NetworkParticipantServiceClient.class), containerAllocationConfig);
+
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
             .setTestContainerFactory(SocketUtils.createTestContainerFactory())

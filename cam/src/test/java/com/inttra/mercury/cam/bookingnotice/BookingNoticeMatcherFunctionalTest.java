@@ -12,7 +12,6 @@ import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeMatcher;
 import com.inttra.mercury.cam.contract.model.Booking;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
-import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -80,12 +79,6 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
     }
 
     private void setupNetworkParticipants() {
-        NetworkParticipant np = new NetworkParticipant();
-        np.setId(190);
-        np.setInttraCompanyId(834286);
-        given(networkParticipantClientMock.getNetworkParticipantById(190)).willReturn(Optional.of(np));
-        given(networkParticipantClientMock.getGlobalParticipantId(834286)).willReturn(190);
-        given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(834286)).willReturn(Optional.of(np));
         customerService.addCustomer(Customer.builder()
                 .customerKey("216")
                 .globalManagingParticipantId(190)

@@ -208,7 +208,7 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
     }
 
     @Test
-    public void validate_contractMqcAndTermMqcBothNotEmpty() {
+    public void validate_contractMqcAndTermMqcAllowBothNotEmpty() {
         //given
         contractToValidate.setContractLevelMqcs(54);
         contractToValidate.setCommitments(Stream.of(Commitment.builder().rateType(RateType.FAK).mqcsInTEUs(552).build()).collect(Collectors.toList()));
@@ -217,16 +217,13 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
 
         //then
-        assertThat(validationResults).hasSize(1);
-
-        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError("mqcValid", "Contract data must contain either a Contract MQC or a Term MQC."));
+        assertThat(validationResults).isEmpty();
     }
 
     @Test
     public void validate_contractMqcWithinRange() {
         //given
-        contractToValidate.setContractLevelMqcs(9999999);
+        contractToValidate.setContractLevelMqcs(0);
         contractToValidate.setMqcType(MqcType.CONTRACT);
         contractToValidate.getCommitments().get(0).setMqcsInTEUs(null);
 
@@ -237,13 +234,13 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError("contractLevelMqcs", "must be a positive non-zero number, and no larger than 4 digits."));
+        assertThat(validationErrors).contains(new ValidationError("contractLevelMqcs", "must be greater than or equal to 1"));
     }
 
     @Test
     public void validate_termMqcWithinRange() {
         //given
-        contractToValidate.getCommitments().get(0).setMqcsInTEUs(9999999);
+        contractToValidate.getCommitments().get(0).setMqcsInTEUs(-1);
 
         //when
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
@@ -252,7 +249,7 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError("commitments[0].mqcsInTEUs", "must be a positive non-zero number, and no larger than 4 digits."));
+        assertThat(validationErrors).contains(new ValidationError("commitments[0].mqcsInTEUs", "must be greater than or equal to 1"));
     }
 
     @Test

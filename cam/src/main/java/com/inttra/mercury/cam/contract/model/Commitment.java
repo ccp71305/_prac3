@@ -17,6 +17,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Objects;
@@ -34,7 +35,7 @@ public class Commitment {
     private RateType rateType;
 
     @DynamoDBAttribute
-    @ContainerQuantity
+    @Min(ContainerQuantity.MIN)
     private Integer mqcsInTEUs;
 
     @JsonIgnore

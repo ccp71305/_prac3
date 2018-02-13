@@ -18,6 +18,7 @@ import org.junit.Test;
 import javax.ws.rs.client.Entity;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.GLOBAL_PARTICIPANT_ID;
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static com.inttra.mercury.cam.TestUtil.readFile;

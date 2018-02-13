@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.core.model.Geography;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -22,12 +23,17 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.COMPANY_ID;
+import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.GLOBAL_PARTICIPANT_ID;
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static com.inttra.mercury.cam.TestUtil.readFile;
 import static com.inttra.mercury.cam.TestUtil.toJson;
+import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class CustomerFunctionalTest extends CustomerTestFixture {
@@ -37,8 +43,20 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     private ObjectMapper objectMapper = injector.getInstance(ObjectMapper.class);
 
     @Before
-    public void setUp() {
-        setUpNetworkParticipantService();
+    public void setUp() throws Exception {
+        super.setUp();
+
+        NetworkParticipant controllingBranchParticipant = new NetworkParticipant();
+        controllingBranchParticipant.setGlobalParentId(GLOBAL_PARTICIPANT_ID);
+        controllingBranchParticipant.setId(100);
+        controllingBranchParticipant.setName("TEST me");
+
+        networkServices.addStubMapping(get(urlPathEqualTo("/network/reference/participants"))
+                .withQueryParam("inttraCompanyId", equalTo(COMPANY_ID.toString()))
+                .atPriority(0)
+                .willReturn(aResponse()
+                        .withBody(toJson(singletonList(controllingBranchParticipant)))
+                        .withHeader("Content-Type", MediaType.APPLICATION_JSON)).build());
 
         networkServices.addStubMapping(get(urlEqualTo("/network/reference/geography/search/198887"))
                 .willReturn(aResponse()

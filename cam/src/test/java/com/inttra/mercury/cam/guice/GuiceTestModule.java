@@ -62,7 +62,6 @@ public class GuiceTestModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(Executor.class).toInstance(Executors.newCachedThreadPool());
-        bind(NetworkParticipantServiceClient.class).toInstance(networkParticipantServiceClientMock);
         bind(InttraSecurityContext.class).toInstance(new InttraSecurityContext(() -> currentUser));
         bind(DynamoDBMapper.class).toInstance(dbMapper);
         bind(MutableClock.class).toInstance(clock);
@@ -86,6 +85,7 @@ public class GuiceTestModule extends AbstractModule {
         ImmutableMap<String, String> serviceUrls = ImmutableMap.<String, String>builder()
                 .put("geography", networkServicesHostPort)
                 .put("carrier-service", networkServicesHostPort)
+                .put("network-participant", networkServicesHostPort)
                 .build();
 
         given(serviceLocatorMock.findService(anyString())).willAnswer((Answer<Optional<ServiceDefinition>>) invocation -> {

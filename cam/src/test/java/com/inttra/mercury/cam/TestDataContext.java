@@ -2,7 +2,6 @@ package com.inttra.mercury.cam;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
-import com.google.common.collect.ImmutableMap;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
@@ -16,15 +15,11 @@ import com.inttra.mercury.cam.config.DynamoTableCommand;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.contract.persistence.ContractTrackerDao;
-import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
-import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.MqcType;
-import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
-import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import com.inttra.mercury.cam.customer.persistence.CustomerReferenceDao;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
@@ -38,35 +33,19 @@ import org.junit.After;
 import org.junit.Before;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Function;
 
-import static com.inttra.mercury.cam.CarrierServiceResourceStubs.CMA_PARTICIPANT_ID;
 import static com.inttra.mercury.cam.CarrierServiceResourceStubs.MAERSK_PARTICIPANT_ID;
-import static java.util.Arrays.asList;
+import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.COMPANY_ID;
+import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.GLOBAL_PARTICIPANT_ID;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
-import static java.util.stream.Collectors.toMap;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.BDDMockito.given;
 
 public abstract class TestDataContext {
 
-    protected static final String MAERSK_SCAC = "MAEU";
-    protected static final int MAERSK_INTTRA_ID = 800000;
-    protected static final int JAS_INTTRA_ID = 896990;
-    protected static final int GLOBAL_PARTICIPANT_ID = 190;
-    private static final Integer PARTICIPANT_1_ID = 100;
-    private static final Integer PARTICIPANT_2_ID = 101;
     protected static final String CUSTOMER_1_KEY = "customerHashKey1";
     protected static final String CUSTOMER_2_KEY = "customerHashKey2";
-    protected static final String CUSTOMER_1_NAME = "INTTRA";
     protected static final String CUSTOMER_2_NAME = "JAZ";
-    protected static final int COMPANY_ID = 123;
     protected static final int YEARANDWEEK = 201747;
     public final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
     protected final DynamoDBMapper dbMapper = createDynamoDBMapper();
@@ -83,7 +62,6 @@ public abstract class TestDataContext {
 
     protected Injector injector = createDependencyInjector();
 
-    protected final NetworkParticipantServiceClient networkParticipantClientMock = injector.getInstance(NetworkParticipantServiceClient.class);
     protected final ElasticSearchRepository elasticSearchRepository = injector.getInstance(ElasticSearchRepository.class);
     protected final MutableClock clock = injector.getInstance(MutableClock.class);
 
@@ -91,6 +69,7 @@ public abstract class TestDataContext {
 
     private GeographyResourceStubs geographyResourceStubs = new GeographyResourceStubs();
     private CarrierServiceResourceStubs carrierServiceResourceStubs = new CarrierServiceResourceStubs();
+    private NetworkParticipantResourceStubs networkParticipantResourceStubs = new NetworkParticipantResourceStubs();
 
     private Injector createDependencyInjector() {
         GuiceTestModule mainModule = new GuiceTestModule(user, dbMapper, dynamoDB.getDynamoDB(), dynamoDB.getDynamoDbConfig());
@@ -114,10 +93,7 @@ public abstract class TestDataContext {
         networkServices.resetMappings();
         geographyResourceStubs.getStubMappings().forEach(stub -> networkServices.addStubMapping(stub));
         carrierServiceResourceStubs.getStubMappings().forEach(stub -> networkServices.addStubMapping(stub));
-
-        initNetworkParticipantConnectionsData();
-        initNetworkParticipantData();
-        initCarrierParticipantData();
+        networkParticipantResourceStubs.getStubMappings().forEach(stub -> networkServices.addStubMapping(stub));
     }
 
     @After
@@ -188,56 +164,5 @@ public abstract class TestDataContext {
                 .associationExists(false)
                 .mqcType(MqcType.TERM)
                 .build();
-    }
-
-    private void initNetworkParticipantConnectionsData() {
-        Map<Integer, List<Integer>> connections = ImmutableMap.<Integer, List<Integer>>builder()
-                .put(GLOBAL_PARTICIPANT_ID, asList(MAERSK_PARTICIPANT_ID, CMA_PARTICIPANT_ID))
-                .build();
-
-        given(networkParticipantClientMock.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("carrier"), anyList())).willAnswer(a -> {
-            Integer globalParticipantIdArg = a.getArgument(0);
-            List<Integer> participantIdsArg = a.getArgument(2);
-            if (connections.containsKey(globalParticipantIdArg)) {
-                return participantIdsArg.stream()
-                        .collect(toMap(Function.identity(), (id) -> connections.get(globalParticipantIdArg).contains(id)));
-            }
-            return new HashMap<Integer, Boolean>();
-        });
-    }
-
-    private void initNetworkParticipantData() throws NetworkParticipantNotFoundException {
-        NetworkParticipant jasParticipant = new NetworkParticipant(PARTICIPANT_2_ID, "JAZ", JAS_INTTRA_ID, null, GLOBAL_PARTICIPANT_ID);
-        NetworkParticipant inttraParticipant = new NetworkParticipant(PARTICIPANT_1_ID, CUSTOMER_1_NAME, null, "companyid", GLOBAL_PARTICIPANT_ID);
-        NetworkParticipant maerskParticipant = new NetworkParticipant(MAERSK_PARTICIPANT_ID, "Maersk", MAERSK_INTTRA_ID, MAERSK_SCAC, GLOBAL_PARTICIPANT_ID);
-
-        NetworkParticipant globalNetworkParticipant = new NetworkParticipant();
-        globalNetworkParticipant.setId(GLOBAL_PARTICIPANT_ID);
-        given(networkParticipantClientMock.getNetworkParticipantById(PARTICIPANT_1_ID)).willReturn(Optional.of(inttraParticipant));
-        given(networkParticipantClientMock.getNetworkParticipantById(PARTICIPANT_2_ID)).willReturn(Optional.of(jasParticipant));
-        given(networkParticipantClientMock.getGlobalParticipantId(COMPANY_ID)).willReturn(GLOBAL_PARTICIPANT_ID);
-        given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(COMPANY_ID)).willReturn(Optional.of(globalNetworkParticipant));
-        given(networkParticipantClientMock.getNetworkParticipantById(MAERSK_PARTICIPANT_ID)).willReturn(Optional.of(maerskParticipant));
-        given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(MAERSK_INTTRA_ID)).willReturn(Optional.of(maerskParticipant));
-        given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(JAS_INTTRA_ID)).willReturn(Optional.of(jasParticipant));
-        given(networkParticipantClientMock.findNetworkParticipantsByGlobalParentId(GLOBAL_PARTICIPANT_ID)).willReturn(singletonList(jasParticipant));
-        given(networkParticipantClientMock.getNetworkParticipantById(GLOBAL_PARTICIPANT_ID)).willReturn(Optional.of(jasParticipant));
-
-        ContainerType containerType42R1 = new ContainerType("42R1", 40, 8.5f, "40 Reefer", 1, "", 2);
-        ContainerType containerType22U0 = new ContainerType("22U0", 20, 8.5f, "20 Open Top", 0, "22U1", 1);
-        given(networkParticipantClientMock.getContainerTypes()).willReturn(asList(containerType42R1, containerType22U0));
-    }
-
-    private void initCarrierParticipantData() throws NetworkParticipantNotFoundException {
-        NetworkParticipant cmaParticipant = new NetworkParticipant();
-        cmaParticipant.setId(124);
-        cmaParticipant.setName("CMA CGM");
-
-        NetworkParticipant maerskParticipant = new NetworkParticipant();
-        maerskParticipant.setId(120);
-        maerskParticipant.setName("MAERSK LINE");
-
-        given(networkParticipantClientMock.findNetworkParticipantByScac("CMDU")).willReturn(Optional.of(cmaParticipant));
-        given(networkParticipantClientMock.findNetworkParticipantByScac("MAEU")).willReturn(Optional.of(maerskParticipant));
     }
 }
