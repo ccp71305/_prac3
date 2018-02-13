@@ -30,128 +30,128 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ValidationContext {
 
-    @Getter
-    private InttraPrincipal actor;
+	@Getter
+	private InttraPrincipal actor;
 
-    @Getter
-    private Booking booking;
+	@Getter
+	private Booking booking;
 
-    private Map<PartyRole, Party> resolvedParties= new HashMap<>();
+	private Map<PartyRole, Party> resolvedParties= new HashMap<>();
 
-    @Getter
-    private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<>();
+	@Getter
+	private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<>();
 
-    @Getter
-    private List<ValidationRule> validationRules = new ArrayList<>();
-    
-    @Getter
-    private List<ValidationError> validationErrors = new ArrayList<>();
+	@Getter
+	private List<ValidationRule> validationRules = new ArrayList<>();
 
-    @Getter
-    private Channel channel;
+	@Getter
+	private List<ValidationError> validationErrors = new ArrayList<>();
 
-    public ValidationContext(final InttraPrincipal actor,
-                             final Booking booking,
-                             final Set<Party> resolvedParties,
-                             final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
-                             final Channel channel) {
-        this.actor = actor;
-        this.booking = booking;
-        this.resolvedParties = Optional.ofNullable(resolvedParties)
-                .orElse(Collections.emptySet())
-                .stream()
-                .collect(Collectors.toMap(Party::getPartyRole, p -> p));
-        this.transactionLocationAddInfoList = transactionLocationAddInfoList;
-        this.channel = channel;
-    }
+	@Getter
+	private Channel channel;
 
-    public Party getCarrier() {
-        return resolvedParties.getOrDefault(PartyRole.Carrier,null);
-    }
+	public ValidationContext(final InttraPrincipal actor,
+							 final Booking booking,
+							 final Set<Party> resolvedParties,
+							 final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
+							 final Channel channel) {
+		this.actor = actor;
+		this.booking = booking;
+		this.resolvedParties = Optional.ofNullable(resolvedParties)
+				.orElse(Collections.emptySet())
+				.stream()
+				.collect(Collectors.toMap(Party::getPartyRole, p -> p));
+		this.transactionLocationAddInfoList = transactionLocationAddInfoList;
+		this.channel = channel;
+	}
 
-    public Party getBooker() {
-        return resolvedParties.getOrDefault(PartyRole.Booker,null);
-    }
+	public Party getCarrier() {
+		return resolvedParties.getOrDefault(PartyRole.Carrier,null);
+	}
 
-    public Party getShipper() {
-        return resolvedParties.getOrDefault(PartyRole.Shipper,null);
-    }
+	public Party getBooker() {
+		return resolvedParties.getOrDefault(PartyRole.Booker,null);
+	}
 
-    public Party getForwarder() {
-        return resolvedParties.getOrDefault(PartyRole.Forwarder,null);
-    }
-    
-    public void addValidationRule(ValidationRule validationRule) {
-    	validationRules.add(validationRule);
-    }
-    
-    public void addAllValidationError(List<ValidationError> validationErrors) {
-        this.validationErrors.addAll(validationErrors);
-    }
+	public Party getShipper() {
+		return resolvedParties.getOrDefault(PartyRole.Shipper,null);
+	}
 
-    public void addValidationError(ValidationError validationError) {
-        this.validationErrors.add(validationError);
-    }
+	public Party getForwarder() {
+		return resolvedParties.getOrDefault(PartyRole.Forwarder,null);
+	}
 
-    public boolean hasValidationError() {
-        return !this.validationErrors.isEmpty();
-    }
-    
+	public void addValidationRule(ValidationRule validationRule) {
+		validationRules.add(validationRule);
+	}
+
+	public void addAllValidationError(List<ValidationError> validationErrors) {
+		this.validationErrors.addAll(validationErrors);
+	}
+
+	public void addValidationError(ValidationError validationError) {
+		this.validationErrors.add(validationError);
+	}
+
+	public boolean hasValidationError() {
+		return !this.validationErrors.isEmpty();
+	}
+
 	boolean isActivated(List<Condition> conditions) {
 		return conditions == null ? true : conditions.stream()
 				.map(this::isActivated)
 				.reduce(true, (a, b) -> a && b);
 	}
-	
-    public boolean isActivated(Condition condition) {
+
+	public boolean isActivated(Condition condition) {
 		Set<LocationAdditionalInfo> addInfo = getTransactionLocationAddInfoList();
-    	ConditionTarget target = condition.getTarget();
-    	switch (target) {
-    	case BOOKER_COMPANY_ID:
-    		Party booker = getBooker();
-    		if (booker != null) {
-    			return test(condition.getOperator(), CollectionSupport.set(booker.getPartyId()), condition.getValues());
-    		} else {
-    			return false;
-    		}
-    	case PLACE_OF_RECEIPT_COUNTRY_ID:
-    		if (addInfo != null) {
-    			Set<String> countryIds = addInfo.stream().filter(x -> x.getCountry() != null).map(x -> String.valueOf(x.getCountry().getId())).collect(Collectors.toSet());
-    			return test(condition.getOperator(), countryIds, condition.getValues());
-    		} else {
-    			return false;
-    		}
-    	case PLACE_OF_RECEIPT_LOCATION_ID:
-    		if (addInfo != null) {
-    			Set<String> locationIds = addInfo.stream().filter(x -> x.getGeography() != null).map(x -> String.valueOf(x.getGeography().getLocationId())).collect(Collectors.toSet());
-    			return test(condition.getOperator(), locationIds, condition.getValues());
-    		} else {
-    			return false;
-    		}
-    	case CHANNEL:
-    		Channel channel = booking != null ? booking.getChannel() : this.channel;
-    		if (channel != null) {
-        		return test(condition.getOperator(), CollectionSupport.set(String.valueOf(channel)), condition.getValues());
-    		} else {
-    			return false;
-    		}
-    	default:
-    		throw new IllegalArgumentException(String.format("Unknown target %s", target));
-    	}
-    }
-    
-    static final boolean test(ConditionOperator op, Set<?> actual, Set<?> configured) {
-    	Set<?> actualFiltered = actual.stream().filter(x -> x != null).collect(Collectors.toSet());
-    	Set<?> configuredFiltered = configured.stream().filter(x -> x != null).collect(Collectors.toSet());
+		ConditionTarget target = condition.getTarget();
+		switch (target) {
+			case BOOKER_COMPANY_ID:
+				Party booker = getBooker();
+				if (booker != null) {
+					return test(condition.getOperator(), CollectionSupport.set(booker.getPartyId()), condition.getValues());
+				} else {
+					return false;
+				}
+			case PLACE_OF_RECEIPT_COUNTRY_ID:
+				if (addInfo != null) {
+					Set<String> countryIds = addInfo.stream().filter(x -> x.getCountry() != null).map(x -> String.valueOf(x.getCountry().getId())).collect(Collectors.toSet());
+					return test(condition.getOperator(), countryIds, condition.getValues());
+				} else {
+					return false;
+				}
+			case PLACE_OF_RECEIPT_LOCATION_ID:
+				if (addInfo != null) {
+					Set<String> locationIds = addInfo.stream().filter(x -> x.getGeography() != null).map(x -> String.valueOf(x.getGeography().getLocationId())).collect(Collectors.toSet());
+					return test(condition.getOperator(), locationIds, condition.getValues());
+				} else {
+					return false;
+				}
+			case CHANNEL:
+				Channel channel = booking != null ? booking.getChannel() : this.channel;
+				if (channel != null) {
+					return test(condition.getOperator(), CollectionSupport.set(String.valueOf(channel)), condition.getValues());
+				} else {
+					return false;
+				}
+			default:
+				throw new IllegalArgumentException(String.format("Unknown target %s", target));
+		}
+	}
+
+	static final boolean test(ConditionOperator op, Set<?> actual, Set<?> configured) {
+		Set<?> actualFiltered = actual.stream().filter(x -> x != null).collect(Collectors.toSet());
+		Set<?> configuredFiltered = configured.stream().filter(x -> x != null).collect(Collectors.toSet());
 		if (actualFiltered.isEmpty() || configuredFiltered.isEmpty()) {
 			return false;
 		}
 		else if (op == ConditionOperator.IN) {
-    		return !Collections.disjoint(actualFiltered, configuredFiltered);
+			return !Collections.disjoint(actualFiltered, configuredFiltered);
 		}
 		else {
-    		return Collections.disjoint(actualFiltered, configuredFiltered);
-    	}
-    }
+			return Collections.disjoint(actualFiltered, configuredFiltered);
+		}
+	}
 
 }
