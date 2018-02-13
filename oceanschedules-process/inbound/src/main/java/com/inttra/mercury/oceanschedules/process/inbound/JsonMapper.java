@@ -17,6 +17,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.BufferedReader;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public class JsonMapper {
@@ -39,14 +40,21 @@ public class JsonMapper {
         Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalPredicates();
         Predicate<Port> portPredicate = buildPortPredicates();
         List<CanonicalSchedule> canonicalSchedules = filterCanonicalSchedules(canonicalScheduleWrapper.getSchedule(), canonicalSchedulePredicate, portPredicate);
-        for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
-            canonicalSchedule.getPorts()
-                    .forEach(p -> {
-                        if (p.getUnLocCode().equalsIgnoreCase("BLAH")) {
-                            System.out.println("Failed");
-                        }
-                    });
-        }
+        canonicalSchedules.forEach(enrichCanonicalSchedules());
+    }
+
+    private static Consumer<CanonicalSchedule> enrichCanonicalSchedules() {
+        return (canonicalSchedule) -> {
+            if (canonicalSchedule.getLloydsNumber().isEmpty()) {
+                canonicalSchedule.setLloydsNumber("9999999");
+            }
+            if (canonicalSchedule.getVesselName().isEmpty()) {
+                canonicalSchedule.setVesselName("TO BE DECIDED");
+            }
+            if (canonicalSchedule.getServiceName().length() > 60) {
+                canonicalSchedule.setServiceName(canonicalSchedule.getServiceName().substring(0, 60));
+            }
+        };
     }
 }
 
