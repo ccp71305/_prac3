@@ -15,17 +15,20 @@ import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
+import javax.ws.rs.core.MediaType;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static com.inttra.mercury.cam.TestUtil.readFile;
 import static com.inttra.mercury.cam.TestUtil.toJson;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
 
 public class CustomerFunctionalTest extends CustomerTestFixture {
 
@@ -36,6 +39,11 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     @Before
     public void setUp() {
         setUpNetworkParticipantService();
+
+        networkServices.addStubMapping(get(urlEqualTo("/network/reference/geography/search/198887"))
+                .willReturn(aResponse()
+                        .withBody(toJson(new Geography()))
+                        .withHeader("Content-Type", MediaType.APPLICATION_JSON)).build());
     }
 
     @Test
@@ -173,8 +181,6 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         //given
         String customersJson = readFile("get_customer_by_key_source.json", getClass());
         Customer customer = objectMapper.readValue(customersJson, Customer.class);
-        given(geographyClientMock.getGeographyById(customer.getAddress().getGeoLocationId()))
-                .willReturn(Optional.of(new Geography()));
         customerService.addCustomer(customer);
 
         //when
@@ -217,8 +223,6 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         //given
         String customersJson = readFile("get_customer_by_alias_source.json", getClass());
         Customer customer = objectMapper.readValue(customersJson, Customer.class);
-        given(geographyClientMock.getGeographyById(customer.getAddress().getGeoLocationId()))
-                .willReturn(Optional.of(new Geography()));
         customerService.addCustomer(customer);
 
         //when

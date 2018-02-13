@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.bookingnotice;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.github.tomakehurst.wiremock.WireMockServer;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.TestUtil;
 import com.inttra.mercury.cam.allocation.model.Allocation;
@@ -24,6 +25,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 
+import javax.ws.rs.core.MediaType;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -32,10 +34,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.matching;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static com.inttra.mercury.cam.TestUtil.readFile;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.in;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
@@ -58,6 +63,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
     private ContractDao contractDaoMock = injector.getInstance(ContractDao.class);
     private BookingNoticeDao bookingNoticeDaoMock = injector.getInstance(BookingNoticeDao.class);
     private BookingNoticeMatcher bookingNoticeMatcher = injector.getInstance(BookingNoticeMatcher.class);
+    private WireMockServer networkServicesServer = injector.getInstance(WireMockServer.class);
 
 
     private List<BookingNotice> buildBookingNotices(String fileName) throws Exception {
@@ -118,6 +124,11 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
 
     @Before
     public void init() throws Exception {
+        networkServicesServer.addStubMapping(get(urlPathEqualTo("/network/carrier/service/222/ports"))
+                .withQueryParam("polByTradeLane", matching(".*"))
+                .willReturn(aResponse()
+                        .withBody("[]")
+                        .withHeader("Content-Type", MediaType.APPLICATION_JSON)).build());
         setupNetworkParticipants();
         buildForecast();
         buildSupply();

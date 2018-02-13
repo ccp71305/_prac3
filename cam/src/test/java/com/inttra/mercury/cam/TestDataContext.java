@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.github.tomakehurst.wiremock.WireMockServer;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
@@ -16,20 +17,13 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.contract.persistence.ContractTrackerDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
-import com.inttra.mercury.cam.core.model.CarrierService;
-import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.ContainerType;
-import com.inttra.mercury.cam.core.model.Geography;
-import com.inttra.mercury.cam.core.model.LocationFunction;
 import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
-import com.inttra.mercury.cam.core.model.TradeLane;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
-import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
-import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import com.inttra.mercury.cam.customer.persistence.CustomerReferenceDao;
@@ -50,29 +44,22 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
+import static com.inttra.mercury.cam.CarrierServiceResourceStubs.CMA_PARTICIPANT_ID;
+import static com.inttra.mercury.cam.CarrierServiceResourceStubs.MAERSK_PARTICIPANT_ID;
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.toMap;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
 
 public abstract class TestDataContext {
 
-    protected static final String USNYC_UNLOCODE = "USNYC";
-    protected static final String CNNGB_UNLOCODE = "CNNGB";
     protected static final String MAERSK_SCAC = "MAEU";
-    protected static final int MAERSK_SERVICE_ID = 242;
-    protected static final String MAERSK_SERVICE_NAME = "Amazonia Caribbean Express - Southbound";
-    protected static final String MAERSK_TRADE_LANE = "AS-OC";
     protected static final int MAERSK_INTTRA_ID = 800000;
     protected static final int JAS_INTTRA_ID = 896990;
     protected static final int GLOBAL_PARTICIPANT_ID = 190;
-    protected static final int MAERSK_PARTICIPANT_ID = 120;
-    protected static final int CMA_PARTICIPANT_ID = 124;
     private static final Integer PARTICIPANT_1_ID = 100;
     private static final Integer PARTICIPANT_2_ID = 101;
     protected static final String CUSTOMER_1_KEY = "customerHashKey1";
@@ -97,10 +84,13 @@ public abstract class TestDataContext {
     protected Injector injector = createDependencyInjector();
 
     protected final NetworkParticipantServiceClient networkParticipantClientMock = injector.getInstance(NetworkParticipantServiceClient.class);
-    protected final CarrierServiceServiceClient carrierServiceClientMock = injector.getInstance(CarrierServiceServiceClient.class);
-    protected final GeographyClient geographyClientMock = injector.getInstance(GeographyClient.class);
     protected final ElasticSearchRepository elasticSearchRepository = injector.getInstance(ElasticSearchRepository.class);
     protected final MutableClock clock = injector.getInstance(MutableClock.class);
+
+    protected WireMockServer networkServices = injector.getInstance(WireMockServer.class);
+
+    private GeographyResourceStubs geographyResourceStubs = new GeographyResourceStubs();
+    private CarrierServiceResourceStubs carrierServiceResourceStubs = new CarrierServiceResourceStubs();
 
     private Injector createDependencyInjector() {
         GuiceTestModule mainModule = new GuiceTestModule(user, dbMapper, dynamoDB.getDynamoDB(), dynamoDB.getDynamoDbConfig());
@@ -121,11 +111,13 @@ public abstract class TestDataContext {
 
     @Before
     public void setUp() throws Exception {
-        initGeographyData();
+        networkServices.resetMappings();
+        geographyResourceStubs.getStubMappings().forEach(stub -> networkServices.addStubMapping(stub));
+        carrierServiceResourceStubs.getStubMappings().forEach(stub -> networkServices.addStubMapping(stub));
+
         initNetworkParticipantConnectionsData();
         initNetworkParticipantData();
         initCarrierParticipantData();
-        initCarrierServiceData();
     }
 
     @After
@@ -198,39 +190,6 @@ public abstract class TestDataContext {
                 .build();
     }
 
-    private void initGeographyData() {
-        Geography locationNY = Geography.builder()
-                .locationId(1)
-                .locationName("New York")
-                .subdivisionName("NY")
-                .countryName("United States")
-                .countryId(100)
-                .functions(singletonList(LocationFunction.builder()
-                        .functionCode(LocationFunction.Code.SEAPORT)
-                        .build()))
-                .identifierAssociations(emptyList())
-                .portsOfEquivalence(emptyList())
-                .unLocode(USNYC_UNLOCODE)
-                .build();
-        Geography locationNingboLishe = Geography.builder()
-                .locationId(2)
-                .locationName("Ningbo Lishe International Apt")
-                .countryId(200)
-                .functions(singletonList(LocationFunction.builder()
-                        .functionCode(LocationFunction.Code.SEAPORT)
-                        .build()))
-                .identifierAssociations(emptyList())
-                .portsOfEquivalence(emptyList())
-                .unLocode(CNNGB_UNLOCODE)
-                .build();
-
-        given(geographyClientMock.getGeographyById(1)).willReturn(Optional.of(locationNY));
-        given(geographyClientMock.getGeographyById(2)).willReturn(Optional.of(locationNingboLishe));
-
-        given(geographyClientMock.getByUnlocCode(USNYC_UNLOCODE)).willReturn(Optional.of(locationNY));
-        given(geographyClientMock.getByUnlocCode(CNNGB_UNLOCODE)).willReturn(Optional.of(locationNingboLishe));
-    }
-
     private void initNetworkParticipantConnectionsData() {
         Map<Integer, List<Integer>> connections = ImmutableMap.<Integer, List<Integer>>builder()
                 .put(GLOBAL_PARTICIPANT_ID, asList(MAERSK_PARTICIPANT_ID, CMA_PARTICIPANT_ID))
@@ -280,33 +239,5 @@ public abstract class TestDataContext {
 
         given(networkParticipantClientMock.findNetworkParticipantByScac("CMDU")).willReturn(Optional.of(cmaParticipant));
         given(networkParticipantClientMock.findNetworkParticipantByScac("MAEU")).willReturn(Optional.of(maerskParticipant));
-    }
-
-    private void initCarrierServiceData() {
-        String cmaServiceName = "AAX ANL";
-
-        CarrierService maerskService = new CarrierService();
-        maerskService.setId(MAERSK_SERVICE_ID);
-        maerskService.setCarrierParticipantId(MAERSK_PARTICIPANT_ID);
-        maerskService.setName(MAERSK_SERVICE_NAME);
-
-        CarrierService cmaService = new CarrierService();
-        cmaService.setCarrierParticipantId(CMA_PARTICIPANT_ID);
-        cmaService.setName(cmaServiceName);
-
-        CarrierServicePort carrierServicePort1 = new CarrierServicePort(MAERSK_SERVICE_ID, 1);
-        CarrierServicePort carrierServicePort2 = new CarrierServicePort(MAERSK_SERVICE_ID, 2);
-        maerskService.setPorts(asList(carrierServicePort1, carrierServicePort2));
-
-        given(carrierServiceClientMock.getServiceById(MAERSK_SERVICE_ID)).willReturn(Optional.of(maerskService));
-        given(carrierServiceClientMock.getPorts(MAERSK_SERVICE_ID, MAERSK_TRADE_LANE))
-                .willReturn(asList(
-                        new CarrierServicePort(MAERSK_SERVICE_ID, 1),
-                        new CarrierServicePort(MAERSK_SERVICE_ID, 2)));
-
-        given(carrierServiceClientMock.findServicesBy(eq(MAERSK_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(MAERSK_SERVICE_NAME))).willReturn(singletonList(maerskService));
-        given(carrierServiceClientMock.findServicesBy(eq(CMA_PARTICIPANT_ID), isNull(), isNull(), isNull(), eq(cmaServiceName))).willReturn(singletonList(cmaService));
-        given(carrierServiceClientMock.getTradeLane(eq(MAERSK_SERVICE_ID), anyInt()))
-                .willReturn(Optional.of(new TradeLane(MAERSK_TRADE_LANE, "Asia - Oceania")));
     }
 }
