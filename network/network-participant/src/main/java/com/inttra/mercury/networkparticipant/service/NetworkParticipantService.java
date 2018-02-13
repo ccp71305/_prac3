@@ -133,4 +133,8 @@ public class NetworkParticipantService {
     public List<Entitlement> getEntitlements(int networkParticipantId) {
         return entitlementsDao.getEntitlements(networkParticipantId);
     }
+
+    public void addEntitlement(Entitlement entitlement) {
+        entitlementsDao.addEntitlement(entitlement);
+    }
 }

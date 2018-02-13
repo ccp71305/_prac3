@@ -142,4 +142,12 @@ public class NetworkParticipantResource {
         }
         return networkParticipantService.getEntitlements(networkParticipantId);
     }
+
+    @POST
+    @Timed
+    @Path("/entitlements")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void addEntitlement(Entitlement entitlement) {
+        networkParticipantService.addEntitlement(entitlement);
+    }
 }
