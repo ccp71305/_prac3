@@ -28,19 +28,26 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ValidationContext {
 
-  @Getter private InttraPrincipal actor;
+  @Getter
+  private InttraPrincipal actor;
 
-  @Getter private Booking booking;
+  @Getter
+  private Booking booking;
 
-  @Getter private Map<PartyRole, Party> resolvedParties = new HashMap<>();
+  @Getter
+  private Map<PartyRole, Party> resolvedParties = new HashMap<>();
 
-  @Getter private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<>();
+  @Getter
+  private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<>();
 
-  @Getter private List<ValidationRule> validationRules = new ArrayList<>();
+  @Getter
+  private List<ValidationRule> validationRules = new ArrayList<>();
 
-  @Getter private List<ValidationError> validationErrors = new ArrayList<>();
+  @Getter
+  private List<ValidationError> validationErrors = new ArrayList<>();
 
-  @Getter private Channel channel;
+  @Getter
+  private Channel channel;
 
   public ValidationContext(
       final InttraPrincipal actor,
