@@ -4,6 +4,8 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carr
 
 import javax.inject.Inject;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
@@ -27,9 +29,9 @@ public class PartyLocator {
       return null;
     }
 
-    if (!isNullOrEmpty(party.getPartyId())) {
+    if (StringUtils.isNotBlank(party.getPartyId())) {
       return resolveInttraCompanyId(party.getPartyRole(), party.getPartyId());
-    } else if (!isNullOrEmpty(party.getPartyAlias())) { //added if missed condition.
+    } else if (StringUtils.isNotBlank(party.getPartyAlias())) { //added if missed condition.
       if (party.getPartyRole() == Carrier) {
         Party resolvedParty = resolveCarrierScac(party.getPartyAlias());
         if (resolvedParty == null) {
@@ -54,7 +56,7 @@ public class PartyLocator {
           messages.resolveMessage(
               PartyValidations.ERROR_215067,
               MessageSupport.newELContext(
-                  "partyRole", partyRole.toString(), "partyId", inttraCompanyId)));
+                  "partyRole", partyRole.getDescription(), "partyId", inttraCompanyId)));
     }
   }
 
@@ -79,11 +81,7 @@ public class PartyLocator {
       throw new IllegalArgumentException(
           messages.resolveMessage(
               messageKey,
-              MessageSupport.newELContext("partyRole", partyRole.toString(), "partyAlias", alias)));
+              MessageSupport.newELContext("partyRole", partyRole.getDescription(), "partyAlias", alias)));
     }
-  }
-
-  private Boolean isNullOrEmpty(String value) {
-    return value == null || value.isEmpty();
   }
 }

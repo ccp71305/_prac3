@@ -94,7 +94,10 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         if (path != null && !path.isEmpty()) {
             if ("/network/auth".equals(path)
                     || "/network/auth/validate".equals(path)
-                    || "/network/auth/token".equals(path)) {
+                    || "/network/auth/token".equals(path)
+                    || "/auth".equals(path)
+                    || "/auth/validate".equals(path)
+                    || "/auth/token".equals(path)) {
                 return true;
             }
 

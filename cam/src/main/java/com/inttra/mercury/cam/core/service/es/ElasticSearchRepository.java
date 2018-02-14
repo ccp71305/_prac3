@@ -7,6 +7,7 @@ import com.github.rholder.retry.RetryerBuilder;
 import com.github.rholder.retry.StopStrategies;
 import com.github.rholder.retry.WaitStrategies;
 import com.google.inject.Inject;
+import com.inttra.mercury.cam.core.model.Bucket;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
@@ -15,14 +16,22 @@ import io.searchbox.core.DocumentResult;
 import io.searchbox.core.Index;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
+import io.searchbox.core.search.aggregation.Aggregation;
+import io.searchbox.core.search.aggregation.MetricAggregation;
+import io.searchbox.core.search.aggregation.TermsAggregation;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 @Slf4j
 public class ElasticSearchRepository {
@@ -94,11 +103,37 @@ public class ElasticSearchRepository {
             log.error("Unable to perform search", e);
             throw new UnableToPerformSearchException();
         } catch (RetryException e) {
-            log.error("Unable to submit document after several attempts.", e);
-            throw new UnableToIndexDocumentException();
+            log.error("Unable to search for documents after several attempts.", e);
+            throw new UnableToPerformSearchException();
         } catch (ExecutionException e) {
             log.error("Exception during retry execution.", e);
-            throw new UnableToIndexDocumentException();
+            throw new UnableToPerformSearchException();
+        }
+    }
+
+    public Map<String, List<Bucket>> aggregateByTerms(String indexName, String indexType, String query, String... aggregationNames) {
+        try {
+            Search search = new Search.Builder(query)
+                    .addIndex(indexName)
+                    .addType(indexType)
+                    .build();
+
+            SearchResult result = (SearchResult) retryer.call(() -> jestClient.execute(search));
+
+            MetricAggregation aggregations = result.getAggregations();
+            List<TermsAggregation> termsAggregations = Arrays.stream(aggregationNames)
+                    .map(aggregations::getTermsAggregation)
+                    .collect(toList());
+            return termsAggregations.stream()
+                    .collect(Collectors.toMap(Aggregation::getName, e -> e.getBuckets().stream()
+                            .map(bucket -> new Bucket(bucket.getKey(), bucket.getCount()))
+                            .collect(toList())));
+        } catch (RetryException e) {
+            log.error("Unable to aggregate by terms after several attempts.", e);
+            throw new UnableToPerformSearchException();
+        } catch (ExecutionException e) {
+            log.error("Exception during retry execution.", e);
+            throw new UnableToPerformSearchException();
         }
     }
 

@@ -15,6 +15,7 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import com.inttra.mercury.cam.customer.CustomerNotFoundException;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.model.CustomerAssociations;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import com.inttra.mercury.cam.customer.persistence.CustomerReferenceDao;
 import org.apache.commons.lang3.StringUtils;
@@ -164,19 +165,8 @@ public class CustomerService {
     }
 
     public boolean isDeletable(String customerKey) {
-        Optional<Customer> customerOptional = customerDao.findOne(customerKey);
-
-        customerOptional = customerOptional
-                .filter(this::managedByCurrentUser);
-
-        if (!customerOptional.isPresent()) {
-            throw new CustomerNotFoundException("Customer does not exist");
-        }
-
-        boolean hasNoReferences = !customerReferenceDao.hasReferences(customerKey);
-        boolean hasNoChildren = !customerDao.hasChildren(customerKey);
-
-        return hasNoReferences && hasNoChildren;
+        CustomerAssociations associations = getAssociations(customerKey);
+        return !associations.isManaging() && !associations.isReferenced();
     }
 
     private boolean managedByCurrentUser(Customer customer) {
@@ -192,6 +182,22 @@ public class CustomerService {
             elasticSearchRepository.delete(ElasticSearchIndex.CUSTOMER.getIndexName(),
                     ElasticSearchIndex.CUSTOMER.getIndexType(), customerKey);
         }
+    }
+
+    public CustomerAssociations getAssociations(String customerKey) {
+        Optional<Customer> customerOptional = customerDao.findOne(customerKey);
+
+        customerOptional = customerOptional
+                .filter(this::managedByCurrentUser);
+
+        if (!customerOptional.isPresent()) {
+            throw new CustomerNotFoundException("Customer does not exist");
+        }
+
+        boolean hasChildren = customerDao.hasChildren(customerKey);
+        boolean hasReferences = customerReferenceDao.hasReferences(customerKey);
+
+        return new CustomerAssociations(hasChildren, hasReferences);
     }
 
     public static class CannotAddCustomerException extends RuntimeException {

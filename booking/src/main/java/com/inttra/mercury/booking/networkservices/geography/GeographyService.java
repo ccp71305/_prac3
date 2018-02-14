@@ -74,6 +74,24 @@ public class GeographyService {
     }
 
     @ExternalCall
+    public Optional<Alias> findAlias(int locationId, int ownerId){
+        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
+        params.putSingle("ownerId", ownerId);
+        // temp hack as the current uri cannot used directly for this method.
+        ///network/geography/aliases  --> /network/geography/[locationId]/aliases
+        String geoFindAliasUri = geoAliasDefinition.getUri().replace("aliases","");
+        try {
+            final Alias al = client.get(geoFindAliasUri + "/" + String.valueOf(locationId) + "/aliases", params, Alias.class);
+            return Optional.ofNullable(al);
+        }
+        catch (NotFoundException ex){
+            // Network service throws Not found exception if Alias is not found.
+            // hence enclosed in try/catch block
+            return Optional.empty();
+        }
+    }
+
+    @ExternalCall
     public List<Geography> getByLocationCodes(List<String> codes) {
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
 

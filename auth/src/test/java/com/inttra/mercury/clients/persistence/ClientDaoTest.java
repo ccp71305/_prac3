@@ -1,0 +1,111 @@
+package com.inttra.mercury.clients.persistence;
+
+import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.clients.model.ClientRole;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.db.migration.ServiceName;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
+import org.junit.Test;
+import org.junit.experimental.categories.Category;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.Assert.*;
+
+/**
+ *
+ */
+@Category(IntegrationTest.class)
+public class ClientDaoTest {
+
+    private static ClientDao persistenceLayer;
+
+    private static Client expectedClientResult;
+
+    private static Client expectedClientResultForRole;
+
+    private static List<String> clientIds = null;
+
+    private static List<String> clientRoles = new ArrayList<>();
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            Arrays.asList(ClientMapper.class, EntitlementsMapper.class),
+            Collections.emptyList(),
+            ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
+    );
+
+    @BeforeClass
+    public static void before() {
+        persistenceLayer = databaseRule.getInstance(ClientDao.class);
+        expectedClientResult = Client.builder().clientId("1").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").networkParticipantId(1).build();
+        expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").networkParticipantId(1).build();
+        clientIds = new ArrayList<>();
+
+        Client client = persistenceLayer.createClient(expectedClientResultForRole);
+        clientIds.add(client.getClientId());
+
+
+        ClientRole role1 = ClientRole.builder().clientId(expectedClientResultForRole.getClientId()).role("NETWORK_USER").build();
+        persistenceLayer.addClientRole(role1);
+        clientRoles.add(role1.getRole());
+
+        ClientRole role2 = ClientRole.builder().clientId(expectedClientResultForRole.getClientId()).role("OCEANSCHEDULE_USER").build();
+        persistenceLayer.addClientRole(role2);
+        clientRoles.add(role2.getRole());
+    }
+
+    @Test
+    public void createClient() throws Exception {
+        expectedClientResult.setClientId("test1");
+        Client client = persistenceLayer.createClient(expectedClientResult);
+        clientIds.add(expectedClientResult.getClientId());
+        assertEquals(expectedClientResult.getClientId(), client.getClientId());
+    }
+
+    @Test
+    public void updateClient() throws Exception {
+        expectedClientResult.setClientId("test2");
+        Client client = persistenceLayer.createClient(expectedClientResult);
+        clientIds.add(expectedClientResult.getClientId());
+        client.setClientName("updated test");
+        Client client1 = persistenceLayer.updateClient(client);
+        assertEquals("updated test", client.getClientName());
+        client.setClientName("Test");
+    }
+
+    @Test
+    public void getClient() throws Exception {
+        expectedClientResult.setClientId("test4");
+        Client client = persistenceLayer.createClient(expectedClientResult);
+        clientIds.add(expectedClientResult.getClientId());
+        Client client1 = persistenceLayer.getClient(client.getClientId());
+        assertEquals(expectedClientResult.getClientName(), client.getClientName());
+    }
+
+    @Test
+    public void getClientRoles() throws Exception {
+        List<ClientRole> clientRolesResult = persistenceLayer.getClientRoles(expectedClientResultForRole.getClientId());
+        assertEquals(clientRoles.size(), clientRolesResult.size());
+        for (ClientRole role : clientRolesResult) {
+            assertTrue(clientRoles.contains(role.getRole()));
+        }
+    }
+
+    @AfterClass
+    public static void after() {
+        persistenceLayer.deleteClientRoles(expectedClientResultForRole.getClientId());
+        for (String clientId : clientIds) {
+            persistenceLayer.delete(clientId);
+        }
+    }
+
+}

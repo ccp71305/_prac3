@@ -8,7 +8,9 @@ import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.ServiceCache;
+import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.config.ServiceDefinition;
+import javax.ws.rs.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotFoundException;
@@ -89,7 +91,6 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
             }
         };
     }
-
     private Optional<NetworkParticipant> getSingleResult(List<NetworkParticipant> networkParticipants) {
         if (networkParticipants == null || networkParticipants.size() == 0) {
             return Optional.empty();
@@ -99,4 +100,21 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
             throw new IllegalStateException("Found multiple NetworkParticipant objects");
         }
     }
+
+    @ExternalCall
+    public Optional<Alias> findAlias(Integer participantId, Integer ownerId) {
+
+        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
+        params.add("ownerId", ownerId);
+        // This is a temp hack untill uri issue is fixed.
+        String serviceUri = serviceDefinition.getUri().replace("reference/participants", "");
+        serviceUri = serviceUri + "participants/" + String.valueOf(participantId) + "/aliases";
+        try {
+            final Alias alias = client.get(serviceUri, params, Alias.class);
+            return Optional.ofNullable(alias);
+        } catch (NotFoundException ex) {
+            return Optional.empty();
+        }
+    }
+
 }

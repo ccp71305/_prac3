@@ -60,7 +60,7 @@ public class ValidationContext {
         this.resolvedParties = Optional.ofNullable(resolvedParties)
                 .orElse(Collections.emptySet())
                 .stream()
-                .collect(Collectors.toMap(Party::getPartyRole, p -> p));
+                .collect(Collectors.toMap(Party::getPartyRole, p -> p, (p1, p2) -> p1));
         this.transactionLocationAddInfoList = transactionLocationAddInfoList;
         this.channel = channel;
     }

@@ -69,10 +69,12 @@ public class ValidationService {
     log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
     ValidationContext context = buildValidationContext(actor, contract, channel);
 
-    bookingAuthorizer.checkAccess(context, contract);
-
     ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
     plan.execute(contract, context);
+
+    if (!context.hasValidationError()) {
+      bookingAuthorizer.checkAccess(context, contract);
+    }
     return context;
   }
 
@@ -120,23 +122,22 @@ public class ValidationService {
     final Set<PartyRequestParams> partyRequestParams = new HashSet<>();
     Party resolvedBooker =
         resolvePartyAndVerify(new PartyRequestParams(contract.getBooker(), INTTRA_ALIAS_OWNER));
-    partyRequestParams.add(
-        new PartyRequestParams(contract.getCarrier(), resolvedBooker.getPartyId()));
-    partyRequestParams.addAll(
+    Set<PartyRequestParams> otherPartyRequestParams =
         contract
             .getParties()
             .stream()
-            .filter(
-                p ->
-                    p != null
-                        && p.getPartyRole() != PartyRole.Booker
-                        && p.getPartyRole() != PartyRole.Carrier)
+            .filter(p -> p != null && p.getPartyRole() != PartyRole.Booker)
             .map(p -> new PartyRequestParams(p, resolvedBooker.getPartyId()))
-            .collect(Collectors.toSet()));
+            .collect(Collectors.toSet());
+    partyRequestParams.addAll(otherPartyRequestParams);
 
     // Get parties in parallel
     Set<Party> resolvedParties =
-        partyRequestParams.stream().map(this::resolvePartyAndVerify).collect(Collectors.toSet());
+        partyRequestParams
+            .stream()
+            .map(this::resolvePartyAndVerify)
+            .filter(p -> p != null)
+            .collect(Collectors.toSet());
     resolvedParties.add(resolvedBooker);
     return resolvedParties;
   }

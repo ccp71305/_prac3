@@ -14,9 +14,11 @@ import io.dropwizard.testing.junit.ResourceTestRule;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.indices.CreateIndex;
+import io.searchbox.indices.DeleteIndex;
 import io.searchbox.indices.mapping.PutMapping;
 import org.elasticsearch.common.settings.Settings;
 import org.elasticsearch.common.xcontent.XContentType;
+import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 
@@ -27,10 +29,10 @@ import java.util.Optional;
 import static java.util.Collections.singletonList;
 
 public class CustomerTestFixture extends TestDataContext {
+    private static final String CUSTOMERS_INDEX = "customers";
+
     @ClassRule
-    public static ElasticSearchNodeRule NODE_RULE = new ElasticSearchNodeRule()
-            .addAction(CustomerTestFixture::createIndex)
-            .addAction(CustomerTestFixture::putMapping);
+    public static ElasticSearchNodeRule NODE_RULE = new ElasticSearchNodeRule();
 
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
@@ -42,6 +44,13 @@ public class CustomerTestFixture extends TestDataContext {
                     .buildAuthFilter())
             .addResource(injector.getInstance(CustomerResource.class))
             .build();
+
+    @Before
+    public void beforeEachTest() {
+        deleteIndex(NODE_RULE.client());
+        createIndex(NODE_RULE.client());
+        putMapping(NODE_RULE.client());
+    }
 
     @Override
     protected List<Module> getAdditionalModules() {
@@ -62,10 +71,18 @@ public class CustomerTestFixture extends TestDataContext {
         }
     }
 
+    private static void deleteIndex(JestClient jestClient) {
+        try {
+            jestClient.execute(new DeleteIndex.Builder("customers").build());
+        } catch (IOException e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
     private static void createIndex(JestClient jestClient) {
         try {
             String settings = Resources.toString(Resources.getResource("es/customer-settings.json"), Charsets.UTF_8);
-            JestResult jestResult = jestClient.execute(new CreateIndex.Builder("customers")
+            JestResult jestResult = jestClient.execute(new CreateIndex.Builder(CUSTOMERS_INDEX)
                     .settings(Settings.builder().loadFromSource(settings, XContentType.JSON).build().getAsMap())
                     .build());
             if (!jestResult.isSucceeded()) {
