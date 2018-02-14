@@ -6,15 +6,12 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.MessageSupport;
 import org.apache.commons.lang.StringUtils;
 
 import javax.inject.Singleton;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
@@ -34,6 +31,61 @@ public class PartyValidations {
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
   private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces.
+
+  public List<ValidationError> checkPartyIdAlias(Contract contract, ValidationContext context) {
+    List<ValidationError> errors = new ArrayList<>();
+    List<Party> resolvedParties =
+        context
+            .getResolvedParties()
+            .values()
+            .stream()
+            .filter(p -> p.getPartyId() == null)
+            .collect(Collectors.toList());
+    if (resolvedParties != null && resolvedParties.size() > 0) {
+      List<TransactionParty> transactionParties = contract.getTransactionParties();
+      for (Party party : resolvedParties) {
+        errors.add(
+            constructResolutionsErrors(
+                Objects.requireNonNull(
+                    transactionParties
+                        .stream()
+                        .filter(f -> f.getPartyRole() == party.getPartyRole())
+                        .findFirst()
+                        .orElse(null))));
+      }
+    }
+    return errors;
+  }
+
+  private ValidationError constructResolutionsErrors(TransactionParty contractParty) {
+
+    if (StringUtils.isNotBlank(contractParty.getPartyId())) {
+      if (contractParty.getPartyRole() == Carrier) {
+        return ValidationError.builder(messages, "PV-18")
+            .partyRole(contractParty.getPartyRole().getDescription())
+            .partyId(contractParty.getPartyId())
+            .build();
+      } else {
+        return ValidationError.builder(messages, "PV-14")
+            .partyRole(contractParty.getPartyRole().getDescription())
+            .partyId(contractParty.getPartyId())
+            .build();
+      }
+    } else if (StringUtils.isNotBlank(contractParty.getPartyAlias())) {
+      if (contractParty.getPartyRole() == Carrier) {
+        return ValidationError.builder(messages, "PV-22")
+            .partyRole(contractParty.getPartyRole().getDescription())
+            .partyAlias(contractParty.getPartyAlias())
+            .build();
+      } else {
+        return ValidationError.builder(messages, "PV-13")
+            .partyRole(contractParty.getPartyRole().getDescription())
+            .partyAlias(contractParty.getPartyAlias())
+            .build();
+      }
+    }
+    return null;
+  }
 
   // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
   public List<ValidationError> checkPartyRoleCountForRequestAmend(

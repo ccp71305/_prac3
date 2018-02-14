@@ -40,7 +40,7 @@ public class PartyLocatorTest {
         Mockito.verifyNoMoreInteractions(platformService);
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class)
+    @Test
     public void testGetPartyWithUnresolvableCarrierId() throws Exception {
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
@@ -59,7 +59,7 @@ public class PartyLocatorTest {
         partyLocator.resolveParty(transactionParty,TestSupport.genRandomString("Booker_"));
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class)
+    @Test
     public void testGetPartyWithUnresolvableAlias() throws Exception {
 
         String carrierAlias = TestSupport.genRandomString("ALIAS");
