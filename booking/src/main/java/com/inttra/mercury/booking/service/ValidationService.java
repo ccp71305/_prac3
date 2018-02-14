@@ -25,6 +25,7 @@ import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 @Slf4j
 @Singleton
@@ -149,10 +150,27 @@ public class ValidationService {
         partyLocator.resolveParty(
             partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
 
-    if (partyRole == PartyRole.Booker && resolvedParty == null) {
-      throw new IllegalArgumentException(PV_17_MESSAGE);
+    if (partyRole == PartyRole.Booker
+        && (resolvedParty == null || resolvedParty.getPartyId() == null)) {
+      if (StringUtils.isNotBlank(partyRequestParams.getParty().getPartyId())) {
+        throw new IllegalArgumentException(
+            messages.resolveMessage(
+                "PV-17",
+                MessageSupport.newELContext(
+                    "partyId", partyRequestParams.getParty().getPartyId())));
+      } else {
+        throw new IllegalArgumentException(
+            messages.resolveMessage(
+                "PV-17",
+                MessageSupport.newELContext(
+                    "partyId", partyRequestParams.getParty().getPartyAlias())));
+      }
+
     } else if (partyRole == PartyRole.Carrier && resolvedParty == null) {
-      throw new IllegalArgumentException(PV_18_MESSAGE);
+      throw new IllegalArgumentException(
+          messages.resolveMessage(
+              "PV-18",
+              MessageSupport.newELContext("partyId", partyRequestParams.getParty().getPartyId())));
     }
     return resolvedParty;
   }
