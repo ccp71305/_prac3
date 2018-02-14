@@ -15,43 +15,64 @@ import lombok.ToString;
 @ToString
 public class ValidationError {
 
-  @NonNull @JsonIgnore private MessageSupport messages;
+  @NonNull
+  @JsonIgnore
+  private MessageSupport messages;
 
-  @NonNull @Getter private String code;
+  @NonNull
+  @Getter
+  private String code;
 
-  @Getter private String message;
+  @Getter
+  private String message;
 
-  @JsonIgnore private String partyRole;
+  @JsonIgnore
+  private String partyRole;
 
-  @JsonIgnore private String partyId;
+  @JsonIgnore
+  private String partyId;
 
-  @JsonIgnore private String partyAlias;
+  @JsonIgnore
+  private String partyAlias;
 
-  @JsonIgnore private String phoneNumber;
+  @JsonIgnore
+  private String phoneNumber;
 
-  @JsonIgnore private String name;
+  @JsonIgnore
+  private String name;
 
-  @JsonIgnore private int actualLength;
+  @JsonIgnore
+  private int actualLength;
 
-  @JsonIgnore private String contactName;
+  @JsonIgnore
+  private String contactName;
 
-  @JsonIgnore private String emailAddress;
+  @JsonIgnore
+  private String emailAddress;
 
-  @JsonIgnore private String faxNumber;
+  @JsonIgnore
+  private String faxNumber;
 
-  @JsonIgnore private Integer placeOfReceipt;
+  @JsonIgnore
+  private Integer placeOfReceipt;
 
-  @JsonIgnore private Integer placeOfDelivery;
+  @JsonIgnore
+  private Integer placeOfDelivery;
 
-  @JsonIgnore private String locationType;
+  @JsonIgnore
+  private String locationType;
 
-  @JsonIgnore private String identifierValue;
+  @JsonIgnore
+  private String identifierValue;
 
-  @JsonIgnore private Exception exception;
+  @JsonIgnore
+  private Exception exception;
 
-  @JsonIgnore private ValidationRule rule;
+  @JsonIgnore
+  private ValidationRule rule;
 
-  @JsonIgnore private ConstraintViolation<?> constraintViolation;
+  @JsonIgnore
+  private ConstraintViolation<?> constraintViolation;
 
   public static ValidationErrorBuilder builder(MessageSupport messages, String code) {
     return new ValidationErrorBuilder().messages(messages).code(code);
