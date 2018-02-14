@@ -15,34 +15,25 @@ import java.util.stream.Collectors;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.testng.Assert;
+import org.testng.annotations.BeforeTest;
+import org.testng.annotations.Test;
 import org.mockito.Mockito;
 
 public class HeaderLocationValidationsTest {
 
-    private Validator validator;
-    private MessageSupport messages;
     private HeaderLocationValidations validations;
     private BookingRequestContract bookingRequestContract;
     private ValidationContext validationContext;
     private BookingServiceTest bookingServiceTest;
 
-    @Before
+    @BeforeTest
     public void setUp(){
-        ValidatorFactory validatorFactory = Validation.buildDefaultValidatorFactory();
-        validator = validatorFactory.getValidator();
-        messages = new MessageSupport("LocationValidations");
         validations = new HeaderLocationValidations();
         bookingRequestContract = new BookingRequestContract();
         validationContext = Mockito.mock(ValidationContext.class);
         bookingServiceTest = new BookingServiceTest();
     }
-
-    @After
-    public void tearDown() {}
 
     @Test
     public void comparePlaceOfReceiptPlaceOfDelivery() throws Exception {
@@ -86,12 +77,16 @@ public class HeaderLocationValidationsTest {
         brTransactionLocation3.setIdentifierType(LocationIdentifierType.UNLOC);
         brTransactionLocation3.setIdentifierValue("9999");
         brTransactionLocations.add(brTransactionLocation3);
+
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
         validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441,"9999",null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
-        errors = errors.stream().filter(p -> p.getCode().equals("LV-2")).collect(Collectors.toList());
+        errors = errors.stream()
+                .filter(p -> p.getCode().equals("LV-2"))
+                .map(x -> { x.calcMessage(bookingRequestContract, validationContext); return x; })
+                .collect(Collectors.toList());
         Assert.assertEquals(errors.size(),1);
         Assert.assertEquals(errors.get(0).getCode(), "LV-2");
         System.out.println(errors.iterator().next().getMessage());
@@ -109,7 +104,10 @@ public class HeaderLocationValidationsTest {
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
-        errors = errors.stream().filter(p -> p.getCode().equals("LV-3")).collect(Collectors.toList());
+        errors = errors.stream()
+                .filter(p -> p.getCode().equals("LV-3"))
+                .map(x -> { x.calcMessage(bookingRequestContract, validationContext); return x; })
+                .collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getCode(), "LV-3");
         System.out.println(errors.iterator().next().getMessage());
@@ -127,7 +125,10 @@ public class HeaderLocationValidationsTest {
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
-        errors = errors.stream().filter(p -> p.getCode().equals("LV-4")).collect(Collectors.toList());
+        errors = errors.stream()
+                .filter(p -> p.getCode().equals("LV-4"))
+                .map(x -> { x.calcMessage(bookingRequestContract, validationContext); return x; })
+                .collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getCode(), "LV-4");
         System.out.println(errors.get(0).getMessage());
@@ -148,7 +149,10 @@ public class HeaderLocationValidationsTest {
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
-        errors = errors.stream().filter(p -> p.getCode().equals("LV-5")).collect(Collectors.toList());
+        errors = errors.stream()
+                .filter(p -> p.getCode().equals("LV-5"))
+                .map(x -> { x.calcMessage(bookingRequestContract, validationContext); return x; })
+                .collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
         System.out.println(errors.get(0).getMessage());
         validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,locationIdentifier,null);
@@ -175,7 +179,10 @@ public class HeaderLocationValidationsTest {
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
-        errors = errors.stream().filter(p -> p.getCode().equals("LV-6")).collect(Collectors.toList());
+        errors = errors.stream()
+                .filter(p -> p.getCode().equals("LV-6"))
+                .map(x -> { x.calcMessage(bookingRequestContract, validationContext); return x; })
+                .collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
         System.out.println(errors.get(0).getMessage());
         validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,locationIdentifier,null);
@@ -206,10 +213,16 @@ public class HeaderLocationValidationsTest {
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
         List<ValidationError> errors2 = new ArrayList<>();
-        errors2 = errors.stream().filter(p -> p.getCode().equals("LV-6")).collect(Collectors.toList());
+        errors2 = errors.stream()
+                .filter(p -> p.getCode().equals("LV-6"))
+                .map(x -> { x.calcMessage(bookingRequestContract, validationContext); return x; })
+                .collect(Collectors.toList());
         Assert.assertEquals(errors2.size(), 1);
         System.out.println(errors2.get(0).getMessage());
-        errors2 = errors.stream().filter(p -> p.getCode().equals("LV-7")).collect(Collectors.toList());
+        errors2 = errors = errors.stream()
+                .filter(p -> p.getCode().equals("LV-7"))
+                .map(x -> { x.calcMessage(bookingRequestContract, validationContext); return x; })
+                .collect(Collectors.toList());
         Assert.assertEquals(errors2.size(), 1);
         System.out.println(errors2.get(0).getMessage());
         validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,locationIdentifier,18);
