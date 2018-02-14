@@ -1,0 +1,48 @@
+package com.inttra.mercury;
+
+import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.auth.resources.AuthResource;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.clients.resources.ClientResource;
+import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.users.resources.UserResource;
+import io.dropwizard.assets.AssetsBundle;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class AuthService {
+    /**
+     * Main entry point to the service application.
+     *
+     * @param args program argument, passed along as-is to the service.
+     * @throws Exception if something goes wrong.
+     */
+    public static void main(final String[] args) throws Exception {
+        List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
+                ClientMapper.class,
+                UserMapper.class,
+                TokenMapper.class,
+                EntitlementsMapper.class));
+
+        List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
+                ClientResource.class,
+                UserResource.class,
+                AuthResource.class
+              ));
+
+        InttraServer<AuthServiceConfig> server = InttraServer.<AuthServiceConfig>builder()
+                .configurationClass(AuthServiceConfig.class)
+                .resources(resourceList)
+                .moduleGenerator(
+                        (c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
+                )
+                .bundle(new AssetsBundle("/auth/login", "/login", "login.html"))
+                .build();
+
+        server.run(args);
+    }
+}
