@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -180,6 +181,11 @@ public class CancelMessage implements Contract {
     @DynamoDBIgnore
     public List<TransactionParty> getTransactionParties() {
         return this.parties;
+    }
+
+    @Override
+    public List<Location> getTransactionLocations() {
+        return null;
     }
 
     public void addGeneralComment(String comment) {

@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransactionInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -49,6 +50,11 @@ public class TestContract implements Contract {
 
     @Override
     public List<TransactionParty> getTransactionParties() {
+        return null;
+    }
+
+    @Override
+    public List<Location> getTransactionLocations() {
         return null;
     }
 }

@@ -12,7 +12,7 @@ import javax.validation.constraints.Size;
 @AllArgsConstructor
 @DynamoDBDocument
 public class Country {
-    private CountryCodeType countryCodeType;
+    private String countryCodeType;
 
     @Size(max = 70)
     private String country;
