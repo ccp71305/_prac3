@@ -10,6 +10,7 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import com.inttra.mercury.cam.customer.CustomerNotFoundException;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.model.CustomerAssociations;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import com.inttra.mercury.cam.customer.persistence.CustomerReferenceDao;
 import org.assertj.core.api.Assertions;
@@ -60,6 +61,8 @@ public class CustomerServiceTest {
 
         given(customerDao.hasChildren(any())).willReturn(false);
         given(customerReferenceDaoMock.hasReferences(any())).willReturn(false);
+
+        setUpCurrentUserParticipant();
     }
 
     @Test
@@ -75,8 +78,6 @@ public class CustomerServiceTest {
                         .country("USA")
                         .build())
                 .build();
-
-        setUpCurrentUserParticipant();
 
         //when
         customerService.addCustomer(customer);
@@ -97,8 +98,6 @@ public class CustomerServiceTest {
                 .alias("EXISTING ALIAS")
                 .build();
 
-        setUpCurrentUserParticipant();
-
         given(customerDao.findByAlias(Customer.createAliasKey(GLOBAL_PARENT_ID, "EXISTING ALIAS")))
                 .willReturn(Optional.of(new Customer()));
 
@@ -116,8 +115,6 @@ public class CustomerServiceTest {
                 .managingParticipantId(999)
                 .build();
 
-        setUpCurrentUserParticipant();
-
         //when/then
         assertThatThrownBy(() -> customerService.addCustomer(customer))
                 .isInstanceOf(CustomerService.CannotAddCustomerException.class)
@@ -132,7 +129,6 @@ public class CustomerServiceTest {
                 .managingParticipantId(999)
                 .build();
 
-        setUpCurrentUserParticipant();
         NetworkParticipant networkParticipant = new NetworkParticipant();
         networkParticipant.setGlobalParentId(100000);
         given(participantServiceClient.getNetworkParticipantById(999))
@@ -152,8 +148,6 @@ public class CustomerServiceTest {
                 .parentCustomerKey("parent-key")
                 .build();
 
-        setUpCurrentUserParticipant();
-
         //when/then
         assertThatThrownBy(() -> customerService.addCustomer(customer))
                 .isInstanceOf(CustomerService.CannotAddCustomerException.class)
@@ -168,7 +162,6 @@ public class CustomerServiceTest {
                 .parentCustomerKey("parent-key")
                 .build();
 
-        setUpCurrentUserParticipant();
         given(customerDao.findOne("parent-key"))
                 .willReturn(Optional.of(Customer.builder()
                         .parentCustomerKey("parent-parent-key")
@@ -188,7 +181,6 @@ public class CustomerServiceTest {
         Customer customer = Customer.builder().globalManagingParticipantId(GLOBAL_PARENT_ID).build();
         given(customerDao.findOne(customerId)).willReturn(Optional.of(customer));
 
-        setUpCurrentUserParticipant();
         given(customerReferenceDaoMock.hasReferences(any())).willReturn(true);
 
         //when
@@ -206,7 +198,6 @@ public class CustomerServiceTest {
         Customer customer = Customer.builder().globalManagingParticipantId(GLOBAL_PARENT_ID).build();
         given(customerDao.findOne(customerId)).willReturn(Optional.of(customer));
 
-        setUpCurrentUserParticipant();
         given(customerDao.hasChildren(any())).willReturn(true);
 
         //when
@@ -218,12 +209,13 @@ public class CustomerServiceTest {
 
     @Test
     public void shouldNotDeleteCustomerIfNotControlledByCurrentUser() {
-        //when
+        //given
         final String customerId = "1";
 
-        Customer customer = Customer.builder().globalManagingParticipantId(GLOBAL_PARENT_ID).build();
+        Customer customer = Customer.builder().globalManagingParticipantId(42).build();
         given(customerDao.findOne(customerId)).willReturn(Optional.of(customer));
 
+        //when
         Throwable throwable = Assertions.catchThrowable(() -> customerService.deleteCustomer(customerId));
 
         //then
@@ -239,8 +231,6 @@ public class CustomerServiceTest {
         Customer customer = Customer.builder().globalManagingParticipantId(GLOBAL_PARENT_ID).build();
         given(customerDao.findOne(customerId)).willReturn(Optional.of(customer));
 
-        setUpCurrentUserParticipant();
-
         //when
         customerService.deleteCustomer(customerId);
 
@@ -248,6 +238,25 @@ public class CustomerServiceTest {
         verify(customerDao).delete(customerId);
         verify(elasticSearchRepository).delete(ElasticSearchIndex.CUSTOMER.getIndexName(),
                 ElasticSearchIndex.CUSTOMER.getIndexType(), customerId);
+    }
+
+    @Test
+    public void shouldReturnAssociations() {
+        //given
+        final String customerId = "1";
+
+        Customer customer = Customer.builder().globalManagingParticipantId(GLOBAL_PARENT_ID).build();
+        given(customerDao.findOne(customerId)).willReturn(Optional.of(customer));
+
+        given(customerDao.hasChildren(customerId)).willReturn(true);
+        given(customerReferenceDaoMock.hasReferences(customerId)).willReturn(true);
+
+        //when
+        CustomerAssociations associations = customerService.getAssociations(customerId);
+
+        //then
+        assertThat(associations.isManaging()).isTrue();
+        assertThat(associations.isReferenced()).isTrue();
     }
 
     private void setUpCurrentUserParticipant() {

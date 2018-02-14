@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.core.exceptions.NoInttraPrincipalInContextExceptio
 import com.inttra.mercury.cam.core.model.Bucket;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.model.CustomerAssociations;
 import com.inttra.mercury.cam.customer.model.CustomerGrouping;
 import com.inttra.mercury.cam.customer.service.CustomerImportService;
 import com.inttra.mercury.cam.customer.service.CustomerSearchService;
@@ -29,6 +30,7 @@ import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -38,6 +40,8 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.List;
 import java.util.Optional;
+
+import static com.inttra.mercury.cam.customer.model.CustomerGrouping.FirstLetter;
 
 @Path("/customers")
 @Slf4j
@@ -95,7 +99,7 @@ public class CustomerResource {
     @Timed
     @Path("/count")
     public Response getCount(@QueryParam("groupBy") final CustomerGrouping customerGrouping, @QueryParam("input") final String searchInput) {
-        if (customerGrouping == CustomerGrouping.FirstLetter) {
+        if (customerGrouping == FirstLetter) {
             List<Bucket> countAggregate = customerSearchService.aggregateByTerms(FIRST_LETTER, searchInput);
             return Response.ok(countAggregate)
                     .header(COUNT_HEADER, String.valueOf(countAggregate.size()))
@@ -128,8 +132,24 @@ public class CustomerResource {
     @GET
     @Timed
     @Path("/{customerKey}/deletable")
+    @Deprecated
     public Boolean isDeletable(@PathParam("customerKey") String customerKey) {
         return customerService.isDeletable(customerKey);
+    }
+
+    @GET
+    @Timed
+    @Path("/{customerKey}/associations")
+    public CustomerAssociations getAssociations(@PathParam("customerKey") String customerKey) {
+        return customerService.getAssociations(customerKey);
+    }
+
+    @PUT
+    @Timed
+    @Path("/{customerKey}")
+    @RolesAllowed({"CONNECTION_EDIT"})
+    public Customer editCustomer(@Valid Customer customer) {
+        return customer;
     }
 
     @DELETE
