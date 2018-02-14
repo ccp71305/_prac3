@@ -1,14 +1,15 @@
 package com.inttra.mercury.booking.service;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.util.MessageSupport;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
 import javax.inject.Inject;
 
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.validation.PartyValidations;
 
 /** Logic for deriving carrier identity from booking inputs. */
 public class PartyLocator {
@@ -32,11 +33,11 @@ public class PartyLocator {
       if (party.getPartyRole() == Carrier) {
         Party resolvedParty = resolveCarrierScac(party.getPartyAlias());
         if (resolvedParty == null) {
-          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, "PV-22");
+          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, PartyValidations.ERROR_221036);
         }
         return resolvedParty;
       } else {
-        return resolveAlias(party.getPartyRole(), party.getPartyAlias(), ownerId, "PV-13");
+        return resolveAlias(party.getPartyRole(), party.getPartyAlias(), ownerId, PartyValidations.ERROR_221037);
       }
     }
     return null;
@@ -51,7 +52,7 @@ public class PartyLocator {
     } else {
       throw new IllegalArgumentException(
           messages.resolveMessage(
-              "PV-14",
+              PartyValidations.ERROR_215067,
               MessageSupport.newELContext(
                   "partyRole", partyRole.toString(), "partyId", inttraCompanyId)));
     }

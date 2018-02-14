@@ -18,6 +18,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
@@ -31,14 +32,12 @@ import lombok.extern.slf4j.Slf4j;
 public class ValidationService {
   private static final String INTTRA_ALIAS_OWNER = "1000";
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
-  private static final String PV_17_MESSAGE =
-      messages.resolveMessage("PV-17", MessageSupport.newELContext());
-  private static final String PV_18_MESSAGE =
-      messages.resolveMessage("PV-18", MessageSupport.newELContext());
-  private static final String PV_23_MESSAGE =
-      messages.resolveMessage("PV-23", MessageSupport.newELContext());
-  private static final String PV_24_MESSAGE =
-      messages.resolveMessage("PV-24", MessageSupport.newELContext());
+  private static final String ERROR_221032_MESSAGE =
+      messages.resolveMessage(PartyValidations.ERROR_221032, MessageSupport.newELContext());
+  private static final String ERROR_221030_MESSAGE =
+      messages.resolveMessage(PartyValidations.ERROR_221030, MessageSupport.newELContext());
+  private static final String ERROR_215053_MESSAGE =
+      messages.resolveMessage(PartyValidations.ERROR_215053, MessageSupport.newELContext());
 
   private final BookingLocator bookingLocator;
   private final LocationEnrichment locationEnrichment;
@@ -112,10 +111,10 @@ public class ValidationService {
 
   private Set<Party> collectParties(Contract contract) {
     if (contract.getBooker() == null) {
-      throw new IllegalArgumentException(PV_23_MESSAGE);
+      throw new IllegalArgumentException(ERROR_221030_MESSAGE);
     }
     if (contract.getCarrier() == null) {
-      throw new IllegalArgumentException(PV_24_MESSAGE);
+      throw new IllegalArgumentException(ERROR_215053_MESSAGE);
     }
 
     final Set<PartyRequestParams> partyRequestParams = new HashSet<>();
@@ -149,9 +148,9 @@ public class ValidationService {
             partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
 
     if (partyRole == PartyRole.Booker && resolvedParty == null) {
-      throw new IllegalArgumentException(PV_17_MESSAGE);
+      throw new IllegalArgumentException(ERROR_221030_MESSAGE);
     } else if (partyRole == PartyRole.Carrier && resolvedParty == null) {
-      throw new IllegalArgumentException(PV_18_MESSAGE);
+      throw new IllegalArgumentException(ERROR_221032_MESSAGE);
     }
     return resolvedParty;
   }

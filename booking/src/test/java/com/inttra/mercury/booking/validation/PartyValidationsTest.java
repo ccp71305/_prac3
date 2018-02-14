@@ -65,7 +65,7 @@ public class PartyValidationsTest {
             validations.checkBookerExists(bookingRequestContract, validationContext);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getCode(), "PV-17");
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_221033);
   }
 
   @Test
@@ -87,7 +87,7 @@ public class PartyValidationsTest {
             validations.checkCarrierExists(bookingRequestContract, validationContext);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getCode(), "PV-18");
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_221032);
   }
 
   @Test
@@ -110,7 +110,7 @@ public class PartyValidationsTest {
         validations.checkPartyRoleCountForRequestAmend(bookingRequestContract, validationContext);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getCode(), "PV-1");
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_215054);
   }
 
     @Test
@@ -152,7 +152,7 @@ public class PartyValidationsTest {
             validations.checkPartyRoleCountForCancel(contract, validationContext);
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getCode(), "PV-1");
+        Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_215054);
     }
 
   @Test
@@ -174,7 +174,7 @@ public class PartyValidationsTest {
         validations.checkShipperFreightForwarderExists(bookingRequestContract, validationContext);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getCode(), "PV-5");
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200771);
   }
 
   @Test
@@ -196,7 +196,7 @@ public class PartyValidationsTest {
         validations.checkShipperFreightForwarderPartyId(bookingRequestContract, validationContext);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getCode(), "PV-10");
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200773);
   }
 
   @Test
@@ -210,7 +210,7 @@ public class PartyValidationsTest {
     errors = validations.checkPartyRole(exporter, errors, acceptedParties());
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getCode(), "PV-19");
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_228003);
   }
 
   private Set<PartyRole> acceptedParties() {
@@ -239,7 +239,7 @@ public class PartyValidationsTest {
     errors = validations.checkPartyIdentifierExists(shipper, errors);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getCode(), "PV-11");
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_215066);
   }
 
   @Test
@@ -251,7 +251,7 @@ public class PartyValidationsTest {
     errors = validations.checkMessageRecipientPartyNotificationContact(errors, messageRecipient);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getCode(), "PV-15");
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200407);
   }
 
   @Test
@@ -270,8 +270,8 @@ public class PartyValidationsTest {
     errors = validations.checkPhone(errors, phoneNumbers, PartyRole.Shipper, "TestShipper");
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 2);
-    Assert.assertEquals(errors.get(0).getCode(), "PV-2");
-    Assert.assertEquals(errors.get(1).getCode(), "PV-8");
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200133);
+    Assert.assertEquals(errors.get(1).getCode(), PartyValidations.ERROR_200134);
   }
 
   @Test
@@ -290,7 +290,7 @@ public class PartyValidationsTest {
     errors = validations.checkFax(errors, faxes, PartyRole.Shipper, "TestShipper");
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getCode(), "PV-4");
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200137);
   }
 
   @Test
@@ -306,7 +306,7 @@ public class PartyValidationsTest {
     contact.setFaxes(Emails);
 
     List<ValidationError> errors = new ArrayList<>();
-    errors = validations.checkEmail(errors, Emails, PartyRole.Shipper, "TestShipper", "PV-3");
+    errors = validations.checkEmail(errors, Emails, PartyRole.Shipper, "TestShipper", PartyValidations.ERROR_200135);
     errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), Mockito.mock(ValidationContext.class)));
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
@@ -320,7 +320,7 @@ public class PartyValidationsTest {
     contact.setName("TestContact");
 
     List<ValidationError> errors = new ArrayList<>();
-    errors = validations.checkAnyOneContactExists(errors, contact, PartyRole.Shipper, "PV-7");
+    errors = validations.checkAnyOneContactExists(errors, contact, PartyRole.Shipper, PartyValidations.ERROR_200132);
     errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), Mockito.mock(ValidationContext.class)));
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
@@ -339,7 +339,7 @@ public class PartyValidationsTest {
     contact.setName("TestContact");
 
     List<ValidationError> errors = new ArrayList<>();
-    errors = validations.checkAnyOneEmailExists(errors, contact, PartyRole.Shipper, "PV-9");
+    errors = validations.checkAnyOneEmailExists(errors, contact, PartyRole.Shipper, PartyValidations.ERROR_200140);
     errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), Mockito.mock(ValidationContext.class)));
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
@@ -357,7 +357,7 @@ public class PartyValidationsTest {
     errors = validations.checkContactName(errors, contact, PartyRole.Shipper);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getCode(), "PV-16");
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200131);
   }
 
   @Test
@@ -379,6 +379,6 @@ public class PartyValidationsTest {
     errors = validations.checkContactNameExists(errors, contact, PartyRole.Shipper);
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getCode(), "PV-20");
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200130);
   }
 }

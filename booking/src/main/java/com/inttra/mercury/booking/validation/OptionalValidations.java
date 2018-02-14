@@ -14,6 +14,8 @@ import com.inttra.mercury.util.CollectionSupport;
 
 public class OptionalValidations {
 	
+	static final String ERROR_201202 = "201202";
+	
 	private static final MessageSupport messages = new MessageSupport("OptionalValidations");
 
 	@ValidationRuleInfo(ruleName = "contractOrTariffNumberRequired")
@@ -34,7 +36,7 @@ public class OptionalValidations {
 					.orElse(Collections.emptyList());
 
 			if (refs.isEmpty() || !ValidationSupport.notNullNotEmpty(refs.get(0).getReferenceValue())) {
-				return CollectionSupport.list(ValidationError.builder(messages, "ContractOrTariffNumberRequired").build());
+				return CollectionSupport.list(ValidationError.builder(messages, ERROR_201202).build());
 			}
 		}
 	
