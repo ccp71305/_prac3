@@ -50,11 +50,12 @@ public class PartyLocator {
       return new SimpleParty(
           partyRole, networkParticipant.getInttraCompanyId(), networkParticipant.getName());
     } else {
-      throw new IllegalArgumentException(
+      /*throw new IllegalArgumentException(
           messages.resolveMessage(
               "PV-14",
               MessageSupport.newELContext(
-                  "partyRole", partyRole.getDescription(), "partyId", inttraCompanyId)));
+                  "partyRole", partyRole.getDescription(), "partyId", inttraCompanyId)));*/
+      return  new SimpleParty(partyRole, null, null);
     }
   }
 
@@ -76,10 +77,11 @@ public class PartyLocator {
       return new SimpleParty(
           partyRole, networkParticipant.getInttraCompanyId(), networkParticipant.getName());
     } else {
-      throw new IllegalArgumentException(
+      /*throw new IllegalArgumentException(
           messages.resolveMessage(
               messageKey,
-              MessageSupport.newELContext("partyRole", partyRole.getDescription(), "partyAlias", alias)));
+              MessageSupport.newELContext("partyRole", partyRole.getDescription(), "partyAlias", alias)));*/
+      return  new SimpleParty(partyRole, null, null);
     }
   }
 }
