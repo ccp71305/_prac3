@@ -1,0 +1,204 @@
+package com.inttra.mercury.clients.resources;
+
+import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.clients.model.ClientRole;
+import com.inttra.mercury.clients.persistence.ClientDao;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.clients.resources.ClientResource;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.MailConfig;
+import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.utils.email.EmailClient;
+import com.inttra.mercury.utils.email.EmailValidator;
+import com.inttra.mercury.utils.templateengine.TemplateEngine;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
+import org.junit.Test;
+import org.junit.experimental.categories.Category;
+import static org.mockito.Mockito.mock;
+
+
+import javax.ws.rs.WebApplicationException;
+import java.util.*;
+
+import static org.junit.Assert.*;
+
+/**
+ *
+ */
+@Category(IntegrationTest.class)
+public class ClientResourceTest {
+    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
+    public static final String CLIENT_ALREADY_EXISTS_ERROR_MESSAGE = "Client Already Exists";
+    public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
+    public static final String MISSING_EMAIL_ERROR_MESSAGE = "Missing Customer Email Address";
+    public static final String EMAIL_ADDRESS_IS_INVALID = "Email Address is Invalid";
+    public static final String ROLES_MISSING_ERROR_MESSAGE = "Roles Missing";
+
+
+    public static final String CLIENT_SECRET = "Secret";
+
+    private static ClientResource instance;
+
+    private static Client expectedClientResult;
+
+    private static Client expectedClientResultForRole;
+
+    private static List<String> clientIds = null;
+
+    private static Set<String> clientRoles = new HashSet<>();
+
+    private static CryptoLib cryptoLib = new CryptoLib();
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            Arrays.asList(ClientMapper.class, EntitlementsMapper.class),
+            Collections.emptyList(),
+            ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
+    );
+
+    @BeforeClass
+    public static void before() {
+        ClientDao clientDao = databaseRule.getInstance(ClientDao.class);
+        ApplicationConfiguration applicationConfiguration = new ApplicationConfiguration();
+        applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
+        EmailClient emailClient = mock(EmailClient.class);
+
+        instance = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class));
+        expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret(CLIENT_SECRET).companyId(1000).clientType("Application").status("Active").build();
+        expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").companyId(1000).status("Active").build();
+        clientIds = new ArrayList<>();
+
+        ClientRole role1 = ClientRole.builder().clientId(expectedClientResultForRole.getClientId()).role("NETWORK_USER").build();
+        ClientRole role2 = ClientRole.builder().clientId(expectedClientResultForRole.getClientId()).role("OCEANSCHEDULE_USER").build();
+        clientRoles.add(role1.getRole());
+        clientRoles.add(role2.getRole());
+        expectedClientResultForRole.setRoles(clientRoles);
+        Client client = instance.addClient(expectedClientResultForRole);
+        clientIds.add(client.getClientId());
+
+        assertEquals(2, client.getRoles().size());
+    }
+
+    @Test
+    public void createClient() throws Exception {
+        expectedClientResult.setClientId("test1");
+        expectedClientResult.setClientSecret(CLIENT_SECRET);
+        Client client = instance.addClient(expectedClientResult);
+        clientIds.add(expectedClientResult.getClientId());
+        assertEquals(expectedClientResult.getClientId(), client.getClientId());
+        assertEquals(new Integer(1000), client.getCompanyId());
+    }
+
+    @Test
+    public void registerClient() throws Exception {
+        Client clientBase = Client.builder().build();
+        try {
+            instance.registerClient(clientBase);
+        } catch (WebApplicationException wae) {
+            assertEquals(MISSING_COMPANY_ID_ERROR_MESSAGE, wae.getMessage());
+        }
+
+        clientBase.setCompanyId(1000);
+
+        try {
+            instance.registerClient(clientBase);
+        } catch (WebApplicationException wae) {
+            assertEquals(MISSING_EMAIL_ERROR_MESSAGE, wae.getMessage());
+        }
+
+        clientBase.setEmailAddress("acom");
+
+        try {
+            instance.registerClient(clientBase);
+        } catch (WebApplicationException wae) {
+            assertEquals(EMAIL_ADDRESS_IS_INVALID, wae.getMessage());
+        }
+
+        clientBase.setEmailAddress("a@b.com");
+
+        try {
+            instance.registerClient(clientBase);
+        } catch (WebApplicationException wae) {
+            assertEquals(ROLES_MISSING_ERROR_MESSAGE, wae.getMessage());
+        }
+
+        Set<String> wrongRoles = new HashSet<>();
+        wrongRoles.add("wrong role");
+
+        clientBase.setRoles(wrongRoles);
+
+        try {
+            instance.registerClient(clientBase);
+        } catch (WebApplicationException wae) {
+            assertEquals(CLIENT_ALREADY_EXISTS_ERROR_MESSAGE, wae.getMessage());
+        }
+
+        clientBase.setCompanyId(800000);
+
+        try {
+            instance.registerClient(clientBase);
+        } catch (WebApplicationException wae) {
+            assertEquals(ROLE_CREATION_FAILED_ERROR_MESSAGE, wae.getMessage());
+        }
+
+        clientBase.setRoles(clientRoles);
+
+        Client client = instance.registerClient(clientBase);
+
+        clientIds.add(client.getClientId());
+        assertEquals(new Integer(800000), client.getCompanyId());
+    }
+
+    @Test
+    public void updateClient() throws Exception {
+        expectedClientResult.setClientId("test2");
+        expectedClientResult.setClientSecret(CLIENT_SECRET);
+
+        Client client = instance.addClient(expectedClientResult);
+        clientIds.add(expectedClientResult.getClientId());
+
+        client.setClientName("updated test");
+        client.setClientSecret("NewSecret");
+        Client client1 = instance.updateClient(client, client.getClientId());
+
+        assertEquals("updated test", client1.getClientName());
+        assertTrue(cryptoLib.verifyHash("NewSecret", client1.getClientSecret()));
+        client.setClientName("Test");
+    }
+
+    //TODO: Convert DAO to mock & predict the return result count (to replace flaky assert)
+
+    @Test
+    public void getClient() throws Exception {
+        expectedClientResult.setClientId("test4");
+        Client client = instance.addClient(expectedClientResult);
+        clientIds.add(expectedClientResult.getClientId());
+        Client client1 = instance.getClient(client.getClientId());
+        assertEquals(expectedClientResult.getClientName(), client1.getClientName());
+    }
+
+    @Test
+    public void getClientRoles() throws Exception {
+        List<ClientRole> clientRolesResult = instance.getClientRoles(expectedClientResultForRole.getClientId());
+        assertEquals(clientRoles.size(), clientRolesResult.size());
+        for (ClientRole role : clientRolesResult) {
+            assertTrue(clientRoles.contains(role.getRole()));
+        }
+    }
+
+    @AfterClass
+    public static void after() {
+        for (String clientId : clientIds) {
+            instance.deleteClientRoles(expectedClientResultForRole.getClientId());
+            instance.deleteClient(clientId);
+        }
+    }
+
+}

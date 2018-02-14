@@ -25,7 +25,7 @@
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
-            <artifactId>auth</artifactId>
+            <artifactId>auth-service</artifactId>
             <version>1.0</version>
         </dependency>
         <dependency>
