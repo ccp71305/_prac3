@@ -134,7 +134,11 @@ public class ValidationService {
 
     // Get parties in parallel
     Set<Party> resolvedParties =
-        partyRequestParams.stream().map(this::resolvePartyAndVerify).collect(Collectors.toSet());
+        partyRequestParams
+            .stream()
+            .map(this::resolvePartyAndVerify)
+            .filter(p -> p != null)
+            .collect(Collectors.toSet());
     resolvedParties.add(resolvedBooker);
     return resolvedParties;
   }
