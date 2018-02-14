@@ -36,6 +36,7 @@ public class ValidationContext {
     @Getter
     private Booking booking;
 
+	@Getter
     private Map<PartyRole, Party> resolvedParties= new HashMap<>();
 
     @Getter
