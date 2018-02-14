@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.customer;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.cam.HttpResponse;
+import com.inttra.mercury.cam.core.model.Bucket;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
@@ -12,6 +13,7 @@ import com.inttra.mercury.cam.customer.model.CustomerReference;
 import com.inttra.mercury.cam.customer.service.CustomerSearchService;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.resources.HttpStatus;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -390,6 +392,48 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         );
     }
 
+    @Test
+    public void shouldCountGroupedByFirstLetter() {
+        //given
+        customerService.addCustomer(getCustomer("Abercrombie", "1"));
+        customerService.addCustomer(getCustomer("Bubbles", "2"));
+        customerService.addCustomer(getCustomer("Cian", "3"));
+        customerService.addCustomer(getCustomer("Daft", "4"));
+        customerService.addCustomer(getCustomer("Andalusia", "5"));
+        NODE_RULE.refresh();
+
+        //when
+        List<Bucket> buckets = customerSearchService.aggregateByTerms(CustomerResource.FIRST_LETTER, StringUtils.EMPTY);
+
+        //then
+        assertThat(buckets).containsExactly(
+                new Bucket("a", 2L),
+                new Bucket("b", 1L),
+                new Bucket("c", 1L),
+                new Bucket("d", 1L)
+        );
+    }
+
+    @Test
+    public void shouldCountGroupedByFirstLetterAndInput() {
+        //given
+        customerService.addCustomer(getCustomer("Abercrombie Co", "1"));
+        customerService.addCustomer(getCustomer("Bubbles", "2"));
+        customerService.addCustomer(getCustomer("Cian Co", "3"));
+        customerService.addCustomer(getCustomer("Daft Co", "4"));
+        customerService.addCustomer(getCustomer("Andalusia", "5"));
+        NODE_RULE.refresh();
+
+        //when
+        List<Bucket> buckets = customerSearchService.aggregateByTerms(CustomerResource.FIRST_LETTER, "co");
+
+        //then
+        assertThat(buckets).containsExactly(
+                new Bucket("a", 1L),
+                new Bucket("c", 1L),
+                new Bucket("d", 1L)
+        );
+    }
 
     private Customer getCustomer(String name, String alias) {
         return Customer.builder()

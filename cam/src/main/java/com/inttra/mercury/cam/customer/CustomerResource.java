@@ -4,8 +4,10 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.exceptions.NoInttraPrincipalInContextException;
+import com.inttra.mercury.cam.core.model.Bucket;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.model.CustomerGrouping;
 import com.inttra.mercury.cam.customer.service.CustomerImportService;
 import com.inttra.mercury.cam.customer.service.CustomerSearchService;
 import com.inttra.mercury.cam.customer.service.CustomerService;
@@ -45,6 +47,7 @@ public class CustomerResource {
     public static final String COUNT_HEADER = "X-Total-Count";
     public static final int SEARCH_RESULT_LIMIT = 100;
     public static final String SEARCH_RESULT_LIMIT_STR = "" + SEARCH_RESULT_LIMIT;
+    public static final String FIRST_LETTER = "name.first_letter";
 
     private final CustomerService customerService;
     private final CustomerSearchService customerSearchService;
@@ -86,6 +89,20 @@ public class CustomerResource {
         return Response.ok(customers.getItems())
                 .header(COUNT_HEADER, String.valueOf(customers.getCount()))
                 .build();
+    }
+
+    @GET
+    @Timed
+    @Path("/count")
+    public Response getCount(@QueryParam("groupBy") final CustomerGrouping customerGrouping, @QueryParam("input") final String searchInput) {
+        if (customerGrouping == CustomerGrouping.FirstLetter) {
+            List<Bucket> countAggregate = customerSearchService.aggregateByTerms(FIRST_LETTER, searchInput);
+            return Response.ok(countAggregate)
+                    .header(COUNT_HEADER, String.valueOf(countAggregate.size()))
+                    .build();
+        } else {
+            return Response.status(Response.Status.BAD_REQUEST).build();
+        }
     }
 
     @GET

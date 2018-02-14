@@ -23,7 +23,8 @@
           "first_letter": {
             "type": "text",
             "analyzer": "first_letter_analyzer",
-            "search_analyzer": "first_letter_analyzer"
+            "search_analyzer": "first_letter_analyzer",
+            "fielddata": true
           }
         }
       },
