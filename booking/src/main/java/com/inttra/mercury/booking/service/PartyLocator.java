@@ -53,7 +53,7 @@ public class PartyLocator {
           messages.resolveMessage(
               "PV-14",
               MessageSupport.newELContext(
-                  "partyRole", partyRole.toString(), "partyId", inttraCompanyId)));
+                  "partyRole", partyRole.getDescription(), "partyId", inttraCompanyId)));
     }
   }
 
@@ -78,7 +78,7 @@ public class PartyLocator {
       throw new IllegalArgumentException(
           messages.resolveMessage(
               messageKey,
-              MessageSupport.newELContext("partyRole", partyRole.toString(), "partyAlias", alias)));
+              MessageSupport.newELContext("partyRole", partyRole.getDescription(), "partyAlias", alias)));
     }
   }
 
