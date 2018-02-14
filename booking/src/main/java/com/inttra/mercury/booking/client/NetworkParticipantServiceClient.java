@@ -57,7 +57,7 @@ public class NetworkParticipantServiceClient {
   }
 
   public Alias getAlias(String alias, int participantId) {
-    return this.participantsAliasService.getByParticipantId(alias, participantId).orElse(null);
+    return this.participantsAliasService.getByAliasName(alias, participantId).orElse(null);
   }
     
   public Map<Integer, Boolean> verifyConnection(Integer globalParticipantId, Set<Integer> targetNetworkParticipantIds) {
