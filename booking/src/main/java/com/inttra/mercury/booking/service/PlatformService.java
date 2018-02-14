@@ -63,7 +63,7 @@ public class PlatformService {
     public NetworkParticipant resolvePartyAlias(String aliasOwnerInttraId, String alias) {
         NetworkParticipant aliasOwner = resolveInttraId(aliasOwnerInttraId);
         if (aliasOwner != null) {
-            Alias a = networkParticipantServiceClient.getAlias(String.valueOf(aliasOwner.getId()), alias);
+            Alias a = networkParticipantServiceClient.getAlias(alias, aliasOwner.getId());
             if (a != null) {
                 NetworkParticipant referencedNetworkParticipant =
                     networkParticipantServiceClient.getNetworkParticipant(a.getRefId());

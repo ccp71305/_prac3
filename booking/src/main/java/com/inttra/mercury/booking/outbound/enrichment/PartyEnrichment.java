@@ -5,15 +5,12 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.networkservices.alias.AliasService;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
-import com.inttra.mercury.booking.networkservices.alias.model.OwnerEntityType;
-import com.inttra.mercury.booking.networkservices.alias.model.ReferencedEntityType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.service.PlatformService;
-import java.util.Optional;
+
 import javax.inject.Inject;
+import java.util.Optional;
 
 public class PartyEnrichment {
 
