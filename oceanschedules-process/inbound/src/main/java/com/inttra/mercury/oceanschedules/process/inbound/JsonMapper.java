@@ -24,8 +24,8 @@ public class JsonMapper {
     public static void getCanonicalObject(String responseString) throws IOException {
         if (responseString != null) {
             CanonicalScheduleWrapper canonicalScheduleWrapper = OBJECT_MAPPER.readValue(responseString, CanonicalScheduleWrapper.class);
-            Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalPredicates();
-            Predicate<Port> portPredicate = buildPortPredicates();
+            Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalScheduleValidator();
+            Predicate<Port> portPredicate = buildPortValidator();
             List<CanonicalSchedule> canonicalSchedules = filterCanonicalSchedules(canonicalScheduleWrapper.getSchedule(), canonicalSchedulePredicate, portPredicate);
             canonicalSchedules.forEach(enrichCanonicalSchedules());
         }

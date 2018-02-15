@@ -10,7 +10,7 @@ import java.util.function.Predicate;
 
 public class CanonicalPredicates {
 
-    public static Predicate<CanonicalSchedule> buildCanonicalPredicates() {
+    public static Predicate<CanonicalSchedule> buildCanonicalScheduleValidator() {
         List<Predicate<CanonicalSchedule>> predicateList = new ArrayList<>();
         predicateList.add(isInterchangeDatePresent());
         predicateList.add(isActionTypePresent());
@@ -47,10 +47,10 @@ public class CanonicalPredicates {
     }
 
     private static Predicate<CanonicalSchedule> isOriginDeparturePortPresent() {
-        return p -> checkOriginDeparturePort(p);
+        return p -> isOriginDeparturePort(p);
     }
 
-    private static Boolean checkOriginDeparturePort(CanonicalSchedule canonicalSchedule) {
+    private static Boolean isOriginDeparturePort(CanonicalSchedule canonicalSchedule) {
         List<Port> ports = canonicalSchedule.getPorts();
         boolean departurePortFlag = false;
         boolean arrivalPortFlag = false;

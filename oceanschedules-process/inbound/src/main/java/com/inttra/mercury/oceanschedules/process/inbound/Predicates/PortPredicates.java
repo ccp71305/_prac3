@@ -9,7 +9,7 @@ import java.util.function.Predicate;
 
 public class PortPredicates {
 
-    public static Predicate<Port> buildPortPredicates() {
+    public static Predicate<Port> buildPortValidator() {
         List<Predicate<Port>> predicateList = new ArrayList<>();
         predicateList.add(isPortTypePresent());
         predicateList.add(isUnLocCodePresent());
