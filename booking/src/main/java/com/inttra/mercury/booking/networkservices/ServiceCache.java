@@ -13,18 +13,18 @@ import java.util.concurrent.TimeUnit;
 
 @Singleton
 @Slf4j
-public class ServiceCache<T> {
+public class ServiceCache<K, V> {
     private static final int EXPIRATION_TIME = 10; // minutes
-    private final LoadingCache<String, Optional<T>> cache;
+    private final LoadingCache<K, Optional<V>> cache;
 
     @Inject
-    public ServiceCache(final CacheLoader<String, Optional<T>> cacheLoader) {
+    public ServiceCache(final CacheLoader<K, Optional<V>> cacheLoader) {
         this.cache = CacheBuilder.newBuilder()
             .expireAfterAccess(EXPIRATION_TIME, TimeUnit.MINUTES)
             .build(cacheLoader);
     }
 
-    public Optional<T> getValue(final String key) {
+    public Optional<V> getValue(final K key) {
         try {
             return cache.get(key);
         } catch (ExecutionException e) {
