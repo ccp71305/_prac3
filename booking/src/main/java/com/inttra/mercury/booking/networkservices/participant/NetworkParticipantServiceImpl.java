@@ -13,7 +13,6 @@ import com.inttra.mercury.config.ServiceDefinition;
 import javax.ws.rs.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
@@ -26,7 +25,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     private static final String NETWORK_SERVICE_KEY = "network-participants";
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
-    private final ServiceCache<NetworkParticipant> companyIdToParticipantCache;
+    private final ServiceCache<String, NetworkParticipant> companyIdToParticipantCache;
 
     @Inject
     public NetworkParticipantServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
