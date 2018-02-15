@@ -4,141 +4,157 @@ import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
+import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
+import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.util.CollectionSupport;
-import java.util.List;
-import java.util.Map;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest {
 
     @Test(groups = {"integration"})
     public void testGetNetworkParticipantByInttraCompanyId() throws Exception {
 
-        NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
 
-        NetworkParticipant networkParticipant = client.getNetworkParticipantByInttraCompanyId("800000");
+        Optional<NetworkParticipant> networkParticipant = client.getByInttraCompanyId("800000");
 
-        Assert.assertNotNull(networkParticipant);
-        Assert.assertEquals(networkParticipant.getInttraCompanyId(), "800000");
+        Assert.assertTrue(networkParticipant.isPresent());
+        Assert.assertEquals(networkParticipant.get().getInttraCompanyId(), "800000");
     }
 
     @Test(groups = {"integration"})
     public void testGetNetworkParticipantByIdNotFound() throws Exception {
 
-        NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
 
-        NetworkParticipant networkParticipant =
-            client.getNetworkParticipantByInttraCompanyId(TestSupport.genRandomString("NOT_FOUND_"));
+        Optional<NetworkParticipant> networkParticipant =
+            client.getByInttraCompanyId(TestSupport.genRandomString("NOT_FOUND_"));
 
-        Assert.assertNull(networkParticipant);
+        Assert.assertFalse(networkParticipant.isPresent());
     }
 
     @Test(groups = {"integration"})
     public void testGetNetworkParticipantByScac() throws Exception {
 
-        NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
 
-        NetworkParticipant networkParticipant = client.getNetworkParticipantByScac("MAEU");
+        Optional<NetworkParticipant> networkParticipant = client.getByScacCode("MAEU");
 
-        Assert.assertNotNull(networkParticipant);
-        Assert.assertEquals(networkParticipant.getInttraCompanyId(), "800000");
+        Assert.assertTrue(networkParticipant.isPresent());
+        Assert.assertEquals(networkParticipant.get().getInttraCompanyId(), "800000");
     }
 
     @Test(groups = {"integration"})
     public void testGetAlias() throws Exception {
 
-        NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
 
-        NetworkParticipant aliasOwner = client.getNetworkParticipantByInttraCompanyId("1000");
+        Optional<NetworkParticipant> aliasOwner = client.getByInttraCompanyId("1000");
 
-        Assert.assertNotNull(aliasOwner);
+        Assert.assertTrue(aliasOwner.isPresent());
 
-        Alias alias = client.getAlias("CA20", aliasOwner.getId());
+        ParticipantsAliasService participantsAliasService = getInstance(ParticipantsAliasService.class);
 
-        Assert.assertNotNull(alias);
+        Optional<Alias> alias = participantsAliasService.getByAliasName("CA20", aliasOwner.get().getId());
+
+        Assert.assertTrue(alias.isPresent());
     }
 
     @Test(groups = {"integration"})
     public void testGetAliasNotFound() throws Exception {
 
-        NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
 
-        NetworkParticipant aliasOwner = client.getNetworkParticipantByInttraCompanyId("1000");
+        Optional<NetworkParticipant> aliasOwner = client.getByInttraCompanyId("1000");
 
-        Assert.assertNotNull(aliasOwner);
+        Assert.assertTrue(aliasOwner.isPresent());
 
-        Alias alias = client.getAlias(TestSupport.genRandomString("NOT_FOUND_"), aliasOwner.getId());
+        ParticipantsAliasService participantsAliasService = getInstance(ParticipantsAliasService.class);
 
-        Assert.assertNull(alias);
+        Optional<Alias> alias = participantsAliasService.getByAliasName(TestSupport.genRandomString("NOT_FOUND_"), aliasOwner.get().getId());
+
+        Assert.assertFalse(alias.isPresent());
     }
 
     @Test(groups = {"integration"})
     public void testGetNetworkParticpant() throws Exception {
 
-        NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
 
         // inttra ID 1000 is always guaranteed to exist
-        NetworkParticipant networkParticipant0 = client.getNetworkParticipantByInttraCompanyId("1000");
+        Optional<NetworkParticipant> networkParticipant0 = client.getByInttraCompanyId("1000");
 
-        client.getNetworkParticipant(networkParticipant0.getId());
+        client.getByNetworkParticipantId(networkParticipant0.get().getId());
 
-        NetworkParticipant networkParticipant1 =
-            client.getNetworkParticipant(networkParticipant0.getId());
+        Optional<NetworkParticipant> networkParticipant1 =
+            client.getByNetworkParticipantId(networkParticipant0.get().getId());
 
-        Assert.assertNotNull(networkParticipant1);
+        Assert.assertTrue(networkParticipant1.isPresent());
         Assert.assertEquals(networkParticipant1, networkParticipant0);
     }
 
     @Test(groups = {"integration"})
     public void testVerifyConnections() throws Exception {
 
-        NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
 
-        NetworkParticipant beluga = client.getNetworkParticipantByInttraCompanyId("888999");
-        Assert.assertNotNull(beluga);
+        Optional<NetworkParticipant> beluga = client.getByInttraCompanyId("888999");
+        Assert.assertTrue(beluga.isPresent());
 
-        NetworkParticipant cormorant = client.getNetworkParticipantByInttraCompanyId("999999");
-        Assert.assertNotNull(cormorant);
+        Optional<NetworkParticipant> cormorant = client.getByInttraCompanyId("999999");
+        Assert.assertTrue(cormorant.isPresent());
+
+        ConnectionsService connectionsService = getInstance(ConnectionsService.class);
 
         Map<Integer, Boolean> results =
-            client.verifyConnection(cormorant.getId(), CollectionSupport.set(beluga.getId()));
+            connectionsService.verify(cormorant.get().getId(), ConnectionType.CARRIER,
+                ModuleType.Booking, CollectionSupport.set(beluga.get().getId()));
 
         Assert.assertNotNull(results);
-        Assert.assertTrue(results.get(beluga.getId()));
+        Assert.assertTrue(results.get(beluga.get().getId()));
     }
 
     @Test(groups = {"integration"})
     public void testVerifyConnectionsMultiple() throws Exception {
 
-        NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
+        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
 
-        NetworkParticipant beluga = client.getNetworkParticipantByInttraCompanyId("888999");
+        Optional<NetworkParticipant> beluga = client.getByInttraCompanyId("888999");
         Assert.assertNotNull(beluga);
 
-        NetworkParticipant bowhead = client.getNetworkParticipantByInttraCompanyId("888998");
+        Optional<NetworkParticipant> bowhead = client.getByInttraCompanyId("888998");
         Assert.assertNotNull(bowhead);
 
-        NetworkParticipant cormorant = client.getNetworkParticipantByInttraCompanyId("999999");
+        Optional<NetworkParticipant> cormorant = client.getByInttraCompanyId("999999");
         Assert.assertNotNull(cormorant);
 
+        ConnectionsService connectionsService = getInstance(ConnectionsService.class);
+
         Map<Integer, Boolean> results =
-            client.verifyConnection(
-                cormorant.getId(), CollectionSupport.set(beluga.getId(), bowhead.getId()));
+            connectionsService.verify(
+                cormorant.get().getId(), ConnectionType.CARRIER, ModuleType.Booking,
+                CollectionSupport.set(beluga.get().getId(), bowhead.get().getId()));
 
         Assert.assertNotNull(results);
-        Assert.assertTrue(results.get(beluga.getId()));
-        Assert.assertFalse(results.get(bowhead.getId()));
+        Assert.assertTrue(results.get(beluga.get().getId()));
+        Assert.assertFalse(results.get(bowhead.get().getId()));
     }
 
     @Test(groups = {"integration"})
     public void testGetNetworkParticipantsByParentId() throws Exception {
 
-        NetworkParticipantServiceClient client = getInstance(NetworkParticipantServiceClient.class);
-
-        List<NetworkParticipant> children = client.getNetworkParticipantsByParentId(190);
+        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
+        List<NetworkParticipant> children = client.getParticipantsByParentId(190);
 
         Assert.assertNotNull(children);
-        Assert.assertTrue(children.size() > 0);
+        Assert.assertFalse(children.isEmpty());
     }
 }

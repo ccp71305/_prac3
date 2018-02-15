@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.service;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
 import javax.inject.Inject;
+import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -45,13 +46,11 @@ public class PartyLocator {
 
   // if party inttra company id is present, validate if the id is valid inttra company id or not
   private Party resolveInttraCompanyId(PartyRole partyRole, String inttraCompanyId) {
-    NetworkParticipant networkParticipant = platformService.resolveInttraId(inttraCompanyId);
-    if (networkParticipant != null) {
-      return new SimpleParty(
-          partyRole, networkParticipant.getInttraCompanyId(), networkParticipant.getName());
-    } else {
-      return new SimpleParty(partyRole, null, null);
-    }
+    final Optional<NetworkParticipant> networkParticipantOptional = platformService.resolveInttraId(inttraCompanyId);
+    return networkParticipantOptional
+        .map(networkParticipant ->
+            new SimpleParty(partyRole, networkParticipant.getInttraCompanyId(), networkParticipant.getName()))
+        .orElse(new SimpleParty(partyRole, null, null));
   }
 
   // resolve carrier by scac if alias is provided

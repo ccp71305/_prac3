@@ -10,11 +10,12 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
 import com.inttra.mercury.booking.dao.CarrierRuleDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.CarrierRule;
@@ -28,7 +29,7 @@ public class ConfigurationService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ConfigurationService.class);
 	
-	private NetworkParticipantServiceClient networkParticipantServiceClient;
+	private NetworkParticipantService networkParticipantService;
 	
 	private GeographyService geographyService;
 	
@@ -37,11 +38,12 @@ public class ConfigurationService {
 	private ValidationPlanFactory validationPlanFactory;
 	
 	@Inject
-	public ConfigurationService(NetworkParticipantServiceClient networkParticipantServiceClient,
+	public ConfigurationService(
+			NetworkParticipantServiceImpl networkParticipantService,
 			GeographyService geographyService,
 			CarrierRuleDao carrierRuleDao,
 			ValidationPlanFactory validationPlanFactory) {
-		this.networkParticipantServiceClient = networkParticipantServiceClient;
+		this.networkParticipantService = networkParticipantService;
 		this.geographyService = geographyService;
 		this.carrierRuleDao = carrierRuleDao;
 		this.validationPlanFactory = validationPlanFactory;
@@ -66,8 +68,8 @@ public class ConfigurationService {
 
     public CarrierRule createCarrierRule(InttraPrincipal actor, String carrierId, String ruleName, List<Condition> conditions) {
 
-    	NetworkParticipant carrier = networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(carrierId);
-    	if (carrier == null) {
+    	Optional<NetworkParticipant> carrierOptional = networkParticipantService.getByInttraCompanyId(carrierId);
+    	if (!carrierOptional.isPresent()) {
     		throw new IllegalArgumentException(String.format("No such carrier %s", carrierId));
     	}
 
@@ -108,7 +110,7 @@ public class ConfigurationService {
     		Consumer<String> f;
     		switch (ruleCondition.getTarget()) {
     		case BOOKER_COMPANY_ID:
-    			f = x -> Optional.ofNullable(networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(x))
+    			f = x -> networkParticipantService.getByInttraCompanyId(x)
     			.orElseThrow(() -> new IllegalArgumentException(String.format("No such booker %s", x)));
     			break;
     		case PLACE_OF_RECEIPT_COUNTRY_ID:
