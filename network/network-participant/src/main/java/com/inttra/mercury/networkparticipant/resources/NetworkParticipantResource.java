@@ -40,6 +40,7 @@ import java.util.stream.Stream;
 @Log
 public class NetworkParticipantResource {
     public static final String WILDCARD = "%";
+    public static final String NETWORK_PARTICIPANT_NOT_FOUND_ERROR_MSG = "Network Participant Not Found";
     private final NetworkParticipantService networkParticipantService;
 
     @Inject
@@ -52,7 +53,7 @@ public class NetworkParticipantResource {
     @Path("/{id}")
     public NetworkParticipant getNetworkParticipant(@PathParam("id") int id) {
         return networkParticipantService.getNetworkParticipantById(id)
-                .orElseThrow(() -> new WebApplicationException("Network Participant Not Found", Response.Status.NOT_FOUND));
+                .orElseThrow(() -> new WebApplicationException(NETWORK_PARTICIPANT_NOT_FOUND_ERROR_MSG, Response.Status.NOT_FOUND));
     }
 
     @GET
