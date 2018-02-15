@@ -23,6 +23,7 @@ import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
@@ -51,7 +52,6 @@ public class CustomerResource {
     public static final String COUNT_HEADER = "X-Total-Count";
     public static final int SEARCH_RESULT_LIMIT = 100;
     public static final String SEARCH_RESULT_LIMIT_STR = "" + SEARCH_RESULT_LIMIT;
-    public static final String FIRST_LETTER = "name.first_letter";
 
     private final CustomerService customerService;
     private final CustomerSearchService customerSearchService;
@@ -98,15 +98,14 @@ public class CustomerResource {
     @GET
     @Timed
     @Path("/count")
-    public Response getCount(@QueryParam("groupBy") final CustomerGrouping customerGrouping, @QueryParam("input") final String searchInput) {
+    public Response getCount(@NotNull @QueryParam("groupBy") final CustomerGrouping customerGrouping, @QueryParam("input") final String searchInput) {
         if (customerGrouping == FirstLetter) {
-            List<Bucket> countAggregate = customerSearchService.aggregateByTerms(FIRST_LETTER, searchInput);
+            List<Bucket> countAggregate = customerSearchService.aggregateByNameFirstLetter(searchInput);
             return Response.ok(countAggregate)
                     .header(COUNT_HEADER, String.valueOf(countAggregate.size()))
                     .build();
-        } else {
-            return Response.status(Response.Status.BAD_REQUEST).build();
         }
+        throw new WebApplicationException("Invalid query param groupBy", Response.Status.BAD_REQUEST);
     }
 
     @GET

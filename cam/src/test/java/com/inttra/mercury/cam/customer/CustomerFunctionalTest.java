@@ -403,7 +403,7 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         NODE_RULE.refresh();
 
         //when
-        List<Bucket> buckets = customerSearchService.aggregateByTerms(CustomerResource.FIRST_LETTER, StringUtils.EMPTY);
+        List<Bucket> buckets = customerSearchService.aggregateByNameFirstLetter(StringUtils.EMPTY);
 
         //then
         assertThat(buckets).containsExactly(
@@ -425,7 +425,7 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         NODE_RULE.refresh();
 
         //when
-        List<Bucket> buckets = customerSearchService.aggregateByTerms(CustomerResource.FIRST_LETTER, "co");
+        List<Bucket> buckets = customerSearchService.aggregateByNameFirstLetter("co");
 
         //then
         assertThat(buckets).containsExactly(
