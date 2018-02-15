@@ -1,18 +1,12 @@
 package com.inttra.mercury.cam.forecast.service;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.core.model.RateType;
-import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.excel.forecast.mapper.MultiForecastMapper;
-import com.inttra.mercury.cam.forecast.model.AllocationPreference;
-import com.inttra.mercury.cam.forecast.model.ForecastDetails;
-import com.inttra.mercury.cam.forecast.model.MultiForecast;
-import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -86,24 +80,6 @@ public class ForecastImportServiceTest {
 
         assertThat(importResult.getValidationErrors().get(-1))
                 .contains("User lacks sufficient permissions to create forecasts.");
-    }
-
-    private MultiForecast createValidMultiforecast() {
-        MultiForecast multiForecast = new MultiForecast();
-        multiForecast.setForecasts(singletonList(new WeeklyQuantity(201701, 1)));
-        AllocationPreference allocationPreference = new AllocationPreference();
-        allocationPreference.setRateType(RateType.FAK);
-        multiForecast.setDetails(ForecastDetails.builder()
-                .customerParticipantId(1)
-                .customerName("name")
-                .portOfLoad(new Seaport(1))
-                .portOfDischarge(new Seaport(2))
-                .containerType("22P1")
-                .containerTypeDescription("22P1 description")
-                .comments("commetns...")
-                .allocationPreferences(singletonList(allocationPreference))
-                .build());
-        return multiForecast;
     }
 
     private ExcelWorkbook createFilledWorkbook() {

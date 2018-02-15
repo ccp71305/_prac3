@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.config;
+package com.inttra.mercury.cam.config.ddbmigrations;
 
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.regions.Regions;
@@ -17,24 +17,18 @@ import com.amazonaws.services.dynamodbv2.model.StreamSpecification;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
-import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.clientconfig.ClientConfiguration;
-import com.inttra.mercury.cam.config.ddbmigrations.CustomerAddParentKeyIndexMigration;
-import com.inttra.mercury.cam.config.ddbmigrations.CustomersMigration;
-import com.inttra.mercury.cam.config.ddbmigrations.ForecastDataMigration;
-import com.inttra.mercury.cam.config.ddbmigrations.Migration;
-import com.inttra.mercury.cam.config.ddbmigrations.PortNameSplitMigration;
+import com.inttra.mercury.cam.config.ContainerAllocationConfig;
+import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.model.ContractTracker;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.model.CustomerReference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
-import com.inttra.mercury.config.ParameterStoreConfigTransform;
-import com.inttra.mercury.config.ParameterStoreLookup;
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
@@ -46,7 +40,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static java.util.Arrays.asList;
 import static java.util.stream.Collectors.toMap;
 
 /**
@@ -72,7 +65,6 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
     protected void run(Bootstrap<ContainerAllocationConfig> bootstrap,
                        Namespace namespace, ContainerAllocationConfig config) {
         try {
-            processConfig(config);
             // DynamoDB client
             AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
                     .withRegion(Regions.US_EAST_1)
@@ -82,35 +74,13 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
             final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
 
             final DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(client, prefix);
-            createResources(dynamoDbConfig);
+            Map<String, Boolean> resources = createResources(dynamoDbConfig);
 
-            List<CustomerAddParentKeyIndexMigration> resourceUpdateMigrations = asList(new CustomerAddParentKeyIndexMigration());
-            resourceUpdateMigrations.forEach(migration -> migration.migrate(dynamoDbConfig.getClient(), dynamoDbConfig.createMapper(), dynamoDbConfig));
-
-            //keep migrations until all envs are up to date
-            if (config.isMigrateData()) {
-                final List<Migration> migrations = ImmutableList.of(
-                        new CustomersMigration(config),
-                        PortNameSplitMigration.create(config),
-                        new ForecastDataMigration());
-                for (Migration migration : migrations) {
-                    migration.migrate(client, dynamoDbConfig.createMapper(), dynamoDbConfig);
-                }
-            }
+            log.info("Processed resources: " + resources);
         } catch (Exception e) {
             log.error("Unable to execute Dropwizard command", e);
             throw e;
         }
-    }
-
-    private void processConfig(ContainerAllocationConfig config) {
-        final ParameterStoreConfigTransform parameterStoreConfigTransform = new ParameterStoreConfigTransform(new ParameterStoreLookup());
-        config.getServiceDefinitions().forEach(serviceDefinition -> {
-            String clientId = parameterStoreConfigTransform.apply(serviceDefinition.getClientId());
-            serviceDefinition.setClientId(clientId);
-            String clientSecret = parameterStoreConfigTransform.apply(serviceDefinition.getClientSecret());
-            serviceDefinition.setClientSecret(clientSecret);
-        });
     }
 
     public static Map<String, Boolean> createResources(DynamoDbConfig dynamoDbConfig) {

@@ -20,7 +20,7 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 @Slf4j
 public class AuditService {
 
-    private static final String SYSTEM = "SYSTEM";
+    public static final String SYSTEM = "SYSTEM";
 
     private final Clock clock;
     private final InttraSecurityContext securityContext;

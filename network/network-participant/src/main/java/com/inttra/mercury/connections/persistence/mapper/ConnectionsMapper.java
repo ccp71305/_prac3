@@ -1,8 +1,12 @@
 package com.inttra.mercury.connections.persistence.mapper;
 
 import com.inttra.mercury.connections.model.ConnectionDetails;
-import com.inttra.mercury.connections.model.MigrationCustomer;
-import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.SelectProvider;
 
 import java.util.List;
 
@@ -26,9 +30,6 @@ public interface ConnectionsMapper {
                 "#{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{active}, NOW(), #{lastModifiedBy})"})
     void insert(ConnectionDetails connectionDetails);
 
-    //remove once cam migration is complete
-    List<MigrationCustomer> fetchMigrationCustomers(@Param("from") Integer from,
-                                                    @Param("size") Integer size);
 
     @Delete({"DELETE from Connections where sourceNetworkParticipantId = #{sourceNetworkParticipantId} and targetNetworkParticipantId = #{targetNetworkParticipantId} " +
             "and globalNetworkParticipantId = #{globalNetworkParticipantId} and module = #{module} and type = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}"})

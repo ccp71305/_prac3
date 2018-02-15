@@ -17,7 +17,6 @@ import org.hibernate.validator.constraints.NotBlank;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
-import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.util.List;
@@ -31,13 +30,6 @@ import java.util.List;
 public class ForecastDetails {
 
     final static AllocationPreferenceValidator VALIDATOR = new AllocationPreferenceValidator();
-
-    /**
-     * Customer participant id chosen from connections. Required
-     */
-    @JsonIgnore
-    @Deprecated
-    private int customerParticipantId;
 
     @NotBlank
     private String customerKey;

@@ -11,7 +11,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
-import com.inttra.mercury.cam.config.DynamoTableCommand;
+import com.inttra.mercury.cam.config.ddbmigrations.DynamoTableCommand;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.contract.persistence.ContractTrackerDao;

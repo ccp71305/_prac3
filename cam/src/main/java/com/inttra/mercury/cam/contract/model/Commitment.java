@@ -38,10 +38,6 @@ public class Commitment {
     @Min(ContainerQuantity.MIN)
     private Integer mqcsInTEUs;
 
-    @JsonIgnore
-    @Deprecated
-    private Integer accountId;
-
     @Deprecated
     @JsonIgnore
     private String accountKey;

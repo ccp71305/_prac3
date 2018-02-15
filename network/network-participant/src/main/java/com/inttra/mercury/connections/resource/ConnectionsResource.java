@@ -5,7 +5,10 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
-import com.inttra.mercury.connections.model.*;
+import com.inttra.mercury.connections.model.Connection;
+import com.inttra.mercury.connections.model.ConnectionType;
+import com.inttra.mercury.connections.model.ParticipantConnection;
+import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
@@ -17,9 +20,14 @@ import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.validation.Valid;
-import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
@@ -123,13 +131,6 @@ public class ConnectionsResource {
             validate.forEach(log::info);
             throw new InputValidationException(validate);
         }
-    }
-
-    @GET
-    @Path("/list-customers")
-    public List<MigrationCustomer> getCustomers(@NotNull @Min(0) @QueryParam("from") Integer from,
-                                                @NotNull @Min(1) @QueryParam("size") Integer size) {
-        return connectionSearchService.getCustomers(from, size);
     }
 
     @POST

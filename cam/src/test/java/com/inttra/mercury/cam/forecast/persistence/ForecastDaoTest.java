@@ -185,7 +185,6 @@ public class ForecastDaoTest {
                 .serviceName("A3C ANL")
                 .build();
         forecast.setDetails(ForecastDetails.builder()
-                                    .customerParticipantId(18)
                                     .portOfLoad(Seaport.builder()
                                             .locationId(1234324)
                                             .unlocCode("USNGG")

@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.core.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -15,6 +16,7 @@ import javax.validation.constraints.Min;
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
+@JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Seaport {
     /**
@@ -27,9 +29,6 @@ public class Seaport {
      * Corresponding UNLOC code, optional
      */
     private String unlocCode;
-
-    @Deprecated
-    private String portName;
 
     private int countryId;
 
