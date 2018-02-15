@@ -37,7 +37,7 @@ import java.util.Optional;
  * {@inheritDoc}
  */
 @Singleton
-@Path("/auth")
+@Path("/")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
