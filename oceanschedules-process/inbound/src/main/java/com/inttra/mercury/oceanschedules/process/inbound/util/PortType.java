@@ -1,5 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.inbound.util;
 
+/**
+ * This enum hold the different types of Ports
+ */
 public enum PortType {
 
     PLACE_OF_DELIVERY("Place of Delivery"),

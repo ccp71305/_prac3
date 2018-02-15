@@ -7,6 +7,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
+/**
+ * This class builds all the predicates required on a
+ * port object as per the IG for
+ * oceanschedules inbound EDI
+ */
 public class PortPredicates {
 
     public static Predicate<Port> buildPortValidator() {

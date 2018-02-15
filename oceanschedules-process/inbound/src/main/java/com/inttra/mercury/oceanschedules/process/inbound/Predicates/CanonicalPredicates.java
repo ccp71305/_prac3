@@ -8,6 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
+/**
+ * This class builds all the predicates required on a
+ * canonical schedule object as per the IG for
+ * oceanschedules inbound EDI
+ */
 public class CanonicalPredicates {
 
     public static Predicate<CanonicalSchedule> buildCanonicalScheduleValidator() {

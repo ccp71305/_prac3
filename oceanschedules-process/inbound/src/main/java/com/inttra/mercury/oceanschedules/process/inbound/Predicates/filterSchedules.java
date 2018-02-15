@@ -7,6 +7,11 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+/**
+ * This class filters canonical schedules based on a set of predicates
+ * as per the business rules in the IG for
+ * ocenaschedules inbound EDi
+ */
 public class filterSchedules {
 
     public static List<CanonicalSchedule> filterCanonicalSchedules(List<CanonicalSchedule> canonicalSchedules, Predicate<CanonicalSchedule> canonicalPredicate, Predicate<Port> portPredicate) {

@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 import java.util.List;
 
+/**
+ * Holds a Canonical Schedule Object POJO
+ */
 @Data
 @NoArgsConstructor
 public class CanonicalSchedule implements Serializable {

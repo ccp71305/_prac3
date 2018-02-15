@@ -5,6 +5,9 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
+/**
+ * Holds a Port Object POJO
+ */
 @Data
 @NoArgsConstructor
 public class Port implements Serializable{

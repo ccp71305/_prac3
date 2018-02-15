@@ -16,6 +16,11 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+/**
+ * This class maps the json file to a canonical schedule POJO
+ * and also performs validations as per the business rules in the IG
+ * for oceanschedules inbound EDI
+ */
 public class JsonMapper {
 
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
