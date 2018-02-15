@@ -8,10 +8,16 @@ import com.inttra.mercury.booking.networkservices.connections.model.ConnectionTy
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.model.ModuleType;
+import com.inttra.mercury.util.CollectionSupport;
 
-import java.util.*;
-import java.util.stream.Collectors;
 import javax.inject.Inject;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Interfaces to Mercury services. */
 public class PlatformService {
@@ -59,14 +65,19 @@ public class PlatformService {
         return getOrganizations(String.valueOf(actor.getCompanyId()));
     }
 
-    /** Given an INTTRA ID, return the organization and all children, if any. */
+    /**
+     * Given an INTTRA ID, return the organization and all children, if any.
+     */
     public List<NetworkParticipant> getOrganizations(String inttraId) {
-        return resolveInttraId(inttraId).map(org -> {
-            final List<NetworkParticipant> orgs = new ArrayList<NetworkParticipant>() {{ add(org); }};
-            orgs.addAll(networkParticipantService.getParticipantsByParentId(org.getId()));
-            return orgs;
-        })
-        .orElse(Collections.emptyList());
+        return resolveInttraId(inttraId)
+            .map(org -> {
+                final List<NetworkParticipant> orgs = new ArrayList<NetworkParticipant>() {{
+                    add(org);
+                    addAll(networkParticipantService.getParticipantsByParentId(org.getId()));
+                }};
+                return orgs;
+            })
+            .orElse(Collections.emptyList());
     }
 
     /** Given an alias, resolve it to a network participant. */
