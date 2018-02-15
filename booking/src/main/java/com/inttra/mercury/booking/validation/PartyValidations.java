@@ -17,6 +17,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -149,6 +150,29 @@ public class PartyValidations {
               .build());
     }
 
+    return errors;
+  }
+
+  public List<ValidationError> checkPartyIdAliasForCancel(
+      Contract contract, ValidationContext context) {
+    List<ValidationError> errors = new ArrayList<>();
+    Optional<Party> resolvedParties =
+        context
+            .getResolvedParties()
+            .values()
+            .stream()
+            .filter(p -> p.getPartyId() == null && p.getPartyRole() == Carrier)
+            .findFirst();
+
+    if (resolvedParties.isPresent()) {
+      Optional<TransactionParty> transactionParty =
+          contract
+              .getTransactionParties()
+              .stream()
+              .filter(f -> f.getPartyRole() == Carrier)
+              .findFirst();
+      errors.add(constructResolutionsErrors(transactionParty.get()));
+    }
     return errors;
   }
 
