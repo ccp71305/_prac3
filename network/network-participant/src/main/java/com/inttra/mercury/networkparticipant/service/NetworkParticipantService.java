@@ -22,6 +22,7 @@ import static java.util.Collections.singletonList;
 
 public class NetworkParticipantService {
     public static final String STATUS_ACTIVE = "Active";
+    public static final String ENTITLEMENT_ALREADY_EXISTS_ERROR_MSG = "Entitlement Already Exists";
     private final NetworkParticipantDao networkParticipantDao;
     private final EntitlementsDao entitlementsDao;
 
@@ -139,7 +140,7 @@ public class NetworkParticipantService {
 
         for (Entitlement existingEntitlement : entitlements) {
             if (existingEntitlement.getModule().equals(entitlement.getModule())) {
-                throw new WebApplicationException("Entitlement Already Exists", Response.Status.BAD_REQUEST);
+                throw new WebApplicationException(ENTITLEMENT_ALREADY_EXISTS_ERROR_MSG, Response.Status.BAD_REQUEST);
             }
         }
 
