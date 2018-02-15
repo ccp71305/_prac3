@@ -12,6 +12,8 @@ import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.annotation.security.RolesAllowed;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -50,7 +52,7 @@ public class NetworkParticipantResource {
     @Path("/{id}")
     public NetworkParticipant getNetworkParticipant(@PathParam("id") int id) {
         return networkParticipantService.getNetworkParticipantById(id)
-                .orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+                .orElseThrow(() -> new WebApplicationException("Network Participant Not Found", Response.Status.NOT_FOUND));
     }
 
     @GET
@@ -147,7 +149,8 @@ public class NetworkParticipantResource {
     @Timed
     @Path("/entitlements")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public void addEntitlement(Entitlement entitlement) {
+    public void addEntitlement(@NotNull @Valid Entitlement entitlement) {
+        getNetworkParticipant(entitlement.getNetworkParticipantId());
         networkParticipantService.addEntitlement(entitlement);
     }
 }

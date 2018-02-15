@@ -135,6 +135,14 @@ public class NetworkParticipantService {
     }
 
     public void addEntitlement(Entitlement entitlement) {
+        List<Entitlement> entitlements = getEntitlements(entitlement.getNetworkParticipantId());
+
+        for (Entitlement existingEntitlement : entitlements) {
+            if (existingEntitlement.getModule().equals(entitlement.getModule())) {
+                throw new WebApplicationException("Entitlement Already Exists", Response.Status.BAD_REQUEST);
+            }
+        }
+
         entitlementsDao.addEntitlement(entitlement);
     }
 }
