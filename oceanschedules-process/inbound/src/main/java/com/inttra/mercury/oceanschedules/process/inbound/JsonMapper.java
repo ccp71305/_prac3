@@ -26,7 +26,7 @@ public class JsonMapper {
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-    public static void main(String args[]) throws IOException {
+    public static void getCanonicalObject() throws IOException {
         File file = new File("C:\\hs.json");
         InputStream inputStream = new FileInputStream(file);
         BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream));
