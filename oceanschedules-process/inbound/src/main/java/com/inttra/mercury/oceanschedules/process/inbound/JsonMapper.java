@@ -7,9 +7,9 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.util.EnrichmentProperties;
 
-import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.CanonicalPredicates.*;
-import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.PortPredicates.*;
-import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.filterSchedules.*;
+import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.CanonicalPredicates.buildCanonicalScheduleValidator;
+import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.PortPredicates.buildPortValidator;
+import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.filterSchedules.filterCanonicalSchedules;
 
 import java.io.IOException;
 import java.util.List;
