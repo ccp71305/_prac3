@@ -5,7 +5,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
 import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantQuery;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.model.ModuleType;
@@ -64,10 +63,7 @@ public class PlatformService {
     public List<NetworkParticipant> getOrganizations(String inttraId) {
         return resolveInttraId(inttraId).map(org -> {
             final List<NetworkParticipant> orgs = new ArrayList<NetworkParticipant>() {{ add(org); }};
-            final NetworkParticipantQuery query = NetworkParticipantQuery.builder()
-                    .globalParentId(String.valueOf(org.getId()))
-                    .build();
-            orgs.addAll(networkParticipantService.getNetworkParticipants(query));
+            orgs.addAll(networkParticipantService.getParticipantsByParentId(org.getId()));
             return orgs;
         })
         .orElse(Collections.emptyList());

@@ -79,9 +79,10 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return companyIdToParticipantCache.getValue(inttraCompanyId);
     }
 
+    @Override
     @ExternalCall
     public List<NetworkParticipant> getParticipantsByParentId(Integer networkParticipantId) {
-        NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+        final NetworkParticipantQuery query = NetworkParticipantQuery.builder()
             .globalParentId(String.valueOf(networkParticipantId))
             .build();
         return getNetworkParticipants(query);
