@@ -100,7 +100,7 @@ public class ValidationPlanFactory {
 	
 	void addCarrierRules(List<ValidationRule> rules, ValidationContext context) {
 		Party carrier = context.getCarrier();
-		if (carrier != null) {
+		if (carrier.getPartyId()!=null) {
 			List<CarrierRule> carrierRules = carrierRuleDao.findByCarrierId(carrier.getPartyId());
 			if (carrierRules != null) {
 				Map<String, CarrierRule> activatedRules = new HashMap<String, CarrierRule>();

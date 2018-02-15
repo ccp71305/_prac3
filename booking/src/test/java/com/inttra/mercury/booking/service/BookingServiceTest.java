@@ -158,8 +158,7 @@ public class BookingServiceTest {
 
     @Test
     public void testCreateFromRequestNoChannel() throws Exception {
-        expectedEx.expect(IllegalArgumentException.class);
-        expectedEx.expectMessage("Must specify channel");
+        expectedEx.expect(Exception.class);
 
         User actor = Mockito.mock(User.class);
         BookingRequestContract request = Mockito.mock(BookingRequestContract.class);
