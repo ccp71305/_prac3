@@ -26,14 +26,16 @@ public class JsonMapper {
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-    public static void getCanonicalObject(String responseString) throws IOException {
+    public static List<CanonicalSchedule> getCanonicalObject(String responseString) throws IOException {
         if (responseString != null) {
             CanonicalScheduleWrapper canonicalScheduleWrapper = OBJECT_MAPPER.readValue(responseString, CanonicalScheduleWrapper.class);
             Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalScheduleValidator();
             Predicate<Port> portPredicate = buildPortValidator();
             List<CanonicalSchedule> canonicalSchedules = filterCanonicalSchedules(canonicalScheduleWrapper.getSchedule(), canonicalSchedulePredicate, portPredicate);
             canonicalSchedules.forEach(enrichCanonicalSchedules());
+            return canonicalSchedules;
         }
+        return null;
     }
 
     private static Consumer<CanonicalSchedule> enrichCanonicalSchedules() {
