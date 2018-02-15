@@ -27,7 +27,7 @@ public class OptionalValidationsTest {
 		
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 1);
-		Assert.assertEquals(errors.get(0).getCode(), "ContractOrTariffNumberRequired");
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201202);
 		
 	}
 	
@@ -48,7 +48,7 @@ public class OptionalValidationsTest {
 		
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 1);
-		Assert.assertEquals(errors.get(0).getCode(), "ContractOrTariffNumberRequired");
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201202);
 
 	}
 	

@@ -1,20 +1,20 @@
 package com.inttra.mercury.booking.service;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.util.MessageSupport;
-import org.apache.commons.lang3.StringUtils;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
 import javax.inject.Inject;
 
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import org.apache.commons.lang3.StringUtils;
+
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.validation.PartyValidations;
 
 /** Logic for deriving carrier identity from booking inputs. */
 public class PartyLocator {
 
-  private static final MessageSupport messages = new MessageSupport("PartyValidations");
   private PlatformService platformService;
 
   @Inject
@@ -33,11 +33,11 @@ public class PartyLocator {
       if (party.getPartyRole() == Carrier) {
         Party resolvedParty = resolveCarrierScac(party.getPartyAlias());
         if (resolvedParty == null) {
-          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, "PV-22");
+          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, PartyValidations.ERROR_221036);
         }
         return resolvedParty;
       } else {
-        return resolveAlias(party.getPartyRole(), party.getPartyAlias(), ownerId, "PV-13");
+        return resolveAlias(party.getPartyRole(), party.getPartyAlias(), ownerId, PartyValidations.ERROR_221037);
       }
     }
     return null;

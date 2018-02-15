@@ -13,6 +13,9 @@ import com.inttra.mercury.booking.util.MessageSupport;
 
 public class BookerValidations {
 
+	static final String ERROR_200069 = "200069";
+	static final String ERROR_200065 = "200065";
+	
     private static final MessageSupport messages = new MessageSupport("BookerValidations");
 
     private BookingLocator bookingLocator;
@@ -22,6 +25,8 @@ public class BookerValidations {
         this.bookingLocator = bookingLocator;
     }
 
+    // 200069 -- carrier reference number in the received messages must match
+    // the one in the booking
     public List<ValidationError> carrierReferenceNumberMustMatch(
         Contract contract, ValidationContext context) {
 
@@ -39,12 +44,13 @@ public class BookerValidations {
             && inputCarrierReferenceNumber.equals(bookingCarrierReferenceNumber)) {
             // ok
         } else {
-        	errors.add(ValidationError.builder(messages, "SV-1").build());
+        	errors.add(ValidationError.builder(messages, ERROR_200069).build());
         }
 
         return errors;
     }
 
+    // 200065 -- carrier reference number must be unique
     public List<ValidationError> carrierReferenceNumberMustBeUnique(
         Contract contract, ValidationContext context) throws Exception {
 
@@ -61,7 +67,7 @@ public class BookerValidations {
                     .collect(Collectors.toList())
                     .size()
                     > 0) {
-                    errors.add(ValidationError.builder(messages, "SV-2").build());
+                    errors.add(ValidationError.builder(messages, ERROR_200065).build());
                 }
             }
         }

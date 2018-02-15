@@ -1,14 +1,5 @@
 package com.inttra.mercury.booking.validation;
 
-import com.google.common.base.Strings;
-import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.util.MessageSupport;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -17,12 +8,28 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.util.MessageSupport;
+
 import lombok.NoArgsConstructor;
 
 
 @NoArgsConstructor
 public class HeaderLocationValidations {
-    private static final MessageSupport messages = new MessageSupport("LocationValidations");
+    static final String ERROR_200030 = "200030";
+	static final String ERROR_221020 = "221020";
+	static final String ERROR_200031 = "200031";
+	static final String ERROR_200042 = "200042";
+	static final String ERROR_215020 = "215020";
+	static final String ERROR_221023 = "221023";
+	static final String ERROR_215023 = "215023";
+	private static final MessageSupport messages = new MessageSupport("LocationValidations");
 
     public List<ValidationError> executeHeaderLocationRules(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
@@ -59,7 +66,7 @@ public class HeaderLocationValidations {
             placeOfDelivery = allPlaceOfDelivery.get(0).getGeography().getLocationId();
         }
         if (placeOfReceipt != null && placeOfDelivery != null && placeOfReceipt.equals(placeOfDelivery)) {
-            errors.add(ValidationError.builder(messages, "LV-1")
+            errors.add(ValidationError.builder(messages, ERROR_200031)
             		.placeOfReceipt(placeOfReceipt)
             		.placeOfDelivery(placeOfDelivery)
             		.build()); // XXX capitalization
@@ -74,7 +81,7 @@ public class HeaderLocationValidations {
             if (!(LocationType.ProhibitedTransshipmentLocation == locationType)
                     && !(LocationType.RequestedTransshipmentLocation == locationType)) {
                 if (getLocationTypeCount( contract.getTransactionLocationIdentifiers(), locationType) > 1) {
-                    errors.add(ValidationError.builder(messages, "LV-2")
+                    errors.add(ValidationError.builder(messages, ERROR_221020)
                     		.locationType(locationType.getDescription())
                     		.build());
                 }
@@ -106,14 +113,14 @@ public class HeaderLocationValidations {
     //200030 -- Error Code
     private void placeOfReceiptIsRequired(Contract contract, List<ValidationError> errors) {
         if (getSpecificLocationType(contract.getTransactionLocationIdentifiers(),LocationType.PlaceOfReceipt).isEmpty()) {
-            errors.add(ValidationError.builder(messages, "LV-3").build()); // XXX logic
+            errors.add(ValidationError.builder(messages, ERROR_200030).build());
         }
     }
 
     //200042 -- Error Code
     private void placeOfDeliveryIsRequired(Contract contract, List<ValidationError> errors) {
         if (getSpecificLocationType(contract.getTransactionLocationIdentifiers(),LocationType.PlaceOfDelivery).isEmpty()) {
-            errors.add(ValidationError.builder(messages, "LV-4").build()); // XXX logic
+            errors.add(ValidationError.builder(messages, ERROR_200042).build());
         }
     }
 
@@ -141,7 +148,7 @@ public class HeaderLocationValidations {
                 if ((!locationAdditionalInfo.isPresent()) ||
                         (locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolved())) {
 
-                    String errorKey = locationIdentifier.getIdentifierType() == LocationIdentifierType.UNLOC ? "LV-5" : "LV-6";
+                    String errorKey = locationIdentifier.getIdentifierType() == LocationIdentifierType.UNLOC ? ERROR_215020 : ERROR_221023;
 
                     errors.add(ValidationError.builder(messages, errorKey)
                             .locationType(locationIdentifier.getLocationType().getDescription())
@@ -156,7 +163,7 @@ public class HeaderLocationValidations {
                     .findFirst();
             // If LocationAdditionalInfo is not found Or not resolved.
             if (location.getCountry() != null && locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolvedCountry()) {
-                String errorKey = "LV-7";
+                String errorKey = ERROR_215023;
                 errors.add(ValidationError.builder(messages,errorKey)
                         .locationType(location.getLocationType().getDescription())
                         .identifierValue(location.getCountry().getCountry())

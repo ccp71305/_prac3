@@ -1,19 +1,5 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.util.MessageSupport;
-import org.apache.commons.lang.StringUtils;
-
-import javax.inject.Singleton;
-import java.util.*;
-import java.util.stream.Collectors;
-
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Consignee;
@@ -26,8 +12,52 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Mess
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.SecondAdditionalNotifyParty;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Shipper;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import javax.inject.Singleton;
+
+import org.apache.commons.lang.StringUtils;
+
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.util.MessageSupport;
+
 @Singleton
 public class PartyValidations {
+	public static final String ERROR_215054 = "215054";
+	public static final String ERROR_221030 = "221030";
+	public static final String ERROR_221032 = "221032";
+	public static final String ERROR_200771 = "200771";
+	public static final String ERROR_200773 = "200773";
+	public static final String ERROR_228003 = "228003";
+	public static final String ERROR_215066 = "215066";
+	public static final String ERROR_200407 = "200407";
+	public static final String ERROR_200133 = "200133";
+	public static final String ERROR_200134 = "200134";
+	public static final String ERROR_200137 = "200137";
+	public static final String ERROR_200138 = "200138";
+	public static final String ERROR_200131 = "200131";
+	public static final String ERROR_200130 = "200130";
+	public static final String ERROR_200132 = "200132";
+	public static final String ERROR_200135 = "200135";
+	public static final String ERROR_200140 = "200140";
+	public static final String ERROR_200143 = "200143";
+	public static final String ERROR_221033 = "221033";
+	public static final String ERROR_221037 = "221037";
+	public static final String ERROR_215067 = "215067";
+	public static final String ERROR_221036 = "221036";
+	public static final String ERROR_215053 = "215053";
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
   private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces.
@@ -61,24 +91,24 @@ public class PartyValidations {
 
     if (StringUtils.isNotBlank(contractParty.getPartyId())) {
       if (contractParty.getPartyRole() == Carrier) {
-        return ValidationError.builder(messages, "PV-18")
+        return ValidationError.builder(messages, ERROR_221032)
             .partyRole(contractParty.getPartyRole().getDescription())
             .partyId(contractParty.getPartyId())
             .build();
       } else {
-        return ValidationError.builder(messages, "PV-14")
+        return ValidationError.builder(messages, ERROR_215067)
             .partyRole(contractParty.getPartyRole().getDescription())
             .partyId(contractParty.getPartyId())
             .build();
       }
     } else if (StringUtils.isNotBlank(contractParty.getPartyAlias())) {
       if (contractParty.getPartyRole() == Carrier) {
-        return ValidationError.builder(messages, "PV-22")
+        return ValidationError.builder(messages, ERROR_221036)
             .partyRole(contractParty.getPartyRole().getDescription())
             .partyAlias(contractParty.getPartyAlias())
             .build();
       } else {
-        return ValidationError.builder(messages, "PV-13")
+        return ValidationError.builder(messages, ERROR_221037)
             .partyRole(contractParty.getPartyRole().getDescription())
             .partyAlias(contractParty.getPartyAlias())
             .build();
@@ -93,8 +123,9 @@ public class PartyValidations {
     List<ValidationError> errors = new ArrayList<>();
     List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
     for (PartyRole partyRole : partyRoleWithMoreOccurances) {
-      errors.add(
-          ValidationError.builder(messages, "PV-1").partyRole(partyRole.getDescription()).build());
+      errors.add(ValidationError.builder(messages, ERROR_215054)
+    		  .partyRole(partyRole.getDescription())
+    		  .build());
     }
 
     return errors;
@@ -117,8 +148,9 @@ public class PartyValidations {
     }
 
     for (PartyRole partyRole : partyRoleWithMoreOccurances) {
-      errors.add(
-          ValidationError.builder(messages, "PV-1").partyRole(partyRole.getDescription()).build());
+      errors.add(ValidationError.builder(messages, ERROR_215054)
+    		  .partyRole(partyRole.getDescription())
+    		  .build());
     }
 
     return errors;
@@ -139,23 +171,23 @@ public class PartyValidations {
         .collect(Collectors.toList());
   }
 
-  // Rule - 221030 -- Booker  mandatory check
+  // Rule - 221033 -- Booker  mandatory check
   public List<ValidationError> checkBookerExists(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     List<TransactionParty> parties = contract.getTransactionParties();
     if (parties.stream().noneMatch(f -> f.getPartyRole() == Booker)) {
-      errors.add(ValidationError.builder(messages, "PV-17").build());
+      errors.add(ValidationError.builder(messages, ERROR_221033).build());
     }
     return errors;
   }
 
-  // Rule - 215053 - carrier mandatory check
+  // Rule - 221032 - carrier mandatory check
   public List<ValidationError> checkCarrierExists(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
 
     List<TransactionParty> parties = contract.getTransactionParties();
     if (parties.stream().noneMatch(f -> f.getPartyRole() == Carrier)) {
-      errors.add(ValidationError.builder(messages, "PV-18").build());
+      errors.add(ValidationError.builder(messages, ERROR_221032).build());
     }
     return errors;
   }
@@ -171,7 +203,7 @@ public class PartyValidations {
         parties.stream().filter(f -> f.getPartyRole() == Forwarder).count();
 
     if (shipperCount == 0 && freightForwarderCount == 0) {
-      errors.add(ValidationError.builder(messages, "PV-5").build());
+      errors.add(ValidationError.builder(messages, ERROR_200771).build());
     }
     return errors;
   }
@@ -193,7 +225,7 @@ public class PartyValidations {
       if (shipper != null && forwarder == null) {
         if (StringUtils.isBlank(shipper.getPartyId())
             && StringUtils.isBlank(shipper.getPartyAlias())) {
-          errors.add(ValidationError.builder(messages, "PV-10").build());
+          errors.add(ValidationError.builder(messages, ERROR_200773).build());
           return errors;
         }
       }
@@ -201,7 +233,7 @@ public class PartyValidations {
       if (forwarder != null && shipper == null) {
         if (StringUtils.isBlank(forwarder.getPartyId())
             && StringUtils.isBlank(forwarder.getPartyAlias())) {
-          errors.add(ValidationError.builder(messages, "PV-10").build());
+          errors.add(ValidationError.builder(messages, ERROR_200773).build());
           return errors;
         }
       }
@@ -211,7 +243,7 @@ public class PartyValidations {
             && StringUtils.isBlank(shipper.getPartyAlias())
             && StringUtils.isBlank(forwarder.getPartyId())
             && StringUtils.isBlank(forwarder.getPartyAlias())) {
-          errors.add(ValidationError.builder(messages, "PV-10").build());
+          errors.add(ValidationError.builder(messages, ERROR_200773).build());
           return errors;
         }
       }
@@ -283,10 +315,9 @@ public class PartyValidations {
       Set<PartyRole> acceptedPartyRoles) {
 
     if (!acceptedPartyRoles.contains(transactionParty.getPartyRole())) {
-      errors.add(
-          ValidationError.builder(messages, "PV-19")
-              .partyRole(transactionParty.getPartyRole().getDescription())
-              .build());
+      errors.add(ValidationError.builder(messages, ERROR_228003)
+    		  .partyRole(transactionParty.getPartyRole().getDescription())
+    		  .build());
     }
 
     return errors;
@@ -302,10 +333,9 @@ public class PartyValidations {
         && (transactionParty.getPassThroughCode() == null
             || transactionParty.getPassThroughCode().isEmpty())
         && (transactionParty.getPartyName() == null || transactionParty.getPartyName().isEmpty())) {
-      errors.add(
-          ValidationError.builder(messages, "PV-11")
-              .partyRole(transactionParty.getPartyRole().getDescription())
-              .build());
+      errors.add(ValidationError.builder(messages, ERROR_215066)
+    		  .partyRole(transactionParty.getPartyRole().getDescription())
+    		  .build());
     }
 
     return errors;
@@ -328,7 +358,7 @@ public class PartyValidations {
         errors = checkContactNameExists(errors, contact, party.getPartyRole());
 
         // at least one email/phone/fax should present is name exists
-        errors = checkAnyOneContactExists(errors, contact, party.getPartyRole(), "PV-7");
+        errors = checkAnyOneContactExists(errors, contact, party.getPartyRole(), ERROR_200132);
 
         // name cannot be empty or only '.'
         errors = checkContactName(errors, contact, party.getPartyRole());
@@ -339,7 +369,7 @@ public class PartyValidations {
         // check Email Address Rules
         errors =
             checkEmail(
-                errors, contact.getEmails(), party.getPartyRole(), contact.getName(), "PV-3");
+                errors, contact.getEmails(), party.getPartyRole(), contact.getName(), ERROR_200135);
 
         // check Faxes Rules
         errors = checkFax(errors, contact.getFaxes(), party.getPartyRole(), contact.getName());
@@ -353,12 +383,12 @@ public class PartyValidations {
               .collect(Collectors.toList())) {
 
         // check email exists or not
-        checkAnyOneEmailExists(errors, contact, party.getPartyRole(), "PV-9");
+        checkAnyOneEmailExists(errors, contact, party.getPartyRole(), ERROR_200140);
 
         // check Email Address length is below 512 or not
         errors =
             checkEmail(
-                errors, contact.getEmails(), party.getPartyRole(), contact.getName(), "PV-6");
+                errors, contact.getEmails(), party.getPartyRole(), contact.getName(), ERROR_200143);
       }
     }
     return errors;
@@ -371,24 +401,22 @@ public class PartyValidations {
 
       // Rule 200133 - Party Information Contact Phone Number length cannot exceed 512 characters.
       if (phoneNumber.length() > 512) {
-        errors.add(
-            ValidationError.builder(messages, "PV-2")
-                .partyRole(partyRole.getDescription())
-                .phoneNumber(phoneNumber)
-                .name(name)
-                .actualLength(phoneNumber.length())
-                .build());
+        errors.add(ValidationError.builder(messages, ERROR_200133)
+        		.partyRole(partyRole.getDescription())
+        		.phoneNumber(phoneNumber)
+        		.name(name)
+        		.actualLength(phoneNumber.length())
+        		.build());
       }
 
       // Rule 200134 - Party Information Contact Phone numbers cannot consist entirely of dots ('.')
       // and spaces
       if (phoneNumber.matches(dotRegex)) {
-        errors.add(
-            ValidationError.builder(messages, "PV-8")
-                .partyRole(partyRole.getDescription())
-                .phoneNumber(phoneNumber)
-                .contactName(name)
-                .build());
+        errors.add(ValidationError.builder(messages, ERROR_200134)
+        		.partyRole(partyRole.getDescription())
+        		.phoneNumber(phoneNumber)
+        		.contactName(name)
+        		.build());
       }
     }
     return errors;
@@ -425,24 +453,22 @@ public class PartyValidations {
       // Validation Rule 200137 - Party Information Contact Fax Number length cannot exceed 512
       // characters.
       if (fax.length() > 512) {
-        errors.add(
-            ValidationError.builder(messages, "PV-4")
-                .partyRole(partyRole.getDescription())
-                .faxNumber(fax)
-                .name(name)
-                .actualLength(fax.length())
-                .build());
+        errors.add(ValidationError.builder(messages, PartyValidations.ERROR_200137)
+        		.partyRole(partyRole.getDescription())
+        		.faxNumber(fax)
+        		.name(name)
+        		.actualLength(fax.length())
+        		.build());
       }
 
       // Rule 200138 - Party Information Contact Fax numbers cannot consist entirely of dots ('.')
       // and spaces.
       if (fax.matches(dotRegex)) {
-        errors.add(
-            ValidationError.builder(messages, "PV-21")
-                .partyRole(partyRole.getDescription())
-                .faxNumber(fax)
-                .contactName(name)
-                .build());
+        errors.add(ValidationError.builder(messages, ERROR_200138)
+        		.partyRole(partyRole.getDescription())
+        		.faxNumber(fax)
+        		.contactName(name)
+        		.build());
       }
     }
     return errors;
@@ -493,7 +519,7 @@ public class PartyValidations {
             .getContacts()
             .stream()
             .noneMatch(f -> f.getContactType() == ContactType.NotificationContact)) {
-      errors.add(ValidationError.builder(messages, "PV-15").build());
+      errors.add(ValidationError.builder(messages, ERROR_200407).build());
     }
 
     return errors;
@@ -504,11 +530,10 @@ public class PartyValidations {
   public List<ValidationError> checkContactName(
       List<ValidationError> errors, Contact contact, PartyRole partyRole) {
     if (contact.getName().matches(dotRegex)) {
-      errors.add(
-          ValidationError.builder(messages, "PV-16")
-              .partyRole(partyRole.getDescription())
-              .contactName(contact.getName())
-              .build());
+      errors.add(ValidationError.builder(messages, ERROR_200131)
+    		  .partyRole(partyRole.getDescription())
+    		  .contactName(contact.getName())
+    		  .build());
     }
     return errors;
   }
@@ -522,8 +547,9 @@ public class PartyValidations {
             || contact.getEmails().size() > 0
             || contact.getFaxes().size() > 0)
         && (contact.getName() == null || contact.getName().isEmpty())) {
-      errors.add(
-          ValidationError.builder(messages, "PV-20").partyRole(partyRole.getDescription()).build());
+      errors.add(ValidationError.builder(messages, ERROR_200130)
+    		  .partyRole(partyRole.getDescription())
+    		  .build());
     }
 
     return errors;
