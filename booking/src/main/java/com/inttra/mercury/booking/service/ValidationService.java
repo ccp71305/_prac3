@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -32,8 +34,6 @@ import lombok.extern.slf4j.Slf4j;
 public class ValidationService {
   private static final String INTTRA_ALIAS_OWNER = "1000";
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
-  private static final String ERROR_221032_MESSAGE =
-      messages.resolveMessage(PartyValidations.ERROR_221032, MessageSupport.newELContext());
   private static final String ERROR_221030_MESSAGE =
       messages.resolveMessage(PartyValidations.ERROR_221030, MessageSupport.newELContext());
   private static final String ERROR_215053_MESSAGE =
@@ -148,10 +148,27 @@ public class ValidationService {
         partyLocator.resolveParty(
             partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
 
-    if (partyRole == PartyRole.Booker && resolvedParty == null) {
-      throw new IllegalArgumentException(ERROR_221030_MESSAGE);
+    if (partyRole == PartyRole.Booker
+        && (resolvedParty == null || resolvedParty.getPartyId() == null)) {
+      if (StringUtils.isNotBlank(partyRequestParams.getParty().getPartyId())) {
+        throw new IllegalArgumentException(
+            messages.resolveMessage(
+                PartyValidations.ERROR_221033,
+                MessageSupport.newELContext(
+                    "partyId", partyRequestParams.getParty().getPartyId())));
+      } else {
+        throw new IllegalArgumentException(
+            messages.resolveMessage(
+                PartyValidations.ERROR_221033,
+                MessageSupport.newELContext(
+                    "partyId", partyRequestParams.getParty().getPartyAlias())));
+      }
+
     } else if (partyRole == PartyRole.Carrier && resolvedParty == null) {
-      throw new IllegalArgumentException(ERROR_221032_MESSAGE);
+      throw new IllegalArgumentException(
+          messages.resolveMessage(
+              PartyValidations.ERROR_221032,
+              MessageSupport.newELContext("partyId", partyRequestParams.getParty().getPartyId())));
     }
     return resolvedParty;
   }

@@ -10,13 +10,11 @@ import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.PartyValidations;
 
 /** Logic for deriving carrier identity from booking inputs. */
 public class PartyLocator {
 
-  private static final MessageSupport messages = new MessageSupport("PartyValidations");
   private PlatformService platformService;
 
   @Inject
@@ -31,7 +29,7 @@ public class PartyLocator {
 
     if (StringUtils.isNotBlank(party.getPartyId())) {
       return resolveInttraCompanyId(party.getPartyRole(), party.getPartyId());
-    } else if (StringUtils.isNotBlank(party.getPartyAlias())) { //added if missed condition.
+    } else if (StringUtils.isNotBlank(party.getPartyAlias())) { // added if missed condition.
       if (party.getPartyRole() == Carrier) {
         Party resolvedParty = resolveCarrierScac(party.getPartyAlias());
         if (resolvedParty == null) {
@@ -52,11 +50,7 @@ public class PartyLocator {
       return new SimpleParty(
           partyRole, networkParticipant.getInttraCompanyId(), networkParticipant.getName());
     } else {
-      throw new IllegalArgumentException(
-          messages.resolveMessage(
-              PartyValidations.ERROR_215067,
-              MessageSupport.newELContext(
-                  "partyRole", partyRole.getDescription(), "partyId", inttraCompanyId)));
+      return new SimpleParty(partyRole, null, null);
     }
   }
 
@@ -78,10 +72,7 @@ public class PartyLocator {
       return new SimpleParty(
           partyRole, networkParticipant.getInttraCompanyId(), networkParticipant.getName());
     } else {
-      throw new IllegalArgumentException(
-          messages.resolveMessage(
-              messageKey,
-              MessageSupport.newELContext("partyRole", partyRole.getDescription(), "partyAlias", alias)));
+      return new SimpleParty(partyRole, null, null);
     }
   }
 }

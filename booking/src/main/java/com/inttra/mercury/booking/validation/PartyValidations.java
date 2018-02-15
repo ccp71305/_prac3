@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -25,6 +26,7 @@ import org.apache.commons.lang.StringUtils;
 
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
@@ -59,6 +61,61 @@ public class PartyValidations {
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
   private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces.
+
+  public List<ValidationError> checkPartyIdAlias(Contract contract, ValidationContext context) {
+    List<ValidationError> errors = new ArrayList<>();
+    List<Party> resolvedParties =
+        context
+            .getResolvedParties()
+            .values()
+            .stream()
+            .filter(p -> p.getPartyId() == null)
+            .collect(Collectors.toList());
+    if (resolvedParties != null && resolvedParties.size() > 0) {
+      List<TransactionParty> transactionParties = contract.getTransactionParties();
+      for (Party party : resolvedParties) {
+        errors.add(
+            constructResolutionsErrors(
+                Objects.requireNonNull(
+                    transactionParties
+                        .stream()
+                        .filter(f -> f.getPartyRole() == party.getPartyRole())
+                        .findFirst()
+                        .orElse(null))));
+      }
+    }
+    return errors;
+  }
+
+  private ValidationError constructResolutionsErrors(TransactionParty contractParty) {
+
+    if (StringUtils.isNotBlank(contractParty.getPartyId())) {
+      if (contractParty.getPartyRole() == Carrier) {
+        return ValidationError.builder(messages, ERROR_221032)
+            .partyRole(contractParty.getPartyRole().getDescription())
+            .partyId(contractParty.getPartyId())
+            .build();
+      } else {
+        return ValidationError.builder(messages, ERROR_215067)
+            .partyRole(contractParty.getPartyRole().getDescription())
+            .partyId(contractParty.getPartyId())
+            .build();
+      }
+    } else if (StringUtils.isNotBlank(contractParty.getPartyAlias())) {
+      if (contractParty.getPartyRole() == Carrier) {
+        return ValidationError.builder(messages, ERROR_221036)
+            .partyRole(contractParty.getPartyRole().getDescription())
+            .partyAlias(contractParty.getPartyAlias())
+            .build();
+      } else {
+        return ValidationError.builder(messages, ERROR_221037)
+            .partyRole(contractParty.getPartyRole().getDescription())
+            .partyAlias(contractParty.getPartyAlias())
+            .build();
+      }
+    }
+    return null;
+  }
 
   // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
   public List<ValidationError> checkPartyRoleCountForRequestAmend(
@@ -376,12 +433,13 @@ public class PartyValidations {
 
       // Rule 200135
       if (email.length() > 512) {
-        errors.add(ValidationError.builder(messages, key)
-        		.partyRole(partyRole.getDescription())
-        		.emailAddress(email)
-        		.name(name)
-        		.actualLength(email.length())
-        		.build());
+        errors.add(
+            ValidationError.builder(messages, key)
+                .partyRole(partyRole.getDescription())
+                .emailAddress(email)
+                .name(name)
+                .actualLength(email.length())
+                .build());
       }
     }
     return errors;
@@ -426,10 +484,11 @@ public class PartyValidations {
         && contact.getFaxes().size() == 0
         && contact.getEmails().size() == 0
         && contact.getPhones().size() == 0) {
-      errors.add(ValidationError.builder(messages, key)
-    		  .partyRole(partyRole.getDescription())
-    		  .contactName(contact.getName())
-    		  .build());
+      errors.add(
+          ValidationError.builder(messages, key)
+              .partyRole(partyRole.getDescription())
+              .contactName(contact.getName())
+              .build());
     }
     return errors;
   }
@@ -442,10 +501,11 @@ public class PartyValidations {
     if (contact.getName() != null
         && !contact.getName().isEmpty()
         && contact.getEmails().size() == 0) {
-      errors.add(ValidationError.builder(messages, key)
-    		  .partyRole(partyRole.getDescription())
-    		  .contactName(contact.getName())
-    		  .build());
+      errors.add(
+          ValidationError.builder(messages, key)
+              .partyRole(partyRole.getDescription())
+              .contactName(contact.getName())
+              .build());
     }
     return errors;
   }
