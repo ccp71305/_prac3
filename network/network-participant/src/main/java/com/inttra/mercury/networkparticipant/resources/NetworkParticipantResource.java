@@ -12,6 +12,8 @@ import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.annotation.security.RolesAllowed;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -38,6 +40,7 @@ import java.util.stream.Stream;
 @Log
 public class NetworkParticipantResource {
     public static final String WILDCARD = "%";
+    public static final String NETWORK_PARTICIPANT_NOT_FOUND_ERROR_MSG = "Network Participant Not Found";
     private final NetworkParticipantService networkParticipantService;
 
     @Inject
@@ -50,7 +53,7 @@ public class NetworkParticipantResource {
     @Path("/{id}")
     public NetworkParticipant getNetworkParticipant(@PathParam("id") int id) {
         return networkParticipantService.getNetworkParticipantById(id)
-                .orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+                .orElseThrow(() -> new WebApplicationException(NETWORK_PARTICIPANT_NOT_FOUND_ERROR_MSG, Response.Status.NOT_FOUND));
     }
 
     @GET
@@ -141,5 +144,14 @@ public class NetworkParticipantResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
         return networkParticipantService.getEntitlements(networkParticipantId);
+    }
+
+    @POST
+    @Timed
+    @Path("/entitlements")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void addEntitlement(@NotNull @Valid Entitlement entitlement) {
+        getNetworkParticipant(entitlement.getNetworkParticipantId());
+        networkParticipantService.addEntitlement(entitlement);
     }
 }
