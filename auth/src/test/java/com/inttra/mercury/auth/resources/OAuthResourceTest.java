@@ -131,7 +131,7 @@ public class OAuthResourceTest {
             String authorizationToken = token.getTokenType() + " " + token.getAccessToken();
 
             try {
-                String response = resources.client().target("/auth/sso")
+                String response = resources.client().target("/sso")
                   .queryParam("partner", ODEX)
                       .request().header("Authorization", authorizationToken).get(String.class);
 
@@ -139,7 +139,7 @@ public class OAuthResourceTest {
                 String authKey = response.substring(response.indexOf("authcode=") + 9, response.indexOf("\"}"));
                 authKey = "Bearer " + authKey;
 
-                User validateUserResponse = resources.client().target("/auth/validate-user")
+                User validateUserResponse = resources.client().target("/validate-user")
                       .request().header("Authorization", authKey).get(User.class);
 
                 assertTrue("John".equals(validateUserResponse.getFirstName()));
