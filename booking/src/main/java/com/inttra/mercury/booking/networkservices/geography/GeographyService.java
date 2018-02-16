@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.networkservices.geography;
 
+import io.searchbox.core.Count;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -121,4 +122,20 @@ public class GeographyService {
     		return Optional.empty();
     	}
     }
+
+    @ExternalCall
+    public Optional<Country> getCountryByISOCode(String isoCodeValue){
+        final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
+        params.add("ISOAlpha2",isoCodeValue);
+        // service throws NotFoundException if record doesn't exist
+        try {
+            final List<Country> countryList = client.get(countryDefinition.getUri(), params, new GenericType<List<Country>>(){});
+            return Optional.of(countryList).map(countries -> Optional.ofNullable(countries.get(0))).orElse(null);
+        }
+        catch (NotFoundException e) {
+            return Optional.empty();
+        }
+    }
+
+
 }

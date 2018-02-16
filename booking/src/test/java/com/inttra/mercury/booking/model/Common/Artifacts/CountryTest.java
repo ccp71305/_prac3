@@ -31,7 +31,7 @@ public class CountryTest {
     public void testCountrySize() throws Exception {
         Country country = new Country();
 
-        country.setCountry(TestSupport.genRandomString("", 71));
+        country.setCountryCodeValue(TestSupport.genRandomString("", 71));
         Set<ConstraintViolation<Country>> constraintViolations = validator.validate(country);
         for (ConstraintViolation<Country> constraintViolation : constraintViolations) {
             String key = constraintViolation.getMessageTemplate().replaceAll("(\\{)|(\\})", "");

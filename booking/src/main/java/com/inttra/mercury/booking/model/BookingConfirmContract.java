@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PartyIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
@@ -324,24 +323,6 @@ public class BookingConfirmContract implements Contract {
             this.generalComments = new ArrayList<String>();
         }
         this.generalComments.add(comment);
-    }
-
-    @Override
-    @DynamoDBIgnore
-    @JsonIgnore
-    public List<LocationIdentifier> getTransactionLocationIdentifiers() {
-        if (this.transactionLocations == null) {
-            return null;
-        }
-        return this.transactionLocations
-            .stream()
-            .map(
-                trn ->
-                    new LocationIdentifier(
-                        trn.getLocationType(),
-                        trn.getIdentifierType(),
-                        trn.getIdentifierValue()))
-            .collect(Collectors.toList());
     }
 
     @Override

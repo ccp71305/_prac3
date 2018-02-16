@@ -56,7 +56,8 @@
     "subdivision": "SUBDIVISION_weETahC",
     "country": {
       "countryCodeType": "ISO",
-      "country": "COUNTRY_ajVH3vn"
+      "countryCodeValue": "DE",
+      "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_cq5j4Drm"
   }, {
@@ -72,7 +73,8 @@
     "subdivision": "SUBDIVISION_SjKtkVfK",
     "country": {
       "countryCodeType": "ISO",
-      "country": "COUNTRY_E5670"
+      "countryCodeValue": "DE",
+      "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }, {
@@ -88,7 +90,8 @@
     "subdivision": "SUBDIVISION_SjKtkVfK",
     "country": {
       "countryCodeType": "ISO",
-      "country": "COUNTRY_E5670"
+      "countryCodeValue": "DE",
+      "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }
@@ -115,7 +118,8 @@
         "postalCode": "POSTALCODE_FY",
         "country": {
           "countryCodeType": "ISO",
-          "country": "COUNTRY_w91GuuL"
+          "countryCodeValue": "DE",
+          "countryName": "TEST_CNTRY_NAME"
         }
       },
       "contacts": [{
@@ -140,7 +144,8 @@
       "subdivision": "SUBDIVISION_AyWtaM",
       "country": {
         "countryCodeType": "ISO",
-        "country": "COUNTRY_UvbnEed"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_9Z9uwObJU",
       "locationType": "PlaceOfPayment"
@@ -167,7 +172,8 @@
         "postalCode": "POSTALCODE_xQ4",
         "country": {
           "countryCodeType": "ISO",
-          "country": "COUNTRY_qo2iwtUO"
+          "countryCodeValue": "DE",
+          "countryName": "TEST_CNTRY_NAME"
         }
       },
       "contacts": [{
@@ -192,7 +198,8 @@
       "subdivision": "SUBDIVISION_xN8h5pX",
       "country": {
         "countryCodeType": "ISO",
-        "country": "COUNTRY_zlx7YXp"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_AQXuTJ",
       "locationType": "PlaceOfPayment"
@@ -230,7 +237,8 @@
       "postalCode": "POSTALCODE_dQ",
       "country": {
         "countryCodeType": "ISO",
-        "country": "DE"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       }
     },
     "contacts": [{
@@ -278,7 +286,8 @@
       "postalCode": "POSTALCODE_dQ",
       "country": {
         "countryCodeType": "ISO",
-        "country": "DE"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       }
     },
     "contacts": [{
@@ -326,7 +335,8 @@
       "postalCode": "POSTALCODE_dQ",
       "country": {
         "countryCodeType": "ISO",
-        "country": "DE"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       }
     },
     "contacts": [{
@@ -367,7 +377,8 @@
     "lloydsCode": "LLOYDSCODE_rb6vdeXdv",
     "vesselFlagCountry": {
       "countryCodeType": "ISO",
-      "country": "COUNTRY_MD052oeW3"
+      "countryCodeValue": "DE",
+      "countryName": "TEST_CNTRY_NAME"
     },
     "serviceName": "SERVICENAME_EOJEATiyI",
     "conveyanceNumber": "CONVEYANCENUMBER_UqGWcF",
@@ -383,7 +394,8 @@
       "subdivision": "SUBDIVISION_7O5z9p",
       "country": {
         "countryCodeType": "ISO",
-        "country": "COUNTRY_gyfpOa"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_gYVIks0"
     },
@@ -399,7 +411,8 @@
       "subdivision": "SUBDIVISION_ZVtrn",
       "country": {
         "countryCodeType": "ISO",
-        "country": "COUNTRY_4NnFvt"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_FhhkQE"
     }
@@ -413,7 +426,8 @@
     "lloydsCode": "LLOYDSCODE_Jbzcsa",
     "vesselFlagCountry": {
       "countryCodeType": "ISO",
-      "country": "COUNTRY_YuX3Qcl"
+      "countryCodeValue": "DE",
+      "countryName": "TEST_CNTRY_NAME"
     },
     "serviceName": "SERVICENAME_GYcijQMI",
     "conveyanceNumber": "CONVEYANCENUMBER_ehdO5K",
@@ -429,7 +443,8 @@
       "subdivision": "SUBDIVISION_LoMMJz",
       "country": {
         "countryCodeType": "ISO",
-        "country": "COUNTRY_Quh8J"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_85sPuq"
     },
@@ -445,7 +460,8 @@
       "subdivision": "SUBDIVISION_7hzMH4",
       "country": {
         "countryCodeType": "ISO",
-        "country": "COUNTRY_yCR0zgDK1"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_2dtC0g9Xu"
     }
@@ -673,7 +689,8 @@
             "postalCode": "POSTALCODE_BM",
             "country": {
               "countryCodeType": "ISO",
-              "country": "COUNTRY_7GgqLl"
+              "countryCodeValue": "DE",
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -721,7 +738,8 @@
             "postalCode": "POSTALCODE_7n",
             "country": {
               "countryCodeType": "ISO",
-              "country": "COUNTRY_mm9FP2GFn"
+              "countryCodeValue": "DE",
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -827,7 +845,8 @@
             "postalCode": "POSTALCODE_5W",
             "country": {
               "countryCodeType": "ISO",
-              "country": "COUNTRY_6r7IaTF51"
+              "countryCodeValue": "DE",
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -875,7 +894,8 @@
             "postalCode": "POSTALCODE_IC",
             "country": {
               "countryCodeType": "ISO",
-              "country": "COUNTRY_bi0zx"
+              "countryCodeValue": "DE",
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{

@@ -31,8 +31,7 @@ public class LocationAdditionalInfo {
         }
     }
     public boolean isResolvedCountry(){
-        if(this.getLocationType() != null
-                && this.country != null
+        if(this.country != null
                 && this.country.getId() != null) {
             return true;
         }

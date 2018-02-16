@@ -8,7 +8,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
@@ -292,23 +291,6 @@ public class BookingRequestContract implements Contract {
             this.transactionLocations = new ArrayList<Location>();
         }
         this.transactionLocations.add(transactionLocation);
-    }
-
-    @JsonIgnore
-    @DynamoDBIgnore
-    public List<LocationIdentifier> getTransactionLocationIdentifiers() {
-        if (this.transactionLocations == null) {
-            return null;
-        }
-        return this.transactionLocations
-            .stream()
-            .map(
-                trn ->
-                    new LocationIdentifier(
-                        trn.getLocationType(),
-                        trn.getIdentifierType(),
-                        trn.getIdentifierValue()))
-            .collect(Collectors.toList());
     }
 
     @Override
