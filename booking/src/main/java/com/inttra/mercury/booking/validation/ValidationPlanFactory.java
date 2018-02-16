@@ -81,6 +81,7 @@ public class ValidationPlanFactory {
 
 		if(contract instanceof CancelMessage){
             rules.add(partyValidations::checkPartyRoleCountForCancel);
+			rules.add(partyValidations::checkPartyIdAliasForCancel);
             rules.add(carrierValidations::bookingMustExist);
             rules.add(partyValidations::checkParties);
         }
