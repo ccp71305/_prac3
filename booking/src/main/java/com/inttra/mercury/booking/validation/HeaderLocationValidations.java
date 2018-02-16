@@ -89,12 +89,12 @@ public class HeaderLocationValidations {
     }
 
     private long getLocationTypeCount(List<Location> locationList, LocationType locationType) {
-        return locationList.stream().filter(p -> p.getLocationType().equals(locationType)).count();
+        return locationList.stream().filter(p -> locationType.equals(p.getLocationType())).count();
     }
 
     private List<Location> getSpecificLocationType(List<Location> locationList, LocationType locationType) {
         return locationList.stream()
-                .filter(p -> p.getLocationType() != null && p.getLocationType().equals(locationType))
+                .filter(p -> locationType.equals(p.getLocationType()))
                 .collect(Collectors.toList());
     }
 

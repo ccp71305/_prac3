@@ -130,7 +130,7 @@ public class GeographyService {
         // service throws NotFoundException if record doesn't exist
         try {
             final List<Country> countryList = client.get(countryDefinition.getUri(), params, new GenericType<List<Country>>(){});
-            return Optional.ofNullable(countryList.stream().findFirst().orElse(null));
+            return countryList != null ? countryList.stream().findFirst() : Optional.empty();
         }
         catch (NotFoundException e) {
             return Optional.empty();
