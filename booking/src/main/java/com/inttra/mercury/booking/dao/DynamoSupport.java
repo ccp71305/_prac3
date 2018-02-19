@@ -20,7 +20,7 @@ public final class DynamoSupport {
 
     public static final DynamoDBMapper newMapper(AmazonDynamoDB client,
                                                  BookingConfig bookingConfig) {
-        return newMapper(client, bookingConfig.getEnvironment());
+        return newMapper(client, bookingConfig.getDynamoDbConfig().getEnvironment());
     }
 
     public static final DynamoDBMapper newMapper(AmazonDynamoDB client, String environment) {
@@ -44,7 +44,7 @@ public final class DynamoSupport {
     }
 
     public static final AmazonDynamoDB newClient(BookingConfig bookingConfig) {
-        return newClient(bookingConfig.getRegionEndpoint(), bookingConfig.getSigningRegion());
+        return newClient(bookingConfig.getDynamoDbConfig().getRegionEndpoint(), bookingConfig.getDynamoDbConfig().getSigningRegion());
     }
 
     public static final AmazonDynamoDB newClient() {
