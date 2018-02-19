@@ -45,7 +45,8 @@
       "postalCode": "POSTALCODE_dQ",
       "country": {
         "countryCodeType": "ISO",
-        "country": "DE"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       }
     },
     "contacts": [{
@@ -81,7 +82,8 @@
       "postalCode": "POSTALCODE_dQ",
       "country": {
         "countryCodeType": "ISO",
-        "country": "DE"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       }
     },
     "contacts": [{
@@ -117,7 +119,8 @@
       "postalCode": "POSTALCODE_dQ",
       "country": {
         "countryCodeType": "ISO",
-        "country": "DE"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       }
     },
     "contacts": [{

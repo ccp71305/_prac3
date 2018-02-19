@@ -14,6 +14,8 @@ import javax.validation.constraints.Size;
 public class Country {
     private String countryCodeType;
 
+    private String countryCodeValue;
+
     @Size(max = 70)
-    private String country;
+    private String countryName;
 }
