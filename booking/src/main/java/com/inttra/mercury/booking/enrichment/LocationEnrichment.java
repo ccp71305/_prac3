@@ -1,22 +1,20 @@
 package com.inttra.mercury.booking.enrichment;
 
-import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-
-import javax.inject.Inject;
-
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.service.PlatformService;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import javax.inject.Inject;
 
 public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
 
@@ -59,14 +57,11 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
     }
 
     private Optional<Country> getCountry(Location location){
-        Optional<com.inttra.mercury.booking.model.Common.Artifacts.Country> requestCountry = Optional.of(location).map(Location::getCountry);
-        if(requestCountry.isPresent()){
-            if(requestCountry.get().getCountryCodeType().equalsIgnoreCase(CountryCodeType.ISO.toString())){
-                return geographyService.getCountryByISOCode(requestCountry.get().getCountryCodeValue());
-            }
-        }
+         return Optional.of(location)
+            .map(Location::getCountry)
+            .filter(country -> CountryCodeType.ISO.toString().equalsIgnoreCase(country.getCountryCodeType()))
+            .flatMap(country -> geographyService.getCountryByISOCode(country.getCountryCodeValue()));
 
-        return Optional.empty();
     }
 
     private Optional<Geography> getGeography(Location location, Integer ownerId) {
