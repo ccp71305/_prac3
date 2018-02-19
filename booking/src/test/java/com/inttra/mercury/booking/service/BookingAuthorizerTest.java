@@ -8,6 +8,7 @@ import org.testng.annotations.Test;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
@@ -37,7 +38,7 @@ public class BookingAuthorizerTest {
     }
 
     @Test(
-        expectedExceptions = SecurityException.class,
+        expectedExceptions = AuthorizationException.class,
         expectedExceptionsMessageRegExp = "'.* is not setup to submit bookings to .*"
     )
     public void testBookingRelationshipBetweenPartiesDoesNotExist() {
@@ -109,7 +110,7 @@ public class BookingAuthorizerTest {
     }
 
     @Test(
-        expectedExceptions = SecurityException.class,
+        expectedExceptions = AuthorizationException.class,
         expectedExceptionsMessageRegExp = ".* is not authorized to amend this booking\\."
     )
     public void testAmendNotCounterParty() {
@@ -164,7 +165,7 @@ public class BookingAuthorizerTest {
     }
 
     @Test(
-        expectedExceptions = SecurityException.class,
+        expectedExceptions = AuthorizationException.class,
         expectedExceptionsMessageRegExp = ".* is not authorized to cancel this booking\\."
     )
     public void testCancelNotCounterParty() {

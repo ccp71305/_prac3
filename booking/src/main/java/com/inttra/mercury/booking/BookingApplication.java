@@ -14,6 +14,7 @@ import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.CreateTables;
 import com.inttra.mercury.booking.dao.DeleteTables;
+import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingResource;
 import com.inttra.mercury.booking.resources.ConfigurationResource;
@@ -60,9 +61,9 @@ public class BookingApplication {
                 }
             });
         exceptionMappers.add(
-            new BookingExceptionMapper<SecurityException>() {
+            new BookingExceptionMapper<AuthorizationException>() {
                 @Override
-                public Response toResponse(SecurityException e) {
+                public Response toResponse(AuthorizationException e) {
                     return genericToResponse(e, javax.ws.rs.core.Response.Status.FORBIDDEN);
                 }
             });
