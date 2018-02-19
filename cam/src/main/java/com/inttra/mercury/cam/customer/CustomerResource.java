@@ -4,11 +4,13 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.exceptions.NoInttraPrincipalInContextException;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.Bucket;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.model.CustomerAssociations;
 import com.inttra.mercury.cam.customer.model.CustomerGrouping;
+import com.inttra.mercury.cam.customer.service.CannotEditCustomerException;
 import com.inttra.mercury.cam.customer.service.CustomerImportService;
 import com.inttra.mercury.cam.customer.service.CustomerSearchService;
 import com.inttra.mercury.cam.customer.service.CustomerService;
@@ -79,6 +81,23 @@ public class CustomerResource {
         }
     }
 
+    @PUT
+    @Timed
+    @RolesAllowed({"CONNECTION_EDIT"})
+    @Path("/{customerKey}")
+    public Customer updateCustomer(@PathParam("customerKey") String customerKey, @Valid Customer customer) {
+        try {
+            customer.setCustomerKey(customerKey);
+            return customerService.updateCustomer(customer);
+        } catch (CustomerNotFoundException e) {
+            throw new NotFoundException(e);
+        } catch (CannotEditCustomerException e) {
+            throw new BadRequestException(e);
+        } catch (StaleDataException e) {
+            throw new WebApplicationException(e, Response.Status.CONFLICT);
+        }
+    }
+
     @GET
     @Timed
     public Response getCustomers(@QueryParam("input") final String input,
@@ -141,14 +160,6 @@ public class CustomerResource {
     @Path("/{customerKey}/associations")
     public CustomerAssociations getAssociations(@PathParam("customerKey") String customerKey) {
         return customerService.getAssociations(customerKey);
-    }
-
-    @PUT
-    @Timed
-    @Path("/{customerKey}")
-    @RolesAllowed({"CONNECTION_EDIT"})
-    public Customer editCustomer(@Valid Customer customer) {
-        return customer;
     }
 
     @DELETE

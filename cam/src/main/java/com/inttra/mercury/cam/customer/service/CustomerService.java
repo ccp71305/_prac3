@@ -1,9 +1,12 @@
 package com.inttra.mercury.cam.customer.service;
 
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
+import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -25,6 +28,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 import static com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient.getGlobalParticipantId;
+import static org.apache.commons.lang3.ObjectUtils.notEqual;
 
 @Singleton
 public class CustomerService {
@@ -79,6 +83,51 @@ public class CustomerService {
                 ElasticSearchIndex.CUSTOMER.getIndexType(),
                 customer);
         return customer;
+    }
+
+    public Customer updateCustomer(Customer customer) {
+        Optional<Customer> optionalExistingCustomer = getByKey(customer.getCustomerKey());
+
+        Customer existingCustomer = optionalExistingCustomer.orElseThrow(() -> new CustomerNotFoundException("Customer does not exist"));
+
+        validateCustomerUpdate(customer, existingCustomer);
+
+        Audit audit = auditService.generateAudit(existingCustomer);
+        customer.setAudit(audit);
+
+        try {
+            Customer savedCustomer = customerDao.save(customer);
+            elasticSearchRepository.submit(
+                    ElasticSearchIndex.CUSTOMER.getIndexName(),
+                    ElasticSearchIndex.CUSTOMER.getIndexType(),
+                    customer);
+            return savedCustomer;
+
+        } catch (ConditionalCheckFailedException ex) {
+            throw new StaleDataException("Customer has been modified in the meantime.");
+        }
+    }
+
+    private void validateCustomerUpdate(Customer customerUpdate, Customer existingCustomer) {
+        CustomerAssociations associations = getAssociations(customerUpdate.getCustomerKey());
+
+        if (associations.isManaging()) {
+            throw new CannotEditCustomerException("This Customer cannot be edited because it is a Global Parent with at least one child.");
+        }
+
+        if (notEqual(customerUpdate.getAlias(), existingCustomer.getAlias())) {
+            if (associations.isReferenced()) {
+                throw new CannotEditCustomerException("Alias cannot be changed because it was referenced");
+            } else {
+                Optional<Customer> customerOptional = customerDao.findByAlias(customerUpdate.getAliasKey());
+                if (customerOptional.isPresent()) {
+                    Customer customerWithSameAlias = customerOptional.get();
+                    if (notEqual(customerWithSameAlias.getCustomerKey(), customerUpdate.getCustomerKey())) {
+                        throw new CannotEditCustomerException("Alias must be unique");
+                    }
+                }
+            }
+        }
     }
 
     private void checkGeoLocation(Address address) {
