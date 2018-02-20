@@ -2,6 +2,8 @@ package com.inttra.mercury.cam.excel;
 
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.validation.ContainerQuantity;
+import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDate;
@@ -89,6 +91,38 @@ public final class ExcelDataParseUtil {
         try {
             return Optional.of(RateType.valueOf(trim(rateTypeRaw)));
         } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
+    public static Optional<Integer> getMqc(String mqcRaw, List<String> errors) {
+        if (StringUtils.isBlank(mqcRaw)) {
+            return Optional.empty();
+        }
+        try {
+            Integer mqc = Integer.parseInt(mqcRaw);
+            if (mqc < ContainerQuantity.MIN || mqc > ContainerQuantity.MAX) {
+                errors.add(ErrorMessages.CONTAINER_QUANTITY_INVALID);
+                return Optional.empty();
+            }
+            return Optional.of(mqc);
+        } catch (Exception e) {
+            errors.add(ErrorMessages.CONTAINER_QUANTITY_INVALID);
+            return Optional.empty();
+        }
+    }
+
+    public static Optional<LocalDate> getLocalDate(Cell cell, String errorFormat, List<String> errors) {
+        if (cell == null) {
+            return Optional.empty();
+        }
+        try {
+            if (cell.isNumber() && StringUtils.isNotBlank(cell.getV())) {
+                return Optional.of(ExcelDateConverter.getLocalDate(Double.parseDouble(cell.getV())));
+            }
+            return Optional.ofNullable(ExcelDataParseUtil.toLocalDate(cell.getW()));
+        } catch (Exception exception) {
+            errors.add(String.format(errorFormat, cell.getW()));
             return Optional.empty();
         }
     }

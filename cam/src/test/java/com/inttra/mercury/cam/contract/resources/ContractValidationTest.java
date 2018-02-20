@@ -269,7 +269,7 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError("commitments[0].accountListValid", "Term accounts not valid for given RateType."));
+        assertThat(validationErrors).contains(new ValidationError("commitments[0].accountListValidIfFAK", "Invalid contract term. FAK rate cannot be associated with Term Account Alias values."));
     }
 
     @Test
@@ -309,8 +309,8 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
                         "commitmentListWithOnlyOneFak",
                         "A contract can contain only one FAK term."),
                 new ValidationError(
-                        "commitments[1].accountListValid",
-                        "Term accounts not valid for given RateType.")
+                        "commitments[1].accountListValidIfNAC",
+                        "Invalid contract term. NAC rate needs to be associated with Term Account Alias values.")
         );
     }
 

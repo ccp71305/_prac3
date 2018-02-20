@@ -52,11 +52,19 @@ public class Commitment {
 
     @JsonIgnore
     @DynamoDBIgnore
-    @ValidationMethod(message = "Term accounts not valid for given RateType.")
-    public boolean isAccountListValid() {
+    @ValidationMethod(message = "Invalid contract term. NAC rate needs to be associated with Term Account Alias values.")
+    public boolean isAccountListValidIfNAC() {
         if (rateType == RateType.NAC) {
             return !CollectionUtils.isNullOrEmpty(accounts) && accounts.stream().allMatch(Objects::nonNull);
-        } else if (rateType == RateType.FAK) {
+        }
+        return true;
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    @ValidationMethod(message = "Invalid contract term. FAK rate cannot be associated with Term Account Alias values.")
+    public boolean isAccountListValidIfFAK() {
+        if (rateType == RateType.FAK) {
             return CollectionUtils.isNullOrEmpty(accounts);
         }
         return true;

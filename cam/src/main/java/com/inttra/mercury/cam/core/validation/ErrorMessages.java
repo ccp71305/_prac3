@@ -35,4 +35,5 @@ public interface ErrorMessages {
     String CONTROLLING_BRANCH_ALIAS_INVALID = "Controlling Branch Alias is invalid.";
     String PARENT_CUSTOMER_ALIAS_INVALID = "Global Parent Alias is invalid.";
     String INCORRECT_WORKSHEET = "Invalid template.";
+    String BOTH_MQCS_PROVIDED = "Contract MQC and Term MQC values provided. A contract cannot be imported with both.";
 }
