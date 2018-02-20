@@ -78,7 +78,7 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       Alias alias = new Alias();
       alias.setRefId(networkLocationID2);
 
-      Mockito.when(platformService.resolveInttraId(Mockito.eq(partyID))).thenReturn(networkParticipant);
+      Mockito.when(platformService.resolveInttraId(Mockito.eq(partyID))).thenReturn(Optional.of(networkParticipant));
       Mockito.when(geographyService.getByLocationCode(Mockito.eq(uncLocationCode))).thenReturn(Optional.of(geography1));
       Mockito.when(geographyService.getByAlias(Mockito.eq(partnerAlias), Mockito.eq(networkParticipant.getId()))).thenReturn(Optional.of(alias));
       Mockito.when(geographyService.getGeographyById(Mockito.eq(networkLocationID2))).thenReturn(Optional.of(geography2));

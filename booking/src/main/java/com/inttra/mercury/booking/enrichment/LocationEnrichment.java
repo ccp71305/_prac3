@@ -30,30 +30,25 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
 
     @Override
     public List<LocationAdditionalInfo> enrichTransactionLocation(Contract contract, String ownerInttraCompanyId) {
-
-    	// Get networkParticipantID
-        NetworkParticipant networkParticipant =
+        // Get networkParticipantID
+        Optional<NetworkParticipant> networkParticipantOptional =
             platformService.resolveInttraId(ownerInttraCompanyId);
-
-        if (contract.getTransactionLocations() != null && networkParticipant != null) {
-        	return enrichTransactionLocation(contract.getTransactionLocations(), networkParticipant.getId());
-        } else {
-        	return Collections.emptyList();
-        }
-        
+        return networkParticipantOptional
+            .map(networkParticipant ->
+                enrichTransactionLocation(contract.getTransactionLocations(), networkParticipantOptional.get().getId()))
+            .orElse(Collections.emptyList());
     }
-    
+
     List<LocationAdditionalInfo> enrichTransactionLocation(List<Location> locs, Integer ownerId) {
-
-    	List<LocationAdditionalInfo> additional = new ArrayList<LocationAdditionalInfo>();
-
-    	for (Location loc : locs) {
-    		Optional<Geography> geo = getGeography(loc, ownerId);
-    		Optional<Country> country = getCountry(loc);
-            additional.add(new LocationAdditionalInfo(loc.getLocationType(), geo.orElse(null), country.orElse(null),loc.getIdentifierValue()));
-    	}
-    	
-    	return additional;
+        List<LocationAdditionalInfo> additional = new ArrayList<>();
+        if (locs != null) {
+            for (Location loc : locs) {
+                Optional<Geography> geo = getGeography(loc, ownerId);
+                Optional<Country> country = getCountry(loc);
+                additional.add(new LocationAdditionalInfo(loc.getLocationType(), geo.orElse(null), country.orElse(null), loc.getIdentifierValue()));
+            }
+        }
+        return additional;
     }
 
     private Optional<Country> getCountry(Location location){
