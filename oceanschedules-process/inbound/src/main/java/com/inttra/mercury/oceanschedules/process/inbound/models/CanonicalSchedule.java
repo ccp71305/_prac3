@@ -16,6 +16,8 @@ public class CanonicalSchedule implements Serializable {
     private String interchangeTimestamp;
     private String actionType;
     private String scacCode;
+    private String networkParticipantId;
+    private String carrierId;
     private String conveyanceReferenceNumber;
     private String vesselOwner;
     private String lloydsNumber;

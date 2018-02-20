@@ -19,11 +19,16 @@ public class PortPredicates {
         predicateList.add(isPortTypePresent());
         predicateList.add(isUnLocCodePresent());
         predicateList.add(isDatePresent());
+        predicateList.add(isPortTypeValid());
         return predicateList.stream().reduce(Predicate::and).orElse(p -> false);
     }
 
     private static Predicate<Port> isPortTypePresent() {
         return p -> !p.getPortType().isEmpty();
+    }
+
+    private static Predicate<Port> isPortTypeValid() {
+        return p -> testPortValid(p);
     }
 
     private static Predicate<Port> isUnLocCodePresent() {
@@ -36,11 +41,18 @@ public class PortPredicates {
 
     private static Boolean testDate(Port p) {
         if ((p.getPortType().equalsIgnoreCase(PortType.PLACE_OF_DELIVERY.getAttribute())) || (p.getPortType().equalsIgnoreCase(PortType.PORT_OF_DISCHARGE.getAttribute()))) {
-            return !p.getActualArrivalTimestamp().isEmpty() || !p.getEstimatedArrivalTimestamp().isEmpty();
+            return !p.getArrivalDate().isEmpty();
         }
         if ((p.getPortType().equalsIgnoreCase(PortType.PLACE_OF_RECEIPT.getAttribute())) || (p.getPortType().equalsIgnoreCase(PortType.PORT_OF_LOADING.getAttribute()))) {
-            return !p.getActualDepartureTimestamp().isEmpty() || !p.getEstimatedDepartureTimestamp().isEmpty();
+            return !p.getDepartureDate().isEmpty();
         }
         return false;
+    }
+
+    private static Boolean testPortValid(Port p) {
+        return p.getPortType().equalsIgnoreCase(PortType.PLACE_OF_DELIVERY.getAttribute()) ||
+                p.getPortType().equalsIgnoreCase(PortType.PORT_OF_LOADING.getAttribute()) ||
+                p.getPortType().equalsIgnoreCase(PortType.PLACE_OF_RECEIPT.getAttribute()) ||
+                p.getPortType().equalsIgnoreCase(PortType.PORT_OF_DISCHARGE.getAttribute());
     }
 }

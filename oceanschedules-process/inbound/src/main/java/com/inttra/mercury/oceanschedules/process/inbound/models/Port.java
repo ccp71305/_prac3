@@ -4,6 +4,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * Holds a Port Object POJO
@@ -13,11 +14,13 @@ import java.io.Serializable;
 public class Port implements Serializable{
     private String portType;
     private String unLocCode;
+    private String locationId;
     private String name;
-    private String estimatedDepartureTimestamp;
-    private String actualDepartureTimestamp;
-    private String estimatedArrivalTimestamp;
-    private String actualArrivalTimestamp;
+    private String departureDate;
+    private Boolean departureDateActual;
+    private String arrivalDate;
+    private Boolean arrivalDateActual;
+    private List<Dates> dates;
 }
 
 
