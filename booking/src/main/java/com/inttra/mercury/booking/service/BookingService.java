@@ -280,7 +280,7 @@ public class BookingService {
                 BookingState.calcTransition(
                         booking.calcState(), PartyRole.Carrier_CounterParty, contract.getBookingStateValue());
         BookingResult bookingResult = update(contract, context, to.get(), channel);
-        initiateOutbound(contract,context);
+        initiateOutbound(contract,context,bookingResult);
         return bookingResult;
     }
     
@@ -308,7 +308,7 @@ public class BookingService {
             return ignore(BookingState.CANCEL, booking);
         } else {
             BookingResult bookingResult = update(contract, context, to.get(), channel);
-            initiateOutbound(contract,context);
+            initiateOutbound(contract,context,bookingResult);
             return bookingResult;
         }
     }
@@ -349,23 +349,26 @@ public class BookingService {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
         BookingResult bookingResult =  create(contract, context, BookingState.REQUEST, channel);
-        initiateOutbound(contract, context);
+        initiateOutbound(contract, context,bookingResult);
         return bookingResult;
     }
 
-    private void initiateOutbound(Contract contract, ValidationContext context){
+    private void initiateOutbound(Contract contract, ValidationContext context,BookingResult bookingResult){
         try {
-            outboundService.processBookingOutbound(contract, getEnrichedAttributes(context));
+            if(bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+                outboundService.processBookingOutbound(contract, getEnrichedAttributes(context,bookingResult));
+            }
         }
         catch (Exception ex){
             log.error(ex.getMessage());
         }
     }
 
-    private EnrichedAttributes getEnrichedAttributes(ValidationContext context){
+    private EnrichedAttributes getEnrichedAttributes(ValidationContext context,BookingResult bookingResult){
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.setTransactionLocationInfoList(context.getTransactionLocationAddInfoList().stream().collect(Collectors.toList()));
         enrichedAttributes.setTransactionPartyList(context.getResolvedParties().entrySet().stream().map(entry -> entry.getValue()).collect(Collectors.toList()));
+        enrichedAttributes.setInttraReference(bookingResult.getBooking().getBookingId());
         return enrichedAttributes;
     }
 

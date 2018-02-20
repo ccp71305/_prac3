@@ -26,6 +26,9 @@ public class EnrichmentService {
 
         // TransactionLocation enrichment.
         locationEnrichment.enrichTransactionLocations(contract,enrichedAttributes,carrier);
+
+        // set inttraReference
+        contract.setInttraReference(enrichedAttributes.getInttraReference());
     }
 
 }
