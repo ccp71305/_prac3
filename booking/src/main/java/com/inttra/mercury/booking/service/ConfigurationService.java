@@ -68,8 +68,8 @@ public class ConfigurationService {
 
     public CarrierRule createCarrierRule(InttraPrincipal actor, String carrierId, String ruleName, List<Condition> conditions) {
 
-    	Optional<NetworkParticipant> carrierOptional = networkParticipantService.getByInttraCompanyId(carrierId);
-    	if (!carrierOptional.isPresent()) {
+    	Optional<NetworkParticipant> carrier = networkParticipantService.getByInttraCompanyId(carrierId);
+    	if (!carrier.isPresent()) {
     		throw new IllegalArgumentException(String.format("No such carrier %s", carrierId));
     	}
 
