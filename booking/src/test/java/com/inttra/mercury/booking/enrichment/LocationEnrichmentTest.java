@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.enrichment;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import java.util.List;
@@ -15,7 +16,6 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
@@ -35,13 +35,17 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
 
       String uncLocationCode = "ABC123";
       String partnerAlias = "Alias";
+      String countryCode1 = "AD";
+      String countryCode2 = "NL";
       String partyID =TestSupport.genRandomString("BOOKERID_");
       Location location1 = (Location)TestSupport.getObject(Location.class);
       location1.setIdentifierType(LocationIdentifierType.UNLOC);
       location1.setIdentifierValue(uncLocationCode);
+      location1.setCountry(new com.inttra.mercury.booking.model.Common.Artifacts.Country(CountryCodeType.ISO.toString(),countryCode1,""));
       Location location2 = (Location)TestSupport.getObject(Location.class);
       location2.setIdentifierType(LocationIdentifierType.PartnerAlias);
       location2.setIdentifierValue(partnerAlias);
+      location2.setCountry(new com.inttra.mercury.booking.model.Common.Artifacts.Country(CountryCodeType.ISO.toString(),countryCode2,""));
       TransactionParty transactionParty = new TransactionParty();
       transactionParty.setRole(PartyRole.Booker);
       transactionParty.setPartyINTTRACompanyId(partyID);
@@ -62,6 +66,7 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       Country country1 = (Country)TestSupport.getObject(Country.class);
       country1.setId(countryId1);
 
+
       Integer networkLocationID2 = TestSupport.getRandomNumber();
       Integer countryId2 = TestSupport.getRandomNumber();
       Geography geography2 = (Geography) TestSupport.getObject(Geography.class);
@@ -73,12 +78,12 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       Alias alias = new Alias();
       alias.setRefId(networkLocationID2);
 
-      Mockito.when(platformService.resolveInttraId(Mockito.eq(partyID))).thenReturn(networkParticipant);
+      Mockito.when(platformService.resolveInttraId(Mockito.eq(partyID))).thenReturn(Optional.of(networkParticipant));
       Mockito.when(geographyService.getByLocationCode(Mockito.eq(uncLocationCode))).thenReturn(Optional.of(geography1));
       Mockito.when(geographyService.getByAlias(Mockito.eq(partnerAlias), Mockito.eq(networkParticipant.getId()))).thenReturn(Optional.of(alias));
       Mockito.when(geographyService.getGeographyById(Mockito.eq(networkLocationID2))).thenReturn(Optional.of(geography2));
-      Mockito.when(geographyService.getCountryById(Mockito.eq(countryId1))).thenReturn(Optional.of(country1));
-      Mockito.when(geographyService.getCountryById(Mockito.eq(countryId2))).thenReturn(Optional.of(country2));
+      Mockito.when(geographyService.getCountryByISOCode(Mockito.eq(countryCode1))).thenReturn(Optional.of(country1));
+      Mockito.when(geographyService.getCountryByISOCode(Mockito.eq(countryCode2))).thenReturn(Optional.of(country2));
 
       LocationEnrichment enrichment = new LocationEnrichment(geographyService,platformService);
       List<LocationAdditionalInfo> resultList =  enrichment.enrichTransactionLocation(bookingRequest,partyID);
@@ -92,8 +97,8 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       Mockito.verify(geographyService).getByLocationCode(Mockito.eq(uncLocationCode));
       Mockito.verify(geographyService).getByAlias(Mockito.eq(partnerAlias), Mockito.eq(networkParticipant.getId()));
       Mockito.verify(geographyService).getGeographyById(Mockito.eq(networkLocationID2));
-      Mockito.verify(geographyService).getCountryById(geography1.getCountryId());
-      Mockito.verify(geographyService).getCountryById(geography2.getCountryId());
+      Mockito.verify(geographyService).getCountryByISOCode(countryCode1);
+      Mockito.verify(geographyService).getCountryByISOCode(countryCode2);
       
       Mockito.verifyNoMoreInteractions(platformService, geographyService);
   }
@@ -103,7 +108,12 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
 	  
       LocationEnrichment enrichment = new LocationEnrichment(getInstance(GeographyService.class), getInstance(PlatformService.class));
 
-	  List<LocationAdditionalInfo> additional = enrichment.enrichTransactionLocation(CollectionSupport.list(new LocationIdentifier(LocationType.PlaceOfReceipt, LocationIdentifierType.UNLOC, "CNSHA")), 888999);
+      Location location = new Location();
+      location.setLocationType(LocationType.PlaceOfReceipt);
+      location.setIdentifierType(LocationIdentifierType.UNLOC);
+      location.setIdentifierValue("CNSHA");
+      location.setCountry(new com.inttra.mercury.booking.model.Common.Artifacts.Country(CountryCodeType.ISO.toString(),"NL",""));
+	  List<LocationAdditionalInfo> additional = enrichment.enrichTransactionLocation(CollectionSupport.list(location), 888999);
 	  
 	  Assert.assertNotNull(additional);
 	  Assert.assertTrue(additional.size() == 1);

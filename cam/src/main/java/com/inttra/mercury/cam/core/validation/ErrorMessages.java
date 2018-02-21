@@ -10,7 +10,7 @@ public interface ErrorMessages {
     String TRADE_LANE_INVALID = "Trade lane is invalid.";
     String CARRIER_SERVICE_INVALID = "Invalid service for carrier.";
     String INTERNAL_ERROR = "Internal error. Contact Service.";
-    String CONTAINER_QUANTITY_INVALID = "MQC must be a positive non-zero number, and no larger than 4 digits.";
+    String CONTAINER_QUANTITY_INVALID = "MQC must be a positive whole non-zero number, and no larger than 4 digits.";
     String CUSTOMER_ALIAS_IS_REQUIRED = "Customer alias is required.";
     String CUSTOMER_ALIAS_IS_INVALID = "Account Alias '%s' is invalid.";
     String CUSTOMER_ALIAS_IN_USE = "Customer Alias is already in use.";
@@ -35,4 +35,5 @@ public interface ErrorMessages {
     String CONTROLLING_BRANCH_ALIAS_INVALID = "Controlling Branch Alias is invalid.";
     String PARENT_CUSTOMER_ALIAS_INVALID = "Global Parent Alias is invalid.";
     String INCORRECT_WORKSHEET = "Invalid template.";
+    String BOTH_MQCS_PROVIDED = "Contract MQC and Term MQC values provided. A contract cannot be imported with both.";
 }

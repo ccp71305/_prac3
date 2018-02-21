@@ -41,6 +41,13 @@ public class ContractImportFunctionalTest extends TestDataContext {
                 .managingParticipantId(190)
                 .build();
         customerDao.save(customer);
+
+        customer = Customer.builder()
+                .alias("ACCOUNTALIAS3")
+                .globalManagingParticipantId(190)
+                .managingParticipantId(190)
+                .build();
+        customerDao.save(customer);
     }
 
     @Rule

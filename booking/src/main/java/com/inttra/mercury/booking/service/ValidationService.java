@@ -11,6 +11,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
@@ -38,6 +39,10 @@ public class ValidationService {
       messages.resolveMessage(PartyValidations.ERROR_221030, MessageSupport.newELContext());
   private static final String ERROR_215053_MESSAGE =
       messages.resolveMessage(PartyValidations.ERROR_215053, MessageSupport.newELContext());
+  private static final String ERROR_221033_MESSAGE =
+      messages.resolveMessage(PartyValidations.ERROR_221033, MessageSupport.newELContext());
+  private static final String ERROR_221032_MESSAGE =
+      messages.resolveMessage(PartyValidations.ERROR_221032, MessageSupport.newELContext());
 
   private final BookingLocator bookingLocator;
   private final LocationEnrichment locationEnrichment;
@@ -113,10 +118,10 @@ public class ValidationService {
 
   private Set<Party> collectParties(Contract contract) {
     if (contract.getBooker() == null) {
-      throw new IllegalArgumentException(ERROR_221030_MESSAGE);
+      throw new ResolutionException(PartyValidations.ERROR_221030, ERROR_221030_MESSAGE);
     }
     if (contract.getCarrier() == null) {
-      throw new IllegalArgumentException(ERROR_215053_MESSAGE);
+      throw new ResolutionException(PartyValidations.ERROR_215053, ERROR_215053_MESSAGE);
     }
 
     final Set<PartyRequestParams> partyRequestParams = new HashSet<>();
@@ -148,27 +153,34 @@ public class ValidationService {
         partyLocator.resolveParty(
             partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
 
-    if (partyRole == PartyRole.Booker
-        && (resolvedParty == null || resolvedParty.getPartyId() == null)) {
-      if (StringUtils.isNotBlank(partyRequestParams.getParty().getPartyId())) {
-        throw new IllegalArgumentException(
-            messages.resolveMessage(
-                PartyValidations.ERROR_221033,
-                MessageSupport.newELContext(
-                    "partyId", partyRequestParams.getParty().getPartyId())));
-      } else {
-        throw new IllegalArgumentException(
-            messages.resolveMessage(
-                PartyValidations.ERROR_221033,
-                MessageSupport.newELContext(
-                    "partyId", partyRequestParams.getParty().getPartyAlias())));
+    if (partyRole == PartyRole.Booker) {
+      if (resolvedParty == null) {
+        throw new ResolutionException(PartyValidations.ERROR_221033, ERROR_221033_MESSAGE);
+      } else if (resolvedParty.getPartyId() == null) {
+        if (StringUtils.isNotBlank(partyRequestParams.getParty().getPartyId())) {
+          throw new ResolutionException(
+        		  PartyValidations.ERROR_215067,
+              messages.resolveMessage(
+                  PartyValidations.ERROR_215067,
+                  MessageSupport.newELContext(
+                      "partyId",
+                      partyRequestParams.getParty().getPartyId(),
+                      "partyRole",
+                      PartyRole.Booker)));
+        } else if (StringUtils.isNotBlank(partyRequestParams.getParty().getPartyAlias())) {
+          throw new ResolutionException(
+        		  PartyValidations.ERROR_221037,
+              messages.resolveMessage(
+                  PartyValidations.ERROR_221037,
+                  MessageSupport.newELContext(
+                      "partyAlias",
+                      partyRequestParams.getParty().getPartyAlias(),
+                      "partyRole",
+                      PartyRole.Booker)));
+        }
       }
-
     } else if (partyRole == PartyRole.Carrier && resolvedParty == null) {
-      throw new IllegalArgumentException(
-          messages.resolveMessage(
-              PartyValidations.ERROR_221032,
-              MessageSupport.newELContext("partyId", partyRequestParams.getParty().getPartyId())));
+      throw new ResolutionException(PartyValidations.ERROR_221032, ERROR_221032_MESSAGE);
     }
     return resolvedParty;
   }

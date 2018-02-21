@@ -12,13 +12,14 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ContractRecordParserTest {
-    public static final String SCAC = "MAEU";
+    private static final String SCAC = "MAEU";
     
     private final ContractRecordParser parser = new ContractRecordParser();
     private final int rowIndex = 2;
@@ -31,10 +32,10 @@ public class ContractRecordParserTest {
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
-        ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
-        assertSuccess(processedRecord, excelRow, new ContractExcelRow.Commitment(RateType.NAC, 1232, "The Alias"));
+        assertSuccess(processedRecord, excelRow, new CommitmentExcelRecord(RateType.NAC, 1232, Arrays.asList("The Alias", "The second one")));
     }
 
     @Test
@@ -42,16 +43,16 @@ public class ContractRecordParserTest {
         //given
         List<Cell> cells = createRowBodyCells();
         cells.addAll(createSingleCommitmentCells());
-        setCell(cells.get(ContractExcelRow.Column.EFFECTIVE_FROM), "");
-        setCell(cells.get(ContractExcelRow.Column.EFFECTIVE_UNTIL), "");
-        setCell(cells.get(ContractExcelRow.Column.COMMENT), "");
+        setCell(cells.get(ContractExcelRecord.Column.EFFECTIVE_FROM), "");
+        setCell(cells.get(ContractExcelRecord.Column.EFFECTIVE_UNTIL), "");
+        setCell(cells.get(ContractExcelRecord.Column.COMMENT), "");
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
-        ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
-        assertSuccess(processedRecord, excelRow, new ContractExcelRow.Commitment(RateType.NAC, 1232, "The Alias"));
+        assertSuccess(processedRecord, excelRow, new CommitmentExcelRecord(RateType.NAC, 1232, Arrays.asList("The Alias", "The second one")));
     }
 
     @Test
@@ -59,11 +60,11 @@ public class ContractRecordParserTest {
         //given
         List<Cell> cells = createRowBodyCells();
         cells.addAll(createSingleCommitmentCells());
-        setCell(cells.get(ContractExcelRow.Column.CARRIER_SCAC), "");
+        setCell(cells.get(ContractExcelRecord.Column.CARRIER_SCAC), "");
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
-        ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
         assertFailure(processedRecord, String.format(ExcelErrorMessages.CARRIER_SCAC_INVALID, ""));
@@ -75,11 +76,11 @@ public class ContractRecordParserTest {
         List<Cell> cells = createRowBodyCells();
         cells.addAll(createSingleCommitmentCells());
         String invalidScacDescription = "sd5f855@!!5ds5&&";
-        setCell(cells.get(ContractExcelRow.Column.CARRIER_SCAC), invalidScacDescription);
+        setCell(cells.get(ContractExcelRecord.Column.CARRIER_SCAC), invalidScacDescription);
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
-        ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
         assertFailure(processedRecord, String.format(ExcelErrorMessages.CARRIER_SCAC_INVALID, invalidScacDescription));
@@ -90,11 +91,11 @@ public class ContractRecordParserTest {
         //given
         List<Cell> cells = createRowBodyCells();
         cells.addAll(createSingleCommitmentCells());
-        setCell(cells.get(ContractExcelRow.Column.CONTRACT_ID), "");
+        setCell(cells.get(ContractExcelRecord.Column.CONTRACT_ID), "");
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
-        ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
         assertFailure(processedRecord, String.format(ExcelErrorMessages.CONTRACT_NUMBER_INVALID, ""));
@@ -106,12 +107,12 @@ public class ContractRecordParserTest {
         String contractNumber = "sdklf;sd%$$@!!5d";
         List<Cell> cells = createRowBodyCells();
         cells.addAll(createSingleCommitmentCells());
-        setCell(cells.get(ContractExcelRow.Column.CONTRACT_ID), contractNumber);
-        setCell(cells.get(ContractExcelRow.Column.CARRIER_SCAC), "");
+        setCell(cells.get(ContractExcelRecord.Column.CONTRACT_ID), contractNumber);
+        setCell(cells.get(ContractExcelRecord.Column.CARRIER_SCAC), "");
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
         
         //when
-        ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
         assertFailure(processedRecord,
@@ -126,7 +127,7 @@ public class ContractRecordParserTest {
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
-        ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
         assertFailure(processedRecord, ExcelErrorMessages.NO_TERMS);
@@ -138,13 +139,13 @@ public class ContractRecordParserTest {
         List<Cell> cells = createRowBodyCells();
         cells.addAll(createSingleCommitmentCells());
         String effectiveFrom = "31/00/1000";
-        setCell(cells.get(ContractExcelRow.Column.EFFECTIVE_FROM), effectiveFrom);
+        setCell(cells.get(ContractExcelRecord.Column.EFFECTIVE_FROM), effectiveFrom);
         String effectiveUntil = "31-60-1000";
-        setCell(cells.get(ContractExcelRow.Column.EFFECTIVE_UNTIL), effectiveUntil);
+        setCell(cells.get(ContractExcelRecord.Column.EFFECTIVE_UNTIL), effectiveUntil);
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
-        ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
         assertFailure(processedRecord,
@@ -169,12 +170,12 @@ public class ContractRecordParserTest {
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
-        ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
         assertSuccess(processedRecord, excelRow,
-                new ContractExcelRow.Commitment(RateType.NAC, 23, "The Account"),
-                new ContractExcelRow.Commitment(RateType.FAK, 2666, null));
+                new CommitmentExcelRecord(RateType.NAC, 23, Collections.singletonList("The Account")),
+                new CommitmentExcelRecord(RateType.FAK, 2666, Collections.emptyList()));
     }
 
     @Test
@@ -185,7 +186,7 @@ public class ContractRecordParserTest {
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
-        ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
         assertFailure(processedRecord, ExcelErrorMessages.NO_ACCOUNT_ALIAS);
@@ -199,7 +200,7 @@ public class ContractRecordParserTest {
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
-        ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
         assertFailure(processedRecord, ErrorMessages.CONTAINER_QUANTITY_INVALID);
@@ -213,21 +214,22 @@ public class ContractRecordParserTest {
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
-        ProcessedRecord<ContractExcelRow> processedRecord = parser.parse(excelRow);
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
-        assertSuccess(processedRecord, excelRow, new ContractExcelRow.Commitment(RateType.FAK, 123, null));
+        assertSuccess(processedRecord, excelRow, new CommitmentExcelRecord(RateType.FAK, 123, Collections.emptyList()));
     }
 
-    private void assertContractExcelRowBody(ExcelRow excelRow, ContractExcelRow contractExcelRow) {
-        assertThat(contractExcelRow).isNotNull();
-        assertThat(contractExcelRow.getCarrierScac()).isEqualTo(SCAC);
-        assertThat(contractExcelRow.getContractId())
-                .isEqualTo(excelRow.getColumnValue(ContractExcelRow.Column.CONTRACT_ID));
-        assertThat(contractExcelRow.getEffectiveFrom())
-                .isEqualTo(ExcelDataParseUtil.toLocalDate(excelRow.getColumnValue(ContractExcelRow.Column.EFFECTIVE_FROM)));
-        assertThat(contractExcelRow.getEffectiveUntil()).isEqualTo(ExcelDataParseUtil.toLocalDate(excelRow.getColumnValue(ContractExcelRow.Column.EFFECTIVE_UNTIL)));
-        assertThat(contractExcelRow.getComment()).isEqualTo(excelRow.getColumnValue(ContractExcelRow.Column.COMMENT));
+    private void assertContractExcelRowBody(ExcelRow excelRow, ContractExcelRecord contractExcelRecord) {
+        assertThat(contractExcelRecord).isNotNull();
+        assertThat(contractExcelRecord.getCarrierScac()).isEqualTo(SCAC);
+        assertThat(contractExcelRecord.getContractId())
+                .isEqualTo(excelRow.getColumnValue(ContractExcelRecord.Column.CONTRACT_ID));
+        assertThat(contractExcelRecord.getEffectiveFrom())
+                .isEqualTo(ExcelDataParseUtil.toLocalDate(excelRow.getColumnValue(ContractExcelRecord.Column.EFFECTIVE_FROM)));
+        assertThat(contractExcelRecord.getEffectiveUntil()).isEqualTo(ExcelDataParseUtil.toLocalDate(excelRow.getColumnValue(ContractExcelRecord.Column.EFFECTIVE_UNTIL)));
+        assertThat(contractExcelRecord.getComment()).isEqualTo(excelRow.getColumnValue(ContractExcelRecord.Column.COMMENT));
+        assertThat(contractExcelRecord.getContractMqc()).isEqualTo(Integer.parseInt(excelRow.getColumnValue(ContractExcelRecord.Column.CONTRACT_MQC)));
     }
 
     private List<Cell> createRowBodyCells() {
@@ -236,29 +238,30 @@ public class ContractRecordParserTest {
         Cell effectiveFrom = new Cell("22-Mar-2020");
         Cell effectiveUntil = new Cell("23-Mar-2020");
         Cell comment = new Cell("The comment");
-        return new ArrayList<>(Arrays.asList(scac, contractNumber, effectiveFrom, effectiveUntil, comment));
+        Cell contractMqc = new Cell("544");
+        return new ArrayList<>(Arrays.asList(scac, contractNumber, effectiveFrom, effectiveUntil, comment, contractMqc));
     }
 
     private List<Cell> createSingleCommitmentCells() {
         Cell rateType = new Cell("NAC");
         Cell mqc = new Cell("1232");
-        Cell accountAlias = new Cell("The Alias");
+        Cell accountAlias = new Cell("The Alias~  The second one  ");
         return Arrays.asList(rateType, mqc, accountAlias);
     }
 
-    private void assertFailure(ProcessedRecord<ContractExcelRow> processedRecord, String... expectedErrors) {
+    private void assertFailure(ProcessedRecord<ContractExcelRecord> processedRecord, String... expectedErrors) {
         assertThat(processedRecord.getRowIndex()).isEqualTo(rowIndex);
         assertThat(processedRecord.getErrors()).containsExactly(expectedErrors);
     }
 
-    private void assertSuccess(ProcessedRecord<ContractExcelRow> processedRecord, ExcelRow excelRow, ContractExcelRow.Commitment... commitments) {
+    private void assertSuccess(ProcessedRecord<ContractExcelRecord> processedRecord, ExcelRow excelRow, CommitmentExcelRecord... commitments) {
         assertThat(processedRecord.getRowIndex()).isEqualTo(rowIndex);
         assertThat(processedRecord.getErrors()).isEmpty();
 
-        ContractExcelRow contractExcelRow = processedRecord.getBean();
-        assertContractExcelRowBody(excelRow, contractExcelRow);
+        ContractExcelRecord contractExcelRecord = processedRecord.getBean();
+        assertContractExcelRowBody(excelRow, contractExcelRecord);
 
-        assertThat(contractExcelRow.getCommitments()).containsExactly(commitments);
+        assertThat(contractExcelRecord.getCommitments()).containsExactly(commitments);
     }
 
     private void setCell(Cell cell, String value) {

@@ -33,6 +33,7 @@ import org.mockito.stubbing.Answer;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -60,6 +61,7 @@ public class ContractServiceTest {
     private static final Integer CARRIER_ID = 444;
     private static final String CUSTOMER_ID = "123";
     private static final String CUSTOMER_NAME = "Customer Name";
+    public static final LocalDateTime DATE_TIME = LocalDateTime.of(2018, 3, 15, 15, 35, 0);
 
     @Mock
     private ContractDao contractDao;
@@ -179,6 +181,7 @@ public class ContractServiceTest {
                 .carrierParticipantId(CARRIER_ID)
                 .contractNumber(CONTRACT_NUMBER)
                 .mqcType(MqcType.TERM)
+                .contractLevelMqcs(12)
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .commitments(Collections.singletonList(expectedCommitment))
                 .build();
@@ -196,6 +199,46 @@ public class ContractServiceTest {
         assertThat(contract).isEqualTo(expectedContract);
         verify(contractDao).findOne(expectedUniqueId);
         verify(contractDao).save(expectedContract);
+    }
+
+    @Test
+    public void saveContract_setUpMqc() throws Exception {
+        // given
+        Contract contractToSave = createTestContract();
+        contractToSave.setMqcType(MqcType.TERM);
+        contractToSave.setContractLevelMqcs(214);
+        contractToSave.getCommitments().add(Commitment.builder().rateType(RateType.FAK).mqcsInTEUs(25).build());
+        contractToSave.getCommitments().add(Commitment.builder().rateType(RateType.FAK).mqcsInTEUs(10).build());
+        given(contractDao.findOne(contractToSave.getUniqueId())).willReturn(Optional.empty());
+        given(contractDao.save(any())).will(returnFirstArgument());
+        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+
+        //when
+        Contract actualContract = contractService.saveContract(contractToSave, user);
+
+        //then
+        assertThat(actualContract).isNotNull();
+        assertThat(actualContract.getContractLevelMqcs()).isEqualTo(35);
+    }
+
+    @Test
+    public void updateContract_setUpMqc() throws Exception {
+        // given
+        Contract contractFromDb = createTestContract();
+        Contract contractToUpdate = createTestContract();
+        contractToUpdate.setMqcType(MqcType.CONTRACT);
+        contractToUpdate.setContractLevelMqcs(214);
+        contractToUpdate.getCommitments().add(Commitment.builder().rateType(RateType.FAK).mqcsInTEUs(25).build());
+        given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(Optional.of(contractFromDb));
+        given(contractDao.save(any())).will(returnFirstArgument());
+        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+
+        //when
+        Contract actualContract = contractService.updateContract(contractToUpdate, user);
+
+        //then
+        assertThat(actualContract).isNotNull();
+        assertThat(actualContract.getCommitments()).allMatch(commitment -> commitment.getMqcsInTEUs() == null);
     }
 
     @Test
@@ -239,7 +282,7 @@ public class ContractServiceTest {
         given(contractDao.save(any())).will(returnFirstArgument());
         given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
         given(auditService.generateAudit(contractFromDB))
-                .willReturn(new Audit("creator", LocalDateTime.now(), "updator", LocalDateTime.now()));
+                .willReturn(new Audit("creator", DATE_TIME, "updator", DATE_TIME));
 
         // when
         final Contract updatedContract = contractService.updateContract(contractToUpdate, user);
@@ -250,7 +293,7 @@ public class ContractServiceTest {
         assertThat(updatedContract.getAudit().getCreatedBy()).isEqualTo("creator");
         assertThat(updatedContract.getAudit().getLastModifiedBy()).isEqualTo("updator");
         verify(contractDao).findOne(contractToUpdate.getUniqueId());
-        verify(contractDao).save(eq(contractFromDB));
+        verify(contractDao).save(eq(updatedContract));
         verifyNoMoreInteractions(contractDao);
     }
 
@@ -328,8 +371,8 @@ public class ContractServiceTest {
                 .effectiveUntil(EFFECTIVE_UNTIL)
                 .mqcType(MqcType.TERM)
                 .carrierParticipantId(CARRIER_ID)
-                .commitments(ImmutableList.of())
-                .audit(Audit.builder().createdBy("test").createdDateUtc(LocalDateTime.now()).build())
+                .commitments(new ArrayList<>())
+                .audit(Audit.builder().createdBy("test").createdDateUtc(DATE_TIME).build())
                 .build();
         contract.setUniqueId(contract.constructPrimaryKey());
         return contract;

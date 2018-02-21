@@ -1,21 +1,20 @@
 package com.inttra.mercury.booking.enrichment;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-
-import javax.inject.Inject;
-
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.service.PlatformService;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import javax.inject.Inject;
 
 public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
 
@@ -31,39 +30,40 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
 
     @Override
     public List<LocationAdditionalInfo> enrichTransactionLocation(Contract contract, String ownerInttraCompanyId) {
-
-    	// Get networkParticipantID
-        NetworkParticipant networkParticipant =
+        // Get networkParticipantID
+        Optional<NetworkParticipant> networkParticipantOptional =
             platformService.resolveInttraId(ownerInttraCompanyId);
+        return networkParticipantOptional
+            .map(networkParticipant ->
+                enrichTransactionLocation(contract.getTransactionLocations(), networkParticipantOptional.get().getId()))
+            .orElse(Collections.emptyList());
+    }
 
-        if (contract.getTransactionLocationIdentifiers() != null && networkParticipant != null) {
-        	return enrichTransactionLocation(contract.getTransactionLocationIdentifiers(), networkParticipant.getId());
-        } else {
-        	return Collections.emptyList();
+    List<LocationAdditionalInfo> enrichTransactionLocation(List<Location> locs, Integer ownerId) {
+        List<LocationAdditionalInfo> additional = new ArrayList<>();
+        if (locs != null) {
+            for (Location loc : locs) {
+                Optional<Geography> geo = getGeography(loc, ownerId);
+                Optional<Country> country = getCountry(loc);
+                additional.add(new LocationAdditionalInfo(loc.getLocationType(), geo.orElse(null), country.orElse(null), loc.getIdentifierValue()));
+            }
         }
-        
-    }
-    
-    List<LocationAdditionalInfo> enrichTransactionLocation(List<LocationIdentifier> locs, Integer ownerId) {
-
-    	List<LocationAdditionalInfo> additional = new ArrayList<LocationAdditionalInfo>();
-
-    	for (LocationIdentifier loc : locs) {
-    		Optional<Geography> geo = getGeography(loc, ownerId);
-    		if (geo.isPresent()) {
-    			Optional<Country> country = geo.flatMap(x -> geographyService.getCountryById(x.getCountryId()));
-    			additional.add(new LocationAdditionalInfo(loc.getLocationType(), geo.orElse(null), country.orElse(null),loc.getIdentifierValue()));
-    		}
-    	}
-    	
-    	return additional;
+        return additional;
     }
 
-    private Optional<Geography> getGeography(LocationIdentifier locationIdentifier, Integer ownerId) {
-        if (locationIdentifier.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
-            return geographyService.getByLocationCode(locationIdentifier.getIdentifierValue());
-        } else if (locationIdentifier.getIdentifierType().equals(LocationIdentifierType.PartnerAlias)) {
-            return geographyService.getByAlias(locationIdentifier.getIdentifierValue(), ownerId)
+    private Optional<Country> getCountry(Location location){
+         return Optional.of(location)
+            .map(Location::getCountry)
+            .filter(country -> CountryCodeType.ISO.toString().equalsIgnoreCase(country.getCountryCodeType()))
+            .flatMap(country -> geographyService.getCountryByISOCode(country.getCountryCodeValue()));
+
+    }
+
+    private Optional<Geography> getGeography(Location location, Integer ownerId) {
+        if (location.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
+            return geographyService.getByLocationCode(location.getIdentifierValue());
+        } else if (location.getIdentifierType().equals(LocationIdentifierType.PartnerAlias)) {
+            return geographyService.getByAlias(location.getIdentifierValue(), ownerId)
                     .flatMap(alias -> geographyService.getGeographyById(alias.getRefId()));
         } else {
         	return Optional.empty();

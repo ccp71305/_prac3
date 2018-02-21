@@ -31,6 +31,7 @@ public class CustomerSearchService {
     private static final String PREFIX_MATCHER = ".prefix";
     private static final String WHITESPACE_CHARACTER = " ";
     private static final int AGGREGATION_SIZE = 1024;
+    public static final String ES_NAME_FIRST_LETTER = "name.first_letter";
     private final CachingCompanyToParticipantResolver companyToParticipantResolver;
     private final ElasticSearchRepository elasticSearchRepository;
     private final InttraSecurityContext userContext;
@@ -48,7 +49,7 @@ public class CustomerSearchService {
         BoolQueryBuilder queryBuilder = createQuery(input);
 
         if (StringUtils.isNotBlank(nameFirstLetter)) {
-            queryBuilder.must(QueryBuilders.matchQuery("name.first_letter", nameFirstLetter));
+            queryBuilder.must(QueryBuilders.matchQuery(ES_NAME_FIRST_LETTER, nameFirstLetter));
         }
 
         if (onlyGlobalCustomers) {
@@ -70,7 +71,7 @@ public class CustomerSearchService {
                 query, Customer.class);
     }
 
-    public List<Bucket> aggregateByTerms(String aggregationField, String searchInput) {
+    public List<Bucket> aggregateByNameFirstLetter(String searchInput) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.size(0);
 
@@ -81,7 +82,7 @@ public class CustomerSearchService {
         TermsAggregationBuilder termsAggregationBuilder = AggregationBuilders.terms(aggregationName)
                 .size(AGGREGATION_SIZE)
                 .order(Terms.Order.term(true))
-                .field(aggregationField);
+                .field(ES_NAME_FIRST_LETTER);
         searchSourceBuilder.aggregation(termsAggregationBuilder);
 
         String query = searchSourceBuilder.toString();

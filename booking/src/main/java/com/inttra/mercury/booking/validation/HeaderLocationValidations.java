@@ -1,5 +1,13 @@
 package com.inttra.mercury.booking.validation;
 
+import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.util.MessageSupport;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -7,16 +15,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import com.google.common.base.Strings;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationIdentifier;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.util.MessageSupport;
-
 import lombok.NoArgsConstructor;
 
 
@@ -37,8 +35,8 @@ public class HeaderLocationValidations {
         //To do - Other International languages
         if (contract == null
                 || context == null
-                || contract.getTransactionLocationIdentifiers() == null
-                || contract.getTransactionLocationIdentifiers().isEmpty()
+                || contract.getTransactionLocations() == null
+                || contract.getTransactionLocations().isEmpty()
                 ) {
             return errors;
         }
@@ -80,7 +78,7 @@ public class HeaderLocationValidations {
 
             if (!(LocationType.ProhibitedTransshipmentLocation == locationType)
                     && !(LocationType.RequestedTransshipmentLocation == locationType)) {
-                if (getLocationTypeCount( contract.getTransactionLocationIdentifiers(), locationType) > 1) {
+                if (getLocationTypeCount( contract.getTransactionLocations(), locationType) > 1) {
                     errors.add(ValidationError.builder(messages, ERROR_221020)
                     		.locationType(locationType.getDescription())
                     		.build());
@@ -89,13 +87,13 @@ public class HeaderLocationValidations {
         }
     }
 
-    private long getLocationTypeCount(List<LocationIdentifier> locationIdentifiers, LocationType locationType) {
-        return locationIdentifiers.stream().filter(p -> p.getLocationType().equals(locationType)).count();
+    private long getLocationTypeCount(List<Location> locationList, LocationType locationType) {
+        return locationList.stream().filter(p -> locationType.equals(p.getLocationType())).count();
     }
 
-    private List<LocationIdentifier> getSpecificLocationType(List<LocationIdentifier> locationIdentifiers, LocationType locationType) {
-        return locationIdentifiers.stream()
-                .filter(p -> p.getLocationType() != null && p.getLocationType().equals(locationType))
+    private List<Location> getSpecificLocationType(List<Location> locationList, LocationType locationType) {
+        return locationList.stream()
+                .filter(p -> locationType.equals(p.getLocationType()))
                 .collect(Collectors.toList());
     }
 
@@ -112,14 +110,14 @@ public class HeaderLocationValidations {
 
     //200030 -- Error Code
     private void placeOfReceiptIsRequired(Contract contract, List<ValidationError> errors) {
-        if (getSpecificLocationType(contract.getTransactionLocationIdentifiers(),LocationType.PlaceOfReceipt).isEmpty()) {
+        if (getSpecificLocationType(contract.getTransactionLocations(),LocationType.PlaceOfReceipt).isEmpty()) {
             errors.add(ValidationError.builder(messages, ERROR_200030).build());
         }
     }
 
     //200042 -- Error Code
     private void placeOfDeliveryIsRequired(Contract contract, List<ValidationError> errors) {
-        if (getSpecificLocationType(contract.getTransactionLocationIdentifiers(),LocationType.PlaceOfDelivery).isEmpty()) {
+        if (getSpecificLocationType(contract.getTransactionLocations(),LocationType.PlaceOfDelivery).isEmpty()) {
             errors.add(ValidationError.builder(messages, ERROR_200042).build());
         }
     }
@@ -138,37 +136,55 @@ public class HeaderLocationValidations {
                         LocationType.RequestedTransshipmentLocation,
                         LocationType.BookingOffice));
 
-        for (LocationIdentifier locationIdentifier : contract.getTransactionLocationIdentifiers()) {
-            if (validSet.contains(locationIdentifier.getLocationType()) && !Strings.isNullOrEmpty(locationIdentifier.getIdentifierValue())) {
+        for (Location location : contract.getTransactionLocations()) {
+            if (validSet.contains(location.getLocationType()) && !Strings.isNullOrEmpty(location.getIdentifierValue())) {
 
                 Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
-                    .filter(locaAddInfo -> locaAddInfo.getIdentifierValue().equalsIgnoreCase(locationIdentifier.getIdentifierValue()))
+                    .filter(locaAddInfo -> locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
                     .findFirst();
                 // If LocationAdditionalInfo is not found Or not resolved.
                 if ((!locationAdditionalInfo.isPresent()) ||
                         (locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolved())) {
 
-                    String errorKey = locationIdentifier.getIdentifierType() == LocationIdentifierType.UNLOC ? ERROR_215020 : ERROR_221023;
+                    String errorKey = location.getIdentifierType() == LocationIdentifierType.UNLOC ? ERROR_215020 : ERROR_221023;
 
                     errors.add(ValidationError.builder(messages, errorKey)
-                            .locationType(locationIdentifier.getLocationType().getDescription())
-                            .identifierValue(locationIdentifier.getIdentifierValue())
+                            .locationType(location.getLocationType().getDescription())
+                            .identifierValue(location.getIdentifierValue())
                             .build());
                 }
             }
         }
         for (Location location : contract.getTransactionLocations()) {
-            Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
-                    .filter(locationAdditionalInfo1 -> locationAdditionalInfo1.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
-                    .findFirst();
             // If LocationAdditionalInfo is not found Or not resolved.
-            if (location.getCountry() != null && locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolvedCountry()) {
+            if (raiseErrorForCountry(location,context)) {
                 String errorKey = ERROR_215023;
                 errors.add(ValidationError.builder(messages,errorKey)
                         .locationType(location.getLocationType().getDescription())
-                        .identifierValue(location.getCountry().getCountry())
+                        .identifierValue(location.getCountry().getCountryCodeValue())
                         .build());
             }
         }
+    }
+
+    private boolean raiseErrorForCountry(Location location, ValidationContext context) {
+        return ((Optional.of(location)
+            .map(Location::getCountry)
+            .filter(
+                country ->
+                    CountryCodeType.ISO.toString().equalsIgnoreCase(country.getCountryCodeType()))
+            .filter(country -> !Strings.isNullOrEmpty(country.getCountryCodeValue()))
+            .isPresent())
+            && (context
+            .getTransactionLocationAddInfoList()
+            .stream()
+            .filter(
+                locationAdditionalInfo1 ->
+                    locationAdditionalInfo1
+                        .getIdentifierValue()
+                        .equalsIgnoreCase(location.getIdentifierValue())
+                        && !locationAdditionalInfo1.isResolvedCountry())
+            .findFirst()
+            .isPresent()));
     }
 }

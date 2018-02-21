@@ -81,6 +81,7 @@ public class ValidationPlanFactory {
 
 		if(contract instanceof CancelMessage){
             rules.add(partyValidations::checkPartyRoleCountForCancel);
+			rules.add(partyValidations::checkPartyIdAliasForCancel);
             rules.add(carrierValidations::bookingMustExist);
             rules.add(partyValidations::checkParties);
         }
@@ -100,7 +101,7 @@ public class ValidationPlanFactory {
 	
 	void addCarrierRules(List<ValidationRule> rules, ValidationContext context) {
 		Party carrier = context.getCarrier();
-		if (carrier != null) {
+		if (carrier.getPartyId()!=null) {
 			List<CarrierRule> carrierRules = carrierRuleDao.findByCarrierId(carrier.getPartyId());
 			if (carrierRules != null) {
 				Map<String, CarrierRule> activatedRules = new HashMap<String, CarrierRule>();

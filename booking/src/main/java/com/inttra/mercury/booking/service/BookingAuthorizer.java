@@ -1,14 +1,13 @@
 package com.inttra.mercury.booking.service;
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
+import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -31,10 +30,10 @@ public class BookingAuthorizer {
     }
 
     /**
-     * Raise a SecurityException if the actor is not authorized for perform the work specified for the
+     * Raise an AuthorizationException if the actor is not authorized for perform the work specified for the
      * supplied ValidationContext and Contract.
      */
-    public void checkAccess(ValidationContext context, Contract contract) throws SecurityException {
+    public void checkAccess(ValidationContext context, Contract contract) throws AuthorizationException {
         BookingState action = contract.getBookingStateValue();
         if (action.isCarrierStatus()) {
             checkCarrierAccess(context, contract);
@@ -43,7 +42,7 @@ public class BookingAuthorizer {
         }
     }
 
-    void checkCarrierAccess(ValidationContext context, Contract contract) throws SecurityException {}
+    void checkCarrierAccess(ValidationContext context, Contract contract) throws AuthorizationException {}
 
     public boolean isActorAssociatedWithCounterParty(ValidationContext context) {
 
@@ -65,7 +64,7 @@ public class BookingAuthorizer {
     }
 
     void checkCounterpartyAccess(ValidationContext context, Contract contract)
-        throws SecurityException {
+        throws AuthorizationException {
     	
         switch (contract.getBookingStateValue()) {
         
@@ -74,9 +73,10 @@ public class BookingAuthorizer {
                 // #285: booker needs to be activated to submit bookings to the carrier
                 if (!platformService.bookingRelationshipExists(
                     context.getCarrier().getPartyId(), context.getBooker().getPartyId())) {
-                    throw new SecurityException(
-                        messages.resolveMessage(
-                            CODE_285, MessageSupport.newELContext("context", context, "input", contract)));
+                	throw new AuthorizationException(
+                			CODE_285,
+                			messages.resolveMessage(
+                					CODE_285, MessageSupport.newELContext("context", context, "input", contract)));
                 }
                 break;
 
@@ -85,9 +85,10 @@ public class BookingAuthorizer {
                 // #221009: An amendment may only be submitted by one of the Booker Party, The Shipper Party or
                 // the Forwarder Party as established in the Booking Request.
                 if (!isActorAssociatedWithCounterParty(context)) {
-                    throw new SecurityException(
-                        messages.resolveMessage(
-                            CODE_221009, MessageSupport.newELContext("context", context, "input", contract)));
+                	throw new AuthorizationException(
+                			CODE_221009,
+                			messages.resolveMessage(
+                					CODE_221009, MessageSupport.newELContext("context", context, "input", contract)));
                 }
                 break;
 
@@ -96,9 +97,10 @@ public class BookingAuthorizer {
                 // #221010: A cancellation may only be submitted by one of the Booker Party, The Shipper Party
                 // or the Forwarder Party as established in the Booking Request
                 if (!isActorAssociatedWithCounterParty(context)) {
-                    throw new SecurityException(
-                        messages.resolveMessage(
-                            CODE_221010, MessageSupport.newELContext("context", context, "input", contract)));
+                    throw new AuthorizationException(
+                    		CODE_221010,
+                    		messages.resolveMessage(
+                    				CODE_221010, MessageSupport.newELContext("context", context, "input", contract)));
                 }
                 break;
 

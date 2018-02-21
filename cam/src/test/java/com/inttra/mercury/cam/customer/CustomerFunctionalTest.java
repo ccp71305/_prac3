@@ -90,6 +90,28 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     }
 
     @Test
+    public void shouldUpdateCustomer() throws Exception {
+        //given
+        Customer customer = customerService.addCustomer(createCustomer("new customer", "some_alias"));
+
+        String updateCustomerRequest = readFile("put_customer_request.json", getClass());
+        String expectedResponse = readFile("put_customer_response.json", getClass());
+
+        //when
+        HttpResponse submitResponse = executeRequest(() -> resources.target("/customers/")
+                .path(customer.getCustomerKey()).request()
+                .header("Authorization", "Bearer TOKEN")
+                .put(Entity.json(updateCustomerRequest)));
+        NODE_RULE.refresh();
+
+        //then
+        assertThat(submitResponse.getStatus()).isEqualTo(200);
+
+        Optional<Customer> updatedCustomer = customerService.getByKey(customer.getCustomerKey());
+        assertThat(toJson(ignoreUniqueIds(updatedCustomer.get()))).isEqualTo(expectedResponse);
+}
+
+    @Test
     public void shouldAddCustomersWithParentChildRelation() throws Exception {
         //given
         String customersJson = readFile("parent_child_customers.json", getClass());
@@ -141,12 +163,12 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     }
 
     @Test
-    public void shouldSuggestByAliasOrName() throws Exception {
+    public void shouldSuggestByAliasOrName() {
         //given
-        customerService.addCustomer(getCustomer("Y Test Com", "A B C"));
-        customerService.addCustomer(getCustomer("Y Testing Company", "A B C1"));
-        customerService.addCustomer(getCustomer("Test Company", "A B C2"));
-        customerService.addCustomer(getCustomer("Company For Testing", "A B C3"));
+        customerService.addCustomer(createCustomer("Y Test Com", "A B C"));
+        customerService.addCustomer(createCustomer("Y Testing Company", "A B C1"));
+        customerService.addCustomer(createCustomer("Test Company", "A B C2"));
+        customerService.addCustomer(createCustomer("Company For Testing", "A B C3"));
         NODE_RULE.refresh();
 
         //when
@@ -220,9 +242,9 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     @Test
     public void shouldReturnCustomerByMultipleKeys() throws Exception {
         //given
-        Customer customer1 = customerService.addCustomer(getCustomer("NAME", "ALIAS-TEST1"));
-        Customer customer2 = customerService.addCustomer(getCustomer("NAME", "ALIAS-TEST2"));
-        Customer customer3 = customerService.addCustomer(getCustomer("NAME", "ALIAS-TEST3"));
+        Customer customer1 = customerService.addCustomer(createCustomer("NAME", "ALIAS-TEST1"));
+        Customer customer2 = customerService.addCustomer(createCustomer("NAME", "ALIAS-TEST2"));
+        Customer customer3 = customerService.addCustomer(createCustomer("NAME", "ALIAS-TEST3"));
         List<String> customerKeys = Arrays.asList(customer1.getCustomerKey(), customer2.getCustomerKey(), customer3.getCustomerKey(), "");
 
         //when
@@ -262,7 +284,7 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     @Test
     public void shouldFailAddingSameAliasCustomers() throws Exception {
         //given
-        Customer customer = getCustomer("NAME", "SAME ALIAS");
+        Customer customer = createCustomer("NAME", "SAME ALIAS");
         customerService.addCustomer(customer);
 
         //when
@@ -359,10 +381,10 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     @Test
     public void shouldFilterNameByFirstLetter() throws Exception {
         //given
-        customerService.addCustomer(getCustomer("Q Is not Very Popular", "1"));
-        customerService.addCustomer(getCustomer("Question starts with q", "2"));
-        customerService.addCustomer(getCustomer("$omething $pecial", "3"));
-        customerService.addCustomer(getCustomer(" Space in front", "4"));
+        customerService.addCustomer(createCustomer("Q Is not Very Popular", "1"));
+        customerService.addCustomer(createCustomer("Question starts with q", "2"));
+        customerService.addCustomer(createCustomer("$omething $pecial", "3"));
+        customerService.addCustomer(createCustomer(" Space in front", "4"));
         NODE_RULE.refresh();
 
         //when
@@ -395,15 +417,15 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     @Test
     public void shouldCountGroupedByFirstLetter() {
         //given
-        customerService.addCustomer(getCustomer("Abercrombie", "1"));
-        customerService.addCustomer(getCustomer("Bubbles", "2"));
-        customerService.addCustomer(getCustomer("Cian", "3"));
-        customerService.addCustomer(getCustomer("Daft", "4"));
-        customerService.addCustomer(getCustomer("Andalusia", "5"));
+        customerService.addCustomer(createCustomer("Abercrombie", "1"));
+        customerService.addCustomer(createCustomer("Bubbles", "2"));
+        customerService.addCustomer(createCustomer("Cian", "3"));
+        customerService.addCustomer(createCustomer("Daft", "4"));
+        customerService.addCustomer(createCustomer("Andalusia", "5"));
         NODE_RULE.refresh();
 
         //when
-        List<Bucket> buckets = customerSearchService.aggregateByTerms(CustomerResource.FIRST_LETTER, StringUtils.EMPTY);
+        List<Bucket> buckets = customerSearchService.aggregateByNameFirstLetter(StringUtils.EMPTY);
 
         //then
         assertThat(buckets).containsExactly(
@@ -417,15 +439,15 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
     @Test
     public void shouldCountGroupedByFirstLetterAndInput() {
         //given
-        customerService.addCustomer(getCustomer("Abercrombie Co", "1"));
-        customerService.addCustomer(getCustomer("Bubbles", "2"));
-        customerService.addCustomer(getCustomer("Cian Co", "3"));
-        customerService.addCustomer(getCustomer("Daft Co", "4"));
-        customerService.addCustomer(getCustomer("Andalusia", "5"));
+        customerService.addCustomer(createCustomer("Abercrombie Co", "1"));
+        customerService.addCustomer(createCustomer("Bubbles", "2"));
+        customerService.addCustomer(createCustomer("Cian Co", "3"));
+        customerService.addCustomer(createCustomer("Daft Co", "4"));
+        customerService.addCustomer(createCustomer("Andalusia", "5"));
         NODE_RULE.refresh();
 
         //when
-        List<Bucket> buckets = customerSearchService.aggregateByTerms(CustomerResource.FIRST_LETTER, "co");
+        List<Bucket> buckets = customerSearchService.aggregateByNameFirstLetter("co");
 
         //then
         assertThat(buckets).containsExactly(
@@ -435,7 +457,7 @@ public class CustomerFunctionalTest extends CustomerTestFixture {
         );
     }
 
-    private Customer getCustomer(String name, String alias) {
+    private Customer createCustomer(String name, String alias) {
         return Customer.builder()
                 .alias(alias)
                 .name(name)

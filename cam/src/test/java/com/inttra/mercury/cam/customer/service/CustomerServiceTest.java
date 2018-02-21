@@ -25,6 +25,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
@@ -36,6 +37,7 @@ public class CustomerServiceTest {
     public static final int PARTICIPANT_ID = 100;
     public static final String JAS_NJ = "Jas NJ";
     public static final int GLOBAL_PARENT_ID = 10;
+    public static final String EXISTING_CUSTOMER_KEY = "existingCustomerKey";
 
     @Mock
     private NetworkParticipantServiceClient participantServiceClient;
@@ -52,6 +54,11 @@ public class CustomerServiceTest {
     @Mock
     private CachingCompanyToParticipantResolver resolver;
 
+    private Customer existingCustomer = Customer.builder()
+            .customerKey(EXISTING_CUSTOMER_KEY)
+            .globalManagingParticipantId(GLOBAL_PARENT_ID)
+            .build();
+
     @InjectMocks
     private CustomerService customerService;
 
@@ -61,6 +68,8 @@ public class CustomerServiceTest {
 
         given(customerDao.hasChildren(any())).willReturn(false);
         given(customerReferenceDaoMock.hasReferences(any())).willReturn(false);
+
+        given(customerDao.findOne(EXISTING_CUSTOMER_KEY)).willReturn(Optional.of(existingCustomer));
 
         setUpCurrentUserParticipant();
     }
@@ -257,6 +266,113 @@ public class CustomerServiceTest {
         //then
         assertThat(associations.isManaging()).isTrue();
         assertThat(associations.isReferenced()).isTrue();
+    }
+
+    @Test
+    public void shouldUpdateCustomer() {
+        //given
+        existingCustomer.setAddress(Address.builder().city("New city").build());
+
+        //when
+        customerService.updateCustomer(existingCustomer);
+
+        //then
+        verify(customerDao).save(existingCustomer);
+        verify(elasticSearchRepository).submit(
+                ElasticSearchIndex.CUSTOMER.getIndexName(),
+                ElasticSearchIndex.CUSTOMER.getIndexType(),
+                existingCustomer);
+    }
+
+    @Test
+    public void shouldNotUpdateCustomerNotManagedByCurrentUser() {
+        //given
+        existingCustomer.setGlobalManagingParticipantId(42);
+
+        //when
+        Throwable actualException = catchThrowable(() -> customerService.updateCustomer(existingCustomer));
+
+        //then
+        verify(customerDao, never()).save(any());
+        assertThat(actualException)
+                .isInstanceOf(CustomerNotFoundException.class)
+                .hasMessage("Customer does not exist");
+    }
+
+    @Test
+    public void shouldNotUpdateCustomerItHasChildren() {
+        //given
+        given(customerDao.hasChildren(EXISTING_CUSTOMER_KEY)).willReturn(true);
+
+        //when
+        Throwable actualException = catchThrowable(() -> customerService.updateCustomer(existingCustomer));
+
+        //then
+        verify(customerDao, never()).save(any());
+        assertThat(actualException)
+                .isInstanceOf(CannotEditCustomerException.class)
+                .hasMessage("This Customer cannot be edited because it is a Global Parent with at least one child.");
+    }
+
+    @Test
+    public void shouldNotUpdateAliasIfCustomerReferencedByForecastOrContract() {
+        //given
+        String customerKey = "customer1";
+
+        Customer existingCustomer = Customer.builder()
+                .customerKey(customerKey)
+                .alias("existingAlias")
+                .globalManagingParticipantId(GLOBAL_PARENT_ID)
+                .build();
+
+        given(customerDao.findOne(customerKey)).willReturn(Optional.of(existingCustomer));
+        given(customerReferenceDaoMock.hasReferences(customerKey)).willReturn(true);
+
+        Customer customer = Customer.builder().customerKey(customerKey).build();
+
+        //when
+        Throwable actualException = catchThrowable(() -> customerService.updateCustomer(customer));
+
+        //then
+        assertThat(actualException)
+                .isInstanceOf(CannotEditCustomerException.class)
+                .hasMessage("Alias cannot be changed because it was referenced");
+        verify(customerDao, never()).save(customer);
+    }
+
+    @Test
+    public void shouldNotUpdateAliasIfNotUnique() {
+        //given
+        String someCustomerAlias = "someAlias";
+
+        setUpCustomerWithAlias("someKey", someCustomerAlias);
+
+        Customer customerUpdate = Customer.builder()
+                .alias(someCustomerAlias)
+                .customerKey(EXISTING_CUSTOMER_KEY)
+                .globalManagingParticipantId(GLOBAL_PARENT_ID)
+                .build();
+
+        //when
+        Throwable actualException = catchThrowable(() -> customerService.updateCustomer(customerUpdate));
+
+        //then
+        assertThat(actualException)
+                .isInstanceOf(CannotEditCustomerException.class)
+                .hasMessage("Alias must be unique");
+
+        verify(customerDao, never()).save(existingCustomer);
+    }
+
+    private void setUpCustomerWithAlias(String customerKey, String customerAlias) {
+        Customer existingCustomerWithAlias = Customer.builder()
+                .customerKey(customerKey)
+                .alias(customerAlias)
+                .globalManagingParticipantId(GLOBAL_PARENT_ID)
+                .build();
+
+        given(customerDao.findByAlias(existingCustomerWithAlias.getAliasKey()))
+                .willReturn(Optional.of(existingCustomerWithAlias));
     }
 
     private void setUpCurrentUserParticipant() {

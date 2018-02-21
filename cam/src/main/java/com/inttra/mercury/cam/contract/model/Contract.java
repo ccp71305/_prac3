@@ -31,6 +31,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
@@ -49,8 +50,8 @@ import static com.inttra.mercury.cam.contract.model.Contract.TABLE_NAME;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @DynamoDBTable(tableName = TABLE_NAME)
 public class Contract implements Versioned, Auditable {
-
     public static final String TABLE_NAME = "contract";
+    public static final String CONTRACT_NUMBER_PATTERN = "[a-zA-Z0-9_. /-]{0,1024}";
 
     @DynamoDBHashKey(attributeName = "uniqueId")
     private String uniqueId;
@@ -63,6 +64,7 @@ public class Contract implements Versioned, Auditable {
     private Integer carrierParticipantId;
 
     @NotEmpty
+    @Pattern(regexp = CONTRACT_NUMBER_PATTERN)
     @DynamoDBAttribute(attributeName = "contractNumber")
     private String contractNumber;
 
@@ -235,20 +237,5 @@ public class Contract implements Versioned, Auditable {
                     .filter(Objects::nonNull).allMatch(commitment -> commitment.getMqcsInTEUs() != null);
         }
         return true;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Contract)) return false;
-
-        Contract contract = (Contract) o;
-
-        return this.constructPrimaryKey().equals(contract.constructPrimaryKey());
-    }
-
-    @Override
-    public int hashCode() {
-        return this.constructPrimaryKey().hashCode();
     }
 }

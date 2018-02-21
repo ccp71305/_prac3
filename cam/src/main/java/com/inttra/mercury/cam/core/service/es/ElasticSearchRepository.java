@@ -120,6 +120,11 @@ public class ElasticSearchRepository {
 
             SearchResult result = (SearchResult) retryer.call(() -> jestClient.execute(search));
 
+            if (!result.isSucceeded()) {
+                log.error(result.getErrorMessage());
+                throw new UnableToPerformSearchException();
+            }
+
             MetricAggregation aggregations = result.getAggregations();
             List<TermsAggregation> termsAggregations = Arrays.stream(aggregationNames)
                     .map(aggregations::getTermsAggregation)

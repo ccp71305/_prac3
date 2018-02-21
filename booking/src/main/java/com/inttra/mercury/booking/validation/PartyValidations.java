@@ -17,6 +17,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -35,29 +36,29 @@ import com.inttra.mercury.booking.util.MessageSupport;
 
 @Singleton
 public class PartyValidations {
-	public static final String ERROR_215054 = "215054";
-	public static final String ERROR_221030 = "221030";
-	public static final String ERROR_221032 = "221032";
-	public static final String ERROR_200771 = "200771";
-	public static final String ERROR_200773 = "200773";
-	public static final String ERROR_228003 = "228003";
-	public static final String ERROR_215066 = "215066";
-	public static final String ERROR_200407 = "200407";
-	public static final String ERROR_200133 = "200133";
-	public static final String ERROR_200134 = "200134";
-	public static final String ERROR_200137 = "200137";
-	public static final String ERROR_200138 = "200138";
-	public static final String ERROR_200131 = "200131";
-	public static final String ERROR_200130 = "200130";
-	public static final String ERROR_200132 = "200132";
-	public static final String ERROR_200135 = "200135";
-	public static final String ERROR_200140 = "200140";
-	public static final String ERROR_200143 = "200143";
-	public static final String ERROR_221033 = "221033";
-	public static final String ERROR_221037 = "221037";
-	public static final String ERROR_215067 = "215067";
-	public static final String ERROR_221036 = "221036";
-	public static final String ERROR_215053 = "215053";
+  public static final String ERROR_215054 = "215054";
+  public static final String ERROR_221030 = "221030";
+  public static final String ERROR_221032 = "221032";
+  public static final String ERROR_200771 = "200771";
+  public static final String ERROR_200773 = "200773";
+  public static final String ERROR_228003 = "228003";
+  public static final String ERROR_215066 = "215066";
+  public static final String ERROR_200407 = "200407";
+  public static final String ERROR_200133 = "200133";
+  public static final String ERROR_200134 = "200134";
+  public static final String ERROR_200137 = "200137";
+  public static final String ERROR_200138 = "200138";
+  public static final String ERROR_200131 = "200131";
+  public static final String ERROR_200130 = "200130";
+  public static final String ERROR_200132 = "200132";
+  public static final String ERROR_200135 = "200135";
+  public static final String ERROR_200140 = "200140";
+  public static final String ERROR_200143 = "200143";
+  public static final String ERROR_221033 = "221033";
+  public static final String ERROR_221037 = "221037";
+  public static final String ERROR_215067 = "215067";
+  public static final String ERROR_221036 = "221036";
+  public static final String ERROR_215053 = "215053";
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
   private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces.
@@ -90,17 +91,11 @@ public class PartyValidations {
   private ValidationError constructResolutionsErrors(TransactionParty contractParty) {
 
     if (StringUtils.isNotBlank(contractParty.getPartyId())) {
-      if (contractParty.getPartyRole() == Carrier) {
-        return ValidationError.builder(messages, ERROR_221032)
-            .partyRole(contractParty.getPartyRole().getDescription())
-            .partyId(contractParty.getPartyId())
-            .build();
-      } else {
-        return ValidationError.builder(messages, ERROR_215067)
-            .partyRole(contractParty.getPartyRole().getDescription())
-            .partyId(contractParty.getPartyId())
-            .build();
-      }
+      return ValidationError.builder(messages, ERROR_215067)
+          .partyRole(contractParty.getPartyRole().getDescription())
+          .partyId(contractParty.getPartyId())
+          .build();
+
     } else if (StringUtils.isNotBlank(contractParty.getPartyAlias())) {
       if (contractParty.getPartyRole() == Carrier) {
         return ValidationError.builder(messages, ERROR_221036)
@@ -123,9 +118,10 @@ public class PartyValidations {
     List<ValidationError> errors = new ArrayList<>();
     List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
     for (PartyRole partyRole : partyRoleWithMoreOccurances) {
-      errors.add(ValidationError.builder(messages, ERROR_215054)
-    		  .partyRole(partyRole.getDescription())
-    		  .build());
+      errors.add(
+          ValidationError.builder(messages, ERROR_215054)
+              .partyRole(partyRole.getDescription())
+              .build());
     }
 
     return errors;
@@ -148,11 +144,35 @@ public class PartyValidations {
     }
 
     for (PartyRole partyRole : partyRoleWithMoreOccurances) {
-      errors.add(ValidationError.builder(messages, ERROR_215054)
-    		  .partyRole(partyRole.getDescription())
-    		  .build());
+      errors.add(
+          ValidationError.builder(messages, ERROR_215054)
+              .partyRole(partyRole.getDescription())
+              .build());
     }
 
+    return errors;
+  }
+
+  public List<ValidationError> checkPartyIdAliasForCancel(
+      Contract contract, ValidationContext context) {
+    List<ValidationError> errors = new ArrayList<>();
+    Optional<Party> resolvedParties =
+        context
+            .getResolvedParties()
+            .values()
+            .stream()
+            .filter(p -> p.getPartyId() == null && p.getPartyRole() == Carrier)
+            .findFirst();
+
+    if (resolvedParties.isPresent()) {
+      Optional<TransactionParty> transactionParty =
+          contract
+              .getTransactionParties()
+              .stream()
+              .filter(f -> f.getPartyRole() == Carrier)
+              .findFirst();
+      errors.add(constructResolutionsErrors(transactionParty.get()));
+    }
     return errors;
   }
 
@@ -315,9 +335,10 @@ public class PartyValidations {
       Set<PartyRole> acceptedPartyRoles) {
 
     if (!acceptedPartyRoles.contains(transactionParty.getPartyRole())) {
-      errors.add(ValidationError.builder(messages, ERROR_228003)
-    		  .partyRole(transactionParty.getPartyRole().getDescription())
-    		  .build());
+      errors.add(
+          ValidationError.builder(messages, ERROR_228003)
+              .partyRole(transactionParty.getPartyRole().getDescription())
+              .build());
     }
 
     return errors;
@@ -333,9 +354,10 @@ public class PartyValidations {
         && (transactionParty.getPassThroughCode() == null
             || transactionParty.getPassThroughCode().isEmpty())
         && (transactionParty.getPartyName() == null || transactionParty.getPartyName().isEmpty())) {
-      errors.add(ValidationError.builder(messages, ERROR_215066)
-    		  .partyRole(transactionParty.getPartyRole().getDescription())
-    		  .build());
+      errors.add(
+          ValidationError.builder(messages, ERROR_215066)
+              .partyRole(transactionParty.getPartyRole().getDescription())
+              .build());
     }
 
     return errors;
@@ -401,22 +423,24 @@ public class PartyValidations {
 
       // Rule 200133 - Party Information Contact Phone Number length cannot exceed 512 characters.
       if (phoneNumber.length() > 512) {
-        errors.add(ValidationError.builder(messages, ERROR_200133)
-        		.partyRole(partyRole.getDescription())
-        		.phoneNumber(phoneNumber)
-        		.name(name)
-        		.actualLength(phoneNumber.length())
-        		.build());
+        errors.add(
+            ValidationError.builder(messages, ERROR_200133)
+                .partyRole(partyRole.getDescription())
+                .phoneNumber(phoneNumber)
+                .name(name)
+                .actualLength(phoneNumber.length())
+                .build());
       }
 
       // Rule 200134 - Party Information Contact Phone numbers cannot consist entirely of dots ('.')
       // and spaces
       if (phoneNumber.matches(dotRegex)) {
-        errors.add(ValidationError.builder(messages, ERROR_200134)
-        		.partyRole(partyRole.getDescription())
-        		.phoneNumber(phoneNumber)
-        		.contactName(name)
-        		.build());
+        errors.add(
+            ValidationError.builder(messages, ERROR_200134)
+                .partyRole(partyRole.getDescription())
+                .phoneNumber(phoneNumber)
+                .contactName(name)
+                .build());
       }
     }
     return errors;
@@ -453,22 +477,24 @@ public class PartyValidations {
       // Validation Rule 200137 - Party Information Contact Fax Number length cannot exceed 512
       // characters.
       if (fax.length() > 512) {
-        errors.add(ValidationError.builder(messages, PartyValidations.ERROR_200137)
-        		.partyRole(partyRole.getDescription())
-        		.faxNumber(fax)
-        		.name(name)
-        		.actualLength(fax.length())
-        		.build());
+        errors.add(
+            ValidationError.builder(messages, PartyValidations.ERROR_200137)
+                .partyRole(partyRole.getDescription())
+                .faxNumber(fax)
+                .name(name)
+                .actualLength(fax.length())
+                .build());
       }
 
       // Rule 200138 - Party Information Contact Fax numbers cannot consist entirely of dots ('.')
       // and spaces.
       if (fax.matches(dotRegex)) {
-        errors.add(ValidationError.builder(messages, ERROR_200138)
-        		.partyRole(partyRole.getDescription())
-        		.faxNumber(fax)
-        		.contactName(name)
-        		.build());
+        errors.add(
+            ValidationError.builder(messages, ERROR_200138)
+                .partyRole(partyRole.getDescription())
+                .faxNumber(fax)
+                .contactName(name)
+                .build());
       }
     }
     return errors;
@@ -530,10 +556,11 @@ public class PartyValidations {
   public List<ValidationError> checkContactName(
       List<ValidationError> errors, Contact contact, PartyRole partyRole) {
     if (contact.getName().matches(dotRegex)) {
-      errors.add(ValidationError.builder(messages, ERROR_200131)
-    		  .partyRole(partyRole.getDescription())
-    		  .contactName(contact.getName())
-    		  .build());
+      errors.add(
+          ValidationError.builder(messages, ERROR_200131)
+              .partyRole(partyRole.getDescription())
+              .contactName(contact.getName())
+              .build());
     }
     return errors;
   }
@@ -547,9 +574,10 @@ public class PartyValidations {
             || contact.getEmails().size() > 0
             || contact.getFaxes().size() > 0)
         && (contact.getName() == null || contact.getName().isEmpty())) {
-      errors.add(ValidationError.builder(messages, ERROR_200130)
-    		  .partyRole(partyRole.getDescription())
-    		  .build());
+      errors.add(
+          ValidationError.builder(messages, ERROR_200130)
+              .partyRole(partyRole.getDescription())
+              .build());
     }
 
     return errors;

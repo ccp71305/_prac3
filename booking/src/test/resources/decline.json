@@ -64,7 +64,8 @@
     "subdivision": "SUBDIVISION_DBcvtcCJ4",
     "country": {
       "countryCodeType": "ISO",
-      "country": "COUNTRY_5B5EGJQU"
+      "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_HvbnvTex",
     "locationType": "FirstForeignPortOfAcceptance",
@@ -80,7 +81,8 @@
     "subdivision": "SUBDIVISION_rEL2l0Hi",
     "country": {
       "countryCodeType": "ISO",
-      "country": "COUNTRY_gh4vA5U"
+      "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_07aZ7",
     "locationType": "FinalPortForAMSDocumentation",
@@ -129,7 +131,8 @@
       "postalCode": "POSTALCODE_x",
       "country": {
         "countryCodeType": "ISO",
-        "country": "COUNTRY_JH7QN"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       }
     },
     "contacts": [{
@@ -165,7 +168,8 @@
       "postalCode": "POSTALCODE_NU",
       "country": {
         "countryCodeType": "ISO",
-        "country": "COUNTRY_tX7ubDP"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       }
     },
     "contacts": [{
@@ -195,7 +199,8 @@
     "lloydsCode": "LLOYDSCODE_GvA5Qhs",
     "vesselFlagCountry": {
       "countryCodeType": "ISO",
-      "country": "COUNTRY_POFG1jWHY"
+      "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
     },
     "conveyanceNumber": "CONVEYANCENUMBER_Byd9hX",
     "startLocation": {
@@ -210,7 +215,8 @@
       "subdivision": "SUBDIVISION_shNbS",
       "country": {
         "countryCodeType": "ISO",
-        "country": "COUNTRY_XwyevLKqB"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_5ZhsR9"
     },
@@ -226,7 +232,8 @@
       "subdivision": "SUBDIVISION_lwq8Bb9",
       "country": {
         "countryCodeType": "ISO",
-        "country": "COUNTRY_7TVeo"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_8idBBsD"
     }
@@ -240,7 +247,8 @@
     "lloydsCode": "LLOYDSCODE_Ajqlv",
     "vesselFlagCountry": {
       "countryCodeType": "ISO",
-      "country": "COUNTRY_9yBzm0rlF"
+      "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
     },
     "conveyanceNumber": "CONVEYANCENUMBER_Uzvsm2",
     "startLocation": {
@@ -255,7 +263,8 @@
       "subdivision": "SUBDIVISION_bDgBw",
       "country": {
         "countryCodeType": "ISO",
-        "country": "COUNTRY_geyuYn2"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_h5pyoDU0"
     },
@@ -271,7 +280,8 @@
       "subdivision": "SUBDIVISION_uxFfTq",
       "country": {
         "countryCodeType": "ISO",
-        "country": "COUNTRY_iAUKc"
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_C6JcMR5"
     }
@@ -505,7 +515,8 @@
             "postalCode": "POSTALCODE_",
             "country": {
               "countryCodeType": "ISO",
-              "country": "COUNTRY_B2lEh"
+              "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -553,7 +564,8 @@
             "postalCode": "POSTALCODE_l",
             "country": {
               "countryCodeType": "ISO",
-              "country": "COUNTRY_s0j7aqc07"
+              "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -665,7 +677,8 @@
             "postalCode": "POSTALCODE_3V",
             "country": {
               "countryCodeType": "ISO",
-              "country": "COUNTRY_jEYMS"
+              "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -713,7 +726,8 @@
             "postalCode": "POSTALCODE_y",
             "country": {
               "countryCodeType": "ISO",
-              "country": "COUNTRY_oFe31iFb"
+              "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{

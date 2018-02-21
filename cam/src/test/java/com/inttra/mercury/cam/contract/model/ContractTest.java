@@ -81,27 +81,6 @@ public class ContractTest {
     }
 
     @Test
-    public void shouldBeEqualByUniqueId() {
-        LocalDate from = now.minus(1, DAYS);
-        LocalDate to = now.plus(1, DAYS);
-        Contract contract1 = Contract.builder()
-                .carrierParticipantId(1)
-                .contractNumber("ABC")
-                .effectiveFrom(from)
-                .effectiveUntil(to)
-                .build();
-
-        Contract contract2 = Contract.builder()
-                .carrierParticipantId(10)
-                .contractNumber("abc")
-                .effectiveFrom(from)
-                .effectiveUntil(to)
-                .build();
-
-        assertThat(contract1).isEqualTo(contract2);
-    }
-
-    @Test
     public void shouldExtractDatesFromUniqueId() {
         LocalDate from = now.minus(1, DAYS);
         LocalDate to = now.plus(1, DAYS);

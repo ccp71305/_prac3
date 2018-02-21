@@ -4,11 +4,13 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.exceptions.NoInttraPrincipalInContextException;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.Bucket;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.model.CustomerAssociations;
 import com.inttra.mercury.cam.customer.model.CustomerGrouping;
+import com.inttra.mercury.cam.customer.service.CannotEditCustomerException;
 import com.inttra.mercury.cam.customer.service.CustomerImportService;
 import com.inttra.mercury.cam.customer.service.CustomerSearchService;
 import com.inttra.mercury.cam.customer.service.CustomerService;
@@ -23,6 +25,7 @@ import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
@@ -51,7 +54,6 @@ public class CustomerResource {
     public static final String COUNT_HEADER = "X-Total-Count";
     public static final int SEARCH_RESULT_LIMIT = 100;
     public static final String SEARCH_RESULT_LIMIT_STR = "" + SEARCH_RESULT_LIMIT;
-    public static final String FIRST_LETTER = "name.first_letter";
 
     private final CustomerService customerService;
     private final CustomerSearchService customerSearchService;
@@ -79,6 +81,23 @@ public class CustomerResource {
         }
     }
 
+    @PUT
+    @Timed
+    @RolesAllowed({"CONNECTION_EDIT"})
+    @Path("/{customerKey}")
+    public Customer updateCustomer(@PathParam("customerKey") String customerKey, @Valid Customer customer) {
+        try {
+            customer.setCustomerKey(customerKey);
+            return customerService.updateCustomer(customer);
+        } catch (CustomerNotFoundException e) {
+            throw new NotFoundException(e);
+        } catch (CannotEditCustomerException e) {
+            throw new BadRequestException(e);
+        } catch (StaleDataException e) {
+            throw new WebApplicationException(e, Response.Status.CONFLICT);
+        }
+    }
+
     @GET
     @Timed
     public Response getCustomers(@QueryParam("input") final String input,
@@ -98,15 +117,14 @@ public class CustomerResource {
     @GET
     @Timed
     @Path("/count")
-    public Response getCount(@QueryParam("groupBy") final CustomerGrouping customerGrouping, @QueryParam("input") final String searchInput) {
+    public Response getCount(@NotNull @QueryParam("groupBy") final CustomerGrouping customerGrouping, @QueryParam("input") final String searchInput) {
         if (customerGrouping == FirstLetter) {
-            List<Bucket> countAggregate = customerSearchService.aggregateByTerms(FIRST_LETTER, searchInput);
+            List<Bucket> countAggregate = customerSearchService.aggregateByNameFirstLetter(searchInput);
             return Response.ok(countAggregate)
                     .header(COUNT_HEADER, String.valueOf(countAggregate.size()))
                     .build();
-        } else {
-            return Response.status(Response.Status.BAD_REQUEST).build();
         }
+        throw new WebApplicationException("Invalid query param groupBy", Response.Status.BAD_REQUEST);
     }
 
     @GET
@@ -142,14 +160,6 @@ public class CustomerResource {
     @Path("/{customerKey}/associations")
     public CustomerAssociations getAssociations(@PathParam("customerKey") String customerKey) {
         return customerService.getAssociations(customerKey);
-    }
-
-    @PUT
-    @Timed
-    @Path("/{customerKey}")
-    @RolesAllowed({"CONNECTION_EDIT"})
-    public Customer editCustomer(@Valid Customer customer) {
-        return customer;
     }
 
     @DELETE

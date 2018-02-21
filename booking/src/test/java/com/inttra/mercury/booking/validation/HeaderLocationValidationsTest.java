@@ -200,7 +200,7 @@ public class HeaderLocationValidationsTest {
         brTransactionLocation.setIdentifierValue(locationIdentifier);
         Country country = new Country();
         country.setCountryCodeType("ISO");
-        country.setCountry("18");
+        country.setCountryCodeValue("ADO");
         List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocation.setCountry(country);
         brTransactionLocations.add(brTransactionLocation);

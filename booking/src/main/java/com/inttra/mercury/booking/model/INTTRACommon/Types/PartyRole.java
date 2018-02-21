@@ -6,7 +6,7 @@ public enum PartyRole {
   Carrier("Carrier"),
   Consignee("Consignee"),
   ContractParty("Contract Party"),
-  Forwarder("Forwarder"),
+  Forwarder("Freight Forwarder"),
   FreightPayer("Freight Payer"),
   Booker("Booker"),
   Shipper("Shipper"),
