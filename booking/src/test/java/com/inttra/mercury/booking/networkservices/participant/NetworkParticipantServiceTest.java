@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.client;
+package com.inttra.mercury.booking.networkservices.participant;
 
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
@@ -7,7 +7,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
 import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.util.CollectionSupport;
 import org.testng.Assert;
@@ -17,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest {
+public class NetworkParticipantServiceTest extends AbstractIntegrationTest {
 
     @Test(groups = {"integration"})
     public void testGetNetworkParticipantByInttraCompanyId() throws Exception {
@@ -50,22 +49,6 @@ public class NetworkParticipantServiceClientTest extends AbstractIntegrationTest
 
         Assert.assertTrue(networkParticipant.isPresent());
         Assert.assertEquals(networkParticipant.get().getInttraCompanyId(), "800000");
-    }
-
-    @Test(groups = {"integration"})
-    public void testGetAlias() throws Exception {
-
-        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
-
-        Optional<NetworkParticipant> aliasOwner = client.getByInttraCompanyId("1000");
-
-        Assert.assertTrue(aliasOwner.isPresent());
-
-        ParticipantsAliasService participantsAliasService = getInstance(ParticipantsAliasService.class);
-
-        Optional<Alias> alias = participantsAliasService.getByAliasName("CA20", aliasOwner.get().getId());
-
-        Assert.assertTrue(alias.isPresent());
     }
 
     @Test(groups = {"integration"})
