@@ -59,11 +59,11 @@ At this point you have a running Jetty instance hosting network services that li
 
 From the network-services directory:
 
-1. mkdir local (this will be .gitignored). You can put files of local use there such as MySQL and DynamoDB data files
+1. mkdir local (this will be .gitignored). You can put files of local use there such as MySQL, DynamoDB and Elasticsearch data files
 
 2. `mvn -pl booking -am clean package`
 
-## DynamoDB Setup
+## DynamoDB Setup (local)
 
 0. Get the Dynamo container. 
 
@@ -80,7 +80,25 @@ From the network-services directory:
 
 5. `java -jar java -cp booking/target/booking-1.0.jar create-tables conf/local.yaml`
 
+You can access your local DynamoDB server via the AWS client. You must pass in the `--endpoint-url` for each command. For example:
+
+`aws dynamodb --endpoint-url http://localhost:8000 list-tables`
+
 At any time you can drop your DynamoDB tables via `java -jar java -cp booking/target/booking-1.0.jar delete-tables conf/local.yaml`
+
+## Elasticsearch Setup (local)
+
+0. `docker pull docker.elastic.co/elasticsearch/elasticsearch:5.3.3`
+
+1. `docker run --name elasticsearch-5.3.3 -e ES_JAVA_OPTS="-Xmx750m -Xms750m" -p 9200:9200 -e "http.host=0.0.0.0" -e "transport.host=127.0.0.1" -d docker.elastic.co/elasticsearch/elasticsearch:5.3.3`
+
+2. `java -jar java -cp booking/target/booking-1.0.jar create-index conf/local.yaml`
+
+The container provided by ElasticCo is configured to use username/password authentication. The username/password are `elastic` and `changeme`.
+Be sure to uncomment the corresponding lines in your `local.yaml` file. If these values are commented out or not provided
+the booking application will create AWS4 signed requests.
+
+At any time you can drop your Elasticsearch index via `java -jar java -cp booking/target/booking-1.0.jar delete-index conf/local.yaml`
 
 ## Running the server
 

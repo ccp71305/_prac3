@@ -38,8 +38,8 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
 
         AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
 
-        ProvisionedThroughput pt = new ProvisionedThroughput(bookingConfig.getReadCapacityUnits(),
-                bookingConfig.getWriteCapacityUnits());
+        ProvisionedThroughput pt = new ProvisionedThroughput(bookingConfig.getDynamoDbConfig().getReadCapacityUnits(),
+                bookingConfig.getDynamoDbConfig().getWriteCapacityUnits());
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
 

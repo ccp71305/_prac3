@@ -26,6 +26,9 @@
         <guava-retrying.version>2.0.0</guava-retrying.version>
 	<dynamodb-local.version>1.11.86</dynamodb-local.version>
         <sqlite4java.version>1.0.392</sqlite4java.version>
+	<elasticsearch.version>5.3.3</elasticsearch.version>
+	<jest.version>5.3.3</jest.version>
+	<vc.inreach.aws.version>0.0.20</vc.inreach.aws.version>
     </properties>
     <dependencies>
         <dependency>
@@ -189,6 +192,22 @@
             <type>so</type>
             <scope>test</scope>
         </dependency>
+	<dependency>
+	    <groupId>io.searchbox</groupId>
+	    <artifactId>jest</artifactId>
+	    <version>${jest.version}</version>
+	</dependency>
+        <dependency>
+            <groupId>vc.inreach.aws</groupId>
+            <artifactId>aws-signing-request-interceptor</artifactId>
+	    <version>${vc.inreach.aws.version}</version>
+	</dependency>
+	<dependency>
+	    <groupId>commons-io</groupId>
+	    <artifactId>commons-io</artifactId>
+	    <version>2.6</version>
+	    <scope>test</scope>
+	</dependency>
     </dependencies>
 
     <build>

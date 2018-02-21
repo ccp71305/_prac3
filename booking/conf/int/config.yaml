@@ -77,13 +77,27 @@ metrics:
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
 
-# set these when running the local Dynamo emulator
-#regionEndpoint: http://localhost:8000
-#signingRegion: us-west-2
+dynamoDbConfig:
+  # set these only when running the local Dynamo emulator
+  #regionEndpoint: http://localhost:8000
+  #signingRegion: us-west-2
 
-# specify read/write capacity, will be applied to all
-readCapacityUnits: 25
-writeCapacityUnits: 25
+  # specify read/write capacity, will be applied to all
+  readCapacityUnits: 25
+  writeCapacityUnits: 25
 
-# set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
-environment: inttra_int_booking
+  # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
+  environment: inttra_int_booking
+
+elasticsearchConfig:
+  endpointUrl: http://localhost:9200
+  #numberOfShards: 3
+  #numberOfReplicas: 1
+
+  # set this to explicity specify a signing region when running in AWS
+  #region: us-east-1
+  
+  # set these only when running Elasticsearch locally
+  #username: elastic
+  #password: changeme
+

@@ -19,4 +19,10 @@ public class TxTrackingESConfiguration {
     @JsonProperty
     @NotEmpty
     private String service;
+    
+    @JsonProperty
+    private String username;
+    
+    @JsonProperty
+    private String password;
 }

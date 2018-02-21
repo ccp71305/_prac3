@@ -14,4 +14,9 @@ public class ElasticSearchConfig implements ElasticSearchServiceConfig {
 
     @NotEmpty
     private String service;
+    
+    private String username;
+    
+    private String password;
+    
 }

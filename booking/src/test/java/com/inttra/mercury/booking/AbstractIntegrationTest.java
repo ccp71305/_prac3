@@ -69,9 +69,9 @@ public class AbstractIntegrationTest {
         serverFactory.getAdminConnectors().forEach(x -> ((HttpConnectorFactory)x).setPort(getAvailablePort()));
         serverFactory.getApplicationConnectors().forEach(x -> ((HttpConnectorFactory)x).setPort(getAvailablePort()));
 
-        config.setRegionEndpoint(String.format("http://localhost:%d", dynamoServerPort));
-        config.setSigningRegion("us-west-2");
-        config.setEnvironment("AbstractIntegrationTest_");
+        config.getDynamoDbConfig().setRegionEndpoint(String.format("http://localhost:%d", dynamoServerPort));
+        config.getDynamoDbConfig().setSigningRegion("us-west-2");
+        config.getDynamoDbConfig().setEnvironment("AbstractIntegrationTest");
         
         File tmp = File.createTempFile("config", ".yaml");
         tmp.deleteOnExit();

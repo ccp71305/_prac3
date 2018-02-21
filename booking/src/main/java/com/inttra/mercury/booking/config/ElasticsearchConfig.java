@@ -1,0 +1,31 @@
+package com.inttra.mercury.booking.config;
+
+import javax.validation.constraints.NotNull;
+
+import org.hibernate.validator.constraints.NotEmpty;
+
+import com.inttra.mercury.booking.elasticsearch.ElasticsearchSupport;
+import com.inttra.mercury.config.ElasticSearchServiceConfig;
+
+import lombok.Data;
+
+@Data
+public class ElasticsearchConfig implements ElasticSearchServiceConfig {
+
+	@NotNull
+	@NotEmpty
+	private String endpointUrl;
+	
+	private String region;
+	
+	private String service = ElasticsearchSupport.AWS_SERVICE_NAME;
+	
+	private String username;
+	
+	private String password;
+	
+	private Integer numberOfShards = 3;
+	
+	private Integer numberOfReplicas = 1;
+	
+}
