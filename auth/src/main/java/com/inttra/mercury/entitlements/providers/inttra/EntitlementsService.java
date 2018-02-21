@@ -25,9 +25,12 @@ public class EntitlementsService {
     public void checkEntitlements(int networkParticipantId, String rootPath) {
         List<Entitlement> entitlements = entitlementsDao.getEntitlements(networkParticipantId);
 
+        //Note: /auth or auth service would skip entitlement check as it is universally needed and access is provided if you have valid credentials.
         if (rootPath.equals(AUTH)) {
             return;
-        } else if (entitlements.size() == 0) {
+        }
+
+        if (entitlements.size() == 0) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         } else {
             List<String> allowedRootPaths = entitlements.stream().map(Entitlement::getRootPath).collect(Collectors.toList());
