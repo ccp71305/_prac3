@@ -15,6 +15,8 @@ import java.util.List;
 public class CanonicalSchedule implements Serializable {
     private String interchangeTimestamp;
     private String actionType;
+    private DocumentDate documentDate;
+    private String documentTimestamp;
     private String scacCode;
     private String networkParticipantId;
     private String carrierId;
@@ -22,7 +24,9 @@ public class CanonicalSchedule implements Serializable {
     private String vesselOwner;
     private String lloydsNumber;
     private String vesselName;
+    private List<VoyageNumbers> voyageNumbers;
     private String voyageNumber;
+    private String alternateVoyageNumber;
     private String serviceName;
     private List<Port> ports;
 }

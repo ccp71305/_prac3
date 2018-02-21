@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.inbound.util;
 
 /**
- * This enum hold the different types of Dates
+ * This enum holds the different types of Dates
  */
 public enum DateType {
 

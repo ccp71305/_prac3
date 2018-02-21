@@ -17,9 +17,9 @@ public class Port implements Serializable{
     private String locationId;
     private String name;
     private String departureDate;
-    private Boolean departureDateActual;
+    private Boolean actualDepartureIndicator;
     private String arrivalDate;
-    private Boolean arrivalDateActual;
+    private Boolean actualArrivalIndicator;
     private List<Dates> dates;
 }
 

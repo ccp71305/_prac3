@@ -2,12 +2,10 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalScheduleWrapper;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Dates;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
+import com.inttra.mercury.oceanschedules.process.inbound.models.*;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.EnrichmentProperties;
+import com.inttra.mercury.oceanschedules.process.inbound.util.VoyageType;
 
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.CanonicalPredicates.buildCanonicalScheduleValidator;
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.PortPredicates.buildPortValidator;
@@ -28,9 +26,84 @@ public class JsonMapper {
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
+    public static void main(String args[]) throws IOException {
+        List<CanonicalSchedule> canonicalSchedules = getCanonicalObject("");
+    }
+
     public static List<CanonicalSchedule> getCanonicalObject(String responseString) throws IOException {
-        if (responseString != null) {
-            CanonicalScheduleWrapper canonicalScheduleWrapper = OBJECT_MAPPER.readValue(responseString, CanonicalScheduleWrapper.class);
+
+        String responseStringTest="{\n" +
+                "\"schedule\": [{\n" +
+                "\"interchangeTimestamp\": \"1801110614\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateValue\": \"201801110612\"\n" +
+                "},\n" +
+                "\"documentTimestamp\": \"\",\n" +
+                "\"scacCode\": \"SUDU\",\n" +
+                "\"networkParticipantId\": \"\",\n" +
+                "\"carrierId\": \"\",\n" +
+                "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
+                "\"vesselOwner\": \"SUDU\",\n" +
+                "\"lloydsNumber\": \"9260902\",\n" +
+                "\"vesselName\": \"AEGIALI\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"748E\"\n" +
+                "}],\n" +
+                "\"voyageNumber\": \"\",\n" +
+                "\"alternateVoyageNumber\": \"\",\n" +
+                "\"serviceName\": \"MMGX\",\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"88\",\n" +
+                "\"unLocCode\": \"USSEA\",\n" +
+                "\"locationId\": \"\",\n" +
+                "\"name\": \"SEATTLE WA US\",\n" +
+                "\"departureDate\": \"\",\n" +
+                "\"actualDepartureIndicator\": \"\",\n" +
+                "\"arrivalDate\": \"\",\n" +
+                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"201712140000\"\n" +
+                "},\n" +
+                "{\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"201712140000\"\n" +
+                "},\n" +
+                "{\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"180\",\n" +
+                "\"dateValue\": \"201712140000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"88\",\n" +
+                "\"unLocCode\": \"USDEN\",\n" +
+                "\"locationId\": \"\",\n" +
+                "\"name\": \"DENVER CO US\",\n" +
+                "\"departureDate\": \"\",\n" +
+                "\"actualDepartureIndicator\": \"\",\n" +
+                "\"arrivalDate\": \"\",\n" +
+                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"201712150000\"\n" +
+                "},\n" +
+                "{\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"201712150000\"\n" +
+                "},\n" +
+                "{\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"180\",\n" +
+                "\"dateValue\": \"201712150000\"\n" +
+                "}]\n" +
+                "}]\n" +
+                "}]\n" +
+                "}";
+        if (responseStringTest != null) {
+            CanonicalScheduleWrapper canonicalScheduleWrapper = OBJECT_MAPPER.readValue(responseStringTest, CanonicalScheduleWrapper.class);
             Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalScheduleValidator();
             Predicate<Port> portPredicate = buildPortValidator();
             List<CanonicalSchedule> canonicalSchedules = canonicalScheduleWrapper.getSchedule();
@@ -41,6 +114,7 @@ public class JsonMapper {
         }
         return null;
     }
+
 
     private static Consumer<CanonicalSchedule> enrichCanonicalSchedules() {
         return (canonicalSchedule) -> {
@@ -58,8 +132,36 @@ public class JsonMapper {
 
     private static Consumer<CanonicalSchedule> resolveCanonicalSchedules() {
         return (canonicalSchedule) -> {
+            resolveVoyageNumber().accept(canonicalSchedule);
+            resolveDocumentDate().accept(canonicalSchedule);
+            resolvePortsObject().accept(canonicalSchedule);
+        };
+    }
+
+    private static Consumer<CanonicalSchedule> resolveVoyageNumber() {
+        return (canonicalSchedule) -> {
+            List<VoyageNumbers> voyageNumbers = canonicalSchedule.getVoyageNumbers();
+            for (VoyageNumbers voyageNumber : voyageNumbers) {
+                if (voyageNumber.getVoyageType().equalsIgnoreCase(VoyageType.VOYAGE_NUMBER_TYPE.getAttribute())) {
+                    canonicalSchedule.setVoyageNumber(voyageNumber.getVoyageValue());
+                } else if (voyageNumber.getVoyageType().equalsIgnoreCase(VoyageType.ALTERNATE_VOYAGE_NUMBER_TYPE.getAttribute())) {
+                    canonicalSchedule.setAlternateVoyageNumber(voyageNumber.getVoyageValue());
+                }
+            }
+        };
+    }
+
+    private static Consumer<CanonicalSchedule> resolveDocumentDate() {
+        return (canonicalSchedule) -> {
+            DocumentDate documentDate = canonicalSchedule.getDocumentDate();
+            canonicalSchedule.setDocumentTimestamp(documentDate.getDateValue());
+        };
+    }
+
+    private static Consumer<CanonicalSchedule> resolvePortsObject() {
+        return (canonicalSchedule) -> {
             List<Port> ports = canonicalSchedule.getPorts();
-            ports.stream().parallel().forEach(resolvePorts());
+            ports.forEach(resolvePorts());
         };
     }
 
@@ -68,21 +170,21 @@ public class JsonMapper {
             List<Dates> dates = port.getDates();
             for (Dates date : dates) {
                 if (date.getDateType().equalsIgnoreCase(DateType.ESTIMATED_ARRIVAL_DATE.getAttribute())) {
-                    if (!port.getArrivalDateActual() || port.getArrivalDateActual() == null) {
+                    if (port.getActualArrivalIndicator() == null || !port.getActualArrivalIndicator() ) {
                         port.setArrivalDate(date.getDateValue());
-                        port.setArrivalDateActual(false);
+                        port.setActualArrivalIndicator(false);
                     }
                 } else if (date.getDateType().equalsIgnoreCase(DateType.ACTUAL_ARRIVAL_DATE.getAttribute())) {
                     port.setArrivalDate(date.getDateValue());
-                    port.setArrivalDateActual(true);
+                    port.setActualArrivalIndicator(true);
                 } else if (date.getDateType().equalsIgnoreCase(DateType.ESTIMATED_DEPARTURE_DATE.getAttribute())) {
-                    if (!port.getDepartureDateActual() || port.getDepartureDateActual() == null) {
+                    if (port.getActualDepartureIndicator() == null || !port.getActualDepartureIndicator()) {
                         port.setDepartureDate(date.getDateValue());
-                        port.setDepartureDateActual(false);
+                        port.setActualDepartureIndicator(false);
                     }
                 } else if (date.getDateType().equalsIgnoreCase(DateType.ACTUAL_DEPARTURE_DATE.getAttribute())) {
                     port.setDepartureDate(date.getDateValue());
-                    port.setDepartureDateActual(true);
+                    port.setActualDepartureIndicator(true);
                 }
             }
         };

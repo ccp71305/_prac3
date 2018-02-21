@@ -11,6 +11,7 @@ import java.io.Serializable;
 @Data
 @NoArgsConstructor
 public class Dates implements Serializable {
+    private String dateFormatId;
     private String dateType;
     private String dateValue;
 }
