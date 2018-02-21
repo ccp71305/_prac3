@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.ElasticsearchConfig;
+import com.inttra.mercury.module.JestModule;
 
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
@@ -25,7 +26,7 @@ public class CreateIndex extends ConfiguredCommand<BookingConfig> {
     	
     	ElasticsearchConfig elasticConfig = bookingConfig.getElasticsearchConfig();
     	
-    	JestClient client = ElasticsearchSupport.newClient(bookingConfig);
+    	JestClient client = JestModule.newClient(elasticConfig);
 
     	String settings = String.format("{\"settings\":{\"number_of_shards\":%d, \"number_of_replicas\":%d}}",
     			elasticConfig.getNumberOfShards(),

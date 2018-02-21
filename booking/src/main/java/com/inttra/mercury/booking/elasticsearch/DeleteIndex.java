@@ -4,7 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.inttra.mercury.booking.config.BookingConfig;
-import com.inttra.mercury.booking.config.ElasticsearchConfig;
+import com.inttra.mercury.config.ElasticSearchServiceConfig;
+import com.inttra.mercury.module.JestModule;
 
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
@@ -23,7 +24,9 @@ public class DeleteIndex extends ConfiguredCommand<BookingConfig> {
     protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
                        BookingConfig bookingConfig) throws Exception {
     	
-    	JestClient client = ElasticsearchSupport.newClient(bookingConfig);
+    	ElasticSearchServiceConfig elasticConfig = bookingConfig.getElasticsearchConfig();
+
+    	JestClient client = JestModule.newClient(elasticConfig);
 
     	client.execute(new io.searchbox.indices.DeleteIndex.Builder(ElasticsearchSupport.INDEX_NAME).build());
     	

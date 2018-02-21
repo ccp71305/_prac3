@@ -50,4 +50,13 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     public String getService() {
         return getTxTrackingElasticSearch().getService();
     }
+    
+    public String getUsername() {
+    	return getTxTrackingElasticSearch().getUsername();
+    }
+    
+    public String getPassword() {
+    	return getTxTrackingElasticSearch().getPassword();
+    }
+
 }

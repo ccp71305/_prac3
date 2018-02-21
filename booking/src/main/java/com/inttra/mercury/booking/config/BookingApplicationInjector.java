@@ -5,11 +5,10 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
 import com.inttra.mercury.booking.dao.DynamoSupport;
-import com.inttra.mercury.booking.elasticsearch.ElasticsearchSupport;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.module.JestModule;
 
 import io.dropwizard.setup.Environment;
-import io.searchbox.client.JestClient;
 
 public class BookingApplicationInjector extends AbstractModule {
 
@@ -39,8 +38,7 @@ public class BookingApplicationInjector extends AbstractModule {
                             .toInstance(sd));
         }
         
-        JestClient jest = ElasticsearchSupport.newClient(bookingConfig);
-        bind(JestClient.class).toInstance(jest);
+        install(new JestModule(bookingConfig.getElasticsearchConfig()));
         
     }
 
