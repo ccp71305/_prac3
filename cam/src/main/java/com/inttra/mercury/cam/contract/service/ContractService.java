@@ -17,6 +17,7 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.exceptions.StaleDataException;
+import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -68,6 +69,7 @@ public class ContractService {
 
         setUpCarrier(contract, globalParticipantId, contract.getCarrierParticipantId());
         setUpAccounts(contract.getCommitments());
+        setUpMqc(contract);
 
         if (contractDao.findOne(uniqueId).isPresent()) {
             throw new ContractAlreadyExistsException(uniqueId);
@@ -86,6 +88,7 @@ public class ContractService {
 
         setUpCarrier(contract, globalParticipantId, contract.getCarrierParticipantId());
         setUpAccounts(contract.getCommitments());
+        setUpMqc(contract);
 
         contract.setAudit(auditService.generateAudit(existingContract));
         try {
@@ -178,6 +181,17 @@ public class ContractService {
                 .orElseThrow(() -> new CannotAddContractException("Cannot find carrier: " + carrierParticipantId));
 
         contract.setCarrierName(carrierNetworkParticipant.getName());
+    }
+
+    private void setUpMqc(Contract contract) {
+        if (contract.getMqcType() == MqcType.CONTRACT) {
+            contract.getCommitments().forEach(commitment -> commitment.setMqcsInTEUs(null));
+        } else if (contract.getMqcType() == MqcType.TERM) {
+            int totalMqc = contract.getCommitments().stream()
+                    .mapToInt(Commitment::getMqcsInTEUs)
+                    .sum();
+            contract.setContractLevelMqcs(totalMqc);
+        }
     }
 
     private String createContractId(final String contractNumber,

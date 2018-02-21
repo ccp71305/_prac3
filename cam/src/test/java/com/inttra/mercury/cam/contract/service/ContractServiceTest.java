@@ -33,6 +33,7 @@ import org.mockito.stubbing.Answer;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -199,6 +200,46 @@ public class ContractServiceTest {
     }
 
     @Test
+    public void saveContract_setUpMqc() throws Exception {
+        // given
+        Contract contractToSave = createTestContract();
+        contractToSave.setMqcType(MqcType.TERM);
+        contractToSave.setContractLevelMqcs(214);
+        contractToSave.getCommitments().add(Commitment.builder().rateType(RateType.FAK).mqcsInTEUs(25).build());
+        contractToSave.getCommitments().add(Commitment.builder().rateType(RateType.FAK).mqcsInTEUs(10).build());
+        given(contractDao.findOne(contractToSave.getUniqueId())).willReturn(Optional.empty());
+        given(contractDao.save(any())).will(returnFirstArgument());
+        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+
+        //when
+        Contract actualContract = contractService.saveContract(contractToSave, user);
+
+        //then
+        assertThat(actualContract).isNotNull();
+        assertThat(actualContract.getContractLevelMqcs()).isEqualTo(35);
+    }
+
+    @Test
+    public void updateContract_setUpMqc() throws Exception {
+        // given
+        Contract contractFromDb = createTestContract();
+        Contract contractToUpdate = createTestContract();
+        contractToUpdate.setMqcType(MqcType.CONTRACT);
+        contractToUpdate.setContractLevelMqcs(214);
+        contractToUpdate.getCommitments().add(Commitment.builder().rateType(RateType.FAK).mqcsInTEUs(25).build());
+        given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(Optional.of(contractFromDb));
+        given(contractDao.save(any())).will(returnFirstArgument());
+        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+
+        //when
+        Contract actualContract = contractService.updateContract(contractToUpdate, user);
+
+        //then
+        assertThat(actualContract).isNotNull();
+        assertThat(actualContract.getCommitments()).allMatch(commitment -> commitment.getMqcsInTEUs() == null);
+    }
+
+    @Test
     public void updateContract_shouldThrowException_whenContractNotFound() {
         // given
         final Contract contract = createTestContract();
@@ -328,7 +369,7 @@ public class ContractServiceTest {
                 .effectiveUntil(EFFECTIVE_UNTIL)
                 .mqcType(MqcType.TERM)
                 .carrierParticipantId(CARRIER_ID)
-                .commitments(ImmutableList.of())
+                .commitments(new ArrayList<>())
                 .audit(Audit.builder().createdBy("test").createdDateUtc(LocalDateTime.now()).build())
                 .build();
         contract.setUniqueId(contract.constructPrimaryKey());

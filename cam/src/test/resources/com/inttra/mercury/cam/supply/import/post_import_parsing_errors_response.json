@@ -1,8 +1,8 @@
 {
   "uniqueId" : "d3e46139-c696-4dee-6e23-6675cbe98d42",
   "validationErrors" : {
-    "3" : [ "Carrier MAEUxMAERSK is invalid.", "Invalid Contract Number format: Contract#", "MQC must be a positive non-zero number, and no larger than 4 digits." ],
-    "5" : [ "MQC must be a positive non-zero number, and no larger than 4 digits.", "MQC must be a positive non-zero number, and no larger than 4 digits.", "Rate Type must be FAK or NAC.", "Internal error. Contact Service." ],
+    "3" : [ "Carrier MAEUxMAERSK is invalid.", "Invalid Contract Number format: Contract#", "MQC must be a positive whole non-zero number, and no larger than 4 digits." ],
+    "5" : [ "MQC must be a positive whole non-zero number, and no larger than 4 digits.", "MQC must be a positive whole non-zero number, and no larger than 4 digits.", "Rate Type must be FAK or NAC.", "Internal error. Contact Service." ],
     "7" : [ "Internal error. Contact Service." ]
   }
 }
