@@ -61,6 +61,7 @@ public class ContractServiceTest {
     private static final Integer CARRIER_ID = 444;
     private static final String CUSTOMER_ID = "123";
     private static final String CUSTOMER_NAME = "Customer Name";
+    public static final LocalDateTime DATE_TIME = LocalDateTime.of(2018, 3, 15, 15, 35, 0);
 
     @Mock
     private ContractDao contractDao;
@@ -180,6 +181,7 @@ public class ContractServiceTest {
                 .carrierParticipantId(CARRIER_ID)
                 .contractNumber(CONTRACT_NUMBER)
                 .mqcType(MqcType.TERM)
+                .contractLevelMqcs(12)
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .commitments(Collections.singletonList(expectedCommitment))
                 .build();
@@ -280,7 +282,7 @@ public class ContractServiceTest {
         given(contractDao.save(any())).will(returnFirstArgument());
         given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
         given(auditService.generateAudit(contractFromDB))
-                .willReturn(new Audit("creator", LocalDateTime.now(), "updator", LocalDateTime.now()));
+                .willReturn(new Audit("creator", DATE_TIME, "updator", DATE_TIME));
 
         // when
         final Contract updatedContract = contractService.updateContract(contractToUpdate, user);
@@ -291,7 +293,7 @@ public class ContractServiceTest {
         assertThat(updatedContract.getAudit().getCreatedBy()).isEqualTo("creator");
         assertThat(updatedContract.getAudit().getLastModifiedBy()).isEqualTo("updator");
         verify(contractDao).findOne(contractToUpdate.getUniqueId());
-        verify(contractDao).save(eq(contractFromDB));
+        verify(contractDao).save(eq(updatedContract));
         verifyNoMoreInteractions(contractDao);
     }
 
@@ -370,7 +372,7 @@ public class ContractServiceTest {
                 .mqcType(MqcType.TERM)
                 .carrierParticipantId(CARRIER_ID)
                 .commitments(new ArrayList<>())
-                .audit(Audit.builder().createdBy("test").createdDateUtc(LocalDateTime.now()).build())
+                .audit(Audit.builder().createdBy("test").createdDateUtc(DATE_TIME).build())
                 .build();
         contract.setUniqueId(contract.constructPrimaryKey());
         return contract;
