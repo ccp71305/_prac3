@@ -11,8 +11,10 @@ public class AuthClientTest extends AbstractIntegrationTest {
 
         AuthClient authClient = getInstance(AuthClient.class);
 
-        boolean authorized = authClient.newToken();
+        authClient.newToken();
+        Token token = authClient.getToken();
 
-        Assert.assertTrue(authorized);
+        Assert.assertNotNull(token);
+        Assert.assertEquals(token.getClientId(), "booking_app");
     }
 }
