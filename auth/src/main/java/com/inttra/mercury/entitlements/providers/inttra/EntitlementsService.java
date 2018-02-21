@@ -11,6 +11,10 @@ import java.util.stream.Collectors;
 
 public class EntitlementsService {
 
+    public static final String AUTH = "auth";
+    public static final String NETWORK = "network";
+    public static final String OCEANSCHEDULES = "oceanschedules";
+
     private final EntitlementsDao entitlementsDao;
 
     @Inject
@@ -21,7 +25,9 @@ public class EntitlementsService {
     public void checkEntitlements(int networkParticipantId, String rootPath) {
         List<Entitlement> entitlements = entitlementsDao.getEntitlements(networkParticipantId);
 
-        if (entitlements.size() == 0) {
+        if (rootPath.equals(AUTH)) {
+            return;
+        } else if (entitlements.size() == 0) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         } else {
             List<String> allowedRootPaths = entitlements.stream().map(Entitlement::getRootPath).collect(Collectors.toList());
@@ -33,10 +39,11 @@ public class EntitlementsService {
 
     //TODO: Revalidate the entitlements for network
     public void checkEntitlementsForSessionKeyGrant(String rootPath) {
-        if (!("network".equals(rootPath) || "oceanschedules".equals(rootPath))) {
+        if (!(AUTH.equals(rootPath) || NETWORK.equals(rootPath) || OCEANSCHEDULES.equals(rootPath))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
     }
+
 
     public List<Entitlement> getEntitlements(int networkParticipantId) {
         return entitlementsDao.getEntitlements(networkParticipantId);
