@@ -104,7 +104,7 @@ public class OAuthResourceTest {
 
         when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1000).companyName("Test")
               .emailAddress("a@b.com").firstName("John").surName("Doe").loginName("Tester")
-              .primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).build());
+              .primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).entitlements(new HashSet<>(Collections.singleton("Entitlement"))).build());
 
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
         authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService);
