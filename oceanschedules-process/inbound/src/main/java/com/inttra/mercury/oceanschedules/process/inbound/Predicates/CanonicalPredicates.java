@@ -17,7 +17,7 @@ public class CanonicalPredicates {
 
     public static Predicate<CanonicalSchedule> buildCanonicalScheduleValidator() {
         List<Predicate<CanonicalSchedule>> predicateList = new ArrayList<>();
-        predicateList.add(isInterchangeDatePresent());
+        //predicateList.add(isInterchangeDatePresent());
         predicateList.add(isActionTypePresent());
         predicateList.add(isScacCodePresent());
         predicateList.add(isConveyanceReferenceNumberPresent());
@@ -26,11 +26,11 @@ public class CanonicalPredicates {
         predicateList.add(isOriginDeparturePortPresent());
         return predicateList.stream().reduce(Predicate::and).orElse(p -> false);
     }
-
+/*
     private static Predicate<CanonicalSchedule> isInterchangeDatePresent() {
         return p -> !p.getInterchangeTimestamp().isEmpty();
     }
-
+*/
     private static Predicate<CanonicalSchedule> isActionTypePresent() {
         return p -> !p.getActionType().isEmpty();
     }

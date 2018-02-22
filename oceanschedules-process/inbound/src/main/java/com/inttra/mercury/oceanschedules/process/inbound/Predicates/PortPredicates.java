@@ -41,10 +41,10 @@ public class PortPredicates {
 
     private static Boolean testDate(Port p) {
         if ((p.getPortType().equalsIgnoreCase(PortType.PLACE_OF_DELIVERY.getAttribute())) || (p.getPortType().equalsIgnoreCase(PortType.PORT_OF_DISCHARGE.getAttribute()))) {
-            return !p.getArrivalDate().isEmpty();
+            return !(p.getArrivalDate() == null);
         }
         if ((p.getPortType().equalsIgnoreCase(PortType.PLACE_OF_RECEIPT.getAttribute())) || (p.getPortType().equalsIgnoreCase(PortType.PORT_OF_LOADING.getAttribute()))) {
-            return !p.getDepartureDate().isEmpty();
+            return !(p.getDepartureDate() == null);
         }
         return false;
     }

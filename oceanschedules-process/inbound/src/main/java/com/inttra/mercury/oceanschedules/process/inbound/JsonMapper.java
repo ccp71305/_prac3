@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.*;
+import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.EnrichmentProperties;
 import com.inttra.mercury.oceanschedules.process.inbound.util.VoyageType;
@@ -12,6 +13,8 @@ import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.PortP
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.filterSchedules.filterCanonicalSchedules;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -24,7 +27,8 @@ import java.util.function.Predicate;
 public class JsonMapper {
 
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+            .configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
 
     public static void main(String args[]) throws IOException {
         List<CanonicalSchedule> canonicalSchedules = getCanonicalObject("");
@@ -32,7 +36,7 @@ public class JsonMapper {
 
     public static List<CanonicalSchedule> getCanonicalObject(String responseString) throws IOException {
 
-        String responseStringTest="{\n" +
+        String responseStringTest = "{\n" +
                 "\"schedule\": [{\n" +
                 "\"interchangeTimestamp\": \"1801110614\",\n" +
                 "\"actionType\": \"18\",\n" +
@@ -154,7 +158,7 @@ public class JsonMapper {
     private static Consumer<CanonicalSchedule> resolveDocumentDate() {
         return (canonicalSchedule) -> {
             DocumentDate documentDate = canonicalSchedule.getDocumentDate();
-            canonicalSchedule.setDocumentTimestamp(documentDate.getDateValue());
+            canonicalSchedule.setDocumentTimestamp(resolveDate(documentDate.getDateValue()));
         };
     }
 
@@ -170,24 +174,37 @@ public class JsonMapper {
             List<Dates> dates = port.getDates();
             for (Dates date : dates) {
                 if (date.getDateType().equalsIgnoreCase(DateType.ESTIMATED_ARRIVAL_DATE.getAttribute())) {
-                    if (port.getActualArrivalIndicator() == null || !port.getActualArrivalIndicator() ) {
-                        port.setArrivalDate(date.getDateValue());
+                    if (port.getActualArrivalIndicator() == null || !port.getActualArrivalIndicator()) {
+                        port.setArrivalDate(resolveDate(date.getDateValue()));
                         port.setActualArrivalIndicator(false);
                     }
                 } else if (date.getDateType().equalsIgnoreCase(DateType.ACTUAL_ARRIVAL_DATE.getAttribute())) {
-                    port.setArrivalDate(date.getDateValue());
+                    port.setArrivalDate(resolveDate(date.getDateValue()));
                     port.setActualArrivalIndicator(true);
                 } else if (date.getDateType().equalsIgnoreCase(DateType.ESTIMATED_DEPARTURE_DATE.getAttribute())) {
                     if (port.getActualDepartureIndicator() == null || !port.getActualDepartureIndicator()) {
-                        port.setDepartureDate(date.getDateValue());
+                        port.setDepartureDate(resolveDate(date.getDateValue()));
                         port.setActualDepartureIndicator(false);
                     }
                 } else if (date.getDateType().equalsIgnoreCase(DateType.ACTUAL_DEPARTURE_DATE.getAttribute())) {
-                    port.setDepartureDate(date.getDateValue());
+                    port.setDepartureDate(resolveDate(date.getDateValue()));
                     port.setActualDepartureIndicator(true);
                 }
             }
         };
+    }
+
+    private static LocalDateTime resolveDate(String input) {
+        if (input.length() >= Integer.parseInt(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute())) {
+            String date = input.substring(0, Integer.parseInt(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute()));
+            return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute()));
+        } else if (input.length() == Integer.parseInt(DateResolver.DATE_LENGTH_LOWER_LIMIT.getAttribute())) {
+            String date = input.concat(DateResolver.APPEND_TIME.getAttribute());
+            return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute()));
+        } else {
+            //TODO Log Error
+        }
+        return null;
     }
 }
 

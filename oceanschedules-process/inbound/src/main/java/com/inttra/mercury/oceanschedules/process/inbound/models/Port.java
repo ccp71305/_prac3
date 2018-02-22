@@ -4,6 +4,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -14,11 +15,11 @@ import java.util.List;
 public class Port implements Serializable{
     private String portType;
     private String unLocCode;
-    private String locationId;
+    private Integer locationId;
     private String name;
-    private String departureDate;
+    private LocalDateTime departureDate;
     private Boolean actualDepartureIndicator;
-    private String arrivalDate;
+    private LocalDateTime arrivalDate;
     private Boolean actualArrivalIndicator;
     private List<Dates> dates;
 }
