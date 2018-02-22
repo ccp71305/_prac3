@@ -24,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.math.BigInteger;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.Optional;
@@ -66,7 +67,13 @@ public class BookingService {
      * Generate a new booking ID as a 32 character hex string without dashes.
      */
     public static final String calcBookingId() {
-        return UUID.randomUUID().toString().replaceAll("\\-", "");
+        String intUUID = String.format("%040d",
+                new BigInteger(UUID.randomUUID().toString().replace("-", ""), 16));
+        //avoid integers with starting zeros or why not all zeros
+        intUUID = intUUID.replace("0","");
+        return intUUID.substring(0,3)
+                +"-"+intUUID.substring(3,10)
+                +"-"+intUUID.substring(10,17);
     }
 
     Audit newAudit(InttraPrincipal actor) {
