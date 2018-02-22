@@ -69,8 +69,6 @@ public class BookingService {
     public static final String calcBookingId() {
         String intUUID = String.format("%040d",
                 new BigInteger(UUID.randomUUID().toString().replace("-", ""), 16));
-        //avoid integers with starting zeros or why not all zeros
-        intUUID = intUUID.replace("0","");
         return intUUID.substring(0,3)
                 +"-"+intUUID.substring(3,10)
                 +"-"+intUUID.substring(10,17);
