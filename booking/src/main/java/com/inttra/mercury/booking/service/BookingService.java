@@ -343,23 +343,17 @@ public class BookingService {
     //Get instance name of AWS Container where API is running - hash it to 10 digit integer.
     //Substring to keep only 5 characters
     private static String getInstanceName() throws Exception {
-        String instanceName = InetAddress.getLocalHost().getHostName();
-        instanceName =  String.format("%010d",new BigInteger(instanceName.getBytes())).substring(0,5);
-        return instanceName;
+        return String.format("%010d",new BigInteger(InetAddress.getLocalHost()
+                .getHostName().getBytes())).substring(0,5);
     }
 
     // get process id of current thread as 5 chars
     private static String getPID() throws Exception {
         java.lang.management.RuntimeMXBean runtime =
                 java.lang.management.ManagementFactory.getRuntimeMXBean();
-        java.lang.reflect.Field jvm = runtime.getClass().getDeclaredField("jvm");
-        jvm.setAccessible(true);
-        sun.management.VMManagement mgmt =
-                (sun.management.VMManagement) jvm.get(runtime);
-        java.lang.reflect.Method pid_method =
-                mgmt.getClass().getDeclaredMethod("getProcessId");
-        pid_method.setAccessible(true);
-        return String.format("%05d",(Integer) pid_method.invoke(mgmt));
+        String jvmName = runtime.getName();
+        long pid = Long.valueOf(jvmName.split("@")[0]);
+        return String.format("%05d",pid);
     }
 
     // get epoch time in milli sec as 13 chars
