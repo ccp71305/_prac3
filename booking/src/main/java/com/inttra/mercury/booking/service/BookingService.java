@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import com.amazonaws.services.ecs.model.PortMapping;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -31,7 +30,6 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.Optional;
-import java.util.UUID;
 
 
 @Singleton
@@ -67,7 +65,7 @@ public class BookingService {
     }
 
     /**
-     * Generate a new booking ID as a 32 character hex string without dashes.
+     * Generate a new booking ID as a 25 character hex string as "16282-161441519-358590514".
      */
     public static final String calcBookingId() throws Exception {
         return getInstanceName() + "-"
@@ -342,14 +340,15 @@ public class BookingService {
         return getPID()+getEpochTime();
     }
 
-    //Get instance name of AWS Container where API is running - hash it to integer
+    //Get instance name of AWS Container where API is running - hash it to 10 digit integer.
+    //Substring to krrp only 5 characters
     private static String getInstanceName() throws Exception {
         String instanceName = InetAddress.getLocalHost().getHostName();
         instanceName =  String.format("%010d",new BigInteger(instanceName.getBytes())).substring(0,5);
         return instanceName;
     }
 
-    // get process id of current thread
+    // get process id of current thread as 5 chars
     private static String getPID() throws Exception {
         java.lang.management.RuntimeMXBean runtime =
                 java.lang.management.ManagementFactory.getRuntimeMXBean();
@@ -363,7 +362,7 @@ public class BookingService {
         return String.format("%05d",(Integer) pid_method.invoke(mgmt));
     }
 
-    // get epoch time in milli sec
+    // get epoch time in milli sec as 13 chars
     private static String getEpochTime() throws Exception {
         Long ts = Instant.now().toEpochMilli();
         return ts.toString();
