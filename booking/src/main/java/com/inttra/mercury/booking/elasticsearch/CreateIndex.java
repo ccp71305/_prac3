@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.elasticsearch;
 
+import java.io.InputStream;
+import java.util.Scanner;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,6 +13,7 @@ import com.inttra.mercury.module.JestModule;
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
 import io.searchbox.client.JestClient;
+import io.searchbox.indices.mapping.PutMapping;
 import net.sourceforge.argparse4j.inf.Namespace;
 
 public class CreateIndex extends ConfiguredCommand<BookingConfig> {
@@ -35,6 +39,21 @@ public class CreateIndex extends ConfiguredCommand<BookingConfig> {
     	client.execute(new io.searchbox.indices.CreateIndex.Builder(ElasticsearchSupport.INDEX_NAME).settings(settings).build());
     	
     	logger.info(String.format("Created index %s", ElasticsearchSupport.INDEX_NAME));
+    	
+    	// give Elasticsearch a few seconds to process the create request before defining the mapping
+    	
+    	Thread.sleep(3000); 
+    	
+    	String mapping;
+		try (InputStream is = getClass().getClassLoader().getResourceAsStream("elasticsearch/mapping.json"); Scanner s = new Scanner(is).useDelimiter("\\A")) {
+			mapping = s.hasNext() ? s.next() : "";
+		}
+    	
+		client.execute(new PutMapping.Builder(ElasticsearchSupport.INDEX_NAME,
+    			ElasticsearchSupport.BOOKING_MAPPING_NAME,
+    			mapping).build());
+    	
+		logger.info(String.format("Created mapping %s", ElasticsearchSupport.BOOKING_MAPPING_NAME));
     	
     }
 

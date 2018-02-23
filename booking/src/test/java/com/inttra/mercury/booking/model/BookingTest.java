@@ -1,12 +1,37 @@
 package com.inttra.mercury.booking.model;
 
+import java.time.LocalDate;
+import java.util.Date;
+import java.util.List;
 import java.util.Set;
 
+import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCLeg;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.util.CollectionSupport;
 
 public class BookingTest {
 
@@ -79,4 +104,437 @@ public class BookingTest {
         Assert.assertNotNull(counterParties3);
         Assert.assertTrue(counterParties3.isEmpty());
     }
+    
+    @Test
+    public void testCalcCreatedLastModifiedDateUtc() {
+
+    	Audit audit0 = Mockito.mock(Audit.class);
+    	Mockito.when(audit0.getCreatedDateUtc()).thenReturn(LocalDate.parse("2017-12-25"));
+    	Mockito.when(audit0.getLastModifiedDateUtc()).thenReturn(LocalDate.parse("2017-12-25"));
+    	Mockito.when(audit0.getCreatedBy()).thenReturn("arglebargle");
+    	Mockito.when(audit0.getLastModifiedBy()).thenReturn("arglebargle");
+    	BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail0.getAudit()).thenReturn(audit0);
+
+    	Audit audit1 = Mockito.mock(Audit.class);
+    	Mockito.when(audit1.getCreatedDateUtc()).thenReturn(LocalDate.parse("2017-12-28"));
+    	Mockito.when(audit1.getLastModifiedDateUtc()).thenReturn(LocalDate.parse("2017-12-28"));
+    	Mockito.when(audit1.getCreatedBy()).thenReturn("charlie");
+    	Mockito.when(audit1.getLastModifiedBy()).thenReturn("charlie");
+    	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail1.getAudit()).thenReturn(audit1);
+
+    	Audit audit2 = Mockito.mock(Audit.class);
+    	Mockito.when(audit2.getCreatedDateUtc()).thenReturn(LocalDate.parse("2018-01-02"));
+    	Mockito.when(audit2.getLastModifiedDateUtc()).thenReturn(LocalDate.parse("2018-01-02"));
+    	Mockito.when(audit2.getCreatedBy()).thenReturn("manucher");
+    	Mockito.when(audit2.getLastModifiedBy()).thenReturn("manucher");
+    	BookingDetail detail2 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail2.getAudit()).thenReturn(audit2);
+
+    	List<BookingDetail> details = CollectionSupport.list(detail0, detail1, detail2);
+    	
+    	Booking booking = new Booking(details);
+    			
+    	LocalDate createdDateUtc = booking.calcCreatedDateUtc();
+    	
+    	Assert.assertNotNull(createdDateUtc);
+    	Assert.assertEquals(createdDateUtc, audit0.getCreatedDateUtc());
+    	
+    	LocalDate lastModifiedDateUtc = booking.calcLastModifiedDateUtc();
+    	
+    	Assert.assertNotNull(lastModifiedDateUtc);
+    	Assert.assertEquals(lastModifiedDateUtc, audit2.getLastModifiedDateUtc());
+    	
+    	String lastModifiedBy = booking.calcLastModifiedBy();
+    	
+    	Assert.assertNotNull(lastModifiedBy);
+    	Assert.assertEquals(lastModifiedBy, audit2.getLastModifiedBy());
+    	
+    }
+    
+    private Booking newBookingWithLegs(BRLeg reqLeg, BCLeg confLeg, BRLeg amendLeg) {
+
+    	String bookingId = TestSupport.genRandomString("BOOKING_");
+    	Date expiresOn = new Date();
+    	
+    	BookingRequestContract req = new BookingRequestContract();
+    	req.setBookingState(BookingRequestStateType.BookingRequest);
+    	req.addTransportLeg(reqLeg);
+    	
+    	BookingDetail detail0 = new BookingDetail(bookingId, req, expiresOn);
+    	detail0.setState(BookingState.REQUEST);
+
+    	ConfirmPendingMessage conf = new ConfirmPendingMessage();
+    	conf.setBookingState(BookingConfirmationStateType.BookingConfirm);
+    	conf.addTransportLeg(confLeg);
+    			
+    	BookingDetail detail1 = new BookingDetail(bookingId, conf, expiresOn);
+    	detail1.setState(BookingState.CONFIRM);
+
+    	Booking booking;
+    	if (amendLeg != null) {
+
+    		BookingRequestContract amend = new BookingRequestContract();
+        	amend.setBookingState(BookingRequestStateType.BookingAmendment);
+        	amend.addTransportLeg(amendLeg);
+        			
+        	BookingDetail detail2 = new BookingDetail(bookingId, amend, expiresOn);
+        	detail2.setState(BookingState.AMEND);
+        	
+        	booking = new Booking(CollectionSupport.list(detail0, detail1, detail2));
+    		
+    	}
+    	else {
+    		booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	}
+
+    	return booking;
+    }
+    
+    @Test
+    public void testCalcTransportLegs() {
+    
+    	BRLeg reqLeg = new BRLeg();
+    	reqLeg.setStage(TransportStageType.MainCarriage);
+    	reqLeg.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
+    	reqLeg.setConveyanceNumber(TestSupport.genRandomString("BR_CONVEYANCE_NUMBER_"));
+    	
+    	BCLeg confLeg = new BCLeg();
+    	confLeg.setStage(TransportStageType.MainCarriage);
+    	confLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
+    	confLeg.setConveyanceNumber(TestSupport.genRandomString("BC_CONVEYANCE_NUMBER_"));
+
+    	BRLeg amendLeg = new BRLeg();
+    	amendLeg.setStage(TransportStageType.MainCarriage);
+    	amendLeg.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
+    	amendLeg.setConveyanceNumber(TestSupport.genRandomString("BR_CONVEYANCE_NUMBER_"));
+
+    	Booking booking = newBookingWithLegs(reqLeg, confLeg, amendLeg);
+    	
+    	List<TransportLeg> lastLegs = booking.calcTransportLegs();
+    	
+    	Assert.assertNotNull(lastLegs);
+    	Assert.assertEquals(lastLegs.size(), 1);
+    	Assert.assertEquals(lastLegs.get(0), amendLeg);
+    	
+    	List<TransportLeg> firstLegs = booking.calcTransportLegs(x -> x.getState() == BookingState.REQUEST);
+    	
+    	Assert.assertNotNull(firstLegs);
+    	Assert.assertEquals(firstLegs.size(), 1);
+    	Assert.assertEquals(firstLegs.get(0), reqLeg);
+    	
+    	String vesselName = booking.calcVesselName();
+
+    	Assert.assertNotNull(vesselName);
+    	Assert.assertEquals(vesselName, amendLeg.getVesselName());
+    	
+    	String conveyanceNumber = booking.calcConveyanceNumber();
+    	
+    	Assert.assertNotNull(conveyanceNumber);
+    	Assert.assertEquals(conveyanceNumber, amendLeg.getConveyanceNumber());
+    	
+    	String carrierVesselName = booking.calcCarrierVesselName();
+    	
+    	Assert.assertNotNull(carrierVesselName);
+    	Assert.assertEquals(carrierVesselName, confLeg.getVesselName());
+    	
+    	String carrierConveyanceNumber = booking.calcCarrierConveyanceNumber();
+    	
+    	Assert.assertNotNull(carrierConveyanceNumber);
+    	Assert.assertEquals(carrierConveyanceNumber, confLeg.getConveyanceNumber());
+
+    }
+    
+    @Test
+    public void testGetShipmentId() {
+
+    	BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail0.getShipmentId()).thenReturn("0");
+    	
+    	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail1.getShipmentId()).thenReturn("1");
+    	
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	
+    	String shipmentId = booking.getShipmentId();
+    	
+    	Assert.assertNotNull(shipmentId);
+    	Assert.assertEquals(shipmentId, "1");
+
+    }
+    
+    @Test
+    public void testGetConsigneeName() {
+    	
+    	String consignee0Name = TestSupport.genRandomString("CONSIGNEE_");
+    	TransactionParty consignee0 = Mockito.mock(TransactionParty.class);
+    	Mockito.when(consignee0.getPartyName()).thenReturn(consignee0Name);
+    	Mockito.when(consignee0.getPartyRole()).thenReturn(PartyRole.Consignee);
+    	
+    	BookingRequestContract req = Mockito.mock(BookingRequestContract.class);
+    	Mockito.when(req.getParties()).thenReturn(CollectionSupport.list(consignee0));
+    	
+    	BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail0.getPayload()).thenReturn(req);
+    	Mockito.when(detail0.getConsigneeName()).thenReturn(consignee0Name);
+    	
+    	String consignee1Name = TestSupport.genRandomString("CONSIGNEE_");
+    	TransactionParty consignee1 = Mockito.mock(TransactionParty.class);
+    	Mockito.when(consignee1.getPartyName()).thenReturn(consignee1Name);
+    	Mockito.when(consignee1.getPartyRole()).thenReturn(PartyRole.Consignee);
+
+    	BookingRequestContract amend = Mockito.mock(BookingRequestContract.class);
+    	Mockito.when(amend.getParties()).thenReturn(CollectionSupport.list(consignee1));
+
+    	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail1.getPayload()).thenReturn(amend);
+    	Mockito.when(detail1.getConsigneeName()).thenReturn(consignee1Name);
+
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+
+    	String consigneeName = booking.getConsigneeName();
+    	
+    	Assert.assertNotNull(consigneeName);
+    	Assert.assertEquals(consigneeName, consignee1Name);
+
+    }
+    
+    @Test
+    public void testCalcReferenceValues() {
+    	
+    	BRReference contractNumber0 = new BRReference(BRReferenceType.ContractNumber, TestSupport.genRandomString("CONTRACT_NUMBER_"));
+    	BRReference billOfLadingNumber = new BRReference(BRReferenceType.BillOfLadingNumber, TestSupport.genRandomString("BILL_OF_LADING_NUMBER_"));
+
+    	BookingRequestContract req = Mockito.mock(BookingRequestContract.class);
+    	Mockito.when(req.calcTransactionReferences()).thenReturn(CollectionSupport.list(contractNumber0, billOfLadingNumber));
+    	
+    	BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail0.getPayload()).thenReturn(req);
+
+    	BCReference contractNumber1 = new BCReference(BCReferenceType.ContractNumber, TestSupport.genRandomString("CONTRACT_NUMBER_"));
+    	
+    	ConfirmPendingMessage confirm = Mockito.mock(ConfirmPendingMessage.class);
+    	Mockito.when(confirm.calcTransactionReferences()).thenReturn(CollectionSupport.list(contractNumber1));
+    	
+    	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail1.getPayload()).thenReturn(confirm);
+
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	
+    	List<String> contractNumbers = booking.calcReferenceValues(x -> BRReferenceType.ContractNumber.toString().equals(x.calcReferenceType()) || 
+    			BCReferenceType.ContractNumber.toString().equals(x.calcReferenceType()));
+    	
+    	Assert.assertNotNull(contractNumbers);
+    	Assert.assertEquals(contractNumbers.size(), 2);
+    	Assert.assertTrue(contractNumbers.contains(contractNumber0.getReferenceValue()));
+    	Assert.assertTrue(contractNumbers.contains(contractNumber1.getReferenceValue()));
+    	
+    	String lastContractNumber = booking.calcLastReferenceValue(x -> BRReferenceType.ContractNumber.toString().equals(x.calcReferenceType()) || 
+    			BCReferenceType.ContractNumber.toString().equals(x.calcReferenceType()));
+    	
+    	Assert.assertNotNull(lastContractNumber);
+    	Assert.assertEquals(lastContractNumber, contractNumber1.getReferenceValue());
+    	
+    }
+    
+    @Test
+    public void testCalcPlaceOfReceiptAndEstimatedDepartureDate() {
+
+    	Location placeOfReceipt0 = new Location();
+    	placeOfReceipt0.setLocationType(LocationType.PlaceOfReceipt);
+    	placeOfReceipt0.setLocationDate(new LocationDate(LocationDateType.EstimatedDepartureDate, "20180401", DateFormat.CCYYMMDD));
+    	placeOfReceipt0.setIdentifierValue("USSAV");
+    	
+    	Location goodsOrigin = new Location();
+    	goodsOrigin.setLocationType(LocationType.GoodsOrigin);
+    	goodsOrigin.setIdentifierValue("USERI");
+
+    	BookingRequestContract req = Mockito.mock(BookingRequestContract.class);
+    	Mockito.when(req.getTransactionLocations()).thenReturn(CollectionSupport.list(placeOfReceipt0, goodsOrigin));
+    
+    	BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail0.getPayload()).thenReturn(req);
+    	Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
+
+    	Location placeOfReceipt1 = new Location();
+    	placeOfReceipt1.setLocationType(LocationType.PlaceOfReceipt);
+    	placeOfReceipt1.setLocationDate(new LocationDate(LocationDateType.EstimatedDepartureDate, "20180413", DateFormat.CCYYMMDD));
+    	placeOfReceipt1.setIdentifierValue("USSAV");
+    	
+    	BookingRequestContract confirm = Mockito.mock(BookingRequestContract.class);
+    	Mockito.when(confirm.getTransactionLocations()).thenReturn(CollectionSupport.list(placeOfReceipt1));
+
+    	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail1.getPayload()).thenReturn(confirm);
+    	Mockito.when(detail1.getState()).thenReturn(BookingState.CONFIRM);
+    	
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	
+    	Location placeOfReceipt = booking.calcPlaceOfReceipt();
+    	
+    	Assert.assertNotNull(placeOfReceipt);
+    	Assert.assertEquals(placeOfReceipt, placeOfReceipt0);
+
+    	LocationDate placeOfReceiptEstimatedDepartureDate = booking.calcPlaceOfReceiptEstimatedDepartureDate();
+    	
+    	Assert.assertNotNull(placeOfReceiptEstimatedDepartureDate);
+    	Assert.assertEquals(placeOfReceiptEstimatedDepartureDate, placeOfReceipt0.getLocationDate());
+
+    }
+
+    @Test
+    public void testCalcPlaceOfDeliveryAndEstimatedArrivalDate() {
+
+    	Location placeOfDelivery0 = new Location();
+    	placeOfDelivery0.setLocationType(LocationType.PlaceOfDelivery);
+    	placeOfDelivery0.setLocationDate(new LocationDate(LocationDateType.EstimatedArrivalDate, "20180401", DateFormat.CCYYMMDD));
+    	placeOfDelivery0.setIdentifierValue("USSAV");
+    	
+    	Location goodsOrigin = new Location();
+    	goodsOrigin.setLocationType(LocationType.GoodsOrigin);
+    	goodsOrigin.setIdentifierValue("USERI");
+
+    	BookingRequestContract req = Mockito.mock(BookingRequestContract.class);
+    	Mockito.when(req.getTransactionLocations()).thenReturn(CollectionSupport.list(placeOfDelivery0, goodsOrigin));
+    
+    	BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail0.getPayload()).thenReturn(req);
+    	Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
+
+    	Location placeOfDelivery1 = new Location();
+    	placeOfDelivery1.setLocationType(LocationType.PlaceOfDelivery);
+    	placeOfDelivery1.setLocationDate(new LocationDate(LocationDateType.EstimatedArrivalDate, "20180413", DateFormat.CCYYMMDD));
+    	placeOfDelivery1.setIdentifierValue("USSAV");
+    	
+    	BookingRequestContract confirm = Mockito.mock(BookingRequestContract.class);
+    	Mockito.when(confirm.getTransactionLocations()).thenReturn(CollectionSupport.list(placeOfDelivery1));
+
+    	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail1.getPayload()).thenReturn(confirm);
+    	Mockito.when(detail1.getState()).thenReturn(BookingState.CONFIRM);
+    	
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	
+    	Location placeOfDelivery = booking.calcPlaceOfDelivery();
+    	
+    	Assert.assertNotNull(placeOfDelivery);
+    	Assert.assertEquals(placeOfDelivery, placeOfDelivery0);
+
+    	LocationDate placeOfDeliveryEstimatedDepartureDate = booking.calcPlaceOfDeliveryEstimatedArrivalDate();
+    	
+    	Assert.assertNotNull(placeOfDeliveryEstimatedDepartureDate);
+    	Assert.assertEquals(placeOfDeliveryEstimatedDepartureDate, placeOfDelivery0.getLocationDate());
+
+    }
+
+    @Test
+    public void testCalcPortOfLoad() {
+    	
+    	TransportLocation reqStartLocation = Mockito.mock(TransportLocation.class);
+    	Mockito.when(reqStartLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, "20180413", DateFormat.CCYYMMDD));
+    	Mockito.when(reqStartLocation.getIdentifierValue()).thenReturn("USERI");
+    	
+    	BRLeg reqLeg = new BRLeg();
+    	reqLeg.setStage(TransportStageType.MainCarriage);
+    	reqLeg.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
+    	reqLeg.setStartLocation(reqStartLocation);
+    	
+    	TransportLocation confStartLocation = Mockito.mock(TransportLocation.class);
+    	Mockito.when(confStartLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, "20180419", DateFormat.CCYYMMDD));
+    	Mockito.when(confStartLocation.getIdentifierValue()).thenReturn("USSAV");
+
+    	BCLeg confLeg = new BCLeg();
+    	confLeg.setStage(TransportStageType.MainCarriage);
+    	confLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
+    	confLeg.setStartLocation(confStartLocation);
+    	
+    	TransportLocation amendStartLocation = Mockito.mock(TransportLocation.class);
+    	Mockito.when(amendStartLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, "20180419", DateFormat.CCYYMMDD));
+    	Mockito.when(amendStartLocation.getIdentifierValue()).thenReturn("USNYC");
+
+    	BRLeg amendLeg = new BRLeg();
+    	amendLeg.setStage(TransportStageType.MainCarriage);
+    	amendLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
+    	amendLeg.setStartLocation(amendStartLocation);
+    	
+    	Booking booking = newBookingWithLegs(reqLeg, confLeg, amendLeg);
+    	
+    	Location portOfLoad = booking.calcPortOfLoad();
+    	
+    	Assert.assertNotNull(portOfLoad);
+    	Assert.assertEquals(portOfLoad, amendStartLocation);
+    	
+    	LocationDate estimatedPortOfLoadDepartureDate = booking.calcPortOfLoadEstimatedDepartureDate();
+    	
+    	Assert.assertNotNull(estimatedPortOfLoadDepartureDate);
+    	Assert.assertEquals(estimatedPortOfLoadDepartureDate, amendStartLocation.getLocationDate());
+    	
+    	
+    	Location carrierPortOfLoad = booking.calcCarrierPortOfLoad();
+
+    	Assert.assertNotNull(carrierPortOfLoad);
+    	Assert.assertEquals(carrierPortOfLoad, confStartLocation);
+    	
+    	LocationDate carrierPortOfLoadEstimatedDepartureDate = booking.calcCarrierPortOfLoadEstimatedDepartureDate();
+    	
+    	Assert.assertNotNull(carrierPortOfLoadEstimatedDepartureDate);
+    	Assert.assertEquals(carrierPortOfLoadEstimatedDepartureDate, confStartLocation.getLocationDate());
+    }
+    
+    @Test
+    public void testCalcPortOfDischarge() {
+    	
+    	TransportLocation reqEndLocation = Mockito.mock(TransportLocation.class);
+    	Mockito.when(reqEndLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, "20180413", DateFormat.CCYYMMDD));
+    	Mockito.when(reqEndLocation.getIdentifierValue()).thenReturn("USERI");
+    	
+    	BRLeg reqLeg = new BRLeg();
+    	reqLeg.setStage(TransportStageType.MainCarriage);
+    	reqLeg.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
+    	reqLeg.setEndLocation(reqEndLocation);
+    	
+    	TransportLocation confEndLocation = Mockito.mock(TransportLocation.class);
+    	Mockito.when(confEndLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, "20180419", DateFormat.CCYYMMDD));
+    	Mockito.when(confEndLocation.getIdentifierValue()).thenReturn("USSAV");
+
+    	BCLeg confLeg = new BCLeg();
+    	confLeg.setStage(TransportStageType.MainCarriage);
+    	confLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
+    	confLeg.setEndLocation(confEndLocation);
+    	
+    	TransportLocation amendEndLocation = Mockito.mock(TransportLocation.class);
+    	Mockito.when(amendEndLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, "20180419", DateFormat.CCYYMMDD));
+    	Mockito.when(amendEndLocation.getIdentifierValue()).thenReturn("USNYC");
+
+    	BRLeg amendLeg = new BRLeg();
+    	amendLeg.setStage(TransportStageType.MainCarriage);
+    	amendLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
+    	amendLeg.setEndLocation(amendEndLocation);
+    	
+    	Booking booking = newBookingWithLegs(reqLeg, confLeg, amendLeg);
+    	
+    	Location portOfDischarge = booking.calcPortOfDischarge();
+    	
+    	Assert.assertNotNull(portOfDischarge);
+    	Assert.assertEquals(portOfDischarge, amendEndLocation);
+    	
+    	LocationDate estimatedPortOfDischargeArrivalDate = booking.calcPortOfDischargeEstimatedArrivalDate();
+    	
+    	Assert.assertNotNull(estimatedPortOfDischargeArrivalDate);
+    	Assert.assertEquals(estimatedPortOfDischargeArrivalDate, amendEndLocation.getLocationDate());
+    	
+    	
+    	Location carrierPortOfDischarge = booking.calcCarrierPortOfDischarge();
+
+    	Assert.assertNotNull(carrierPortOfDischarge);
+    	Assert.assertEquals(carrierPortOfDischarge, confEndLocation);
+    	
+    	LocationDate carrierPortOfDischargeEstimatedArrivalDate = booking.calcCarrierPortOfDischargeEstimatedArrivalDate();
+    	
+    	Assert.assertNotNull(carrierPortOfDischargeEstimatedArrivalDate);
+    	Assert.assertEquals(carrierPortOfDischargeEstimatedArrivalDate, confEndLocation.getLocationDate());
+    }
+    
+        
 }

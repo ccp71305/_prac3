@@ -1,5 +1,12 @@
 package com.inttra.mercury.booking.model;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import javax.validation.Valid;
+
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -7,12 +14,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import javax.validation.Valid;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -182,5 +188,19 @@ public class CancelMessage implements Contract {
             this.generalComments = new ArrayList<String>();
         }
         this.generalComments.add(comment);
+    }
+    
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<TransactionReference> calcTransactionReferences() {
+    	return Collections.emptyList();
+    }
+    
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<TransportLeg> calcTrasnportLegs() {
+    	return Collections.emptyList();
     }
 }

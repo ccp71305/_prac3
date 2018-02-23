@@ -82,6 +82,14 @@ public class ValidationContext {
   public Party getForwarder() {
     return resolvedParties.getOrDefault(PartyRole.Forwarder, null);
   }
+  
+  public Party getConsignee() {
+	  return resolvedParties.getOrDefault(PartyRole.Consignee, null);
+  }
+  
+  public Party getContractParty() {
+	  return resolvedParties.getOrDefault(PartyRole.ContractParty, null);
+  }
 
   public void addValidationRule(ValidationRule validationRule) {
     validationRules.add(validationRule);

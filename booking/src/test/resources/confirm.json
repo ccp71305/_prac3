@@ -6,7 +6,7 @@
     "dateFormat": "CCYYMMDD"
   },
   "creationDate": {
-    "dateValue": "20180126",
+    "dateValue": "20180126000000",
     "dateFormat": "CCYYMMDDHHMMSS"
   },
   "inttraReference": "16282-161441519-358590514",
@@ -59,7 +59,7 @@
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_HvbnvTex",
     "locationType": "FirstForeignPortOfAcceptance",
     "locationDate": {
-      "dateValue": "20180126",
+      "dateValue": "201801260000",
       "dateFormat": "CCYYMMDDHHMM",
       "type": "EstimatedArrivalDate"
     }
@@ -92,16 +92,67 @@
   ],
   "references": [{
     "referenceType": "ExportLicenseNumber",
-    "referenceValue":"1234123",
+    "referenceValue": "ExportLicenseNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_k46UN",
     "expiryDate": "EXPIRYDATE_MOjBoFxDw"
   }, {
-    "referenceType": "VehicleIdentificationNumber",
+      "referenceType": "VehicleIdentificationNumber",
+      "referenceValue" : "VehicleIdentificationNumber_12345_conf",
     "dateFormat": "CCYYMMDDHHMM",
     "issueDate": "ISSUEDATE_fgD4DR4HY",
     "expiryDate": "EXPIRYDATE_W1WYq"
-  }
+  },
+{
+      "referenceType": "ShipperReferenceNumber",
+      "referenceValue" : "ShipperReferenceNumber_12345_conf",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_TT21Y",
+    "expiryDate": "EXPIRYDATE_Ufxux7"
+  },
+ {
+    "referenceType": "FreightTariffNumber",
+      "referenceValue" : "FreightTariffNumber_12345_conf",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_rZ9RG0LT",
+    "expiryDate": "EXPIRYDATE_n6zxn"
+ },
+ {
+    "referenceType": "PurchaseOrderNumber",
+      "referenceValue" : "PurchaseOrderNumber_12345_conf",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_rZ9RG0LT",
+    "expiryDate": "EXPIRYDATE_n6zxn"
+ },
+ {
+    "referenceType": "BillOfLadingNumber",
+      "referenceValue" : "BillOfLadingNumber_12345_conf",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_rZ9RG0LT",
+    "expiryDate": "EXPIRYDATE_n6zxn"
+ },
+ {
+    "referenceType": "FreightForwarderRefNumber",
+      "referenceValue" : "FreightForwarderRefNumber_12345_conf",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_rZ9RG0LT",
+    "expiryDate": "EXPIRYDATE_n6zxn"
+ },
+ {
+    "referenceType": "ConsigneeReferenceNumber",
+      "referenceValue" : "ConsigneeReferenceNumber_12345_conf",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_rZ9RG0LT",
+    "expiryDate": "EXPIRYDATE_n6zxn"
+ },
+		 
+ {
+    "referenceType": "ContractPartyReferenceNumber",
+      "referenceValue" : "ContractPartyReferenceNumber_12345_conf",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_rZ9RG0LT",
+    "expiryDate": "EXPIRYDATE_n6zxn"
+  }		 
   ],
   "parties": [{
     "partyINTTRACompanyId": "999999",
@@ -212,7 +263,7 @@
     },
     "endLocation": {
       "locationDate": {
-        "dateValue": "20180126",
+        "dateValue": "20180126000000",
         "dateFormat": "CCYYMMDDHHMMSS",
         "type": "EstimatedArrivalDate"
       },
@@ -243,7 +294,7 @@
     "conveyanceNumber": "CONVEYANCENUMBER_Uzvsm2",
     "startLocation": {
       "locationDate": {
-        "dateValue": "20180126",
+        "dateValue": "20180126000000",
         "dateFormat": "CCYYMMDDHHMMSS",
         "type": "EstimatedDepartureDate"
       },
@@ -260,7 +311,7 @@
     },
     "endLocation": {
       "locationDate": {
-        "dateValue": "20180126",
+        "dateValue": "201801260000",
         "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedArrivalDate"
       },
@@ -526,11 +577,11 @@
           "role": "IntermediateStopOff"
         },
         "dates": [{
-          "dateValue": "20180126",
+          "dateValue": "201801260000",
           "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "StopOffPositioningDate"
         }, {
-          "dateValue": "20180126",
+          "dateValue": "201801260000",
           "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "StopOffPositioningDate"
         }
@@ -579,7 +630,7 @@
           "dateFormat": "CCYYMMDD",
           "haulageDateType": "ClosingDate"
         }, {
-          "dateValue": "20180126",
+          "dateValue": "201801260000",
           "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "EstimatedDoorDeliveryDate"
         }
@@ -688,11 +739,11 @@
           "role": "ShipToDoor"
         },
         "dates": [{
-          "dateValue": "20180126",
+          "dateValue": "20180126000000",
           "dateFormat": "CCYYMMDDHHMMSS",
           "haulageDateType": "EmptyPositioningDate"
         }, {
-          "dateValue": "20180126",
+          "dateValue": "20180126000000",
           "dateFormat": "CCYYMMDDHHMMSS",
           "haulageDateType": "EmptyPickupDate"
         }
@@ -737,7 +788,7 @@
           "role": "ShipFromDoor"
         },
         "dates": [{
-          "dateValue": "20180126",
+          "dateValue": "20180126000000",
           "dateFormat": "CCYYMMDDHHMMSS",
           "haulageDateType": "EmptyPositioningDate"
         }, {

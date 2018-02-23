@@ -1,15 +1,32 @@
 package com.inttra.mercury.booking.inbound.confirmation;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import javax.validation.Valid;
+
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCEquipment;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCLeg;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCPendingReasonType;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCSplitReason;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
@@ -17,18 +34,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationSt
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
-import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCEquipment;
-import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCLeg;
-import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
-import com.inttra.mercury.booking.inbound.confirmation.types.BCPendingReasonType;
-import com.inttra.mercury.booking.inbound.confirmation.types.BCSplitReason;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-import javax.validation.Valid;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -329,4 +335,21 @@ public class ConfirmPendingMessage implements Contract {
 
         return resultParty;
     }
+    
+    @Override
+    public List<TransactionReference> calcTransactionReferences() {
+    	return Optional.ofNullable(references)
+    			.orElse(Collections.emptyList())
+    			.stream()
+    			.collect(Collectors.toList());
+    }
+    
+    @Override
+    public List<TransportLeg> calcTrasnportLegs() {
+    	return Optional.ofNullable(transportLegs)
+    	.orElse(Collections.emptyList())
+    	.stream()
+    	.collect(Collectors.toList());
+    }
+    
 }

@@ -86,6 +86,18 @@ public class BookingDetail implements Versioned, Auditable, Expires {
     private String bookerName;
     
     @DynamoDBAttribute
+    private String consigneeId;
+    
+    @DynamoDBAttribute
+    private String consigneeName;
+    
+    @DynamoDBAttribute
+    private String contractPartyId;
+    
+    @DynamoDBAttribute
+    private String contractPartyName;
+    
+    @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
     private Channel channel;
 
