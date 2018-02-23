@@ -341,7 +341,7 @@ public class BookingService {
     }
 
     //Get instance name of AWS Container where API is running - hash it to 10 digit integer.
-    //Substring to krrp only 5 characters
+    //Substring to keep only 5 characters
     private static String getInstanceName() throws Exception {
         String instanceName = InetAddress.getLocalHost().getHostName();
         instanceName =  String.format("%010d",new BigInteger(instanceName.getBytes())).substring(0,5);
