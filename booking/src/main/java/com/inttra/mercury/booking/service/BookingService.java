@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.service;
 
+import com.amazonaws.services.ecs.model.PortMapping;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -25,6 +26,8 @@ import lombok.extern.slf4j.Slf4j;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.math.BigInteger;
+import java.net.InetAddress;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.Optional;
@@ -66,12 +69,10 @@ public class BookingService {
     /**
      * Generate a new booking ID as a 32 character hex string without dashes.
      */
-    public static final String calcBookingId() {
-        String intUUID = String.format("%040d",
-                new BigInteger(UUID.randomUUID().toString().replace("-", ""), 16));
-        return intUUID.substring(0,3)
-                +"-"+intUUID.substring(3,10)
-                +"-"+intUUID.substring(10,17);
+    public static final String calcBookingId() throws Exception {
+        return getInstanceName() + "-"
+                + getUniqueID().substring(0, 9) + "-"
+                + getUniqueID().substring(9, 18);
     }
 
     Audit newAudit(InttraPrincipal actor) {
@@ -334,6 +335,38 @@ public class BookingService {
 
     BookingLocator getBookingLocator() {
         return bookingLocator;
+    }
+
+    // get a unique string comprising only integers by combining pid and timestamp.18 chars
+    private static String getUniqueID() throws Exception {
+        return getPID()+getEpochTime();
+    }
+
+    //Get instance name of AWS Container where API is running - hash it to integer
+    private static String getInstanceName() throws Exception {
+        String instanceName = InetAddress.getLocalHost().getHostName();
+        instanceName =  String.format("%010d",new BigInteger(instanceName.getBytes())).substring(0,5);
+        return instanceName;
+    }
+
+    // get process id of current thread
+    private static String getPID() throws Exception {
+        java.lang.management.RuntimeMXBean runtime =
+                java.lang.management.ManagementFactory.getRuntimeMXBean();
+        java.lang.reflect.Field jvm = runtime.getClass().getDeclaredField("jvm");
+        jvm.setAccessible(true);
+        sun.management.VMManagement mgmt =
+                (sun.management.VMManagement) jvm.get(runtime);
+        java.lang.reflect.Method pid_method =
+                mgmt.getClass().getDeclaredMethod("getProcessId");
+        pid_method.setAccessible(true);
+        return String.format("%05d",(Integer) pid_method.invoke(mgmt));
+    }
+
+    // get epoch time in milli sec
+    private static String getEpochTime() throws Exception {
+        Long ts = Instant.now().toEpochMilli();
+        return ts.toString();
     }
 
 }
