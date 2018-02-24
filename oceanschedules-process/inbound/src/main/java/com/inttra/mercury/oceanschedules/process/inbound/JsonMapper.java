@@ -2,7 +2,12 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.oceanschedules.process.inbound.models.*;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalScheduleWrapper;
+import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
+import com.inttra.mercury.oceanschedules.process.inbound.models.Dates;
+import com.inttra.mercury.oceanschedules.process.inbound.models.DocumentDate;
+import com.inttra.mercury.oceanschedules.process.inbound.models.VoyageNumbers;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.EnrichmentProperties;
