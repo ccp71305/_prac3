@@ -1,12 +1,12 @@
 package com.inttra.mercury.oceanschedules.process.inbound.models;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -15,7 +15,6 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 public class CanonicalSchedule implements Serializable {
-    @JsonFormat(pattern = "yyMMddHHmm")
     private LocalDateTime interchangeTimestamp;
     private String actionType;
     private DocumentDate documentDate;
@@ -32,6 +31,14 @@ public class CanonicalSchedule implements Serializable {
     private String alternateVoyageNumber;
     private String serviceName;
     private List<Port> ports;
+
+    private void setInterchangeTimestamp(String input) {
+        if (!input.isEmpty()) {
+            this.interchangeTimestamp = LocalDateTime.parse(input, DateTimeFormatter.ofPattern(DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute()));
+        } else {
+            this.interchangeTimestamp = null;
+        }
+    }
 }
 
 

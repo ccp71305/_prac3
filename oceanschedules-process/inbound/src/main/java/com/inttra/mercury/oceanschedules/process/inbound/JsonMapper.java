@@ -30,84 +30,9 @@ public class JsonMapper {
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
 
-    public static void main(String args[]) throws IOException {
-        List<CanonicalSchedule> canonicalSchedules = getCanonicalObject("");
-    }
-
     public static List<CanonicalSchedule> getCanonicalObject(String responseString) throws IOException {
-
-        String responseStringTest = "{\n" +
-                "\"schedule\": [{\n" +
-                "\"interchangeTimestamp\": \"1801110614\",\n" +
-                "\"actionType\": \"18\",\n" +
-                "\"documentDate\": {\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateValue\": \"201801110612\"\n" +
-                "},\n" +
-                "\"documentTimestamp\": \"\",\n" +
-                "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
-                "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
-                "\"vesselOwner\": \"SUDU\",\n" +
-                "\"lloydsNumber\": \"9260902\",\n" +
-                "\"vesselName\": \"AEGIALI\",\n" +
-                "\"voyageNumbers\": [{\n" +
-                "\"voyageType\": \"VON\",\n" +
-                "\"voyageValue\": \"748E\"\n" +
-                "}],\n" +
-                "\"voyageNumber\": \"\",\n" +
-                "\"alternateVoyageNumber\": \"\",\n" +
-                "\"serviceName\": \"MMGX\",\n" +
-                "\"ports\": [{\n" +
-                "\"portType\": \"88\",\n" +
-                "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
-                "\"name\": \"SEATTLE WA US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
-                "\"dates\": [{\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "}]\n" +
-                "},\n" +
-                "{\"portType\": \"88\",\n" +
-                "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
-                "\"name\": \"DENVER CO US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
-                "\"dates\": [{\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "}]\n" +
-                "}]\n" +
-                "}]\n" +
-                "}";
-        if (responseStringTest != null) {
-            CanonicalScheduleWrapper canonicalScheduleWrapper = OBJECT_MAPPER.readValue(responseStringTest, CanonicalScheduleWrapper.class);
+        if (responseString != null) {
+            CanonicalScheduleWrapper canonicalScheduleWrapper = OBJECT_MAPPER.readValue(responseString, CanonicalScheduleWrapper.class);
             Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalScheduleValidator();
             Predicate<Port> portPredicate = buildPortValidator();
             List<CanonicalSchedule> canonicalSchedules = canonicalScheduleWrapper.getSchedule();
@@ -118,7 +43,6 @@ public class JsonMapper {
         }
         return null;
     }
-
 
     private static Consumer<CanonicalSchedule> enrichCanonicalSchedules() {
         return (canonicalSchedule) -> {
