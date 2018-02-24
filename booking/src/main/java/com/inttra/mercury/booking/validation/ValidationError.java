@@ -1,10 +1,16 @@
 package com.inttra.mercury.booking.validation;
 
+import java.util.Optional;
+import java.util.Set;
+
 import javax.validation.ConstraintViolation;
+import javax.validation.Payload;
+import javax.validation.metadata.ConstraintDescriptor;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.util.CollectionSupport;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -72,15 +78,46 @@ public class ValidationError {
   private ValidationRule rule;
 
   @JsonIgnore
+  @Getter
   private ConstraintViolation<?> constraintViolation;
 
   public static ValidationErrorBuilder builder(MessageSupport messages, String code) {
     return new ValidationErrorBuilder().messages(messages).code(code);
   }
-
-  /** Generate the localized error message. */
+  
+  /** 
+   * Generate the localized error message. 
+   */
   public void calcMessage(Contract contract, ValidationContext context) {
-    // TODO: use the locale for the actor identified in the context
+	  if (constraintViolation != null) {
+		  ConstraintDescriptor<?> constraintDescriptor = constraintViolation.getConstraintDescriptor();
+		  Set<Class<? extends Payload>> payload = constraintDescriptor.getPayload();
+		  Optional<Class<? extends Payload>> clazz = payload.stream()
+		  .filter(x -> MessageGenerator.class.isAssignableFrom(x))
+		  .findFirst();
+		  if (clazz.isPresent()) {
+			  calcMessageWithGenerator(contract, context, clazz.get());
+		  }
+		  else {
+			  calcMessageDefault(contract, context);
+		  }
+	  }
+	  else {
+		  calcMessageDefault(contract, context);
+	  }
+  }
+  
+  void calcMessageWithGenerator(Contract contract, ValidationContext context, Class<? extends Payload> clazz) {
+	  try {
+		  MessageGenerator generator = (MessageGenerator)clazz.newInstance();
+		  message = generator.generateMessage(contract, context, constraintViolation);
+	  }
+	  catch (Exception e) {
+		  throw new RuntimeException(e);
+	  }
+  }
+  
+  void calcMessageDefault(Contract contract, ValidationContext context) {
     message =
         messages.resolveMessage(
             code,
@@ -91,10 +128,16 @@ public class ValidationError {
                 context,
                 "path",
                 constraintViolation != null ? constraintViolation.getPropertyPath() : null,
+                "pathNodes",
+                constraintViolation != null ? CollectionSupport.toList(constraintViolation.getPropertyPath()) : null,
                 "value",
                 constraintViolation != null ? constraintViolation.getInvalidValue() : null,
                 "constraintDescriptor",
                 constraintViolation != null ? constraintViolation.getConstraintDescriptor() : null,
+                "leafBean",
+                constraintViolation != null ? constraintViolation.getLeafBean() : null,
+           		"rootBean",
+           		constraintViolation != null ? constraintViolation.getRootBean() : null,
                 "actualLength",
                 actualLength,
                 "code",
@@ -124,6 +167,7 @@ public class ValidationError {
                 "PlaceOfDelivery",
                 placeOfDelivery,
                 "rule",
-                rule));
+                rule),
+            context.getLocale());
   }
 }

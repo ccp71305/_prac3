@@ -23,7 +23,7 @@ public class ValidationPlanTest {
     public void testUnhandledException() {
     	
     	MessageSupport messageSupport = Mockito.mock(MessageSupport.class);
-    	Mockito.when(messageSupport.resolveMessage(Mockito.any(), Mockito.any())).thenAnswer(new Answer<String>() {
+    	Mockito.when(messageSupport.resolveMessage(Mockito.any(), Mockito.any(), Mockito.any())).thenAnswer(new Answer<String>() {
 			@Override
 			public String answer(InvocationOnMock invocation) throws Throwable {
 				return invocation.getArgument(0) + "_message";
