@@ -107,6 +107,6 @@ enableSwaggerUI: true
 
 
 transformerRouterConfig:
-  s3BucketName: test-bucket
-  sqsName: test_SQS
+  s3BucketName: inttra-int-workspace
+  sqsUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_inbound
 

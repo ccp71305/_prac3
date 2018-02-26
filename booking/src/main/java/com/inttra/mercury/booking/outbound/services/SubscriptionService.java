@@ -14,11 +14,11 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class SubscriptionService {
 
-    private SubscriptionServiceImpl networkSubscriptionService;
+//    private SubscriptionServiceImpl networkSubscriptionService;
 
     @Inject
-    public SubscriptionService(SubscriptionServiceImpl networkSubscriptionService){
-        this.networkSubscriptionService = networkSubscriptionService;
+    public SubscriptionService(){
+        //this.networkSubscriptionService = networkSubscriptionService;
     }
 
     public List<Subscription> getSubscriptions(Contract contract){

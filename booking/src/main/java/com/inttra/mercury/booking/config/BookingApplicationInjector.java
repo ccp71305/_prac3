@@ -1,7 +1,12 @@
 package com.inttra.mercury.booking.config;
 
+import com.amazonaws.ClientConfiguration;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.amazonaws.services.sqs.AmazonSQS;
+import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
 import com.inttra.mercury.booking.dao.DynamoSupport;
@@ -27,6 +32,10 @@ public class BookingApplicationInjector extends AbstractModule {
 
         AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
         bind(AmazonDynamoDB.class).toInstance(client);
+
+        final ClientConfiguration noRetriesConfig = new ClientConfiguration().withMaxErrorRetry(0);
+        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
+        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
         bind(DynamoDBMapper.class).toInstance(mapper);
