@@ -10,7 +10,6 @@ import javax.validation.metadata.ConstraintDescriptor;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
-import com.inttra.mercury.util.CollectionSupport;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -26,9 +25,14 @@ public class ValidationError {
   private MessageSupport messages;
 
   @NonNull
+  @JsonIgnore
+  @Getter
+  private String key;
+  
+  @NonNull
   @Getter
   private String code;
-
+  
   @Getter
   private String message;
 
@@ -80,13 +84,21 @@ public class ValidationError {
   @JsonIgnore
   @Getter
   private ConstraintViolation<?> constraintViolation;
-
+  
+  public static ValidationErrorBuilder builder(MessageSupport messages, ConstraintViolation<?> cv) {
+	  // message code is specified on the annotation via the "message" property
+	  // message key is defaulted to the name of the annotation class
+	  String key = cv.getConstraintDescriptor().getAnnotation().annotationType().getName();
+	  return new ValidationErrorBuilder().messages(messages).key(key).code(cv.getMessage()).constraintViolation(cv);
+  }
+  
   public static ValidationErrorBuilder builder(MessageSupport messages, String code) {
-    return new ValidationErrorBuilder().messages(messages).code(code);
+	  // message key is the same as code
+	  return new ValidationErrorBuilder().messages(messages).key(code).code(code);
   }
   
   /** 
-   * Generate the localized error message. 
+   * Generate the localized error message.
    */
   public void calcMessage(Contract contract, ValidationContext context) {
 	  if (constraintViolation != null) {
@@ -103,6 +115,7 @@ public class ValidationError {
 		  }
 	  }
 	  else {
+		  // otherwise 
 		  calcMessageDefault(contract, context);
 	  }
   }
@@ -120,24 +133,14 @@ public class ValidationError {
   void calcMessageDefault(Contract contract, ValidationContext context) {
     message =
         messages.resolveMessage(
-            code,
+            key,
             MessageSupport.newELContext(
                 "input",
                 contract,
                 "context",
                 context,
-                "path",
-                constraintViolation != null ? constraintViolation.getPropertyPath() : null,
-                "pathNodes",
-                constraintViolation != null ? CollectionSupport.toList(constraintViolation.getPropertyPath()) : null,
-                "value",
-                constraintViolation != null ? constraintViolation.getInvalidValue() : null,
-                "constraintDescriptor",
-                constraintViolation != null ? constraintViolation.getConstraintDescriptor() : null,
-                "leafBean",
-                constraintViolation != null ? constraintViolation.getLeafBean() : null,
-           		"rootBean",
-           		constraintViolation != null ? constraintViolation.getRootBean() : null,
+                "constraintViolation",
+                constraintViolation,
                 "actualLength",
                 actualLength,
                 "code",
