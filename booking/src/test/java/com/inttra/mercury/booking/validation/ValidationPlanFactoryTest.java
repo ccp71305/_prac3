@@ -6,8 +6,6 @@ import java.util.Set;
 import javax.validation.constraints.NotNull;
 
 import org.mockito.Mockito;
-import org.mockito.invocation.InvocationOnMock;
-import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -50,8 +48,8 @@ public class ValidationPlanFactoryTest {
 
         Assert.assertNotNull(errors);
         Assert.assertTrue(errors.size() > 0);
-        Assert.assertEquals(errors.get(0).getMessage(), "fail may not be null");
-        Assert.assertEquals(errors.get(0).getCode(), "javax.validation.constraints.NotNull.message");
+        Assert.assertEquals(errors.get(0).getMessage(), "The value of fail may not be null. Details: fail");
+        Assert.assertEquals(errors.get(0).getKey(), "javax.validation.constraints.NotNull");
     }
 
     @Data

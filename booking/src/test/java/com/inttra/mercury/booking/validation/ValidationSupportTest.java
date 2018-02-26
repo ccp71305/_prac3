@@ -41,8 +41,8 @@ public class ValidationSupportTest {
 
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getCode(), "javax.validation.constraints.NotNull.message");
-        Assert.assertTrue(errors.get(0).getMessage().endsWith("may not be null"));
+        Assert.assertEquals(errors.get(0).getKey(), "javax.validation.constraints.NotNull");
+        Assert.assertTrue(errors.get(0).getMessage().contains("may not be null"));
     }
 
     @Test
@@ -62,8 +62,8 @@ public class ValidationSupportTest {
         Assert.assertNotNull(errorsTooShort);
         Assert.assertEquals(errorsTooShort.size(), 1);
         Assert.assertEquals(
-            errorsTooShort.get(0).getCode(), "javax.validation.constraints.Size.message");
-        Assert.assertTrue(errorsTooShort.get(0).getMessage().endsWith("between 5 and 10"));
+            errorsTooShort.get(0).getKey(), "javax.validation.constraints.Size");
+        Assert.assertTrue(errorsTooShort.get(0).getMessage().contains("between 5 and 10"));
 
         TestSize contractTooLong = new TestSize();
         contractTooLong.setSize("abcdefghijk");
@@ -73,8 +73,8 @@ public class ValidationSupportTest {
 
         Assert.assertNotNull(errorsTooLong);
         Assert.assertEquals(errorsTooLong.size(), 1);
-        Assert.assertEquals(errorsTooLong.get(0).getCode(), "javax.validation.constraints.Size.message");
-        Assert.assertTrue(errorsTooLong.get(0).getMessage().endsWith("between 5 and 10"));
+        Assert.assertEquals(errorsTooLong.get(0).getKey(), "javax.validation.constraints.Size");
+        Assert.assertTrue(errorsTooLong.get(0).getMessage().contains("between 5 and 10"));
     }
 
     @Test
@@ -92,8 +92,8 @@ public class ValidationSupportTest {
 
         Assert.assertNotNull(errorsTooSmall);
         Assert.assertEquals(errorsTooSmall.size(), 1);
-        Assert.assertEquals(errorsTooSmall.get(0).getCode(), "javax.validation.constraints.Min.message");
-        Assert.assertTrue(errorsTooSmall.get(0).getMessage().endsWith("must be at least 10"));
+        Assert.assertEquals(errorsTooSmall.get(0).getKey(), "javax.validation.constraints.Min");
+        Assert.assertTrue(errorsTooSmall.get(0).getMessage().contains("must be at least 10"));
 
         TestMinMax contractTooLarge = new TestMinMax();
         contractTooLarge.setMinMax(2000);
@@ -103,8 +103,8 @@ public class ValidationSupportTest {
 
         Assert.assertNotNull(errorsTooLarge);
         Assert.assertEquals(errorsTooLarge.size(), 1);
-        Assert.assertEquals(errorsTooLarge.get(0).getCode(), "javax.validation.constraints.Max.message");
-        Assert.assertTrue(errorsTooLarge.get(0).getMessage().endsWith("must be no more than 20"));
+        Assert.assertEquals(errorsTooLarge.get(0).getKey(), "javax.validation.constraints.Max");
+        Assert.assertTrue(errorsTooLarge.get(0).getMessage().contains("must be no more than 20"));
     }
     
     @Test
@@ -130,12 +130,12 @@ public class ValidationSupportTest {
         // order of validation errors is not guaranteed
         for (int i = 0, len = errorsInvalid.size(); i < len; i++) {
         	if (errorsInvalid.get(i).getMessage().contains("country")) {
-                Assert.assertEquals(errorsInvalid.get(i).getCode(), "javax.validation.constraints.Size.message");
-                Assert.assertTrue(errorsInvalid.get(i).getMessage().endsWith("must be between 0 and 70"));
+                Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size");
+                Assert.assertTrue(errorsInvalid.get(i).getMessage().contains("must be between 1 and 70"));
         	}
         	else if (errorsInvalid.get(i).getMessage().contains("city")) {
-                Assert.assertEquals(errorsInvalid.get(i).getCode(), "javax.validation.constraints.Size.message");
-                Assert.assertTrue(errorsInvalid.get(i).getMessage().endsWith("must be between 0 and 35"));
+                Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size");
+                Assert.assertTrue(errorsInvalid.get(i).getMessage().contains("must be between 1 and 35"));
         	}
         	else {
         		Assert.fail(String.format("Unexpected ValidationError: %s", errorsInvalid.get(i)));
@@ -178,7 +178,7 @@ public class ValidationSupportTest {
 
         Assert.assertNotNull(errorsInvalid);
         Assert.assertEquals(errorsInvalid.size(), 1);
-        Assert.assertTrue(errorsInvalid.get(0).getMessage().endsWith("must be no more than 10"));
+        Assert.assertTrue(errorsInvalid.get(0).getMessage().contains("must be no more than 10"));
 
     }
 
