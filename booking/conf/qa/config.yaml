@@ -101,7 +101,6 @@ elasticsearchConfig:
   #username: elastic
   #password: changeme
 
-
 # uncomment to enable the Swagger UI for this environment
 #enableSwaggerUI: true
 

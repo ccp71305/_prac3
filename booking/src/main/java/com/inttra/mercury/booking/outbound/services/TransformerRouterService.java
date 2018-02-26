@@ -42,7 +42,6 @@ public class TransformerRouterService {
             sendToS3(s3BucketName, workspaceFileName, contract);
             log.info("Uploaded to bucket: " + s3BucketName + " , fileKey: " + workspaceFileName );
 
-
             // Send to S3
             for (SubscriptionAction subcriptionAction : tranformerActions) {
                 sendToSqs(rootWorkflowId, s3BucketName, workspaceFileName, sqsUrl, subcriptionAction);
