@@ -5,6 +5,7 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.SendMessageRequest;
+import com.amazonaws.services.sqs.model.SendMessageResult;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import java.io.IOException;
@@ -53,17 +54,21 @@ public class AWSSupport {
      * @param content
      */
     @ExternalCall(maxAttempts = 3, retryableException = {SdkClientException.class})
-    public void sendMessageToSQS(String target, String content) {
+    public SendMessageResult sendMessageToSQS(String target, String content) {
 
         SendMessageRequest messageRequest = new SendMessageRequest();
         messageRequest.setQueueUrl(target);
         messageRequest.setMessageBody(content);
 
+        SendMessageResult result;
+
         try {
-            amazonSQS.sendMessage(messageRequest);
+            result = amazonSQS.sendMessage(messageRequest);
         } catch (SdkClientException e) {
             throw e;
         }
+
+        return  result;
     }
 
 }

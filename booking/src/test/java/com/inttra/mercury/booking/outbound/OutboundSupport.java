@@ -9,6 +9,10 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionAction;
+import java.util.Arrays;
+import java.util.List;
 
 public class OutboundSupport {
 
@@ -51,6 +55,24 @@ public class OutboundSupport {
         Alias alias = new Alias();
         alias.setAlias(TestSupport.genRandomString("TEST_ALIAS_"));
         return alias;
+    }
+
+    public static List<Subscription> getStubbedSubscription(){
+
+        SubscriptionAction action =  SubscriptionAction.builder()
+            .actionId(1)
+            .subscriptionId(1)
+            .targetId(2)
+            .targetType("IntegrationProfileFormat")
+            .build();
+
+        return Arrays.asList(Subscription.builder()
+            .subscriptionId(1)
+            .participantId(10)
+            .contextCode("BookingApplication")
+            .actions(Arrays.asList(action))
+            .build());
+
     }
 
 }

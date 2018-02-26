@@ -47,7 +47,7 @@ public class OutboundService {
         });
     }
 
-    private void process(
+    public void process(
         Contract inputContract, EnrichedAttributes enrichedAttributes) throws Exception {
 
         // enrich contract
