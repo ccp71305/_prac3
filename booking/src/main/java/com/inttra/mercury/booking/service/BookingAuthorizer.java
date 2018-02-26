@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import javax.inject.Inject;
 
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -24,7 +25,7 @@ public class BookingAuthorizer {
     static final String CODE_221010 = "221010";
 
     static final String CODE_224016 = "224016";
-    
+
     private PlatformService platformService;
 
     @Inject
@@ -65,7 +66,7 @@ public class BookingAuthorizer {
     }
   }
 
-    public boolean isActorAssociatedWithCounterParty(ValidationContext context) {
+    boolean isActorAssociatedWithCounterParty(ValidationContext context) {
 
     	Set<String> actorOrgIds = platformService.getOrganizations(context.getActor())
     			.stream()
