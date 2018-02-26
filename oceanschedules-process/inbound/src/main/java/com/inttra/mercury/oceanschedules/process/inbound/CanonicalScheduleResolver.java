@@ -14,6 +14,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * Resolves Json from Contivo into fields needed for Canonical Schedule Object
+ */
 public class CanonicalScheduleResolver {
 
     public static Consumer<CanonicalSchedule> resolveCanonicalSchedules() {
