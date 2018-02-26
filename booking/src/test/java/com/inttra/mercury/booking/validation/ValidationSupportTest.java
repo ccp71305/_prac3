@@ -131,11 +131,11 @@ public class ValidationSupportTest {
         for (int i = 0, len = errorsInvalid.size(); i < len; i++) {
         	if (errorsInvalid.get(i).getMessage().contains("country")) {
                 Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size");
-                Assert.assertTrue(errorsInvalid.get(i).getMessage().contains("must be between 0 and 70"));
+                Assert.assertTrue(errorsInvalid.get(i).getMessage().contains("must be between 1 and 70"));
         	}
         	else if (errorsInvalid.get(i).getMessage().contains("city")) {
                 Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size");
-                Assert.assertTrue(errorsInvalid.get(i).getMessage().contains("must be between 0 and 35"));
+                Assert.assertTrue(errorsInvalid.get(i).getMessage().contains("must be between 1 and 35"));
         	}
         	else {
         		Assert.fail(String.format("Unexpected ValidationError: %s", errorsInvalid.get(i)));

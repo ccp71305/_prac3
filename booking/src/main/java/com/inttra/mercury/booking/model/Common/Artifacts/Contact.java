@@ -17,7 +17,7 @@ import javax.validation.constraints.Size;
 public class Contact {
 
     @NotNull
-    @Size(max = 35)
+    @Size(min = 1, max = 35)
     private String name;
 
     @NotNull
