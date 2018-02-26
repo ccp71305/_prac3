@@ -44,7 +44,7 @@ public class CanonicalPredicates {
     }
 
     private static Predicate<CanonicalSchedule> isVoyageNumberPresent() {
-        return p -> !p.getVoyageNumber().isEmpty();
+        return p -> !p.getVoyageNumber().isEmpty() || !p.getAlternateVoyageNumber().isEmpty();
     }
 
     private static Predicate<CanonicalSchedule> isServiceNamePresent() {
