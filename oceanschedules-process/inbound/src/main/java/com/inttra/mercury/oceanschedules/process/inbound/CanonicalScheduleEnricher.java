@@ -6,18 +6,36 @@ import com.inttra.mercury.oceanschedules.process.inbound.util.EnrichmentProperti
 import java.util.function.Consumer;
 
 /**
- * Enriches Canonical Schedule Object after Predicates are applied 
+ * Enriches Canonical Schedule Object after Predicates are applied
  */
 public class CanonicalScheduleEnricher {
 
     public static Consumer<CanonicalSchedule> enrichCanonicalSchedules() {
         return (canonicalSchedule) -> {
+            enrichLloydsNumber().accept(canonicalSchedule);
+            enrichVesselName().accept(canonicalSchedule);
+            enrichServiceName().accept(canonicalSchedule);
+        };
+    }
+
+    private static Consumer<CanonicalSchedule> enrichLloydsNumber() {
+        return (canonicalSchedule) -> {
             if (canonicalSchedule.getLloydsNumber().isEmpty()) {
                 canonicalSchedule.setLloydsNumber(EnrichmentProperties.DEFAULT_LLOYDS_NUMBER.getAttribute());
             }
+        };
+    }
+
+    private static Consumer<CanonicalSchedule> enrichVesselName() {
+        return (canonicalSchedule) -> {
             if (canonicalSchedule.getVesselName().isEmpty()) {
                 canonicalSchedule.setVesselName(EnrichmentProperties.DEFAULT_VESSEL_NAME.getAttribute());
             }
+        };
+    }
+
+    private static Consumer<CanonicalSchedule> enrichServiceName() {
+        return (canonicalSchedule) -> {
             if (canonicalSchedule.getServiceName().length() > Integer.parseInt(EnrichmentProperties.SERVICE_NAME_LENGTH.getAttribute())) {
                 canonicalSchedule.setServiceName(canonicalSchedule.getServiceName().substring(0, Integer.parseInt(EnrichmentProperties.SERVICE_NAME_LENGTH.getAttribute())));
             }
