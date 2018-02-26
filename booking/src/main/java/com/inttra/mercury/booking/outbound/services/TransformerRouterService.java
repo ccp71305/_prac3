@@ -1,0 +1,98 @@
+package com.inttra.mercury.booking.outbound.services;
+
+import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionAction;
+import com.inttra.mercury.booking.util.AWSSupport;
+import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MetaData;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+import javax.inject.Inject;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+public class TransformerRouterService {
+
+    private AWSSupport awsSupport;
+    private BookingConfig bookingConfig;
+    private String componentName;
+
+    @Inject
+    public TransformerRouterService(BookingConfig bookingConfig,AWSSupport awsSupport){
+        this.bookingConfig = bookingConfig;
+        this.awsSupport = awsSupport;
+        this.componentName = "BookingApp"; // Todo: Remove harcoding.
+    }
+
+    public void sendToTransformer(Contract contract, List<SubscriptionAction> tranformerActions){
+
+        if(tranformerActions.size() > 0) {
+            log.info("send to transformer started.");
+            final String rootWorkflowId = UUID.randomUUID().toString();
+            final String runId = UUID.randomUUID().toString();
+
+            final String s3BucketName = bookingConfig.getTransformerRouterConfig().getS3BucketName();
+            final String workspaceFileName = rootWorkflowId + "/" + UUID.randomUUID().toString();
+            String sqsUrl = bookingConfig.getTransformerRouterConfig().getSqsUrl();
+
+            // Send to S3
+            sendToS3(s3BucketName, workspaceFileName, contract);
+            log.info("Uploaded to S3");
+
+            // Send to S3
+            for (SubscriptionAction subcriptionAction : tranformerActions) {
+                sendToSqs(rootWorkflowId, s3BucketName, workspaceFileName, sqsUrl, subcriptionAction);
+            }
+            log.info("sent to sqs");
+        }
+        else{
+            log.info("No Subscription actions found.");
+        }
+    }
+
+
+
+    private void sendToSqs(String rootWorkflowId,
+                           String s3BucketName,
+                           String workspaceFileName,
+                           String sqsUrl,
+                           SubscriptionAction subscriptionAction){
+
+        try {
+            MetaData.Builder builder = new MetaData.Builder(rootWorkflowId,
+                rootWorkflowId,
+                rootWorkflowId,
+                s3BucketName,
+                workspaceFileName,
+                componentName,
+                LocalDateTime.now(Clock.systemUTC()))
+                .addProjections(MetaData.Projection.TARGET_ID, String.valueOf(subscriptionAction.getTargetId()))
+                .addProjections(MetaData.Projection.TARGET_TYPE, subscriptionAction.getTargetType());
+
+            MetaData metaData = builder.build();
+            String metadataStr = metaData.toJsonString();
+
+            awsSupport.sendMessageToSQS(sqsUrl, metadataStr);
+        }
+        catch (Exception ex){
+            throw  ex;
+        }
+
+
+
+    }
+
+    private void sendToS3(String s3BucketName,String workspaceFileName,Contract contract){
+
+        try {
+            final String content = Json.toJsonStringPretty(contract);
+            awsSupport.putObjectToS3(s3BucketName, workspaceFileName, content);
+        }
+        catch (Exception ex){
+            throw ex;
+        }
+    }
+}
