@@ -1006,5 +1006,4 @@ public class JsonMapperTest {
         List<Port> ports = canonicalScheduleList.get(0).getPorts();
         Assert.assertEquals("Expected Port Object size to be 2",2,ports.size());
     }
-
 }
