@@ -9,12 +9,8 @@ import lombok.Data;
 @Data
 public class DynamoDbConfig {
 
-	@NotNull
-	@NotEmpty
     private String regionEndpoint;
 
-	@NotNull
-	@NotEmpty
     private String signingRegion;
 
 	@NotNull
