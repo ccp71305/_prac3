@@ -7,12 +7,15 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 
+import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 
 public class LocationTest {
@@ -36,7 +39,9 @@ public class LocationTest {
         for (ConstraintViolation<Location> constraintViolation : constraintViolations) {
             String key = constraintViolation.getMessageTemplate().replaceAll("(\\{)|(\\})", "");
             ValidationError error = ValidationError.builder(messages, key).constraintViolation(constraintViolation).build();
-            error.calcMessage(null, null);
+            ValidationContext validationContext = Mockito.mock(ValidationContext.class);
+            Mockito.when(validationContext.getLocale()).thenCallRealMethod();
+            error.calcMessage(Mockito.mock(Contract.class), validationContext);
             Assert.assertTrue(error.getMessage().contains("city"));
             Assert.assertTrue(error.getMessage().contains("must be between"));
             System.out.println(error.getMessage().toString());
@@ -54,7 +59,9 @@ public class LocationTest {
         for (ConstraintViolation<Location> constraintViolation : constraintViolations) {
             String key = constraintViolation.getMessageTemplate().replaceAll("(\\{)|(\\})", "");
             ValidationError error = ValidationError.builder(messages, key).constraintViolation(constraintViolation).build();
-            error.calcMessage(null, null);
+            ValidationContext validationContext = Mockito.mock(ValidationContext.class);
+            Mockito.when(validationContext.getLocale()).thenCallRealMethod();
+            error.calcMessage(Mockito.mock(Contract.class), validationContext);
             Assert.assertTrue(error.getMessage().contains("subdivision"));
             Assert.assertTrue(error.getMessage().contains("must be between"));
             System.out.println(error.getMessage().toString());

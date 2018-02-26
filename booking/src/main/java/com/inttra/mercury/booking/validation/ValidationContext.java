@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -168,5 +169,10 @@ public class ValidationContext {
     } else {
       return Collections.disjoint(actualFiltered, configuredFiltered);
     }
+  }
+  
+  public Locale getLocale() {
+	  // XXX obtain correct locale for actor for message resolution
+	  return Locale.getDefault();
   }
 }

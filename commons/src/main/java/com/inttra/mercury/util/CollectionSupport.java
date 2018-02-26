@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 public class CollectionSupport {
 
@@ -87,4 +88,13 @@ public class CollectionSupport {
 		return null;
 	}
 	
+	public static <T> List<T> toList(final Iterable<T> iterable) {
+	    return StreamSupport.stream(iterable.spliterator(), false).collect(Collectors.toList());
+	}
+	
+	public static <T> List<T> toReversedList(final Iterable<T> iterable) {
+		List<T> list = toList(iterable);
+		Collections.reverse(list);
+		return list;
+	}
 }

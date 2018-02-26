@@ -2,6 +2,8 @@ package com.inttra.mercury.booking.validation;
 
 import java.util.List;
 
+import javax.validation.ConstraintViolation;
+import javax.validation.Payload;
 import javax.validation.Valid;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -13,6 +15,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
@@ -27,6 +30,7 @@ public class ValidationSupportTest {
     public void testJsr303NotNull() throws Exception {
 
         ValidationContext validationContext = Mockito.mock(ValidationContext.class);
+        Mockito.when(validationContext.getLocale()).thenCallRealMethod();
 
         ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
 
@@ -45,6 +49,7 @@ public class ValidationSupportTest {
     public void testJsr303Size() throws Exception {
 
         ValidationContext validationContext = Mockito.mock(ValidationContext.class);
+        Mockito.when(validationContext.getLocale()).thenCallRealMethod();
 
         ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
 
@@ -76,6 +81,7 @@ public class ValidationSupportTest {
     public void testMinMax() throws Exception {
 
         ValidationContext validationContext = Mockito.mock(ValidationContext.class);
+        Mockito.when(validationContext.getLocale()).thenCallRealMethod();
 
         ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
 
@@ -105,6 +111,7 @@ public class ValidationSupportTest {
     public void testNested() throws Exception {
     	
         ValidationContext validationContext = Mockito.mock(ValidationContext.class);
+        Mockito.when(validationContext.getLocale()).thenCallRealMethod();
 
         ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
 
@@ -134,6 +141,44 @@ public class ValidationSupportTest {
         		Assert.fail(String.format("Unexpected ValidationError: %s", errorsInvalid.get(i)));
         	}
         }
+
+    }
+    
+    @Test
+    public void testJsr303WithMessageGeneratorPayload() throws Exception {
+    
+        ValidationContext validationContext = Mockito.mock(ValidationContext.class);
+        Mockito.when(validationContext.getLocale()).thenCallRealMethod();
+        
+        ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
+        
+        TestMessageGeneratorPayload invalid = new TestMessageGeneratorPayload(TestSupport.genRandomString("RANDOM_", 10));
+
+        List<ValidationError> errorsInvalid = rule.apply(invalid, validationContext);
+        errorsInvalid.forEach(x -> x.calcMessage(invalid, validationContext));
+
+        Assert.assertNotNull(errorsInvalid);
+        Assert.assertEquals(errorsInvalid.size(), 1);
+        Assert.assertEquals(errorsInvalid.get(0).getMessage(), "TestMessageGenerator");
+
+    }
+    
+    @Test
+    public void testJsr303WithNonMessageGeneratorPayloadIsIgnored() throws Exception {
+
+        ValidationContext validationContext = Mockito.mock(ValidationContext.class);
+        Mockito.when(validationContext.getLocale()).thenCallRealMethod();
+        
+        ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
+        
+        TestOtherPayload invalid = new TestOtherPayload(TestSupport.genRandomString("RANDOM_", 10));
+
+        List<ValidationError> errorsInvalid = rule.apply(invalid, validationContext);
+        errorsInvalid.forEach(x -> x.calcMessage(invalid, validationContext));
+
+        Assert.assertNotNull(errorsInvalid);
+        Assert.assertEquals(errorsInvalid.size(), 1);
+        Assert.assertTrue(errorsInvalid.get(0).getMessage().endsWith("must be no more than 10"));
 
     }
 
@@ -167,5 +212,35 @@ public class ValidationSupportTest {
     	
     	@Valid
     	private Address address;
+    }
+    
+    @Data
+    @EqualsAndHashCode(callSuper = true)
+    @AllArgsConstructor
+    private static final class TestMessageGeneratorPayload extends TestContract {
+    	
+    	@Max(value = 10, message = "12345", payload = TestMessageGenerator.class)
+    	private String value;
+    }
+    
+    @Data
+    @EqualsAndHashCode(callSuper = true)
+    @AllArgsConstructor
+    private static final class TestOtherPayload extends TestContract {
+    	
+    	@Max(value = 10, payload = OtherPayload.class)
+    	private String value;
+    }
+    
+    public static final class TestMessageGenerator implements MessageGenerator {
+
+		@Override
+		public String generateMessage(Contract contract, ValidationContext context, ConstraintViolation<?> constraintViolation) {
+			return "TestMessageGenerator";
+		}
+    }
+    
+    public static final class OtherPayload implements Payload {
+    	
     }
 }
