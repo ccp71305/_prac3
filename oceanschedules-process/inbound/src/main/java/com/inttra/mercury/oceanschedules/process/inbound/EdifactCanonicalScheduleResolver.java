@@ -19,7 +19,7 @@ import java.util.function.Consumer;
  */
 public class EdifactCanonicalScheduleResolver {
 
-    public static Consumer<CanonicalSchedule> resolveCanonicalSchedules() {
+    public static Consumer<CanonicalSchedule> resolveCanonicalSchedule() {
         return (canonicalSchedule) -> {
             resolveVoyageNumber().accept(canonicalSchedule);
             resolveDocumentDate().accept(canonicalSchedule);

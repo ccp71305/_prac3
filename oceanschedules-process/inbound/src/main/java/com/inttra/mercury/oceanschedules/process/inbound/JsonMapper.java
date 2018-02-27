@@ -6,8 +6,8 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 
-import static com.inttra.mercury.oceanschedules.process.inbound.CanonicalScheduleEnricher.enrichCanonicalSchedules;
-import static com.inttra.mercury.oceanschedules.process.inbound.EdifactCanonicalScheduleResolver.resolveCanonicalSchedules;
+import static com.inttra.mercury.oceanschedules.process.inbound.CanonicalScheduleEnricher.enrichCanonicalSchedule;
+import static com.inttra.mercury.oceanschedules.process.inbound.EdifactCanonicalScheduleResolver.resolveCanonicalSchedule;
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.EdifactCanonicalPredicates.buildCanonicalScheduleValidator;
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.EdifactPortPredicates.buildPortValidator;
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.filterSchedules.filterCanonicalSchedules;
@@ -33,9 +33,9 @@ public class JsonMapper {
             Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalScheduleValidator();
             Predicate<Port> portPredicate = buildPortValidator();
             List<CanonicalSchedule> canonicalSchedules = canonicalScheduleWrapper.getSchedule();
-            canonicalSchedules.forEach(resolveCanonicalSchedules());
+            canonicalSchedules.forEach(resolveCanonicalSchedule());
             canonicalSchedules = filterCanonicalSchedules(canonicalSchedules, canonicalSchedulePredicate, portPredicate);
-            canonicalSchedules.forEach(enrichCanonicalSchedules());
+            canonicalSchedules.forEach(enrichCanonicalSchedule());
             return canonicalSchedules;
         }
         return null;

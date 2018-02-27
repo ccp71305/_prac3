@@ -11,7 +11,7 @@ import java.util.function.Consumer;
  */
 public class CanonicalScheduleEnricher {
 
-    public static Consumer<CanonicalSchedule> enrichCanonicalSchedules() {
+    public static Consumer<CanonicalSchedule> enrichCanonicalSchedule() {
         return (canonicalSchedule) -> {
             enrichLloydsNumber().accept(canonicalSchedule);
             enrichVesselName().accept(canonicalSchedule);
