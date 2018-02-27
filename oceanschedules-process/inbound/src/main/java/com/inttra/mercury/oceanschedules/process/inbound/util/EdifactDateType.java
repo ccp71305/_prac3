@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.process.inbound.util;
 /**
  * This enum holds the different types of Dates
  */
-public enum DateType {
+public enum EdifactDateType {
 
     ESTIMATED_ARRIVAL_DATE("132"),
     ACTUAL_ARRIVAL_DATE("178"),
@@ -12,7 +12,7 @@ public enum DateType {
 
     private final String attribute;
 
-    private DateType(String attribute) { this.attribute = attribute; }
+    private EdifactDateType(String attribute) { this.attribute = attribute; }
 
     public String getAttribute() { return attribute; }
 }

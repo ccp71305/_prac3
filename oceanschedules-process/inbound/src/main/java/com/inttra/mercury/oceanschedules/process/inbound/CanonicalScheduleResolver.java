@@ -6,8 +6,8 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.Dates;
 import com.inttra.mercury.oceanschedules.process.inbound.models.DocumentDate;
 import com.inttra.mercury.oceanschedules.process.inbound.models.VoyageNumbers;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
-import com.inttra.mercury.oceanschedules.process.inbound.util.DateType;
-import com.inttra.mercury.oceanschedules.process.inbound.util.VoyageType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.EdifactDateType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.EdifactVoyageType;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -31,9 +31,9 @@ public class CanonicalScheduleResolver {
         return (canonicalSchedule) -> {
             List<VoyageNumbers> voyageNumbers = canonicalSchedule.getVoyageNumbers();
             for (VoyageNumbers voyageNumber : voyageNumbers) {
-                if (voyageNumber.getVoyageType().equalsIgnoreCase(VoyageType.VOYAGE_NUMBER_TYPE.getAttribute())) {
+                if (EdifactVoyageType.VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(voyageNumber.getVoyageType())) {
                     canonicalSchedule.setVoyageNumber(voyageNumber.getVoyageValue());
-                } else if (voyageNumber.getVoyageType().equalsIgnoreCase(VoyageType.ALTERNATE_VOYAGE_NUMBER_TYPE.getAttribute())) {
+                } else if (EdifactVoyageType.ALTERNATE_VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(voyageNumber.getVoyageType())) {
                     canonicalSchedule.setAlternateVoyageNumber(voyageNumber.getVoyageValue());
                 }
             }
@@ -58,20 +58,20 @@ public class CanonicalScheduleResolver {
         return (port) -> {
             List<Dates> dates = port.getDates();
             for (Dates date : dates) {
-                if (date.getDateType().equalsIgnoreCase(DateType.ESTIMATED_ARRIVAL_DATE.getAttribute())) {
+                if (EdifactDateType.ESTIMATED_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
                     if (port.getActualArrivalIndicator() == null || !port.getActualArrivalIndicator()) {
                         port.setArrivalDate(resolveDate(date.getDateValue()));
                         port.setActualArrivalIndicator(false);
                     }
-                } else if (date.getDateType().equalsIgnoreCase(DateType.ACTUAL_ARRIVAL_DATE.getAttribute())) {
+                } else if (EdifactDateType.ACTUAL_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
                     port.setArrivalDate(resolveDate(date.getDateValue()));
                     port.setActualArrivalIndicator(true);
-                } else if (date.getDateType().equalsIgnoreCase(DateType.ESTIMATED_DEPARTURE_DATE.getAttribute())) {
+                } else if (EdifactDateType.ESTIMATED_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
                     if (port.getActualDepartureIndicator() == null || !port.getActualDepartureIndicator()) {
                         port.setDepartureDate(resolveDate(date.getDateValue()));
                         port.setActualDepartureIndicator(false);
                     }
-                } else if (date.getDateType().equalsIgnoreCase(DateType.ACTUAL_DEPARTURE_DATE.getAttribute())) {
+                } else if (EdifactDateType.ACTUAL_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
                     port.setDepartureDate(resolveDate(date.getDateValue()));
                     port.setActualDepartureIndicator(true);
                 }

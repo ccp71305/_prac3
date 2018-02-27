@@ -6,7 +6,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.util.EnrichmentProperti
 import java.util.function.Consumer;
 
 /**
- * Enriches Canonical Schedule Object after Predicates are applied
+ * Adds Default values and trims fields in the Canonical Schedule Object after Predicates are applied
  */
 public class CanonicalScheduleEnricher {
 

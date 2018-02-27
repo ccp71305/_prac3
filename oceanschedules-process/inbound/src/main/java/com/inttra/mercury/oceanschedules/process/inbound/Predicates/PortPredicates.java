@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.inbound.Predicates;
 
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
-import com.inttra.mercury.oceanschedules.process.inbound.util.PortType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.EdifactPortType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,19 +40,19 @@ public class PortPredicates {
     }
 
     private static Boolean testDate(Port p) {
-        if ((p.getPortType().equalsIgnoreCase(PortType.PLACE_OF_DELIVERY.getAttribute())) || (p.getPortType().equalsIgnoreCase(PortType.PORT_OF_DISCHARGE.getAttribute()))) {
-            return !(p.getArrivalDate() == null);
+        if ((EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(p.getPortType())) || (EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(p.getPortType()))) {
+            return p.getArrivalDate() != null;
         }
-        if ((p.getPortType().equalsIgnoreCase(PortType.PLACE_OF_RECEIPT.getAttribute())) || (p.getPortType().equalsIgnoreCase(PortType.PORT_OF_LOADING.getAttribute()))) {
-            return !(p.getDepartureDate() == null);
+        if ((EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(p.getPortType())) || (EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(p.getPortType()))) {
+            return p.getDepartureDate() != null;
         }
         return false;
     }
 
     private static Boolean testPortValid(Port p) {
-        return p.getPortType().equalsIgnoreCase(PortType.PLACE_OF_DELIVERY.getAttribute()) ||
-                p.getPortType().equalsIgnoreCase(PortType.PORT_OF_LOADING.getAttribute()) ||
-                p.getPortType().equalsIgnoreCase(PortType.PLACE_OF_RECEIPT.getAttribute()) ||
-                p.getPortType().equalsIgnoreCase(PortType.PORT_OF_DISCHARGE.getAttribute());
+        return EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(p.getPortType()) ||
+                EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(p.getPortType()) ||
+                EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(p.getPortType()) ||
+                EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(p.getPortType());
     }
 }
