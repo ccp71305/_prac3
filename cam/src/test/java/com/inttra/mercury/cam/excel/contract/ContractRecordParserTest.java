@@ -182,7 +182,7 @@ public class ContractRecordParserTest {
     public void shouldNotParseWithNACWithoutAlias() {
         //given
         List<Cell> cells = createRowBodyCells();
-        cells.addAll(toCells("NAC", "23", StringUtils.EMPTY));
+        cells.addAll(toCells("NAC", "232225", StringUtils.EMPTY));
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
@@ -197,6 +197,20 @@ public class ContractRecordParserTest {
         //given
         List<Cell> cells = createRowBodyCells();
         cells.addAll(toCells("FAK", "-1s", StringUtils.EMPTY));
+        ExcelRow excelRow = new ExcelRow(rowIndex, cells);
+
+        //when
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
+
+        //then
+        assertFailure(processedRecord, ErrorMessages.CONTAINER_QUANTITY_INVALID);
+    }
+
+    @Test
+    public void shouldNotParseWithMQCOutOfRange() {
+        //given
+        List<Cell> cells = createRowBodyCells();
+        cells.addAll(toCells("FAK", "0", StringUtils.EMPTY));
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
