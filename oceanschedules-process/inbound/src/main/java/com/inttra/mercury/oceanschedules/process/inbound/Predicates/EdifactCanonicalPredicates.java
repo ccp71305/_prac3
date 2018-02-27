@@ -14,7 +14,7 @@ import java.util.function.Predicate;
  * canonical schedule object as per the IG for
  * oceanschedules inbound EDI
  */
-public class CanonicalPredicates {
+public class EdifactCanonicalPredicates {
 
     public static Predicate<CanonicalSchedule> buildCanonicalScheduleValidator() {
         List<Predicate<CanonicalSchedule>> predicateList = new ArrayList<>();

@@ -13,7 +13,7 @@ import java.util.function.Predicate;
  * port object as per the IG for
  * oceanschedules inbound EDI
  */
-public class PortPredicates {
+public class EdifactPortPredicates {
 
     public static Predicate<Port> buildPortValidator() {
         List<Predicate<Port>> predicateList = new ArrayList<>();
