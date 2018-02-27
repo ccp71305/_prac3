@@ -46,6 +46,9 @@ public class ConfirmPending implements Contract {
     private String senderID;
 
     @JsonProperty
+    private String payloadID;
+
+    @JsonProperty
     @Valid
     private Date messageDate;
 
