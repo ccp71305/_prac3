@@ -7,7 +7,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 
 import static com.inttra.mercury.oceanschedules.process.inbound.CanonicalScheduleEnricher.enrichCanonicalSchedules;
-import static com.inttra.mercury.oceanschedules.process.inbound.CanonicalScheduleResolver.resolveCanonicalSchedules;
+import static com.inttra.mercury.oceanschedules.process.inbound.EdifactCanonicalScheduleResolver.resolveCanonicalSchedules;
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.EdifactCanonicalPredicates.buildCanonicalScheduleValidator;
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.EdifactPortPredicates.buildPortValidator;
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.filterSchedules.filterCanonicalSchedules;

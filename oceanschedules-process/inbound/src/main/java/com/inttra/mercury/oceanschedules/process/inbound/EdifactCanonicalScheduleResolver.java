@@ -17,7 +17,7 @@ import java.util.function.Consumer;
 /**
  * Resolves Json from Contivo into fields needed for Canonical Schedule Object
  */
-public class CanonicalScheduleResolver {
+public class EdifactCanonicalScheduleResolver {
 
     public static Consumer<CanonicalSchedule> resolveCanonicalSchedules() {
         return (canonicalSchedule) -> {

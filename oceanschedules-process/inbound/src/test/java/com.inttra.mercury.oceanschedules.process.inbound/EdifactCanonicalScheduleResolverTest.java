@@ -11,7 +11,7 @@ import java.io.IOException;
 import java.util.List;
 
 @RunWith(JMockit.class)
-public class CanonicalScheduleResolverTest {
+public class EdifactCanonicalScheduleResolverTest {
 
     @Test
     public void testVoyageNumberResolverSuccess() throws IOException{
