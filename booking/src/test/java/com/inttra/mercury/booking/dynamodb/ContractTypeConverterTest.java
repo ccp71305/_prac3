@@ -3,7 +3,7 @@ package com.inttra.mercury.booking.dynamodb;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-import com.inttra.mercury.booking.model.BookingConfirmContract;
+import com.inttra.mercury.booking.inbound.confirmation.BookingConfirmContract;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
 

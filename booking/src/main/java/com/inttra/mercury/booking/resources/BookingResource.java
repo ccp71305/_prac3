@@ -19,7 +19,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.model.BookingConfirmContract;
+import com.inttra.mercury.booking.inbound.confirmation.BookingConfirmContract;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.service.BookingService;

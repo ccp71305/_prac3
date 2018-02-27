@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.model.confirmation.artifacts;
+package com.inttra.mercury.booking.inbound.confirmation.artifacts;
 
 import java.util.ArrayList;
 import java.util.List;
