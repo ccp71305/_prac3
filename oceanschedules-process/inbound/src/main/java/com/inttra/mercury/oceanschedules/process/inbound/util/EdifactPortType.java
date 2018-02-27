@@ -3,16 +3,16 @@ package com.inttra.mercury.oceanschedules.process.inbound.util;
 /**
  * This enum hold the different types of Ports
  */
-public enum PortType {
+public enum EdifactPortType {
 
-    PLACE_OF_DELIVERY("Place of Delivery"),
-    PORT_OF_LOADING("Port of Loading"),
-    PLACE_OF_RECEIPT("Place of Receipt"),
-    PORT_OF_DISCHARGE("Port of Discharge");
+    PLACE_OF_DELIVERY("7"),
+    PORT_OF_LOADING("9"),
+    PLACE_OF_RECEIPT("88"),
+    PORT_OF_DISCHARGE("11");
 
     private final String attribute;
 
-    private PortType(String attribute) {
+    private EdifactPortType(String attribute) {
         this.attribute = attribute;
     }
 

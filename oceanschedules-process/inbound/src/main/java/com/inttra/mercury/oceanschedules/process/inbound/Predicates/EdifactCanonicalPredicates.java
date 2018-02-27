@@ -1,8 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.inbound.Predicates;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
-import com.inttra.mercury.oceanschedules.process.inbound.util.PortType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.EdifactPortType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.function.Predicate;
  * canonical schedule object as per the IG for
  * oceanschedules inbound EDI
  */
-public class CanonicalPredicates {
+public class EdifactCanonicalPredicates {
 
     public static Predicate<CanonicalSchedule> buildCanonicalScheduleValidator() {
         List<Predicate<CanonicalSchedule>> predicateList = new ArrayList<>();
@@ -28,27 +29,27 @@ public class CanonicalPredicates {
     }
 
     private static Predicate<CanonicalSchedule> isInterchangeDatePresent() {
-        return p -> !p.getInterchangeTimestamp().isEmpty();
+        return p -> p.getInterchangeTimestamp() != null;
     }
 
     private static Predicate<CanonicalSchedule> isActionTypePresent() {
-        return p -> !p.getActionType().isEmpty();
+        return p -> !Strings.isNullOrEmpty(p.getActionType());
     }
 
     private static Predicate<CanonicalSchedule> isScacCodePresent() {
-        return p -> !p.getScacCode().isEmpty();
+        return p -> !Strings.isNullOrEmpty(p.getScacCode());
     }
 
     private static Predicate<CanonicalSchedule> isConveyanceReferenceNumberPresent() {
-        return p -> !p.getConveyanceReferenceNumber().isEmpty();
+        return p -> !Strings.isNullOrEmpty(p.getConveyanceReferenceNumber());
     }
 
     private static Predicate<CanonicalSchedule> isVoyageNumberPresent() {
-        return p -> !p.getVoyageNumber().isEmpty();
+        return p -> !Strings.isNullOrEmpty(p.getVoyageNumber()) || !Strings.isNullOrEmpty(p.getAlternateVoyageNumber());
     }
 
     private static Predicate<CanonicalSchedule> isServiceNamePresent() {
-        return p -> !p.getServiceName().isEmpty();
+        return p -> !Strings.isNullOrEmpty(p.getServiceName());
     }
 
     private static Predicate<CanonicalSchedule> isOriginDeparturePortPresent() {
@@ -60,10 +61,10 @@ public class CanonicalPredicates {
         boolean departurePortFlag = false;
         boolean arrivalPortFlag = false;
         for (Port port : ports) {
-            if ((port.getPortType().equalsIgnoreCase(PortType.PLACE_OF_DELIVERY.getAttribute())) || (port.getPortType().equalsIgnoreCase(PortType.PORT_OF_DISCHARGE.getAttribute()))) {
+            if ((EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType())) || (EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType()))) {
                 arrivalPortFlag = true;
             }
-            if ((port.getPortType().equalsIgnoreCase(PortType.PLACE_OF_RECEIPT.getAttribute())) || (port.getPortType().equalsIgnoreCase(PortType.PORT_OF_LOADING.getAttribute()))) {
+            if ((EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(port.getPortType())) || (EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(port.getPortType()))) {
                 departurePortFlag = true;
             }
             if (arrivalPortFlag && departurePortFlag) {

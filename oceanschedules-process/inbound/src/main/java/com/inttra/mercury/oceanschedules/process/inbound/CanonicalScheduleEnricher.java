@@ -1,0 +1,45 @@
+package com.inttra.mercury.oceanschedules.process.inbound;
+
+import com.google.common.base.Strings;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.util.EnrichmentProperties;
+
+import java.util.function.Consumer;
+
+/**
+ * Adds Default values and trims fields in the Canonical Schedule Object after Predicates are applied
+ */
+public class CanonicalScheduleEnricher {
+
+    public static Consumer<CanonicalSchedule> enrichCanonicalSchedule() {
+        return (canonicalSchedule) -> {
+            enrichLloydsNumber().accept(canonicalSchedule);
+            enrichVesselName().accept(canonicalSchedule);
+            enrichServiceName().accept(canonicalSchedule);
+        };
+    }
+
+    private static Consumer<CanonicalSchedule> enrichLloydsNumber() {
+        return (canonicalSchedule) -> {
+            if (Strings.isNullOrEmpty(canonicalSchedule.getLloydsNumber())) {
+                canonicalSchedule.setLloydsNumber(EnrichmentProperties.DEFAULT_LLOYDS_NUMBER.getAttribute());
+            }
+        };
+    }
+
+    private static Consumer<CanonicalSchedule> enrichVesselName() {
+        return (canonicalSchedule) -> {
+            if (Strings.isNullOrEmpty(canonicalSchedule.getVesselName())) {
+                canonicalSchedule.setVesselName(EnrichmentProperties.DEFAULT_VESSEL_NAME.getAttribute());
+            }
+        };
+    }
+
+    private static Consumer<CanonicalSchedule> enrichServiceName() {
+        return (canonicalSchedule) -> {
+            if (canonicalSchedule.getServiceName().length() > Integer.parseInt(EnrichmentProperties.SERVICE_NAME_LENGTH.getAttribute())) {
+                canonicalSchedule.setServiceName(canonicalSchedule.getServiceName().substring(0, Integer.parseInt(EnrichmentProperties.SERVICE_NAME_LENGTH.getAttribute())));
+            }
+        };
+    }
+}
