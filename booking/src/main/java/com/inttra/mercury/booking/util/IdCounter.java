@@ -4,6 +4,7 @@ public class IdCounter {
     private static class Loader {
         static final IdCounter INSTANCE = new IdCounter();
     }
+    private final int UPPERBOUND = 99999;
     private int counter = 0;
     private IdCounter() {}
 
@@ -13,7 +14,7 @@ public class IdCounter {
 
     public void setCounterValue()
     {
-        if(this.counter < 100000)
+        if(this.counter < UPPERBOUND)
         {
             this.counter++;
         } else {
