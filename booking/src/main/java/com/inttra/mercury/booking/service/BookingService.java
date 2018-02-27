@@ -16,6 +16,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.resources.BookingView;
+import com.inttra.mercury.booking.util.IdCounter;
 import com.inttra.mercury.booking.validation.ValidationContext;
 
 import java.time.Clock;
@@ -337,7 +338,7 @@ public class BookingService {
 
     // get a unique string comprising only integers by combining pid and timestamp.18 chars
     private static String getUniqueID() throws Exception {
-        return getPID()+getEpochTime();
+        return getEpochTime()+getCounter();
     }
 
     //Get instance name of AWS Container where API is running - hash it to 10 digit integer.
@@ -347,13 +348,11 @@ public class BookingService {
                 .getHostName().getBytes())).substring(0,5);
     }
 
-    // get process id of current thread as 5 chars
-    private static String getPID() throws Exception {
-        java.lang.management.RuntimeMXBean runtime =
-                java.lang.management.ManagementFactory.getRuntimeMXBean();
-        String jvmName = runtime.getName();
-        long pid = Long.valueOf(jvmName.split("@")[0]);
-        return String.format("%05d",pid);
+    // get counter value from Singleton Counter Id generator
+    private static String getCounter() throws Exception {
+        IdCounter idCounter = IdCounter.getIdCounterInstance();
+        idCounter.setCounterValue();
+        return String.format("%05d", idCounter.getIdCounterValue());
     }
 
     // get epoch time in milli sec as 13 chars
