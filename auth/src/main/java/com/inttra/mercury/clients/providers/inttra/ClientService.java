@@ -4,6 +4,8 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.ClientDao;
+import com.inttra.mercury.entitlements.model.Entitlement;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
 
 import javax.inject.Inject;
@@ -21,10 +23,13 @@ public class ClientService {
 
     private final ClientDao clientDao;
 
+    private final EntitlementsService entitlementsService;
+
     @Inject
-    public ClientService(ClientDao clientDao, CryptoLib cryptoLib) {
+    public ClientService(ClientDao clientDao, CryptoLib cryptoLib, EntitlementsService entitlementsService) {
         this.clientDao = clientDao;
         this.cryptoLib = cryptoLib;
+        this.entitlementsService = entitlementsService;
     }
 
     public Client validateCredentials(String clientId, String clientSecret, String grantType) {
@@ -58,10 +63,17 @@ public class ClientService {
 
     public Client getClient(String clientId) {
         Client client = clientDao.getClient(clientId);
+
+        List<Entitlement> entitlements = entitlementsService.getEntitlements(client.getNetworkParticipantId());
+        if (entitlements != null) {
+            client.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+        }
+
         List<ClientRole> clientRoles = clientDao.getClientRoles(clientId);
         if (clientRoles != null) {
             client.setRoles(clientRoles.stream().map(ClientRole::getRole).collect(Collectors.toSet()));
         }
+
         return client;
     }
 }

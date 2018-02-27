@@ -13,8 +13,11 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.resources.BookingView;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -33,17 +36,20 @@ public class BookingService {
     private BookingLocator bookingLocator;
     private BookingEventRelay relay;
     private ValidationService validationService;
+    private OutboundService outboundService;
 
     @Inject
     public BookingService(
             BookingDetailDao bookingDetailDao,
             BookingLocator bookingLocator,
             BookingEventRelay relay,
-            ValidationService validationService) {
+            ValidationService validationService,
+            OutboundService outboundService) {
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
         this.relay = relay;
         this.validationService = validationService;
+        this.outboundService = outboundService;
     }
 
     /**
@@ -273,7 +279,9 @@ public class BookingService {
         Optional<BookingState> to =
                 BookingState.calcTransition(
                         booking.calcState(), PartyRole.Carrier_CounterParty, contract.getBookingStateValue());
-        return update(contract, context, to.get(), channel);
+        BookingResult bookingResult = update(contract, context, to.get(), channel);
+        initiateOutbound(contract,context,bookingResult);
+        return bookingResult;
     }
     
     public BookingResult cancel(InttraPrincipal actor, CancelMessage contract)
@@ -293,12 +301,15 @@ public class BookingService {
         BookingState state = booking.calcState();
         Optional<BookingState> to =
                 BookingState.calcTransition(state, PartyRole.Carrier_CounterParty, contract.getBookingStateValue());
+
         if (state == BookingState.CANCEL
                 || state == BookingState.DECLINE
                 || state == BookingState.REPLACE) {
             return ignore(BookingState.CANCEL, booking);
         } else {
-            return update(contract, context, to.get(), channel);
+            BookingResult bookingResult = update(contract, context, to.get(), channel);
+            initiateOutbound(contract,context,bookingResult);
+            return bookingResult;
         }
     }
     
@@ -333,10 +344,32 @@ public class BookingService {
     public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel)
             throws Exception {
         final ValidationContext context = validationService.validate(actor, contract, channel);
+
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
-        return create(contract, context, BookingState.REQUEST, channel);
+        BookingResult bookingResult =  create(contract, context, BookingState.REQUEST, channel);
+        initiateOutbound(contract, context,bookingResult);
+        return bookingResult;
+    }
+
+    private void initiateOutbound(Contract contract, ValidationContext context,BookingResult bookingResult){
+        try {
+            if(bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+                outboundService.processBookingOutbound(contract, getEnrichedAttributes(context,bookingResult));
+            }
+        }
+        catch (Exception ex){
+            log.error(ex.getMessage());
+        }
+    }
+
+    private EnrichedAttributes getEnrichedAttributes(ValidationContext context,BookingResult bookingResult){
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.setTransactionLocationInfoList(context.getTransactionLocationAddInfoList().stream().collect(Collectors.toList()));
+        enrichedAttributes.setTransactionPartyList(context.getResolvedParties().entrySet().stream().map(entry -> entry.getValue()).collect(Collectors.toList()));
+        enrichedAttributes.setInttraReference(bookingResult.getBooking().getBookingId());
+        return enrichedAttributes;
     }
 
     BookingDetailDao getBookingDetailDao() {

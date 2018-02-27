@@ -1,27 +1,30 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Types;
 
+import java.util.Locale;
+
+import com.inttra.mercury.booking.util.MessageSupport;
+
 public enum LocationType {
-    BLReleaseOffice("BL Release Office"),
-    PlaceOfPayment("Place of Payment"),
-    GoodsOrigin("Goods Origin"),
-    PlaceOfReceipt("Place of Receipt"),
-    PlaceOfDelivery("Place of Delivery"),
-    ProhibitedTransshipmentLocation("Prohibited Transshipment Location"),
-    RequestedTransshipmentLocation("Requested Transshipment Location"),
-    BookingOffice("Booking Office"),
-    LastNonUSPort("Last Non-US Port"),
-    FirstUSPort("First US Port"),
-    FirstForeignPortOfAcceptance("First Foreign Port of Acceptance"),
-    FinalPortForAMSDocumentation("Final Port For AMS Documentation");
-
-
-    private String description;
-
-    private LocationType(String description){
-        this.description = description;
-    }
-
-    public  String getDescription(){
-        return this.description;
-    }
+    BLReleaseOffice,
+    PlaceOfPayment,
+    GoodsOrigin,
+    PlaceOfReceipt,
+    PlaceOfDelivery,
+    ProhibitedTransshipmentLocation,
+    RequestedTransshipmentLocation,
+    BookingOffice,
+    LastNonUSPort,
+    FirstUSPort,
+    FirstForeignPortOfAcceptance,
+    FinalPortForAMSDocumentation;
+	
+	private static final MessageSupport descriptions = new MessageSupport("LocationType");
+	
+	public String getDescription() {
+		return getDescription(Locale.getDefault());
+	}
+	
+	public String getDescription(Locale locale) {
+		return descriptions.getString(toString(), locale);
+	}
 }

@@ -4,7 +4,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.excel.ExcelRow;
@@ -15,7 +14,6 @@ import com.inttra.mercury.cam.excel.ProcessedRecord;
 import com.inttra.mercury.cam.excel.contract.ContractRecordParser;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,6 +24,7 @@ import static java.util.Collections.singletonList;
 import static java.util.Collections.singletonMap;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.toSet;
 
 @Slf4j
 @Singleton
@@ -61,7 +60,7 @@ public class ContractImportService {
 
         List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
         if (excelRows.size() <= HEADER_SIZE) {
-            return new ImportResult(excelWorkbook.getUniqueId(),singletonMap(GLOBAL_ERROR, singletonList(ExcelErrorMessages.NO_DATA_TO_IMPORT)));
+            return new ImportResult(excelWorkbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(ExcelErrorMessages.NO_DATA_TO_IMPORT)));
         }
 
         if (excelRows.size() - HEADER_SIZE > RECORDS_THRESHOLD) {
@@ -108,10 +107,10 @@ public class ContractImportService {
                 .map(ProcessedRecord::getBean)
                 .map(Contract::getUniqueId)
                 .collect(toList());
-        Set<Contract> existingContracts = new HashSet<>(contractService.getContractsByIds(contractIds));
-        contracts.forEach(contract ->
-        {
-            if (existingContracts.contains(contract.getBean())) {
+        Set<String> existingContracts = contractService.getContractsByIds(contractIds)
+                .stream().map(Contract::getUniqueId).collect(toSet());
+        contracts.forEach(contract -> {
+            if (existingContracts.contains(contract.getBean().getUniqueId())) {
                 contract.getErrors().add(ErrorMessages.CONTRACT_ALREADY_EXISTS);
             }
         });

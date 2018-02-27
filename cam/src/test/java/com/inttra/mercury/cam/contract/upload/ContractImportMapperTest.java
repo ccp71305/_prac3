@@ -1,10 +1,12 @@
 package com.inttra.mercury.cam.contract.upload;
 
+import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.cam.contract.model.Account;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractImportMapper;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
+import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
@@ -24,13 +26,10 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.time.LocalDate;
-import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -71,15 +70,12 @@ public class ContractImportMapperTest {
 
     private ProcessedRecord<ContractExcelRecord> contractExcelRowToMap;
 
-    private final Map<String, Integer> carrierIdByScac = Stream.of(
-            new AbstractMap.SimpleEntry<>(CARRIER_SCAC1, CARRIER_ID1),
-            new AbstractMap.SimpleEntry<>(CARRIER_SCAC2, CARRIER_ID2))
-            .collect(Collectors.toMap(AbstractMap.SimpleEntry::getKey, AbstractMap.SimpleEntry::getValue));
-
-    private final Map<Integer, Boolean> validityByCarrierId = Stream.of(
-            new AbstractMap.SimpleEntry<>(CARRIER_ID1, true),
-            new AbstractMap.SimpleEntry<>(CARRIER_ID2, false))
-            .collect(Collectors.toMap(AbstractMap.SimpleEntry::getKey, AbstractMap.SimpleEntry::getValue));
+    private final Map<String, Integer> carrierIdByScac = ImmutableMap.of(
+            CARRIER_SCAC1, CARRIER_ID1,
+            CARRIER_SCAC2, CARRIER_ID2);
+    private final Map<Integer, Boolean> validityByCarrierId = ImmutableMap.of(
+            CARRIER_ID1, true,
+            CARRIER_ID2, false);
 
     @Before
     public void setUp() throws Exception {
@@ -94,7 +90,11 @@ public class ContractImportMapperTest {
         given(networkParticipantServiceClient.findNetworkParticipantByScac(any()))
                 .willAnswer(invocationOnMock -> {
                     String scac = invocationOnMock.getArgument(0);
-                    return Optional.of(NetworkParticipant.builder().scacCode(scac).name("Carrier " + scac).id(carrierIdByScac.get(scac)).build());
+                    return Optional.of(NetworkParticipant.builder()
+                            .scacCode(scac)
+                            .name("Carrier" + scac)
+                            .id(carrierIdByScac.get(scac))
+                            .build());
                 });
 
         given(partnershipValidator.hasCarrierPartnership(any(), any()))
@@ -153,7 +153,8 @@ public class ContractImportMapperTest {
     @Test
     public void shouldDetectNACInMultipleCommitments() {
         //given
-        contractExcelRowToMap.getBean().getCommitments().add(new CommitmentExcelRecord(RateType.NAC, 2, Collections.singletonList("The Account.")));
+        contractExcelRowToMap.getBean().getCommitments().add(new CommitmentExcelRecord(RateType.NAC, 2,
+                Collections.singletonList(ACCOUNT_NAME)));
 
         //when
         ProcessedRecord<Contract> contract = contractImportMapper.map(contractExcelRowToMap);
@@ -195,16 +196,19 @@ public class ContractImportMapperTest {
                 .contractId(contractNumber)
                 .effectiveFrom(EFFECTIVE_FROM)
                 .effectiveUntil(EFFECTIVE_UNTIL)
-                .commitments(new ArrayList<>(Collections.singletonList(new CommitmentExcelRecord(RateType.NAC, MQC, Collections.singletonList("The Account Alias")))))
+                .commitments(new ArrayList<>(
+                        Collections.singletonList(new CommitmentExcelRecord(RateType.NAC, MQC,
+                                Collections.singletonList(ACCOUNT_NAME)))))
                 .build();
     }
 
     private Contract createContractFrom(ContractExcelRecord contractExcelRecord) {
         Contract contract = Contract.builder()
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
-                .carrierName("Carrier " + CARRIER_SCAC1)
+                .carrierName("Carrier" + CARRIER_SCAC1)
                 .contractNumber(contractExcelRecord.getContractId())
                 .carrierParticipantId(CARRIER_ID1)
+                .mqcType(MqcType.TERM)
                 .comments(contractExcelRecord.getComment())
                 .effectiveFrom(contractExcelRecord.getEffectiveFrom())
                 .effectiveUntil(contractExcelRecord.getEffectiveUntil())
@@ -216,7 +220,9 @@ public class ContractImportMapperTest {
 
     private Commitment createCommitmentFrom(CommitmentExcelRecord commitmentRaw) {
         return Commitment.builder()
-                .accounts(commitmentRaw.getAccountAliases().stream().map(alias -> new Account("Key " + alias, alias)).collect(toList()))
+                .accounts(commitmentRaw.getAccountAliases().stream()
+                        .map(alias -> new Account("Key", alias))
+                        .collect(toList()))
                 .mqcsInTEUs(commitmentRaw.getMqc())
                 .rateType(commitmentRaw.getRateType())
                 .build();
@@ -237,6 +243,7 @@ public class ContractImportMapperTest {
                 .effectiveUntil(EFFECTIVE_UNTIL)
                 .carrierName("Carrier" + CARRIER_SCAC1)
                 .comments(COMMENT)
+                .mqcType(MqcType.TERM)
                 .commitments(Collections.singletonList(commitment))
                 .build();
         contract.setUniqueId(contract.constructPrimaryKey());

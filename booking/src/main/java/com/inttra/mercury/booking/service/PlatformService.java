@@ -1,24 +1,41 @@
 package com.inttra.mercury.booking.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
-import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
+import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
+import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.model.ModuleType;
+import com.inttra.mercury.util.CollectionSupport;
+
+import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
-import javax.inject.Inject;
 
 /** Interfaces to Mercury services. */
 public class PlatformService {
 
-    private NetworkParticipantServiceClient networkParticipantServiceClient;
+    private final NetworkParticipantService networkParticipantService;
+
+    private final ParticipantsAliasService participantsAliasService;
+
+    private final ConnectionsService connectionsService;
 
     @Inject
-    public PlatformService(final NetworkParticipantServiceClient networkParticipantServiceClient) {
-        this.networkParticipantServiceClient = networkParticipantServiceClient;
+    public PlatformService(
+            final NetworkParticipantServiceImpl networkParticipantService,
+            final ParticipantsAliasService participantsAliasService,
+            final ConnectionsService connectionsService) {
+        this.networkParticipantService = networkParticipantService;
+        this.participantsAliasService = participantsAliasService;
+        this.connectionsService = connectionsService;
     }
 
     /** Given an InttraPrincipal, return their organization, and parent if present. */
@@ -28,12 +45,14 @@ public class PlatformService {
 
     /** Given an INTTRA ID, return their organization and parent if present. */
     public List<NetworkParticipant> getOrganizationPath(String inttraId) {
-        List<NetworkParticipant> organizations = new ArrayList<>();
-        NetworkParticipant org = resolveInttraId(inttraId);
-        while (org != null) {
+        final List<NetworkParticipant> organizations = new ArrayList<>();
+
+        Optional<NetworkParticipant> orgOptional = resolveInttraId(inttraId);
+        while (orgOptional.isPresent()) {
+            final NetworkParticipant org = orgOptional.get();
             organizations.add(org);
             if (org.getGlobalParentId() != null) {
-                org = networkParticipantServiceClient.getNetworkParticipant(org.getGlobalParentId());
+                orgOptional = networkParticipantService.getByNetworkParticipantId(org.getGlobalParentId());
             } else {
                 break;
             }
@@ -46,68 +65,56 @@ public class PlatformService {
         return getOrganizations(String.valueOf(actor.getCompanyId()));
     }
 
-    /** Given an INTTRA ID, return the organization and all children, if any. */
+    /**
+     * Given an INTTRA ID, return the organization and all children, if any.
+     */
     public List<NetworkParticipant> getOrganizations(String inttraId) {
-        NetworkParticipant org = resolveInttraId(inttraId);
-        if (org != null) {
-            List<NetworkParticipant> orgs = new ArrayList<>();
-            orgs.add(org);
-            orgs.addAll(networkParticipantServiceClient.getNetworkParticipantsByParentId(org.getId()));
-            return orgs;
-        } else {
-            return Collections.emptyList();
-        }
+        return resolveInttraId(inttraId)
+            .map(org -> {
+                final List<NetworkParticipant> orgs = new ArrayList<NetworkParticipant>() {{
+                    add(org);
+                    addAll(networkParticipantService.getParticipantsByParentId(org.getId()));
+                }};
+                return orgs;
+            })
+            .orElse(Collections.emptyList());
     }
 
     /** Given an alias, resolve it to a network participant. */
-    public NetworkParticipant resolvePartyAlias(String aliasOwnerInttraId, String alias) {
-        NetworkParticipant aliasOwner = resolveInttraId(aliasOwnerInttraId);
-        if (aliasOwner != null) {
-            Alias a = networkParticipantServiceClient.getAlias(alias, aliasOwner.getId());
-            if (a != null) {
-                NetworkParticipant referencedNetworkParticipant =
-                    networkParticipantServiceClient.getNetworkParticipant(a.getRefId());
-                if (referencedNetworkParticipant != null) {
-                    return referencedNetworkParticipant;
-                } else {
-                    throw new IllegalStateException();
-                }
-            } else {
-                return null;
-            }
-        } else {
-            return null;
-        }
+    public NetworkParticipant resolvePartyAlias(String aliasOwnerInttraId, String aliasName) {
+        return resolveInttraId(aliasOwnerInttraId)
+            .map(aliasOwner -> participantsAliasService.getByAliasName(aliasName, aliasOwner.getId())
+            .map(alias -> networkParticipantService.getByNetworkParticipantId(alias.getRefId())
+            .orElseThrow(() -> new IllegalStateException()))
+            .orElse(null))
+            .orElse(null);
     }
 
     /** Given a SCAC, resolve it to a network participant. */
     public NetworkParticipant resolveScac(String scac) {
-        return networkParticipantServiceClient.getNetworkParticipantByScac(scac);
+        return networkParticipantService.getByScacCode(scac).orElse(null);
     }
 
     /** Given an INTTRA ID, resolve it to a network participant. */
-    public NetworkParticipant resolveInttraId(String inttraCompanyId) {
-       return networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(inttraCompanyId);
+    public Optional<NetworkParticipant> resolveInttraId(String inttraCompanyId) {
+       return networkParticipantService.getByInttraCompanyId(inttraCompanyId);
     }
 
     /** Indicate whether a shipper or forwarder can book with the indicated carrier. */
     public boolean bookingRelationshipExists(String carrierInttraId, String counterPartyInttraId) {
 
-        List<NetworkParticipant> carrierPath = getOrganizationPath(carrierInttraId);
-
-        List<NetworkParticipant> counterPartyPath = getOrganizationPath(counterPartyInttraId);
-
+        final List<NetworkParticipant> carrierPath = getOrganizationPath(carrierInttraId);
+        final List<NetworkParticipant> counterPartyPath = getOrganizationPath(counterPartyInttraId);
         // starting with the counterParty, check that it is connected to either the carrier
         // directly, or to any of its parents
-
         for (NetworkParticipant counterParty : counterPartyPath) {
+            final Set<Integer> targetNetworkParticipantIds = carrierPath.stream()
+                    .map(x -> x.getId())
+                    .collect(Collectors.toSet());
+            final Map<Integer, Boolean> connections =
+                connectionsService.verify(counterParty.getId(), ConnectionType.CARRIER, ModuleType.Booking, targetNetworkParticipantIds);
 
-            Map<Integer, Boolean> connections =
-                networkParticipantServiceClient.verifyConnection(
-                    counterParty.getId(),
-                    carrierPath.stream().map(x -> x.getId()).collect(Collectors.toSet()));
-
-            if (connections.values().contains(Boolean.TRUE)) {
+            if (connections.values().contains(true)) {
                 return true;
             }
         }

@@ -13,31 +13,31 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class Address {
 
-    @Size(max = 35)
+    @Size(min = 1, max = 35)
     private String unstructuredAddress01;
 
-    @Size(max = 35)
+    @Size(min = 1, max = 35)
     private String unstructuredAddress02;
 
-    @Size(max = 35)
+    @Size(min = 1, max = 35)
     private String unstructuredAddress03;
 
-    @Size(max = 35)
+    @Size(min = 1, max = 35)
     private String unstructuredAddress04;
 
-    @Size(max = 35)
+    @Size(min = 1, max = 35)
     private String street01;
 
-    @Size(max = 35)
+    @Size(min = 1, max = 35)
     private String street02;
 
-    @Size(max = 35)
+    @Size(min = 1, max = 35)
     private String city;
 
-    @Size(max = 35)
+    @Size(min = 1, max = 35)
     private String state;
 
-    @Size(max = 17)
+    @Size(min = 1, max = 17)
     private String postalCode;
 
     @Valid

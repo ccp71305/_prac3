@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.validation.BookerValidations;
 import com.inttra.mercury.booking.validation.CarrierValidations;
 import com.inttra.mercury.booking.validation.HeaderLocationValidations;
@@ -105,6 +106,8 @@ public class BookingServiceTest {
 
     private BookingService bookingService;
 
+    private OutboundService outboundService;
+
     @Rule
     public ExpectedException expectedEx = ExpectedException.none();
 
@@ -114,11 +117,14 @@ public class BookingServiceTest {
                 partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory));
+
+        outboundService = Mockito.mock(OutboundService.class);
         bookingService = new BookingService(
                 bookingDetailDao,
                 bookingLocator,
                 bookingEventRelay,
-                validationService);
+                validationService,
+                outboundService);
     }
 
     @Test(expected = NullPointerException.class)

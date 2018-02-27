@@ -14,6 +14,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPending;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -602,7 +603,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
     }
     
-    @Test(groups = { "integration" }, expectedExceptions = SecurityException.class, expectedExceptionsMessageRegExp = ".* is not authorized to amend this booking\\.")
+    @Test(groups = { "integration" }, expectedExceptions = AuthorizationException.class, expectedExceptionsMessageRegExp = ".* is not authorized to amend this booking\\.")
     public void testUnauthorizedAmend() throws Exception {
 
     	User booker = Mockito.mock(User.class);
@@ -635,7 +636,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
     }
     
-    @Test(groups = { "integration" }, expectedExceptions = SecurityException.class, expectedExceptionsMessageRegExp = ".* is not authorized to cancel this booking\\.")
+    @Test(groups = { "integration" }, expectedExceptions = AuthorizationException.class, expectedExceptionsMessageRegExp = ".* is not authorized to cancel this booking\\.")
     public void testUnauthorizedCancel() throws Exception {
 
     	User booker = Mockito.mock(User.class);

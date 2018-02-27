@@ -17,6 +17,7 @@ public class EnrichedAttributes {
 
     private List<LocationAdditionalInfo> transactionLocationInfoList = new ArrayList<LocationAdditionalInfo>();
     private List<Party> transactionPartyList = new ArrayList<Party>();
+    private String inttraReference;
 
     public void addTransactionLocationInfo(LocationAdditionalInfo locationAdditionalInfo){
         if(this.transactionLocationInfoList == null){

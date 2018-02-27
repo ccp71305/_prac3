@@ -73,7 +73,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         if (!Strings.isNullOrEmpty(authToken)) {
             Token token = oAuthProvider.validateToken(authToken, rootPath);
             if (token != null) {
-                if (!("/network/auth/validate-user".equals(path) || "/network/auth/principal".equals(path))) {
+                if (!("/network/auth/validate-user".equals(path) || "/network/auth/principal".equals(path)
+                        || ("/auth/validate-user".equals(path) || "/auth/principal".equals(path)))) {
                     containerRequestContext.setSecurityContext(createPrincipalContext(authToken, token, path));
                 }
             } else {

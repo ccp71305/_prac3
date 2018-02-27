@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.util;
 
-import com.inttra.mercury.util.CollectionSupport;
-import com.sun.el.ExpressionFactoryImpl;
 import java.beans.FeatureDescriptor;
 import java.lang.reflect.Method;
 import java.util.HashMap;
@@ -12,6 +10,7 @@ import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+
 import javax.el.ArrayELResolver;
 import javax.el.BeanELResolver;
 import javax.el.CompositeELResolver;
@@ -23,6 +22,9 @@ import javax.el.ListELResolver;
 import javax.el.MapELResolver;
 import javax.el.ValueExpression;
 import javax.el.VariableMapper;
+
+import com.inttra.mercury.util.CollectionSupport;
+import com.sun.el.ExpressionFactoryImpl;
 
 /** Utility methods for dealing with localized strings. */
 public class MessageSupport {
@@ -120,12 +122,43 @@ public class MessageSupport {
         }
     }
 
-    static class FunctionMapperImpl extends FunctionMapper {
+    public static class FunctionMapperImpl extends FunctionMapper {
+
+    	public static final String PREFIX = "inttra";
+    	
+    	public static final String TRUNC_LOCAL_NAME = "trunc";
+    	
+    	private Map<String, Method> methods = new HashMap<String, Method>();
+    	
+    	public FunctionMapperImpl() {
+    		try {
+    			methods.put(TRUNC_LOCAL_NAME, getClass().getDeclaredMethod(TRUNC_LOCAL_NAME, Object.class));
+    		}
+    		catch (Exception e) {
+    			throw new RuntimeException(e);
+    		}
+    	}
+    	
+    	public static final String trunc(Object obj) {
+    		String value = String.valueOf(obj);
+    		if (value != null && value.length() > 25) {
+    			return value.substring(0, 25) + "...";
+    		}
+    		else {
+    			return value;
+    		}
+    	}
 
         @Override
         public Method resolveFunction(String prefix, String localName) {
-            return null;
+            if (PREFIX.equals(prefix)) {
+            	return methods.get(localName);
+            }
+            else {
+            	return null;
+            }
         }
+        
     }
 
     static class ELResolverImpl extends ELResolver {

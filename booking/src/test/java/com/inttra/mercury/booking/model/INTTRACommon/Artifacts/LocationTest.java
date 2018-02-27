@@ -1,64 +1,76 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
-import java.util.Set;
+import java.util.List;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
+import javax.validation.Valid;
 
+import org.mockito.Mockito;
 import org.testng.Assert;
-import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.validation.TestContract;
+import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.booking.validation.ValidationSupport;
+import com.inttra.mercury.util.CollectionSupport;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 public class LocationTest {
 
-    private Validator validator;
-    private MessageSupport messages;
-
-    @BeforeMethod
-    public void setUp() throws Exception {
-        ValidatorFactory validatorFactory = Validation.buildDefaultValidatorFactory();
-        validator = validatorFactory.getValidator();
-        messages = new MessageSupport("ValidationSupport");
-    }
-
     @Test
     public void testCityMaxLength() throws Exception {
-        Location location = new Location();
-        //greater than 256 fails
-        location.setCity(TestSupport.genRandomString("",257));
-        Set<ConstraintViolation<Location>> constraintViolations = validator.validate(location);
-        for (ConstraintViolation<Location> constraintViolation : constraintViolations) {
-            String key = constraintViolation.getMessageTemplate().replaceAll("(\\{)|(\\})", "");
-            ValidationError error = ValidationError.builder(messages, key).constraintViolation(constraintViolation).build();
-            error.calcMessage(null, null);
-            Assert.assertTrue(error.getMessage().contains("city"));
-            Assert.assertTrue(error.getMessage().contains("must be between"));
-            System.out.println(error.getMessage().toString());
-        }
+    	
+    	Location location = new Location();
+    	location.setLocationType(LocationType.PlaceOfReceipt);
+    	location.setCity(TestSupport.genRandomString("CITY_", 299));
+    	
+        LocationTestContract contract = new LocationTestContract(CollectionSupport.list(location));
+        
+        ValidationContext context = Mockito.mock(ValidationContext.class);
+        Mockito.when(context.getLocale()).thenCallRealMethod();
+        
+        List<ValidationError> errors = ValidationSupport.mustBeJsr303Valid(contract, context);
+        errors.forEach(x -> x.calcMessage(contract, context));
+        
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), Location.ERROR_200033);
+        Assert.assertTrue(errors.get(0).getMessage().contains("must be between 1 and 256"));
     }
 
     @Test
     public void testSubdivisionMaxLength() throws Exception {
-        Location location = new Location();
-        //greater than 70 fails
-        location.setSubdivision(TestSupport.genRandomString("",71));
-        Set<ConstraintViolation<Location>> constraintViolations = validator.validate(location);
-        Assert.assertEquals(1,constraintViolations.size());
-        Assert.assertEquals("subdivision",constraintViolations.iterator().next().getPropertyPath().toString());
-        for (ConstraintViolation<Location> constraintViolation : constraintViolations) {
-            String key = constraintViolation.getMessageTemplate().replaceAll("(\\{)|(\\})", "");
-            ValidationError error = ValidationError.builder(messages, key).constraintViolation(constraintViolation).build();
-            error.calcMessage(null, null);
-            Assert.assertTrue(error.getMessage().contains("subdivision"));
-            Assert.assertTrue(error.getMessage().contains("must be between"));
-            System.out.println(error.getMessage().toString());
-        }
+    	Location location = new Location();
+    	location.setLocationType(LocationType.PlaceOfReceipt);
+    	location.setSubdivision(TestSupport.genRandomString("SUBDIVISION_", 299));
+    	
+        LocationTestContract contract = new LocationTestContract(CollectionSupport.list(location));
+        
+        ValidationContext context = Mockito.mock(ValidationContext.class);
+        Mockito.when(context.getLocale()).thenCallRealMethod();
+        
+        List<ValidationError> errors = ValidationSupport.mustBeJsr303Valid(contract, context);
+        errors.forEach(x -> x.calcMessage(contract, context));
+        
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), Location.ERROR_200036);
+        Assert.assertTrue(errors.get(0).getMessage().contains("must be between 1 and 70"));
     }
+    
+    @Data
+    @AllArgsConstructor
+    @EqualsAndHashCode(callSuper = true)
+    public static class LocationTestContract extends TestContract {
+    	
+    	@Valid
+    	private List<Location> locations;
+    }
+
 
 }

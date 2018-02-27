@@ -1,5 +1,13 @@
 package com.inttra.mercury.booking.validation;
 
+import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.util.MessageSupport;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -7,15 +15,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import com.google.common.base.Strings;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.util.MessageSupport;
-
 import lombok.NoArgsConstructor;
 
 
@@ -157,11 +156,8 @@ public class HeaderLocationValidations {
             }
         }
         for (Location location : contract.getTransactionLocations()) {
-            Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
-                    .filter(locationAdditionalInfo1 -> locationAdditionalInfo1.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
-                    .findFirst();
             // If LocationAdditionalInfo is not found Or not resolved.
-            if (location.getCountry() != null && locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolvedCountry()) {
+            if (raiseErrorForCountry(location,context)) {
                 String errorKey = ERROR_215023;
                 errors.add(ValidationError.builder(messages,errorKey)
                         .locationType(location.getLocationType().getDescription())
@@ -169,5 +165,26 @@ public class HeaderLocationValidations {
                         .build());
             }
         }
+    }
+
+    private boolean raiseErrorForCountry(Location location, ValidationContext context) {
+        return ((Optional.of(location)
+            .map(Location::getCountry)
+            .filter(
+                country ->
+                    CountryCodeType.ISO.toString().equalsIgnoreCase(country.getCountryCodeType()))
+            .filter(country -> !Strings.isNullOrEmpty(country.getCountryCodeValue()))
+            .isPresent())
+            && (context
+            .getTransactionLocationAddInfoList()
+            .stream()
+            .filter(
+                locationAdditionalInfo1 ->
+                    locationAdditionalInfo1
+                        .getIdentifierValue()
+                        .equalsIgnoreCase(location.getIdentifierValue())
+                        && !locationAdditionalInfo1.isResolvedCountry())
+            .findFirst()
+            .isPresent()));
     }
 }
