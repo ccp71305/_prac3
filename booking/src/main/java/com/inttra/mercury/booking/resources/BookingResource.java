@@ -19,7 +19,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.inbound.confirmation.BookingConfirmContract;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPending;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.service.BookingService;
@@ -91,7 +91,7 @@ public class BookingResource {
     public Response confirm(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
-        BookingConfirmContract contract)
+        ConfirmPending contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
         return Response.ok(bookingService.confirm((InttraPrincipal) sc.getUserPrincipal(), contract))
@@ -105,7 +105,7 @@ public class BookingResource {
     public Response validateConfirm(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
-        BookingConfirmContract contract)
+        ConfirmPending contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
         return Response.ok(validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
@@ -172,7 +172,7 @@ public class BookingResource {
     public Response decline(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
-        BookingConfirmContract contract)
+        ConfirmPending contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
         return Response.ok(bookingService.decline((InttraPrincipal) sc.getUserPrincipal(), contract))
@@ -186,7 +186,7 @@ public class BookingResource {
     public Response validateDecline(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
-        BookingConfirmContract contract)
+        ConfirmPending contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
         return Response.ok(validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
@@ -199,7 +199,7 @@ public class BookingResource {
     public Response replace(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
-        BookingConfirmContract contract)
+        ConfirmPending contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
         return Response.ok(bookingService.replace((InttraPrincipal) sc.getUserPrincipal(), contract))
@@ -213,7 +213,7 @@ public class BookingResource {
     public Response validateReplace(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
-        BookingConfirmContract contract)
+        ConfirmPending contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
         return Response.ok(validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
@@ -226,7 +226,7 @@ public class BookingResource {
     public Response acknowledge(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
-        BookingConfirmContract contract)
+        ConfirmPending contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
         return Response.ok(bookingService.pending((InttraPrincipal) sc.getUserPrincipal(), contract))
@@ -240,7 +240,7 @@ public class BookingResource {
     public Response validateAcknowledge(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
-        BookingConfirmContract contract)
+        ConfirmPending contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
         return Response.ok(validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract))
