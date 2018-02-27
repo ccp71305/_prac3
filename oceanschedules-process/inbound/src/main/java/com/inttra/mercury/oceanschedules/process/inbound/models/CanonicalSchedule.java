@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound.models;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,7 +34,7 @@ public class CanonicalSchedule implements Serializable {
     private List<Port> ports;
 
     private void setInterchangeTimestamp(String input) {
-        if (!input.isEmpty()) {
+        if (!Strings.isNullOrEmpty(input)) {
             this.interchangeTimestamp = LocalDateTime.parse(input, DateTimeFormatter.ofPattern(DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute()));
         } else {
             this.interchangeTimestamp = null;

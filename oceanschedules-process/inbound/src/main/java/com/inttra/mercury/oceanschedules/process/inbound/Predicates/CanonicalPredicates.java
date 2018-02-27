@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound.Predicates;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.util.EdifactPortType;
@@ -32,23 +33,23 @@ public class CanonicalPredicates {
     }
 
     private static Predicate<CanonicalSchedule> isActionTypePresent() {
-        return p -> !p.getActionType().isEmpty();
+        return p -> !Strings.isNullOrEmpty(p.getActionType());
     }
 
     private static Predicate<CanonicalSchedule> isScacCodePresent() {
-        return p -> !p.getScacCode().isEmpty();
+        return p -> !Strings.isNullOrEmpty(p.getScacCode());
     }
 
     private static Predicate<CanonicalSchedule> isConveyanceReferenceNumberPresent() {
-        return p -> !p.getConveyanceReferenceNumber().isEmpty();
+        return p -> !Strings.isNullOrEmpty(p.getConveyanceReferenceNumber());
     }
 
     private static Predicate<CanonicalSchedule> isVoyageNumberPresent() {
-        return p -> !p.getVoyageNumber().isEmpty() || !p.getAlternateVoyageNumber().isEmpty();
+        return p -> !Strings.isNullOrEmpty(p.getVoyageNumber()) || !Strings.isNullOrEmpty(p.getAlternateVoyageNumber());
     }
 
     private static Predicate<CanonicalSchedule> isServiceNamePresent() {
-        return p -> !p.getServiceName().isEmpty();
+        return p -> !Strings.isNullOrEmpty(p.getServiceName());
     }
 
     private static Predicate<CanonicalSchedule> isOriginDeparturePortPresent() {

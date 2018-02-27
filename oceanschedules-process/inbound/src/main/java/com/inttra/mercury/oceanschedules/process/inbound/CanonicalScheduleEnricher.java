@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.util.EnrichmentProperties;
 
@@ -20,7 +21,7 @@ public class CanonicalScheduleEnricher {
 
     private static Consumer<CanonicalSchedule> enrichLloydsNumber() {
         return (canonicalSchedule) -> {
-            if (canonicalSchedule.getLloydsNumber().isEmpty()) {
+            if (Strings.isNullOrEmpty(canonicalSchedule.getLloydsNumber())) {
                 canonicalSchedule.setLloydsNumber(EnrichmentProperties.DEFAULT_LLOYDS_NUMBER.getAttribute());
             }
         };
@@ -28,7 +29,7 @@ public class CanonicalScheduleEnricher {
 
     private static Consumer<CanonicalSchedule> enrichVesselName() {
         return (canonicalSchedule) -> {
-            if (canonicalSchedule.getVesselName().isEmpty()) {
+            if (Strings.isNullOrEmpty(canonicalSchedule.getVesselName())) {
                 canonicalSchedule.setVesselName(EnrichmentProperties.DEFAULT_VESSEL_NAME.getAttribute());
             }
         };

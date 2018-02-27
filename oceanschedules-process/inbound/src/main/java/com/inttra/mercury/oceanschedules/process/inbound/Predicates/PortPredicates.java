@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound.Predicates;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.util.EdifactPortType;
 
@@ -24,7 +25,7 @@ public class PortPredicates {
     }
 
     private static Predicate<Port> isPortTypePresent() {
-        return p -> !p.getPortType().isEmpty();
+        return p -> !Strings.isNullOrEmpty(p.getPortType());
     }
 
     private static Predicate<Port> isPortTypeValid() {
@@ -32,7 +33,7 @@ public class PortPredicates {
     }
 
     private static Predicate<Port> isUnLocCodePresent() {
-        return p -> !p.getUnLocCode().isEmpty();
+        return p -> !Strings.isNullOrEmpty(p.getUnLocCode());
     }
 
     private static Predicate<Port> isDatePresent() {
