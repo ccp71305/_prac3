@@ -3,7 +3,6 @@ package com.inttra.mercury.containertype;
 import com.codahale.metrics.annotation.Timed;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
