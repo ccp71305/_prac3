@@ -16,7 +16,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.resources.BookingView;
-import com.inttra.mercury.booking.util.IdCounter;
+import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.validation.ValidationContext;
 
 import java.time.Clock;
@@ -25,9 +25,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import java.math.BigInteger;
-import java.net.InetAddress;
-import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.Optional;
@@ -42,6 +39,7 @@ public class BookingService {
     private BookingEventRelay relay;
     private ValidationService validationService;
     private OutboundService outboundService;
+    private ThreadLocal<IdGenerator> idGenerator;
 
     @Inject
     public BookingService(
@@ -49,12 +47,14 @@ public class BookingService {
             BookingLocator bookingLocator,
             BookingEventRelay relay,
             ValidationService validationService,
-            OutboundService outboundService) {
+            OutboundService outboundService, IdGenerator idGenerator) {
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
         this.relay = relay;
         this.validationService = validationService;
         this.outboundService = outboundService;
+        this.idGenerator = new ThreadLocal<>();
+        this.idGenerator.set(new IdGenerator());
     }
 
     /**
@@ -68,10 +68,8 @@ public class BookingService {
     /**
      * Generate a new booking ID as a 25 character hex string as "16282-161441519-358590514".
      */
-    public static final String calcBookingId() throws Exception {
-        return getInstanceName() + "-"
-                + getUniqueID().substring(0, 9) + "-"
-                + getUniqueID().substring(9, 18);
+    public String calcBookingId() throws Exception {
+        return this.idGenerator.get().generateNextId();
     }
 
     Audit newAudit(InttraPrincipal actor) {
@@ -334,31 +332,6 @@ public class BookingService {
 
     BookingLocator getBookingLocator() {
         return bookingLocator;
-    }
-
-    // get a unique string comprising only integers by combining pid and timestamp.18 chars
-    private static String getUniqueID() throws Exception {
-        return getEpochTime()+getCounter();
-    }
-
-    //Get instance name of AWS Container where API is running - hash it to 10 digit integer.
-    //Substring to keep only 5 characters
-    private static String getInstanceName() throws Exception {
-        return String.format("%010d",new BigInteger(InetAddress.getLocalHost()
-                .getHostName().getBytes())).substring(0,5);
-    }
-
-    // get counter value from Singleton Counter Id generator
-    private static String getCounter() throws Exception {
-        IdCounter idCounter = IdCounter.getIdCounterInstance();
-        idCounter.setCounterValue();
-        return String.format("%05d", idCounter.getIdCounterValue());
-    }
-
-    // get epoch time in milli sec as 13 chars
-    private static String getEpochTime() throws Exception {
-        Long ts = Instant.now().toEpochMilli();
-        return ts.toString();
     }
 
 }

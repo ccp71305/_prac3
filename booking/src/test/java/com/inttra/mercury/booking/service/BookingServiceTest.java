@@ -26,11 +26,12 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.util.IdGenerator;
+import com.inttra.mercury.booking.validation.BookerValidations;
+import com.inttra.mercury.booking.validation.CarrierValidations;
 import com.inttra.mercury.booking.validation.OptionalValidations;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.RequestLegValidations;
-import com.inttra.mercury.booking.validation.CarrierValidations;
-import com.inttra.mercury.booking.validation.BookerValidations;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
@@ -55,10 +56,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Book
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.isA;
-import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doThrow;
 
 @RunWith(MockitoJUnitRunner.Silent.class)
 public class BookingServiceTest {
@@ -127,6 +125,8 @@ public class BookingServiceTest {
 
     private OutboundService outboundService;
 
+    private IdGenerator idGenerator;
+
     @Rule
     public ExpectedException expectedEx = ExpectedException.none();
 
@@ -141,12 +141,14 @@ public class BookingServiceTest {
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
 
         outboundService = Mockito.mock(OutboundService.class);
+        idGenerator = new IdGenerator();
         bookingService = new BookingService(
                 bookingDetailDao,
                 bookingLocator,
                 bookingEventRelay,
                 validationService,
-                outboundService);
+                outboundService,
+                idGenerator);
     }
 
     @Test(expected = NullPointerException.class)
@@ -550,6 +552,15 @@ public class BookingServiceTest {
         Mockito.when(booking.calcState()).thenReturn(BookingState.REPLACE);
         Mockito.when(booking.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
         testIsIgnored(BookingState.CANCEL, booking);
+    }
+
+    @Test
+    public void testIdGenerator() throws Exception {
+        int i = 0;
+        while(i < 1000) {
+      System.out.println(idGenerator.generateNextId());
+            i++;
+        }
     }
 
     @SuppressWarnings("incomplete-switch")
