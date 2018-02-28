@@ -30,12 +30,6 @@ public class OceanSchedulesOutboundProcessInjector extends AbstractModule {
         this.environment = environment;
     }
 
-    public static OceanSchedulesOutboundProcessInjector generator(
-            OceanSchedulesOutboundProcessorConfiguration config,
-            Environment environment) {
-        return new OceanSchedulesOutboundProcessInjector(config, environment);
-    }
-
     @Override
     protected void configure() {
         ClientConfiguration noRetriesConfig = new ClientConfiguration().withMaxErrorRetry(0);
