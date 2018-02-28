@@ -6,7 +6,7 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.model.BookingDeclineContract;
+import com.inttra.mercury.booking.model.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -245,12 +245,12 @@ public class BookingService {
         }
     }
 
-    public BookingResult decline(InttraPrincipal actor, BookingDeclineContract contract)
+    public BookingResult decline(InttraPrincipal actor, DeclineMessage contract)
             throws Exception {
        	return decline(actor, contract, calcDefaultChannel(actor));
     }
             
-    public BookingResult decline(InttraPrincipal actor, BookingDeclineContract contract, Channel channel)
+    public BookingResult decline(InttraPrincipal actor, DeclineMessage contract, Channel channel)
             throws Exception {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);

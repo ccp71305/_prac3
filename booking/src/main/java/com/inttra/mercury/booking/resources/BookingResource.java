@@ -15,7 +15,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 
-import com.inttra.mercury.booking.model.BookingDeclineContract;
+import com.inttra.mercury.booking.model.DeclineMessage;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import com.codahale.metrics.annotation.Timed;
@@ -199,7 +199,7 @@ public class BookingResource {
     public Response decline(
         @Context SecurityContext sc,
         @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
-        BookingDeclineContract contract)
+        DeclineMessage contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
         return Response.ok(bookingService.decline((InttraPrincipal) sc.getUserPrincipal(), contract))

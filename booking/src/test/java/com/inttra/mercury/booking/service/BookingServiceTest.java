@@ -8,7 +8,7 @@ import com.inttra.mercury.booking.dao.CarrierRuleDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.model.BookingDeclineContract;
+import com.inttra.mercury.booking.model.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -309,7 +309,7 @@ public class BookingServiceTest {
         Integer requestorId = TestSupport.getRandomNumber();
 
         input = state.isCarrierStatus()
-            ? (state == BookingState.DECLINE ? Mockito.mock(BookingDeclineContract.class) : Mockito.mock(ConfirmPendingMessage.class))
+            ? (state == BookingState.DECLINE ? Mockito.mock(DeclineMessage.class) : Mockito.mock(ConfirmPendingMessage.class))
             : Mockito.mock(BookingRequestContract.class);
 
         if(state == BookingState.CANCEL){
@@ -355,7 +355,7 @@ public class BookingServiceTest {
                 res = bookingService.pending(actor,(ConfirmPendingMessage)input);
                 break;
             case DECLINE:
-                res = bookingService.decline(actor,(BookingDeclineContract)input);
+                res = bookingService.decline(actor,(DeclineMessage)input);
                 break;
             case REPLACE:
                 res = bookingService.replace(actor,(ConfirmPendingMessage)input);
@@ -527,7 +527,7 @@ public class BookingServiceTest {
         // XXX not correct -- the input needs to track to the proposed state
 
         input = expectedState.isCarrierStatus()
-            ? (expectedState == BookingState.DECLINE ? Mockito.mock(BookingDeclineContract.class) : Mockito.mock(ConfirmPendingMessage.class))
+            ? (expectedState == BookingState.DECLINE ? Mockito.mock(DeclineMessage.class) : Mockito.mock(ConfirmPendingMessage.class))
             : Mockito.mock(BookingRequestContract.class);
 
         if(expectedState == BookingState.CANCEL){
@@ -605,7 +605,7 @@ public class BookingServiceTest {
                 res = bookingService.pending(actor,(ConfirmPendingMessage) input);
                 break;
             case DECLINE:
-                res = bookingService.decline(actor,(BookingDeclineContract) input);
+                res = bookingService.decline(actor,(DeclineMessage) input);
                 break;
             case REPLACE:
                 res = bookingService.replace(actor,(ConfirmPendingMessage) input);

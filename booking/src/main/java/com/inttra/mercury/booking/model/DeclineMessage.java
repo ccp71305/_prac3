@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
 @DynamoDBDocument
 @Data
 @NoArgsConstructor
-public class BookingDeclineContract implements Contract {
+public class DeclineMessage implements Contract {
 
     @DynamoDBTypeConvertedEnum
     @JsonProperty
@@ -56,26 +56,12 @@ public class BookingDeclineContract implements Contract {
     @Valid
     private Date creationDate;
 
-    @Valid
-    @JsonProperty
-    private List<PartyIdentifier> partiesWithAccess = new ArrayList<PartyIdentifier>();
-
     @JsonProperty
     private String inttraReference;
 
     @JsonProperty
-    private String currentVersionIdentifier;
-
-    @JsonProperty
-    @Valid
-    private long transactionSequence;
-
-    @JsonProperty
     @Valid
     private BookingResponseType bookingResponseType;
-
-    //@JsonProperty
-    //private String bookingId;
 
     @JsonProperty
     private String carrierReferenceNumber;
@@ -173,7 +159,7 @@ public class BookingDeclineContract implements Contract {
 
     @Valid
     @JsonProperty
-    private List<BCTransactionParty> parties = new ArrayList<BCTransactionParty>();
+    private List<TransactionParty> parties = new ArrayList<TransactionParty>();
 
     @Valid
     @JsonProperty
@@ -187,18 +173,9 @@ public class BookingDeclineContract implements Contract {
     @JsonProperty
     private List<BCEquipment> equipments = new ArrayList<BCEquipment>();
 
-
-    @JsonIgnore
-    public void addPartyWithAccess(PartyIdentifier partyIdentifier) {
-        if (this.partiesWithAccess == null) {
-            this.partiesWithAccess = new ArrayList<PartyIdentifier>();
-        }
-        this.partiesWithAccess.add(partyIdentifier);
-    }
-
     @DynamoDBIgnore
     @JsonIgnore
-    public Optional<BCTransactionParty> getSinglePartyOfType(PartyRole pr) {
+    public Optional<TransactionParty> getSinglePartyOfType(PartyRole pr) {
         return this.parties.stream().filter(x -> x.getPartyRole() == pr).findFirst();
     }
 
@@ -208,39 +185,34 @@ public class BookingDeclineContract implements Contract {
         return getSinglePartyOfType(pr).map(x -> x.getPartyINTTRACompanyId()).orElse(null);
     }
 
-    @Override
     @DynamoDBIgnore
     @JsonIgnore
     public String getCarrierId() {
         return getPartyID(PartyRole.Carrier);
     }
 
-    @Override
     @DynamoDBIgnore
     @JsonIgnore
     public String getShipperId() {
         return getPartyID(PartyRole.Shipper);
     }
 
-    @Override
     @DynamoDBIgnore
     @JsonIgnore
     public String getForwarderId() {
         return getPartyID(PartyRole.Forwarder);
     }
 
-    @Override
     @DynamoDBIgnore
     @JsonIgnore
     public String getBookerId() {
         return getPartyID(PartyRole.Booker);
     }
 
-    @Override
     @DynamoDBIgnore
     @JsonIgnore
     public Party getCarrier() {
-        Optional<BCTransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
+        Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
         if (party.isPresent()) {
             return party.get();
         }
@@ -251,23 +223,22 @@ public class BookingDeclineContract implements Contract {
     @DynamoDBIgnore
     @JsonIgnore
     public Party getBooker() {
-        Optional<BCTransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
+        Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
         if (party.isPresent()) {
             return party.get();
         }
         return null;
     }
 
-    @Override
     @DynamoDBIgnore
     @JsonIgnore
     public BookingState getBookingStateValue() {
-    	if (bookingState != null) {
-    		return bookingState.getValue();
-    	}
-    	else {
-    		return null;
-    	}
+        if (bookingState != null) {
+            return bookingState.getValue();
+        }
+        else {
+            return null;
+        }
     }
 
     private void addEquipment(BCEquipment equipment) {
@@ -291,9 +262,9 @@ public class BookingDeclineContract implements Contract {
         this.transportLegs.add(leg);
     }
 
-    public void addTransactionParties(BCTransactionParty party) {
+    public void addTransactionParties(TransactionParty party) {
         if (this.parties == null) {
-            this.parties = new ArrayList<BCTransactionParty>();
+            this.parties = new ArrayList<TransactionParty>();
         }
         this.parties.add(party);
     }
@@ -326,7 +297,6 @@ public class BookingDeclineContract implements Contract {
         this.generalComments.add(comment);
     }
 
-    @Override
     @JsonIgnore
     public List<TransactionParty> getTransactionParties() {
         return this.parties.stream().map(party -> getTransactionParty(party)).collect(Collectors.toList());
@@ -335,7 +305,7 @@ public class BookingDeclineContract implements Contract {
     @DynamoDBIgnore
     @JsonIgnore
     public Party getParty(PartyRole partyRole) {
-        Optional<BCTransactionParty> party = getSinglePartyOfType(partyRole);
+        Optional<TransactionParty> party = getSinglePartyOfType(partyRole);
         if (party.isPresent()) {
             return party.get();
         }
@@ -343,7 +313,7 @@ public class BookingDeclineContract implements Contract {
     }
 
     @JsonIgnore
-    private TransactionParty getTransactionParty(BCTransactionParty requestParty){
+    private TransactionParty getTransactionParty(TransactionParty requestParty){
         TransactionParty resultParty = new TransactionParty(
             requestParty.getPartyRole().toString(),
             requestParty.getPartyINTTRACompanyId(),
