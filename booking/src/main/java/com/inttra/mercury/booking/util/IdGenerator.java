@@ -1,41 +1,48 @@
 package com.inttra.mercury.booking.util;
-
-import com.google.inject.Singleton;
-
-import java.math.BigInteger;
-import java.net.InetAddress;
 import java.time.Instant;
-import java.util.HashMap;
 
-@Singleton
-
+/**
+ * This class generates ).
+ *
+ * <p>For example, the class below generates unique identifiers local to each
+ * thread.
+ * A thread's id is assigned the first time it invokes {@code ThreadId.get()}
+ * and remains unchanged on subsequent calls.
+ * <pre>
+ *
+ *     // Returns the current thread's unique ID, assigning it if necessary
+ *     public static int get() {
+ *         return threadId.get();
+ *     }
+ *
+ *
+ * @author  Xin Wang and Prabhdeep Gill
+ */
 public class IdGenerator {
-    private HashMap<Long,Integer> counter = new HashMap<>();
+    private Integer counter;
 
     public String generateNextId() throws Exception {
         long threadId = Thread.currentThread().getId();
-        return getInstanceName() + getEpochTime()+ String.format("%03d",threadId) + String.format("%03d",nextCounterValue(threadId));
-    }
-    //Get instance name of AWS Container where API is running - hash it to 10 digit integer.
-    //Substring to keep only 5 characters
-    private String getInstanceName() throws Exception {
-        return InetAddress.getLocalHost()
-                .getHostAddress().toString();//.getBytes())).substring(0,5);
+        return getEpochTime()+ String.format("%05d",threadId) + String.format("%03d",nextCounterValue());
     }
 
-    private int nextCounterValue(long threadId)
+    private int nextCounterValue()
     {
-        if(counter.containsKey(threadId) && counter.get(threadId) <999) {
-            counter.put(threadId,counter.get(threadId)+1);
+        if(counter < 999) {
+            counter++;
         }
         else {
-            counter.put(threadId,0);
+            counter = 0;
         }
-        return counter.get(threadId);
+        return counter;
     }
     // get epoch time in milli sec as 13 chars
     private String getEpochTime() throws Exception {
         Long ts = Instant.now().toEpochMilli();
         return ts.toString();
+    }
+    // get ECS instance specific Id from data Store
+    private String getEcsTaskDefinitionId() throws Exception {
+        return "";
     }
 }
