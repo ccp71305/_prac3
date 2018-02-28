@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Dates;
@@ -21,9 +22,16 @@ public class EdifactCanonicalScheduleResolver {
 
     public static Consumer<CanonicalSchedule> resolveCanonicalSchedule() {
         return (canonicalSchedule) -> {
+            resolveScacCode().accept(canonicalSchedule);
             resolveVoyageNumber().accept(canonicalSchedule);
             resolveDocumentDate().accept(canonicalSchedule);
             resolvePortsObject().accept(canonicalSchedule);
+        };
+    }
+
+    private static Consumer<CanonicalSchedule> resolveScacCode() {
+        return (canonicalSchedule) -> {
+            NetworkParticipantServiceImpl networkParticipantService
         };
     }
 

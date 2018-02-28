@@ -1,10 +1,13 @@
 package com.inttra.mercury.oceanschedules.process.common.networkservices.participant;
 
+import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.ServiceCache;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
@@ -17,15 +20,17 @@ import java.util.Optional;
 @Slf4j
 @Singleton
 public class NetworkParticipantServiceImpl implements NetworkParticipantService {
-
+    private static final String NETWORK_SERVICE_KEY = "network-participants";
     private final NetworkServiceClient client;
-    private final String path;
+    private final ServiceDefinition serviceDefinition;
+    private final ServiceCache<String, NetworkParticipant> scacCodeToParticipantCache;
 
     @Inject
-    public NetworkParticipantServiceImpl(@Named(PATH_KEY) final String path,
+    public NetworkParticipantServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
                                          final NetworkServiceClient client) {
         this.client = client;
-        this.path = path;
+        this.serviceDefinition = serviceDefinition;
+        this.scacCodeToParticipantCache = new ServiceCache<>(createCacheLoaderForCompanyIdToParticipantCache());
     }
 
     @Override
@@ -34,10 +39,41 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(query.toMap());
 
         final List<NetworkParticipant> participants = client.get(
-                path,
+                serviceDefinition.getUri(),
                 params,
                 new GenericType<List<NetworkParticipant>>() {
                 });
         return Optional.ofNullable(participants).orElse(Collections.emptyList());
+    }
+
+    @ExternalCall
+    public Optional<NetworkParticipant> getByScacCode(String scacCode) {
+        // if absent then trigger cache loader to load from network service
+        return scacCodeToParticipantCache.getValue(scacCode);
+    }
+
+    private CacheLoader<String, Optional<NetworkParticipant>> createCacheLoaderForCompanyIdToParticipantCache() {
+        final NetworkParticipantServiceImpl service = this;
+        return new CacheLoader<String, Optional<NetworkParticipant>>() {
+            @Override
+            public Optional<NetworkParticipant> load(final String scacCode) throws Exception {
+                NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+                        .scacCode(scacCode)
+                        .build();
+                final List<NetworkParticipant> networkParticipants = service.getNetworkParticipants(query);
+
+                return service.getSingleResult(networkParticipants);
+            }
+        };
+    }
+
+    private Optional<NetworkParticipant> getSingleResult(List<NetworkParticipant> networkParticipants) {
+        if (networkParticipants == null || networkParticipants.size() == 0) {
+            return Optional.empty();
+        } else if (networkParticipants.size() == 1) {
+            return Optional.ofNullable(networkParticipants.get(0));
+        } else {
+            throw new IllegalStateException("Found multiple NetworkParticipant objects");
+        }
     }
 }
