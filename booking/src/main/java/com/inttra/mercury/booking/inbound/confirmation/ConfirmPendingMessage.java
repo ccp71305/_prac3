@@ -94,22 +94,6 @@ public class ConfirmPendingMessage implements Contract {
     private MoveType moveType;
 
     @JsonProperty
-    private Boolean splitIndicator;
-
-    @JsonProperty
-    @Valid
-    private BCSplitReason splitReason;
-
-    @JsonProperty
-    private String splitSpecifics;
-
-    @JsonProperty
-    private String splitDescription;
-
-    @JsonProperty
-    private String splitParentInttraReference;
-
-    @JsonProperty
     @Valid
     private BCPendingReasonType pendingReason;
 

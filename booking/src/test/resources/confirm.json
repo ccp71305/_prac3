@@ -29,11 +29,6 @@
   "cargoEnvironmentalPollutantIndicator": false,
   "cargoOutofGaugeIndicator": false,
   "moveType": "DoorToPort",
-  "splitIndicator": false,
-  "splitReason": "ContainersRolled",
-  "splitSpecifics": "SPLITSPECIFICS_rCk58yI",
-  "splitDescription": "SPLITDESCRIPTION_xu4G6oAv",
-  "splitParentInttraReference": "SPLITPARENTINTTRAREFERENCE_ElFCxADB",
   "pendingReason": "EquipmentAvailabilityVerification",
   "pendingDescription": "PENDINGDESCRIPTION_oulBS6s",
   "complianceDetails": {
