@@ -16,7 +16,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingConfirmContract;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -336,8 +336,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         InttraPrincipal carrier = Mockito.mock(InttraPrincipal.class);
         Mockito.when(carrier.getCompanyId()).thenReturn(888999);
 
-        BookingConfirmContract acknowledge =
-            TestSupport.getJsonResource("acknowledge.json", BookingConfirmContract.class);
+        ConfirmPendingMessage acknowledge =
+            TestSupport.getJsonResource("acknowledge.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getBookingId());
 
         BookingResult res1 = bookingService.pending(carrier, acknowledge);
@@ -360,9 +360,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         InttraPrincipal carrier = Mockito.mock(InttraPrincipal.class);
         Mockito.when(carrier.getCompanyId()).thenReturn(888999);
 
-        BookingConfirmContract acknowledge =
+        ConfirmPendingMessage acknowledge =
             TestSupport.getJsonResource(
-                "acknowledge_carrier_reference_num.json", BookingConfirmContract.class);
+                "acknowledge_carrier_reference_num.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getBookingId());
 
         BookingResult res1 = bookingService.pending(carrier, acknowledge);
@@ -389,8 +389,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         InttraPrincipal carrier = Mockito.mock(InttraPrincipal.class);
         Mockito.when(carrier.getCompanyId()).thenReturn(888999);
 
-        BookingConfirmContract acknowledge =
-            TestSupport.getJsonResource("acknowledge.json", BookingConfirmContract.class);
+        ConfirmPendingMessage acknowledge =
+            TestSupport.getJsonResource("acknowledge.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getBookingId());
 
         BookingResult res1 = bookingService.pending(carrier, acknowledge);
@@ -453,8 +453,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         InttraPrincipal carrier = Mockito.mock(InttraPrincipal.class);
         Mockito.when(carrier.getCompanyId()).thenReturn(888999);
 
-        BookingConfirmContract acknowledge =
-            TestSupport.getJsonResource("acknowledge.json", BookingConfirmContract.class);
+        ConfirmPendingMessage acknowledge =
+            TestSupport.getJsonResource("acknowledge.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getBookingId());
 
         BookingResult res1 = bookingService.pending(carrier, acknowledge);
@@ -517,8 +517,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         InttraPrincipal carrier = Mockito.mock(InttraPrincipal.class);
         Mockito.when(carrier.getCompanyId()).thenReturn(888999);
 
-        BookingConfirmContract acknowledge =
-            TestSupport.getJsonResource("acknowledge_child.json", BookingConfirmContract.class);
+        ConfirmPendingMessage acknowledge =
+            TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getBookingId());
 
         BookingResult res1 = bookingService.pending(carrier, acknowledge);
@@ -551,8 +551,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         InttraPrincipal carrier = Mockito.mock(InttraPrincipal.class);
         Mockito.when(carrier.getCompanyId()).thenReturn(888999);
 
-        BookingConfirmContract acknowledge =
-            TestSupport.getJsonResource("acknowledge_child.json", BookingConfirmContract.class);
+        ConfirmPendingMessage acknowledge =
+            TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getBookingId());
 
         BookingResult res1 = bookingService.pending(carrier, acknowledge);
@@ -585,8 +585,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         InttraPrincipal carrier = Mockito.mock(InttraPrincipal.class);
         Mockito.when(carrier.getCompanyId()).thenReturn(888999);
 
-        BookingConfirmContract acknowledge =
-                TestSupport.getJsonResource("acknowledge_child.json", BookingConfirmContract.class);
+        ConfirmPendingMessage acknowledge =
+                TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getBookingId());
 
         BookingResult res1 = bookingService.pending(carrier, acknowledge);
@@ -618,8 +618,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         InttraPrincipal carrier = Mockito.mock(InttraPrincipal.class);
         Mockito.when(carrier.getCompanyId()).thenReturn(888999);
 
-        BookingConfirmContract acknowledge =
-            TestSupport.getJsonResource("acknowledge_child.json", BookingConfirmContract.class);
+        ConfirmPendingMessage acknowledge =
+            TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getBookingId());
 
         BookingResult res1 = bookingService.pending(carrier, acknowledge);
@@ -651,8 +651,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         InttraPrincipal carrier = Mockito.mock(InttraPrincipal.class);
         Mockito.when(carrier.getCompanyId()).thenReturn(888999);
 
-        BookingConfirmContract acknowledge =
-            TestSupport.getJsonResource("acknowledge_child.json", BookingConfirmContract.class);
+        ConfirmPendingMessage acknowledge =
+            TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getBookingId());
 
         BookingResult res1 = bookingService.pending(carrier, acknowledge);
@@ -702,10 +702,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertNotNull(res.getBooking().getCarrierId());
         Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
 
-        BookingConfirmContract confirm = TestSupport.getJsonResource(bookingConfirmFileName, BookingConfirmContract.class);
-        confirm.setInttraReference(res.getBooking().getBookingId());
+        ConfirmPendingMessage confirmPendingMessage = TestSupport.getJsonResource(bookingConfirmFileName, ConfirmPendingMessage.class);
+        confirmPendingMessage.setInttraReference(res.getBooking().getBookingId());
 
-        BookingResult confirmResult = bookingService.confirm(booker,confirm);
+        BookingResult confirmResult = bookingService.confirm(booker, confirmPendingMessage);
 
         Assert.assertNotNull(confirmResult.getBooking());
         Assert.assertNotNull(confirmResult.getBooking().getBookingId());

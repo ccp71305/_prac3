@@ -1,9 +1,9 @@
-package com.inttra.mercury.booking.model.confirmation.artifacts;
+package com.inttra.mercury.booking.inbound.confirmation.artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
-import com.inttra.mercury.booking.model.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -13,7 +13,9 @@ import lombok.NoArgsConstructor;
 public class BCReference {
 
     @DynamoDBTypeConvertedEnum
-    private BCReferenceType referenceType;
+    private String referenceType;
+
+    private String referenceValue;
 
     private DateFormat dateFormat;
 

@@ -1,7 +1,6 @@
 {
   "bookingState": "BookingConfirm",
   "senderID": "SENDERID_QzDswVXl",
-  "payloadID": "PAYLOADID_IJ8U7J1q",
   "messageDate": {
     "dateValue": "20180126",
     "dateFormat": "CCYYMMDD"
@@ -10,17 +9,7 @@
     "dateValue": "20180126",
     "dateFormat": "CCYYMMDDHHMMSS"
   },
-  "partiesWithAccess": [{
-    "type": "INTTRACompanyID",
-    "value": "VALUE_xN9NH"
-  }, {
-    "type": "INTTRACompanyID",
-    "value": "VALUE_mRAi2sa"
-  }
-  ],
-  "inttraReference": "INTTRAREFERENCE_G5tHXHX",
-  "currentVersionIdentifier": "CURRENTVERSIONIDENTIFIER_tfCns",
-  "transactionSequence": 8986,
+  "inttraReference": "16282-161441519-358590514",
   "bookingResponseType": "ConditionallyAccepted",
   "carrierReferenceNumber": "CARRIERREFERENCENUMBER_QGQjpmJMj",
   "shipmentId": "SHIPMENTID_O7gs8xJ8E",
@@ -30,17 +19,17 @@
   },
   "transactionContact": {
     "name": "NAME_DXWG4jO",
-    "contactType": "NotificationContact",
+    "contactType": "ConfirmedWith",
     "phones": ["_lqxUU", "_yud9MJP"],
     "faxes": ["_lfaZKHA9", "_Woh3bbM5H"],
     "emails": ["_gj0QyGQ59", "_akFW2ZyxF"]
   },
-  "cargoHazardousIndicator": null,
-  "cargoControlledEnvironmentIndicator": null,
-  "cargoEnvironmentalPollutantIndicator": null,
-  "cargoOutofGaugeIndicator": null,
+  "cargoHazardousIndicator": false,
+  "cargoControlledEnvironmentIndicator": false,
+  "cargoEnvironmentalPollutantIndicator": false,
+  "cargoOutofGaugeIndicator": false,
   "moveType": "DoorToPort",
-  "splitIndicator": null,
+  "splitIndicator": false,
   "splitReason": "ContainersRolled",
   "splitSpecifics": "SPLITSPECIFICS_rCk58yI",
   "splitDescription": "SPLITDESCRIPTION_xu4G6oAv",
@@ -65,7 +54,7 @@
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+      "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_HvbnvTex",
     "locationType": "FirstForeignPortOfAcceptance",
@@ -103,6 +92,7 @@
   ],
   "references": [{
     "referenceType": "ExportLicenseNumber",
+    "referenceValue":"1234123",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_k46UN",
     "expiryDate": "EXPIRYDATE_MOjBoFxDw"
@@ -291,7 +281,7 @@
     "lineNumber": 3927,
     "outerPackage": {
       "packageDetails": {
-        "count": null,
+        "count": 1,
         "typeCode": "TYPECODE_97Q48iFsJ",
         "typeValue": "TYPEVALUE_1qZavEOX",
         "goodsDescription": "GOODSDESCRIPTION_8ZiaCfL",
@@ -336,7 +326,7 @@
         },
         "splitGoodsDetailsList": [{
           "equipmentIdentifier": "EQUIPMENTIDENTIFIER_T02PLiadp",
-          "packageCount": null,
+          "packageCount": 1,
           "grossWeight": {
             "weightType": "LBR",
             "weightValue": 76.33416745464783
@@ -347,7 +337,7 @@
           }
         }, {
           "equipmentIdentifier": "EQUIPMENTIDENTIFIER_rFvz6Ilf",
-          "packageCount": null,
+          "packageCount": 1,
           "grossWeight": {
             "weightType": "LBR",
             "weightValue": 101.2124362026432
@@ -364,7 +354,7 @@
     "lineNumber": 3862,
     "outerPackage": {
       "packageDetails": {
-        "count": null,
+        "count": 1,
         "typeCode": "TYPECODE_KLiZN",
         "typeValue": "TYPEVALUE_rRSGD",
         "goodsDescription": "GOODSDESCRIPTION_w0llbu9O",
@@ -409,7 +399,7 @@
         },
         "splitGoodsDetailsList": [{
           "equipmentIdentifier": "EQUIPMENTIDENTIFIER_xji6H3pLD",
-          "packageCount": null,
+          "packageCount": 1,
           "grossWeight": {
             "weightType": "KGM",
             "weightValue": 30.030399986825216
@@ -420,7 +410,7 @@
           }
         }, {
           "equipmentIdentifier": "EQUIPMENTIDENTIFIER_0KjIvW",
-          "packageCount": null,
+          "packageCount": 1,
           "grossWeight": {
             "weightType": "LBR",
             "weightValue": 805.6892868031791
@@ -436,12 +426,12 @@
   }
   ],
   "equipments": [{
-    "count": null,
+    "count": 1,
     "equipmentIdentifiers": [{
-      "isActual": null,
+      "isActual": true,
       "value": "VALUE_KI3oD"
     }, {
-      "isActual": null,
+      "isActual": true,
       "value": "VALUE_i2mHMGLY5"
     }
     ],
@@ -451,8 +441,8 @@
       "sizeCodeDescription": "SIZECODEDESCRIPTION_VzKcdy"
     },
     "supplierType": "CarrierSupplied",
-    "serviceType": "LCLLCL",
-    "fullIndicator": null,
+    "serviceType": "FCLFCL",
+    "fullIndicator": true,
     "netWeight": {
       "weightType": "LBR",
       "weightValue": 256.95826518387764
@@ -472,13 +462,13 @@
     "commments": "COMMMENTS_O4eDJk",
     "specialServices": {
       "stowage": "AboveDeck",
-      "foodGradeEquipmentRequested": null,
-      "fumigationRequested": null,
-      "garmentOnHangersRequested": null,
-      "heavyWeightTestedRequested": null,
-      "sweptEquipmentRequested": null,
-      "cleanEquipmentRequested": null,
-      "equipmentSubstituted": null
+      "foodGradeEquipmentRequested": true,
+      "fumigationRequested": false,
+      "garmentOnHangersRequested": false,
+      "heavyWeightTestedRequested": false,
+      "sweptEquipmentRequested": false,
+      "cleanEquipmentRequested": false,
+      "equipmentSubstituted": false
     },
     "equipmentOutOfGaugeDetails": {
       "length": {
@@ -598,12 +588,12 @@
       ]
     }
   }, {
-    "count": null,
+    "count": 1,
     "equipmentIdentifiers": [{
-      "isActual": null,
+      "isActual": true,
       "value": "VALUE_93uOYN1I"
     }, {
-      "isActual": null,
+      "isActual": false,
       "value": "VALUE_JmowIFD"
     }
     ],
@@ -614,7 +604,7 @@
     },
     "supplierType": "ShipperSupplied",
     "serviceType": "FCLFCL",
-    "fullIndicator": null,
+    "fullIndicator": true,
     "netWeight": {
       "weightType": "KGM",
       "weightValue": 907.462953036992
@@ -634,13 +624,13 @@
     "commments": "COMMMENTS_WPmQgJ6",
     "specialServices": {
       "stowage": "AboveDeck",
-      "foodGradeEquipmentRequested": null,
-      "fumigationRequested": null,
-      "garmentOnHangersRequested": null,
-      "heavyWeightTestedRequested": null,
-      "sweptEquipmentRequested": null,
-      "cleanEquipmentRequested": null,
-      "equipmentSubstituted": null
+      "foodGradeEquipmentRequested": true,
+      "fumigationRequested": false,
+      "garmentOnHangersRequested": false,
+      "heavyWeightTestedRequested": false,
+      "sweptEquipmentRequested": false,
+      "cleanEquipmentRequested": false,
+      "equipmentSubstituted": false
     },
     "equipmentOutOfGaugeDetails": {
       "length": {

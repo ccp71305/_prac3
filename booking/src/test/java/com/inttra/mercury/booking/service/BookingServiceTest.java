@@ -7,7 +7,7 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dao.CarrierRuleDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingConfirmContract;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -146,14 +146,14 @@ public class BookingServiceTest {
         expectedEx.expectMessage("Must specify channel");
 
         User actor = Mockito.mock(User.class);
-        BookingConfirmContract confirm = Mockito.mock(BookingConfirmContract.class);
-        Mockito.when(confirm.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
-        Mockito.when(confirm.getCarrier()).thenReturn(new SimpleParty());
-        Mockito.when(confirm.getBooker()).thenReturn(new SimpleParty());
-        Mockito.when(confirm.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
+        ConfirmPendingMessage confirmPendingMessage = Mockito.mock(ConfirmPendingMessage.class);
+        Mockito.when(confirmPendingMessage.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
+        Mockito.when(confirmPendingMessage.getCarrier()).thenReturn(new SimpleParty());
+        Mockito.when(confirmPendingMessage.getBooker()).thenReturn(new SimpleParty());
+        Mockito.when(confirmPendingMessage.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
         Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
 
-        bookingService.confirm(actor, confirm, null);
+        bookingService.confirm(actor, confirmPendingMessage, null);
     }
 
 
@@ -189,7 +189,7 @@ public class BookingServiceTest {
         // XXX not correct -- the input needs to track to the proposed state
         Contract input =
                 expectedState.isCarrierStatus()
-                        ? Mockito.mock(BookingConfirmContract.class)
+                        ? Mockito.mock(ConfirmPendingMessage.class)
                         : Mockito.mock(BookingRequestContract.class);
 
         if(expectedState == BookingState.CANCEL){
@@ -308,7 +308,7 @@ public class BookingServiceTest {
         String bookerId = state.isCarrierStatus() ? carrierId : TestSupport.genRandomString("SHIPPER_");
         Integer requestorId = TestSupport.getRandomNumber();
 
-        input = state.isCarrierStatus() ? Mockito.mock(BookingConfirmContract.class): Mockito.mock(BookingRequestContract.class);
+        input = state.isCarrierStatus() ? Mockito.mock(ConfirmPendingMessage.class): Mockito.mock(BookingRequestContract.class);
 
         if(state == BookingState.CANCEL){
             input = Mockito.mock(CancelMessage.class);
@@ -350,13 +350,13 @@ public class BookingServiceTest {
         BookingResult res = null;
         switch (state) {
             case PENDING:
-                res = bookingService.pending(actor,(BookingConfirmContract)input);
+                res = bookingService.pending(actor,(ConfirmPendingMessage)input);
                 break;
             case DECLINE:
-                res = bookingService.decline(actor,(BookingConfirmContract)input);
+                res = bookingService.decline(actor,(ConfirmPendingMessage)input);
                 break;
             case REPLACE:
-                res = bookingService.replace(actor,(BookingConfirmContract)input);
+                res = bookingService.replace(actor,(ConfirmPendingMessage)input);
                 break;
             case CANCEL:
                 res = bookingService.cancel(actor,(CancelMessage) input);
@@ -525,7 +525,7 @@ public class BookingServiceTest {
         // XXX not correct -- the input needs to track to the proposed state
         input =
                 expectedState.isCarrierStatus()
-                        ? Mockito.mock(BookingConfirmContract.class)
+                        ? Mockito.mock(ConfirmPendingMessage.class)
                         : Mockito.mock(BookingRequestContract.class);
 
         if(expectedState == BookingState.CANCEL){
@@ -597,16 +597,16 @@ public class BookingServiceTest {
         BookingResult res = null;
         switch (expectedState) {
             case CONFIRM:
-                res = bookingService.confirm(actor,(BookingConfirmContract) input);
+                res = bookingService.confirm(actor,(ConfirmPendingMessage) input);
                 break;
             case PENDING:
-                res = bookingService.pending(actor,(BookingConfirmContract) input);
+                res = bookingService.pending(actor,(ConfirmPendingMessage) input);
                 break;
             case DECLINE:
-                res = bookingService.decline(actor,(BookingConfirmContract) input);
+                res = bookingService.decline(actor,(ConfirmPendingMessage) input);
                 break;
             case REPLACE:
-                res = bookingService.replace(actor,(BookingConfirmContract) input);
+                res = bookingService.replace(actor,(ConfirmPendingMessage) input);
                 break;
             case AMEND:
                 res = bookingService.amend(actor,(BookingRequestContract) input);
@@ -661,7 +661,7 @@ public class BookingServiceTest {
         // XXX not correct -- the input needs to track to the proposed state
         Contract input =
                 expectedState.isCarrierStatus()
-                        ? Mockito.mock(BookingConfirmContract.class)
+                        ? Mockito.mock(ConfirmPendingMessage.class)
                         : Mockito.mock(BookingRequestContract.class);
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookerId()).thenReturn(bookerId);
