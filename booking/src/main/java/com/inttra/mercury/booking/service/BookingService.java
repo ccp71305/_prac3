@@ -5,7 +5,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPending;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -187,11 +187,11 @@ public class BookingService {
         }
     }
 
-    public BookingResult confirm(InttraPrincipal actor, ConfirmPending contract) throws Exception {
+    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract) throws Exception {
     	return confirm(actor, contract, calcDefaultChannel(actor));
     }
     
-    public BookingResult confirm(InttraPrincipal actor, ConfirmPending contract, Channel channel)
+    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel)
             throws Exception {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
@@ -210,12 +210,12 @@ public class BookingService {
         }
     }
 
-    public BookingResult pending(InttraPrincipal actor, ConfirmPending contract)
+    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract)
             throws Exception {
     	return pending(actor, contract, calcDefaultChannel(actor));
     }
     
-    public BookingResult pending(InttraPrincipal actor, ConfirmPending contract, Channel channel)
+    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel)
             throws Exception {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
@@ -234,12 +234,12 @@ public class BookingService {
         }
     }
 
-    public BookingResult decline(InttraPrincipal actor, ConfirmPending contract)
+    public BookingResult decline(InttraPrincipal actor, ConfirmPendingMessage contract)
             throws Exception {
        	return decline(actor, contract, calcDefaultChannel(actor));
     }
             
-    public BookingResult decline(InttraPrincipal actor, ConfirmPending contract, Channel channel)
+    public BookingResult decline(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel)
             throws Exception {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
@@ -313,12 +313,12 @@ public class BookingService {
         }
     }
     
-    public BookingResult replace(InttraPrincipal actor, ConfirmPending contract)
+    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract)
             throws Exception {
     	return replace(actor, contract, calcDefaultChannel(actor));
     }
 
-    public BookingResult replace(InttraPrincipal actor, ConfirmPending contract, Channel channel)
+    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel)
             throws Exception {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);

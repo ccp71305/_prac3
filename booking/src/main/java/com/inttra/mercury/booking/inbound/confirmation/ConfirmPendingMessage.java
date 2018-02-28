@@ -35,7 +35,7 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 @Data
 @NoArgsConstructor
-public class ConfirmPending implements Contract {
+public class ConfirmPendingMessage implements Contract {
 
     @DynamoDBTypeConvertedEnum
     @JsonProperty

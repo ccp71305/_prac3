@@ -2,7 +2,7 @@ package com.inttra.mercury.booking;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPending;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
@@ -22,7 +22,7 @@ public class GenerateBookingSampleFiles {
         ;
         System.out.println(value);
 
-        schema = mapper.generateJsonSchema(ConfirmPending.class);
+        schema = mapper.generateJsonSchema(ConfirmPendingMessage.class);
         mapper.writerWithDefaultPrettyPrinter().writeValueAsString(schema);
         ;
         System.out.println(value);
@@ -59,8 +59,8 @@ public class GenerateBookingSampleFiles {
         return (BookingRequestContract) TestSupport.getObject(BookingRequestContract.class);
     }
 
-    private ConfirmPending getBookingMaxConfirm() throws Exception {
-        return (ConfirmPending) TestSupport.getObject(ConfirmPending.class);
+    private ConfirmPendingMessage getBookingMaxConfirm() throws Exception {
+        return (ConfirmPendingMessage) TestSupport.getObject(ConfirmPendingMessage.class);
     }
 
 

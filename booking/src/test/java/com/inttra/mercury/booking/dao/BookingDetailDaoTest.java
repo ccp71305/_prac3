@@ -12,7 +12,7 @@ import org.testng.annotations.Test;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPending;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
@@ -66,12 +66,12 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         Assert.assertEquals(bds0.size(), 1);
         Assert.assertEquals(bds0.get(0), detail0);
         
-        ConfirmPending confirmPendingContract = new ConfirmPending();
-        confirmPendingContract.setInttraReference(inttraReference);
-        confirmPendingContract.setBookingState(BookingConfirmationStateType.BookingConfirm);
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setInttraReference(inttraReference);
+        confirmPendingMessage.setBookingState(BookingConfirmationStateType.BookingConfirm);
 
         
-        BookingDetail detail1 = newBookingDetail(inttraReference, confirmPendingContract, detail0.getExpiresOn());
+        BookingDetail detail1 = newBookingDetail(inttraReference, confirmPendingMessage, detail0.getExpiresOn());
         
         bookingDetailDao.save(detail1);
         
@@ -100,16 +100,16 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         detail0.setBookerId(bookerId);
         detail0.setShipmentId(shipmentId);
         
-        ConfirmPending confirmPendingContract = new ConfirmPending();
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
 
-        confirmPendingContract.setInttraReference(bookingId);
-        confirmPendingContract.setBookingState(BookingConfirmationStateType.BookingConfirm);
-        confirmPendingContract.setCarrierReferenceNumber(carrierReferenceNumber);
+        confirmPendingMessage.setInttraReference(bookingId);
+        confirmPendingMessage.setBookingState(BookingConfirmationStateType.BookingConfirm);
+        confirmPendingMessage.setCarrierReferenceNumber(carrierReferenceNumber);
 
         
         Thread.sleep(10);
 
-        BookingDetail detail1 = newBookingDetail(bookingId, confirmPendingContract, BookingService.calcExpiresOn(now));
+        BookingDetail detail1 = newBookingDetail(bookingId, confirmPendingMessage, BookingService.calcExpiresOn(now));
         detail1.setCarrierId(carrierId);
         detail1.setCarrierReferenceNumber(carrierReferenceNumber);
     	
