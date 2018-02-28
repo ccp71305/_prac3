@@ -21,7 +21,7 @@ import com.inttra.mercury.configurationservice.persistence.aurora.UIConfiguratio
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
-import com.inttra.mercury.containertype.ContainerTypeResource;
+import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.exception.InputValidationExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
