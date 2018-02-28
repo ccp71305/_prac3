@@ -67,7 +67,7 @@
                 var tokenUrl = '';
                 // if hostname is cam.alpha.inttra.com
                 if (window.location.hostname.indexOf('-') == -1) {
-                  var tokenFullUrl = "{0}//mercury-api.{1}/network/auth/token" + "?sessionToken=" + res.session.token;
+                  var tokenFullUrl = "{0}//mercury-api.{1}/auth/token" + "?sessionToken=" + res.session.token;
                   var hostArr = window.location.hostname.split('.');
                   hostArr.shift();
                   var domainUrl = hostArr.join('.');
@@ -75,7 +75,7 @@
                 } else {
                   // if hostname is cfast-alpha.inttra.com
                   var environment = '';
-                  var tokenFullUrl = "{0}//api-{1}.inttra.com/network/auth/token" + "?sessionToken=" + res.session.token;
+                  var tokenFullUrl = "{0}//api-{1}.inttra.com/auth/token" + "?sessionToken=" + res.session.token;
                   var hostArr = window.location.hostname.split('-');
                   if (hostArr.length === 2) {
                     subHostArr = hostArr[1].split('.');
@@ -144,6 +144,32 @@
         }
     );
 </script>
+
+<!-- Two notes -->
+<!-- 1) The two URL references below will be changed to an INTTRA specific URL -->
+<!-- 2) Page parameters can be passed below, examples listed below: 'bot', 'botName', 'enableProactive', 'userName' (only used on ship.inttra.com) -->
+
+<div id = "chatBotContainer" />
+<script src = "https://cs91.force.com/lightning/lightning.out.js"> </script>
+<script type = "text/javascript">
+$Lightning.use("nfchat:Chat",
+    function() {
+        $Lightning.createComponent(
+            "nfchat:ChatBot", {
+                "bot": "INTTRA",
+                "botName": "Mira - INTTRA Virtual Assistant",
+                "enableProactive": false
+            },
+            "chatBotContainer",
+            function(cmp) {
+                console.log('chat uploaded');
+            }
+        );
+    },
+    'https://halfdata-inttrachatbotdev.cs91.force.com/ChatBotDev'
+); </script>
+
+
 <div style="text-align:center; width:400px; margin:0 auto; font-size:11px">
     <div class="copyright footer-links">
         <span class="copyright-year">© 2017 INTTRA.</span>
