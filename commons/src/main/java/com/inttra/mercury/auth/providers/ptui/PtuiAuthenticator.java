@@ -16,6 +16,8 @@ import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -41,6 +43,7 @@ public class PtuiAuthenticator {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
         User user = mapUserInfo(authServiceResponse);
+        user.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
         log.debug("User {} {} passed authentication", user.getLoginName(), user.getUserId());
 
         return user;
