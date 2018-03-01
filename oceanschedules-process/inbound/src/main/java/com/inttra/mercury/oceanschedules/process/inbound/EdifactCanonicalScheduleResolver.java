@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.Identifier;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
@@ -17,6 +18,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -26,9 +28,10 @@ import java.util.function.Consumer;
 public class EdifactCanonicalScheduleResolver {
 
     private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
+    private static final String CARRIER_ID = "carrierId";
 
     @Inject
-    public EdifactCanonicalScheduleResolver(NetworkParticipantServiceImpl networkParticipantServiceImpl){
+    public EdifactCanonicalScheduleResolver(NetworkParticipantServiceImpl networkParticipantServiceImpl) {
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
     }
 
@@ -43,11 +46,19 @@ public class EdifactCanonicalScheduleResolver {
 
     private Consumer<CanonicalSchedule> resolveScacCode() {
         return (canonicalSchedule) -> {
-            Optional<NetworkParticipant> networkParticipant = networkParticipantServiceImpl.getByScacCode(canonicalSchedule.getScacCode());
+            Optional<NetworkParticipant> networkParticipantOptional = networkParticipantServiceImpl.getByScacCode(canonicalSchedule.getScacCode());
+            networkParticipantOptional.ifPresent((NetworkParticipant networkParticipant) -> {
+                canonicalSchedule.setNetworkParticipantId(networkParticipant.getId());
+                networkParticipant.getIdentifier().forEach((Identifier identifier) -> {
+                    if (identifier.getType().equalsIgnoreCase(CARRIER_ID)) {
+                        canonicalSchedule.setCarrierId(Integer.parseInt(identifier.getValue()));
+                    }
+                });
+            });
         };
     }
 
-    private static Consumer<CanonicalSchedule> resolveVoyageNumber() {
+    private Consumer<CanonicalSchedule> resolveVoyageNumber() {
         return (canonicalSchedule) -> {
             List<VoyageNumbers> voyageNumbers = canonicalSchedule.getVoyageNumbers();
             for (VoyageNumbers voyageNumber : voyageNumbers) {
@@ -60,21 +71,21 @@ public class EdifactCanonicalScheduleResolver {
         };
     }
 
-    private static Consumer<CanonicalSchedule> resolveDocumentDate() {
+    private Consumer<CanonicalSchedule> resolveDocumentDate() {
         return (canonicalSchedule) -> {
             DocumentDate documentDate = canonicalSchedule.getDocumentDate();
             canonicalSchedule.setDocumentTimestamp(resolveDate(documentDate.getDateValue()));
         };
     }
 
-    private static Consumer<CanonicalSchedule> resolvePortsObject() {
+    private Consumer<CanonicalSchedule> resolvePortsObject() {
         return (canonicalSchedule) -> {
             List<Port> ports = canonicalSchedule.getPorts();
             ports.forEach(resolvePorts());
         };
     }
 
-    private static Consumer<Port> resolvePorts() {
+    private Consumer<Port> resolvePorts() {
         return (port) -> {
             List<Dates> dates = port.getDates();
             for (Dates date : dates) {
@@ -99,7 +110,7 @@ public class EdifactCanonicalScheduleResolver {
         };
     }
 
-    private static LocalDateTime resolveDate(String input) {
+    private LocalDateTime resolveDate(String input) {
         if (input.length() >= Integer.parseInt(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute())) {
             String date = input.substring(0, Integer.parseInt(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute()));
             return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute()));

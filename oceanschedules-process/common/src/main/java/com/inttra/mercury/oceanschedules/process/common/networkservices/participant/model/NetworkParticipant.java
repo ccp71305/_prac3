@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.Size;
 import java.util.Date;
+import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
@@ -33,6 +34,8 @@ public class NetworkParticipant {
 
     @Size(max = 35)
     private String name2;
+
+    private List<Identifier> identifier;
 
     @Size(max = 35)
     private String status;
