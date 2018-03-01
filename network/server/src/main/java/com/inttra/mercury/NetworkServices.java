@@ -8,6 +8,9 @@ import com.inttra.mercury.alias.resource.ParticipantAliasResource;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
+import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
+import com.inttra.mercury.packagetype.resources.PackageTypeResource;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.clients.resources.ClientResource;
@@ -21,7 +24,7 @@ import com.inttra.mercury.configurationservice.persistence.aurora.UIConfiguratio
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
-import com.inttra.mercury.containertype.ContainerTypeResource;
+import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.exception.InputValidationExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
@@ -89,7 +92,9 @@ public class NetworkServices {
                 ParticipantAliasMapper.class,
                 ConnectionsMapper.class,
                 CarrierServiceMapper.class,
-                CountryToContinentMapper.class));
+                CountryToContinentMapper.class,
+                ContainerTypeMapper.class,
+                PackageTypeMapper.class));
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
@@ -112,7 +117,8 @@ public class NetworkServices {
                 CarrierServiceResource.class,
                 ContainerTypeResource.class,
                 TradeLaneResource.class,
-                CountryContinentResource.class));
+                CountryContinentResource.class,
+                PackageTypeResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),

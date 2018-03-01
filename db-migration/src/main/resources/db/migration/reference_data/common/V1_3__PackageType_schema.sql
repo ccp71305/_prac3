@@ -18,7 +18,7 @@ CREATE TABLE `PackageType` (
   `edifactCode` varchar(35) DEFAULT NULL, 
   `x12Code` varchar(35) DEFAULT NULL,
   `xmlCode` varchar(35) DEFAULT NULL,
-  `statusCode` enum('active', 'inactive', 'sunset') DEFAULT 'active' NOT NULL,
+  `statusCode` enum('active', 'inactive') DEFAULT 'active' NOT NULL,
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35)  DEFAULT NULL,
   PRIMARY KEY (`Id`)
