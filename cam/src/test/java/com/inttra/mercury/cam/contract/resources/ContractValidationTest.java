@@ -78,6 +78,21 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
     }
 
     @Test
+    public void validate_contractNumber_isNotBlank() {
+        // given
+        contractToValidate.setContractNumber(" ");
+
+        // when
+        final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
+
+        // then
+        assertThat(validationResults).hasSize(1);
+
+        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
+        assertThat(validationErrors).contains(emptyError("contractNumber"));
+    }
+
+    @Test
     public void validate_effectiveFromDate_afterRange() {
         // given
         contractToValidate.setEffectiveFrom(LocalDate.MAX.minus(3, ChronoUnit.YEARS));

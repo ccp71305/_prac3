@@ -26,6 +26,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.validator.constraints.NotBlank;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
@@ -63,7 +64,7 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBAttribute(attributeName = "carrierParticipantId")
     private Integer carrierParticipantId;
 
-    @NotEmpty
+    @NotBlank
     @Pattern(regexp = CONTRACT_NUMBER_PATTERN)
     @DynamoDBAttribute(attributeName = "contractNumber")
     private String contractNumber;
