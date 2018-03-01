@@ -58,7 +58,7 @@ public class PackageTypeResourceTest {
 
     @Test
     public void getPackageTypesByStatus() throws Exception {
-        Assert.equals(460, instance.getPackageTypes(null, null, null, null, null, Status.active).size());
+        Assert.equals(472, instance.getPackageTypes(null, null, null, null, null, Status.active).size());
     }
 
 }
