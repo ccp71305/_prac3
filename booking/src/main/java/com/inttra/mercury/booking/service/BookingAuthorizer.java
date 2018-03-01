@@ -8,6 +8,7 @@ import javax.inject.Inject;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -21,6 +22,8 @@ public class BookingAuthorizer {
     static final String CODE_221009 = "221009";
     
     static final String CODE_221010 = "221010";
+
+    static final String CODE_224016 = "224016";
     
     private PlatformService platformService;
 
@@ -42,7 +45,25 @@ public class BookingAuthorizer {
         }
     }
 
-    void checkCarrierAccess(ValidationContext context, Contract contract) throws AuthorizationException {}
+  void checkCarrierAccess(ValidationContext context, Contract contract)
+      throws AuthorizationException {
+    String existingCarrierId = context.getBooking().getCarrierId();
+    String inboundCarrierId = context.getCarrier().getPartyId();
+
+    if (!existingCarrierId.equalsIgnoreCase(inboundCarrierId)) {
+      throw new AuthorizationException(
+          CODE_224016,
+          messages.resolveMessage(
+              CODE_224016,
+              MessageSupport.newELContext(
+                  "InttraReference",
+                  contract.getInttraReference(),
+                  "shipmentId",
+                  contract.getShipmentId(),
+                  "carrierId",
+                  context.getCarrier().getPartyId())));
+    }
+  }
 
     public boolean isActorAssociatedWithCounterParty(ValidationContext context) {
 

@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 public class EquipmentSizeCode {
     private EquipmentSizeCodeType sizeCodeType;
 
-    private double sizeCodeValue;
+    private String sizeCodeValue;
 
     private String sizeCodeDescription;
 }
