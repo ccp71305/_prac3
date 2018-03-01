@@ -57,9 +57,9 @@ jerseyClient:
 
 securityResources:
   ptuiAuthenticationUri: https://www.beta.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://api-beta.inttra.com/network/auth/validate
-  userInfoUri: https://api-beta.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://api-beta.inttra.com/network/auth/principal
+  oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
+  userInfoUri: https://api-beta.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-beta.inttra.com/auth/principal
 
 serviceDiscovery:
   inttraResources:
@@ -70,8 +70,8 @@ serviceDiscovery:
       protocol: https
       domain: api-beta.inttra.com
       port:
-      baseUri: /network
-      path: /auth
+      baseUri: /auth
+      path:
       queryParams:
       headers:
         client_id: ${awsps:/inttra2/qa/oceanschedules/mercuryservices/authclientid}
@@ -98,7 +98,7 @@ serviceDiscovery:
       owner: inttra
       method: POST
       protocol: https
-      domain: search-inttra2-qa-es-osng-vmjrp74pzh4pty4kcx7rb5u2ue.us-east-1.es.amazonaws.com
+      domain: search-inttra2-st-es-osng-xu5rbpwba43kkvqz7s2bqdy5cq.us-east-1.es.amazonaws.com
       port:
       baseUri: /oceanschedulesdata
       path: /_search
