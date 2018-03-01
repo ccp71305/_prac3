@@ -44,7 +44,7 @@ public class BookingLocatorTest {
     @Test(
         expectedExceptions = IllegalArgumentException.class,
         expectedExceptionsMessageRegExp =
-            "The INTTRA Reference .* provided with the incoming transaction is invalid."
+            "Booking with INTTRA Reference Number '.*' does not exist in INTTRA"
     )
     public void testGetBookingWithInttraReferenceNotFound() throws Exception {
 
