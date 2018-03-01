@@ -7,5 +7,7 @@ public enum ModuleType {
     ContainerEvent,
     eInvoice,
     OceanSchedule,
-    ShippingInstruction
+    ShippingInstruction,
+    Network,
+    Pipeline
 }
