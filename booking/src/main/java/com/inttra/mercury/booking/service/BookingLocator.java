@@ -80,7 +80,7 @@ public class BookingLocator {
                 // UR-3: INTTRA Ref provided must reference a single booking assigned to the carrier.
                 throw new IllegalArgumentException(
                     messages.resolveMessage(
-                        "UR-3",
+                        "206084",
                         MessageSupport.newELContext(
                             "carrierId", carrierId, "bookerId", bookerId, "input", input)));
             }
