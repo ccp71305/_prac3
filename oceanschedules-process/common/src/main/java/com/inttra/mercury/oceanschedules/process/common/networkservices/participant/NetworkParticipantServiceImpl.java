@@ -30,7 +30,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
                                          final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
-        this.scacCodeToParticipantCache = new ServiceCache<>(createCacheLoaderForCompanyIdToParticipantCache());
+        this.scacCodeToParticipantCache = new ServiceCache<>(createCacheLoaderForScacCodeToParticipantCache());
     }
 
     @Override
@@ -52,7 +52,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return scacCodeToParticipantCache.getValue(scacCode);
     }
 
-    private CacheLoader<String, Optional<NetworkParticipant>> createCacheLoaderForCompanyIdToParticipantCache() {
+    private CacheLoader<String, Optional<NetworkParticipant>> createCacheLoaderForScacCodeToParticipantCache() {
         final NetworkParticipantServiceImpl service = this;
         return new CacheLoader<String, Optional<NetworkParticipant>>() {
             @Override

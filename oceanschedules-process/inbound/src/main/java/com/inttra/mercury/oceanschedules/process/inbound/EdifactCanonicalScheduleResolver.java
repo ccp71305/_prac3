@@ -1,6 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Dates;
@@ -13,14 +16,23 @@ import com.inttra.mercury.oceanschedules.process.inbound.util.EdifactVoyageType;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
  * Resolves Json from Contivo into fields needed for Canonical Schedule Object
  */
+@Singleton
 public class EdifactCanonicalScheduleResolver {
 
-    public static Consumer<CanonicalSchedule> resolveCanonicalSchedule() {
+    private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
+
+    @Inject
+    public EdifactCanonicalScheduleResolver(NetworkParticipantServiceImpl networkParticipantServiceImpl){
+        this.networkParticipantServiceImpl = networkParticipantServiceImpl;
+    }
+
+    public Consumer<CanonicalSchedule> resolveCanonicalSchedule() {
         return (canonicalSchedule) -> {
             resolveScacCode().accept(canonicalSchedule);
             resolveVoyageNumber().accept(canonicalSchedule);
@@ -29,9 +41,9 @@ public class EdifactCanonicalScheduleResolver {
         };
     }
 
-    private static Consumer<CanonicalSchedule> resolveScacCode() {
+    private Consumer<CanonicalSchedule> resolveScacCode() {
         return (canonicalSchedule) -> {
-            NetworkParticipantServiceImpl networkParticipantService
+            Optional<NetworkParticipant> networkParticipant = networkParticipantServiceImpl.getByScacCode(canonicalSchedule.getScacCode());
         };
     }
 

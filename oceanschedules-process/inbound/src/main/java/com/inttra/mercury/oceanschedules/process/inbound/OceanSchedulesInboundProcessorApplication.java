@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
@@ -46,6 +45,10 @@ public class OceanSchedulesInboundProcessorApplication {
         server.run(args);
 
         startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
+
+        Injector injector = server.getInjector();
+        JsonMapper jsonMapper = injector.getInstance(JsonMapper.class);
+        jsonMapper.getCanonicalObject("");
     }
 
 }

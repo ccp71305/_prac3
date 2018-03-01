@@ -10,11 +10,15 @@ import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.google.inject.name.Names;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.listener.support.ListenerManager;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import io.dropwizard.setup.Environment;
 
 /**
@@ -47,6 +51,12 @@ public class OceanSchedulesInboundProcessInjector extends AbstractModule {
         bind(ScheduleProcessorTask.class).toInstance(new ScheduleProcessorTask());
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
+
+        this.configuration.getServiceDefinitions().forEach(serviceDefinition -> {
+            bind(ServiceDefinition.class)
+                    .annotatedWith(Names.named(serviceDefinition.getName()))
+                    .toInstance(serviceDefinition);
+        });
     }
 
     @Provides
