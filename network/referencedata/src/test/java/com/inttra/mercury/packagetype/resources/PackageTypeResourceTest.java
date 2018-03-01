@@ -1,6 +1,7 @@
 package com.inttra.mercury.packagetype.resources;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.model.Status;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
 import com.inttra.mercury.db.migration.ServiceName;
@@ -8,11 +9,13 @@ import com.vividsolutions.jts.util.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.util.Collections;
 
 import static org.junit.Assert.*;
 
+@Category(IntegrationTest.class)
 public class PackageTypeResourceTest {
 
     private static PackageTypeResource instance;

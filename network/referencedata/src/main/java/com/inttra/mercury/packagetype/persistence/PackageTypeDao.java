@@ -13,6 +13,6 @@ public class PackageTypeDao {
     private PackageTypeMapper mapper;
 
     public List<PackageType> getPackageTypes(String standardName, String shortName, String edifactCode, String x12Code, String xmlCode, Status statusCode) {
-        return mapper.selectPackageTypes(PackageType.builder().standardName(standardName).shortName(shortName).edifactCode(edifactCode).x12Code(x12Code).xmlCode(xmlCode).StatusCode(statusCode).build());
+        return mapper.selectPackageTypes(PackageType.builder().standardName(standardName).shortName(shortName).edifactCode(edifactCode).x12Code(x12Code).xmlCode(xmlCode).statusCode(   statusCode).build());
     }
 }

@@ -18,7 +18,7 @@ public interface PackageTypeMapper {
             @Result(column = "edifactCode", property = "edifactCode"),
             @Result(column = "x12Code", property = "x12Code"),
             @Result(column = "xmlCode", property = "xmlCode"),
-            @Result(column = "StatusCode", property = "StatusCode"),
+            @Result(column = "statusCode", property = "statusCode"),
             @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
             @Result(column = "lastModifiedBy", property = "lastModifiedBy")
     })

@@ -51,7 +51,7 @@ public class ContainerType {
 
     private String displayCategory;
 
-    private Status StatusCode;
+    private Status statusCode;
 
     private double teu;
 

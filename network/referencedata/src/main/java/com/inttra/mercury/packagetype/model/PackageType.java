@@ -30,7 +30,7 @@ public class PackageType {
 
     private String xmlCode;
 
-    private Status StatusCode;
+    private Status statusCode;
 
     private Date lastModifiedDateUtc;
 

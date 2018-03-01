@@ -1,9 +1,7 @@
 package com.inttra.mercury.containertype.persistence.mapper.aurora;
 
 import com.inttra.mercury.containertype.model.ContainerType;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -12,7 +10,7 @@ public interface ContainerTypeMapper {
     @Select("SELECT `Id`, `typeCode`, `groupCode`, `typeCategory`, `description`, `shortDescription`, `oogFlag`, `listHeight`, `height`, " +
             "`listLength`, `length`, `listWidth`, `width`, `spareIndicator`, `nonStandardType`, `displayFlag`, `displayCategory`, `statusCode`, " +
             "`lastModifiedDate`, `lastModifiedBy` FROM `Network`.`ContainerType`")
-    @Results(id="CountryResult", value = {
+    @Results(id="containerTypeResult", value = {
             @Result(column = "Id", property = "id", id = true),
             @Result(column = "typeCode", property = "typeCode"),
             @Result(column = "groupCode", property = "groupCode"),
@@ -30,10 +28,14 @@ public interface ContainerTypeMapper {
             @Result(column = "nonStandardType", property = "nonStandardType"),
             @Result(column = "displayFlag", property = "displayFlag"),
             @Result(column = "displayCategory", property = "displayCategory"),
-            @Result(column = "StatusCode", property = "StatusCode"),
+            @Result(column = "statusCode", property = "statusCode"),
             @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
             @Result(column = "lastModifiedBy", property = "lastModifiedBy")
     })
     List<ContainerType> selectAll();
+
+    @SelectProvider(type = ContainerTypeSQLBuilder.class, method = "buildContainerTypeSearchQuery")
+    @ResultMap("containerTypeResult")
+    List<ContainerType> selectContainerTypes(ContainerType containerType);
 
 }
