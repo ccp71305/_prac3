@@ -221,7 +221,7 @@ public class ContractRecordParserTest {
     }
 
     @Test
-    public void shouldIgnoreFAKAccountAlias() {
+    public void shouldParseFAKAccountAlias() { //TODO: ideally ContractRecordParser shouldn't do any validation, but the ContractImportMapper should, will be fixed in CAM-1698
         //given
         List<Cell> cells = createRowBodyCells();
         cells.addAll(toCells("FAK", "123", "Account Alias"));
@@ -231,7 +231,7 @@ public class ContractRecordParserTest {
         ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
-        assertSuccess(processedRecord, excelRow, new CommitmentExcelRecord(RateType.FAK, 123, Collections.emptyList()));
+        assertSuccess(processedRecord, excelRow, new CommitmentExcelRecord(RateType.FAK, 123, Collections.singletonList("Account Alias")));
     }
 
     private void assertContractExcelRowBody(ExcelRow excelRow, ContractExcelRecord contractExcelRecord) {

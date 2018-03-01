@@ -1,7 +1,8 @@
 {
-  "uniqueId" : "d4d82a5d-b083-0f77-d5ad-3092a33ebbdd",
+  "uniqueId" : "1ac064cd-eb63-a561-4223-71d0b753ba12",
   "validationErrors" : {
     "3" : [ "Invalid Contract Number format: 5668568&668" ],
-    "6" : [ "Carrier  is invalid.", "Invalid Effective Until date format: 3/299/2022" ]
+    "6" : [ "Carrier  is invalid.", "Invalid Effective Until date format: 3/299/2022" ],
+    "10" : [ "Invalid contract term. FAK rate cannot be associated with Term Account Alias values." ]
   }
 }

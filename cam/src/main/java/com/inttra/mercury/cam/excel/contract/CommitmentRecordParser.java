@@ -43,16 +43,19 @@ public class CommitmentRecordParser {
         Optional<Integer> mqc = ExcelDataParseUtil.getMqc(mqcRaw, errors);
         mqc.ifPresent(term::setMqc);
 
-        List<String> accountAliases = new ArrayList<>();
-        if (rateType.orElse(RateType.FAK) == RateType.NAC) {
-            if (StringUtils.isNotBlank(accountAliasesRaw)) {
-                accountAliases.addAll(Arrays.asList(accountAliasesRaw.trim().split(ACCOUNT_ALIASES_DELIMITER)));
-            } else {
-                errors.add(ExcelErrorMessages.NO_ACCOUNT_ALIAS);
-            }
+        term.setAccountAliases(parseAliases(accountAliasesRaw));
+        if (term.getAccountAliases().isEmpty() && rateType.orElse(RateType.FAK) == RateType.NAC) {
+            errors.add(ExcelErrorMessages.NO_ACCOUNT_ALIAS);
         }
-        term.setAccountAliases(accountAliases);
 
         return term;
+    }
+
+    private List<String> parseAliases(String accountAliasesRaw) {
+        List<String> accountAliases = new ArrayList<>();
+        if (StringUtils.isNotBlank(accountAliasesRaw)) {
+            accountAliases.addAll(Arrays.asList(accountAliasesRaw.trim().split(ACCOUNT_ALIASES_DELIMITER)));
+        }
+        return accountAliases;
     }
 }
