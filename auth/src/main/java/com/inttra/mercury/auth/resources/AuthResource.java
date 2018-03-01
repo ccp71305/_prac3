@@ -82,7 +82,7 @@ public class AuthResource {
                 Client client = clientService.validateCredentials(client_id, client_secret, grant_type);
                 Token token = tokenService.generateToken(client, CLIENT_CREDENTIALS, null);
                 if (client.getRoles() != null) {
-                    token.setScope(Joiner.on(" ").join(client.getRoles()));
+                    token.setScope(Joiner.on(" ").join(client.getRoles()) + " " + Joiner.on(" ").join(client.getEntitlements()));
                 }
                 return token;
             }
@@ -92,7 +92,7 @@ public class AuthResource {
                 }
                 User user = ptuiAuthenticator.authenticate(code);
                 Token token = tokenService.generateToken(user, SESSION_KEY, getUserJson(user));
-                token.setScope(Joiner.on(" ").join(user.getRoles()));
+                token.setScope(Joiner.on(" ").join(user.getRoles()) + " " + Joiner.on(" ").join(user.getEntitlements()));
                 return token;
             }
             default:
@@ -114,7 +114,7 @@ public class AuthResource {
 
         User inttraUser = userService.getUser(user.getLoginName());
         Token token = tokenService.generateToken(inttraUser, PASSWORD, getUserJson(user));
-        token.setScope(Joiner.on(" ").join(inttraUser.getRoles()));
+        token.setScope(Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements()));
         return token;
     }
 
@@ -126,7 +126,7 @@ public class AuthResource {
         User inttraUser = userService.getUser(user.getLoginName());
         Token token = tokenService.generateToken(inttraUser, PASSWORD, null);
         if (inttraUser.getRoles() != null) {
-            token.setScope(Joiner.on(" ").join(inttraUser.getRoles()));
+            token.setScope(Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements()));
         }
         return token;
     }

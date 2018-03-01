@@ -90,7 +90,7 @@ public class PartyEnrichment {
             .filter(
                 resolvedParty ->
                     resolvedParty.getPartyRole() == party.getPartyRole()
-                        && resolvedParty.getPartyId() == party.getPartyId())
+                        && resolvedParty.getPartyId().equalsIgnoreCase(party.getPartyId()))
             .findFirst()
             .orElse(null);
     }

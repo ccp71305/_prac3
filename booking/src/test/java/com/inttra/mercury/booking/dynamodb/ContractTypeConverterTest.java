@@ -3,7 +3,7 @@ package com.inttra.mercury.booking.dynamodb;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-import com.inttra.mercury.booking.model.BookingConfirmContract;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
 
@@ -16,7 +16,7 @@ public class ContractTypeConverterTest {
 	
 	@Test
 	public void testHandleBookingConfirmContract() {
-		verify(new BookingConfirmContract());
+		verify(new ConfirmPendingMessage());
 	}
 	
 	private void verify(Contract initial) {

@@ -130,7 +130,7 @@ public class ContractDaoTest {
         List<Contract> contracts = contractDao.findByIds(Collections.singletonList(preBasketContract.getUniqueId()));
 
         //then
-        assertThat(contracts).containsExactly(preBasketContract);
+        assertThat(contracts).hasSize(1);
         Contract enrichedContract = contracts.get(0);
         assertThat(enrichedContract.getMqcType()).isEqualTo(MqcType.TERM);
         assertThat(enrichedContract.getCommitments()).hasSize(1);

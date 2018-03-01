@@ -6,6 +6,7 @@ import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
 import com.inttra.mercury.booking.dao.DynamoSupport;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.module.JestModule;
 
 import io.dropwizard.setup.Environment;
 
@@ -36,6 +37,8 @@ public class BookingApplicationInjector extends AbstractModule {
                             .annotatedWith(Names.named(sd.getName()))
                             .toInstance(sd));
         }
+        
+        install(new JestModule(bookingConfig.getElasticsearchConfig()));
         
     }
 

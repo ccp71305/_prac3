@@ -1,14 +1,15 @@
 package com.inttra.mercury.booking.service;
 
 import java.util.Collections;
+import java.util.Optional;
 
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.client.NetworkParticipantServiceClient;
 import com.inttra.mercury.booking.dao.CarrierRuleDao;
 import com.inttra.mercury.booking.model.CarrierRule;
 import com.inttra.mercury.booking.model.Condition;
@@ -23,8 +24,9 @@ public class ConfigurationServiceTest {
 	@Test
 	public void testCreateCarrierRule() {
 		
-		NetworkParticipantServiceClient networkParticipantServiceClient = Mockito.mock(NetworkParticipantServiceClient.class);
-		Mockito.when(networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(Mockito.eq("888999"))).thenReturn(new NetworkParticipant(0, "", "888999", null));
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+		Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.eq("888999")))
+			.thenReturn(Optional.of(new NetworkParticipant(0, "", "888999", null)));
 		
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
 		
@@ -35,7 +37,7 @@ public class ConfigurationServiceTest {
 		
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantServiceClient, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
 		
 		CarrierRule configured = configurationService.createCarrierRule(actor, "888999", "Test", Collections.emptyList());
 		
@@ -43,19 +45,19 @@ public class ConfigurationServiceTest {
 		Assert.assertEquals(configured.getCarrierId(), "888999");
 		Assert.assertEquals(configured.getRuleName(), "Test");
 		
-		Mockito.verify(networkParticipantServiceClient).getNetworkParticipantByInttraCompanyId(Mockito.eq("888999"));
+		Mockito.verify(networkParticipantService).getByInttraCompanyId(Mockito.eq("888999"));
 		Mockito.verify(validationPlanFactory).getOptionalValidationRuleNames();
 		Mockito.verify(carrierRuleDao).findByCarrierId(Mockito.eq("888999"));
 		Mockito.verify(carrierRuleDao).save(Mockito.eq(configured));
 		
-		Mockito.verifyNoMoreInteractions(networkParticipantServiceClient, carrierRuleDao, validationPlanFactory);
+		Mockito.verifyNoMoreInteractions(networkParticipantService, carrierRuleDao, validationPlanFactory);
 		
 	}
 	
 	@Test(expectedExceptions = IllegalArgumentException.class)
 	public void testCreateCarrierRuleNonexistentCarrier() {
-		
-		NetworkParticipantServiceClient networkParticipantServiceClient = Mockito.mock(NetworkParticipantServiceClient.class);
+
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 		
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
 		
@@ -66,7 +68,7 @@ public class ConfigurationServiceTest {
 		
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantServiceClient, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
 
 		configurationService.createCarrierRule(actor, "888999", "Test", Collections.emptyList());
 		
@@ -74,9 +76,10 @@ public class ConfigurationServiceTest {
 	
 	@Test(expectedExceptions = IllegalArgumentException.class)
 	public void testCreateCarrierRuleInvalidRule() {
-		
-		NetworkParticipantServiceClient networkParticipantServiceClient = Mockito.mock(NetworkParticipantServiceClient.class);
-		Mockito.when(networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(Mockito.eq("888999"))).thenReturn(new NetworkParticipant(0, "", "888999", null));
+
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+		Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.eq("888999")))
+			.thenReturn(Optional.of(new NetworkParticipant(0, "", "888999", null)));
 
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
 		
@@ -87,7 +90,7 @@ public class ConfigurationServiceTest {
 		
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantServiceClient, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
 
 		configurationService.createCarrierRule(actor, "888999", "Foo", Collections.emptyList());
 
@@ -95,8 +98,8 @@ public class ConfigurationServiceTest {
 	
 	@Test
 	public void testDeleteCarrierRule() {
-		
-		NetworkParticipantServiceClient networkParticipantServiceClient = Mockito.mock(NetworkParticipantServiceClient.class);
+
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
 		
@@ -112,7 +115,7 @@ public class ConfigurationServiceTest {
 
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantServiceClient, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
 		
 		configurationService.deleteCarrierRule(actor, carrierId, ruleId);
 		
@@ -125,8 +128,8 @@ public class ConfigurationServiceTest {
 	
 	@Test(expectedExceptions = IllegalArgumentException.class)
 	public void testDeleteCarrierRuleNonexistent() {
-		
-		NetworkParticipantServiceClient networkParticipantServiceClient = Mockito.mock(NetworkParticipantServiceClient.class);
+
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
 		
@@ -139,7 +142,7 @@ public class ConfigurationServiceTest {
 		
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantServiceClient, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
 		
 		configurationService.deleteCarrierRule(actor, carrierId, ruleId);
 
@@ -148,9 +151,10 @@ public class ConfigurationServiceTest {
 	
 	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Duplicate of rule.*")
 	public void testCreateCarrierRuleDuplicate() {
-		
-		NetworkParticipantServiceClient networkParticipantServiceClient = Mockito.mock(NetworkParticipantServiceClient.class);
-		Mockito.when(networkParticipantServiceClient.getNetworkParticipantByInttraCompanyId(Mockito.eq("888999"))).thenReturn(new NetworkParticipant(0, "", "888999", null));
+
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+		Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.eq("888999")))
+			.thenReturn(Optional.of(new NetworkParticipant(0, "", "888999", null)));
 		
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
 		
@@ -162,7 +166,7 @@ public class ConfigurationServiceTest {
 		
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantServiceClient, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
 		
 		configurationService.createCarrierRule(actor, "888999", "Test", Collections.emptyList());
 
@@ -170,16 +174,16 @@ public class ConfigurationServiceTest {
 	
 	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "No such booker.*")
 	public void testValidateConditionNonexistentBooker() {
-		
-		NetworkParticipantServiceClient networkParticipantServiceClient = Mockito.mock(NetworkParticipantServiceClient.class);
-		
+
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
 		
 		CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
 		
 		ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
 		
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantServiceClient, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
 		
 		configurationService.validateCondition(new Condition(ConditionTarget.BOOKER_COMPANY_ID, "000000"));
 
@@ -188,7 +192,7 @@ public class ConfigurationServiceTest {
 	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "No such country.*")
 	public void testValidateConditionNonexistentCountry() {
 
-		NetworkParticipantServiceClient networkParticipantServiceClient = Mockito.mock(NetworkParticipantServiceClient.class);
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 		
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
 		
@@ -196,7 +200,7 @@ public class ConfigurationServiceTest {
 		
 		ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
 		
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantServiceClient, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
 		
 		configurationService.validateCondition(new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, "000000"));
 
@@ -205,7 +209,7 @@ public class ConfigurationServiceTest {
 	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "No such location.*")
 	public void testValidateConditionNonexistentLocation() {
 
-		NetworkParticipantServiceClient networkParticipantServiceClient = Mockito.mock(NetworkParticipantServiceClient.class);
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 		
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
 		
@@ -213,7 +217,7 @@ public class ConfigurationServiceTest {
 		
 		ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
 		
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantServiceClient, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
 		
 		configurationService.validateCondition(new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, "000000"));
 

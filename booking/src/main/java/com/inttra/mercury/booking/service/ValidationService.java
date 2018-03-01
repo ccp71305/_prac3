@@ -11,6 +11,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
@@ -117,10 +118,10 @@ public class ValidationService {
 
   private Set<Party> collectParties(Contract contract) {
     if (contract.getBooker() == null) {
-      throw new IllegalArgumentException(ERROR_221030_MESSAGE);
+      throw new ResolutionException(PartyValidations.ERROR_221030, ERROR_221030_MESSAGE);
     }
     if (contract.getCarrier() == null) {
-      throw new IllegalArgumentException(ERROR_215053_MESSAGE);
+      throw new ResolutionException(PartyValidations.ERROR_215053, ERROR_215053_MESSAGE);
     }
 
     final Set<PartyRequestParams> partyRequestParams = new HashSet<>();
@@ -154,10 +155,11 @@ public class ValidationService {
 
     if (partyRole == PartyRole.Booker) {
       if (resolvedParty == null) {
-        throw new IllegalArgumentException(ERROR_221033_MESSAGE);
+        throw new ResolutionException(PartyValidations.ERROR_221033, ERROR_221033_MESSAGE);
       } else if (resolvedParty.getPartyId() == null) {
         if (StringUtils.isNotBlank(partyRequestParams.getParty().getPartyId())) {
-          throw new IllegalArgumentException(
+          throw new ResolutionException(
+        		  PartyValidations.ERROR_215067,
               messages.resolveMessage(
                   PartyValidations.ERROR_215067,
                   MessageSupport.newELContext(
@@ -166,7 +168,8 @@ public class ValidationService {
                       "partyRole",
                       PartyRole.Booker)));
         } else if (StringUtils.isNotBlank(partyRequestParams.getParty().getPartyAlias())) {
-          throw new IllegalArgumentException(
+          throw new ResolutionException(
+        		  PartyValidations.ERROR_221037,
               messages.resolveMessage(
                   PartyValidations.ERROR_221037,
                   MessageSupport.newELContext(
@@ -177,7 +180,7 @@ public class ValidationService {
         }
       }
     } else if (partyRole == PartyRole.Carrier && resolvedParty == null) {
-      throw new IllegalArgumentException(ERROR_221032_MESSAGE);
+      throw new ResolutionException(PartyValidations.ERROR_221032, ERROR_221032_MESSAGE);
     }
     return resolvedParty;
   }

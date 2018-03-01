@@ -5,15 +5,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
-import com.inttra.mercury.oceanschedules.process.inbound.util.EnrichmentProperties;
 
-import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.CanonicalPredicates.buildCanonicalScheduleValidator;
-import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.PortPredicates.buildPortValidator;
+import static com.inttra.mercury.oceanschedules.process.inbound.CanonicalScheduleEnricher.enrichCanonicalSchedule;
+import static com.inttra.mercury.oceanschedules.process.inbound.EdifactCanonicalScheduleResolver.resolveCanonicalSchedule;
+import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.EdifactCanonicalPredicates.buildCanonicalScheduleValidator;
+import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.EdifactPortPredicates.buildPortValidator;
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.filterSchedules.filterCanonicalSchedules;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
@@ -24,32 +24,21 @@ import java.util.function.Predicate;
 public class JsonMapper {
 
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+            .configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
 
     public static List<CanonicalSchedule> getCanonicalObject(String responseString) throws IOException {
         if (responseString != null) {
             CanonicalScheduleWrapper canonicalScheduleWrapper = OBJECT_MAPPER.readValue(responseString, CanonicalScheduleWrapper.class);
             Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalScheduleValidator();
             Predicate<Port> portPredicate = buildPortValidator();
-            List<CanonicalSchedule> canonicalSchedules = filterCanonicalSchedules(canonicalScheduleWrapper.getSchedule(), canonicalSchedulePredicate, portPredicate);
-            canonicalSchedules.forEach(enrichCanonicalSchedules());
+            List<CanonicalSchedule> canonicalSchedules = canonicalScheduleWrapper.getSchedule();
+            canonicalSchedules.forEach(resolveCanonicalSchedule());
+            canonicalSchedules = filterCanonicalSchedules(canonicalSchedules, canonicalSchedulePredicate, portPredicate);
+            canonicalSchedules.forEach(enrichCanonicalSchedule());
             return canonicalSchedules;
         }
         return null;
-    }
-
-    private static Consumer<CanonicalSchedule> enrichCanonicalSchedules() {
-        return (canonicalSchedule) -> {
-            if (canonicalSchedule.getLloydsNumber().isEmpty()) {
-                canonicalSchedule.setLloydsNumber(EnrichmentProperties.DEFAULT_LLOYDS_NUMBER.getAttribute());
-            }
-            if (canonicalSchedule.getVesselName().isEmpty()) {
-                canonicalSchedule.setVesselName(EnrichmentProperties.DEFAULT_VESSEL_NAME.getAttribute());
-            }
-            if (canonicalSchedule.getServiceName().length() > Integer.parseInt(EnrichmentProperties.SERVICE_NAME_LENGTH.getAttribute())) {
-                canonicalSchedule.setServiceName(canonicalSchedule.getServiceName().substring(0, Integer.parseInt(EnrichmentProperties.SERVICE_NAME_LENGTH.getAttribute())));
-            }
-        };
     }
 }
 

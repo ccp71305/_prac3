@@ -44,6 +44,7 @@ public class PartyValidationsTest {
     validations = new PartyValidations();
     bookingRequestContract = new BookingRequestContract();
     validationContext = Mockito.mock(ValidationContext.class);
+    Mockito.when(validationContext.getLocale()).thenCallRealMethod();
   }
 
   @Test
@@ -307,7 +308,7 @@ public class PartyValidationsTest {
 
     List<ValidationError> errors = new ArrayList<>();
     errors = validations.checkEmail(errors, Emails, PartyRole.Shipper, "TestShipper", PartyValidations.ERROR_200135);
-    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), Mockito.mock(ValidationContext.class)));
+    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), validationContext));
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertTrue(errors.get(0).getMessage().contains("Information Contact Email Address"));
@@ -321,7 +322,7 @@ public class PartyValidationsTest {
 
     List<ValidationError> errors = new ArrayList<>();
     errors = validations.checkAnyOneContactExists(errors, contact, PartyRole.Shipper, PartyValidations.ERROR_200132);
-    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), Mockito.mock(ValidationContext.class)));
+    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), validationContext));
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertTrue(
@@ -340,7 +341,7 @@ public class PartyValidationsTest {
 
     List<ValidationError> errors = new ArrayList<>();
     errors = validations.checkAnyOneEmailExists(errors, contact, PartyRole.Shipper, PartyValidations.ERROR_200140);
-    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), Mockito.mock(ValidationContext.class)));
+    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), validationContext));
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertTrue(

@@ -2,6 +2,8 @@ package com.inttra.mercury.users.providers.inttra;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.entitlements.model.Entitlement;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 
@@ -14,9 +16,12 @@ public class UserService {
 
     private final UserDao userDao;
 
+    private final EntitlementsService entitlementsService;
+
     @Inject
-    public UserService(UserDao userDao) {
+    public UserService(UserDao userDao, EntitlementsService entitlementsService) {
         this.userDao = userDao;
+        this.entitlementsService = entitlementsService;
     }
 
     public User getUser(String loginName) {
@@ -25,6 +30,12 @@ public class UserService {
         if (user == null) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         } else {
+            List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
+
+            if (entitlements != null) {
+                user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+            }
+
             List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
 
             if (userRoles != null) {
@@ -37,6 +48,13 @@ public class UserService {
 
     public User getUser(int userId) {
         User user = userDao.getUserById(userId);
+
+        List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
+
+        if (entitlements != null) {
+            user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+        }
+
         List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
 
         if (userRoles != null) {

@@ -8,7 +8,7 @@ import org.testng.annotations.Test;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingConfirmContract;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -77,10 +77,10 @@ public class BookingLocatorTest {
         BookingDetail detail0 = Mockito.mock(BookingDetail.class);
         Mockito.when(detail0.getBookingId()).thenReturn(bookingId);
 
-        BookingConfirmContract confirmContract = Mockito.mock(BookingConfirmContract.class);
-        Mockito.when(confirmContract.getCarrierId()).thenReturn(carrierId);
-        Mockito.when(confirmContract.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
-        Mockito.when(confirmContract.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
+        ConfirmPendingMessage confirmPendingMessage = Mockito.mock(ConfirmPendingMessage.class);
+        Mockito.when(confirmPendingMessage.getCarrierId()).thenReturn(carrierId);
+        Mockito.when(confirmPendingMessage.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+        Mockito.when(confirmPendingMessage.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
         
         BookingDetail detail1 = Mockito.mock(BookingDetail.class);
         Mockito.when(detail1.getBookingId()).thenReturn(bookingId);
@@ -93,19 +93,19 @@ public class BookingLocatorTest {
 
         BookingLocator locator = new BookingLocator(bookingDetailDao);
 
-        Booking booking = locator.getBooking(carrierId, bookerId, confirmContract);
+        Booking booking = locator.getBooking(carrierId, bookerId, confirmPendingMessage);
 
         Assert.assertNotNull(booking);
 
-        Mockito.verify(confirmContract).getInttraReference();
-        Mockito.verify(confirmContract).getBookingStateValue();
-        Mockito.verify(confirmContract).getCarrierReferenceNumber();
+        Mockito.verify(confirmPendingMessage).getInttraReference();
+        Mockito.verify(confirmPendingMessage).getBookingStateValue();
+        Mockito.verify(confirmPendingMessage).getCarrierReferenceNumber();
         Mockito.verify(bookingDetailDao)
             .findByCarrierIdAndCarrierReferenceNumber(
                 Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
         Mockito.verify(detail0).getBookingId();
         Mockito.verify(detail1).getBookingId();
-        Mockito.verifyNoMoreInteractions(bookingDetailDao, detail0, detail1, confirmContract);
+        Mockito.verifyNoMoreInteractions(bookingDetailDao, detail0, detail1, confirmPendingMessage);
     }
 
     @Test
@@ -371,14 +371,14 @@ public class BookingLocatorTest {
                 Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber)))
             .thenReturn(CollectionSupport.list(detail0, detail1));
         
-        BookingConfirmContract confirmContract = Mockito.mock(BookingConfirmContract.class);
-        Mockito.when(confirmContract.getCarrierId()).thenReturn(carrierId);
-        Mockito.when(confirmContract.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
-        Mockito.when(confirmContract.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
+        ConfirmPendingMessage confirmPendingMessage = Mockito.mock(ConfirmPendingMessage.class);
+        Mockito.when(confirmPendingMessage.getCarrierId()).thenReturn(carrierId);
+        Mockito.when(confirmPendingMessage.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+        Mockito.when(confirmPendingMessage.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
 
         BookingLocator locator = new BookingLocator(bookingDetailDao);
 
-        locator.getBooking(carrierId, bookerId, confirmContract);
+        locator.getBooking(carrierId, bookerId, confirmPendingMessage);
     }
 
 }

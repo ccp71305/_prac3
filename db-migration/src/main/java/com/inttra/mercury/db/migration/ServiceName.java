@@ -16,15 +16,17 @@ public final class ServiceName {
     public static final String INTEGRATION_PROFILE = "integration_profile";
     public static final String NETWORK_PARTICIPANT = "network_participant";
     public static final String SUBSCRIPTIONS = "subscriptions";
+    public static final String REFERENCE_DATA = "reference_data";
+
 
     public static final String ALL_SERVICES_ALIAS = "all";
     public static final String NETWORK_SERVICES_ALIAS = "network";
 
     public static final List<String> ALL_SERVICES = asList(
-            OS, AUTH, CONFIG_SERVICE, GEOGRAPHY, INTEGRATION_PROFILE, NETWORK_PARTICIPANT, SUBSCRIPTIONS, ALIASES);
+            OS, AUTH, CONFIG_SERVICE, GEOGRAPHY, INTEGRATION_PROFILE, NETWORK_PARTICIPANT, SUBSCRIPTIONS, ALIASES, REFERENCE_DATA);
 
     public static final List<String> NETWORK_SERVICES = asList(
-            AUTH, CONFIG_SERVICE, GEOGRAPHY, INTEGRATION_PROFILE, NETWORK_PARTICIPANT, SUBSCRIPTIONS, ALIASES);
+            AUTH, CONFIG_SERVICE, GEOGRAPHY, INTEGRATION_PROFILE, NETWORK_PARTICIPANT, SUBSCRIPTIONS, ALIASES, REFERENCE_DATA);
 
     public static final Map<String, String> NAME_MAPPINGS;
 

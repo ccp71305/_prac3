@@ -30,10 +30,7 @@ public class ValidationSupport {
         Set<ConstraintViolation<Contract>> cvs = validator.validate(contract);
         List<ValidationError> errors = new ArrayList<ValidationError>();
         for (ConstraintViolation<Contract> cv : cvs) {
-            String key = cv.getMessageTemplate().replaceAll("(\\{)|(\\})", "");
-            errors.add(ValidationError.builder(messages, key)
-            		.constraintViolation(cv)
-            		.build());
+            errors.add(ValidationError.builder(messages, cv).build());
         }
         return errors;
     }

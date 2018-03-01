@@ -34,3 +34,4 @@ test-output/
 /cfast-update-trigger/template.yaml
 booking/native-libs
 
+/oceanschedules-process/outbound/nbactions.xml

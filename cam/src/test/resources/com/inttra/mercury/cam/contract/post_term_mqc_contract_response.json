@@ -7,6 +7,7 @@
   "effectiveUntil": "2019-10-29",
   "carrierName": "MAERSK LINE",
   "mqcType": "TERM",
+  "contractLevelMqcs" : 60,
   "comments": "aaa",
   "audit": {
     "createdBy": "Somename Somelastname",

@@ -182,7 +182,7 @@ public class ContractRecordParserTest {
     public void shouldNotParseWithNACWithoutAlias() {
         //given
         List<Cell> cells = createRowBodyCells();
-        cells.addAll(toCells("NAC", "23", StringUtils.EMPTY));
+        cells.addAll(toCells("NAC", "232225", StringUtils.EMPTY));
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when
@@ -207,7 +207,21 @@ public class ContractRecordParserTest {
     }
 
     @Test
-    public void shouldIgnoreFAKAccountAlias() {
+    public void shouldNotParseWithMQCOutOfRange() {
+        //given
+        List<Cell> cells = createRowBodyCells();
+        cells.addAll(toCells("FAK", "0", StringUtils.EMPTY));
+        ExcelRow excelRow = new ExcelRow(rowIndex, cells);
+
+        //when
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
+
+        //then
+        assertFailure(processedRecord, ErrorMessages.CONTAINER_QUANTITY_INVALID);
+    }
+
+    @Test
+    public void shouldParseFAKAccountAlias() { //TODO: ideally ContractRecordParser shouldn't do any validation, but the ContractImportMapper should, will be fixed in CAM-1698
         //given
         List<Cell> cells = createRowBodyCells();
         cells.addAll(toCells("FAK", "123", "Account Alias"));
@@ -217,7 +231,7 @@ public class ContractRecordParserTest {
         ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
-        assertSuccess(processedRecord, excelRow, new CommitmentExcelRecord(RateType.FAK, 123, Collections.emptyList()));
+        assertSuccess(processedRecord, excelRow, new CommitmentExcelRecord(RateType.FAK, 123, Collections.singletonList("Account Alias")));
     }
 
     private void assertContractExcelRowBody(ExcelRow excelRow, ContractExcelRecord contractExcelRecord) {

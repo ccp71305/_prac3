@@ -10,17 +10,7 @@
     "dateValue": "20180126",
     "dateFormat": "CCYYMMDDHHMMSS"
   },
-  "partiesWithAccess": [{
-    "type": "INTTRACompanyID",
-    "value": "VALUE_xN9NH"
-  }, {
-    "type": "INTTRACompanyID",
-    "value": "VALUE_mRAi2sa"
-  }
-  ],
   "inttraReference": "INTTRAREFERENCE_G5tHXHX",
-  "currentVersionIdentifier": "CURRENTVERSIONIDENTIFIER_tfCns",
-  "transactionSequence": 8986,
   "bookingResponseType": "ConditionallyAccepted",
   "carrierReferenceNumber": "CARRIERREFERENCENUMBER_QGQjpmJMj",
   "shipmentId": "SHIPMENTID_O7gs8xJ8E",

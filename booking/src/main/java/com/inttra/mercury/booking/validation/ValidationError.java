@@ -1,6 +1,11 @@
 package com.inttra.mercury.booking.validation;
 
+import java.util.Optional;
+import java.util.Set;
+
 import javax.validation.ConstraintViolation;
+import javax.validation.Payload;
+import javax.validation.metadata.ConstraintDescriptor;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Contract;
@@ -20,9 +25,14 @@ public class ValidationError {
   private MessageSupport messages;
 
   @NonNull
+  @JsonIgnore
+  @Getter
+  private String key;
+  
+  @NonNull
   @Getter
   private String code;
-
+  
   @Getter
   private String message;
 
@@ -72,29 +82,65 @@ public class ValidationError {
   private ValidationRule rule;
 
   @JsonIgnore
+  @Getter
   private ConstraintViolation<?> constraintViolation;
-
-  public static ValidationErrorBuilder builder(MessageSupport messages, String code) {
-    return new ValidationErrorBuilder().messages(messages).code(code);
+  
+  public static ValidationErrorBuilder builder(MessageSupport messages, ConstraintViolation<?> cv) {
+	  // message code is specified on the annotation via the "message" property
+	  // message key is defaulted to the name of the annotation class
+	  String key = cv.getConstraintDescriptor().getAnnotation().annotationType().getName();
+	  return new ValidationErrorBuilder().messages(messages).key(key).code(cv.getMessage()).constraintViolation(cv);
   }
-
-  /** Generate the localized error message. */
+  
+  public static ValidationErrorBuilder builder(MessageSupport messages, String code) {
+	  // message key is the same as code
+	  return new ValidationErrorBuilder().messages(messages).key(code).code(code);
+  }
+  
+  /** 
+   * Generate the localized error message.
+   */
   public void calcMessage(Contract contract, ValidationContext context) {
-    // TODO: use the locale for the actor identified in the context
+	  if (constraintViolation != null) {
+		  ConstraintDescriptor<?> constraintDescriptor = constraintViolation.getConstraintDescriptor();
+		  Set<Class<? extends Payload>> payload = constraintDescriptor.getPayload();
+		  Optional<Class<? extends Payload>> clazz = payload.stream()
+		  .filter(x -> MessageGenerator.class.isAssignableFrom(x))
+		  .findFirst();
+		  if (clazz.isPresent()) {
+			  calcMessageWithGenerator(contract, context, clazz.get());
+		  }
+		  else {
+			  calcMessageDefault(contract, context);
+		  }
+	  }
+	  else {
+		  // otherwise 
+		  calcMessageDefault(contract, context);
+	  }
+  }
+  
+  void calcMessageWithGenerator(Contract contract, ValidationContext context, Class<? extends Payload> clazz) {
+	  try {
+		  MessageGenerator generator = (MessageGenerator)clazz.newInstance();
+		  message = generator.generateMessage(contract, context, constraintViolation);
+	  }
+	  catch (Exception e) {
+		  throw new RuntimeException(e);
+	  }
+  }
+  
+  void calcMessageDefault(Contract contract, ValidationContext context) {
     message =
         messages.resolveMessage(
-            code,
+            key,
             MessageSupport.newELContext(
                 "input",
                 contract,
                 "context",
                 context,
-                "path",
-                constraintViolation != null ? constraintViolation.getPropertyPath() : null,
-                "value",
-                constraintViolation != null ? constraintViolation.getInvalidValue() : null,
-                "constraintDescriptor",
-                constraintViolation != null ? constraintViolation.getConstraintDescriptor() : null,
+                "constraintViolation",
+                constraintViolation,
                 "actualLength",
                 actualLength,
                 "code",
@@ -124,6 +170,7 @@ public class ValidationError {
                 "PlaceOfDelivery",
                 placeOfDelivery,
                 "rule",
-                rule));
+                rule),
+            context.getLocale());
   }
 }

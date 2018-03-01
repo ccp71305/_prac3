@@ -60,10 +60,10 @@ jerseyClient:
   timeout: 2s
 
 securityResources:
-  ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://api-alpha.inttra.com/network/auth/validate
-  userInfoUri: https://api-alpha.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://api-alpha.inttra.com/network/auth/principal
+  ptuiAuthenticationUri: https://www.alpha.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
 oktaConfig:
   oktaUrl: https://dev-931225.oktapreview.com
