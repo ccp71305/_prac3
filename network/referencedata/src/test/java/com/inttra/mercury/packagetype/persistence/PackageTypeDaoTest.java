@@ -29,7 +29,8 @@ public class PackageTypeDaoTest {
 
     @Test
     public void getAllPackageTypes() throws Exception {
-        System.out.println(persistenceLayer.getAllPackageTypes().size());
+        int packageTypeCount = persistenceLayer.getPackageTypes(null, null, null, null, null, null).size();
+        assertEquals(472, packageTypeCount);
     }
 
 }

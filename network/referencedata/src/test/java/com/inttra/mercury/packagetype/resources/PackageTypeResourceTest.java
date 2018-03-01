@@ -1,9 +1,10 @@
 package com.inttra.mercury.packagetype.resources;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.model.Status;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
-import com.inttra.mercury.packagetype.resources.PackageTypeResource;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.vividsolutions.jts.util.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -29,9 +30,13 @@ public class PackageTypeResourceTest {
     }
 
     @Test
-    public void getAllpackageTypes() throws Exception {
-        System.out.println(instance.getAllPackageTypes().size());
-        System.out.println(instance.getAllPackageTypes().get(0).toString());
+    public void getPackageTypes() throws Exception {
+        Assert.equals(1, instance.getPackageTypes("Aerosol", null, null, null, null, null).size());
+        Assert.equals(1, instance.getPackageTypes(null, "Aerosol", null, null, null, null).size());
+        Assert.equals(1, instance.getPackageTypes(null, null, "AE", null, null, null).size());
+        Assert.equals(1, instance.getPackageTypes(null, null, null, "AMM", null, null).size());
+        Assert.equals(1, instance.getPackageTypes(null, null, null, null, "AMM", null).size());
+        Assert.equals(460, instance.getPackageTypes(null, null, null, null, null, Status.active).size());
     }
 
 }
