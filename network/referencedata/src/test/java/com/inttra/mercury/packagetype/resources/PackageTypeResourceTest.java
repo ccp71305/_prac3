@@ -33,12 +33,31 @@ public class PackageTypeResourceTest {
     }
 
     @Test
-    public void getPackageTypes() throws Exception {
+    public void getPackageTypesByStandardName() throws Exception {
         Assert.equals(1, instance.getPackageTypes("Aerosol", null, null, null, null, null).size());
+    }
+
+    @Test
+    public void getPackageTypesByShortName() throws Exception {
         Assert.equals(1, instance.getPackageTypes(null, "Aerosol", null, null, null, null).size());
+    }
+    @Test
+    public void getPackageTypesByEdifactCode() throws Exception {
         Assert.equals(1, instance.getPackageTypes(null, null, "AE", null, null, null).size());
+    }
+
+    @Test
+    public void getPackageTypesByX12Code() throws Exception {
         Assert.equals(1, instance.getPackageTypes(null, null, null, "AMM", null, null).size());
+    }
+
+    @Test
+    public void getPackageTypesByXMLCode() throws Exception {
         Assert.equals(1, instance.getPackageTypes(null, null, null, null, "AMM", null).size());
+    }
+
+    @Test
+    public void getPackageTypesByStatus() throws Exception {
         Assert.equals(460, instance.getPackageTypes(null, null, null, null, null, Status.active).size());
     }
 
