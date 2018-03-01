@@ -28,7 +28,7 @@ CREATE TABLE `ContainerType` (
   `nonStandardType` varchar(1),
   `displayFlag` boolean DEFAULT false NOT NULL,
   `displayCategory` varchar(35)  DEFAULT NULL,  
-  `statusCode` enum('active', 'inactive', 'sunset') DEFAULT 'active' NOT NULL,
+  `statusCode` enum('active', 'inactive') DEFAULT 'active' NOT NULL,
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35)  DEFAULT NULL,
   PRIMARY KEY (`Id`),

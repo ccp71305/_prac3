@@ -22,7 +22,7 @@ VALUES(3, 2,"BKREF", "6", "2018-02-15 10:49:06", "Admin");
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(4, 2,"SIREF", "2", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
-VALUES(3, "Ampoule", "Ampoule", "null", "null" , "AMP" , "AMP" , "sunset", "2018-02-15 10:49:06", "Admin"); 
+VALUES(3, "Ampoule", "Ampoule", "null", "null" , "AMP" , "AMP" , "active", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(5, 3,"BKREF", "4", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
@@ -44,7 +44,7 @@ VALUES(10, 6,"BKREF", "5", "2018-02-15 10:49:06", "Admin");
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(11, 6,"SIREF", "5", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
-VALUES(7, "Attachment", "Attachment", "null", "null" , "ATH" , "ATH" , "sunset", "2018-02-15 10:49:06", "Admin"); 
+VALUES(7, "Attachment", "Attachment", "null", "null" , "ATH" , "ATH" , "active", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(12, 7,"BKREF", "7", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
@@ -234,7 +234,7 @@ VALUES(74, 37,"BKREF", "32", "2018-02-15 10:49:06", "Admin");
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(75, 37,"SIREF", "25", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
-VALUES(38, "Banding", "Banding", "null", "null" , "BDG" , "BDG" , "sunset", "2018-02-15 10:49:06", "Admin"); 
+VALUES(38, "Banding", "Banding", "null", "null" , "BDG" , "BDG" , "active", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(76, 38,"BKREF", "44", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
@@ -1052,7 +1052,7 @@ VALUES(347, 173,"BKREF", "215", "2018-02-15 10:49:06", "Admin");
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(348, 173,"SIREF", "201", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
-VALUES(174, "Container, intermediate", "Container, intermediate", "null", "null" , "INT" , "INT" , "sunset", "2018-02-15 10:49:06", "Admin"); 
+VALUES(174, "Container, intermediate", "Container, intermediate", "null", "null" , "INT" , "INT" , "active", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(349, 174,"BKREF", "155", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
@@ -1846,7 +1846,7 @@ VALUES(612, 305,"BKREF", "276", "2018-02-15 10:49:06", "Admin");
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(613, 305,"SIREF", "256", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
-VALUES(306, "Liners", "Liners", "null", "null" , "LNR" , "LNR" , "sunset", "2018-02-15 10:49:06", "Admin"); 
+VALUES(306, "Liners", "Liners", "null", "null" , "LNR" , "LNR" , "active", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(614, 306,"BKREF", "277", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
@@ -2066,11 +2066,11 @@ VALUES(685, 342,"BKREF", "316", "2018-02-15 10:49:06", "Admin");
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(686, 342,"SIREF", "295", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
-VALUES(343, "Pallet - 2 Way", "Pallet - 2 Way", "null", "null" , "PAT" , "PAT" , "sunset", "2018-02-15 10:49:06", "Admin"); 
+VALUES(343, "Pallet - 2 Way", "Pallet - 2 Way", "null", "null" , "PAT" , "PAT" , "active", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(687, 343,"BKREF", "317", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
-VALUES(344, "Pallet - 4 Way", "Pallet - 4 Way", "null", "null" , "PAF" , "PAF" , "sunset", "2018-02-15 10:49:06", "Admin"); 
+VALUES(344, "Pallet - 4 Way", "Pallet - 4 Way", "null", "null" , "PAF" , "PAF" , "active", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(688, 344,"BKREF", "318", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
@@ -2518,7 +2518,7 @@ VALUES(836, 417,"BKREF", "392", "2018-02-15 10:49:06", "Admin");
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(837, 417,"SIREF", "349", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
-VALUES(418, "Stretch Wrapped", "Stretch Wrapped", "null", "null" , "STW" , "STW" , "sunset", "2018-02-15 10:49:06", "Admin"); 
+VALUES(418, "Stretch Wrapped", "Stretch Wrapped", "null", "null" , "STW" , "STW" , "active", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(838, 418,"BKREF", "393", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
@@ -2636,7 +2636,7 @@ VALUES(876, 436,"BKREF", "412", "2018-02-15 10:49:06", "Admin");
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(877, 436,"SIREF", "365", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
-VALUES(437, "Tray, plastic wrapped", "Tray, plastic wrapped", "null", "null" , "PWT" , "PWT" , "sunset", "2018-02-15 10:49:06", "Admin"); 
+VALUES(437, "Tray, plastic wrapped", "Tray, plastic wrapped", "null", "null" , "PWT" , "PWT" , "active", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(878, 437,"BKREF", "416", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
@@ -2822,7 +2822,7 @@ VALUES(940, 465,"SIREF", "429", "2018-02-15 10:49:06", "Admin");
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(941, 465,"SIREF", "386", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
-VALUES(466, "Vehicles, Operating Condition", "Vehicles, Operating Condition", "null", "null" , "VOC " , "VOC" , "sunset", "2018-02-15 10:49:06", "Admin"); 
+VALUES(466, "Vehicles, Operating Condition", "Vehicles, Operating Condition", "null", "null" , "VOC " , "VOC" , "active", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(942, 466,"BKREF", "438", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
@@ -2850,9 +2850,9 @@ VALUES(949, 470,"BKREF", "442", "2018-02-15 10:49:06", "Admin");
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(950, 470,"SIREF", "390", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
-VALUES(471, "Piece, Pieces", "Piece, Pieces", "null", "null" , "PCE" , "PCE" , "sunset", "2018-02-15 10:49:06", "Admin"); 
+VALUES(471, "Piece, Pieces", "Piece, Pieces", "null", "null" , "PCE" , "PCE" , "active", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageType (Id, standardName, shortName, description, edifactCode, x12Code, xmlCode, statusCode, lastModifiedDate, lastModifiedBy)  
-VALUES(472, "Shrinkwrapped", "Shrinkwrapped", "null", "null" , "SHW" , "SHW" , "sunset", "2018-02-15 10:49:06", "Admin"); 
+VALUES(472, "Shrinkwrapped", "Shrinkwrapped", "null", "null" , "SHW" , "SHW" , "active", "2018-02-15 10:49:06", "Admin"); 
 INSERT INTO PackageTypeXref (Id, packageTypeReferenceId, type, value, lastModifiedDate, lastModifiedBy)  
 VALUES(951, 472,"BKREF", "382", "2018-02-15 10:49:06", "Admin"); 
 
