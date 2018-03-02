@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.Identifier;
@@ -29,11 +30,13 @@ import java.util.function.Consumer;
 public class EdifactCanonicalScheduleResolver {
 
     private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
+    private final GeographyService geographyService;
     private static final String CARRIER_ID = "carrierId";
 
     @Inject
-    public EdifactCanonicalScheduleResolver(NetworkParticipantServiceImpl networkParticipantServiceImpl) {
+    public EdifactCanonicalScheduleResolver(NetworkParticipantServiceImpl networkParticipantServiceImpl, GeographyService geographyService) {
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
+        this.geographyService = geographyService;
     }
 
     public Consumer<CanonicalSchedule> resolveCanonicalSchedule() {
@@ -126,7 +129,7 @@ public class EdifactCanonicalScheduleResolver {
 
     private Consumer<Port> resolveUnLocCodes() {
         return (port) -> {
-            Optional<Geography> geographyOptional = networkParticipantServiceImpl.getByLocationCode(port.getUnLocCode());
+            Optional<Geography> geographyOptional = geographyService.getByLocationCode(port.getUnLocCode());
             geographyOptional.ifPresent((Geography geography) -> {
                 port.setLocationId(geography.getLocationId());
             });

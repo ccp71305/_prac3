@@ -22,22 +22,16 @@ import java.util.Optional;
 @Singleton
 public class NetworkParticipantServiceImpl implements NetworkParticipantService {
     private static final String NETWORK_SERVICE_KEY = "network-participants";
-    private static final String GEOGRAPHY_KEY = "geography";
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
-    private final ServiceDefinition geoDefinition;
     private final ServiceCache<String, NetworkParticipant> scacCodeToParticipantCache;
-    private final ServiceCache<String, Geography> locationCodeToGographyCache;
 
     @Inject
     public NetworkParticipantServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
-                                         @Named(GEOGRAPHY_KEY) final ServiceDefinition geoDefinition,
                                          final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
-        this.geoDefinition = geoDefinition;
         this.scacCodeToParticipantCache = new ServiceCache<>(createCacheLoaderForScacCodeToParticipantCache());
-        this.locationCodeToGographyCache = new ServiceCache<>(createCacheLoaderForLocationCodeToGeographyCache());
     }
 
     @Override
@@ -51,12 +45,6 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
                 new GenericType<List<NetworkParticipant>>() {
                 });
         return Optional.ofNullable(participants).orElse(Collections.emptyList());
-    }
-
-    @ExternalCall
-    public Optional<Geography> getByLocationCode(String code) {
-        // if absent then trigger cache loader to load from geography service
-        return locationCodeToGographyCache.getValue(code);
     }
 
     @ExternalCall
@@ -88,20 +76,5 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         } else {
             throw new IllegalStateException("Found multiple NetworkParticipant objects");
         }
-    }
-
-    private CacheLoader<String, Optional<Geography>> createCacheLoaderForLocationCodeToGeographyCache() {
-        return new CacheLoader<String, Optional<Geography>>() {
-            @Override
-            public Optional<Geography> load(final String code) throws Exception {
-                final List<Geography> geography = client.get(geoDefinition.getUri() + "/" + code, null, new GenericType<List<Geography>>(){});
-
-                if (geography == null || geography.isEmpty()) {
-                    return Optional.empty();
-                } else {
-                    return Optional.ofNullable(geography.get(0));
-                }
-            }
-        };
     }
 }
