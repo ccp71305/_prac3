@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.Identifier;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
@@ -48,14 +49,26 @@ public class EdifactCanonicalScheduleResolver {
         return (canonicalSchedule) -> {
             Optional<NetworkParticipant> networkParticipantOptional = networkParticipantServiceImpl.getByScacCode(canonicalSchedule.getScacCode());
             networkParticipantOptional.ifPresent((NetworkParticipant networkParticipant) -> {
-                canonicalSchedule.setNetworkParticipantId(networkParticipant.getId());
-                networkParticipant.getIdentifier().forEach((Identifier identifier) -> {
-                    if (identifier.getType().equalsIgnoreCase(CARRIER_ID)) {
-                        canonicalSchedule.setCarrierId(Integer.parseInt(identifier.getValue()));
-                    }
-                });
+                resolveNetworkParticipantId().accept(canonicalSchedule, networkParticipant);
+                resolveCarrierId().accept(canonicalSchedule, networkParticipant);
             });
         };
+    }
+
+    private BiConsumer<CanonicalSchedule, NetworkParticipant> resolveNetworkParticipantId() {
+        return ((canonicalSchedule, networkParticipant) -> {
+           canonicalSchedule.setNetworkParticipantId(networkParticipant.getId());
+        });
+    }
+
+    private BiConsumer<CanonicalSchedule, NetworkParticipant> resolveCarrierId() {
+        return ((canonicalSchedule, networkParticipant) -> {
+           networkParticipant.getIdentifier().forEach((Identifier identifier) -> {
+               if (identifier.getType().equalsIgnoreCase(CARRIER_ID)) {
+                   canonicalSchedule.setCarrierId(Integer.parseInt(identifier.getValue()));
+               }
+           });
+        });
     }
 
     private Consumer<CanonicalSchedule> resolveVoyageNumber() {
@@ -82,6 +95,7 @@ public class EdifactCanonicalScheduleResolver {
         return (canonicalSchedule) -> {
             List<Port> ports = canonicalSchedule.getPorts();
             ports.forEach(resolvePorts());
+            ports.forEach(resolveUnLocCodes());
         };
     }
 
@@ -107,6 +121,13 @@ public class EdifactCanonicalScheduleResolver {
                     port.setActualDepartureIndicator(true);
                 }
             }
+        };
+    }
+
+    private Consumer<Port> resolveUnLocCodes() {
+        return (port) -> {
+            Optional<Geography> geographyOptional = networkParticipantServiceImpl.getByLocationCode(port.getUnLocCode());
+
         };
     }
 

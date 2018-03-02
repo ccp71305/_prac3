@@ -8,6 +8,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.ServiceCache;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
@@ -21,15 +22,19 @@ import java.util.Optional;
 @Singleton
 public class NetworkParticipantServiceImpl implements NetworkParticipantService {
     private static final String NETWORK_SERVICE_KEY = "network-participants";
+    private static final String GEOGRAPHY_KEY = "geography";
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
+    private final ServiceDefinition geoDefinition;
     private final ServiceCache<String, NetworkParticipant> scacCodeToParticipantCache;
 
     @Inject
     public NetworkParticipantServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
+                                         @Named(GEOGRAPHY_KEY) final ServiceDefinition geoDefinition,
                                          final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
+        this.geoDefinition = geoDefinition;
         this.scacCodeToParticipantCache = new ServiceCache<>(createCacheLoaderForScacCodeToParticipantCache());
     }
 
@@ -44,6 +49,17 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
                 new GenericType<List<NetworkParticipant>>() {
                 });
         return Optional.ofNullable(participants).orElse(Collections.emptyList());
+    }
+
+    @ExternalCall
+    public Optional<Geography> getByLocationCode(String code) {
+        final List<Geography> geography = client.get(geoDefinition.getUri() + "/" + code, null, new GenericType<List<Geography>>(){});
+
+        if (geography == null || geography.isEmpty()) {
+            return Optional.empty();
+        } else {
+            return Optional.ofNullable(geography.get(0));
+        }
     }
 
     @ExternalCall
