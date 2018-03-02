@@ -37,8 +37,8 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.APP_NAME;
 import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.IDLE_TIME_BETWEEN_READS;
+import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.LOCK_TABLE_NAME;
 import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.MAX_RECORDS;
 import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.WORKER_ID;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -104,7 +104,7 @@ public class GuiceTestModule extends AbstractModule {
                 .getTable().getLatestStreamArn();
 
         bind(AmazonDynamoDBStreamsAdapterClient.class).toInstance(new AmazonDynamoDBStreamsAdapterClient(dynamoStreams));
-        bind(KinesisClientLibConfiguration.class).toInstance(new KinesisClientLibConfiguration(APP_NAME, latestStreamArn, new DefaultAWSCredentialsProviderChain(), WORKER_ID)
+        bind(KinesisClientLibConfiguration.class).toInstance(new KinesisClientLibConfiguration(LOCK_TABLE_NAME, latestStreamArn, new DefaultAWSCredentialsProviderChain(), WORKER_ID)
                 .withRegionName(null)
                 .withMaxRecords(MAX_RECORDS)
                 .withIdleTimeBetweenReadsInMillis(IDLE_TIME_BETWEEN_READS)

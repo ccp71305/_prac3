@@ -39,8 +39,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.APP_NAME;
 import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.IDLE_TIME_BETWEEN_READS;
+import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.LOCK_TABLE_NAME;
 import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.MAX_RECORDS;
 import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.WORKER_ID;
 import static org.apache.commons.lang.StringUtils.isBlank;
@@ -133,7 +133,7 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         }
 
         bind(AmazonDynamoDBStreamsAdapterClient.class).toInstance(new AmazonDynamoDBStreamsAdapterClient(credentialsProviderChain, new ClientConfiguration()));
-        bind(KinesisClientLibConfiguration.class).toInstance(new KinesisClientLibConfiguration(APP_NAME, latestStreamArn, credentialsProviderChain, WORKER_ID)
+        bind(KinesisClientLibConfiguration.class).toInstance(new KinesisClientLibConfiguration(dynamoDbConfig.getResourcePrefix() + LOCK_TABLE_NAME, latestStreamArn, credentialsProviderChain, WORKER_ID)
                 .withMaxRecords(MAX_RECORDS)
                 .withIdleTimeBetweenReadsInMillis(IDLE_TIME_BETWEEN_READS)
                 .withInitialPositionInStream(InitialPositionInStream.TRIM_HORIZON));
