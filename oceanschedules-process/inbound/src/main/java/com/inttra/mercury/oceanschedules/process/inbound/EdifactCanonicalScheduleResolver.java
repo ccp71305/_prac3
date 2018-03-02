@@ -127,7 +127,9 @@ public class EdifactCanonicalScheduleResolver {
     private Consumer<Port> resolveUnLocCodes() {
         return (port) -> {
             Optional<Geography> geographyOptional = networkParticipantServiceImpl.getByLocationCode(port.getUnLocCode());
-
+            geographyOptional.ifPresent((Geography geography) -> {
+                port.setLocationId(geography.getLocationId());
+            });
         };
     }
 
