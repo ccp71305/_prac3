@@ -3,19 +3,8 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
-import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.listener.support.ListenerManager;
-import com.inttra.mercury.util.CollectionSupport;
-import io.dropwizard.Application;
-import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
-
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.ExceptionMapper;
-import java.util.ArrayList;
-import java.util.List;
 
 public class OceanSchedulesInboundProcessorApplication {
 
@@ -44,11 +33,10 @@ public class OceanSchedulesInboundProcessorApplication {
         InttraServer<OceanSchedulesInboundProcessorConfiguration> server = newServer();
         server.run(args);
 
-     //   startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
+        startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
 
         Injector injector = server.getInjector();
         JsonMapper jsonMapper = injector.getInstance(JsonMapper.class);
-        jsonMapper.getCanonicalObject("");
     }
 
 }
