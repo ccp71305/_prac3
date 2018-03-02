@@ -24,7 +24,7 @@ public class OktaUserService {
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String INTTRA_COMPANY_ID = "inttraCompanyId";
     private static final String API_USERS_RESETPWD_URL = "/api/v1/users/loginName/lifecycle/reset_password?sendEmail=true";
-    private static final String API_USERS_UNLOCK_URL = "/api/v1/users/loginName/lifecycle/unlock";
+    private static final String API_USERS_UNLOCK_URL = "/api/v1/authn/recovery/unlock";
 
     private javax.ws.rs.client.Client jerseyClient;
     private String octaUrl;
@@ -68,19 +68,22 @@ public class OktaUserService {
 
     public void resetPassword(String loginName) {
         String url = octaUrl + API_USERS_RESETPWD_URL.replace("loginName", loginName);
-        executeRequest(url);
+        executeRequest(url, null, true);
     }
 
     public void unlockUser(String loginName) {
         String url = octaUrl + API_USERS_UNLOCK_URL.replace("loginName", loginName);
-        executeRequest(url);
+        String body = "{\"username\": \"" + loginName + "\", \"factorType\": \"EMAIL\"}";
+        executeRequest(url, body, false);
     }
 
-    private void executeRequest(String url) {
+    private void executeRequest(String url, String body, boolean includeAuthToken) {
         WebTarget webResource = jerseyClient.target(url);
         Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE);
-        invocationBuilder.header("Authorization", "SSWS " + octaAccessToken);
-        Response response = invocationBuilder.post(Entity.json(null));
+        if (includeAuthToken) {
+            invocationBuilder.header("Authorization", "SSWS " + octaAccessToken);
+        }
+        Response response = invocationBuilder.post(Entity.json(body));
 
         if (response.getStatus() == 200) {
             response.close();
