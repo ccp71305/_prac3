@@ -11,7 +11,7 @@ import io.searchbox.core.Index;
 
 public class Indexer {
 
-	private static final ObjectMapper om = JsonSupport.newObjectMapper();
+	private static final ObjectMapper objectMapper = JsonSupport.newObjectMapper();
 	
 	private JestClient jestClient;
 	
@@ -22,9 +22,9 @@ public class Indexer {
 	
 	public void index(Booking booking) throws Exception {
 		
-		IndexedBooking source = new IndexedBooking(booking);
+		IndexedBooking indexedBooking = new IndexedBooking(booking);
 		
-		jestClient.execute(new Index.Builder(JsonSupport.toJson(om, source))
+		jestClient.execute(new Index.Builder(JsonSupport.toJson(objectMapper, indexedBooking))
 				.index(ElasticsearchSupport.INDEX_NAME)
 				.type(ElasticsearchSupport.BOOKING_MAPPING_NAME)
 				.id(booking.getBookingId())

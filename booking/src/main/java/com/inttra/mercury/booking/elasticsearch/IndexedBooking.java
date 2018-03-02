@@ -26,16 +26,19 @@ public class IndexedBooking {
 		return booking.getExpiresOn();
 	}
 	
+	public List<String> getCompanyIds() {
+		return booking.calcAllParties().stream().map(x -> x.getPartyId()).collect(Collectors.toList());
+	}
+	
+	// refer to numbered data elements defined at 
+	// https://inttra.atlassian.net/wiki/spaces/TRIR/pages/101155090/Booking+Search
+	
 	public LocalDate getCreatedDateUtc() {
 		return booking.calcCreatedDateUtc(); // 1
 	}
 	
 	public LocalDate getLastModifiedDateUtc() {
 		return booking.calcLastModifiedDateUtc(); // 2 
-	}
-	
-	public List<String> getCompanyIds() {
-		return booking.calcAllParties().stream().map(x -> x.getPartyId()).collect(Collectors.toList());
 	}
 	
 	public BookingState getState() {

@@ -28,192 +28,192 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class Booking {
-	
+
 	private List<BookingDetail> details = new ArrayList<BookingDetail>();
-	
-    public Booking(BookingDetail detail) {
-    	this.details.add(detail);
-    }
-    
-    public Booking(List<BookingDetail> details) {
-    	this.details.addAll(details);
-    }
-    
-    public void addDetail(BookingDetail detail) {
-    	details.add(detail);
-    }
-    
-    public Set<Party> calcAllParties() {
-        return CollectionSupport.list(
-            new SimpleParty(PartyRole.Shipper, getShipperId(), getShipperName()),
-            new SimpleParty(PartyRole.Forwarder, getForwarderId(), getForwarderName()),
-            new SimpleParty(PartyRole.Booker, getBookerId(), getBookerName()),
-            new SimpleParty(PartyRole.Carrier, getCarrierId(), getCarrierName()))
-            .stream()
-            .filter(x -> x.getPartyId() != null)
-            .collect(Collectors.toSet());
-    }
 
-    public Set<Party> calcValidRequestParties() {
-        return CollectionSupport.list(
-                new SimpleParty(PartyRole.Shipper, getShipperId(), getShipperName()),
-                new SimpleParty(PartyRole.Forwarder, getForwarderId(), getForwarderName()),
-                new SimpleParty(PartyRole.Booker, getBookerId(), getBookerName()))
-                .stream()
-                .filter(x -> x.getPartyId() != null)
-                .collect(Collectors.toSet());
-    }
+	public Booking(BookingDetail detail) {
+		this.details.add(detail);
+	}
 
-    public Party calcCarrier() {
-    	String carrierId = getCarrierId();
-        if (carrierId != null) {
-            return new SimpleParty(PartyRole.Carrier, carrierId, getCarrierName());
-        } else {
-            return null;
-        }
-    }
-    
-    public BookingState calcState() {
-    	return CollectionSupport.lastOrNull(details, BookingDetail::getState);
-    }
-    
-    public String getBookingId() {
-    	return CollectionSupport.firstOrNull(details, BookingDetail::getBookingId);
-    }
-    
-    public Date getExpiresOn() {
-    	return CollectionSupport.firstOrNull(details, BookingDetail::getExpiresOn);
-    }
-    
-    public String getBookerId() {
-    	return CollectionSupport.firstOrNull(details, BookingDetail::getBookerId);
-    }
-    
-    public String getBookerName() {
-    	return CollectionSupport.firstOrNull(details, BookingDetail::getBookerName);
-    }
+	public Booking(List<BookingDetail> details) {
+		this.details.addAll(details);
+	}
 
-    public String getCarrierId() {
-    	return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierId);
-    }
-    
-    public String getCarrierName() {
-    	return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierName);
-    }
-    
-    public String getCarrierReferenceNumber() {
-    	return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierReferenceNumber);
-    }
-    
-    public String getShipmentId() {
-    	return CollectionSupport.lastOrNull(details, BookingDetail::getShipmentId);
-    }
-    
-    public String getForwarderId() {
-    	return CollectionSupport.firstOrNull(details, BookingDetail::getForwarderId);
-    }
+	public void addDetail(BookingDetail detail) {
+		details.add(detail);
+	}
 
-    public String getForwarderName() {
-    	return CollectionSupport.firstOrNull(details, BookingDetail::getForwarderName);
-    }
+	public Set<Party> calcAllParties() {
+		return CollectionSupport.list(
+				new SimpleParty(PartyRole.Shipper, getShipperId(), getShipperName()),
+				new SimpleParty(PartyRole.Forwarder, getForwarderId(), getForwarderName()),
+				new SimpleParty(PartyRole.Booker, getBookerId(), getBookerName()),
+				new SimpleParty(PartyRole.Carrier, getCarrierId(), getCarrierName()))
+				.stream()
+				.filter(x -> x.getPartyId() != null)
+				.collect(Collectors.toSet());
+	}
 
-    public String getShipperId() {
-    	return CollectionSupport.firstOrNull(details, BookingDetail::getShipperId);
-    }
+	public Set<Party> calcValidRequestParties() {
+		return CollectionSupport.list(
+				new SimpleParty(PartyRole.Shipper, getShipperId(), getShipperName()),
+				new SimpleParty(PartyRole.Forwarder, getForwarderId(), getForwarderName()),
+				new SimpleParty(PartyRole.Booker, getBookerId(), getBookerName()))
+				.stream()
+				.filter(x -> x.getPartyId() != null)
+				.collect(Collectors.toSet());
+	}
 
-    public String getShipperName() {
-    	return CollectionSupport.firstOrNull(details, BookingDetail::getShipperName);
-    }
+	public Party calcCarrier() {
+		String carrierId = getCarrierId();
+		if (carrierId != null) {
+			return new SimpleParty(PartyRole.Carrier, carrierId, getCarrierName());
+		} else {
+			return null;
+		}
+	}
 
-    public String getConsigneeName() {
-    	return CollectionSupport.lastOrNull(details, BookingDetail::getConsigneeName);
-    }
-    
-    public String getContractPartyName() {
-    	return CollectionSupport.lastOrNull(details, BookingDetail::getContractPartyName);
-    }
-    
-    public Channel getChannel() {
-    	return CollectionSupport.firstOrNull(details, BookingDetail::getChannel);
-    }
-    
-    public LocalDate calcCreatedDateUtc() {
-    	Audit a = CollectionSupport.firstOrNull(details, BookingDetail::getAudit);
-    	if (a != null) {
-    		return a.getCreatedDateUtc();
-    	}
-    	else {
-    		return null;
-    	}
-    }
-    
-    public LocalDate calcLastModifiedDateUtc() {
-    	Audit a = CollectionSupport.lastOrNull(details, BookingDetail::getAudit);
-    	if (a != null) {
-    		return a.getLastModifiedDateUtc();
-    	}
-    	else {
-    		return null;
-    	}
-    }
-    
-    public String calcLastModifiedBy() {
-    	Audit a = CollectionSupport.lastOrNull(details, BookingDetail::getAudit);
-    	if (a != null) {
-    		return a.getLastModifiedBy();
-    	}
-    	else {
-    		return null;
-    	}
-    }
-    
-    public List<TransportLeg> calcTransportLegs() {
-    	return calcTransportLegs(x -> true);
-    }
+	public BookingState calcState() {
+		return CollectionSupport.lastOrNull(details, BookingDetail::getState);
+	}
 
-    public List<TransportLeg> calcTransportLegs(Predicate<BookingDetail> filter) {
-    	return CollectionSupport.lastOrNull(details.stream()
-    			.filter(filter)
-    			.map(BookingDetail::getPayload)
-    			.collect(Collectors.toList()), Contract::calcTrasnportLegs);
-    }
-    
-    public List<String> calcReferenceValues(Predicate<TransactionReference> filter) {
-    	return details.stream()
-    			.map(BookingDetail::getPayload)
-    			.flatMap(x -> Optional.ofNullable(x.calcTransactionReferences()).orElse(Collections.emptyList()).stream())
-    			.filter(filter)
-    			.map(x -> x.getReferenceValue())
-    			.collect(Collectors.toList());
-    }
-    
-    public String calcLastReferenceValue(Predicate<TransactionReference> filter) {
-    	List<String> referenceValues = calcReferenceValues(filter);
-    	if (referenceValues.isEmpty()) {
-    		return null;
-    	}
-    	else {
-    		return referenceValues.get(referenceValues.size() - 1);
-    	}
-    }
-    
-    public List<Location> calcTransactionLocations(Predicate<BookingDetail> filter) {
-    	return details.stream()
-    			.filter(filter)
-    			.map(BookingDetail::getPayload)
-    			.flatMap(x -> Optional.ofNullable(x.getTransactionLocations()).orElse(Collections.emptyList()).stream())
-    			.collect(Collectors.toList());
-    }
-    
-    public Location calcPortOfLoad() {
-    	Optional<TransportLeg> mainCarriageLeg = calcTransportLegs()
-    			.stream()
-    			.filter(x -> x.getStage() == TransportStageType.MainCarriage)
-    			.findFirst();
-    	return mainCarriageLeg.map(TransportLeg::getStartLocation).orElse(null);
-    }
-    
-    public LocationDate calcPortOfLoadEstimatedDepartureDate() {
+	public String getBookingId() {
+		return CollectionSupport.firstOrNull(details, BookingDetail::getBookingId);
+	}
+
+	public Date getExpiresOn() {
+		return CollectionSupport.firstOrNull(details, BookingDetail::getExpiresOn);
+	}
+
+	public String getBookerId() {
+		return CollectionSupport.firstOrNull(details, BookingDetail::getBookerId);
+	}
+
+	public String getBookerName() {
+		return CollectionSupport.firstOrNull(details, BookingDetail::getBookerName);
+	}
+
+	public String getCarrierId() {
+		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierId);
+	}
+
+	public String getCarrierName() {
+		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierName);
+	}
+
+	public String getCarrierReferenceNumber() {
+		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierReferenceNumber);
+	}
+
+	public String getShipmentId() {
+		return CollectionSupport.lastOrNull(details, BookingDetail::getShipmentId);
+	}
+
+	public String getForwarderId() {
+		return CollectionSupport.firstOrNull(details, BookingDetail::getForwarderId);
+	}
+
+	public String getForwarderName() {
+		return CollectionSupport.firstOrNull(details, BookingDetail::getForwarderName);
+	}
+
+	public String getShipperId() {
+		return CollectionSupport.firstOrNull(details, BookingDetail::getShipperId);
+	}
+
+	public String getShipperName() {
+		return CollectionSupport.firstOrNull(details, BookingDetail::getShipperName);
+	}
+
+	public String getConsigneeName() {
+		return CollectionSupport.lastOrNull(details, BookingDetail::getConsigneeName);
+	}
+
+	public String getContractPartyName() {
+		return CollectionSupport.lastOrNull(details, BookingDetail::getContractPartyName);
+	}
+
+	public Channel getChannel() {
+		return CollectionSupport.firstOrNull(details, BookingDetail::getChannel);
+	}
+
+	public LocalDate calcCreatedDateUtc() {
+		Audit a = CollectionSupport.firstOrNull(details, BookingDetail::getAudit);
+		if (a != null) {
+			return a.getCreatedDateUtc();
+		}
+		else {
+			return null;
+		}
+	}
+
+	public LocalDate calcLastModifiedDateUtc() {
+		Audit a = CollectionSupport.lastOrNull(details, BookingDetail::getAudit);
+		if (a != null) {
+			return a.getLastModifiedDateUtc();
+		}
+		else {
+			return null;
+		}
+	}
+
+	public String calcLastModifiedBy() {
+		Audit a = CollectionSupport.lastOrNull(details, BookingDetail::getAudit);
+		if (a != null) {
+			return a.getLastModifiedBy();
+		}
+		else {
+			return null;
+		}
+	}
+
+	public List<TransportLeg> calcTransportLegs() {
+		return calcTransportLegs(x -> true);
+	}
+
+	public List<TransportLeg> calcTransportLegs(Predicate<BookingDetail> filter) {
+		return CollectionSupport.lastOrNull(details.stream()
+				.filter(filter)
+				.map(BookingDetail::getPayload)
+				.collect(Collectors.toList()), Contract::calcTrasnportLegs);
+	}
+
+	public List<String> calcReferenceValues(Predicate<TransactionReference> filter) {
+		return details.stream()
+				.map(BookingDetail::getPayload)
+				.flatMap(x -> Optional.ofNullable(x.calcTransactionReferences()).orElse(Collections.emptyList()).stream())
+				.filter(filter)
+				.map(x -> x.getReferenceValue())
+				.collect(Collectors.toList());
+	}
+
+	public String calcLastReferenceValue(Predicate<TransactionReference> filter) {
+		List<String> referenceValues = calcReferenceValues(filter);
+		if (referenceValues.isEmpty()) {
+			return null;
+		}
+		else {
+			return referenceValues.get(referenceValues.size() - 1);
+		}
+	}
+
+	public List<Location> calcTransactionLocations(Predicate<BookingDetail> filter) {
+		return details.stream()
+				.filter(filter)
+				.map(BookingDetail::getPayload)
+				.flatMap(x -> Optional.ofNullable(x.getTransactionLocations()).orElse(Collections.emptyList()).stream())
+				.collect(Collectors.toList());
+	}
+
+	public Location calcPortOfLoad() {
+		Optional<TransportLeg> mainCarriageLeg = calcTransportLegs()
+				.stream()
+				.filter(x -> x.getStage() == TransportStageType.MainCarriage)
+				.findFirst();
+		return mainCarriageLeg.map(TransportLeg::getStartLocation).orElse(null);
+	}
+
+	public LocationDate calcPortOfLoadEstimatedDepartureDate() {
 		Location portOfLoad = calcPortOfLoad();
 		if (portOfLoad != null) {
 			LocationDate date = portOfLoad.getLocationDate();
@@ -222,30 +222,30 @@ public class Booking {
 			}
 		}
 		return null;
-    }
+	}
 
-    public LocationDate calcPortOfLoadClosingDate() {
+	public LocationDate calcPortOfLoadClosingDate() {
 		Location portOfLoad = calcPortOfLoad();
 		if (portOfLoad != null) {
 			// XXX no constant for closing date defined yet
-//			LocationDate date = portOfLoad.getLocationDate();
-//			if (date != null && date.getType() == LocationDateType.ClosingDate){ 
-//				return date;
-//			};
+			//			LocationDate date = portOfLoad.getLocationDate();
+					//			if (date != null && date.getType() == LocationDateType.ClosingDate){ 
+						//				return date;
+						//			};
 		}
 		return null;
 
-    }
-    
-    public Location calcPortOfDischarge() {
-    	Optional<TransportLeg> mainCarriageLeg = calcTransportLegs()
-    			.stream()
-    			.filter(x -> x.getStage() == TransportStageType.MainCarriage)
-    			.findFirst();
-    	return mainCarriageLeg.map(TransportLeg::getEndLocation).orElse(null);
-    }  
-    
-    public LocationDate calcPortOfDischargeEstimatedArrivalDate() {
+	}
+
+	public Location calcPortOfDischarge() {
+		Optional<TransportLeg> mainCarriageLeg = calcTransportLegs()
+				.stream()
+				.filter(x -> x.getStage() == TransportStageType.MainCarriage)
+				.findFirst();
+		return mainCarriageLeg.map(TransportLeg::getEndLocation).orElse(null);
+	}  
+
+	public LocationDate calcPortOfDischargeEstimatedArrivalDate() {
 		Location portOfDischarge = calcPortOfDischarge();
 		if (portOfDischarge != null) {
 			LocationDate date = portOfDischarge.getLocationDate();
@@ -254,9 +254,9 @@ public class Booking {
 			}
 		}
 		return null;
-    }
-    
-    public LocationDate calcCarrierPortOfDischargeEstimatedArrivalDate() {
+	}
+
+	public LocationDate calcCarrierPortOfDischargeEstimatedArrivalDate() {
 		Location portOfDischarge = calcCarrierPortOfDischarge();
 		if (portOfDischarge != null) {
 			LocationDate date = portOfDischarge.getLocationDate();
@@ -265,14 +265,14 @@ public class Booking {
 			}
 		}
 		return null;
-    }
-    
-    public Location calcCarrierPortOfLoad() {
-    	return calcCarrierMainCarriageTransportLeg().map(TransportLeg::getStartLocation).orElse(null);
+	}
 
-    }
-    
-    public LocationDate calcCarrierPortOfLoadEstimatedDepartureDate() {
+	public Location calcCarrierPortOfLoad() {
+		return calcCarrierMainCarriageTransportLeg().map(TransportLeg::getStartLocation).orElse(null);
+
+	}
+
+	public LocationDate calcCarrierPortOfLoadEstimatedDepartureDate() {
 		Location portOfLoad = calcCarrierPortOfLoad();
 		if (portOfLoad != null) {
 			LocationDate date = portOfLoad.getLocationDate();
@@ -281,86 +281,86 @@ public class Booking {
 			}
 		}
 		return null;
-    }
-    
-    public LocationDate calcCarrierPortOfLoadEstimatedClosingDate() {
+	}
+
+	public LocationDate calcCarrierPortOfLoadEstimatedClosingDate() {
 		Location portOfLoad = calcCarrierPortOfLoad();
 		if (portOfLoad != null) {
 			// XXX no constant for closing date defined yet
-//			LocationDate date = portOfLoad.getLocationDate();
-//			if (date != null && date.getType() == LocationDateType.ClosingDate){ 
-//				return date;
-//			};
+			//			LocationDate date = portOfLoad.getLocationDate();
+			//			if (date != null && date.getType() == LocationDateType.ClosingDate){ 
+			//				return date;
+			//			};
 		}
 		return null;
-    }
-    
-    public Optional<TransportLeg> calcMainCarriageTransportLeg() {
-    	return Optional.ofNullable(calcTransportLegs())
-    			.orElse(Collections.emptyList())
-    			.stream()
-    			.filter(x -> x.getStage() == TransportStageType.MainCarriage)
-    			.findFirst();
-    }
-    
-    public Location calcCarrierPortOfDischarge() {
-    	return calcCarrierMainCarriageTransportLeg().map(TransportLeg::getEndLocation).orElse(null);
-    }
-    
-    public Optional<TransportLeg> calcCarrierMainCarriageTransportLeg() {
-    	return Optional.ofNullable(calcTransportLegs(x -> x.getState().isCarrierStatus()))
-    			.orElse(Collections.emptyList())
-    			.stream()
-    			.filter(x -> x.getStage() == TransportStageType.MainCarriage)
-    			.findFirst();
-    }
-    
-    public String calcCarrierVesselName() {
-    	return calcCarrierMainCarriageTransportLeg().map(TransportLeg::getVesselName).orElse(null);
-    }
+	}
 
-    public String calcCarrierConveyanceNumber() {
-    	return calcCarrierMainCarriageTransportLeg().map(TransportLeg::getConveyanceNumber).orElse(null);
-    }
-    
-    public String calcVesselName() {
-    	return calcMainCarriageTransportLeg().map(TransportLeg::getVesselName).orElse(null);
-    }
+	public Optional<TransportLeg> calcMainCarriageTransportLeg() {
+		return Optional.ofNullable(calcTransportLegs())
+				.orElse(Collections.emptyList())
+				.stream()
+				.filter(x -> x.getStage() == TransportStageType.MainCarriage)
+				.findFirst();
+	}
 
-    public String calcConveyanceNumber() {
-    	return calcMainCarriageTransportLeg().map(TransportLeg::getConveyanceNumber).orElse(null);
-    }
+	public Location calcCarrierPortOfDischarge() {
+		return calcCarrierMainCarriageTransportLeg().map(TransportLeg::getEndLocation).orElse(null);
+	}
 
-    
-    public Location calcPlaceOfReceipt() {
-    	return calcTransactionLocations(x -> !x.getState().isCarrierStatus())
-    	.stream()
-    	.filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
-    	.findFirst()
-    	.orElse(null);
-    }
-    
-    public LocationDate calcPlaceOfReceiptEstimatedDepartureDate() {
-    	Location placeOfReceipt = calcPlaceOfReceipt();
-    	if (placeOfReceipt != null) {
-    		LocationDate date = placeOfReceipt.getLocationDate();
-    		if (date != null && date.getType() == LocationDateType.EstimatedDepartureDate) {
-    			return date; // 36
-    		}
-    	}
-    	return null;
-    }
+	public Optional<TransportLeg> calcCarrierMainCarriageTransportLeg() {
+		return Optional.ofNullable(calcTransportLegs(x -> x.getState().isCarrierStatus()))
+				.orElse(Collections.emptyList())
+				.stream()
+				.filter(x -> x.getStage() == TransportStageType.MainCarriage)
+				.findFirst();
+	}
 
-    
-    public Location calcPlaceOfDelivery() {
-    	return calcTransactionLocations(x -> !x.getState().isCarrierStatus())
-    	.stream()
-    	.filter(x -> x.getLocationType() == LocationType.PlaceOfDelivery)
-    	.findFirst()
-    	.orElse(null);
-    }
-    
-    public LocationDate calcPlaceOfDeliveryEstimatedArrivalDate() {
+	public String calcCarrierVesselName() {
+		return calcCarrierMainCarriageTransportLeg().map(TransportLeg::getVesselName).orElse(null);
+	}
+
+	public String calcCarrierConveyanceNumber() {
+		return calcCarrierMainCarriageTransportLeg().map(TransportLeg::getConveyanceNumber).orElse(null);
+	}
+
+	public String calcVesselName() {
+		return calcMainCarriageTransportLeg().map(TransportLeg::getVesselName).orElse(null);
+	}
+
+	public String calcConveyanceNumber() {
+		return calcMainCarriageTransportLeg().map(TransportLeg::getConveyanceNumber).orElse(null);
+	}
+
+
+	public Location calcPlaceOfReceipt() {
+		return calcTransactionLocations(x -> !x.getState().isCarrierStatus())
+				.stream()
+				.filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
+				.findFirst()
+				.orElse(null);
+	}
+
+	public LocationDate calcPlaceOfReceiptEstimatedDepartureDate() {
+		Location placeOfReceipt = calcPlaceOfReceipt();
+		if (placeOfReceipt != null) {
+			LocationDate date = placeOfReceipt.getLocationDate();
+			if (date != null && date.getType() == LocationDateType.EstimatedDepartureDate) {
+				return date; // 36
+			}
+		}
+		return null;
+	}
+
+
+	public Location calcPlaceOfDelivery() {
+		return calcTransactionLocations(x -> !x.getState().isCarrierStatus())
+				.stream()
+				.filter(x -> x.getLocationType() == LocationType.PlaceOfDelivery)
+				.findFirst()
+				.orElse(null);
+	}
+
+	public LocationDate calcPlaceOfDeliveryEstimatedArrivalDate() {
 		Location placeOfDelivery = calcPlaceOfDelivery();
 		if (placeOfDelivery != null) {
 			LocationDate date = placeOfDelivery.getLocationDate();
@@ -369,5 +369,5 @@ public class Booking {
 			}
 		}
 		return null;
-    }
+	}
 }

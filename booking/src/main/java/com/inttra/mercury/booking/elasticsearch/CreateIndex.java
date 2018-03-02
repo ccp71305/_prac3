@@ -45,8 +45,9 @@ public class CreateIndex extends ConfiguredCommand<BookingConfig> {
     	Thread.sleep(3000); 
     	
     	String mapping;
-		try (InputStream is = getClass().getClassLoader().getResourceAsStream("elasticsearch/mapping.json"); Scanner s = new Scanner(is).useDelimiter("\\A")) {
-			mapping = s.hasNext() ? s.next() : "";
+		try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("elasticsearch/mapping.json"); 
+				Scanner scanner = new Scanner(inputStream).useDelimiter("\\A")) {
+			mapping = scanner.hasNext() ? scanner.next() : "";
 		}
     	
 		client.execute(new PutMapping.Builder(ElasticsearchSupport.INDEX_NAME,
