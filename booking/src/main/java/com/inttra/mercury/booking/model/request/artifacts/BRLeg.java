@@ -6,6 +6,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportMeansType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
@@ -31,7 +32,7 @@ import lombok.NoArgsConstructor;
     "startLocation",
     "endLocation"
 })
-public class BRLeg {
+public class BRLeg implements TransportLeg {
 
     private String sequenceNumber;
     

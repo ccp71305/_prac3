@@ -1,0 +1,84 @@
+{
+    "properties" : {
+	"expiresOn" : { "type" : "date" },
+	"companyIds" : { "type" : "keyword" },
+	"createdDateUtc" : { "type" : "date" },
+	"lastModifiedDateUtc" : { "type" : "date" },
+	"state" : { "type" : "keyword" },
+	"bookerName" : { "type" : "text" },
+	"shipperName" : { "type" : "text" },
+	"forwarderName" : { "type" : "text" },
+	"consigneeName" : { "type" : "text" },
+	"contractPartyName" : { "type" : "text" },
+	"carrierName" : { "type" : "text" },
+	"inttraReferenceNumber" : { "type" : "keyword" },
+	"carrierReferenceNumber" : { "type" : "keyword" },
+	"contractNumber" : { "type" : "keyword" },
+	"shipperReferenceNumbers" : { "type" : "keyword" },
+	"forwarderReferenceNumers" : { "type" : "keyword" },
+	"purchaseOrderNumbers" : { "type" : "keyword" },
+	"billOfLadingNumbers" : { "type" : "keyword" },
+	"tariffNumber" : { "type" : "keyword" },
+	"contractPartyReferenceNumbers" : { "type" : "keyword" },
+	"consigneeReferenceNumbers" : { "type" : "keyword" },
+	"vgmCutoffDate" : { "type" : "date" },
+	"documentationDueDate" : { "type" : "date" },
+	"portOfLoad" : {
+	    "type" : "nested",
+	    "properties" : {
+		"city" : { "type" : "text" },
+		"locationIdentifierType" : { "type" : "keyword" },
+		"identifierValue" : { "type" : "keyword" },
+		"locationResolvedAlias" : { "type" : "keyword" },
+		"locationSystemLiteral" : { "type" : "text" },
+		"locationType" : { "type" : "keyword" },
+		"subdivision" : { "type" : "text" },
+		"countryCodeType" : { "type" : "keyword" },
+		"countryCodeValue" : { "type" : "keyword" },
+		"countryName" : { "type" : "text" }
+	    }
+	},
+	"portOfLoadEstimatedDepartureDate" : { "type" : "date" },
+	"portOfLoadClosingDate" : { "type" : "date" },
+	"portOfDischarge" : {
+	    "type" : "nested",
+	    "properties" : {
+	    }
+	},
+	"portOfDischargeEstimatedArrivalDate" : { "type" : "date" },
+	"carrierPortOfLoad" : {
+	    "type" : "nested",
+	    "properties" : {
+	    }
+	},
+	"carrierPortOfLoadEstimatedDepartureDate" : { "type" : "date" },
+	"carrierPortOfLoadClosingDate" : { "type" : "date" },
+	"carrierPortOfDischarge" : {
+	    "type" : "nested",
+	    "properties" : {
+	    }
+	},
+	"carrierPortOfDischargeEstimatedArrivalDate" : { "type" : "date" },
+	"carrierVesselName" : { "type" : "text" },
+	"carrierConveyanceNumber" : { "type" : "keyword" },
+	"placeOfReceipt" : {
+	    "type" : "nested",
+	    "properties" : {
+	    }
+	},
+	"placeOfReceiptEstimatedDepartureDate" : { "type" : "date" },
+	"placeOfDelivery" : {
+	    "type" : "nested",
+	    "properties" : {
+	    }
+	},
+	"placeOfDeliveryEstimatedArrivalDate" : { "type" : "date" },
+	"parentInttraReferenceNumber" : { "type" : "keyword" },
+	"vesselName" : { "type" : "text" },
+	"conveyanceNumber" : { "type" : "keyword" },
+	"shipmentId" : { "type" : "keyword"  },
+	"lastModifiedBy" : { "type" : "keyword" },
+	"inttraOriginated" : { "type" : "boolean" },
+	"channel" : { "type" : "keyword" }
+    }
+}

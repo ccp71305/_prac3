@@ -1,12 +1,12 @@
 package com.inttra.mercury.booking.networkservices;
 
-import com.google.common.base.Strings;
-import com.google.inject.Inject;
-import com.inttra.mercury.booking.networkservices.NetworkServiceConfig;
-import com.inttra.mercury.booking.networkservices.auth.AuthClient;
-import com.inttra.mercury.booking.networkservices.auth.Token;
-import lombok.extern.slf4j.Slf4j;
+import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
@@ -14,11 +14,12 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
 
-import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
+import com.google.inject.Inject;
+import com.inttra.mercury.booking.networkservices.auth.AuthClient;
+import com.inttra.mercury.booking.networkservices.auth.Token;
+
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class NetworkServiceClient {
@@ -81,7 +82,13 @@ public class NetworkServiceClient {
                                  final WebApplicationException wae,
                                  final String method) {
         final String url = webTarget.getUri().toString();
-        log.error("Exception occurred while calling " + method + " to following service: " + url, wae);
+        if (wae instanceof NotFoundException) {
+        	// don't print a full stack trace for this
+        	log.info("Exception occurred while calling " + method + " to following service: " + url + ": " + wae.getMessage());
+        }
+        else {
+        	log.error("Exception occurred while calling " + method + " to following service: " + url, wae);
+        }
         if (wae.getResponse().getStatus() == 401) {
             // Get new token on auth error.
             authClient.newToken();

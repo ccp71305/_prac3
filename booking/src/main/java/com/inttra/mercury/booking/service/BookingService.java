@@ -129,6 +129,16 @@ public class BookingService {
             detail.setForwarderId(context.getForwarder().getPartyId());
             detail.setForwarderName(context.getForwarder().getPartyName());
         }
+        
+        if (context.getConsignee() != null) {
+        	detail.setConsigneeName(context.getConsignee().getPartyName());
+        	detail.setConsigneeId(context.getConsignee().getPartyId());
+        }
+
+        if (context.getContractParty() != null) {
+        	detail.setContractPartyName(context.getContractParty().getPartyName());
+        	detail.setContractPartyId(context.getContractParty().getPartyId());
+        }
 
         bookingDetailDao.save(detail);
 
@@ -149,7 +159,7 @@ public class BookingService {
 
         Booking booking = new Booking(detail);
 
-        relay.bookingWasCreated(booking, detail);
+        relay.bookingWasCreated(booking);
 
         log.info("Created new booking {} in state {}", booking.getBookingId(), to);
 
@@ -169,7 +179,7 @@ public class BookingService {
                 newBookingDetail(contract, context, to, booking.getBookingId(), booking.getExpiresOn(), a, channel);
         booking.addDetail(detail);
 
-        relay.bookingWasUpdated(booking, detail);
+        relay.bookingWasUpdated(booking);
 
         log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
                 booking.getBookingId(), booking.calcState());

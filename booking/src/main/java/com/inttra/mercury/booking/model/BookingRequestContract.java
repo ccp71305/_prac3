@@ -1,34 +1,37 @@
 package com.inttra.mercury.booking.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
-import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
-import com.inttra.mercury.booking.model.request.artifacts.BRCharge;
-import com.inttra.mercury.booking.model.request.artifacts.BREquipment;
-import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
-import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-
 import java.util.stream.Collectors;
+
 import javax.validation.Valid;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
+import com.inttra.mercury.booking.model.request.artifacts.BRCharge;
+import com.inttra.mercury.booking.model.request.artifacts.BREquipment;
+import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -309,4 +312,19 @@ public class BookingRequestContract implements Contract {
         }
         return null;
     }
+    
+    public List<TransactionReference> calcTransactionReferences() {
+    	return Optional.ofNullable(references)
+    			.orElse(Collections.emptyList())
+    			.stream()
+    			.collect(Collectors.toList());
+    }
+    
+    public List<TransportLeg> calcTrasnportLegs() {
+    	return Optional.ofNullable(transportLegs)
+    	.orElse(Collections.emptyList())
+    	.stream()
+    	.collect(Collectors.toList());
+    }
+
 }

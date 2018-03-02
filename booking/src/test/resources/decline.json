@@ -7,7 +7,7 @@
     "dateFormat": "CCYYMMDD"
   },
   "creationDate": {
-    "dateValue": "20180126",
+    "dateValue": "20180126000000",
     "dateFormat": "CCYYMMDDHHMMSS"
   },
   "inttraReference": "INTTRAREFERENCE_G5tHXHX",
@@ -55,7 +55,7 @@
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_HvbnvTex",
     "locationType": "FirstForeignPortOfAcceptance",
     "locationDate": {
-      "dateValue": "20180126",
+      "dateValue": "201801260000",
       "dateFormat": "CCYYMMDDHHMM",
       "type": "EstimatedArrivalDate"
     }
@@ -207,7 +207,7 @@
     },
     "endLocation": {
       "locationDate": {
-        "dateValue": "20180126",
+        "dateValue": "20180126000000",
         "dateFormat": "CCYYMMDDHHMMSS",
         "type": "EstimatedArrivalDate"
       },
@@ -238,7 +238,7 @@
     "conveyanceNumber": "CONVEYANCENUMBER_Uzvsm2",
     "startLocation": {
       "locationDate": {
-        "dateValue": "20180126",
+        "dateValue": "20180126000000",
         "dateFormat": "CCYYMMDDHHMMSS",
         "type": "EstimatedDepartureDate"
       },
@@ -255,7 +255,7 @@
     },
     "endLocation": {
       "locationDate": {
-        "dateValue": "20180126",
+        "dateValue": "201801260000",
         "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedArrivalDate"
       },
@@ -521,11 +521,11 @@
           "role": "IntermediateStopOff"
         },
         "dates": [{
-          "dateValue": "20180126",
+          "dateValue": "201801260000",
           "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "StopOffPositioningDate"
         }, {
-          "dateValue": "20180126",
+          "dateValue": "201801260000",
           "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "StopOffPositioningDate"
         }
@@ -574,7 +574,7 @@
           "dateFormat": "CCYYMMDD",
           "haulageDateType": "ClosingDate"
         }, {
-          "dateValue": "20180126",
+          "dateValue": "201801260000",
           "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "EstimatedDoorDeliveryDate"
         }
@@ -683,11 +683,11 @@
           "role": "ShipToDoor"
         },
         "dates": [{
-          "dateValue": "20180126",
+          "dateValue": "20180126000000",
           "dateFormat": "CCYYMMDDHHMMSS",
           "haulageDateType": "EmptyPositioningDate"
         }, {
-          "dateValue": "20180126",
+          "dateValue": "20180126000000",
           "dateFormat": "CCYYMMDDHHMMSS",
           "haulageDateType": "EmptyPickupDate"
         }
@@ -732,7 +732,7 @@
           "role": "ShipFromDoor"
         },
         "dates": [{
-          "dateValue": "20180126",
+          "dateValue": "20180126000000",
           "dateFormat": "CCYYMMDDHHMMSS",
           "haulageDateType": "EmptyPositioningDate"
         }, {
