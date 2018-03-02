@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.config;
 
+import com.amazonaws.ClientConfiguration;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.regions.Regions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
@@ -8,6 +9,10 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClient;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClientOptions;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
+import com.amazonaws.services.dynamodbv2.streamsadapter.AmazonDynamoDBStreamsAdapterClient;
+import com.amazonaws.services.kinesis.clientlibrary.lib.worker.InitialPositionInStream;
+import com.amazonaws.services.kinesis.clientlibrary.lib.worker.KinesisClientLibConfiguration;
+import com.amazonaws.services.kinesis.clientlibrary.lib.worker.Worker;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.coreoz.wisp.Job;
@@ -18,6 +23,7 @@ import com.inttra.mercury.cam.GuiceServletModule;
 import com.inttra.mercury.cam.audit.MyBatisAuditModule;
 import com.inttra.mercury.cam.audit.mapper.AuditRepository;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
 import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
 import com.inttra.mercury.module.JestModule;
@@ -29,8 +35,15 @@ import javax.sql.DataSource;
 import java.time.Clock;
 import java.util.EnumSet;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+
+import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.APP_NAME;
+import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.IDLE_TIME_BETWEEN_READS;
+import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.MAX_RECORDS;
+import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.WORKER_ID;
+import static org.apache.commons.lang.StringUtils.isBlank;
 
 public class ContainerAllocationApplicationModule extends AbstractModule {
 
@@ -52,14 +65,15 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         bind(Environment.class).toInstance(environment);
         bind(ObjectMapper.class).toInstance(environment.getObjectMapper());
 
+        DefaultAWSCredentialsProviderChain credentialsProviderChain = new DefaultAWSCredentialsProviderChain();
         final AmazonDynamoDB dynamoDbClient = AmazonDynamoDBClientBuilder.standard()
                 .withRegion(Regions.US_EAST_1)
-                .withCredentials(new DefaultAWSCredentialsProviderChain())
+                .withCredentials(credentialsProviderChain)
                 .build();
 
         final AmazonS3 s3Client = AmazonS3ClientBuilder.standard()
                 .withRegion(Regions.US_EAST_1)
-                .withCredentials(new DefaultAWSCredentialsProviderChain())
+                .withCredentials(credentialsProviderChain)
                 .build();
 
         final AmazonDynamoDBLockClient dynamoDBLockClient = new AmazonDynamoDBLockClient(
@@ -74,6 +88,8 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
 
         DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(dynamoDbClient, prefix);
 
+        ExecutorService executorService = Executors.newCachedThreadPool();
+
         // Reuse mapper for ORM as documented in aws
         DynamoDBMapper mapper = dynamoDbConfig.createMapper();
         bind(AmazonDynamoDB.class).toInstance(dynamoDbClient);
@@ -82,7 +98,8 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         bind(AmazonS3.class).toInstance(s3Client);
         bind(DynamoDBMapper.class).toInstance(mapper);
         bind(AmazonDynamoDBLockClient.class).toInstance(dynamoDBLockClient);
-        bind(Executor.class).toInstance(Executors.newCachedThreadPool());
+        bind(Executor.class).toInstance(executorService);
+        bind(ExecutorService.class).toInstance(executorService);
         bind(Clock.class).toInstance(Clock.systemUTC());
 
         BookingNoticePollerConfig bookingNoticePollerConfig = config.getBookingNoticePollerConfig();
@@ -102,6 +119,26 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
 
         environment.servlets().addFilter("guice-filter", GuiceFilter.class)
                 .addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), true, "*");
+
+        bindDynamoStreamWorker(credentialsProviderChain, dynamoDbConfig);
+    }
+
+    private void bindDynamoStreamWorker(DefaultAWSCredentialsProviderChain credentialsProviderChain, DynamoDbConfig dynamoDbConfig) {
+        String tableName = dynamoDbConfig.getTableName(Customer.class);
+        String latestStreamArn = dynamoDbConfig.getClient().describeTable(tableName)
+                .getTable().getLatestStreamArn();
+
+        if (isBlank(latestStreamArn)) {
+            throw new RuntimeException("Unable to start application without stream enabled: " + tableName);
+        }
+
+        bind(AmazonDynamoDBStreamsAdapterClient.class).toInstance(new AmazonDynamoDBStreamsAdapterClient(credentialsProviderChain, new ClientConfiguration()));
+        bind(KinesisClientLibConfiguration.class).toInstance(new KinesisClientLibConfiguration(APP_NAME, latestStreamArn, credentialsProviderChain, WORKER_ID)
+                .withMaxRecords(MAX_RECORDS)
+                .withIdleTimeBetweenReadsInMillis(IDLE_TIME_BETWEEN_READS)
+                .withInitialPositionInStream(InitialPositionInStream.TRIM_HORIZON));
+
+        bind(Worker.class).toProvider(CustomerStreamWorkerProvider.class).asEagerSingleton();
     }
 
     private void bindRedshiftDatasource() {
@@ -125,5 +162,4 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
             });
         }
     }
-
 }

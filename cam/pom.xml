@@ -118,6 +118,11 @@
             <version>2.0.0</version>
         </dependency>
         <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>dynamodb-streams-kinesis-adapter</artifactId>
+            <version>1.2.2</version>
+        </dependency>
+        <dependency>
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
             <version>3.8.0</version>
@@ -127,6 +132,12 @@
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <version>${h2.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.jayway.awaitility</groupId>
+            <artifactId>awaitility</artifactId>
+            <version>1.7.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -315,7 +326,7 @@
                 <configuration>
                     <excludedGroups>com.inttra.mercury.base.IntegrationTest</excludedGroups>
                     <excludes>
-                        <exclude>**/CustomerFunctionalTest.java</exclude>
+                        <exclude>**/CustomerSearchFunctionalTest.java</exclude>
                         <exclude>**/ElasticSearchRepositoryTest.java</exclude>
                     </excludes>
                 </configuration>

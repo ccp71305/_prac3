@@ -50,7 +50,7 @@ public abstract class TestDataContext {
     public final LocalDynamoDBCreationRule dynamoDB = new LocalDynamoDBCreationRule();
     protected final DynamoDBMapper dbMapper = createDynamoDBMapper();
 
-    protected AllocationDao allocationDao = new AllocationDao(dbMapper, dynamoDB.getDynamoDB() , dynamoDB.getDynamoDbConfig());
+    protected AllocationDao allocationDao = new AllocationDao(dbMapper, dynamoDB.getDynamoDB(), dynamoDB.getDynamoDbConfig());
     protected ForecastDao forecastDao = new ForecastDao(dbMapper, allocationDao);
     protected SupplyDao supplyDao = new SupplyDao(dbMapper, allocationDao);
     protected ContractDao contractDao = new ContractDao(dbMapper);
@@ -72,7 +72,7 @@ public abstract class TestDataContext {
     private NetworkParticipantResourceStubs networkParticipantResourceStubs = new NetworkParticipantResourceStubs();
 
     private Injector createDependencyInjector() {
-        GuiceTestModule mainModule = new GuiceTestModule(user, dbMapper, dynamoDB.getDynamoDB(), dynamoDB.getDynamoDbConfig());
+        GuiceTestModule mainModule = new GuiceTestModule(user, dbMapper, dynamoDB);
 
         AbstractModule additionalModulesWrapper = new AbstractModule() {
             @Override

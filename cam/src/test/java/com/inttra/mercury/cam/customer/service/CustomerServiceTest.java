@@ -245,8 +245,6 @@ public class CustomerServiceTest {
 
         //then
         verify(customerDao).delete(customerId);
-        verify(elasticSearchRepository).delete(ElasticSearchIndex.CUSTOMER.getIndexName(),
-                ElasticSearchIndex.CUSTOMER.getIndexType(), customerId);
     }
 
     @Test

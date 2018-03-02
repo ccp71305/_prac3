@@ -2,7 +2,7 @@
   "address": {
     "city": "Lindisfarne",
     "country": "USA",
-    "geoLocationId": 198887,
+    "geoLocationId": 1,
     "postalCode": "90219",
     "street1": "386 Conselyea Street",
     "subdivision": "Louisiana"
@@ -17,7 +17,7 @@
   "customerKey": "get_customer_by_key_source",
   "globalManagingParticipantId": 190,
   "globalParent": false,
-  "managingParticipantId": 100,
+  "managingParticipantId": 190,
   "managingParticipantName": "TEST me",
   "name": "ILNY1",
   "version": 1

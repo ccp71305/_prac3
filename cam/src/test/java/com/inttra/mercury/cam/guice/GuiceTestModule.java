@@ -1,7 +1,12 @@
 package com.inttra.mercury.cam.guice;
 
+import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBStreams;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
+import com.amazonaws.services.dynamodbv2.streamsadapter.AmazonDynamoDBStreamsAdapterClient;
+import com.amazonaws.services.kinesis.clientlibrary.lib.worker.InitialPositionInStream;
+import com.amazonaws.services.kinesis.clientlibrary.lib.worker.KinesisClientLibConfiguration;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.Options;
 import com.google.common.collect.ImmutableMap;
@@ -11,9 +16,11 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.MutableClock;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
+import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.core.service.external.AuthClient;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 import org.mockito.Mock;
@@ -27,8 +34,13 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.APP_NAME;
+import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.IDLE_TIME_BETWEEN_READS;
+import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.MAX_RECORDS;
+import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.WORKER_ID;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 
@@ -50,18 +62,24 @@ public class GuiceTestModule extends AbstractModule {
     private final DynamoDBMapper dbMapper;
     private final DynamoDB dynamoDB;
     private final DynamoDbConfig dynamoDbConfig;
+    private final AmazonDynamoDBStreams dynamoStreams;
 
-    public GuiceTestModule(User currentUser, DynamoDBMapper dbMapper, DynamoDB dynamoDB, DynamoDbConfig dynamoDbConfig) {
+    public GuiceTestModule(User currentUser,
+                           DynamoDBMapper dbMapper,
+                           LocalDynamoDBCreationRule dynamoDBCreationRule) {
         MockitoAnnotations.initMocks(this);
         this.currentUser = currentUser;
         this.dbMapper = dbMapper;
-        this.dynamoDB = dynamoDB;
-        this.dynamoDbConfig = dynamoDbConfig;
+        this.dynamoDB = dynamoDBCreationRule.getDynamoDB();
+        this.dynamoDbConfig = dynamoDBCreationRule.getDynamoDbConfig();
+        this.dynamoStreams = dynamoDBCreationRule.getAmazonDynamoDBStreams();
     }
 
     @Override
     protected void configure() {
-        bind(Executor.class).toInstance(Executors.newCachedThreadPool());
+        ExecutorService executorService = Executors.newCachedThreadPool();
+        bind(Executor.class).toInstance(executorService);
+        bind(ExecutorService.class).toInstance(executorService);
         bind(InttraSecurityContext.class).toInstance(new InttraSecurityContext(() -> currentUser));
         bind(DynamoDBMapper.class).toInstance(dbMapper);
         bind(MutableClock.class).toInstance(clock);
@@ -75,7 +93,22 @@ public class GuiceTestModule extends AbstractModule {
 
         given(authClientMock.getToken()).willReturn(new Token());
 
+        bindDynamoStreamWorker();
+
         initMockServer();
+    }
+
+    private void bindDynamoStreamWorker() {
+        String tableName = dynamoDbConfig.getTableName(Customer.class);
+        String latestStreamArn = dynamoDbConfig.getClient().describeTable(tableName)
+                .getTable().getLatestStreamArn();
+
+        bind(AmazonDynamoDBStreamsAdapterClient.class).toInstance(new AmazonDynamoDBStreamsAdapterClient(dynamoStreams));
+        bind(KinesisClientLibConfiguration.class).toInstance(new KinesisClientLibConfiguration(APP_NAME, latestStreamArn, new DefaultAWSCredentialsProviderChain(), WORKER_ID)
+                .withRegionName(null)
+                .withMaxRecords(MAX_RECORDS)
+                .withIdleTimeBetweenReadsInMillis(IDLE_TIME_BETWEEN_READS)
+                .withInitialPositionInStream(InitialPositionInStream.TRIM_HORIZON));
     }
 
     private void initMockServer() {

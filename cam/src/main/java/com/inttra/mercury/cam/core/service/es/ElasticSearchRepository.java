@@ -152,7 +152,7 @@ public class ElasticSearchRepository {
             DocumentResult result = (DocumentResult) retryer.call(() -> jestClient.execute(index));
             if (!result.isSucceeded()) {
                 log.error(result.getErrorMessage());
-                throw new UnableToDeleteException();
+                throw new UnableToDeleteException(result.getResponseCode());
             }
         } catch (RetryException e) {
             log.error("Unable to delete document after several attempts.", e);
@@ -163,12 +163,25 @@ public class ElasticSearchRepository {
         }
     }
 
-    private static class UnableToIndexDocumentException extends RuntimeException {
+    public static class UnableToIndexDocumentException extends RuntimeException {
     }
 
-    private static class UnableToPerformSearchException extends RuntimeException {
+    public static class UnableToPerformSearchException extends RuntimeException {
     }
 
-    private static class UnableToDeleteException extends RuntimeException {
+    public static class UnableToDeleteException extends RuntimeException {
+        private final int responseCode;
+
+        public UnableToDeleteException() {
+            this(0);
+        }
+
+        public UnableToDeleteException(int responseCode) {
+            this.responseCode = responseCode;
+        }
+
+        public int getResponseCode() {
+            return responseCode;
+        }
     }
 }

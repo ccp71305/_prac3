@@ -168,6 +168,28 @@ public class CustomerService {
         return customerDao.findByKeys(customerKeys);
     }
 
+    public void deleteCustomer(String customerKey) {
+        if (isDeletable(customerKey)) {
+            customerDao.delete(customerKey);
+        }
+    }
+
+    public CustomerAssociations getAssociations(String customerKey) {
+        Optional<Customer> customerOptional = customerDao.findOne(customerKey);
+
+        customerOptional = customerOptional
+                .filter(this::managedByCurrentUser);
+
+        if (!customerOptional.isPresent()) {
+            throw new CustomerNotFoundException("Customer does not exist");
+        }
+
+        boolean hasChildren = customerDao.hasChildren(customerKey);
+        boolean hasReferences = customerReferenceDao.hasReferences(customerKey);
+
+        return new CustomerAssociations(hasChildren, hasReferences);
+    }
+
     private void checkAliasDoesNotExist(Integer globalParticipantId, String alias) {
         String aliasKey = Customer.createAliasKey(globalParticipantId, alias);
         Optional<Customer> aliasedCustomer = customerDao.findByAlias(aliasKey);
@@ -223,30 +245,6 @@ public class CustomerService {
 
         return userGlobalParticipantId.isPresent()
                 && Objects.equals(customer.getGlobalManagingParticipantId(), userGlobalParticipantId.get());
-    }
-
-    public void deleteCustomer(String customerKey) {
-        if (isDeletable(customerKey)) {
-            customerDao.delete(customerKey);
-            elasticSearchRepository.delete(ElasticSearchIndex.CUSTOMER.getIndexName(),
-                    ElasticSearchIndex.CUSTOMER.getIndexType(), customerKey);
-        }
-    }
-
-    public CustomerAssociations getAssociations(String customerKey) {
-        Optional<Customer> customerOptional = customerDao.findOne(customerKey);
-
-        customerOptional = customerOptional
-                .filter(this::managedByCurrentUser);
-
-        if (!customerOptional.isPresent()) {
-            throw new CustomerNotFoundException("Customer does not exist");
-        }
-
-        boolean hasChildren = customerDao.hasChildren(customerKey);
-        boolean hasReferences = customerReferenceDao.hasReferences(customerKey);
-
-        return new CustomerAssociations(hasChildren, hasReferences);
     }
 
     public static class CannotAddCustomerException extends RuntimeException {
