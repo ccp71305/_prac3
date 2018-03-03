@@ -1,10 +1,12 @@
 package com.inttra.mercury.oceanschedules.process.common.networkservices.geography;
 
+import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.ServiceCache;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.model.Alias;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Country;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
@@ -29,6 +31,7 @@ public class GeographyService {
     private final ServiceDefinition geoDefinition;
     private final ServiceDefinition geoAliasDefinition;
     private final ServiceDefinition countryDefinition;
+    private final ServiceCache<String, Geography> locationCodeToGeographyCache;
 
     @Inject
     public GeographyService(@Named(GEO_SERVICE_KEY) final ServiceDefinition geoDefinition,
@@ -39,17 +42,13 @@ public class GeographyService {
         this.geoDefinition = geoDefinition;
         this.geoAliasDefinition = geoAliasDefinition;
         this.countryDefinition = countryDefinition;
+        this.locationCodeToGeographyCache = new ServiceCache<>(createCacheLoaderForLocationCodeToGeographyCache());
     }
 
     @ExternalCall
     public Optional<Geography> getByLocationCode(String code) {
-        final List<Geography> geography = client.get(geoDefinition.getUri() + "/" + code, null, new GenericType<List<Geography>>(){});
-
-        if (geography == null || geography.isEmpty()) {
-            return Optional.empty();
-        } else {
-            return Optional.ofNullable(geography.get(0));
-        }
+        // if absent then trigger cache loader to load from geography service
+        return locationCodeToGeographyCache.getValue(code);
     }
 
     @ExternalCall
@@ -82,5 +81,20 @@ public class GeographyService {
     public Optional<Geography> getGeographyById(Integer id) {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
         return Optional.ofNullable(client.get(geoDefinition.getUri() + "/" + id, params, Geography.class));
+    }
+
+    private CacheLoader<String, Optional<Geography>> createCacheLoaderForLocationCodeToGeographyCache() {
+        return new CacheLoader<String, Optional<Geography>>() {
+            @Override
+            public Optional<Geography> load(final String code) throws Exception {
+                final List<Geography> geography = client.get(geoDefinition.getUri() + "/" + code, null, new GenericType<List<Geography>>(){});
+
+                if (geography == null || geography.isEmpty()) {
+                    return Optional.empty();
+                } else {
+                    return Optional.ofNullable(geography.get(0));
+                }
+            }
+        };
     }
 }

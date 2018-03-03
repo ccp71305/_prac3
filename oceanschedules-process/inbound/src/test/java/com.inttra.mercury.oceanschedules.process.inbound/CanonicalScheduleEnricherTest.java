@@ -1,16 +1,27 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
+import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.util.List;
 
 @RunWith(JMockit.class)
 public class CanonicalScheduleEnricherTest {
+
+    private EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver;
+
+    @Before
+    public void setUp() {
+        edifactCanonicalScheduleResolver = new EdifactCanonicalScheduleResolver(Mockito.mock(NetworkParticipantServiceImpl.class), Mockito.mock(GeographyService.class));
+    }
 
     @Test
     public void testServiceNameEnricherSuccess() throws IOException{
@@ -25,8 +36,8 @@ public class CanonicalScheduleEnricherTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -41,7 +52,7 @@ public class CanonicalScheduleEnricherTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -63,7 +74,7 @@ public class CanonicalScheduleEnricherTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -85,7 +96,8 @@ public class CanonicalScheduleEnricherTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
         Assert.assertEquals("Expected Service Name length to be 60",60,canonicalScheduleList.get(0).getServiceName().length());
     }
 
@@ -102,8 +114,8 @@ public class CanonicalScheduleEnricherTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -118,7 +130,7 @@ public class CanonicalScheduleEnricherTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -140,7 +152,7 @@ public class CanonicalScheduleEnricherTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -162,7 +174,8 @@ public class CanonicalScheduleEnricherTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
         Assert.assertEquals("Expected Vessel Name to be TO BE DECIDED","TO BE DECIDED",canonicalScheduleList.get(0).getVesselName());
     }
 
@@ -179,8 +192,8 @@ public class CanonicalScheduleEnricherTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"\",\n" +
@@ -195,7 +208,7 @@ public class CanonicalScheduleEnricherTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -217,7 +230,7 @@ public class CanonicalScheduleEnricherTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -239,7 +252,8 @@ public class CanonicalScheduleEnricherTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
         Assert.assertEquals("Expected Lloyds Number to be 9999999","9999999",canonicalScheduleList.get(0).getLloydsNumber());
     }
 }

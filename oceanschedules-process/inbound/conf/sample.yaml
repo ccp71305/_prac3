@@ -42,6 +42,8 @@ serviceDefinitions:
     clientSecret: ${awsps:/inttra/int/cam/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://api-alpha.inttra.com
+  - name: network-participants
+    uri: https://api-alpha.inttra.com/network/reference/participants
   - name: geography
     uri: https://api-alpha.inttra.com/network/reference/geography
   - name: geography-alias

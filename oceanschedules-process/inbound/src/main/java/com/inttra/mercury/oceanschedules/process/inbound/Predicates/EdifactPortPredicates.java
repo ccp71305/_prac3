@@ -19,6 +19,7 @@ public class EdifactPortPredicates {
         List<Predicate<Port>> predicateList = new ArrayList<>();
         predicateList.add(isPortTypePresent());
         predicateList.add(isUnLocCodePresent());
+        predicateList.add(isLocationIdPresent());
         predicateList.add(isDatePresent());
         predicateList.add(isPortTypeValid());
         return predicateList.stream().reduce(Predicate::and).orElse(p -> false);
@@ -34,6 +35,10 @@ public class EdifactPortPredicates {
 
     private static Predicate<Port> isUnLocCodePresent() {
         return p -> !Strings.isNullOrEmpty(p.getUnLocCode());
+    }
+
+    private static Predicate<Port> isLocationIdPresent() {
+        return p -> p.getLocationId() != null;
     }
 
     private static Predicate<Port> isDatePresent() {
