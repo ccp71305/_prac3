@@ -2,13 +2,17 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.util.List;
@@ -20,8 +24,15 @@ public class JsonMapperTest {
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
 
+    private EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver;
+
+    @Before
+    public void setUp() {
+        edifactCanonicalScheduleResolver = new EdifactCanonicalScheduleResolver(Mockito.mock(NetworkParticipantServiceImpl.class), Mockito.mock(GeographyService.class));
+    }
+
     @Test
-    public void testGetCanonicalObjectSuccess() throws IOException{
+    public void testGetCanonicalObjectSuccess() throws IOException {
         System.out.println("testGetCanonicalObjectSuccess");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -33,8 +44,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -49,7 +60,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -71,7 +82,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -93,12 +104,14 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
-        Assert.assertEquals("Expected Schedule Object to be returned",1, canonicalScheduleList.size());
+
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
+        Assert.assertEquals("Expected Schedule Object to be returned", 1, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetCanonicalObjectInterchangeDateFailure() throws IOException{
+    public void testGetCanonicalObjectInterchangeDateFailure() throws IOException {
         System.out.println("testGetCanonicalObjectInterchangeDateFailure");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -110,8 +123,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -126,7 +139,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -148,7 +161,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -170,12 +183,13 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
-        Assert.assertEquals("Expected Schedule Object to be Empty",0,canonicalScheduleList.size());
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
+        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetCanonicalObjectActionTypeFailure() throws IOException{
+    public void testGetCanonicalObjectActionTypeFailure() throws IOException {
         System.out.println("testGetCanonicalObjectActionTypeFailure");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -187,8 +201,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -203,7 +217,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -225,7 +239,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -247,12 +261,13 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
-        Assert.assertEquals("Expected Schedule Object to be Empty",0,canonicalScheduleList.size());
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
+        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetCanonicalObjectScacCodeFailure() throws IOException{
+    public void testGetCanonicalObjectScacCodeFailure() throws IOException {
         System.out.println("testGetCanonicalObjectScacCodeFailure");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -280,7 +295,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -302,7 +317,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -324,12 +339,13 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
-        Assert.assertEquals("Expected Schedule Object to be Empty",0,canonicalScheduleList.size());
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
+        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetCanonicalObjectConveyanceReferenceNummberFailure() throws IOException{
+    public void testGetCanonicalObjectConveyanceReferenceNummberFailure() throws IOException {
         System.out.println("testGetCanonicalObjectConveyanceReferenceNummberFailure");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -341,8 +357,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -357,7 +373,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -379,7 +395,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -401,12 +417,13 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
-        Assert.assertEquals("Expected Schedule Object to be Empty",0,canonicalScheduleList.size());
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
+        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetCanonicalObjectVoyageNumberFailure() throws IOException{
+    public void testGetCanonicalObjectVoyageNumberFailure() throws IOException {
         System.out.println("testGetCanonicalObjectVoyageNumberFailure");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -418,8 +435,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -434,7 +451,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -456,7 +473,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -478,12 +495,13 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
-        Assert.assertEquals("Expected Schedule Object to be Empty",0,canonicalScheduleList.size());
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
+        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetCanonicalObjectServiceNameFailure() throws IOException{
+    public void testGetCanonicalObjectServiceNameFailure() throws IOException {
         System.out.println("testGetCanonicalObjectServiceNameFailure");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -495,8 +513,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -511,7 +529,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -533,7 +551,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -555,12 +573,13 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
-        Assert.assertEquals("Expected Schedule Object to be Empty",0,canonicalScheduleList.size());
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
+        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetCanonicalObjectOriginDeparturePortFailure() throws IOException{
+    public void testGetCanonicalObjectOriginDeparturePortFailure() throws IOException {
         System.out.println("testGetCanonicalObjectOriginDeparturePortFailure");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -572,8 +591,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -588,7 +607,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -610,7 +629,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -632,12 +651,13 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
-        Assert.assertEquals("Expected Schedule Object to be Empty",0,canonicalScheduleList.size());
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
+        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetPortObjectSuccess() throws IOException{
+    public void testGetPortObjectSuccess() throws IOException {
         System.out.println("testGetPortObjectSuccess");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -649,8 +669,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -665,7 +685,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -687,7 +707,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -709,13 +729,14 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
         List<Port> ports = canonicalScheduleList.get(0).getPorts();
-        Assert.assertEquals("Expected Port Object size to be 2",2,ports.size());
+        Assert.assertEquals("Expected Port Object size to be 2", 2, ports.size());
     }
 
     @Test
-    public void testGetPortObjectPortTypeFailure() throws IOException{
+    public void testGetPortObjectPortTypeFailure() throws IOException {
         System.out.println("testGetPortObjectPortTypeFailure");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -727,8 +748,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -743,7 +764,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -765,7 +786,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -787,7 +808,7 @@ public class JsonMapperTest {
                 "}," +
                 "{\"portType\": \"90\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -809,13 +830,14 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
         List<Port> ports = canonicalScheduleList.get(0).getPorts();
-        Assert.assertEquals("Expected Port Object size to be 2",2,ports.size());
+        Assert.assertEquals("Expected Port Object size to be 2", 2, ports.size());
     }
 
     @Test
-    public void testGetPortObjectUnLocCodeFailure() throws IOException{
+    public void testGetPortObjectUnLocCodeFailure() throws IOException {
         System.out.println("testGetPortObjectUnLocCodeFailure");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -827,8 +849,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -843,7 +865,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -865,7 +887,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -909,13 +931,14 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
         List<Port> ports = canonicalScheduleList.get(0).getPorts();
-        Assert.assertEquals("Expected Port Object size to be 2",2,ports.size());
+        Assert.assertEquals("Expected Port Object size to be 2", 2, ports.size());
     }
 
     @Test
-    public void testGetPortObjectDateFailure() throws IOException{
+    public void testGetPortObjectDateFailure() throws IOException {
         System.out.println("testGetPortObjectDateFailure");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -927,8 +950,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -943,7 +966,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -965,7 +988,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -987,7 +1010,7 @@ public class JsonMapperTest {
                 "}," +
                 "{\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1009,13 +1032,14 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = JsonMapper.getCanonicalObject(responseString);
+        JsonMapper jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
+        List<CanonicalSchedule> canonicalScheduleList = jsonMapper.getCanonicalObject(responseString);
         List<Port> ports = canonicalScheduleList.get(0).getPorts();
-        Assert.assertEquals("Expected Port Object size to be 2",2,ports.size());
+        Assert.assertEquals("Expected Port Object size to be 2", 2, ports.size());
     }
 
     @Test
-    public void testCanonicalObjectMappingSuccess() throws IOException{
+    public void testCanonicalObjectMappingSuccess() throws IOException {
         System.out.println("testCanonicalObjectMappingSuccess");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -1027,8 +1051,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -1043,7 +1067,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1065,7 +1089,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1089,11 +1113,11 @@ public class JsonMapperTest {
                 "}";
         CanonicalScheduleWrapper canonicalScheduleWrapper = OBJECT_MAPPER.readValue(responseString, CanonicalScheduleWrapper.class);
         List<CanonicalSchedule> canonicalSchedules = canonicalScheduleWrapper.getSchedule();
-        Assert.assertEquals("Expected Schedule Object to be returned",1, canonicalSchedules.size());
+        Assert.assertEquals("Expected Schedule Object to be returned", 1, canonicalSchedules.size());
     }
 
     @Test
-    public void testInterchangeTimestampMappingSuccess() throws IOException{
+    public void testInterchangeTimestampMappingSuccess() throws IOException {
         System.out.println("testInterchangeTimestampMappingSuccess");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -1105,8 +1129,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -1121,7 +1145,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1143,7 +1167,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1171,7 +1195,7 @@ public class JsonMapperTest {
     }
 
     @Test
-    public void testInterchangeTimestampValueSuccess() throws IOException{
+    public void testInterchangeTimestampValueSuccess() throws IOException {
         System.out.println("testInterchangeTimestampValueSuccess");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -1183,8 +1207,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -1199,7 +1223,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1221,7 +1245,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1245,11 +1269,11 @@ public class JsonMapperTest {
                 "}";
         CanonicalScheduleWrapper canonicalScheduleWrapper = OBJECT_MAPPER.readValue(responseString, CanonicalScheduleWrapper.class);
         List<CanonicalSchedule> canonicalSchedules = canonicalScheduleWrapper.getSchedule();
-        Assert.assertEquals("Expected Interchange Timestamp to be 2018-01-11T06:14","2018-01-11T06:14", canonicalSchedules.get(0).getInterchangeTimestamp().toString());
+        Assert.assertEquals("Expected Interchange Timestamp to be 2018-01-11T06:14", "2018-01-11T06:14", canonicalSchedules.get(0).getInterchangeTimestamp().toString());
     }
 
     @Test
-    public void testDocumentTimestampMappingSuccess() throws IOException{
+    public void testDocumentTimestampMappingSuccess() throws IOException {
         System.out.println("testDocumentTimestampMappingSuccess");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -1261,8 +1285,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -1277,7 +1301,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1299,7 +1323,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1327,7 +1351,7 @@ public class JsonMapperTest {
     }
 
     @Test
-    public void testArrivalDateMappingSuccess() throws IOException{
+    public void testArrivalDateMappingSuccess() throws IOException {
         System.out.println("testArrivalDateMappingSuccess");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -1339,8 +1363,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -1355,7 +1379,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1377,7 +1401,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1406,7 +1430,7 @@ public class JsonMapperTest {
     }
 
     @Test
-    public void testDepartureDateMappingSuccess() throws IOException{
+    public void testDepartureDateMappingSuccess() throws IOException {
         System.out.println("testDepartureDateMappingSuccess");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -1418,8 +1442,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -1434,7 +1458,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1456,7 +1480,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1485,7 +1509,7 @@ public class JsonMapperTest {
     }
 
     @Test
-    public void testActualArrivalIndicatorMappingSuccess() throws IOException{
+    public void testActualArrivalIndicatorMappingSuccess() throws IOException {
         System.out.println("testActualArrivalIndicatorMappingSuccess");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -1497,8 +1521,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -1513,7 +1537,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1535,7 +1559,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1564,7 +1588,7 @@ public class JsonMapperTest {
     }
 
     @Test
-    public void testActualDepartureIndicatorMappingSuccess() throws IOException{
+    public void testActualDepartureIndicatorMappingSuccess() throws IOException {
         System.out.println("testActualDepartureIndicatorMappingSuccess");
         String responseString = "{\n" +
                 "\"schedule\": [{\n" +
@@ -1576,8 +1600,8 @@ public class JsonMapperTest {
                 "},\n" +
                 "\"documentTimestamp\": \"\",\n" +
                 "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"\",\n" +
-                "\"carrierId\": \"\",\n" +
+                "\"networkParticipantId\": \"1\",\n" +
+                "\"carrierId\": \"1\",\n" +
                 "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
                 "\"vesselOwner\": \"SUDU\",\n" +
                 "\"lloydsNumber\": \"9260902\",\n" +
@@ -1592,7 +1616,7 @@ public class JsonMapperTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"SEATTLE WA US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
@@ -1614,7 +1638,7 @@ public class JsonMapperTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"\",\n" +
+                "\"locationId\": \"1\",\n" +
                 "\"name\": \"DENVER CO US\",\n" +
                 "\"departureDate\": \"\",\n" +
                 "\"actualDepartureIndicator\": \"\",\n" +
