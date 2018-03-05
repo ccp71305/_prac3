@@ -14,6 +14,8 @@ import com.inttra.mercury.booking.inbound.confirmation.types.BCSplitReason;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
@@ -26,6 +28,7 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -90,22 +93,6 @@ public class DeclineMessage implements Contract {
     @JsonProperty
     @Valid
     private MoveType moveType;
-
-    @JsonProperty
-    private Boolean splitIndicator;
-
-    @JsonProperty
-    @Valid
-    private BCSplitReason splitReason;
-
-    @JsonProperty
-    private String splitSpecifics;
-
-    @JsonProperty
-    private String splitDescription;
-
-    @JsonProperty
-    private String splitParentInttraReference;
 
     @JsonProperty
     @Valid
@@ -326,5 +313,21 @@ public class DeclineMessage implements Contract {
         );
 
         return resultParty;
+    }
+
+    @Override
+    public List<TransactionReference> calcTransactionReferences() {
+        return Optional.ofNullable(references)
+            .orElse(Collections.emptyList())
+            .stream()
+            .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<TransportLeg> calcTrasnportLegs() {
+        return Optional.ofNullable(transportLegs)
+            .orElse(Collections.emptyList())
+            .stream()
+            .collect(Collectors.toList());
     }
 }
