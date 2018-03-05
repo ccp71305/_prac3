@@ -9,6 +9,7 @@ import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
+import com.inttra.mercury.database.DynamoDBModule;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
 import com.inttra.mercury.packagetype.resources.PackageTypeResource;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -52,6 +53,7 @@ import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResourc
 import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
+import com.inttra.mercury.util.CollectionSupport;
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.servlets.tasks.Task;
 
@@ -130,8 +132,11 @@ public class NetworkServices {
                 .resources(resourceList)
                 .tasks(taskList)
                 .moduleGenerator(JestModule::generator)
-                .moduleGenerator(
-                        (c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
+                .moduleGenerators(
+                    CollectionSupport.list(
+                        (c, e) -> new MyBatisConfigModule<>(c, e, myBatisMapperClasses),
+                        (c, e) -> new DynamoDBModule(c, e)
+                    )
                 )
                 .bundle(new AssetsBundle("/auth/login", "/login", "login.html"))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))

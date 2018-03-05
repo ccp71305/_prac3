@@ -27,6 +27,8 @@ public class ApplicationConfiguration extends Configuration {
     @JsonProperty
     private List<ServiceDefinition> serviceDefinitions;
 
+    private String dynamoDBPrefix;
+
     @JsonProperty("jerseyClient")
     public JerseyClientConfiguration getJerseyClientConfiguration() {
         return jerseyClient;
@@ -84,4 +86,11 @@ public class ApplicationConfiguration extends Configuration {
         this.partnerDetails = partnerDetails;
     }
 
+    public String getDynamoDBPrefix() {
+        return dynamoDBPrefix;
+    }
+
+    public void setDynamoDBPrefix(String dynamoDBPrefix) {
+        this.dynamoDBPrefix = dynamoDBPrefix;
+    }
 }
