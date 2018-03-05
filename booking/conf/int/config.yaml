@@ -90,12 +90,12 @@ dynamoDbConfig:
   environment: inttra_int_booking
 
 elasticsearchConfig:
-  endpointUrl: http://localhost:9200
-  #numberOfShards: 3
-  #numberOfReplicas: 1
+  endpointUrl: https://search-inttra-int-es-bk-search-nbigubh4436bqk67srjemj25uu.us-east-1.es.amazonaws.com
+  numberOfShards: 3
+  numberOfReplicas: 1
 
   # set this to explicity specify a signing region when running in AWS
-  #region: us-east-1
+  region: us-east-1
   
   # set these only when running Elasticsearch locally
   #username: elastic
