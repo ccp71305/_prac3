@@ -39,7 +39,7 @@ public class BookingService {
     private BookingEventRelay relay;
     private ValidationService validationService;
     private OutboundService outboundService;
-    private ThreadLocal<IdGenerator> threadLocalId;
+    private IdGenerator idGenerator;
 
     @Inject
     public BookingService(
@@ -47,13 +47,14 @@ public class BookingService {
             BookingLocator bookingLocator,
             BookingEventRelay relay,
             ValidationService validationService,
-            OutboundService outboundService, IdGenerator idGenerator) {
+            OutboundService outboundService,
+            IdGenerator idGenerator) {
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
         this.relay = relay;
         this.validationService = validationService;
         this.outboundService = outboundService;
-        this.threadLocalId = new ThreadLocal<>();
+        this.idGenerator = new IdGenerator();
     }
 
     /**
@@ -67,12 +68,8 @@ public class BookingService {
     /**
      * Generate a new booking ID as a 25 character hex string as "16282-161441519-358590514".
      */
-    public String calcBookingId() throws Exception {
-        IdGenerator idGenerator = this.threadLocalId.get();
-        if(idGenerator == null) {
-            this.threadLocalId.set(new IdGenerator());
-        }
-        return idGenerator.generateNextId();
+    public String calcBookingId() {
+        return idGenerator.getBits();
     }
 
     Audit newAudit(InttraPrincipal actor) {

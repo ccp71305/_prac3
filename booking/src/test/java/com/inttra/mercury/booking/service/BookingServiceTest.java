@@ -557,8 +557,8 @@ public class BookingServiceTest {
     @Test
     public void testIdGenerator() throws Exception {
         int i = 0;
-        while(i < 1000) {
-      System.out.println(idGenerator.generateNextId());
+        while(i < 10) {
+        System.out.println(idGenerator.getBits());
             i++;
         }
     }
