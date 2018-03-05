@@ -53,7 +53,6 @@ import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResourc
 import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
-import com.inttra.mercury.util.CollectionSupport;
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.servlets.tasks.Task;
 
@@ -132,12 +131,8 @@ public class NetworkServices {
                 .resources(resourceList)
                 .tasks(taskList)
                 .moduleGenerator(JestModule::generator)
-                .moduleGenerators(
-                    CollectionSupport.list(
-                        (c, e) -> new MyBatisConfigModule<>(c, e, myBatisMapperClasses),
-                        (c, e) -> new DynamoDBModule(c, e)
-                    )
-                )
+                .moduleGenerator((c, e) -> new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
+                .moduleGenerator(DynamoDBModule::new)
                 .bundle(new AssetsBundle("/auth/login", "/login", "login.html"))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
                 .build();
