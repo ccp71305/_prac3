@@ -14,6 +14,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.Size;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -21,6 +22,7 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class TransactionParty implements Party{
 
     @JsonProperty

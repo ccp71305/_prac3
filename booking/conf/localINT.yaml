@@ -88,8 +88,8 @@ elasticsearchConfig:
   #password: changeme
 
 
-transformerRouterConfig:
-  s3BucketName: sgo001-dev-workspace
-  sqsUrl: https://sqs.us-east-1.amazonaws.com/081020446316/sgo001_dev_sqs_ce_inbound_pu
+appianWayConfig:
+  s3WorkSpaceLocation: sgo001-dev-workspace
+  transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/081020446316/sgo001_dev_sqs_ce_inbound_pu
 
 

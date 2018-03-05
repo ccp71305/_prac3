@@ -5,13 +5,13 @@ import lombok.Data;
 import org.hibernate.validator.constraints.NotEmpty;
 
 @Data
-public class TransformerRouterConfig {
+public class AppianWayConfig {
 
     @NotNull
     @NotEmpty
-    private String s3BucketName;
+    private String s3WorkSpaceLocation;
 
     @NotNull
     @NotEmpty
-    private String sqsUrl;
+    private String transformerSQSUrl;
 }

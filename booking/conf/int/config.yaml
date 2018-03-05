@@ -101,13 +101,11 @@ elasticsearchConfig:
   #username: elastic
   #password: changeme
 
-
-
 # uncomment to enable the Swagger UI for this environment
 enableSwaggerUI: true
 
 
-transformerRouterConfig:
-  s3BucketName: inttra-int-workspace
-  sqsUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_inbound
+appianWayConfig:
+  s3WorkSpaceLocation: inttra-int-workspace
+  transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_inbound
 

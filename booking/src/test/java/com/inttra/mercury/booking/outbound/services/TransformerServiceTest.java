@@ -4,7 +4,7 @@ import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.sqs.model.SendMessageResult;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.BookingConfig;
-import com.inttra.mercury.booking.config.TransformerRouterConfig;
+import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
-public class TransformerRouterServiceTest {
+public class TransformerServiceTest {
 
   @Test
   public void testSendToTransformer() throws Exception {
@@ -36,10 +36,10 @@ public class TransformerRouterServiceTest {
               .collect(Collectors.toList());
 
       BookingConfig bookingConfig = Mockito.mock(BookingConfig.class);
-      TransformerRouterConfig transformerRouterConfig = new TransformerRouterConfig();
-      transformerRouterConfig.setS3BucketName(TestSupport.genRandomString("S3_BUCKET_"));
-      transformerRouterConfig.setSqsUrl(TestSupport.genRandomString("SQS_URL_"));
-      Mockito.when(bookingConfig.getTransformerRouterConfig()).thenReturn(transformerRouterConfig);
+      AppianWayConfig appianWayConfig = new AppianWayConfig();
+      appianWayConfig.setS3WorkSpaceLocation(TestSupport.genRandomString("S3_BUCKET_"));
+      appianWayConfig.setTransformerSQSUrl(TestSupport.genRandomString("SQS_URL_"));
+      Mockito.when(bookingConfig.getAppianWayConfig()).thenReturn(appianWayConfig);
 
       AWSSupport awsSupport = Mockito.mock(AWSSupport.class);
       PutObjectResult putObjectResult = new PutObjectResult();
@@ -51,9 +51,9 @@ public class TransformerRouterServiceTest {
       Mockito.when(awsSupport.sendMessageToSQS(Mockito.anyString(), Mockito.anyString()))
           .thenReturn(sendMessageResult);
 
-      TransformerRouterService transformerRouterService =
-          new TransformerRouterService(bookingConfig, awsSupport);
-      transformerRouterService.sendToTransformer(bookingRequestContract, tranformerActions);
+      TransformerService transformerService =
+          new TransformerService(bookingConfig, awsSupport);
+      transformerService.sendToTransformer(bookingRequestContract, tranformerActions);
 
       Mockito.verify(awsSupport).sendMessageToSQS(Mockito.anyString(), Mockito.anyString());
       Mockito.verify(awsSupport)

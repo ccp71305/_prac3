@@ -30,6 +30,6 @@ public class BookingConfig extends ApplicationConfiguration {
 
 	@Valid
     @NotNull
-    private TransformerRouterConfig transformerRouterConfig;
+    private AppianWayConfig appianWayConfig;
 
 }

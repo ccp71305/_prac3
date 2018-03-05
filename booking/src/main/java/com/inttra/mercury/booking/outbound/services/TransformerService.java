@@ -14,42 +14,45 @@ import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public class TransformerRouterService {
+public class TransformerService {
 
     private AWSSupport awsSupport;
     private BookingConfig bookingConfig;
     private String componentName;
 
     @Inject
-    public TransformerRouterService(BookingConfig bookingConfig,AWSSupport awsSupport){
+    public TransformerService(BookingConfig bookingConfig, AWSSupport awsSupport){
         this.bookingConfig = bookingConfig;
         this.awsSupport = awsSupport;
         this.componentName = "BookingApp"; // Todo: Remove harcoding.
     }
 
-    public void sendToTransformer(Contract contract, List<SubscriptionAction> tranformerActions){
+    public void sendToTransformer(Contract contract, List<SubscriptionAction> tranformerEDIActions){
 
-        if(tranformerActions.size() > 0) {
+        if(tranformerEDIActions.size() > 0) {
             log.info("send to transformer started.");
             final String rootWorkflowId = UUID.randomUUID().toString();
             final String runId = UUID.randomUUID().toString();
 
-            final String s3BucketName = bookingConfig.getTransformerRouterConfig().getS3BucketName();
+            final String s3BucketName = bookingConfig.getAppianWayConfig().getS3WorkSpaceLocation();
             final String workspaceFileName = rootWorkflowId + "/" + UUID.randomUUID().toString();
-            String sqsUrl = bookingConfig.getTransformerRouterConfig().getSqsUrl();
+            String sqsUrl = bookingConfig.getAppianWayConfig().getTransformerSQSUrl();
 
             // Send to S3
             sendToS3(s3BucketName, workspaceFileName, contract);
             log.info("Uploaded to bucket: " + s3BucketName + " , fileKey: " + workspaceFileName );
 
-            // Send to S3
-            for (SubscriptionAction subcriptionAction : tranformerActions) {
-                sendToSqs(rootWorkflowId, s3BucketName, workspaceFileName, sqsUrl, subcriptionAction);
-            }
+            // Send to Sqs
+            tranformerEDIActions.forEach(subscriptionEDIAction ->
+                sendToSqs(rootWorkflowId,
+                    s3BucketName,
+                    workspaceFileName,
+                    sqsUrl,
+                    subscriptionEDIAction));
             log.info("sent to sqs");
         }
         else{
-            log.info("No Subscription actions found.");
+            log.info("No transformer subscription actions found.");
         }
     }
 

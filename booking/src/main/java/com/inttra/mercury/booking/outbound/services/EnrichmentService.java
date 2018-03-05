@@ -18,14 +18,13 @@ public class EnrichmentService {
         this.partyEnrichment = partyEnrichment;
     }
 
-    public void contractEnrichment(Contract contract, EnrichedAttributes enrichedAttributes){
-        NetworkParticipant carrier = partyEnrichment.getCarrierNetworkParticipant(enrichedAttributes);
+    public void contractEnrichment(Contract contract, EnrichedAttributes enrichedAttributes,Integer ownerNetworkParticipantId){
 
         // transaction party enrichment
-        partyEnrichment.enrichTransactionParties(contract,enrichedAttributes,carrier);
+        partyEnrichment.enrichTransactionParties(contract,enrichedAttributes,ownerNetworkParticipantId);
 
         // TransactionLocation enrichment.
-        locationEnrichment.enrichTransactionLocations(contract,enrichedAttributes,carrier);
+        locationEnrichment.enrichTransactionLocations(contract,enrichedAttributes,ownerNetworkParticipantId);
 
         // set inttraReference
         contract.setInttraReference(enrichedAttributes.getInttraReference());

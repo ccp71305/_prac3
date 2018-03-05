@@ -20,7 +20,7 @@ public class LocationEnrichment {
     }
 
     public void enrichTransactionLocations(
-        Contract contract, EnrichedAttributes enrichedAttributes, NetworkParticipant carrier) {
+        Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId) {
         try {
 
             if (contract.getTransactionLocations() != null) {
@@ -32,7 +32,7 @@ public class LocationEnrichment {
                             enrichLocation(
                                 contract.getTransactionLocations().get(index),
                                 enrichedAttributes,
-                                carrier.getId()));
+                                ownerNetworkParticipantId));
                 }
             }
         } catch (Exception ex) {
@@ -43,10 +43,10 @@ public class LocationEnrichment {
     private Location enrichLocation(
         Location location,
         EnrichedAttributes enrichedAttributes,
-        Integer carrierNetworkParticipantId) {
+        Integer ownerNetworkParticipantId) {
 
         String locationAlias =
-            getLocationAlias(location, enrichedAttributes, carrierNetworkParticipantId);
+            getLocationAlias(location, enrichedAttributes, ownerNetworkParticipantId);
         location.setLocationResolvedAlias(locationAlias);
         return location;
     }
@@ -54,12 +54,12 @@ public class LocationEnrichment {
     private String getLocationAlias(
         Location location,
         EnrichedAttributes enrichedAttributes,
-        Integer carrierNetworkParticipantId) {
+        Integer ownerNetworkParticipantId) {
         LocationAdditionalInfo locationAdditionalInfo =
             getSingleLocationAdditionalInfo(location, enrichedAttributes);
         Optional<Alias> alias =
             geographyService.findAlias(
-                locationAdditionalInfo.getGeography().getLocationId(), carrierNetworkParticipantId);
+                locationAdditionalInfo.getGeography().getLocationId(), ownerNetworkParticipantId);
         return alias.map(Alias::getAlias).orElse(null);
     }
 

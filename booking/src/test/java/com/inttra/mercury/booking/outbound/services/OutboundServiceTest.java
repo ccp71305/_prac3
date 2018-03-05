@@ -4,7 +4,7 @@ import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.sqs.model.SendMessageResult;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.BookingConfig;
-import com.inttra.mercury.booking.config.TransformerRouterConfig;
+import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -40,7 +40,7 @@ public class OutboundServiceTest {
     List<SubscriptionAction> tranformerActions = new ArrayList<>();
     BookingConfig bookingConfig;
     AWSSupport awsSupport;
-    TransformerRouterService transformerRouterService;
+    TransformerService transformerService;
     EnrichmentService enrichmentService;
     SubscriptionService subscriptionService;
     private BookingRequestContract bookingRequestContract;
@@ -121,10 +121,10 @@ public class OutboundServiceTest {
 
     private void setUpTransformerRouterService() {
         bookingConfig = Mockito.mock(BookingConfig.class);
-        TransformerRouterConfig transformerRouterConfig = new TransformerRouterConfig();
-        transformerRouterConfig.setS3BucketName(TestSupport.genRandomString("S3_BUCKET_"));
-        transformerRouterConfig.setSqsUrl(TestSupport.genRandomString("SQS_URL_"));
-        Mockito.when(bookingConfig.getTransformerRouterConfig()).thenReturn(transformerRouterConfig);
+        AppianWayConfig appianWayConfig = new AppianWayConfig();
+        appianWayConfig.setS3WorkSpaceLocation(TestSupport.genRandomString("S3_BUCKET_"));
+        appianWayConfig.setTransformerSQSUrl(TestSupport.genRandomString("SQS_URL_"));
+        Mockito.when(bookingConfig.getAppianWayConfig()).thenReturn(appianWayConfig);
 
         awsSupport = Mockito.mock(AWSSupport.class);
         PutObjectResult putObjectResult = new PutObjectResult();
@@ -136,14 +136,14 @@ public class OutboundServiceTest {
         Mockito.when(awsSupport.sendMessageToSQS(Mockito.anyString(), Mockito.anyString()))
             .thenReturn(sendMessageResult);
 
-        transformerRouterService = new TransformerRouterService(bookingConfig, awsSupport);
+        transformerService = new TransformerService(bookingConfig, awsSupport);
     }
 
     @Test
     public void testProcessBookingOutbound() throws Exception {
 
         OutboundService outboundService =
-            new OutboundService(enrichmentService, subscriptionService, transformerRouterService);
+            new OutboundService(enrichmentService, subscriptionService, transformerService);
         outboundService.process(bookingRequestContract, enrichedAttributes);
 
         Assert.assertNotNull(bookingRequestContract);
