@@ -1,5 +1,17 @@
 package com.inttra.mercury;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
+
+import javax.ws.rs.client.Client;
+import javax.ws.rs.ext.ExceptionMapper;
+
+import org.eclipse.jetty.servlets.DoSFilter;
+import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
+
 import com.codahale.metrics.health.HealthCheck;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
@@ -18,9 +30,9 @@ import com.inttra.mercury.health.DatabaseHealthCheck;
 import com.inttra.mercury.module.ApplicationConfigurationInjector;
 import com.inttra.mercury.module.JerseyClientModule;
 import com.inttra.mercury.resources.InttraServerResource;
+
 import io.dropwizard.Application;
-import io.dropwizard.Configuration;
-import io.dropwizard.assets.AssetsBundle;
+import io.dropwizard.Bundle;
 import io.dropwizard.cli.CheckCommand;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
@@ -29,18 +41,6 @@ import io.dropwizard.setup.Environment;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.jetty.servlets.DoSFilter;
-import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
-
-import javax.ws.rs.client.Client;
-import javax.ws.rs.ext.ExceptionMapper;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
 
 /**
  * Inttra Server
@@ -83,7 +83,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     private HashMap<String, Class<? extends HealthCheck>> healthCheckMap;
     private Class<T> configurationClass;
     private List<ExceptionMapper> exceptionMappers;
-    private AssetsBundle assetsBundle;
+    private List<Bundle> bundles;
+    private List<PostSetupHook<T>> postSetupHooks;
 
     /**
      * For Testing, Dropwizard Apprule requires a default constructor.
@@ -101,7 +102,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
                         HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
                         Class<T> configurationClass,
                         List<ExceptionMapper> exceptionMappers,
-                        AssetsBundle bundle) {
+                        @Singular List<Bundle> bundles,
+                        @Singular List<PostSetupHook<T>> postSetupHooks) {
         this.guiceModules = guiceModules;
         this.moduleGenerators = moduleGenerators;
         this.resources = resources;
@@ -110,15 +112,18 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         this.healthCheckMap = healthCheckMap;
         this.configurationClass = configurationClass;
         this.exceptionMappers = exceptionMappers;
-        this.assetsBundle = bundle;
+        this.bundles = bundles;
+        this.postSetupHooks = postSetupHooks;
     }
 
     @Override
     public void initialize(Bootstrap<T> bootstrap) {
         bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(
                 configurationClass));
-        if (assetsBundle != null) {
-            bootstrap.addBundle(assetsBundle);
+        if (bundles != null) {
+        	for (Bundle bundle : bundles) {
+        		bootstrap.addBundle(bundle);
+        	}
         }
         super.initialize(bootstrap);
     }
@@ -154,6 +159,12 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         registerResources(resources);
         registerHealthChecks(healthCheckMap);
         registerTasks(tasks);
+        
+        if (postSetupHooks != null) {
+        	for (PostSetupHook<T> postSetupHook : postSetupHooks) {
+        		postSetupHook.apply(configuration, environment);
+        	}
+        }
     }
 
     private void configureDependencyInjection(T configuration, Environment environment) {

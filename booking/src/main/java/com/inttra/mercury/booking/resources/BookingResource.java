@@ -26,9 +26,15 @@ import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.ValidationService;
 import com.inttra.mercury.booking.util.MessageSupport;
 
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
+
 @Path("/")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Booking API")
 public class BookingResource {
 
     private static final MessageSupport messages = new MessageSupport("BookingResource");
@@ -45,9 +51,11 @@ public class BookingResource {
 
     @Timed
     @GET
-    @Path("/{inttrareference}")
+    @Path("/{inttraReferenceId}")
+    @ApiOperation("Retreive a booking given its INTTRA reference ID")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public BookingResponse<BookingView> getBooking(
-        @Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference)
+        @Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference)
         throws Exception {
         BookingView bookingView =
             bookingService.getBooking((InttraPrincipal) sc.getUserPrincipal(), inttraReference);
@@ -64,6 +72,8 @@ public class BookingResource {
     @Timed
     @POST
     @Path("/request")
+    @ApiOperation("Submit a new booking request")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response request(
         @Context SecurityContext sc,
         BookingRequestContract contract)
@@ -76,6 +86,8 @@ public class BookingResource {
     @POST
     @Path("/request/validate")
 	@RolesAllowed({"BOOKING_ADMIN"})
+    @ApiOperation(value = "Validate a new booking message, but make no changes to the system", notes = "BOOKING_ADMIN role is required")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response validateRequest(
             @Context SecurityContext sc,
             BookingRequestContract contract)
@@ -87,10 +99,12 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("{inttrareference}/confirm")
+    @Path("{inttraReferenceId}/confirm")
+    @ApiOperation(value = "Confirm a submitted booking", notes = "Carrier operation")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response confirm(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
+        @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
         ConfirmPendingMessage contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
@@ -100,11 +114,13 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("{inttrareference}/confirm/validate")
+    @Path("{inttraReferenceId}/confirm/validate")
 	@RolesAllowed({"BOOKING_ADMIN"})
+    @ApiOperation(value = "Validate a confirmation message, but make no changes to the system", notes = "BOOKING_ADMIN role is required")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response validateConfirm(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
+        @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
         ConfirmPendingMessage contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
@@ -114,10 +130,12 @@ public class BookingResource {
     
     @Timed
     @POST
-    @Path("{inttrareference}/amend")
+    @Path("{inttraReferenceId}/amend")
+    @ApiOperation(value = "Amend a submitted booking")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response amend(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
+        @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
         BookingRequestContract contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
@@ -127,11 +145,13 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("{inttrareference}/amend/validate")
+    @Path("{inttraReferenceId}/amend/validate")
 	@RolesAllowed({"BOOKING_ADMIN"})
+    @ApiOperation(value = "Validate an amendment message, but make no changes to the system", notes = "BOOKING_ADMIN role is required")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response validateAmend(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
+        @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
         BookingRequestContract contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
@@ -141,10 +161,12 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("{inttrareference}/cancel")
+    @Path("{inttraReferenceId}/cancel")
+    @ApiOperation(value = "Cancel a submitted booking")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response cancel(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
+        @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
         CancelMessage contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
@@ -154,11 +176,13 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("{inttrareference}/cancel/validate")
+    @Path("{inttraReferenceId}/cancel/validate")
 	@RolesAllowed({"BOOKING_ADMIN"})
+    @ApiOperation(value = "Validate an cancellation message, but make no changes to the system", notes = "BOOKING_ADMIN role is required")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response validateCancel(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
+        @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
         CancelMessage contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
@@ -168,10 +192,12 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("{inttrareference}/decline")
+    @Path("{inttraReferenceId}/decline")
+    @ApiOperation(value = "Decline a submitted booking", notes = "Carrier operation")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response decline(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
+        @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
         ConfirmPendingMessage contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
@@ -181,11 +207,13 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("{inttrareference}/decline/validate")
+    @Path("{inttraReferenceId}/decline/validate")
 	@RolesAllowed({"BOOKING_ADMIN"})
+    @ApiOperation(value = "Validate a decline message, but make no changes to the system", notes = "BOOKING_ADMIN role is required")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response validateDecline(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
+        @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
         ConfirmPendingMessage contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
@@ -195,10 +223,12 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("{inttrareference}/replace")
+    @Path("{inttraReferenceId}/replace")
+    @ApiOperation(value = "Replace a submitted booking")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response replace(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
+        @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
         ConfirmPendingMessage contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
@@ -208,11 +238,13 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("{inttrareference}/replace/validate")
+    @Path("{inttraReferenceId}/replace/validate")
 	@RolesAllowed({"BOOKING_ADMIN"})
+    @ApiOperation(value = "Validate an replace message, but make no changes to the system", notes = "BOOKING_ADMIN role is required")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response validateReplace(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
+        @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
         ConfirmPendingMessage contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
@@ -222,10 +254,12 @@ public class BookingResource {
 
     @Timed
     @POST
-    @Path("{inttrareference}/acknowledge")
+    @Path("{inttraReferenceId}/acknowledge")
+    @ApiOperation(value = "Acknowledge a submitted booking", notes = "Carrier operation")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response acknowledge(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
+        @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
         ConfirmPendingMessage contract)
         throws Exception {
         contract.setInttraReference(inttraReference);
@@ -235,11 +269,13 @@ public class BookingResource {
 	
     @Timed
     @POST
-    @Path("{inttrareference}/acknowledge/validate")
+    @Path("{inttraReferenceId}/acknowledge/validate")
 	@RolesAllowed({"BOOKING_ADMIN"})
+    @ApiOperation(value = "Validate an acknowledge/pending message, but make no changes to the system", notes = "BOOKING_ADMIN role is required")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response validateAcknowledge(
         @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("inttrareference") String inttraReference,
+        @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
         ConfirmPendingMessage contract)
         throws Exception {
         contract.setInttraReference(inttraReference);

@@ -29,6 +29,7 @@
 	<elasticsearch.version>5.3.3</elasticsearch.version>
 	<jest.version>5.3.3</jest.version>
 	<vc.inreach.aws.version>0.0.20</vc.inreach.aws.version>
+	<swagger.version>1.5.15</swagger.version>
     </properties>
     <dependencies>
         <dependency>
@@ -208,6 +209,66 @@
 	    <version>2.6</version>
 	    <scope>test</scope>
 	</dependency>
+	<dependency>
+	    <groupId>io.dropwizard-bundles</groupId>
+	    <artifactId>dropwizard-redirect-bundle</artifactId>
+	    <version>1.0.5</version>
+	    <!-- XXX no version exists for dropwizard > 1.0.5 -->
+	    <exclusions>
+		<exclusion>
+		    <groupId>io.dropwizard</groupId>
+		    <artifactId>dropwizard-core</artifactId>
+		</exclusion>
+	    </exclusions>
+	</dependency>
+	<dependency>
+	    <groupId>io.dropwizard</groupId>
+	    <artifactId>dropwizard-assets</artifactId>
+	    <version>${dropwizard.version}</version>
+	</dependency>
+	    <dependency>
+		<groupId>io.dropwizard</groupId>
+		<artifactId>dropwizard-forms</artifactId>
+		<version>${dropwizard.version}</version>
+	    </dependency>
+	
+	    <dependency>
+		<groupId>io.swagger</groupId>
+		<artifactId>swagger-annotations</artifactId>
+		<version>${swagger.version}</version>
+	    </dependency>
+	    <dependency>
+		<groupId>io.swagger</groupId>
+		<artifactId>swagger-core</artifactId>
+		<version>${swagger.version}</version>
+	    </dependency>
+	    <dependency>
+		<groupId>io.swagger</groupId>
+		<artifactId>swagger-jaxrs</artifactId>
+		<version>${swagger.version}</version>
+		<exclusions>
+		    <exclusion>
+			<groupId>javax.ws.rs</groupId>
+			<artifactId>jsr311-api</artifactId>
+		    </exclusion>
+		</exclusions>
+	    </dependency>
+	    <dependency>
+		<groupId>io.swagger</groupId>
+		<artifactId>swagger-jersey2-jaxrs</artifactId>
+		<version>${swagger.version}</version>
+	    </dependency>
+	    <dependency>
+		<groupId>io.swagger</groupId>
+		<artifactId>swagger-models</artifactId>
+		<version>${swagger.version}</version>
+	    </dependency>
+	    <dependency>
+		<groupId>org.webjars</groupId>
+		<artifactId>swagger-ui</artifactId>
+		<version>3.0.19</version>
+		<scope>runtime</scope>
+	    </dependency>
     </dependencies>
 
     <build>

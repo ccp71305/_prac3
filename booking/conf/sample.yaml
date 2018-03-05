@@ -83,3 +83,6 @@ elasticsearchConfig:
   # set these only when running Elasticsearch locally
   #username: elastic
   #password: changeme
+
+# uncomment to enable the Swagger UI for this environment
+#enableSwaggerUI: true
