@@ -105,5 +105,4 @@ public class SQSListener implements Listener {
         }
         logger.info("Listener " + getClass().getName() + " has been shut down.");
     }
-
 }

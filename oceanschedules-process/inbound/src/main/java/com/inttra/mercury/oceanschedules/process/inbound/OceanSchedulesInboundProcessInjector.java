@@ -48,7 +48,6 @@ public class OceanSchedulesInboundProcessInjector extends AbstractModule {
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
 
-        bind(ScheduleProcessorTask.class).toInstance(new ScheduleProcessorTask());
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
 

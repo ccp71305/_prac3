@@ -34,9 +34,6 @@ public class OceanSchedulesInboundProcessorApplication {
         server.run(args);
 
         startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
-
-        Injector injector = server.getInjector();
-        JsonMapper jsonMapper = injector.getInstance(JsonMapper.class);
     }
 
 }
