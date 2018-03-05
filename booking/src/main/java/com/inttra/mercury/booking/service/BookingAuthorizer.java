@@ -59,7 +59,7 @@ public class BookingAuthorizer {
                   "InttraReference",
                   contract.getInttraReference(),
                   "shipmentId",
-                  contract.getShipmentId(),
+                  contract.getCarrierReferenceNumber(),
                   "carrierId",
                   context.getCarrier().getPartyId())));
     }
