@@ -76,7 +76,7 @@ public class EnrichmentServiceTest {
       LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
 
       EnrichmentService enrichmentService = new EnrichmentService(locationEnrichment,partyEnrichment);
-      enrichmentService.contractEnrichment(contract, enrichedAttributes);
+      enrichmentService.contractEnrichment(contract, enrichedAttributes,Integer.valueOf(carrierID));
 
       Assert.assertNotNull(contract);
       Assert.assertNotNull(contract.getTransactionLocations());

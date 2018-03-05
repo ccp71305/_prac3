@@ -55,7 +55,7 @@ public class PartyEnrichmentTest {
 
 
       PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService);
-      partyEnrichment.enrichTransactionParties(contract,enrichedAttributes,carrier);
+      partyEnrichment.enrichTransactionParties(contract,enrichedAttributes,carrier.getId());
 
       Assert.assertNotNull(contract);
       Assert.assertNotNull(contract.getTransactionParties());
@@ -64,29 +64,5 @@ public class PartyEnrichmentTest {
       Assert.assertNotNull(contract.getTransactionParties().get(1).getPartyResolvedAlias());
 
 
-  }
-
-  @Test
-  public void testGetCarrierNetworkParticipant() throws Exception {
-
-      String carrierId = "99999";
-      EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
-      enrichedAttributes.addTransactionParty(new SimpleParty(PartyRole.Carrier,carrierId,null,null));
-
-      int networkParticipantId = TestSupport.getRandomNumber();
-      NetworkParticipant carrierNetworkParticipant = new NetworkParticipant();
-      carrierNetworkParticipant.setInttraCompanyId(carrierId);
-      carrierNetworkParticipant.setId(networkParticipantId);
-      carrierNetworkParticipant.setName(TestSupport.genRandomString("CARRIER_NAME_"));
-
-      NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
-      Mockito.when(networkParticipantService.getByInttraCompanyId(carrierId)).thenReturn(Optional.ofNullable(carrierNetworkParticipant));
-      PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService);
-
-      NetworkParticipant resultCarrier = partyEnrichment.getCarrierNetworkParticipant(enrichedAttributes);
-
-      Assert.assertNotNull(resultCarrier);
-      Assert.assertNotNull(resultCarrier.getId());
-      Assert.assertEquals(resultCarrier.getId(),networkParticipantId);
   }
 }
