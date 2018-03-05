@@ -2,11 +2,18 @@ package com.inttra.mercury.booking;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
+
+import org.glassfish.jersey.server.ResourceConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.inttra.mercury.InttraServer;
@@ -22,7 +29,21 @@ import com.inttra.mercury.booking.resources.BookingResource;
 import com.inttra.mercury.booking.resources.ConfigurationResource;
 import com.inttra.mercury.util.CollectionSupport;
 
+import io.dropwizard.assets.AssetsBundle;
+import io.dropwizard.bundles.redirect.PathRedirect;
+import io.dropwizard.bundles.redirect.RedirectBundle;
+import io.dropwizard.forms.MultiPartBundle;
+import io.dropwizard.server.DefaultServerFactory;
+import io.dropwizard.setup.Environment;
+import io.swagger.config.Scanner;
+import io.swagger.config.SwaggerConfig;
+import io.swagger.jaxrs.config.SwaggerContextService;
+import io.swagger.models.Info;
+import io.swagger.models.Swagger;
+
 public class BookingApplication {
+	
+	private static final Logger logger = LoggerFactory.getLogger(BookingApplication.class);
 
     @SuppressWarnings("rawtypes")
     static List<ExceptionMapper> getExceptionMappers() {
@@ -81,12 +102,72 @@ public class BookingApplication {
             .command(new DeleteIndex())
             // .tasks() // Custom Tasks.
             // .bundle(Assets) // Include Asset Bundle
+    		.bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))
+    		.bundle(new RedirectBundle(new PathRedirect("/booking/swagger", "/booking/swagger/index.html?url=/booking/swagger.json")))
+    		.bundle(new MultiPartBundle()) // Include Asset Bundle
             .exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
             .configurationClass(BookingConfig.class) // App Config
             .resources(CollectionSupport.list(BookingResource.class, ConfigurationResource.class)) // Jersey Resources
+            .postSetupHook(BookingApplication::configureSwagger)
             .build();
     }
 
+	public static final void configureSwagger(BookingConfig bookingConfig, Environment environment) {
+
+		DefaultServerFactory serverFactory = (DefaultServerFactory)bookingConfig.getServerFactory();
+		Optional<String> rootPath = serverFactory.getJerseyRootPath();
+
+		if (bookingConfig.isEnableSwaggerUI()) {
+			
+			// compensate for swagger's broken classpath scanning behavior by configuring it directly
+			// as described at: http://danielflower.github.io/2016/04/01/Swagger-with-embedded-jetty-without-magic.html
+
+			ResourceConfig rc = environment.jersey().getResourceConfig();
+
+			SwaggerContextService scs = new SwaggerContextService()
+			.withSwaggerConfig(new SwaggerConfig() {
+				public Swagger configure(Swagger swagger) {
+					Info info = new Info();
+					info.setTitle("Trireme API");
+					info.setVersion("1.0");
+					swagger.setInfo(info);
+					rootPath.ifPresent(x -> swagger.setBasePath(x));
+					return swagger;
+				}
+				public String getFilterClass() {
+					return null;
+				}
+			})
+			.withScanner(new Scanner() {
+				private boolean prettyPrint = true;
+				public Set<Class<?>> classes() {
+					return rc.getInstances().stream()
+							.map(Object::getClass)
+							.peek(x -> logger.info(String.valueOf(x)))
+							.collect(Collectors.toSet());
+				}
+				public boolean getPrettyPrint() {
+					return prettyPrint;
+				}
+				public void setPrettyPrint(boolean b) {
+					prettyPrint = b;
+				}
+			})
+			.initConfig()
+			.initScanner();
+
+			rc.register(io.swagger.jaxrs.listing.ApiListingResource.class);
+
+			logger.info(String.format("Enabled Swagger UI at %s", scs.getBasePath()));
+
+		}
+		else {
+			logger.info("Not enabling Swagger UI");
+		}
+
+	}
+
+    
     public static void main(final String[] args) throws Exception {
         newServer().run(args);
     }

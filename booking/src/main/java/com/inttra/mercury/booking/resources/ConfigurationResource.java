@@ -26,9 +26,15 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.CarrierRule;
 import com.inttra.mercury.booking.service.ConfigurationService;
 
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
+
 @Path("/configuration")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Configuration API")
 public class ConfigurationResource {
 
 	private ConfigurationService configurationService;
@@ -42,6 +48,8 @@ public class ConfigurationResource {
 	@Timed
 	@RolesAllowed({"BOOKING_ADMIN"})
 	@Path("/rule")
+	@ApiOperation(value = "List all available rules", notes = "BOOKING_ADMIN role is required")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	public Set<String> getOptionalValidationRuleNames(@Context SecurityContext secCtx) {
 		return configurationService.getOptionalValidationRuleNames();
 	}
@@ -50,6 +58,8 @@ public class ConfigurationResource {
 	@Timed
 	@RolesAllowed({"BOOKING_ADMIN"})
 	@Path("/{carrierId}/rule")
+	@ApiOperation(value = "List all rules configured for the specified carrier", notes = "BOOKING_ADMIN role is required")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	public List<CarrierRule> getCarrierRules(@Context SecurityContext secCtx, @NotNull @NotEmpty @PathParam("carrierId") String carrierId) { 
 		return configurationService.getCarrierRules(carrierId);
 	}
@@ -58,6 +68,8 @@ public class ConfigurationResource {
 	@Timed
 	@RolesAllowed({"BOOKING_ADMIN"})
 	@Path("/{carrierId}/rule/{ruleId}")
+	@ApiOperation(value = "Delete the specified rule for the specified carrier", notes = "BOOKING_ADMIN role is required")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	public Response deleteCarrierRule(@Context SecurityContext secCtx, 
 			@NotNull @NotEmpty @PathParam("carrierId") String carrierId, 
 			@NotNull @NotEmpty @PathParam("ruleId") String ruleId) {
@@ -70,6 +82,8 @@ public class ConfigurationResource {
 	@Timed
 	@RolesAllowed({"BOOKING_ADMIN"})
 	@Path("/{carrierId}/rule")
+	@ApiOperation(value = "Configure a rule for the specified carrier", notes = "BOOKING_ADMIN role is required")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	public CarrierRule createCarrierRule(@Context SecurityContext secCtx, 
 			@NotNull @NotEmpty @PathParam("carrierId") String carrierId,
 			@NotNull @Valid CreateCarrierRuleRequest req) {

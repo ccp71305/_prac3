@@ -19,5 +19,7 @@ public class BookingConfig extends ApplicationConfiguration {
 	@Valid
 	@NotNull
 	private ElasticsearchConfig elasticsearchConfig;
+	
+	private boolean enableSwaggerUI = false;
 
 }
