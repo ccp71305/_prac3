@@ -29,7 +29,7 @@ public class ScheduleProcessorTask {
         this.jsonMapper = jsonMapper;
     }
 
-    public void process(List<Message> messages) {
+    public boolean process(List<Message> messages) {
         Message message = messages.get(0);
         try {
             MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
@@ -37,8 +37,11 @@ public class ScheduleProcessorTask {
             String fileName = metaData.getFileName();
             String responseString = s3WorkspaceService.getContent(bucketName, fileName);
             List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString);
+            System.out.print("Done");
+            return true;
         } catch (Exception e) {
             //TODO Log Errors
         }
+        return false;
     }
 }
