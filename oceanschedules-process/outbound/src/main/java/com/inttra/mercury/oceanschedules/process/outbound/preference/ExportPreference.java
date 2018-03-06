@@ -15,7 +15,7 @@ public interface ExportPreference<T, U extends ScheduleExportSummary> {
     static final String PREFERENCE_NAME = ExportPreference.class.getSimpleName();
     static final String UNKNOWN_SCHEDULE_PORT_PAIR_ID = "unknown";
 
-    public Predicate<T> getFilter();
+    public Predicate<T> getExportPreferenceFilter();
 
     default public void reportFilteredSchedulePortPair(U scheduleExportSummary, String preferenceName, String schedulePortPairId) {
         if (scheduleExportSummary != null) {

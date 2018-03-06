@@ -27,7 +27,7 @@ public class ExportPreferenceTest {
         System.out.println("testReportFilteredSchedulePortPairNullScheduleExportSummary");
         ExportPreference exportPreferenceInstance = (ExportPreference) new ExportPreference() {
             @Override
-            public Predicate getFilter() {
+            public Predicate getExportPreferenceFilter() {
                 return null;
             }
         };
@@ -47,7 +47,7 @@ public class ExportPreferenceTest {
         System.out.println("testReportFilteredSchedulePortPairNullPreferenceNameAndPortPairId");
         ExportPreference exportPreferenceInstance = (ExportPreference) new ExportPreference() {
             @Override
-            public Predicate getFilter() {
+            public Predicate getExportPreferenceFilter() {
                 return null;
             }
         };
@@ -67,7 +67,7 @@ public class ExportPreferenceTest {
         System.out.println("testReportFilteredSchedulePortPairNullPreferenceName");
         ExportPreference exportPreferenceInstance = (ExportPreference) new ExportPreference() {
             @Override
-            public Predicate getFilter() {
+            public Predicate getExportPreferenceFilter() {
                 return null;
             }
         };
@@ -87,7 +87,7 @@ public class ExportPreferenceTest {
         System.out.println("testReportFilteredSchedulePortPairNullPortPairId");
         ExportPreference exportPreferenceInstance = (ExportPreference) new ExportPreference() {
             @Override
-            public Predicate getFilter() {
+            public Predicate getExportPreferenceFilter() {
                 return null;
             }
         };

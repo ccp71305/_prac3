@@ -22,7 +22,7 @@ public class PortCombinationFilterPreference implements
     }
 
     @Override
-    public final Predicate<SchedulePortPair> getFilter() {
+    public final Predicate<SchedulePortPair> getExportPreferenceFilter() {
         return (SchedulePortPair schedulePortPair) -> checkScheduleHasRequestedPortPairs(schedulePortPair);
     }
 
@@ -34,7 +34,8 @@ public class PortCombinationFilterPreference implements
         String destinationPortUnCode = schedulePortPair.getDestinationPortUnCode();
         if (loadPortUnCode != null && destinationPortUnCode != null) {
             if (portCombinations.stream().anyMatch((portCombination) ->
-                    loadPortUnCode.equals(portCombination.getLoadPortUnloc()) && destinationPortUnCode.equals(portCombination.getDestinationPortUnloc()))) {
+                    loadPortUnCode.equalsIgnoreCase(portCombination.getLoadPortUnloc()) &&
+                    destinationPortUnCode.equalsIgnoreCase(portCombination.getDestinationPortUnloc()))) {
                 return true;
             }
         }

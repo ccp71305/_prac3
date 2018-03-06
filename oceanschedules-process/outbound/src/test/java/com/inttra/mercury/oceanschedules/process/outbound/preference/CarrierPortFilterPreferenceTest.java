@@ -44,7 +44,7 @@ public class CarrierPortFilterPreferenceTest {
         schedulePortPair.setLoadPortUnCode("BRPNG");
         schedulePortPair.setDestinationPortUnCode("KRPUS");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertTrue(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -64,7 +64,7 @@ public class CarrierPortFilterPreferenceTest {
         schedulePortPair.setLoadPortUnCode(null);
         schedulePortPair.setDestinationPortUnCode("KRPUS");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -84,7 +84,7 @@ public class CarrierPortFilterPreferenceTest {
         schedulePortPair.setLoadPortUnCode("BRPNG");
         schedulePortPair.setDestinationPortUnCode(null);
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -104,7 +104,7 @@ public class CarrierPortFilterPreferenceTest {
         schedulePortPair.setLoadPortUnCode(null);
         schedulePortPair.setDestinationPortUnCode(null);
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -124,7 +124,7 @@ public class CarrierPortFilterPreferenceTest {
         schedulePortPair.setLoadPortUnCode("BRPNG");
         schedulePortPair.setDestinationPortUnCode("KRPUS");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertTrue(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -144,7 +144,7 @@ public class CarrierPortFilterPreferenceTest {
         schedulePortPair.setLoadPortUnCode("BRPNG");
         schedulePortPair.setDestinationPortUnCode("KRPUS");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -164,7 +164,7 @@ public class CarrierPortFilterPreferenceTest {
         schedulePortPair.setLoadPortUnCode("USNYC");
         schedulePortPair.setDestinationPortUnCode("USFLL");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -184,7 +184,7 @@ public class CarrierPortFilterPreferenceTest {
         schedulePortPair.setLoadPortUnCode("USNYC");
         schedulePortPair.setDestinationPortUnCode("KRPUS");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -204,7 +204,7 @@ public class CarrierPortFilterPreferenceTest {
         schedulePortPair.setLoadPortUnCode("BRPNG");
         schedulePortPair.setDestinationPortUnCode("USFLL");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
