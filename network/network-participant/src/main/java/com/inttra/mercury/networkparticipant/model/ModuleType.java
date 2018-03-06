@@ -4,7 +4,7 @@ import lombok.Getter;
 
 public enum ModuleType {
 
-    BillOfLading("bill-of-laden"),
+    BillOfLading("bill-of-lading"),
     Booking("booking"),
     ContainerAllocationManagement("cfast"),
     ContainerEvent("container-event"),
@@ -21,7 +21,7 @@ public enum ModuleType {
 
     public static ModuleType fromCode(String code) {
         switch(code) {
-            case "bill-of-laden":
+            case "bill-of-lading":
                 return BillOfLading;
             case "booking":
                 return Booking;
