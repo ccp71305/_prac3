@@ -40,6 +40,8 @@ public class BookingApplicationInjector extends AbstractModule {
         
         install(new JestModule(bookingConfig.getElasticsearchConfig()));
         
+        bind(ElasticsearchConfig.class).toInstance(bookingConfig.getElasticsearchConfig());
+        
     }
 
 

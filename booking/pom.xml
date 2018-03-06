@@ -231,7 +231,6 @@
 		<artifactId>dropwizard-forms</artifactId>
 		<version>${dropwizard.version}</version>
 	    </dependency>
-	
 	    <dependency>
 		<groupId>io.swagger</groupId>
 		<artifactId>swagger-annotations</artifactId>
@@ -269,8 +268,13 @@
 		<version>3.0.19</version>
 		<scope>runtime</scope>
 	    </dependency>
+        <dependency>
+            <groupId>pl.allegro.tech</groupId>
+            <artifactId>embedded-elasticsearch</artifactId>
+            <version>2.4.2</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
-
     <build>
         <finalName>booking-${project.version}</finalName>
         <plugins>

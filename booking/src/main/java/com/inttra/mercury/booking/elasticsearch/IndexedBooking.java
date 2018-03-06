@@ -14,215 +14,169 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 
-public class IndexedBooking {
-	
-	private Booking booking;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+@Data
+@NoArgsConstructor
+public class IndexedBooking implements Record {
+	
+	private Date expiresOn;
+	
+	private List<String> companyIds;
+	
+	private LocalDate createdDateUtc;
+	
+	private LocalDate lastModifiedDateUtc;
+	
+	private BookingState state;
+	
+	private String bookerName;
+	
+	private String shipperName;
+	
+	private String forwarderName;
+	
+	private String consigneeName;
+	
+	private String contractPartyName;
+	
+	private String carrierName;
+	
+	private String inttraReferenceNumber;
+	
+	private String carrierReferenceNumber;
+	
+	private String contractNumber;
+	
+	private List<String> shipperReferenceNumbers;
+	
+	private List<String> forwarderReferenceNumbers;
+	
+	private List<String> purchaseOrderNumbers;
+	
+	private List<String> billOfLadingNumbers;
+	
+	private String tariffNumber;
+	
+	private List<String> contractPartyReferenceNumbers;
+	
+	private List<String> consigneeReferenceNumbers;
+	
+	private LocalDateTime vgmCutoffDate;
+	
+	private LocalDateTime documentationDueDate;
+	
+	private IndexedLocation portOfLoad;
+	
+	private LocalDateTime portOfLoadEstimatedDepartureDate;
+	
+	private LocalDateTime portOfLoadClosingDate;
+	
+	private IndexedLocation portOfDischarge;
+	
+	private LocalDateTime portOfDischargeEstimatedArrivalDate;
+	
+	private IndexedLocation carrierPortOfLoad;
+
+	private LocalDateTime carrierPortOfLoadEstimatedDepartureDate;
+	
+	private LocalDateTime carrierPortOfLoadClosingDate;
+	
+	private IndexedLocation carrierPortOfDischarge;
+	
+	private LocalDateTime carrierPortOfDischargeEstimatedArrivalDate;
+	
+	private String carrierVesselName;
+	
+	private String carrierConveyanceNumber;
+	
+	private IndexedLocation placeOfReceipt;
+	
+	private LocalDateTime placeOfReceiptEstimatedDepartureDate;
+	
+	private IndexedLocation placeOfDelivery;
+	
+	private LocalDateTime placeOfDeliveryEstimatedArrivalDate;
+
+	private String parentInttraReferenceId;
+	
+	private String vesselName;
+	
+	private String conveyanceNumber;
+	
+	private String shipmentId;
+	
+	private String lastModifiedBy;
+	
+	private boolean inttraOriginated = true;
+	
+	private Channel channel;
+	
 	public IndexedBooking(Booking booking) {
-		this.booking = booking;
-	}
-	
-	public Date getExpiresOn() {
-		return booking.getExpiresOn();
-	}
-	
-	public List<String> getCompanyIds() {
-		return booking.calcAllParties().stream().map(x -> x.getPartyId()).collect(Collectors.toList());
-	}
-	
-	// refer to numbered data elements defined at 
-	// https://inttra.atlassian.net/wiki/spaces/TRIR/pages/101155090/Booking+Search
-	
-	public LocalDate getCreatedDateUtc() {
-		return booking.calcCreatedDateUtc(); // 1
-	}
-	
-	public LocalDate getLastModifiedDateUtc() {
-		return booking.calcLastModifiedDateUtc(); // 2 
-	}
-	
-	public BookingState getState() {
-		return booking.calcState(); // 4
-	}
-	
-	public String getBookerName() { 
-		return booking.getBookerName(); // 5
-	}
-	
-	public String getShipperName() {
-		return booking.getShipperName(); // 6
-	}
-	
-	public String getForwarderName() {
-		return booking.getForwarderName(); // 7
-	}
-	
-	public String getConsigneeName() {
-		return booking.getConsigneeName(); // 8
-	}
-	
-	public String getContractPartyName() {
-		return booking.getContractPartyName(); // 9
-	}
-	
-	public String getCarrierName() {
-		return booking.getCarrierName(); // 10
-	}
-	
-	public String getInttraReferenceNumber() {
-		return booking.getBookingId(); // 11
-	}
-	
-	public String getCarrierReferenceNumber() {
-		return booking.getCarrierReferenceNumber(); // 12 
-	}
-	
-	public String getContractNumber() {
-		return booking.calcLastReferenceValue(x -> BCReferenceType.ContractNumber.toString().equals(x.calcReferenceType()) || 
-				BRReferenceType.ContractNumber.toString().equals(x.calcReferenceType())); // 13
-	}
-	
-	public List<String> getShipperReferenceNumbers() {
-		return booking.calcReferenceValues(x -> BCReferenceType.ShipperReferenceNumber.toString().equals(x.calcReferenceType()) || 
-				BRReferenceType.ShipperReferenceNumber.toString().equals(x.calcReferenceType())); // 14
-	}
-	
-	public List<String> getForwarderReferenceNumbers() {
-		return booking.calcReferenceValues(x -> BCReferenceType.FreightForwarderRefNumber.toString().equals(x.calcReferenceType()) || 
-				BRReferenceType.FreightForwarderRefNumber.toString().equals(x.calcReferenceType())); // 15
-	}
 
-	public List<String> getPurchaseOrderNumbers() {
-		return booking.calcReferenceValues(x -> BCReferenceType.PurchaseOrderNumber.toString().equals(x.calcReferenceType()) || 
-				BRReferenceType.PurchaseOrderNumber.toString().equals(x.calcReferenceType())); // 16
-	}
+		expiresOn = booking.getExpiresOn();
+		companyIds = booking.calcAllParties().stream().map(x -> x.getPartyId()).collect(Collectors.toList());
 
-	public List<String> getBillOfLadingNumbers() {
-		return booking.calcReferenceValues(x -> BCReferenceType.BillOfLadingNumber.toString().equals(x.calcReferenceType()) || 
-				BRReferenceType.BillOfLadingNumber.toString().equals(x.calcReferenceType())); // 17
-	}
-	
-	public String getTariffNumber() {
-		return booking.calcLastReferenceValue(x -> BCReferenceType.FreightTariffNumber.toString().equals(x.calcReferenceType()) || 
-				BRReferenceType.FreightTariffNumber.toString().equals(x.calcReferenceType())); // 18
-	}
-	
-	public List<String> getContractPartyReferenceNumbers() {
-		return booking.calcReferenceValues(x -> BCReferenceType.ContractPartyReferenceNumber.toString().equals(x.calcReferenceType()) || 
-				BRReferenceType.ContractPartyReferenceNumber.toString().equals(x.calcReferenceType())); // 19
-	}
-
-	public List<String> getConsigneeReferenceNumbers() {
-		return booking.calcReferenceValues(x -> BCReferenceType.ConsigneeReferenceNumber.toString().equals(x.calcReferenceType()) || 
-				BRReferenceType.ConsigneeReferenceNumber.toString().equals(x.calcReferenceType())); // 20
-	}
-	
-	public LocalDateTime getVgmCutoffDate() {
-		return null; // 21 XXX
-	}
-	
-	public LocalDateTime getDocumentationDueDate() {
-		return null; // 22 XXX
-	}
-
-	public IndexedLocation getPortOfLoad() {
+		// refer to numbered data elements defined at 
+		// https://inttra.atlassian.net/wiki/spaces/TRIR/pages/101155090/Booking+Search
+		
+		createdDateUtc = booking.calcCreatedDateUtc(); // 1
+		lastModifiedDateUtc = booking.calcLastModifiedDateUtc(); // 2
+		state = booking.calcState(); // 4
+		bookerName = booking.getBookerName(); // 5
+		shipperName = booking.getShipperName(); // 6
+		forwarderName = booking.getForwarderName(); // 7
+		consigneeName = booking.getConsigneeName(); // 8
+		contractPartyName = booking.getContractPartyName(); // 9
+		carrierName = booking.getCarrierName(); // 10
+		inttraReferenceNumber = booking.getBookingId(); // 11
+		carrierReferenceNumber = booking.getCarrierReferenceNumber(); // 12 
+		contractNumber = booking.calcContractNumber(); // 13
+		shipperReferenceNumbers = booking.calcShipperReferenceNumbers(); // 14
+		forwarderReferenceNumbers = booking.calcForwarderReferenceNumbers(); // 15
+		purchaseOrderNumbers = booking.calcPurchaseOrderNumbers(); // 16
+		billOfLadingNumbers = booking.calcBillOfLadingNumbers(); // 17
+		tariffNumber = booking.calcTariffNumber(); // 18
+		contractPartyReferenceNumbers = booking.calcContractPartyReferenceNumbers(); // 19
+		consigneeReferenceNumbers = booking.calcConsigneeReferenceNumbers(); // 20
+		vgmCutoffDate = booking.calcVgmCutoffDate(); // 21
+		documentationDueDate = booking.calcDocumentationDueDate(); // 22
 		Location location = booking.calcPortOfLoad(); 
-		return location != null ? new IndexedLocation(location) : null; // 23
+		portOfLoad = location != null ? new IndexedLocation(location) : null; // 23
+		portOfLoadEstimatedDepartureDate = toLocalDateTime(booking.calcPortOfLoadEstimatedDepartureDate()); // 24
+		portOfLoadClosingDate = toLocalDateTime(booking.calcPortOfLoadClosingDate()); // 25
+		location = booking.calcPortOfDischarge();
+		portOfDischarge = location != null ? new IndexedLocation(location) : null; // 26
+		portOfDischargeEstimatedArrivalDate = toLocalDateTime(booking.calcPortOfDischargeEstimatedArrivalDate()); // 27
+		location = booking.calcCarrierPortOfLoad();
+		carrierPortOfLoad = location != null ? new IndexedLocation(location) : null; // 28
+		carrierPortOfLoadEstimatedDepartureDate = toLocalDateTime(booking.calcCarrierPortOfLoadEstimatedDepartureDate()); // 29
+		carrierPortOfLoadClosingDate = toLocalDateTime(booking.calcCarrierPortOfLoadEstimatedClosingDate()); // 30
+		location = booking.calcCarrierPortOfDischarge();
+		carrierPortOfDischarge = location != null ? new IndexedLocation(location) : null; // 31
+		carrierPortOfDischargeEstimatedArrivalDate = toLocalDateTime(booking.calcCarrierPortOfDischargeEstimatedArrivalDate()); // 32
+		carrierVesselName =  booking.calcCarrierVesselName(); // 33
+		carrierConveyanceNumber = booking.calcCarrierConveyanceNumber(); // 34
+		location = booking.calcPlaceOfReceipt(); 
+		placeOfReceipt = location != null ? new IndexedLocation(location) : null; // 35
+		placeOfReceiptEstimatedDepartureDate = toLocalDateTime(booking.calcPlaceOfReceiptEstimatedDepartureDate()); // 36
+		location = booking.calcPlaceOfDelivery(); 
+		placeOfDelivery = location != null ? new IndexedLocation(location) : null; // 37
+		placeOfDeliveryEstimatedArrivalDate = toLocalDateTime(booking.calcPlaceOfDeliveryEstimatedArrivalDate()); // 38
+		parentInttraReferenceId = booking.getParentBookingId(); // XXX 39
+		vesselName = booking.calcVesselName(); // 40
+		conveyanceNumber = booking.calcConveyanceNumber(); // 41
+		shipmentId =  booking.getShipmentId(); // 42
+		lastModifiedBy = booking.calcLastModifiedBy(); // 43
+		inttraOriginated =  booking.isInttraOriginated(); // 44
+		// 45 not required?
+		channel = booking.getChannel(); // 46
 	}
 	
-	public LocalDateTime getPortOfLoadEstimatedDepartureDate() {
-		return toLocalDateTime(booking.calcPortOfLoadEstimatedDepartureDate()); // 24
-	}
-	
-	public LocalDateTime getPortOfLoadClosingDate() {
-		return toLocalDateTime(booking.calcPortOfLoadClosingDate()); // 25
-	}
-	
-	public IndexedLocation getPortOfDischarge() {
-		Location location = booking.calcPortOfDischarge();
-		return location != null ? new IndexedLocation(location) : null; // 26
-	}
-	
-	public LocalDateTime getPortOfDischargeEstimatedArrivalDate() {
-		return toLocalDateTime(booking.calcPortOfDischargeEstimatedArrivalDate()); // 27
-	}
-	
-	public IndexedLocation getCarrierPortOfLoad() {
-		Location location = booking.calcCarrierPortOfLoad();
-		return location != null ? new IndexedLocation(location) : null; // 28
-	}
-	
-	public LocalDateTime getCarrierPortOfLoadEstimatedDepartureDate() {
-		return toLocalDateTime(booking.calcCarrierPortOfLoadEstimatedDepartureDate()); // 29
-	}
-	
-	public LocalDateTime getCarrierPortOfLoadClosingDate() {
-		return toLocalDateTime(booking.calcCarrierPortOfLoadEstimatedClosingDate()); // 30
-	}
-
-	public IndexedLocation getCarrierPortOfDischarge() {
-		Location location = booking.calcCarrierPortOfDischarge();
-		return location != null ? new IndexedLocation(location) : null; // 31
-	}
-	
-	public LocalDateTime getCarrierPortOfDischargeEstimatedArrivalDate() {
-		return toLocalDateTime(booking.calcCarrierPortOfDischargeEstimatedArrivalDate()); // 32
-	}
-
-	public String getCarrierVesselName() {
-		return booking.calcCarrierVesselName(); // 33
-	}
-	
-	public String getCarrierConveyanceNumber() {
-		return booking.calcCarrierConveyanceNumber(); // 34
-	}
-	
-	public IndexedLocation getPlaceOfReceipt() {
-		Location location = booking.calcPlaceOfReceipt(); 
-		return location != null ? new IndexedLocation(location) : null; // 35
-	}
-	
-	public LocalDateTime getPlaceOfReceiptEstimatedDepartureDate() {
-		return toLocalDateTime(booking.calcPlaceOfReceiptEstimatedDepartureDate()); // 36
-	}
-
-	public IndexedLocation getPlaceOfDelivery() {
-		Location location = booking.calcPlaceOfDelivery(); 
-		return location != null ? new IndexedLocation(location) : null; // 37
-	}
-	
-	public LocalDateTime getPlaceOfDeliveryEstimatedArrivalDate() {
-		return toLocalDateTime(booking.calcPlaceOfDeliveryEstimatedArrivalDate()); // 38
-	}
-	
-	public String getParentInttraReferenceId() {
-		return null; // XXX 39
-	}
-	
-	public String getVesselName() {
-		return booking.calcVesselName(); // 40
-	}
-	
-	public String getConveyanceNumber() {
-		return booking.calcConveyanceNumber(); // 41
-	}
-
-	public String getShipmentId() {
-		return booking.getShipmentId(); // 42
-	}
-	
-	public String getLastModifiedBy() {
-		return booking.calcLastModifiedBy(); // 43
-	}
-	
-	public boolean isInttraOriginated() {
-		return true; // 44
-	}
-	
-	// 45 not required?
-	
-	public Channel getChannel() {
-		return booking.getChannel(); // 46
+	@Override
+	public String getId() {
+		return getInttraReferenceNumber();
 	}
 	
 	static LocalDateTime toLocalDateTime(LocationDate locationDate) {

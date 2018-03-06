@@ -1,0 +1,424 @@
+package com.inttra.mercury.booking.elasticsearch;
+
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.booking.AbstractIntegrationTest;
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.util.JsonSupport;
+
+import io.searchbox.client.JestResult;
+import io.searchbox.core.SearchResult;
+
+public class SearcherTest extends AbstractIntegrationTest {
+	
+	@Test(groups = { "integration"})
+	public void testBuildCompanyIdQueryAdmin() {
+		
+		Searcher searcher = getInstance(Searcher.class);
+		
+		User actor = Mockito.mock(User.class);
+		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_ADMIN"));
+		
+		Optional<CompositeQuery> companyIds = searcher.buildCompanyIdQuery(actor);
+		
+		Assert.assertNotNull(companyIds);
+		Assert.assertFalse(companyIds.isPresent());
+		
+	}
+	
+	@Test(groups = { "integration" })
+	public void testBuildCompanyIdQueryNoChildren() {
+		
+		Searcher searcher = getInstance(Searcher.class);
+		
+		User actor = Mockito.mock(User.class);
+		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		Mockito.when(actor.getCompanyId()).thenReturn(999999);
+		
+		Optional<CompositeQuery> companyIds = searcher.buildCompanyIdQuery(actor);
+		
+		Assert.assertNotNull(companyIds);
+		Assert.assertTrue(companyIds.isPresent());
+
+		List<QueryComponent<?>> should = companyIds.get().getBool().getShould();
+		
+		Assert.assertNotNull(should);
+		Assert.assertEquals(should.size(), 1);
+		Assert.assertEquals(should.get(0), new Term<String>("companyIds", "999999"));
+		
+
+	}
+
+	@Test(groups = { "integration" })
+	public void testBuildCompanyIdQueryParent() {
+		
+		Searcher searcher = getInstance(Searcher.class);
+		
+		User actor = Mockito.mock(User.class);
+		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		Mockito.when(actor.getCompanyId()).thenReturn(999997);
+		
+		Optional<CompositeQuery> companyIds = searcher.buildCompanyIdQuery(actor);
+		
+		Assert.assertNotNull(companyIds);
+		Assert.assertTrue(companyIds.isPresent());
+
+		List<QueryComponent<?>> should = companyIds.get().getBool().getShould();
+		
+		Assert.assertNotNull(should);
+		Assert.assertEquals(should.size(), 4);
+		Assert.assertTrue(should.contains(new Term<String>("companyIds", "999997")));
+		Assert.assertTrue(should.contains(new Term<String>("companyIds", "999996")));
+		Assert.assertTrue(should.contains(new Term<String>("companyIds", "999995")));
+		Assert.assertTrue(should.contains(new Term<String>("companyIds", "999994")));
+		
+
+	}
+
+	@Test(groups = { "integration" })
+	public void testBuildCompanyIdQueryChild() {
+		
+		Searcher searcher = getInstance(Searcher.class);
+		
+		User actor = Mockito.mock(User.class);
+		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		Mockito.when(actor.getCompanyId()).thenReturn(999994);
+		
+		Optional<CompositeQuery> companyIds = searcher.buildCompanyIdQuery(actor);
+		
+		Assert.assertNotNull(companyIds);
+		Assert.assertTrue(companyIds.isPresent());
+
+		List<QueryComponent<?>> should = companyIds.get().getBool().getShould();
+		
+		Assert.assertNotNull(should);
+		Assert.assertEquals(should.size(), 1);
+		Assert.assertEquals(should.get(0), new Term<String>("companyIds", "999994"));
+		
+
+	}
+	
+	private Set<Party> genRandomParties(PartyRole... roles) {
+		
+		Set<Party> parties = new HashSet<Party>();
+		
+		for (PartyRole role : roles) {
+			Party party = new SimpleParty(
+					role, 
+					String.format("%06d", TestSupport.genRandomInt(700000, 799999)), 
+					TestSupport.genRandomString(String.format("PARTY_%s_", role), 5));
+			parties.add(party);
+		}
+		
+		return parties;
+	}
+	
+	private Location genRandomLocation(LocationType locationType, String prefix) {
+		Location location = new Location();
+		location.setLocationType(locationType);
+		location.setCity(TestSupport.genRandomString(prefix, 15));
+		location.setSubdivision(TestSupport.genRandomString(prefix, 22));
+		location.setIdentifierType(LocationIdentifierType.UNLOC);
+		location.setIdentifierValue(TestSupport.genRandomString("", 5));
+		Country country = new Country();
+		country.setCountryCodeType(CountryCodeType.ISO.toString());
+		country.setCountryCodeValue(TestSupport.genRandomString("", 2));
+		country.setCountryName(TestSupport.genRandomString(prefix, 25));
+		location.setCountry(country);
+		return location;
+	}
+	
+	private Booking genRandomBooking(String bookingId) {
+		
+		String carrierName = TestSupport.genRandomString("CARRIER_");
+		String carrierId = "888999";
+
+		Party carrierParty = new SimpleParty(PartyRole.Carrier, carrierId, carrierName);
+		
+		User carrierUser = Mockito.mock(User.class);
+		Mockito.when(carrierUser.getCompanyId()).thenReturn(888999);
+		Mockito.when(carrierUser.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		
+		String bookerName = TestSupport.genRandomString("BOOKER_");
+		String bookerId = "999999";
+
+		Party bookerParty = new SimpleParty(PartyRole.Booker, bookerId, bookerName);
+		
+		User bookerUser = Mockito.mock(User.class);
+		Mockito.when(bookerUser.getCompanyId()).thenReturn(888999);
+		Mockito.when(bookerUser.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		
+		Set<Party> parties = genRandomParties(PartyRole.Shipper, PartyRole.Forwarder, PartyRole.Consignee, PartyRole.ContractParty);
+		parties.add(bookerParty);
+		parties.add(carrierParty);
+		
+		return genRandomBooking(bookingId, carrierUser, parties); 
+
+	}
+	
+	private Booking genRandomBooking(String bookingId, InttraPrincipal actor, Set<Party> parties) {
+
+		LocalDateTime now = LocalDateTime.now();
+		
+		Booking booking = Mockito.mock(Booking.class);
+		
+		Mockito.when(booking.getExpiresOn()).thenReturn(Date.from(now.plusDays(400).toInstant(ZoneOffset.UTC)));
+		Mockito.when(booking.calcAllParties()).thenReturn(parties);
+
+		Mockito.when(booking.calcCreatedDateUtc()).thenReturn(now.plusDays(TestSupport.genRandomInt(-5, 5)).toLocalDate());
+		Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(now.plusDays(TestSupport.genRandomInt(7, 15)).toLocalDate());
+		Mockito.when(booking.calcState()).thenReturn(BookingState.CONFIRM);
+
+		Mockito.when(booking.getBookerName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Booker).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getShipperName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Shipper).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getForwarderName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Forwarder).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getConsigneeName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Consignee).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getContractPartyName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.ContractParty).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getCarrierName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Carrier).findFirst().map(Party::getPartyName).orElse(null));
+		
+		Mockito.when(booking.getBookingId()).thenReturn(bookingId);
+		Mockito.when(booking.getCarrierReferenceNumber()).thenReturn(TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_"));
+		Mockito.when(booking.calcContractNumber()).thenReturn(TestSupport.genRandomString("CONTRACT_NUMBER_"));
+		Mockito.when(booking.calcShipperReferenceNumbers()).thenReturn(TestSupport.genRandomStrings("SHIPPER_REFERENCE_NUMBER_", TestSupport.genRandomInt(1,3)));
+		Mockito.when(booking.calcForwarderReferenceNumbers()).thenReturn(TestSupport.genRandomStrings("FORWARDER_REFERENCE_NUMBER_", TestSupport.genRandomInt(1,3)));
+		Mockito.when(booking.calcPurchaseOrderNumbers()).thenReturn(TestSupport.genRandomStrings("PURCHASE_ORDER_", TestSupport.genRandomInt(1,3)));
+		Mockito.when(booking.calcBillOfLadingNumbers()).thenReturn(TestSupport.genRandomStrings("BILL_OF_LADING_", TestSupport.genRandomInt(1,3)));
+		Mockito.when(booking.calcTariffNumber()).thenReturn(TestSupport.genRandomString("TARIFF_NUMBER_"));
+		Mockito.when(booking.calcContractPartyReferenceNumbers()).thenReturn(TestSupport.genRandomStrings("CONTRACT_PARTY_REFERENCE_NUMBERS_", TestSupport.genRandomInt(1,3)));
+		Mockito.when(booking.calcConsigneeReferenceNumbers()).thenReturn(TestSupport.genRandomStrings("CONSIGNEE_REFERENCE_NUMBERS_", TestSupport.genRandomInt(1,3)));
+	
+		Mockito.when(booking.calcPortOfLoad()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PORT_OF_LOAD_"));
+		Mockito.when(booking.calcPortOfLoadEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20))));
+
+		Mockito.when(booking.calcPortOfDischarge()).thenReturn(genRandomLocation(LocationType.PlaceOfDelivery, "PORT_OF_DISCHARGE_"));
+		Mockito.when(booking.calcPortOfDischargeEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, now.plusDays(TestSupport.genRandomInt(10, 20))));
+		
+		Mockito.when(booking.calcCarrierPortOfLoad()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "CARRIER_PORT_OF_LOAD_"));
+		Mockito.when(booking.calcCarrierPortOfLoadEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20))));
+
+		Mockito.when(booking.calcCarrierPortOfDischarge()).thenReturn(genRandomLocation(LocationType.PlaceOfDelivery, "CARRIER_PORT_OF_DISCHARGE_"));
+		Mockito.when(booking.calcCarrierPortOfDischargeEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, now.plusDays(TestSupport.genRandomInt(10, 20))));
+
+		Mockito.when(booking.calcCarrierVesselName()).thenReturn(TestSupport.genRandomString("CARRIER_VESSEL_NAME_"));
+		Mockito.when(booking.calcCarrierConveyanceNumber()).thenReturn(TestSupport.genRandomString("CARRIER_CONVEYANCE_NUMBER_"));
+		
+		Mockito.when(booking.calcPlaceOfReceipt()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PLACE_OF_RECEIPT_"));
+		Mockito.when(booking.calcPlaceOfReceiptEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20))));
+
+		Mockito.when(booking.calcPlaceOfDelivery()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PLACE_OF_DELIVERY_"));
+		Mockito.when(booking.calcPlaceOfDeliveryEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20))));
+
+		Mockito.when(booking.calcVesselName()).thenReturn(TestSupport.genRandomString("VESSEL_NAME_"));
+		Mockito.when(booking.calcConveyanceNumber()).thenReturn(TestSupport.genRandomString("CONVEYANCE_NUMBER_"));
+
+		Mockito.when(booking.getShipmentId()).thenReturn(TestSupport.genRandomString("SHIPMENT_ID_"));
+		Mockito.when(booking.calcLastModifiedBy()).thenReturn(TestSupport.genRandomString("LAST_MODIFIED_BY_"));
+		Mockito.when(booking.getChannel()).thenReturn(Channel.WEB);
+		
+		return booking;
+	}
+
+	@Test(groups = { "integration" })
+	public void testGet() throws Exception {
+
+		String bookingId = TestSupport.genRandomString("BOOKING_");
+
+		Booking booking = genRandomBooking(bookingId);
+		
+		Indexer indexer = getInstance(Indexer.class);
+		IndexedBooking indexedBooking0 = indexer.index(booking);
+		
+		Thread.sleep(3000);
+		
+		Searcher searcher = getInstance(Searcher.class);
+		JestResult result = searcher.get(bookingId);
+		
+		Assert.assertNotNull(result);
+		Assert.assertTrue(result.isSucceeded());
+
+		IndexedBooking indexedBooking1 = JsonSupport.fromJson(result.getSourceAsString(), IndexedBooking.class);
+		
+		Assert.assertNotNull(indexedBooking1);
+		
+		Assert.assertNotNull(indexedBooking1.getExpiresOn());
+		Assert.assertNotNull(indexedBooking1.getCompanyIds());
+		Assert.assertNotNull(indexedBooking1.getCreatedDateUtc());
+		Assert.assertNotNull(indexedBooking1.getLastModifiedDateUtc());
+		Assert.assertNotNull(indexedBooking1.getState());
+		Assert.assertNotNull(indexedBooking1.getBookerName());
+		Assert.assertNotNull(indexedBooking1.getShipperName());
+		Assert.assertNotNull(indexedBooking1.getForwarderName());
+		Assert.assertNotNull(indexedBooking1.getConsigneeName());
+		Assert.assertNotNull(indexedBooking1.getContractPartyName());
+		Assert.assertNotNull(indexedBooking1.getCarrierName());
+		Assert.assertNotNull(indexedBooking1.getInttraReferenceNumber());
+		Assert.assertNotNull(indexedBooking1.getCarrierReferenceNumber());
+		Assert.assertNotNull(indexedBooking1.getShipperReferenceNumbers());
+		Assert.assertNotNull(indexedBooking1.getForwarderReferenceNumbers());
+		Assert.assertNotNull(indexedBooking1.getPurchaseOrderNumbers());
+		Assert.assertNotNull(indexedBooking1.getBillOfLadingNumbers());
+		Assert.assertNotNull(indexedBooking1.getTariffNumber());
+		Assert.assertNotNull(indexedBooking1.getContractPartyReferenceNumbers());
+		Assert.assertNotNull(indexedBooking1.getConsigneeReferenceNumbers());
+		
+		Assert.assertNotNull(indexedBooking1.getPortOfLoad());
+		Assert.assertNotNull(indexedBooking1.getPortOfLoadEstimatedDepartureDate());
+		
+		Assert.assertNotNull(indexedBooking1.getPortOfDischarge());
+		Assert.assertNotNull(indexedBooking1.getPortOfDischargeEstimatedArrivalDate());
+
+		Assert.assertNotNull(indexedBooking1.getCarrierPortOfLoad());
+		Assert.assertNotNull(indexedBooking1.getCarrierPortOfLoadEstimatedDepartureDate());
+		
+		Assert.assertNotNull(indexedBooking1.getCarrierPortOfDischarge());
+		Assert.assertNotNull(indexedBooking1.getCarrierPortOfDischargeEstimatedArrivalDate());
+
+		Assert.assertNotNull(indexedBooking1.getCarrierVesselName());
+		Assert.assertNotNull(indexedBooking1.getCarrierConveyanceNumber());
+		
+		Assert.assertNotNull(indexedBooking1.getPlaceOfReceipt());
+		Assert.assertNotNull(indexedBooking1.getPlaceOfReceiptEstimatedDepartureDate());
+		
+		Assert.assertNotNull(indexedBooking1.getPlaceOfDelivery());
+		Assert.assertNotNull(indexedBooking1.getPlaceOfDeliveryEstimatedArrivalDate());
+		
+		Assert.assertNotNull(indexedBooking1.getVesselName());
+		Assert.assertNotNull(indexedBooking1.getConveyanceNumber());
+
+		Assert.assertNotNull(indexedBooking1.getShipmentId());
+		Assert.assertNotNull(indexedBooking1.getLastModifiedBy());
+		Assert.assertNotNull(indexedBooking1.getChannel());
+		
+		Assert.assertEquals(indexedBooking1, indexedBooking0);
+		
+	}
+	
+	@Test(groups = { "integration" })
+	public void testSimpleSearch() throws Exception {
+		
+		String bookingId = TestSupport.genRandomString("BOOKING_");
+
+		Booking booking = genRandomBooking(bookingId);
+		
+		Indexer indexer = getInstance(Indexer.class);
+		IndexedBooking indexedBooking0 = indexer.index(booking);
+		
+		Thread.sleep(3000);
+		
+		User actor = Mockito.mock(User.class);
+		Mockito.when(actor.getCompanyId()).thenReturn(888999);
+		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		
+		
+		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getExpiresOn()), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getCompanyIds(), indexedBooking0);
+		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getCreatedDateUtc()), indexedBooking0);
+		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getLastModifiedDateUtc()), indexedBooking0);
+		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getState()), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getBookerName(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getShipperName(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getForwarderName(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getConsigneeName(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getContractPartyName(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getCarrierName(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getInttraReferenceNumber(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getCarrierReferenceNumber(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getShipperReferenceNumbers(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getForwarderReferenceNumbers(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getPurchaseOrderNumbers(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getBillOfLadingNumbers(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getTariffNumber(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getContractPartyReferenceNumbers(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getConsigneeReferenceNumbers(), indexedBooking0);
+		
+		assertSimpleSearchFinds(actor, indexedBooking0.getPortOfLoad(), indexedBooking0);
+		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getPortOfLoadEstimatedDepartureDate()), indexedBooking0);
+		
+		assertSimpleSearchFinds(actor, indexedBooking0.getPortOfDischarge(), indexedBooking0);
+		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getPortOfDischargeEstimatedArrivalDate()), indexedBooking0);
+
+		assertSimpleSearchFinds(actor, indexedBooking0.getCarrierPortOfLoad(), indexedBooking0);
+		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getCarrierPortOfLoadEstimatedDepartureDate()), indexedBooking0);
+		
+		assertSimpleSearchFinds(actor, indexedBooking0.getCarrierPortOfDischarge(), indexedBooking0);
+		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getCarrierPortOfDischargeEstimatedArrivalDate()), indexedBooking0);
+
+		assertSimpleSearchFinds(actor, indexedBooking0.getCarrierVesselName(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getCarrierConveyanceNumber(), indexedBooking0);
+		
+		assertSimpleSearchFinds(actor, indexedBooking0.getPlaceOfReceipt(), indexedBooking0);
+		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getPlaceOfReceiptEstimatedDepartureDate()), indexedBooking0);
+		
+		assertSimpleSearchFinds(actor, indexedBooking0.getPlaceOfDelivery(), indexedBooking0);
+		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getPlaceOfDeliveryEstimatedArrivalDate()), indexedBooking0);
+		
+		assertSimpleSearchFinds(actor, indexedBooking0.getVesselName(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getConveyanceNumber(), indexedBooking0);
+
+		assertSimpleSearchFinds(actor, indexedBooking0.getShipmentId(), indexedBooking0);
+		assertSimpleSearchFinds(actor, indexedBooking0.getLastModifiedBy(), indexedBooking0);
+		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getChannel()), indexedBooking0);
+		
+	}
+	
+	private void assertSimpleSearchFinds(InttraPrincipal actor, IndexedLocation location, IndexedBooking indexedBooking0) throws Exception {
+		assertSimpleSearchFinds(actor, location.getCity(), indexedBooking0);
+		assertSimpleSearchFinds(actor, location.getSubdivision(), indexedBooking0);
+		assertSimpleSearchFinds(actor, location.getIdentifierValue(), indexedBooking0);
+		assertSimpleSearchFinds(actor, location.getCountryName(), indexedBooking0);
+		assertSimpleSearchFinds(actor, location.getCountryCodeValue(), indexedBooking0);
+	}
+	
+	private void assertSimpleSearchFinds(InttraPrincipal actor, List<String> queries, IndexedBooking indexedBooking0) throws Exception {
+		for (String query : queries) {
+			assertSimpleSearchFinds(actor, query, indexedBooking0);
+		}
+	}
+	
+	private void assertSimpleSearchFinds(InttraPrincipal actor, String query, IndexedBooking indexedBooking0) throws Exception {
+
+		Searcher searcher = getInstance(Searcher.class);
+
+		SearchResult searchResult = searcher.simpleSearch(actor, ElasticsearchSupport.DEFAULT_FROM, ElasticsearchSupport.MAX_RESULT_SET_SIZE, Optional.empty(), query);
+		
+		Assert.assertNotNull(searchResult);
+		Assert.assertTrue(searchResult.isSucceeded());
+		Assert.assertTrue(searchResult.getTotal() > 0);
+		
+		List<IndexedBooking> matches = searchResult.getSourceAsStringList()
+				.stream()
+				.map(x -> { try { return JsonSupport.fromJson(x, IndexedBooking.class); } catch (Exception e) { throw new RuntimeException(e); }})
+				.filter(x -> x.equals(indexedBooking0))
+				.collect(Collectors.toList());
+		
+		Assert.assertTrue(matches.contains(indexedBooking0));
+	}
+
+}

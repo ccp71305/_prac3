@@ -1,0 +1,44 @@
+package com.inttra.mercury.booking.elasticsearch;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.inttra.mercury.util.CollectionSupport;
+
+@JsonSerialize(using = SortSerializer.class)
+public class Sort {
+
+	private List<FieldSortSpec> fieldSortSpecs = new ArrayList<FieldSortSpec>();
+	
+	private ScriptSortSpec scriptSortSpec;
+
+	public Sort() {
+		super();
+	}
+	
+	public Sort(ScriptSortSpec scriptSortSpec) {
+		this.scriptSortSpec = scriptSortSpec;
+	}
+	
+	public Sort(FieldSortSpec... sortSpecs) {
+		this.fieldSortSpecs = CollectionSupport.list(sortSpecs);
+	}
+
+	public List<FieldSortSpec> getFieldSortSpecs() {
+		return fieldSortSpecs;
+	}
+
+	public void setFieldSortSpecs(List<FieldSortSpec> sortSpecs) {
+		this.fieldSortSpecs = sortSpecs;
+	}
+
+	public ScriptSortSpec getScriptSortSpec() {
+		return scriptSortSpec;
+	}
+
+	public void setScriptSortSpec(ScriptSortSpec scriptSortSpec) {
+		this.scriptSortSpec = scriptSortSpec;
+	}
+	
+}

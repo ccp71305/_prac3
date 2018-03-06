@@ -27,6 +27,7 @@ import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingResource;
 import com.inttra.mercury.booking.resources.ConfigurationResource;
+import com.inttra.mercury.booking.resources.SearchResource;
 import com.inttra.mercury.util.CollectionSupport;
 
 import io.dropwizard.assets.AssetsBundle;
@@ -107,7 +108,10 @@ public class BookingApplication {
     		.bundle(new MultiPartBundle()) // Include Asset Bundle
             .exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
             .configurationClass(BookingConfig.class) // App Config
-            .resources(CollectionSupport.list(BookingResource.class, ConfigurationResource.class)) // Jersey Resources
+            .resources(CollectionSupport.list(
+            		BookingResource.class, 
+            		ConfigurationResource.class,
+            		SearchResource.class)) // Jersey Resources
             .postSetupHook(BookingApplication::configureSwagger)
             .build();
     }

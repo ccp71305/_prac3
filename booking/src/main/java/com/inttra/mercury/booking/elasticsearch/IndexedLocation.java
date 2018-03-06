@@ -4,51 +4,43 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
 public class IndexedLocation {
 
-	private Location location;
+	private String city;
+	
+	private LocationIdentifierType identifierType;
+	
+	private String identifierValue;
+	
+	private String locationResolvedAlias;
+	
+	private String locationSystemLiteral;
+	
+	private LocationType locationType;
+	
+	private String subdivision;
+	
+	private String countryCodeType;
+	
+	private String countryCodeValue;
+	
+	private String countryName;
 	
 	public IndexedLocation(Location location) {
-		this.location = location;
-	}
-
-	public String getCity() {
-		return location.getCity();
-	}
-
-	public LocationIdentifierType getIdentifierType() {
-		return location.getIdentifierType();
-	}
-
-	public String getIdentifierValue() {
-		return location.getIdentifierValue();
-	}
-
-	public String getLocationResolvedAlias() {
-		return location.getLocationResolvedAlias();
-	}
-
-	public String getLocationSystemLiteral() {
-		return location.getLocationSystemLiteral();
-	}
-
-	public LocationType getLocationType() {
-		return location.getLocationType();
-	}
-
-	public String getSubdivision() {
-		return location.getSubdivision();
-	}
-	
-	public String getCountryCodeType() {
-		return location.getCountry() != null ? location.getCountry().getCountryCodeType() : null;
-	}
-
-	public String getCountryCodeValue() {
-		return location.getCountry() != null ? location.getCountry().getCountryCodeValue() : null;
-	}
-
-	public String getCountryName() {
-		return location.getCountry() != null ? location.getCountry().getCountryName() : null;
+		this.city = location.getCity();
+		this.identifierType = location.getIdentifierType();
+		this.identifierValue = location.getIdentifierValue();
+		this.locationResolvedAlias = location.getLocationResolvedAlias();
+		this.locationSystemLiteral = location.getLocationSystemLiteral();
+		this.locationType = location.getLocationType();
+		this.subdivision = location.getSubdivision();
+		this.countryCodeType = location.getCountry() != null ? location.getCountry().getCountryCodeType() : null;
+		this.countryCodeValue = location.getCountry() != null ? location.getCountry().getCountryCodeValue() : null;
+		this.countryName = location.getCountry() != null ? location.getCountry().getCountryName() : null;
 	}
 }

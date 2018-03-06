@@ -9,10 +9,10 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 public final class JsonSupport {
 
-	public static final ObjectMapper newObjectMapper() {
-		ObjectMapper om = new ObjectMapper();
-		configureObjectMapper(om);
-		return om;
+	public static final ObjectMapper OBJECT_MAPPER;
+	static {
+		OBJECT_MAPPER = new ObjectMapper();
+		configureObjectMapper(OBJECT_MAPPER);
 	}
 	
 	public static final void configureObjectMapper(ObjectMapper om) {
@@ -23,8 +23,20 @@ public final class JsonSupport {
 		om.setSerializationInclusion(Include.NON_NULL);
 	}
 	
+	public static final String toJson(Object o) throws Exception {
+		return toJson(OBJECT_MAPPER, o);
+	}
+	
 	public static final String toJson(ObjectMapper om, Object o) throws Exception {
 		return om.writeValueAsString(o);
+	}
+	
+	public static final <E> E fromJson(String s, Class<E> clazz) throws Exception {
+		return fromJson(OBJECT_MAPPER, s, clazz);
+	}
+
+	public static final <E> E fromJson(ObjectMapper om, String s, Class<E> clazz) throws Exception {
+		return om.readValue(s, clazz);
 	}
 
 }
