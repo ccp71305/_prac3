@@ -72,7 +72,7 @@ metrics:
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
 
-inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/pritesh_dev_sqs_ce_inbound_pu
+inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate
 waitTimeSeconds: 20
 maxNumberOfMessages: 1
 

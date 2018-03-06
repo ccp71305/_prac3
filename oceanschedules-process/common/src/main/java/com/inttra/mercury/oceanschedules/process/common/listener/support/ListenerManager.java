@@ -18,7 +18,7 @@ public class ListenerManager implements Managed {
 
     @Override
     public void start() throws Exception {
-        ExecutorService executor = Executors.newFixedThreadPool(1);
+        ExecutorService executor = Executors.newFixedThreadPool(3);
         executor.submit(sqsListener::startup);
     }
 
