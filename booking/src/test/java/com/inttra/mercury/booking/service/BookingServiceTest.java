@@ -49,10 +49,7 @@ import org.testng.Assert;
 
 import javax.validation.constraints.AssertTrue;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
@@ -559,15 +556,14 @@ public class BookingServiceTest {
     @Test
     public void testIdGenerator() throws Exception {
         int i = 0;
-        int loopTimes = 10000;
-        HashMap<String, Integer> hashMap = new HashMap<>();
-        // Try to insert 100K unique values into Hashmap
-        while (i < loopTimes) {
-            hashMap.put(idGenerator.getUniqueId(), i);
-            i++;
+        int loopTimes = 100;
+        Set<String> set = new HashSet<>();
+        for(i=0; i < loopTimes; i++) {
+            set.add(idGenerator.getUniqueId());
         }
-        //Assert.assertTrue(loopTimes == hashMap.size());
-    System.out.println(hashMap);
+    System.out.println(set.size());
+        Assert.assertTrue(set.size() == loopTimes);
+        System.out.println(set);
     }
 
     @SuppressWarnings("incomplete-switch")

@@ -10,29 +10,37 @@ import java.util.HashMap;
 @Singleton
 public class IdGenerator {
     private final int COUNTER_UPPERBOUND = 1024;
-    private int counter;
+    private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
+    private long counter;
+    private long lastTimestamp;
 
     public synchronized String getUniqueId() {
-    long bits = nextCounterValue() +
-            Instant.now().toEpochMilli() << 8;// Ignoring first 8 bits
-            getEcsTaskDefinitionId();
-        return String.format("%017d",calculateCheckDigit(bits));
-    }
-
-    private int nextCounterValue()
-    {
+        long currentTimestamp = Instant.now().toEpochMilli();
         if(counter < COUNTER_UPPERBOUND) {
             counter++;
         }
         else {
-            counter = 0;
+            counter = 0L;
         }
-        return counter;
+        while (counter == 0 && lastTimestamp == currentTimestamp) {
+            currentTimestamp = Instant.now().toEpochMilli();
+            System.out.println(currentTimestamp+"Still loop");
+        }
+        lastTimestamp = currentTimestamp;
+        long bits = getEcsTaskDefinitionId()<< 54
+            |(currentTimestamp - EPOCH_SEED) << 14
+            |counter << 4
+            ;
+       /* System.out.println(Long.toBinaryString(bits));
+        System.out.println(bits);*/
+        //Long aLong = new BigInteger(bits, 2).longValue();
+        return calculateCheckDigit(bits).toString();
     }
+
     // get ECS instance specific Id from data Store {max value 255}
-    private int getEcsTaskDefinitionId() {
+    private long getEcsTaskDefinitionId() {
         // To do
-        return 0;
+        return 255L;
     }
 
     // write code for check digit using DAMM method
