@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 /**
- *
+ * Holds a load port and destination port pair found in a subscribers export preferences
  *
  */
 public class PortCombination {
