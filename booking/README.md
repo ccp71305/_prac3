@@ -88,9 +88,9 @@ At any time you can drop your DynamoDB tables via `java -jar java -cp booking/ta
 
 ## Elasticsearch Setup (local)
 
-0. `docker pull docker.elastic.co/elasticsearch/elasticsearch:5.3.3`
+0. `docker pull docker.elastic.co/elasticsearch/elasticsearch:6.0.1`
 
-1. `docker run --name elasticsearch-5.3.3 -e ES_JAVA_OPTS="-Xmx750m -Xms750m" -p 9200:9200 -e "http.host=0.0.0.0" -e "transport.host=127.0.0.1" -d docker.elastic.co/elasticsearch/elasticsearch:5.3.3`
+1. `docker run --name elasticsearch-6.0.1 -e ES_JAVA_OPTS="-Xmx750m -Xms750m" -p 9200:9200 -e "http.host=0.0.0.0" -e "transport.host=127.0.0.1" -d docker.elastic.co/elasticsearch/elasticsearch:6.0.1`
 
 2. `java -jar java -cp booking/target/booking-1.0.jar create-index conf/local.yaml`
 
