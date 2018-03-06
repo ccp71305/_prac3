@@ -14,5 +14,5 @@ public class ConnectionsSearchCriteria {
     
     private final String namePattern;
 
-    private final boolean onlyGlobalCustomers;
+    private final boolean onlyGlobalCompanies;
 }
