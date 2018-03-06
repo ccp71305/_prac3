@@ -47,6 +47,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 
+import javax.validation.constraints.AssertTrue;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -558,14 +559,13 @@ public class BookingServiceTest {
     @Test
     public void testIdGenerator() throws Exception {
         int i = 0;
-        HashMap<String,Integer> hashMap = new HashMap<>();
+        HashMap<String, Integer> hashMap = new HashMap<>();
         // Try to insert 100K unique values into Hashmap
-        while(i < 1000) {
-        hashMap.put(idGenerator.getBits(),i);
-        //System.out.println(idGenerator.getBits());
+        while (i < 100000) {
+            hashMap.put(idGenerator.getUniqueId(), i);
             i++;
         }
-    System.out.println(hashMap);
+        Assert.assertTrue(100000 == hashMap.size());
     }
 
     @SuppressWarnings("incomplete-switch")
