@@ -16,9 +16,9 @@ import org.junit.runner.RunWith;
  *
  */
 @RunWith(JMockit.class)
-public class CarrierPortFilterPreferenceTest {
+public class PortCombinationFilterPreferenceTest {
 
-    public CarrierPortFilterPreferenceTest() {
+    public PortCombinationFilterPreferenceTest() {
     }
 
     /**
