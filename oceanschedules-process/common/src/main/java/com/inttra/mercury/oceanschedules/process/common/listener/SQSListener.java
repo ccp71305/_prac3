@@ -33,7 +33,7 @@ public class SQSListener implements Listener {
      *                            when 0-short polling, 1-20 long polling
      * @param maxNumberOfMessages maximum number of messages to return
      * @param queueUrl            SQS queue Url
-     * @param dispatcher          process the message
+     * @param taskProcessor       process the message
      * @throws IllegalArgumentException if the specified queueUrl is
      *                                  empty or null
      */
