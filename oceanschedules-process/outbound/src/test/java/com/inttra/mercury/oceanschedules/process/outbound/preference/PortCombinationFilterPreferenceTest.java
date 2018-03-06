@@ -26,8 +26,8 @@ public class PortCombinationFilterPreferenceTest {
      * null ScheduleExportSummary
      */
     @Test(expected = NullPointerException.class)
-    public void testCarrierPortFilterPreferenceNullScheduleExportSummary() throws NullPointerException {
-        System.out.println("testGetFilterNullScheduleExportSummary");
+    public void testPortCombinationFilterPreferenceNullScheduleExportSummary() throws NullPointerException {
+        System.out.println("testPortCombinationFilterPreferenceNullScheduleExportSummary");
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(null);
     }
 
@@ -36,8 +36,8 @@ public class PortCombinationFilterPreferenceTest {
      * null port combinations
      */
     @Test()
-    public void testCarrierPortFilterPreferenceNullPortCombinations() {
-        System.out.println("testCarrierPortFilterPreferenceNullPortCombinations");
+    public void testPortCombinationFilterPreferenceNullPortCombinations() {
+        System.out.println("testPortCombinationFilterPreferenceNullPortCombinations");
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(new ScheduleExportSummary());
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
@@ -53,8 +53,8 @@ public class PortCombinationFilterPreferenceTest {
      * null schedule load port
      */
     @Test()
-    public void testCarrierPortFilterPreferenceNullLoadPort() {
-        System.out.println("testCarrierPortFilterPreferenceNullLoadPort");
+    public void testPortCombinationFilterPreferenceNullLoadPort() {
+        System.out.println("testPortCombinationFilterPreferenceNullLoadPort");
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
@@ -73,8 +73,8 @@ public class PortCombinationFilterPreferenceTest {
      * null schedule destination port
      */
     @Test()
-    public void testCarrierPortFilterPreferenceNullDestinationPort() {
-        System.out.println("testCarrierPortFilterPreferenceNullDestinationPort");
+    public void testPortCombinationFilterPreferenceNullDestinationPort() {
+        System.out.println("testPortCombinationFilterPreferenceNullDestinationPort");
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
@@ -93,8 +93,8 @@ public class PortCombinationFilterPreferenceTest {
      * null schedule load and destination port
      */
     @Test()
-    public void testCarrierPortFilterPreferenceNullLoadAndDestinationPort() {
-        System.out.println("testCarrierPortFilterPreferenceNullLoadAndDestinationPort");
+    public void testPortCombinationFilterPreferenceNullLoadAndDestinationPort() {
+        System.out.println("testPortCombinationFilterPreferenceNullLoadAndDestinationPort");
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
