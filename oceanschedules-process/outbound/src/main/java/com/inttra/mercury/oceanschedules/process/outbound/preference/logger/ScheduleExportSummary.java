@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- *
+ * Summary of the preferences used and supporting logging during the export process which is to be stored after each export
  *
  */
 public class ScheduleExportSummary {

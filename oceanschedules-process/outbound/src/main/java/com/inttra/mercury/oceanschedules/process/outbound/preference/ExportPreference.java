@@ -4,7 +4,7 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.Sche
 import java.util.function.Predicate;
 
 /**
- *
+ * Interface for creating export preference filters
  *
  * @param <T> are the objects being filtered
  * @param <U> is a schedule export log object

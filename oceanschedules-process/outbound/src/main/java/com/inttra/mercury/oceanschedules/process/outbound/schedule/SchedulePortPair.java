@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.schedule;
 import java.time.ZonedDateTime;
 
 /**
- *
+ * Schedule port pair object containing schedule data ingested and stored from os-inbound schedule processing
  *
  */
 public class SchedulePortPair {
