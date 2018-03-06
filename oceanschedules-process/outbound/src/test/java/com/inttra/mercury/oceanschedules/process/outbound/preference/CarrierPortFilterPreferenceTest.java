@@ -1,0 +1,294 @@
+package com.inttra.mercury.oceanschedules.process.outbound.preference;
+
+import com.google.common.collect.Sets;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
+import java.util.Set;
+import java.util.function.Predicate;
+import junit.framework.Assert;
+import mockit.Deencapsulation;
+import mockit.integration.junit4.JMockit;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+/**
+ * Test class for the CarrierPortFilterPreference class
+ *
+ */
+@RunWith(JMockit.class)
+public class CarrierPortFilterPreferenceTest {
+
+    public CarrierPortFilterPreferenceTest() {
+    }
+
+    /**
+     * Test of CarrierPortFilterPreference method, of class CarrierPortFilterPreference.
+     * null ScheduleExportSummary
+     */
+    @Test(expected = NullPointerException.class)
+    public void testCarrierPortFilterPreferenceNullScheduleExportSummary() throws NullPointerException {
+        System.out.println("testGetFilterNullScheduleExportSummary");
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(null);
+    }
+
+    /**
+     * Test of CarrierPortFilterPreference method, of class CarrierPortFilterPreference.
+     * null port combinations
+     */
+    @Test()
+    public void testCarrierPortFilterPreferenceNullPortCombinations() {
+        System.out.println("testCarrierPortFilterPreferenceNullPortCombinations");
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(new ScheduleExportSummary());
+
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setLoadPortUnCode("BRPNG");
+        schedulePortPair.setDestinationPortUnCode("KRPUS");
+
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Assert.assertTrue(carrierPortFilter.test(schedulePortPair));
+    }
+
+    /**
+     * Test of CarrierPortFilterPreference method, of class CarrierPortFilterPreference.
+     * null schedule load port
+     */
+    @Test()
+    public void testCarrierPortFilterPreferenceNullLoadPort() {
+        System.out.println("testCarrierPortFilterPreferenceNullLoadPort");
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
+        scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setLoadPortUnCode(null);
+        schedulePortPair.setDestinationPortUnCode("KRPUS");
+
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
+    }
+
+    /**
+     * Test of CarrierPortFilterPreference method, of class CarrierPortFilterPreference.
+     * null schedule destination port
+     */
+    @Test()
+    public void testCarrierPortFilterPreferenceNullDestinationPort() {
+        System.out.println("testCarrierPortFilterPreferenceNullDestinationPort");
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
+        scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setLoadPortUnCode("BRPNG");
+        schedulePortPair.setDestinationPortUnCode(null);
+
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
+    }
+
+    /**
+     * Test of CarrierPortFilterPreference method, of class CarrierPortFilterPreference.
+     * null schedule load and destination port
+     */
+    @Test()
+    public void testCarrierPortFilterPreferenceNullLoadAndDestinationPort() {
+        System.out.println("testCarrierPortFilterPreferenceNullLoadAndDestinationPort");
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
+        scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setLoadPortUnCode(null);
+        schedulePortPair.setDestinationPortUnCode(null);
+
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
+    }
+
+    /**
+     * Test of getFilter method, of class CarrierPortFilterPreference.
+     * Port pair passed
+     */
+    @Test
+    public void testGetFilterPortPairPassed() {
+        System.out.println("testGetFilterPortPairPassed");
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
+        scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setLoadPortUnCode("BRPNG");
+        schedulePortPair.setDestinationPortUnCode("KRPUS");
+
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Assert.assertTrue(carrierPortFilter.test(schedulePortPair));
+    }
+
+    /**
+     * Test of getFilter method, of class CarrierPortFilterPreference.
+     * No Allowed Port pair
+     */
+    @Test
+    public void testGetFilterPortNoPortPairs() {
+        System.out.println("testGetFilterPortNoPortPairs");
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        Set<PortCombination> allowedPortCombinations = Sets.newHashSet();
+        scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setLoadPortUnCode("BRPNG");
+        schedulePortPair.setDestinationPortUnCode("KRPUS");
+
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
+    }
+
+    /**
+     * Test of getFilter method, of class CarrierPortFilterPreference.
+     * Port pair failed load and destination port
+     */
+    @Test
+    public void testGetFilterPortPairFailedLoadAndDestinationPort() {
+        System.out.println("testGetFilterPortPairFailedLoadAndDestinationPort");
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
+        scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setLoadPortUnCode("USNYC");
+        schedulePortPair.setDestinationPortUnCode("USFLL");
+
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
+    }
+
+    /**
+     * Test of getFilter method, of class CarrierPortFilterPreference.
+     * Port pair failed load port
+     */
+    @Test
+    public void testGetFilterPortPairFailedLoadPort() {
+        System.out.println("testGetFilterPortPairFailedLoadPort");
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
+        scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setLoadPortUnCode("USNYC");
+        schedulePortPair.setDestinationPortUnCode("KRPUS");
+
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
+    }
+
+    /**
+     * Test of getFilter method, of class CarrierPortFilterPreference.
+     * Port pair failed destination port
+     */
+    @Test
+    public void testGetFilterPortPairFailedDestinationPort() {
+        System.out.println("testGetFilterPortPairFailedDestinationPort");
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
+        scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setLoadPortUnCode("BRPNG");
+        schedulePortPair.setDestinationPortUnCode("USFLL");
+
+        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getFilter();
+        Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
+    }
+
+    /**
+     * Test of checkSchedulesHasRequestedPortPairs method, of class CarrierPortFilterPreference.
+     * Port pair failed destination port
+     */
+    @Test
+    public void testCheckScheduleHasRequestedPortPairsFailedDestinationPort() {
+        System.out.println("testCheckScheduleHasRequestedPortPairsFailedDestinationPort");
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
+        scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setLoadPortUnCode("BRPNG");
+        schedulePortPair.setDestinationPortUnCode("USFLL");
+
+        boolean hasRequestedPortPair = Deencapsulation.invoke(carrierPortFilterPreference,
+                "checkScheduleHasRequestedPortPairs", new Class<?>[]{SchedulePortPair.class}, schedulePortPair);
+        Assert.assertFalse(hasRequestedPortPair);
+    }
+
+    /**
+     * Test of checkSchedulesHasRequestedPortPairs method, of class CarrierPortFilterPreference.
+     * Port pair failed load port
+     */
+    @Test
+    public void testCheckScheduleHasRequestedPortPairsFailedLoadPort() {
+        System.out.println("testCheckScheduleHasRequestedPortPairsFailedLoadPort");
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
+        scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setLoadPortUnCode("USNYC");
+        schedulePortPair.setDestinationPortUnCode("KRPUS");
+
+        boolean hasRequestedPortPair = Deencapsulation.invoke(carrierPortFilterPreference,
+                "checkScheduleHasRequestedPortPairs", new Class<?>[]{SchedulePortPair.class}, schedulePortPair);
+        Assert.assertFalse(hasRequestedPortPair);
+    }
+
+    /**
+     * Test of checkSchedulesHasRequestedPortPairs method, of class CarrierPortFilterPreference.
+     * Port pair failed load and destination port
+     */
+    @Test
+    public void testCheckScheduleHasRequestedPortPairsFailedLoadAndDestinationPort() {
+        System.out.println("testCheckScheduleHasRequestedPortPairsFailedLoadAndDestinationPort");
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
+        scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setLoadPortUnCode("USNYC");
+        schedulePortPair.setDestinationPortUnCode("USFLL");
+
+        boolean hasRequestedPortPair = Deencapsulation.invoke(carrierPortFilterPreference,
+                "checkScheduleHasRequestedPortPairs", new Class<?>[]{SchedulePortPair.class}, schedulePortPair);
+        Assert.assertFalse(hasRequestedPortPair);
+    }
+
+    /**
+     * Test of checkSchedulesHasRequestedPortPairs method, of class CarrierPortFilterPreference.
+     * Port pair passed
+     */
+    @Test
+    public void testCheckScheduleHasRequestedPortPairsPasses() {
+        System.out.println("testCheckScheduleHasRequestedPortPairsPassed");
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
+        scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
+        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setLoadPortUnCode("BRPNG");
+        schedulePortPair.setDestinationPortUnCode("KRPUS");
+
+        boolean hasRequestedPortPair = Deencapsulation.invoke(carrierPortFilterPreference,
+                "checkScheduleHasRequestedPortPairs", new Class<?>[]{SchedulePortPair.class}, schedulePortPair);
+        Assert.assertTrue(hasRequestedPortPair);
+    }
+}

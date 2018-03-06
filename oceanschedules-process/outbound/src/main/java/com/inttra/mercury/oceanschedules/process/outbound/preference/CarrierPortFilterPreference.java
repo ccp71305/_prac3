@@ -1,0 +1,45 @@
+package com.inttra.mercury.oceanschedules.process.outbound.preference;
+
+import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
+import java.util.Set;
+import java.util.function.Predicate;
+
+/**
+ * This preference filters schedule port pairs by requested load and destination port pairs
+ *
+ */
+public class CarrierPortFilterPreference implements
+        ExportPreference<SchedulePortPair, ScheduleExportSummary> {
+
+    private static final String EXPORT_PREFERENCE_NAME = CarrierPortFilterPreference.class.getSimpleName();
+    private final ScheduleExportSummary scheduleExportSummary;
+    private final Set<PortCombination> portCombinations;
+
+    public CarrierPortFilterPreference(ScheduleExportSummary scheduleExportSummary) {
+        this.scheduleExportSummary = scheduleExportSummary;
+        this.portCombinations = scheduleExportSummary.getIncludePortCombinations();
+    }
+
+    @Override
+    public final Predicate<SchedulePortPair> getFilter() {
+        return (SchedulePortPair schedulePortPair) -> checkScheduleHasRequestedPortPairs(schedulePortPair);
+    }
+
+    private boolean checkScheduleHasRequestedPortPairs(SchedulePortPair schedulePortPair) {
+        if (portCombinations == null) {
+            return true;
+        }
+        String loadPortUnCode = schedulePortPair.getLoadPortUnCode();
+        String destinationPortUnCode = schedulePortPair.getDestinationPortUnCode();
+        if (loadPortUnCode != null && destinationPortUnCode != null) {
+            if (portCombinations.stream().anyMatch((portCombination) ->
+                    loadPortUnCode.equals(portCombination.getLoadPortUnloc()) && destinationPortUnCode.equals(portCombination.getDestinationPortUnloc()))) {
+                return true;
+            }
+        }
+        reportFilteredSchedulePortPair(scheduleExportSummary, EXPORT_PREFERENCE_NAME, schedulePortPair.getId());
+        return false;
+    }
+
+}
