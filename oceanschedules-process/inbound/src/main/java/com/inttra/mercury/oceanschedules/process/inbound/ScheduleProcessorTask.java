@@ -12,7 +12,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import java.util.List;
 
 /**
- *
+ * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
  */
 @Singleton
 public class ScheduleProcessorTask {
