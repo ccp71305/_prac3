@@ -1,84 +1,408 @@
 {
     "properties" : {
-	"expiresOn" : { "type" : "date" },
-	"companyIds" : { "type" : "keyword" },
-	"createdDateUtc" : { "type" : "date" },
-	"lastModifiedDateUtc" : { "type" : "date" },
-	"state" : { "type" : "keyword" },
-	"bookerName" : { "type" : "text" },
-	"shipperName" : { "type" : "text" },
-	"forwarderName" : { "type" : "text" },
-	"consigneeName" : { "type" : "text" },
-	"contractPartyName" : { "type" : "text" },
-	"carrierName" : { "type" : "text" },
-	"inttraReferenceNumber" : { "type" : "keyword" },
-	"carrierReferenceNumber" : { "type" : "keyword" },
-	"contractNumber" : { "type" : "keyword" },
-	"shipperReferenceNumbers" : { "type" : "keyword" },
-	"forwarderReferenceNumers" : { "type" : "keyword" },
-	"purchaseOrderNumbers" : { "type" : "keyword" },
-	"billOfLadingNumbers" : { "type" : "keyword" },
-	"tariffNumber" : { "type" : "keyword" },
-	"contractPartyReferenceNumbers" : { "type" : "keyword" },
-	"consigneeReferenceNumbers" : { "type" : "keyword" },
-	"vgmCutoffDate" : { "type" : "date" },
-	"documentationDueDate" : { "type" : "date" },
+	"expiresOn" : {
+	    "type" : "date",
+	    "copy_to" : "simple"
+	},
+	"companyIds" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"createdDateUtc" : {
+	    "type" : "date",
+	    "copy_to" : "simple"
+	},
+	"lastModifiedDateUtc" : {
+	    "type" : "date",
+	    "copy_to" : "simple"
+	},
+	"state" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"bookerName" : {
+	    "type" : "text",
+	    "copy_to" : "simple"
+	},
+	"shipperName" : {
+	    "type" : "text",
+	    "copy_to" : "simple"
+	},
+	"forwarderName" : {
+	    "type" : "text",
+	    "copy_to" : "simple"
+	},
+	"consigneeName" : {
+	    "type" : "text",
+	    "copy_to" : "simple"
+	},
+	"contractPartyName" : {
+	    "type" : "text",
+	    "copy_to" : "simple"
+	},
+	"carrierName" : {
+	    "type" : "text",
+	    "copy_to" : "simple"
+	},
+	"inttraReferenceNumber" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"carrierReferenceNumber" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"contractNumber" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"shipperReferenceNumbers" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"forwarderReferenceNumbers" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"purchaseOrderNumbers" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"billOfLadingNumbers" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"tariffNumber" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"contractPartyReferenceNumbers" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"consigneeReferenceNumbers" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"vgmCutoffDate" : {
+	    "type" : "date",
+	    "copy_to" : "simple"
+	},
+	"documentationDueDate" : {
+	    "type" : "date",
+	    "copy_to" : "simple"
+	},
 	"portOfLoad" : {
 	    "type" : "nested",
 	    "properties" : {
-		"city" : { "type" : "text" },
-		"locationIdentifierType" : { "type" : "keyword" },
-		"identifierValue" : { "type" : "keyword" },
-		"locationResolvedAlias" : { "type" : "keyword" },
-		"locationSystemLiteral" : { "type" : "text" },
-		"locationType" : { "type" : "keyword" },
-		"subdivision" : { "type" : "text" },
-		"countryCodeType" : { "type" : "keyword" },
-		"countryCodeValue" : { "type" : "keyword" },
-		"countryName" : { "type" : "text" }
+		"city" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"locationIdentifierType" : {
+		    "type" : "keyword"
+		},
+		"identifierValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"locationResolvedAlias" : {
+		    "type" : "keyword"
+		},
+		"locationSystemLiteral" : {
+		    "type" : "text"
+		},
+		"locationType" : {
+		    "type" : "keyword"
+		},
+		"subdivision" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"countryCodeType" : {
+		    "type" : "keyword"
+		},
+		"countryCodeValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"countryName" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		}
 	    }
 	},
-	"portOfLoadEstimatedDepartureDate" : { "type" : "date" },
-	"portOfLoadClosingDate" : { "type" : "date" },
+	"portOfLoadEstimatedDepartureDate" : {
+	    "type" : "date",
+	    "copy_to" : "simple"
+	},
+	"portOfLoadClosingDate" : {
+	    "type" : "date",
+	    "copy_to" : "simple"
+	},
 	"portOfDischarge" : {
 	    "type" : "nested",
 	    "properties" : {
+		"city" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"locationIdentifierType" : {
+		    "type" : "keyword"
+		},
+		"identifierValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"locationResolvedAlias" : {
+		    "type" : "keyword"
+		},
+		"locationSystemLiteral" : {
+		    "type" : "text"
+		},
+		"locationType" : {
+		    "type" : "keyword"
+		},
+		"subdivision" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"countryCodeType" : {
+		    "type" : "keyword"
+		},
+		"countryCodeValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"countryName" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		}
 	    }
 	},
-	"portOfDischargeEstimatedArrivalDate" : { "type" : "date" },
+	"portOfDischargeEstimatedArrivalDate" : {
+	    "type" : "date",
+	    "copy_to" : "simple"
+	},
 	"carrierPortOfLoad" : {
 	    "type" : "nested",
 	    "properties" : {
+		"city" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"locationIdentifierType" : {
+		    "type" : "keyword"
+		},
+		"identifierValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"locationResolvedAlias" : {
+		    "type" : "keyword"
+		},
+		"locationSystemLiteral" : {
+		    "type" : "text"
+		},
+		"locationType" : {
+		    "type" : "keyword"
+		},
+		"subdivision" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"countryCodeType" : {
+		    "type" : "keyword"
+		},
+		"countryCodeValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"countryName" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		}
 	    }
 	},
-	"carrierPortOfLoadEstimatedDepartureDate" : { "type" : "date" },
-	"carrierPortOfLoadClosingDate" : { "type" : "date" },
+	"carrierPortOfLoadEstimatedDepartureDate" : {
+	    "type" : "date",
+	    "copy_to" : "simple"
+	},
+	"carrierPortOfLoadClosingDate" : {
+	    "type" : "date",
+	    "copy_to" : "simple"
+	},
 	"carrierPortOfDischarge" : {
 	    "type" : "nested",
 	    "properties" : {
+		"city" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"locationIdentifierType" : {
+		    "type" : "keyword"
+		},
+		"identifierValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"locationResolvedAlias" : {
+		    "type" : "keyword"
+		},
+		"locationSystemLiteral" : {
+		    "type" : "text"
+		},
+		"locationType" : {
+		    "type" : "keyword"
+		},
+		"subdivision" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"countryCodeType" : {
+		    "type" : "keyword"
+		},
+		"countryCodeValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"countryName" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		}
 	    }
 	},
-	"carrierPortOfDischargeEstimatedArrivalDate" : { "type" : "date" },
-	"carrierVesselName" : { "type" : "text" },
-	"carrierConveyanceNumber" : { "type" : "keyword" },
+	"carrierPortOfDischargeEstimatedArrivalDate" : {
+	    "type" : "date",
+	    "copy_to" : "simple"
+	},
+	"carrierVesselName" : {
+	    "type" : "text",
+	    "copy_to" : "simple"
+	},
+	"carrierConveyanceNumber" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
 	"placeOfReceipt" : {
 	    "type" : "nested",
 	    "properties" : {
+		"city" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"locationIdentifierType" : {
+		    "type" : "keyword"
+		},
+		"identifierValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"locationResolvedAlias" : {
+		    "type" : "keyword"
+		},
+		"locationSystemLiteral" : {
+		    "type" : "text"
+		},
+		"locationType" : {
+		    "type" : "keyword"
+		},
+		"subdivision" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"countryCodeType" : {
+		    "type" : "keyword"
+		},
+		"countryCodeValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"countryName" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		}
 	    }
 	},
-	"placeOfReceiptEstimatedDepartureDate" : { "type" : "date" },
+	"placeOfReceiptEstimatedDepartureDate" : {
+	    "type" : "date",
+	    "copy_to" : "simple"
+	},
 	"placeOfDelivery" : {
 	    "type" : "nested",
 	    "properties" : {
+		"city" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"locationIdentifierType" : {
+		    "type" : "keyword"
+		},
+		"identifierValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"locationResolvedAlias" : {
+		    "type" : "keyword"
+		},
+		"locationSystemLiteral" : {
+		    "type" : "text"
+		},
+		"locationType" : {
+		    "type" : "keyword"
+		},
+		"subdivision" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"countryCodeType" : {
+		    "type" : "keyword"
+		},
+		"countryCodeValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"countryName" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		}
 	    }
 	},
-	"placeOfDeliveryEstimatedArrivalDate" : { "type" : "date" },
-	"parentInttraReferenceNumber" : { "type" : "keyword" },
-	"vesselName" : { "type" : "text" },
-	"conveyanceNumber" : { "type" : "keyword" },
-	"shipmentId" : { "type" : "keyword"  },
-	"lastModifiedBy" : { "type" : "keyword" },
-	"inttraOriginated" : { "type" : "boolean" },
-	"channel" : { "type" : "keyword" }
+	"placeOfDeliveryEstimatedArrivalDate" : {
+	    "type" : "date",
+	    "copy_to" : "simple"
+	},
+	"parentInttraReferenceNumber" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"vesselName" : {
+	    "type" : "text",
+	    "copy_to" : "simple"
+	},
+	"conveyanceNumber" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"shipmentId" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"lastModifiedBy" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"inttraOriginated" : {
+	    "type" : "boolean",
+	    "copy_to" : "simple"
+
+	},
+	"channel" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"simple" : {
+	    "type" : "text"
+	}
     }
 }
