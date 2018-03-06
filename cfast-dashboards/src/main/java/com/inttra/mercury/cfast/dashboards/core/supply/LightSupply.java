@@ -1,0 +1,26 @@
+package com.inttra.mercury.cfast.dashboards.core.supply;
+
+import com.inttra.mercury.cfast.dashboards.framework.HasKey;
+import com.inttra.mercury.cfast.ddbmodel.Versioned;
+import lombok.Builder;
+import lombok.Value;
+
+@Value
+@Builder
+public class LightSupply implements HasKey<String>, Versioned {
+    private final String uniqueId;
+    private final int globalParticipantId;
+    private final int carrierParticipantId;
+    private final String contractId;
+    private final String tradeLane;
+    private final int yearAndWeek;
+    private final int qty;
+    private final int allocatedQty;
+    private final double bookedQty;
+    private final Integer version;
+
+    @Override
+    public String getKey() {
+        return uniqueId;
+    }
+}

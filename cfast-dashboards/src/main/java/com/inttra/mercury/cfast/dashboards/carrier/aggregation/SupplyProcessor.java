@@ -1,0 +1,51 @@
+package com.inttra.mercury.cfast.dashboards.carrier.aggregation;
+
+import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
+import com.inttra.mercury.cfast.dashboards.framework.Accumulator;
+import com.inttra.mercury.cfast.dashboards.framework.Reducer;
+import org.apache.commons.lang3.ObjectUtils;
+
+import java.util.Optional;
+
+public class SupplyProcessor implements Accumulator<LightSupply>, Reducer<LightSupply> {
+    public static final int NULL_VALUE = 0;
+
+    @Override
+    public LightSupply accumulate(LightSupply s1, LightSupply s2) {
+        return LightSupply.builder()
+                .uniqueId(s1.getUniqueId())
+                .globalParticipantId(firstNotZero(s1.getGlobalParticipantId(), s2.getGlobalParticipantId()))
+                .contractId(ObjectUtils.firstNonNull(s1.getContractId(), s2.getContractId()))
+                .tradeLane(ObjectUtils.firstNonNull(s1.getTradeLane(), s2.getTradeLane()))
+                .carrierParticipantId(firstNotZero(s1.getCarrierParticipantId(), s2.getCarrierParticipantId()))
+                .qty(s1.getQty() + s2.getQty())
+                .allocatedQty(s1.getAllocatedQty() + s2.getAllocatedQty())
+                .bookedQty(s1.getBookedQty() + s2.getBookedQty())
+                .build();
+    }
+
+    @Override
+    public Optional<LightSupply> reduce(LightSupply s1, LightSupply s2) {
+        LightSupply lightSupply = LightSupply.builder()
+                .uniqueId(s1.getUniqueId())
+                .globalParticipantId(firstNotZero(s1.getGlobalParticipantId(), s2.getGlobalParticipantId()))
+                .contractId(ObjectUtils.firstNonNull(s1.getContractId(), s2.getContractId()))
+                .tradeLane(ObjectUtils.firstNonNull(s1.getTradeLane(), s2.getTradeLane()))
+                .carrierParticipantId(firstNotZero(s1.getCarrierParticipantId(), s2.getCarrierParticipantId()))
+                .qty(Math.abs(s1.getQty() - s2.getQty()))
+                .allocatedQty(Math.abs(s1.getAllocatedQty() - s2.getAllocatedQty()))
+                .bookedQty(Math.abs(s1.getBookedQty() - s2.getBookedQty()))
+                .build();
+        return hasValue(lightSupply) ? Optional.of(lightSupply) : Optional.empty();
+    }
+
+    private boolean hasValue(LightSupply supply) {
+        return supply.getQty() != NULL_VALUE ||
+                supply.getAllocatedQty() != NULL_VALUE ||
+                supply.getBookedQty() != NULL_VALUE;
+    }
+
+    private int firstNotZero(int v1, int v2) {
+        return v1 == NULL_VALUE ? v2 : v1;
+    }
+}

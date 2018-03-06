@@ -1,0 +1,30 @@
+package com.inttra.mercury.cfast.dashboards.config;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.inject.AbstractModule;
+import io.dropwizard.setup.Environment;
+
+import java.time.Clock;
+
+public class CfastDashboardsApplicationModule extends AbstractModule {
+
+    private final CfastDashboardsConfig config;
+    private final Environment environment;
+
+
+    public CfastDashboardsApplicationModule(CfastDashboardsConfig config, Environment environment) {
+        this.config = config;
+        this.environment = environment;
+    }
+
+    @Override
+    protected void configure() {
+        bind(Environment.class).toInstance(environment);
+        bind(ObjectMapper.class).toInstance(environment.getObjectMapper());
+        install(new DynamoDbModule(config));
+        install(new CarrierDashboardStoreModule());
+        install(new StreamWorkersModule(environment));
+
+        bind(Clock.class).toInstance(Clock.systemUTC());
+    }
+}

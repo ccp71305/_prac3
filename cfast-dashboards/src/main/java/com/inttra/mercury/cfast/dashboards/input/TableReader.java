@@ -1,0 +1,69 @@
+package com.inttra.mercury.cfast.dashboards.input;
+
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.dynamodbv2.model.ReturnConsumedCapacity;
+import com.amazonaws.services.dynamodbv2.model.ScanRequest;
+import com.amazonaws.services.dynamodbv2.model.ScanResult;
+import com.google.common.util.concurrent.RateLimiter;
+import com.inttra.mercury.cfast.dashboards.framework.EventConsumer;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Map;
+
+@Slf4j
+public class TableReader implements Runnable {
+    private final EventConsumer<Map<String, AttributeValue>> eventConsumer;
+    private final AmazonDynamoDB dynamoDbClient;
+    private final String tableName;
+
+    public TableReader(AmazonDynamoDB dynamoDbClient, String tableName,
+                       EventConsumer<Map<String, AttributeValue>> eventConsumer) {
+        this.tableName = tableName;
+        this.eventConsumer = eventConsumer;
+        this.dynamoDbClient = dynamoDbClient;
+    }
+
+    @Override
+    public void run() {
+        log.info(String.format("Started scanning %s.", tableName));
+
+        RateLimiter rateLimiter = RateLimiter.create(getRCU());
+        int permitsToConsume = 1;
+        int totalCount = 0;
+        Map<String, AttributeValue> exclusiveStartKey = null;
+
+        do {
+            double waitTimeInSeconds = rateLimiter.acquire(permitsToConsume);
+            log.info(String.format("Waiting for %s seconds to not increase RCU.", waitTimeInSeconds));
+
+            ScanRequest scanRequest = new ScanRequest().withTableName(tableName)
+                    .withLimit(100)
+                    .withReturnConsumedCapacity(ReturnConsumedCapacity.TOTAL)
+                    .withExclusiveStartKey(exclusiveStartKey);
+            ScanResult scanResult = dynamoDbClient.scan(scanRequest);
+
+            log.info(String.format("Scanned %s items from %s.", scanResult.getScannedCount(), tableName));
+            totalCount += scanResult.getCount();
+            scanResult.getItems().forEach(eventConsumer::onAdd);
+
+            exclusiveStartKey = scanResult.getLastEvaluatedKey();
+
+            double consumedCapacity = scanResult.getConsumedCapacity().getCapacityUnits();
+            permitsToConsume = (int) consumedCapacity;
+            log.info(String.format("Consumed %s read units with a rate of %s.", consumedCapacity, rateLimiter));
+            if (permitsToConsume <= 0) {
+                permitsToConsume = 1;
+            }
+        } while (exclusiveStartKey != null);
+
+        log.info(String.format("Done scanning %s, total items: %d.", tableName, totalCount));
+    }
+
+    private int getRCU() {
+        return dynamoDbClient.describeTable(tableName)
+                .getTable()
+                .getProvisionedThroughput()
+                .getReadCapacityUnits().intValue();
+    }
+}

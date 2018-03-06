@@ -31,7 +31,7 @@ public interface ErrorMessages {
     String INVALID_CONTAINER_TYPE = "Invalid container type: %s";
     String CONTRACT_ALREADY_EXISTS = "Contract already exists.";
     String DUPLICATE_CONTRACTS = "Duplicate contracts found on row(s) %s";
-    String DUPLICATE_CUSTOMERS = " Customer Alias must be unique. Duplicate values found on rows %s.";
+    String DUPLICATE_CUSTOMERS = "Customer Alias must be unique. Duplicate values found on rows %s.";
     String CONTROLLING_BRANCH_ALIAS_INVALID = "Controlling Branch Alias is invalid.";
     String PARENT_CUSTOMER_ALIAS_INVALID = "Global Parent Alias is invalid.";
     String INCORRECT_WORKSHEET = "Invalid template.";

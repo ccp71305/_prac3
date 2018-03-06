@@ -1,0 +1,62 @@
+package com.inttra.mercury.cfast.ddbmodel;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@DynamoDBDocument
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@EqualsAndHashCode(of = {"supplyId", "forecastId"})
+@DynamoDBTable(tableName = "forecast_allocations")
+public class Allocation implements Auditable, TypedEntity {
+
+    @DynamoDBAttribute
+    private String allocationId;
+
+    @DynamoDBIndexHashKey(attributeName = "supplyId", globalSecondaryIndexName = "supplyId-index")
+    private String supplyId;
+
+    @DynamoDBHashKey(attributeName = "uniqueId")
+    private String forecastId;
+
+    @DynamoDBAttribute
+    private int quantity;
+
+    @DynamoDBAttribute
+    private double bookedTeu;
+
+    @DynamoDBAttribute(attributeName = "fFReferenceNumber")
+    private String fFReferenceNumber;
+
+    @DynamoDBAttribute
+    private String inttraReferenceNumber;
+
+    @DynamoDBAttribute
+    private Audit audit;
+
+    /**
+     * Attributes used for index
+     */
+    @DynamoDBIndexHashKey(attributeName = "globalParticipantId", globalSecondaryIndexName = "globalParticipantId-index")
+    private int globalParticipantId;
+
+    @DynamoDBIndexRangeKey(attributeName = "yearAndWeek", globalSecondaryIndexNames = {"globalParticipantId-index"})
+    private int yearAndWeek;
+
+    @DynamoDBRangeKey
+    private String distinguishedName;
+}
