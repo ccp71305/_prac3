@@ -12,7 +12,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
- * Test class for the CarrierPortFilterPreference class
+ * Test class for the PortCombinationFilterPreference class
  *
  */
 @RunWith(JMockit.class)
@@ -22,23 +22,23 @@ public class CarrierPortFilterPreferenceTest {
     }
 
     /**
-     * Test of CarrierPortFilterPreference method, of class CarrierPortFilterPreference.
+     * Test of PortCombinationFilterPreference method, of class PortCombinationFilterPreference.
      * null ScheduleExportSummary
      */
     @Test(expected = NullPointerException.class)
     public void testCarrierPortFilterPreferenceNullScheduleExportSummary() throws NullPointerException {
         System.out.println("testGetFilterNullScheduleExportSummary");
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(null);
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(null);
     }
 
     /**
-     * Test of CarrierPortFilterPreference method, of class CarrierPortFilterPreference.
+     * Test of PortCombinationFilterPreference method, of class PortCombinationFilterPreference.
      * null port combinations
      */
     @Test()
     public void testCarrierPortFilterPreferenceNullPortCombinations() {
         System.out.println("testCarrierPortFilterPreferenceNullPortCombinations");
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(new ScheduleExportSummary());
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(new ScheduleExportSummary());
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setLoadPortUnCode("BRPNG");
@@ -49,7 +49,7 @@ public class CarrierPortFilterPreferenceTest {
     }
 
     /**
-     * Test of CarrierPortFilterPreference method, of class CarrierPortFilterPreference.
+     * Test of PortCombinationFilterPreference method, of class PortCombinationFilterPreference.
      * null schedule load port
      */
     @Test()
@@ -58,7 +58,7 @@ public class CarrierPortFilterPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setLoadPortUnCode(null);
@@ -69,7 +69,7 @@ public class CarrierPortFilterPreferenceTest {
     }
 
     /**
-     * Test of CarrierPortFilterPreference method, of class CarrierPortFilterPreference.
+     * Test of PortCombinationFilterPreference method, of class PortCombinationFilterPreference.
      * null schedule destination port
      */
     @Test()
@@ -78,7 +78,7 @@ public class CarrierPortFilterPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setLoadPortUnCode("BRPNG");
@@ -89,7 +89,7 @@ public class CarrierPortFilterPreferenceTest {
     }
 
     /**
-     * Test of CarrierPortFilterPreference method, of class CarrierPortFilterPreference.
+     * Test of PortCombinationFilterPreference method, of class PortCombinationFilterPreference.
      * null schedule load and destination port
      */
     @Test()
@@ -98,7 +98,7 @@ public class CarrierPortFilterPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setLoadPortUnCode(null);
@@ -109,7 +109,7 @@ public class CarrierPortFilterPreferenceTest {
     }
 
     /**
-     * Test of getFilter method, of class CarrierPortFilterPreference.
+     * Test of getFilter method, of class PortCombinationFilterPreference.
      * Port pair passed
      */
     @Test
@@ -118,7 +118,7 @@ public class CarrierPortFilterPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setLoadPortUnCode("BRPNG");
@@ -129,7 +129,7 @@ public class CarrierPortFilterPreferenceTest {
     }
 
     /**
-     * Test of getFilter method, of class CarrierPortFilterPreference.
+     * Test of getFilter method, of class PortCombinationFilterPreference.
      * No Allowed Port pair
      */
     @Test
@@ -138,7 +138,7 @@ public class CarrierPortFilterPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet();
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setLoadPortUnCode("BRPNG");
@@ -149,7 +149,7 @@ public class CarrierPortFilterPreferenceTest {
     }
 
     /**
-     * Test of getFilter method, of class CarrierPortFilterPreference.
+     * Test of getFilter method, of class PortCombinationFilterPreference.
      * Port pair failed load and destination port
      */
     @Test
@@ -158,7 +158,7 @@ public class CarrierPortFilterPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setLoadPortUnCode("USNYC");
@@ -169,7 +169,7 @@ public class CarrierPortFilterPreferenceTest {
     }
 
     /**
-     * Test of getFilter method, of class CarrierPortFilterPreference.
+     * Test of getFilter method, of class PortCombinationFilterPreference.
      * Port pair failed load port
      */
     @Test
@@ -178,7 +178,7 @@ public class CarrierPortFilterPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setLoadPortUnCode("USNYC");
@@ -189,7 +189,7 @@ public class CarrierPortFilterPreferenceTest {
     }
 
     /**
-     * Test of getFilter method, of class CarrierPortFilterPreference.
+     * Test of getFilter method, of class PortCombinationFilterPreference.
      * Port pair failed destination port
      */
     @Test
@@ -198,7 +198,7 @@ public class CarrierPortFilterPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setLoadPortUnCode("BRPNG");
@@ -209,7 +209,7 @@ public class CarrierPortFilterPreferenceTest {
     }
 
     /**
-     * Test of checkSchedulesHasRequestedPortPairs method, of class CarrierPortFilterPreference.
+     * Test of checkSchedulesHasRequestedPortPairs method, of class PortCombinationFilterPreference.
      * Port pair failed destination port
      */
     @Test
@@ -218,7 +218,7 @@ public class CarrierPortFilterPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setLoadPortUnCode("BRPNG");
@@ -230,7 +230,7 @@ public class CarrierPortFilterPreferenceTest {
     }
 
     /**
-     * Test of checkSchedulesHasRequestedPortPairs method, of class CarrierPortFilterPreference.
+     * Test of checkSchedulesHasRequestedPortPairs method, of class PortCombinationFilterPreference.
      * Port pair failed load port
      */
     @Test
@@ -239,7 +239,7 @@ public class CarrierPortFilterPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setLoadPortUnCode("USNYC");
@@ -251,7 +251,7 @@ public class CarrierPortFilterPreferenceTest {
     }
 
     /**
-     * Test of checkSchedulesHasRequestedPortPairs method, of class CarrierPortFilterPreference.
+     * Test of checkSchedulesHasRequestedPortPairs method, of class PortCombinationFilterPreference.
      * Port pair failed load and destination port
      */
     @Test
@@ -260,7 +260,7 @@ public class CarrierPortFilterPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setLoadPortUnCode("USNYC");
@@ -272,7 +272,7 @@ public class CarrierPortFilterPreferenceTest {
     }
 
     /**
-     * Test of checkSchedulesHasRequestedPortPairs method, of class CarrierPortFilterPreference.
+     * Test of checkSchedulesHasRequestedPortPairs method, of class PortCombinationFilterPreference.
      * Port pair passed
      */
     @Test
@@ -281,7 +281,7 @@ public class CarrierPortFilterPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         Set<PortCombination> allowedPortCombinations = Sets.newHashSet(new PortCombination("BRPNG", "KRPUS"));
         scheduleExportSummary.setIncludePortCombinations(allowedPortCombinations);
-        CarrierPortFilterPreference carrierPortFilterPreference = new CarrierPortFilterPreference(scheduleExportSummary);
+        PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setLoadPortUnCode("BRPNG");

@@ -6,17 +6,17 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * This preference filters schedule port pairs by requested load and destination port pairs
+ * This preference filters schedule port pairs by requested load and destination ports
  *
  */
-public class CarrierPortFilterPreference implements
+public class PortCombinationFilterPreference implements
         ExportPreference<SchedulePortPair, ScheduleExportSummary> {
 
-    private static final String EXPORT_PREFERENCE_NAME = CarrierPortFilterPreference.class.getSimpleName();
+    private static final String EXPORT_PREFERENCE_NAME = PortCombinationFilterPreference.class.getSimpleName();
     private final ScheduleExportSummary scheduleExportSummary;
     private final Set<PortCombination> portCombinations;
 
-    public CarrierPortFilterPreference(ScheduleExportSummary scheduleExportSummary) {
+    public PortCombinationFilterPreference(ScheduleExportSummary scheduleExportSummary) {
         this.scheduleExportSummary = scheduleExportSummary;
         this.portCombinations = scheduleExportSummary.getIncludePortCombinations();
     }
