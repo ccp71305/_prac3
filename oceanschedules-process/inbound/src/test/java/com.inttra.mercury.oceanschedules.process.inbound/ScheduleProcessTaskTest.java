@@ -1,21 +1,18 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.IOException;
-
-import static junit.framework.TestCase.assertTrue;
 
 @RunWith(JMockit.class)
 public class ScheduleProcessTaskTest {
@@ -135,7 +132,16 @@ public class ScheduleProcessTaskTest {
 
     @Test
     public void testProcessSuccess() {
+        System.out.println("testProcessSuccess");
         boolean processed = scheduleProcessorTask.process(Lists.newArrayList(message));
-        assertTrue(processed);
+        Assert.assertTrue(processed);
+    }
+
+    @Test
+    public void testProcessFailure() {
+        System.out.println("testProcessFailure");
+        message.setBody("");
+        boolean processed = scheduleProcessorTask.process(Lists.newArrayList(message));
+        Assert.assertFalse(processed);
     }
 }
