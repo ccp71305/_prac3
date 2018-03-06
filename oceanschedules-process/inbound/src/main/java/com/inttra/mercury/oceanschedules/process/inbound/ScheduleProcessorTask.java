@@ -37,7 +37,6 @@ public class ScheduleProcessorTask {
             String fileName = metaData.getFileName();
             String responseString = s3WorkspaceService.getContent(bucketName, fileName);
             List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString);
-            System.out.print("Done");
             return true;
         } catch (Exception e) {
             //TODO Log Errors
