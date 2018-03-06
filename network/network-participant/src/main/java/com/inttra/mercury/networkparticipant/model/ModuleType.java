@@ -1,13 +1,43 @@
 package com.inttra.mercury.networkparticipant.model;
 
+import lombok.Getter;
+
 public enum ModuleType {
-    BillOfLading,
-    Booking,
-    ContainerAllocationManagement,
-    ContainerEvent,
-    eInvoice,
-    OceanSchedule,
-    ShippingInstruction,
-    Network,
-    Pipeline
+
+    BillOfLading("bill-of-laden"),
+    Booking("booking"),
+    ContainerAllocationManagement("cfast"),
+    ContainerEvent("container-event"),
+    eInvoice("e-invoice"),
+    OceanSchedule("ocean-schedules"),
+    ShippingInstruction("shipping-instruction");
+
+    @Getter
+    private String code;
+
+    private ModuleType(String code) {
+        this.code = code;
+    }
+
+    public static ModuleType fromCode(String code) {
+        switch(code) {
+            case "bill-of-laden":
+                return BillOfLading;
+            case "booking":
+                return Booking;
+            case "cfast":
+                return ContainerAllocationManagement;
+            case "container-event":
+                return ContainerEvent;
+            case "e-invoice":
+                return eInvoice;
+            case "ocean-schedules":
+                return OceanSchedule;
+            case "shipping-instruction":
+                return ShippingInstruction;
+            default:
+                throw new IllegalArgumentException("No Module found for code:" + code);
+        }
+    }
+
 }

@@ -78,7 +78,7 @@ public class ConnectionsResource {
                     .map(InttraPrincipal::getCompanyId)
                     .orElseThrow(ClientNotFoundException::new);
 
-            ModuleType moduleType = ModuleType.valueOf(module);
+            ModuleType moduleType = ModuleType.fromCode(module);
 
             return connectionSearchService.search(type, moduleType, name, inttraCompanyId, onlyGlobalCustomers);
         } catch (ClientNotFoundException e) {
