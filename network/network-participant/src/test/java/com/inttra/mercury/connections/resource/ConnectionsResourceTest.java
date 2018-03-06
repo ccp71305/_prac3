@@ -47,10 +47,10 @@ public class ConnectionsResourceTest {
                 .willThrow(new ClientNotFoundException(12345));
 
         // when/then
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement,null, false))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement.getCode(),null, false))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client");
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement,null, false))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement.getCode(),null, false))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client: 12345");
     }
