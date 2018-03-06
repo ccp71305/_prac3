@@ -21,7 +21,7 @@ public class SchedulePortPairTest {
      */
     @Test
     public void testGetIdNull() {
-        System.out.println("getIdNull");
+        System.out.println("testGetIdNull");
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         Assert.assertNull(schedulePortPair.getId());
     }
