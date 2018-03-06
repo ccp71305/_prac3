@@ -30,16 +30,18 @@ public class ScheduleProcessorTask {
     }
 
     public boolean process(List<Message> messages) {
-        Message message = messages.get(0);
-        try {
-            MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
-            String bucketName = metaData.getBucket();
-            String fileName = metaData.getFileName();
-            String responseString = s3WorkspaceService.getContent(bucketName, fileName);
-            List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString);
-            return true;
-        } catch (Exception e) {
-            //TODO Log Errors
+        if (!messages.isEmpty()) {
+            Message message = messages.get(0);
+            try {
+                MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
+                String bucketName = metaData.getBucket();
+                String fileName = metaData.getFileName();
+                String responseString = s3WorkspaceService.getContent(bucketName, fileName);
+                List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString);
+                return true;
+            } catch (Exception e) {
+                //TODO Log Errors
+            }
         }
         return false;
     }
