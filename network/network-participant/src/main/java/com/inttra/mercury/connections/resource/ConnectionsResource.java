@@ -60,7 +60,7 @@ public class ConnectionsResource {
      *
      * @param type                - find only connections of specified type
      * @param name                - name pattern to filter network participants names (optional)
-     * @param onlyGlobalCustomers - search among global customers only (target participant is global)
+     * @param onlyGlobalCompanies - search among global customers only (target participant is global)
      * @return list of connections which meet specified search criteria
      * @throws 404 if no result found, 400 if params are invalid
      */
@@ -70,7 +70,7 @@ public class ConnectionsResource {
                                               @NotNull @QueryParam("type") final ConnectionType type,
                                               @QueryParam("module") String module,
                                               @QueryParam("name") final String name,
-                                              @QueryParam("onlyGlobal") boolean onlyGlobalCustomers) {
+                                              @QueryParam("onlyGlobal") boolean onlyGlobalCompanies) {
 
         final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
@@ -85,7 +85,7 @@ public class ConnectionsResource {
             } catch (IllegalArgumentException exception) {
             }
 
-            return connectionSearchService.search(type, moduleType, name, inttraCompanyId, onlyGlobalCustomers);
+            return connectionSearchService.search(type, moduleType, name, inttraCompanyId, onlyGlobalCompanies);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
@@ -93,7 +93,7 @@ public class ConnectionsResource {
 
     @GET
     @Timed
-    @Path("verify")
+    @Path("/verify")
     public Map<Integer, Boolean> verifyConnection(
             @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
             @NotNull @QueryParam("type") ConnectionType type,

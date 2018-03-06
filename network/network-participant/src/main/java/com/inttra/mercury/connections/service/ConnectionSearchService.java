@@ -51,7 +51,7 @@ public class ConnectionSearchService {
                                    final ModuleType moduleType,
                                    final String name,
                                    final Integer inttraCompanyId,
-                                   final boolean onlyGlobalCustomers) throws ClientNotFoundException {
+                                   final boolean onlyGlobalCompanies) throws ClientNotFoundException {
         final Optional<NetworkParticipant> clientOptional = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         NetworkParticipant client = clientOptional.orElseThrow(() -> new ClientNotFoundException(inttraCompanyId));
         ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
@@ -59,7 +59,7 @@ public class ConnectionSearchService {
                 moduleType,
                 firstNonNull(client.getGlobalParentId(), client.getId()),
                 name,
-                onlyGlobalCustomers);
+                onlyGlobalCompanies);
 
         final List<ConnectionDetails> connectionDetailsList = connectionsDao.searchConnectionDetails(criteria);
 
