@@ -68,7 +68,7 @@ public class ConnectionsResource {
     @Timed
     public List<Connection> searchConnections(@Context SecurityContext securityContext,
                                               @NotNull @QueryParam("type") final ConnectionType type,
-                                              @NotNull @QueryParam("module") String module,
+                                              @QueryParam("module") String module,
                                               @QueryParam("name") final String name,
                                               @QueryParam("onlyGlobal") boolean onlyGlobalCustomers) {
 
@@ -78,7 +78,12 @@ public class ConnectionsResource {
                     .map(InttraPrincipal::getCompanyId)
                     .orElseThrow(ClientNotFoundException::new);
 
-            ModuleType moduleType = ModuleType.fromCode(module);
+            // Will remove default once all apps are providing Module.
+            ModuleType moduleType = ModuleType.ContainerAllocationManagement;
+            try {
+                moduleType = ModuleType.fromCode(module);
+            } catch (IllegalArgumentException exception) {
+            }
 
             return connectionSearchService.search(type, moduleType, name, inttraCompanyId, onlyGlobalCustomers);
         } catch (ClientNotFoundException e) {
