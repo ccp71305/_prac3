@@ -68,21 +68,19 @@ public class ConnectionsResource {
     @Timed
     public List<Connection> searchConnections(@Context SecurityContext securityContext,
                                               @NotNull @QueryParam("type") final ConnectionType type,
-                                              @QueryParam("module") ModuleType module,
+                                              @NotNull @QueryParam("module") String module,
                                               @QueryParam("name") final String name,
                                               @QueryParam("onlyGlobal") boolean onlyGlobalCustomers) {
-
-        //TODO: Remove the Hardcode of Module to CAM
-        if (module == null) {
-            module = ModuleType.ContainerAllocationManagement;
-        }
 
         final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
             final Integer inttraCompanyId = Optional.ofNullable(principal)
                     .map(InttraPrincipal::getCompanyId)
                     .orElseThrow(ClientNotFoundException::new);
-            return connectionSearchService.search(type, module, name, inttraCompanyId, onlyGlobalCustomers);
+
+            ModuleType moduleType = ModuleType.valueOf(module);
+
+            return connectionSearchService.search(type, moduleType, name, inttraCompanyId, onlyGlobalCustomers);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
@@ -94,13 +92,8 @@ public class ConnectionsResource {
     public Map<Integer, Boolean> verifyConnection(
             @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
             @NotNull @QueryParam("type") ConnectionType type,
-            @QueryParam("module") ModuleType module,
+            @NotNull @QueryParam("module") ModuleType module,
             @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
-
-        //TODO: Remove the Hardcode of Module to CAM
-        if (module == null) {
-            module = ModuleType.ContainerAllocationManagement;
-        }
 
         return connectionSearchService.
                 verifyConnectionBetweenParticipants(globalParticipantId, type, module, idsToVerify);
