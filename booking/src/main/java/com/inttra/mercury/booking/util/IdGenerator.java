@@ -10,16 +10,13 @@ import java.util.HashMap;
 @Singleton
 public class IdGenerator {
     private final int COUNTER_UPPERBOUND = 1024;
-    private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private int counter;
 
     public synchronized String getUniqueId() {
-    String bits = Integer.toBinaryString(nextCounterValue()) +
-            Long.toBinaryString(Instant.now().toEpochMilli() - EPOCH_SEED) +
-            Integer.toBinaryString(getEcsTaskDefinitionId());
-        //System.out.println(bits);
-        Long aLong = new BigInteger(bits, 2).longValue();
-        return String.format("%017d",calculateCheckDigit(aLong));
+    long bits = nextCounterValue() +
+            Instant.now().toEpochMilli() << 8;// Ignoring first 8 bits
+            getEcsTaskDefinitionId();
+        return String.format("%017d",calculateCheckDigit(bits));
     }
 
     private int nextCounterValue()

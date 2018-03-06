@@ -54,7 +54,7 @@ public class BookingService {
         this.relay = relay;
         this.validationService = validationService;
         this.outboundService = outboundService;
-        this.idGenerator = new IdGenerator();
+        this.idGenerator = idGenerator;
     }
 
     /**
