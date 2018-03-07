@@ -2,23 +2,23 @@ package com.inttra.mercury.dynamo.respository;
 
 import java.util.List;
 
-public interface CrudRepository<T> {
+public interface CrudRepository<T, ID> {
 
-    T findOne(DynamoID id);
+    T findOne(ID id);
 
-    List<T> findAll(Iterable<DynamoID> ids);
+    List<T> findAll(Iterable<ID> ids);
 
     <S extends T> S save(S entity);
 
     <S extends T> List<S> save(Iterable<S> entities);
 
-    boolean exists(DynamoID id);
+    boolean exists(ID id);
 
     List<T> findAll();
 
     long count();
 
-    void delete(DynamoID id);
+    void deleteById(ID id);
 
     void delete(T entity);
 
@@ -26,7 +26,7 @@ public interface CrudRepository<T> {
 
     void deleteAll();
 
-    List<T> loadBatch(Iterable<DynamoID> ids);
+    List<T> loadBatch(Iterable<ID> ids);
 
-    T load(DynamoID id);
+    T load(ID id);
 }

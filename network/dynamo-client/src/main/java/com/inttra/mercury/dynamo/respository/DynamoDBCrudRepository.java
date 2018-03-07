@@ -13,7 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T> {
+public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, DynamoID> {
 
     protected DynamoDBAccessConfig entityInformation;
 
@@ -132,7 +132,7 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T> {
     }
 
     @Override
-    public void delete(@NonNull DynamoID id) {
+    public void deleteById(@NonNull DynamoID id) {
 
         T entity = findOne(id);
         if (entity == null) {
