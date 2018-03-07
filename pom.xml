@@ -26,6 +26,7 @@
         <module>network/configuration-service</module>
         <module>network/aliases</module>
         <module>cfast-update-trigger</module>
+        <module>cfast-dashboards</module>
         <module>cam</module>
         <module>booking</module>
         <module>oceanschedules-process/common</module>
