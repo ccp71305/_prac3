@@ -27,14 +27,14 @@ public class SubscriptionsDaoTest {
 
     @Before
     public void setUp() {
-        testDataMapper.insertSubscriptions();
-        testDataMapper.insertActions();
+//        testDataMapper.insertSubscriptions();
+//        testDataMapper.insertActions();
     }
 
     @After
     public void tearDown() {
-        testDataMapper.cleanupActions();
-        testDataMapper.cleanupSubscriptions();
+//        testDataMapper.cleanupActions();
+//        testDataMapper.cleanupSubscriptions();
     }
 
     @Test
