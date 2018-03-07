@@ -1,8 +1,10 @@
 package com.inttra.mercury.cfast.dashboards.carrier.resource;
 
+import lombok.Builder;
 import lombok.Data;
 
 @Data
+@Builder
 public class CarrierSummary {
     private int carrierId;
     private long totalMqc;

@@ -16,7 +16,6 @@ public class SupplyToLightSupplyConverter implements Function<Supply, LightSuppl
                 .globalParticipantId(supply.getGlobalParticipantId())
                 .carrierParticipantId(supply.getDetails().getCarrierParticipantId())
                 .version(supply.getVersion())
-                .yearAndWeek(supply.getYearAndWeek())
                 .qty(supply.getTeuQuantity())
                 .build();
     }

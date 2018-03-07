@@ -19,12 +19,12 @@ public class ContractToLightContractConverter implements Function<Contract, Ligh
                     .sum();
         }
         return LightContract.builder()
+                .uniqueId(item.getUniqueId())
                 .carrierParticipantId(item.getCarrierParticipantId())
                 .contractNumber(item.getContractNumber())
                 .effectiveFrom(item.getEffectiveFrom())
                 .effectiveUntil(item.getEffectiveUntil())
                 .globalParticipantId(item.getGlobalParticipantId())
-                .uniqueId(item.getUniqueId())
                 .version(item.getVersion())
                 .totalMqc(totalMqc)
                 .totalBooked(item.totalBookedTeu())

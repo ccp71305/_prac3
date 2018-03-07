@@ -42,7 +42,7 @@ public class CarrierDashboardResource {
     public List<CarrierSummary> getCarriersDashboard(@Context SecurityContext securityContext,
                                          @QueryParam("date") LocalDateParam date,
                                          @Pattern(regexp = TRADE_LANE_PATTERN)
-                                         @QueryParam("tradelane") String tradeLane,
+                                         @QueryParam("tradeLane") String tradeLane,
                                          @QueryParam("contractStatus") ContractStatus contractStatus) {
         final User user = (User) securityContext.getUserPrincipal();
         LocalDate requestedDate = date == null ? LocalDate.now(ZoneId.of("UTC")) : date.get();

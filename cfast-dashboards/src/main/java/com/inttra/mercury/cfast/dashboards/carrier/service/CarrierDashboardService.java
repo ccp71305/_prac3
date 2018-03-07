@@ -23,27 +23,24 @@ import java.util.stream.Collectors;
 public class CarrierDashboardService {
     private final Store<String, LightContract> contractStore;
     private final Store<SupplyAggrKey, SupplyAggregate> supplyAggregateStore;
-    private final Store<String, LightSupply> supplyFlat;
 
     @Inject
     public CarrierDashboardService(Store<String, LightContract> contractStore,
-                                   Store<SupplyAggrKey, SupplyAggregate> supplyAggregateStore,
-                                   @Named("semiAggrSupplyStore") Store<String, LightSupply> supplyFlat) {
+                                   Store<SupplyAggrKey, SupplyAggregate> supplyAggregateStore) {
         this.contractStore = contractStore;
         this.supplyAggregateStore = supplyAggregateStore;
-        this.supplyFlat = supplyFlat;
     }
 
-    public List<CarrierSummary> getCarrierSummary(int tenantId, LocalDate date, ContractStatus contractStatus, String tradeLane) {
+    public List<CarrierSummary> getCarrierSummary(int globalParticipantId, LocalDate date, ContractStatus contractStatus, String tradeLane) {
         List<LightContract> contracts = contractStore.query(contract ->
-                contractStatus == ContractStatus.ACTIVE ? contract.isActive(date): contract.isFuture(date));
+                contractStatus == ContractStatus.ACTIVE ? contract.isActive(date) : contract.isFuture(date));
 
         Map<Integer, List<LightContract>> carrierIdToContracts = contracts.stream()
                 .collect(Collectors.groupingBy(LightContract::getCarrierParticipantId));
 
         List<SupplyAggregate> supplyAggregates = supplyAggregateStore.query(supplyAggregate -> {
             SupplyAggrKey key = supplyAggregate.getKey();
-            return key.getGlobalParticipantId() == tenantId
+            return key.getGlobalParticipantId() == globalParticipantId
                     && (tradeLane == null || key.getTradeLane().equals(tradeLane));
         });
 
@@ -55,19 +52,17 @@ public class CarrierDashboardService {
 
     private List<CarrierSummary> getCarrierSummaries(String tradeLane, Map<Integer, List<LightContract>> carrierIdToContracts, Map<String, List<SupplyAggregate>> suppliesByContract) {
         List<CarrierSummary> carrierSummaries = new ArrayList<>();
-        carrierIdToContracts.forEach((k, v) -> {
-            CarrierSummary summary = new CarrierSummary();
-            summary.setCarrierId(k);
+        carrierIdToContracts.forEach((carrierId, contractsList) -> {
             long totalMqc = 0;
             long totalSupplied = 0;
             long totalAllocated = 0;
             double totalBooked = 0d;
             double totalBookedBySupply = 0d;
-            for (LightContract contract : v) {
+            for (LightContract contract : contractsList) {
                 List<SupplyAggregate> supplyAggregates1 = suppliesByContract.get(contract.getUniqueId());
                 if (supplyAggregates1 != null) {
                     for (SupplyAggregate aggr : supplyAggregates1) {
-                        if (aggr.getKey().getCarrierId() == k) {
+                        if (aggr.getKey().getCarrierId() == carrierId) {
                             totalSupplied += aggr.getTotalQty();
                             totalAllocated += aggr.getTotalAllocated();
                             totalBookedBySupply += aggr.getTotalBooked();
@@ -77,10 +72,13 @@ public class CarrierDashboardService {
                 totalMqc += contract.getTotalMqc();
                 totalBooked += contract.getTotalBooked();
             }
-            summary.setTotalMqc(totalMqc);
-            summary.setSuppliedQty(totalSupplied);
-            summary.setAllocatedQty(totalAllocated);
-            summary.setBookedQty(tradeLane == null ? totalBooked : totalBookedBySupply);
+            CarrierSummary summary = CarrierSummary.builder()
+                    .carrierId(carrierId)
+                    .totalMqc(totalMqc)
+                    .suppliedQty(totalSupplied)
+                    .allocatedQty(totalAllocated)
+                    .bookedQty(tradeLane == null ? totalBooked : totalBookedBySupply)
+                    .build();
             carrierSummaries.add(summary);
         });
         return carrierSummaries;
