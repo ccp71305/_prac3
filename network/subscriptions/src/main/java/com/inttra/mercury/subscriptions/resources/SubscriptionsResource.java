@@ -2,46 +2,63 @@ package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.Subscription;
-import com.inttra.mercury.subscriptions.model.SubscriptionQuery;
-import com.inttra.mercury.subscriptions.model.Subscriptions;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import lombok.extern.java.Log;
 
-import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
-import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 
 @Singleton
-@Path("/subscriptions")
+@Path("/subscription")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Log
 public class SubscriptionsResource {
-    private final SubscriptionsDao persistenceLayer;
+    private final SubscriptionsDao subscriptionsDao;
 
     @Inject
-    public SubscriptionsResource(SubscriptionsDao persistenceLayer) {
-        this.persistenceLayer = persistenceLayer;
+    public SubscriptionsResource(SubscriptionsDao subscriptionsDao) {
+        this.subscriptionsDao = subscriptionsDao;
     }
 
-    @POST
+    @PUT
     @Timed
-    @Path("/search")
-    public Subscriptions searchSubscriptions(SubscriptionQuery query) {
-        return new Subscriptions(persistenceLayer.find(query));
+    @Path("/{inttraCompanyId}")
+    public Subscription create(
+        @PathParam("inttraCompanyId") int inttraCompanyId,
+        @QueryParam("contextCode") ContextCode contextCode) {
+
+        return null;
+    }
+
+    @DELETE
+    @Timed
+    @Path("/{inttraCompanyId}")
+    public void delete(
+        @PathParam("inttraCompanyId") int inttraCompanyId,
+        @QueryParam("contextCode") ContextCode contextCode) {
+
+        subscriptionsDao.deleteSubscription(inttraCompanyId, contextCode);
     }
 
     @GET
     @Timed
-    @Path("/{subscriptionId}")
-    public Subscription getSubscriptionById(@PathParam("subscriptionId") int subscriptionId) {
-        return persistenceLayer.getSubscriptionById(subscriptionId);
+    @Path("/{inttraCompanyId}")
+    public Subscription getSubscription(
+        @PathParam("inttraCompanyId") int inttraCompanyId,
+        @QueryParam("contextCode") ContextCode contextCode) {
+
+        return subscriptionsDao.getSubscription(inttraCompanyId, contextCode);
     }
+
 }
