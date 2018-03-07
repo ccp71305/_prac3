@@ -85,7 +85,13 @@ public class CustomerRecordProcessor implements IRecordProcessor {
 
     @Override
     public void shutdown(IRecordProcessorCheckpointer checkpointer, ShutdownReason reason) {
-        //do nothing
+        if (reason == ShutdownReason.TERMINATE) {
+            try {
+                checkpointer.checkpoint();
+            } catch (InvalidStateException | ShutdownException e) {
+                throw new UnableToCheckpointException("Unable to checkpoint stream. Some records will be reprocessed again", e);
+            }
+        }
     }
 
     private void checkPoint(IRecordProcessorCheckpointer checkpointer, Record record) {
