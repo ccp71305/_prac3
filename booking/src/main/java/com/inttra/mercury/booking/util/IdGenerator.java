@@ -12,9 +12,9 @@ public class IdGenerator {
     private final int COUNTER_UPPERBOUND = 1024;
     private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private long counter;
-    private long lastTimestamp;
 
     public synchronized String getUniqueId() {
+        long lastTimestamp ;
         long currentTimestamp = Instant.now().toEpochMilli();
         if(counter < COUNTER_UPPERBOUND) {
             counter++;
@@ -22,11 +22,10 @@ public class IdGenerator {
         else {
             counter = 0L;
         }
-        while (counter == 0 && lastTimestamp == currentTimestamp) {
+        while (counter == COUNTER_UPPERBOUND - 1 && currentTimestamp == Instant.now().toEpochMilli()) {
             currentTimestamp = Instant.now().toEpochMilli();
             System.out.println(currentTimestamp+"Still loop");
         }
-        lastTimestamp = currentTimestamp;
         long bits = getEcsTaskDefinitionId()<< 54
             |(currentTimestamp - EPOCH_SEED) << 14
             |counter << 4
