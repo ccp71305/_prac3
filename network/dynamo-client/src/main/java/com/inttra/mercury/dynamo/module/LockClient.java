@@ -1,4 +1,4 @@
-package com.inttra.mercury.database;
+package com.inttra.mercury.dynamo.module;
 
 import com.amazonaws.services.dynamodbv2.AcquireLockOptions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClient;

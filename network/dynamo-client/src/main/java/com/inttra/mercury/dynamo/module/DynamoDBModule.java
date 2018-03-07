@@ -1,4 +1,4 @@
-package com.inttra.mercury.database;
+package com.inttra.mercury.dynamo.module;
 
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.regions.Regions;
@@ -44,10 +44,12 @@ public class DynamoDBModule extends AbstractModule {
                 .build());
 
         final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
-        final DynamoDBMapper mapper = new DynamoDBMapper(dynamoDbClient, DynamoDBMapperConfig.builder()
+        final DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
             .withTableNameOverride(withTableNamePrefix(prefix))
-            .build());
+            .build();
+        final DynamoDBMapper mapper = new DynamoDBMapper(dynamoDbClient, dynamoDBMapperConfig);
 
+        bind(DynamoDBMapperConfig.class).toInstance(dynamoDBMapperConfig);
         bind(AmazonDynamoDB.class).toInstance(dynamoDbClient);
         bind(DynamoDB.class).toInstance(new DynamoDB(dynamoDbClient));
         bind(DynamoDBMapper.class).toInstance(mapper);
