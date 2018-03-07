@@ -1,11 +1,14 @@
 package com.inttra.mercury.subscriptions.model;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data
+@AllArgsConstructor
 public class Action {
-    private int actionId;
-    private int subscriptionId;
-    private String targetType;
-    private int targetId;
+
+    private TargetType targetType;
+
+    private ActionType actionType;
+
 }
