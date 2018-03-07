@@ -2,7 +2,7 @@
   "uniqueId": "7cfb1d1d-4a00-7166-b4be-d82ee1ae167d",
   "validationErrors": {
     "2": [
-      " Customer Alias must be unique. Duplicate values found on rows 5, 6."
+      "Customer Alias must be unique. Duplicate values found on rows 5, 6."
     ]
   }
 }
