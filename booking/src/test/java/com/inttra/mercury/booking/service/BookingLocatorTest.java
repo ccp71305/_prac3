@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.service;
 
+import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import org.mockito.Mockito;
 import org.testng.Assert;
@@ -42,7 +43,7 @@ public class BookingLocatorTest {
     }
 
     @Test(
-        expectedExceptions = IllegalArgumentException.class,
+        expectedExceptions = AuthorizationException.class,
         expectedExceptionsMessageRegExp =
             "Booking with INTTRA Reference Number '.*' does not exist in INTTRA."
     )
