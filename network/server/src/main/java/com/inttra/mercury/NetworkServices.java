@@ -5,28 +5,24 @@ import com.inttra.mercury.alias.persistence.LocationAliasMapper;
 import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
 import com.inttra.mercury.alias.resource.LocationAliasResource;
 import com.inttra.mercury.alias.resource.ParticipantAliasResource;
-import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
-import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
-import com.inttra.mercury.database.DynamoDBModule;
-import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
-import com.inttra.mercury.packagetype.resources.PackageTypeResource;
-import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
-import com.inttra.mercury.clients.resources.ClientResource;
-import com.inttra.mercury.users.resources.UserResource;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.clients.resources.ClientResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
+import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.dynamo.module.DynamoDBModule;
 import com.inttra.mercury.exception.InputValidationExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
@@ -50,9 +46,12 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
-import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
+import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
+import com.inttra.mercury.packagetype.resources.PackageTypeResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.users.resources.UserResource;
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.servlets.tasks.Task;
 
@@ -83,7 +82,6 @@ public class NetworkServices {
                 LocationMapper.class,
                 GeographyMapper.class,
                 FormatMapper.class,
-                SubscriptionsMapper.class,
                 ClientMapper.class,
                 UserMapper.class,
                 TokenMapper.class,
