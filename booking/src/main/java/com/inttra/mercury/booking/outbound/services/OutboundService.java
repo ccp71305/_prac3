@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
@@ -45,10 +46,11 @@ public class OutboundService {
     public void process(
         Contract inputContract, EnrichedAttributes enrichedAttributes) throws Exception {
 
-        // get subscriptions
-        log.info("Fetch Subscriptions");
-        List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inputContract);
+        log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
 
+        // get subscriptions
+        List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inputContract);
+        log.info("Subscriptions fetched. ");
 
         Contract copyOfContract;
         for (Subscription subscription : subscriptionList) {
@@ -60,6 +62,7 @@ public class OutboundService {
 
             // send to transformer
             transformerService.sendToTransformer(copyOfContract,subscription.getEDIActions());
+            log.info("Send to transformer (if any).");
 
             // send to email.
         }

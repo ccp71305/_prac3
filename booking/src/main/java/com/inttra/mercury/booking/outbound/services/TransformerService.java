@@ -49,7 +49,6 @@ public class TransformerService {
                     workspaceFileName,
                     sqsUrl,
                     subscriptionEDIAction));
-            log.info("sent to sqs");
         }
         else{
             log.info("No transformer subscription actions found.");
@@ -77,7 +76,8 @@ public class TransformerService {
 
             MetaData metaData = builder.build();
             String metadataStr = metaData.toJsonString();
-
+            log.info("Send metadata to SQS.");
+            log.info("metadata:" + metadataStr);
             awsSupport.sendMessageToSQS(sqsUrl, metadataStr);
         }
         catch (Exception ex){

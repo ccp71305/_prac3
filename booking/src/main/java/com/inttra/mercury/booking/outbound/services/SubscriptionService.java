@@ -31,14 +31,6 @@ public class SubscriptionService {
     public List<Subscription> getSubscriptions(Contract contract){
 
         // Stubbed response
-        return Arrays.asList(getStubbedSubscription());
-
-
-    }
-
-    // Todo: this method to be removed post actual implementation.
-    private Subscription getStubbedSubscription(){
-
         SubscriptionAction action =  SubscriptionAction.builder()
             .actionId(1)
             .subscriptionId(1)
@@ -46,12 +38,11 @@ public class SubscriptionService {
             .targetType("IntegrationProfileFormat")
             .build();
 
-        return Subscription.builder()
+        return Arrays.asList(Subscription.builder()
             .subscriptionId(1)
             .participantId(199)
             .contextCode("requestBooking")
             .actions(Arrays.asList(action))
-            .build();
-
+            .build());
     }
 }
