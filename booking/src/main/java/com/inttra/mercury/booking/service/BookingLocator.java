@@ -7,6 +7,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
@@ -18,6 +19,8 @@ import com.inttra.mercury.booking.util.MessageSupport;
 public class BookingLocator {
 
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
+
+    static final String CODE_206084 = "206084";
 
     private BookingDetailDao bookingDetailDao;
 
@@ -72,19 +75,19 @@ public class BookingLocator {
 
         String inttraReference = input.getInttraReference();
 
-        if (inttraReference != null) {
-        	Booking booking = findByBookingId(inttraReference);
-        	if (booking != null) {
-        		return booking;
-            } else {
-                // UR-3: INTTRA Ref provided must reference a single booking assigned to the carrier.
-                throw new IllegalArgumentException(
-                    messages.resolveMessage(
-                        "206084",
-                        MessageSupport.newELContext(
-                            "carrierId", carrierId, "bookerId", bookerId, "input", input)));
-            }
-        } else if (BookingState.CARRIER_STATUSES.contains(input.getBookingStateValue())) {
+    if (inttraReference != null) {
+      Booking booking = findByBookingId(inttraReference);
+      if (booking != null) {
+        return booking;
+      } else {
+        // UR-3: INTTRA Ref provided must reference a single booking assigned to the carrier.
+        throw new AuthorizationException(
+            CODE_206084,
+            messages.resolveMessage(
+                CODE_206084,
+                MessageSupport.newELContext("inttraReference", input.getInttraReference())));
+      }
+    } else if (BookingState.CARRIER_STATUSES.contains(input.getBookingStateValue())) {
             String carrierReferenceNumber = input.getCarrierReferenceNumber();
             if (carrierId != null && carrierReferenceNumber != null) {
             	List<Booking> bookings = findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
