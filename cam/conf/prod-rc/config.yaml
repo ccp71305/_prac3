@@ -31,9 +31,9 @@ jerseyClient:
 
 securityResources:
   ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://api.inttra.com/network/auth/validate
-  userInfoUri: https://api.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://api.inttra.com/network/auth/principal
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+  userInfoUri: https://api.inttra.com/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/auth/principal
 
 serviceDefinitions:
   - name: auth
