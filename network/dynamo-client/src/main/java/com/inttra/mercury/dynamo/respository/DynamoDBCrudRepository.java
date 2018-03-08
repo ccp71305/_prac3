@@ -147,10 +147,10 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
         dynamoDBOperations.batchDelete(findAll());
     }
 
-    protected List<T> queryWithKeys(Object hashKey, Object sortKey, String queryExpression) {
+    protected List<T> queryWithQueryExpression(String hashKey, String sortKey, String queryExpression) {
         final Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":hashKey", new AttributeValue().withS(hashKey.toString()));
-        eav.put(":sortKey", new AttributeValue().withS(sortKey.toString()));
+        eav.put(":hashKey", new AttributeValue().withS(hashKey));
+        eav.put(":sortKey", new AttributeValue().withS(sortKey));
 
         final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
             .withConsistentRead(false)

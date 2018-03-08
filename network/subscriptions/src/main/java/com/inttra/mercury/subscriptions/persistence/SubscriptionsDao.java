@@ -34,11 +34,14 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription> {
 
     public List<Subscription> findSubscription(int inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
         // partial match sortKey using begins_with(contextCode)
-        final DynamoCompositeId<String> id = new SubscriptionId(inttraCompanyId, moduleType, contextCode, null);
-        return queryWithKeys(
-            id.getHashKey(),
-            id.getSortKey(),
-            "hashKey = :hashKey and begins_with(sortKey, :sortKey)");
+        final DynamoCompositeId<String> id = new SubscriptionId(inttraCompanyId, moduleType, null, null);
+        return queryWithQueryExpression(id.getHashKey(), contextCode.toString(), "hashKey = :hashKey and begins_with(sortKey, :sortKey)");
+    }
+
+    public List<Subscription> findSubscription(int inttraCompanyId, ModuleType moduleType) {
+        // partial match sortKey using begins_with(contextCode)
+        final DynamoCompositeId<String> id = new SubscriptionId(inttraCompanyId, moduleType, null, null);
+        return queryWithQueryExpression(id.getHashKey(), "","hashKey = :hashKey and begins_with(sortKey, :sortKey)");
     }
 
     public void deleteSubscription(int inttraCompanyId, ContextCode contextCode) {

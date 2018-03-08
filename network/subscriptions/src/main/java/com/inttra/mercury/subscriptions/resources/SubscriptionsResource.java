@@ -49,7 +49,7 @@ public class SubscriptionsResource {
         final Subscription subscription = Subscription
             .builder()
             .subscriptionId(
-                new SubscriptionId(inttraCompanyId, ModuleType.Booking, ContextCode.BK_REQUEST, TargetType.CARGO_TYPE)
+                new SubscriptionId(inttraCompanyId, ModuleType.Booking, contextCode, TargetType.CARGO_TYPE)
             ).actions(
                 CollectionSupport.list(
                     new Action(TargetType.CARGO_TYPE, ActionType.EMAIL)
@@ -77,9 +77,15 @@ public class SubscriptionsResource {
         @QueryParam("contextCode") ContextCode contextCode) {
 
         final DynamoDBId id = new SubscriptionId(inttraCompanyId, ModuleType.Booking, ContextCode.BK_REQUEST, TargetType.CARGO_TYPE);
-        List<Subscription> l = subscriptionsDao.findSubscription(inttraCompanyId, ModuleType.Booking, ContextCode.BK_REQUEST);
 
-        return subscriptionsDao.findOne(id);
+        List<Subscription> l1 = subscriptionsDao.findSubscription(inttraCompanyId, ModuleType.Booking, ContextCode.BK_REQUEST);
+        log.info(l1.toString());
+
+        List<Subscription> l2 = subscriptionsDao.findSubscription(inttraCompanyId, ModuleType.Booking);
+        log.info(l2.toString());
+
+        Subscription s = subscriptionsDao.findOne(id);
+        return s;
     }
 
 }
