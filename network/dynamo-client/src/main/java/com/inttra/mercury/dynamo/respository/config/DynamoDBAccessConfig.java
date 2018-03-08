@@ -9,8 +9,6 @@ public class DynamoDBAccessConfig {
 
     private Class domainType;
 
-    private boolean isRangeKeyAware;
-
     private boolean isCompositeHashAndRangeKey;
 
     private EnableScanPermissions enableScanPermissions;
