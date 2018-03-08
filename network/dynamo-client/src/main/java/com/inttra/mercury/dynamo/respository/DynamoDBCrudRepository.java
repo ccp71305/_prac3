@@ -2,8 +2,11 @@ package com.inttra.mercury.dynamo.respository;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.KeyPair;
+import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.dynamo.respository.config.DynamoDBAccessConfig;
 import com.inttra.mercury.dynamo.respository.config.EnableScanPermissions;
 import lombok.NonNull;
@@ -13,7 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, DynamoID> {
+public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, DynamoDBId> {
 
     protected DynamoDBAccessConfig entityInformation;
 
@@ -38,57 +41,36 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
     }
 
     @Override
-    public T findOne(DynamoID id) {
-        if (entityInformation.isRangeKeyAware()) {
-            return dynamoDBOperations.load(domainType, id.getHashKey(), id.getRangeKey());
+    public T findOne(DynamoDBId id) {
+        if (id instanceof DynamoCompositeId) {
+            DynamoCompositeId compositeId = (DynamoCompositeId) id;
+            return dynamoDBOperations.load(domainType, compositeId.getHashKey(), compositeId.getSortKey());
+        } else if (id instanceof DynamoHashKeyId) {
+            DynamoHashKeyId hashKeyId = (DynamoHashKeyId) id;
+            return dynamoDBOperations.load(domainType, hashKeyId.getHashKey());
         } else {
-            return dynamoDBOperations.load(domainType, id.getHashKey());
+            throw new RuntimeException("Dynamo Domain should implements DynamoCompositeId or DynamoHashKeyId interface");
         }
     }
 
     @Override
-    public List<T> findAll(Iterable<DynamoID> ids) {
+    public List<T> findAll(Iterable<DynamoDBId> ids) {
         Map<Class<?>, List<KeyPair>> keyPairsMap = new HashMap<>();
         List<KeyPair> keyPairs = new ArrayList<>();
-        for (DynamoID id : ids) {
-            if (entityInformation.isRangeKeyAware()) {
+        for (DynamoDBId id : ids) {
+            if (id instanceof DynamoCompositeId) {
+                DynamoCompositeId compositeId = (DynamoCompositeId) id;
                 keyPairs.add(new KeyPair().withHashKey(
-                    id.getHashKey()).withRangeKey(
-                    id.getRangeKey()));
-            } else {
-                keyPairs.add(new KeyPair().withHashKey(id));
+                    compositeId.getHashKey()).withRangeKey(
+                    compositeId.getSortKey()));
+            } else if (id instanceof DynamoHashKeyId) {
+                DynamoHashKeyId hashKeyId = (DynamoHashKeyId) id;
+                keyPairs.add(new KeyPair().withHashKey(hashKeyId));
             }
         }
         keyPairsMap.put(domainType, keyPairs);
         return (List<T>) dynamoDBOperations.batchLoad(keyPairsMap)
             .get(getOverriddenTableName());
-    }
-
-    @Override
-    public T load(DynamoID id) {
-        if (entityInformation.isRangeKeyAware()) {
-            return dynamoDBOperations.load(domainType, id.getHashKey(), id.getRangeKey());
-        } else {
-            return dynamoDBOperations.load(domainType, id.getHashKey());
-        }
-    }
-
-    @Override
-    public List<T> loadBatch(Iterable<DynamoID> ids) {
-        Map<Class<?>, List<KeyPair>> keyPairsMap = new HashMap<>();
-        List<KeyPair> keyPairs = new ArrayList<>();
-        for (DynamoID id : ids) {
-            if (entityInformation.isRangeKeyAware()) {
-                keyPairs.add(new KeyPair().withHashKey(
-                    id.getHashKey()).withRangeKey(
-                    id.getRangeKey()));
-            } else {
-                keyPairs.add(new KeyPair().withHashKey(id));
-
-            }
-        }
-        keyPairsMap.put(domainType, keyPairs);
-        return (List<T>) dynamoDBOperations.batchLoad(keyPairsMap).get(domainType);
     }
 
     @Override
@@ -109,7 +91,7 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
     }
 
     @Override
-    public boolean exists(@NonNull DynamoID id) {
+    public boolean exists(@NonNull DynamoDBId id) {
         return findOne(id) != null;
     }
 
@@ -132,7 +114,7 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
     }
 
     @Override
-    public void deleteById(@NonNull DynamoID id) {
+    public void deleteById(@NonNull DynamoDBId id) {
 
         T entity = findOne(id);
         if (entity == null) {
@@ -163,6 +145,20 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
             enableScanPermissions.isDeleteAllUnpaginatedScanEnabled(),
             "deleteAll");
         dynamoDBOperations.batchDelete(findAll());
+    }
+
+    protected List<T> queryWithKeys(Object hashKey, Object sortKey, String queryExpression) {
+        final Map<String, AttributeValue> eav = new HashMap<>();
+        eav.put(":hashKey", new AttributeValue().withS(hashKey.toString()));
+        eav.put(":sortKey", new AttributeValue().withS(sortKey.toString()));
+
+        final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
+            .withConsistentRead(false)
+            .withKeyConditionExpression(queryExpression)
+            .withExpressionAttributeValues(eav);
+        PaginatedQueryList<T> results = this.dynamoDBOperations.query(domainType, dynamoDBQueryExpression);
+        results.loadAllResults();
+        return new ArrayList<>(results);
     }
 
     private String getOverriddenTableName() {
