@@ -38,7 +38,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription> {
      */
     public List<Subscription> findSubscription(int inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
         final SubscriptionId id = new SubscriptionId(inttraCompanyId, moduleType, contextCode, null);
-        return queryWithQueryExpression(
+        return queryWithExpression(
             id.getHashKey(),
             id.getContextCodeMatcher(),
             "hashKey = :hashKey and begins_with(sortKey, :sortKey)");
@@ -49,7 +49,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription> {
      */
     public List<Subscription> findSubscription(int inttraCompanyId, ModuleType moduleType) {
         final DynamoCompositeId<String> id = new SubscriptionId(inttraCompanyId, moduleType, null, null);
-        return queryWithQueryExpression(
+        return queryWithExpression(
             id.getHashKey(),
             DynamoDBId.SORT_KEY_PREFIX,
             "hashKey = :hashKey and begins_with(sortKey, :sortKey)");
