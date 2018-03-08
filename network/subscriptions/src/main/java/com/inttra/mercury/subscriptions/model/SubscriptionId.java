@@ -29,8 +29,7 @@ public class SubscriptionId implements DynamoCompositeId<String> {
     @Override
     public String getHashKey() {
         return Stream.of(inttraCompnayId, moduleType)
-            .filter(s -> s != null && !s.toString().isEmpty())
-            .map(s -> s.toString())
+            .map(s -> s == null ? "" : s.toString())
             .collect(joining(KEY_SPLITTER));
     }
 
@@ -43,9 +42,8 @@ public class SubscriptionId implements DynamoCompositeId<String> {
 
     @Override
     public String getSortKey() {
-        return Stream.of(SORT_KEY_START_STRING, contextCode, targetType)
-            .filter(s -> s != null && !s.toString().isEmpty())
-            .map(s -> s.toString())
+        return Stream.of(SORT_KEY_PREFIX, contextCode, targetType)
+            .map(s -> s == null ? "" : s.toString())
             .collect(joining(KEY_SPLITTER));
     }
 
@@ -54,5 +52,9 @@ public class SubscriptionId implements DynamoCompositeId<String> {
         final String[] keys = sortKey.split("\\" + KEY_SPLITTER);
         this.setContextCode(ContextCode.valueOf(keys[1]));
         this.setTargetType(TargetType.valueOf(keys[2]));
+    }
+
+    public String getContextCodeMatcher() {
+        return SORT_KEY_PREFIX + KEY_SPLITTER + contextCode;
     }
 }
