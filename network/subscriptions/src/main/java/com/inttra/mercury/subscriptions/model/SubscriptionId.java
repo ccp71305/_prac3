@@ -28,8 +28,8 @@ public class SubscriptionId implements DynamoCompositeId<String> {
 
     @Override
     public String getHashKey() {
-        return Stream.of(inttraCompnayId.toString(), moduleType.toString())
-            .map(s -> s == null ? "" : s)
+        return Stream.of(inttraCompnayId, moduleType)
+            .map(s -> s == null ? "" : s.toString())
             .collect(joining(keySplitter));
     }
 
@@ -42,8 +42,8 @@ public class SubscriptionId implements DynamoCompositeId<String> {
 
     @Override
     public String getSortKey() {
-        return Stream.of(contextCode.toString(), targetType.toString())
-            .map(s -> s == null ? "" : s)
+        return Stream.of(contextCode, targetType)
+            .map(s -> s == null ? "" : s.toString())
             .collect(joining(keySplitter));
     }
 
