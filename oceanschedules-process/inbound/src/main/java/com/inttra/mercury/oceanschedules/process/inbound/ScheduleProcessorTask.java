@@ -13,6 +13,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
@@ -47,6 +48,7 @@ public class ScheduleProcessorTask {
                 for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
                     portPairSchedules.add(portPairGenerator.getPortPairs(canonicalSchedule));
                 }
+                List<PortPairSchedule> portPairScheduleList = portPairSchedules.stream().flatMap(x -> x.stream()).collect(Collectors.toList());
                 return true;
             } catch (Exception e) {
                 //TODO Log Errors
