@@ -5,6 +5,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.DynamoCompositeId;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
+import com.inttra.mercury.dynamo.respository.DynamoDBId;
 import com.inttra.mercury.dynamo.respository.config.DynamoDBAccessConfig;
 import com.inttra.mercury.dynamo.respository.config.EnableScanPermissions;
 import com.inttra.mercury.subscriptions.model.ContextCode;
@@ -33,15 +34,15 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription> {
     }
 
     public List<Subscription> findSubscription(int inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
-        // partial match sortKey using begins_with(contextCode)
-        final DynamoCompositeId<String> id = new SubscriptionId(inttraCompanyId, moduleType, null, null);
-        return queryWithQueryExpression(id.getHashKey(), contextCode.toString(), "hashKey = :hashKey and begins_with(sortKey, :sortKey)");
+        // partial match sortKey using begins_with
+        final DynamoCompositeId<String> id = new SubscriptionId(inttraCompanyId, moduleType, contextCode, null);
+        return queryWithQueryExpression(id.getHashKey(), id.getSortKey(), "hashKey = :hashKey and begins_with(sortKey, :sortKey)");
     }
 
     public List<Subscription> findSubscription(int inttraCompanyId, ModuleType moduleType) {
-        // partial match sortKey using begins_with(contextCode)
+        // partial match sortKey using begins_with
         final DynamoCompositeId<String> id = new SubscriptionId(inttraCompanyId, moduleType, null, null);
-        return queryWithQueryExpression(id.getHashKey(), "","hashKey = :hashKey and begins_with(sortKey, :sortKey)");
+        return queryWithQueryExpression(id.getHashKey(), DynamoDBId.SORT_KEY_START_STRING, "hashKey = :hashKey and begins_with(sortKey, :sortKey)");
     }
 
     public void deleteSubscription(int inttraCompanyId, ContextCode contextCode) {

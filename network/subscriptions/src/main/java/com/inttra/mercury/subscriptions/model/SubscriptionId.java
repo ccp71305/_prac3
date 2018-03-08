@@ -29,28 +29,30 @@ public class SubscriptionId implements DynamoCompositeId<String> {
     @Override
     public String getHashKey() {
         return Stream.of(inttraCompnayId, moduleType)
-            .map(s -> s == null ? "" : s.toString())
-            .collect(joining(keySplitter));
+            .filter(s -> s != null && !s.toString().isEmpty())
+            .map(s -> s.toString())
+            .collect(joining(KEY_SPLITTER));
     }
 
     @Override
     public void setHashKey(String hashKey) {
-        final String[] keys = hashKey.split("\\" + keySplitter);
+        final String[] keys = hashKey.split("\\" + KEY_SPLITTER);
         this.setInttraCompnayId(Integer.valueOf(keys[0]));
         this.setModuleType(ModuleType.valueOf(keys[1]));
     }
 
     @Override
     public String getSortKey() {
-        return Stream.of(contextCode, targetType)
-            .map(s -> s == null ? "" : s.toString())
-            .collect(joining(keySplitter));
+        return Stream.of(SORT_KEY_START_STRING, contextCode, targetType)
+            .filter(s -> s != null && !s.toString().isEmpty())
+            .map(s -> s.toString())
+            .collect(joining(KEY_SPLITTER));
     }
 
     @Override
     public void setSortKey(String sortKey) {
-        final String[] keys = sortKey.split("\\" + keySplitter);
-        this.setContextCode(ContextCode.valueOf(keys[0]));
-        this.setTargetType(TargetType.valueOf(keys[1]));
+        final String[] keys = sortKey.split("\\" + KEY_SPLITTER);
+        this.setContextCode(ContextCode.valueOf(keys[1]));
+        this.setTargetType(TargetType.valueOf(keys[2]));
     }
 }
