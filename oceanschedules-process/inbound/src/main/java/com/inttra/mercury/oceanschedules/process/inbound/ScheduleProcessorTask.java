@@ -8,8 +8,11 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
@@ -22,11 +25,13 @@ public class ScheduleProcessorTask {
 
     private final S3WorkspaceService s3WorkspaceService;
     private final JsonMapper jsonMapper;
+    private final PortPairGenerator portPairGenerator;
 
     @Inject
-    public ScheduleProcessorTask(S3WorkspaceService s3WorkspaceService, JsonMapper jsonMapper) {
+    public ScheduleProcessorTask(S3WorkspaceService s3WorkspaceService, JsonMapper jsonMapper, PortPairGenerator portPairGenerator) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.jsonMapper = jsonMapper;
+        this.portPairGenerator = portPairGenerator;
     }
 
     public boolean process(List<Message> messages) {
@@ -38,6 +43,10 @@ public class ScheduleProcessorTask {
                 String fileName = metaData.getFileName();
                 String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                 List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString);
+                Set<Set<PortPairSchedule>> portPairSchedules = new HashSet<>();
+                for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
+                    portPairSchedules.add(portPairGenerator.getPortPairs(canonicalSchedule));
+                }
                 return true;
             } catch (Exception e) {
                 //TODO Log Errors

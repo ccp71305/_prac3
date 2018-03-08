@@ -26,6 +26,8 @@ public class ScheduleProcessTaskTest {
     @Mocked
     private S3WorkspaceService s3WorkspaceService;
 
+    @Mocked PortPairGenerator portPairGenerator;
+
     @Before
     public void setUp() throws IOException {
         s3WorkspaceService = (new MockUp<S3WorkspaceService>() {
@@ -104,7 +106,7 @@ public class ScheduleProcessTaskTest {
                 return responseString;
             }
         }).getMockInstance();
-        scheduleProcessorTask = new ScheduleProcessorTask(s3WorkspaceService, jsonMapper);
+        scheduleProcessorTask = new ScheduleProcessorTask(s3WorkspaceService, jsonMapper, portPairGenerator);
         message = new Message();
         message.setBody("{  \n" +
                 "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
