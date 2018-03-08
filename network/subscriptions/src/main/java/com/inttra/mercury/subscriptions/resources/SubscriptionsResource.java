@@ -2,9 +2,16 @@ package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.dynamo.respository.DynamoDBId;
+import com.inttra.mercury.subscriptions.model.Action;
+import com.inttra.mercury.subscriptions.model.ActionType;
 import com.inttra.mercury.subscriptions.model.ContextCode;
+import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
+import com.inttra.mercury.subscriptions.model.SubscriptionId;
+import com.inttra.mercury.subscriptions.model.TargetType;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
+import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.java.Log;
 
 import javax.inject.Singleton;
@@ -17,6 +24,7 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
+import java.util.List;
 
 @Singleton
 @Path("/subscription")
@@ -34,11 +42,21 @@ public class SubscriptionsResource {
     @PUT
     @Timed
     @Path("/{inttraCompanyId}")
-    public Subscription create(
+    public Subscription createOrUpdate(
         @PathParam("inttraCompanyId") int inttraCompanyId,
         @QueryParam("contextCode") ContextCode contextCode) {
 
-        return null;
+        final Subscription subscription = Subscription
+            .builder()
+            .subscriptionId(
+                new SubscriptionId(inttraCompanyId, ModuleType.Booking, ContextCode.BK_REQUEST, TargetType.CARGO_TYPE)
+            ).actions(
+                CollectionSupport.list(
+                    new Action(TargetType.CARGO_TYPE, ActionType.EMAIL)
+                )
+            ).build();
+
+        return subscriptionsDao.save(subscription);
     }
 
     @DELETE
@@ -58,7 +76,10 @@ public class SubscriptionsResource {
         @PathParam("inttraCompanyId") int inttraCompanyId,
         @QueryParam("contextCode") ContextCode contextCode) {
 
-        return subscriptionsDao.getSubscription(inttraCompanyId, contextCode);
+        final DynamoDBId id = new SubscriptionId(inttraCompanyId, ModuleType.Booking, ContextCode.BK_REQUEST, TargetType.CARGO_TYPE);
+        List<Subscription> l = subscriptionsDao.findSubscription(inttraCompanyId, ModuleType.Booking, ContextCode.BK_REQUEST);
+
+        return subscriptionsDao.findOne(id);
     }
 
 }
