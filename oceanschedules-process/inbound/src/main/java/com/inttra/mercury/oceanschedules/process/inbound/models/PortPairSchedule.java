@@ -6,6 +6,9 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
+/**
+ * Holds a Port Pair Schedule Object POJO
+ */
 @Data
 @NoArgsConstructor
 public class PortPairSchedule implements Serializable {
