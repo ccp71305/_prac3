@@ -26,7 +26,4 @@ public interface CrudRepository<T, ID> {
 
     void deleteAll();
 
-    List<T> loadBatch(Iterable<ID> ids);
-
-    T load(ID id);
 }
