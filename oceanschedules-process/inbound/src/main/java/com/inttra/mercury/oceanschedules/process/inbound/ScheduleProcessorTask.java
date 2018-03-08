@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.oceanschedules.process.inbound.PortPairValidation.validatePortPair;
+
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
  */
@@ -49,6 +51,7 @@ public class ScheduleProcessorTask {
                     portPairSchedules.add(portPairGenerator.getPortPairs(canonicalSchedule));
                 }
                 List<PortPairSchedule> portPairScheduleList = portPairSchedules.stream().flatMap(x -> x.stream()).collect(Collectors.toList());
+                portPairScheduleList = validatePortPair(portPairScheduleList);
                 return true;
             } catch (Exception e) {
                 //TODO Log Errors
