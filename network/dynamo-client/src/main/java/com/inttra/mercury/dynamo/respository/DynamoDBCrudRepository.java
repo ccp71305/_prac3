@@ -101,17 +101,14 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
     @Override
     public List<T> findAll() {
 
-        assertScanEnabled(
-            enableScanPermissions.isFindAllUnpaginatedScanEnabled(),
-            "findAll");
+        assertScanEnabled(enableScanPermissions.isFindAllUnpaginatedScanEnabled(), "findAll");
         DynamoDBScanExpression scanExpression = new DynamoDBScanExpression();
         return dynamoDBOperations.scan(domainType, scanExpression);
     }
 
     @Override
     public long count() {
-        assertScanEnabled(
-            enableScanPermissions.isCountUnpaginatedScanEnabled(), "count");
+        assertScanEnabled(enableScanPermissions.isCountUnpaginatedScanEnabled(), "count");
         final DynamoDBScanExpression scanExpression = new DynamoDBScanExpression();
         return dynamoDBOperations.count(domainType, scanExpression);
     }
@@ -144,9 +141,7 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
     @Override
     public void deleteAll() {
 
-        assertScanEnabled(
-            enableScanPermissions.isDeleteAllUnpaginatedScanEnabled(),
-            "deleteAll");
+        assertScanEnabled(enableScanPermissions.isDeleteAllUnpaginatedScanEnabled(), "deleteAll");
         dynamoDBOperations.batchDelete(findAll());
     }
 
