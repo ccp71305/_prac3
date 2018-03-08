@@ -33,18 +33,35 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription> {
         );
     }
 
+    /**
+     * Match hashKey and sortKey that begins_with contextCode
+     */
     public List<Subscription> findSubscription(int inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
-        // partial match sortKey using begins_with
-        final DynamoCompositeId<String> id = new SubscriptionId(inttraCompanyId, moduleType, contextCode, null);
-        return queryWithQueryExpression(id.getHashKey(), id.getSortKey(), "hashKey = :hashKey and begins_with(sortKey, :sortKey)");
+        final SubscriptionId id = new SubscriptionId(inttraCompanyId, moduleType, contextCode, null);
+        return queryWithQueryExpression(
+            id.getHashKey(),
+            id.getContextCodeMatcher(),
+            "hashKey = :hashKey and begins_with(sortKey, :sortKey)");
     }
 
+    /**
+     * Match with only hashKey
+     */
     public List<Subscription> findSubscription(int inttraCompanyId, ModuleType moduleType) {
-        // partial match sortKey using begins_with
         final DynamoCompositeId<String> id = new SubscriptionId(inttraCompanyId, moduleType, null, null);
-        return queryWithQueryExpression(id.getHashKey(), DynamoDBId.SORT_KEY_START_STRING, "hashKey = :hashKey and begins_with(sortKey, :sortKey)");
+        return queryWithQueryExpression(
+            id.getHashKey(),
+            DynamoDBId.SORT_KEY_PREFIX,
+            "hashKey = :hashKey and begins_with(sortKey, :sortKey)");
     }
 
-    public void deleteSubscription(int inttraCompanyId, ContextCode contextCode) {
+    public void deleteSubscription(int inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
+        List<Subscription> subscriptions = this.findSubscription(inttraCompanyId, moduleType, contextCode);
+        this.delete(subscriptions);
+    }
+
+    public void deleteSubscription(int inttraCompanyId, ModuleType moduleType) {
+        List<Subscription> subscriptions = this.findSubscription(inttraCompanyId, moduleType);
+        this.delete(subscriptions);
     }
 }

@@ -66,7 +66,7 @@ public class SubscriptionsResource {
         @PathParam("inttraCompanyId") int inttraCompanyId,
         @QueryParam("contextCode") ContextCode contextCode) {
 
-        subscriptionsDao.deleteSubscription(inttraCompanyId, contextCode);
+        subscriptionsDao.deleteSubscription(inttraCompanyId, ModuleType.Booking, contextCode);
     }
 
     @GET
@@ -83,6 +83,8 @@ public class SubscriptionsResource {
 
         List<Subscription> l2 = subscriptionsDao.findSubscription(inttraCompanyId, ModuleType.Booking);
         log.info(l2.toString());
+
+        subscriptionsDao.deleteSubscription(inttraCompanyId, ModuleType.Booking, ContextCode.BK_REQUEST);
 
         Subscription s = subscriptionsDao.findOne(id);
         return s;
