@@ -55,11 +55,17 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription> {
             "hashKey = :hashKey and begins_with(sortKey, :sortKey)");
     }
 
+    /**
+     * Match hashKey and sortKey that begins_with contextCode
+     */
     public void deleteSubscription(int inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
         List<Subscription> subscriptions = this.findSubscription(inttraCompanyId, moduleType, contextCode);
         this.delete(subscriptions);
     }
 
+    /**
+     * Match with only hashKey
+     */
     public void deleteSubscription(int inttraCompanyId, ModuleType moduleType) {
         List<Subscription> subscriptions = this.findSubscription(inttraCompanyId, moduleType);
         this.delete(subscriptions);
