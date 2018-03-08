@@ -33,7 +33,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription> {
     }
 
     public List<Subscription> findSubscription(int inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
-        // partial match sortKey using contextCode
+        // partial match sortKey using begins_with(contextCode)
         final DynamoCompositeId<String> id = new SubscriptionId(inttraCompanyId, moduleType, contextCode, null);
         return queryWithKeys(
             id.getHashKey(),

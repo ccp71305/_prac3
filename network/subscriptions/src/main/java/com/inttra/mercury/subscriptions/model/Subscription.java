@@ -35,7 +35,7 @@ public class Subscription implements DynamoCompositeId<String> {
 
     @Override
     @JsonIgnore
-    @DynamoDBHashKey(attributeName = "inttraCompanyId_module")
+    @DynamoDBHashKey(attributeName = "hashKey")
     public String getHashKey() {
         return subscriptionId.getHashKey();
     }
@@ -49,7 +49,7 @@ public class Subscription implements DynamoCompositeId<String> {
 
     @Override
     @JsonIgnore
-    @DynamoDBRangeKey(attributeName = "contextCode")
+    @DynamoDBRangeKey(attributeName = "sortKey")
     public String getSortKey() {
         return subscriptionId.getSortKey();
     }
