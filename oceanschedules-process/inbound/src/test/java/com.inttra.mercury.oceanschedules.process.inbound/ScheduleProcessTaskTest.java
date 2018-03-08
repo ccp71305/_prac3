@@ -26,7 +26,8 @@ public class ScheduleProcessTaskTest {
     @Mocked
     private S3WorkspaceService s3WorkspaceService;
 
-    @Mocked PortPairGenerator portPairGenerator;
+    @Mocked
+    private PortPairGenerator portPairGenerator;
 
     @Before
     public void setUp() throws IOException {
