@@ -1,5 +1,10 @@
 package com.inttra.mercury.subscriptions.model;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.ToString;
+
+@AllArgsConstructor
 public enum TargetType {
 
     CARGO_TYPE("CargoType"),
@@ -9,14 +14,13 @@ public enum TargetType {
     BOOKER("Booker"),
     NOTIFIY_PARTY("Notify_Party");
 
+    @Getter
     private String description;
 
-    TargetType(String description) {
-        this.description = description;
+    public static TargetType convertEnum(String description) {
+        for(TargetType v : values()) {
+            if (v.getDescription().equalsIgnoreCase(description)) return v;
+        }
+        throw new IllegalArgumentException();
     }
-
-    public String getDescription() {
-        return this.description;
-    }
-
 }
