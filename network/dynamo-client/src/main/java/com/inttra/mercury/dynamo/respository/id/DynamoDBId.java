@@ -1,4 +1,4 @@
-package com.inttra.mercury.dynamo.respository;
+package com.inttra.mercury.dynamo.respository.id;
 
 public interface DynamoDBId {
     String KEY_SPLITTER = "|";

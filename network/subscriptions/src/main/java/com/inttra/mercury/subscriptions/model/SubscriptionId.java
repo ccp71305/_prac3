@@ -1,6 +1,6 @@
 package com.inttra.mercury.subscriptions.model;
 
-import com.inttra.mercury.dynamo.respository.DynamoCompositeId;
+import com.inttra.mercury.dynamo.respository.id.DynamoCompositeId;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

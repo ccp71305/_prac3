@@ -7,7 +7,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.dynamo.respository.DynamoCompositeId;
+import com.inttra.mercury.dynamo.respository.id.DynamoCompositeId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

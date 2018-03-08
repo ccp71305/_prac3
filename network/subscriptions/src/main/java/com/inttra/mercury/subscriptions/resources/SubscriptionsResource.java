@@ -2,7 +2,7 @@ package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.mercury.dynamo.respository.DynamoDBId;
+import com.inttra.mercury.dynamo.respository.id.DynamoDBId;
 import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.ActionType;
 import com.inttra.mercury.subscriptions.model.ContextCode;

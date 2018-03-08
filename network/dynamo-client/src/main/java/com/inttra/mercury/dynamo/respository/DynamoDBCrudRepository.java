@@ -9,6 +9,9 @@ import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.dynamo.respository.config.DynamoDBAccessConfig;
 import com.inttra.mercury.dynamo.respository.config.EnableScanPermissions;
+import com.inttra.mercury.dynamo.respository.id.DynamoCompositeId;
+import com.inttra.mercury.dynamo.respository.id.DynamoDBId;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyId;
 import lombok.NonNull;
 
 import java.util.ArrayList;
