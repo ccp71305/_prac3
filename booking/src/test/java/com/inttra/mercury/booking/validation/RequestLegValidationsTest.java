@@ -1,0 +1,70 @@
+package com.inttra.mercury.booking.validation;
+
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
+import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
+import com.inttra.mercury.booking.service.BookingServiceTest;
+import com.inttra.mercury.booking.service.ValidationService;
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.BeforeTest;
+import org.testng.annotations.Test;
+
+import javax.validation.constraints.NotNull;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class RequestLegValidationsTest {
+
+  private RequestLegValidations validations;
+  private BookingRequestContract bookingRequestContract;
+  private ValidationContext validationContext;
+  private BookingServiceTest bookingServiceTest;
+  private ValidationService validationService;
+
+  @BeforeTest
+  public void setUp(){
+    validations = new RequestLegValidations();
+    bookingRequestContract = new BookingRequestContract();
+    validationContext = Mockito.mock(ValidationContext.class);
+    bookingServiceTest = new BookingServiceTest();
+  }
+
+  @Test
+  public void countBRLegDateType() throws Exception {
+      //single Leg, repeated same LocationDateType
+      LocationDate locationDate1 = new LocationDate();
+      locationDate1.setType(LocationDateType.EstimatedArrivalDate);
+      TransportLocation transportLocation1 = new TransportLocation();
+      transportLocation1.setLocationDate(locationDate1);
+      BRLeg brLeg1 = new BRLeg();
+      brLeg1.setStartLocation(transportLocation1);
+      brLeg1.setEndLocation(transportLocation1);
+      List<BRLeg> brLegs = new ArrayList<>();
+      brLegs.add(brLeg1);
+      bookingRequestContract.setTransportLegs(brLegs);
+      List<ValidationError> errors =
+              validations.executeBRLegRules(bookingRequestContract);
+      Assert.assertNotNull(errors);
+      errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215329)).collect(Collectors.toList());
+      Assert.assertEquals(errors.size(), 1);
+      Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_215329);
+
+      // Multiple Legs, same LocationDateType
+      BRLeg brLeg2 = new BRLeg();
+      brLeg2.setStartLocation(transportLocation1);
+      BRLeg brLeg3 = new BRLeg();
+      brLeg3.setStartLocation(transportLocation1);
+      brLegs.clear();
+      brLegs.add(brLeg2);
+      brLegs.add(brLeg3);
+      bookingRequestContract.setTransportLegs(brLegs);
+      errors.clear();
+      errors = validations.executeBRLegRules(bookingRequestContract);
+      Assert.assertNotNull(errors);
+      Assert.assertEquals(errors.size(), 0);
+  }
+}

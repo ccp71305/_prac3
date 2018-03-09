@@ -73,6 +73,9 @@ public class ValidationError {
   private String locationType;
 
   @JsonIgnore
+  private String locationDateType;
+
+  @JsonIgnore
   private String identifierValue;
 
   @JsonIgnore
@@ -170,7 +173,9 @@ public class ValidationError {
                 "PlaceOfDelivery",
                 placeOfDelivery,
                 "rule",
-                rule),
+                rule,
+                "locationDateType",
+                locationDateType),
             context.getLocale());
   }
 }
