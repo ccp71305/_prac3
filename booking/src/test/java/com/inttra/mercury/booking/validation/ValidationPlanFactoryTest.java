@@ -28,10 +28,10 @@ public class ValidationPlanFactoryTest {
         HeaderLocationValidations headerLocationValidations = Mockito.mock(HeaderLocationValidations.class);
         OptionalValidations optionalValidations = Mockito.mock(OptionalValidations.class);
         CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
-        BRLegValidations brLegValidations = Mockito.mock(BRLegValidations.class);
+        RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
         
         ValidationPlanFactory factory =
-            new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao, brLegValidations);
+            new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao, requestLegValidations);
 
         TestJsr303Rule input = new TestJsr303Rule();
         ValidationContext context = new ValidationContext();
@@ -67,7 +67,7 @@ public class ValidationPlanFactoryTest {
     	PartyValidations partyValidations = Mockito.mock(PartyValidations.class);
     	HeaderLocationValidations headerLocationValidations = Mockito.mock(HeaderLocationValidations.class);
     	CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
-    	BRLegValidations brLegValidations = Mockito.mock(BRLegValidations.class);
+    	RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
     	
     	OptionalValidations optionalValidations = new OptionalValidations() {
     		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
@@ -76,7 +76,7 @@ public class ValidationPlanFactoryTest {
     		}
     	};
 
-    	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao, brLegValidations);
+    	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao, requestLegValidations);
     	
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
     	
@@ -94,7 +94,7 @@ public class ValidationPlanFactoryTest {
     	PartyValidations partyValidations = Mockito.mock(PartyValidations.class);
     	HeaderLocationValidations headerLocationValidations = Mockito.mock(HeaderLocationValidations.class);
     	CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
-    	BRLegValidations brLegValidations = Mockito.mock(BRLegValidations.class);
+    	RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
     	OptionalValidations optionalValidations = new OptionalValidations() {
     		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
 			public List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
@@ -102,7 +102,7 @@ public class ValidationPlanFactoryTest {
     		}
     	};
 
-    	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao, brLegValidations);
+    	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao, requestLegValidations);
     	
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
 

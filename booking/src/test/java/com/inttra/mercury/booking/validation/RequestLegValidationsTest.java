@@ -12,8 +12,6 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
-
-import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -48,7 +46,7 @@ public class RequestLegValidationsTest {
       brLegs.add(brLeg1);
       bookingRequestContract.setTransportLegs(brLegs);
       List<ValidationError> errors =
-              validations.executeBRLegRules(bookingRequestContract,validationContext);
+              validations.executeRequestLegRules(bookingRequestContract,validationContext);
       Assert.assertNotNull(errors);
       errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215329)).collect(Collectors.toList());
       Assert.assertEquals(errors.size(), 1);
@@ -63,7 +61,7 @@ public class RequestLegValidationsTest {
       brLegs.add(brLeg3);
       bookingRequestContract.setTransportLegs(brLegs);
       errors.clear();
-      errors = validations.executeBRLegRules(bookingRequestContract,validationContext);
+      errors = validations.executeRequestLegRules(bookingRequestContract,validationContext);
       Assert.assertNotNull(errors);
       Assert.assertEquals(errors.size(), 0);
   }
@@ -83,9 +81,9 @@ public class RequestLegValidationsTest {
       brLegs.add(brLeg);
       bookingRequestContract.setTransportLegs(brLegs);
       List<ValidationError> errors =
-              validations.executeBRLegRules(bookingRequestContract,validationContext);
+              validations.executeRequestLegRules(bookingRequestContract,validationContext);
       Assert.assertNotNull(errors);
-      errors = errors.stream().filter(p -> p.getCode().equals(BRLegValidations.ERROR_215052)).collect(Collectors.toList());
+      errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215052)).collect(Collectors.toList());
       Assert.assertEquals(errors.size(), 0);
   }
 
@@ -103,9 +101,9 @@ public class RequestLegValidationsTest {
         brLegs.add(brLeg);
         bookingRequestContract.setTransportLegs(brLegs);
         List<ValidationError> errors =
-                validations.executeBRLegRules(bookingRequestContract,validationContext);
+                validations.executeRequestLegRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
-        errors = errors.stream().filter(p -> p.getCode().equals(BRLegValidations.ERROR_215052)).collect(Collectors.toList());
+        errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215052)).collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 0);
     }
 
@@ -123,9 +121,9 @@ public class RequestLegValidationsTest {
         brLegs.add(brLeg);
         bookingRequestContract.setTransportLegs(brLegs);
         List<ValidationError> errors =
-                validations.executeBRLegRules(bookingRequestContract,validationContext);
+                validations.executeRequestLegRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
-        errors = errors.stream().filter(p -> p.getCode().equals(BRLegValidations.ERROR_215052)).collect(Collectors.toList());
+        errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215052)).collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 0);
     }
 
@@ -143,10 +141,10 @@ public class RequestLegValidationsTest {
       brLegs.add(brLeg);
       bookingRequestContract.setTransportLegs(brLegs);
       List<ValidationError> errors =
-              validations.executeBRLegRules(bookingRequestContract,validationContext);
+              validations.executeRequestLegRules(bookingRequestContract,validationContext);
       Assert.assertNotNull(errors);
-      errors = errors.stream().filter(p -> p.getCode().equals(BRLegValidations.ERROR_215052)).collect(Collectors.toList());
+      errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215052)).collect(Collectors.toList());
       Assert.assertEquals(errors.size(), 1);
-      Assert.assertEquals(errors.get(0).getCode(), BRLegValidations.ERROR_215052);
+      Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_215052);
   }
 }

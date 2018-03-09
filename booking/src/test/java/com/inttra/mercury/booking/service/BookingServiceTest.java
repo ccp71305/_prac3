@@ -95,7 +95,7 @@ public class BookingServiceTest {
     private OptionalValidations optionalValidations;
 
     @Mock
-    private BRLegValidations brLegValidations;
+    private RequestLegValidations requestLegValidations;
 
     private ValidationPlanFactory validationPlanFactory;
 
@@ -111,7 +111,7 @@ public class BookingServiceTest {
     @Before
     public void setup() {
         validationPlanFactory = new ValidationPlanFactory(carrierValidations, bookerValidations,
-                partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao, brLegValidations);
+                partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao, requestLegValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory));
 

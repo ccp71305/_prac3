@@ -41,7 +41,7 @@ public class ValidationPlanFactory {
 
 	private static final ConcurrentMap<String, ValidationRule> optionalValidationRuleCache = new ConcurrentHashMap<String, ValidationRule>();
 
-	private BRLegValidations brLegValidations;
+	private RequestLegValidations requestLegValidations;
 
 	@Inject
 	public ValidationPlanFactory(
@@ -51,14 +51,14 @@ public class ValidationPlanFactory {
 			HeaderLocationValidations headerLocationValidations,
 			OptionalValidations optionalValidations,
 			CarrierRuleDao carrierRuleDao,
-			BRLegValidations brLegValidations) {
+			RequestLegValidations requestLegValidations) {
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
 		this.partyValidations = partyValidations;
 		this.headerLocationValidations = headerLocationValidations;
 		this.optionalValidations = optionalValidations;
 		this.carrierRuleDao = carrierRuleDao;
-		this.brLegValidations = brLegValidations;
+		this.requestLegValidations = requestLegValidations;
 	}
 
 	public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -80,7 +80,7 @@ public class ValidationPlanFactory {
 			rules.add(partyValidations::checkShipperFreightForwarderExists);
 			rules.add(partyValidations::checkShipperFreightForwarderPartyId);
 			rules.add(partyValidations::checkParties);
-			rules.add(brLegValidations::executeBRLegRules);
+			rules.add(requestLegValidations::executeRequestLegRules);
 
 		}
 
