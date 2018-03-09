@@ -47,7 +47,7 @@ public class RequestLegValidationsTest {
       brLegs.add(brLeg1);
       bookingRequestContract.setTransportLegs(brLegs);
       List<ValidationError> errors =
-              validations.executeBRLegRules(bookingRequestContract);
+              validations.executeBRLegRules(bookingRequestContract,validationContext);
       Assert.assertNotNull(errors);
       errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215329)).collect(Collectors.toList());
       Assert.assertEquals(errors.size(), 1);
@@ -62,7 +62,7 @@ public class RequestLegValidationsTest {
       brLegs.add(brLeg3);
       bookingRequestContract.setTransportLegs(brLegs);
       errors.clear();
-      errors = validations.executeBRLegRules(bookingRequestContract);
+      errors = validations.executeBRLegRules(bookingRequestContract,validationContext);
       Assert.assertNotNull(errors);
       Assert.assertEquals(errors.size(), 0);
   }
