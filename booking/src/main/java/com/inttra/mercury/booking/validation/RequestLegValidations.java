@@ -7,13 +7,17 @@ import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.NoArgsConstructor;
 
+import javax.swing.text.html.Option;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.DateTimeException;
@@ -82,23 +86,40 @@ public class RequestLegValidations {
 
     private void checkTimeComponent(Contract contract, List<ValidationError> errors) {
         for (TransportLeg transportLeg : contract.calcTrasnportLegs()) {
-            if (transportLeg.getStartLocation() != null
-                    && transportLeg.getStartLocation().getLocationDate() != null
-                    && transportLeg.getStartLocation().getLocationDate().getDateFormat() != null
-                    && transportLeg.getStartLocation().getLocationDate().getDateValue() != null) {
-                if(!isValidDateTimeFormat(transportLeg.getStartLocation())) {
+
+            TransportLocation startLocation = Optional.ofNullable(transportLeg).map(TransportLeg::getStartLocation).orElse(null);
+            TransportLocation endLocation = Optional.ofNullable(transportLeg).map(TransportLeg::getEndLocation).orElse(null);
+            TransportStageType stageType = Optional.ofNullable(transportLeg).map(TransportLeg::getStage).orElse(null);
+            LocationType startLocationType = Optional.ofNullable(startLocation).map(TransportLocation::getLocationType).orElse(null);
+            LocationType endLocationType = Optional.ofNullable(endLocation).map(TransportLocation::getLocationType).orElse(null);
+            LocationDate startLocationDate = Optional.ofNullable(startLocation).map(TransportLocation::getLocationDate).orElse(null);
+            LocationDate endLocationDate = Optional.ofNullable(endLocation).map(TransportLocation::getLocationDate).orElse(null);
+            LocationDateType startLocationDateType = Optional.ofNullable(startLocationDate).map(LocationDate::getType).orElse(null);
+            LocationDateType endLocationDateType = Optional.ofNullable(endLocationDate).map(LocationDate::getType).orElse(null);
+            DateFormat startLocationDateFormat = Optional.ofNullable(startLocationDate).map(LocationDate::getDateFormat).orElse(null);
+            DateFormat endLocationDateFormat = Optional.ofNullable(endLocationDate).map(LocationDate::getDateFormat).orElse(null);
+            String startLocationDateValue = Optional.ofNullable(startLocationDate).map(LocationDate::getDateValue).orElse(null);
+            String endLocationDateValue = Optional.ofNullable(endLocationDate).map(LocationDate::getDateValue).orElse(null);
+
+            if (startLocation != null && startLocationDate != null
+                    && startLocationDateFormat != null && startLocationDateValue != null) {
+                if(!isValidDateTimeFormat(startLocation)) {
                     errors.add(ValidationError.builder(messages,ERROR_215052)
-                            .locationDateType(transportLeg.getStartLocation().getLocationDate().getType().toString())
+                            .locationDateType(startLocationDateType == null ? "" : startLocationDateType.toString())
+                            .locationType(startLocationType == null ? "": startLocationType.toString())
+                            .transportsequenceNo(contract.calcTrasnportLegs().indexOf(transportLeg))
+                            .transportstage(stageType == null ? "" : stageType.toString())
                             .build());
                 }
             }
-            if (transportLeg.getEndLocation() != null
-                    && transportLeg.getEndLocation().getLocationDate() != null
-                    && transportLeg.getEndLocation().getLocationDate().getDateFormat() != null
-                    && transportLeg.getEndLocation().getLocationDate().getDateValue() != null) {
-                if(!isValidDateTimeFormat(transportLeg.getEndLocation())) {
+            if (endLocation != null && endLocationDate != null
+                    && endLocationDateFormat != null && endLocationDateValue != null) {
+                if(!isValidDateTimeFormat(endLocation)) {
                     errors.add(ValidationError.builder(messages,ERROR_215052)
-                            .locationDateType(transportLeg.getEndLocation().getLocationDate().getType().toString())
+                            .locationDateType(endLocationDateType == null ? "" : endLocationDateType.toString())
+                            .locationType(endLocationType == null ? "": endLocationType.toString())
+                            .transportsequenceNo(contract.calcTrasnportLegs().indexOf(transportLeg))
+                            .transportstage(stageType == null ? "" : stageType.toString())
                             .build());
                 }
             }
