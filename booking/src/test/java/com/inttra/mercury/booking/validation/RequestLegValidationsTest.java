@@ -17,9 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class BRLegValidationsTest {
+public class RequestLegValidationsTest {
 
-  private BRLegValidations validations;
+  private RequestLegValidations validations;
   private BookingRequestContract bookingRequestContract;
   private ValidationContext validationContext;
   private BookingServiceTest bookingServiceTest;
@@ -27,7 +27,7 @@ public class BRLegValidationsTest {
 
   @BeforeTest
   public void setUp(){
-    validations = new BRLegValidations();
+    validations = new RequestLegValidations();
     bookingRequestContract = new BookingRequestContract();
     validationContext = Mockito.mock(ValidationContext.class);
     bookingServiceTest = new BookingServiceTest();
@@ -49,9 +49,9 @@ public class BRLegValidationsTest {
       List<ValidationError> errors =
               validations.executeBRLegRules(bookingRequestContract);
       Assert.assertNotNull(errors);
-      errors = errors.stream().filter(p -> p.getCode().equals(BRLegValidations.ERROR_215329)).collect(Collectors.toList());
+      errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215329)).collect(Collectors.toList());
       Assert.assertEquals(errors.size(), 1);
-      Assert.assertEquals(errors.get(0).getCode(), BRLegValidations.ERROR_215329);
+      Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_215329);
 
       // Multiple Legs, same LocationDateType
       BRLeg brLeg2 = new BRLeg();

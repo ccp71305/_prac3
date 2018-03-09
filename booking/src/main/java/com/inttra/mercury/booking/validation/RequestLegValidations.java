@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 
 
 @NoArgsConstructor
-public class BRLegValidations {
+public class RequestLegValidations {
     static final String ERROR_200107 = "200107";
     static final String ERROR_200108 = "200108";
     static final String ERROR_200116 = "200116";
@@ -33,10 +33,7 @@ public class BRLegValidations {
     public List<ValidationError> executeBRLegRules(Contract contract) {
         List<ValidationError> errors = new ArrayList<>();
 
-        if (contract == null
-                || contract.calcTrasnportLegs() == null
-                || contract.calcTrasnportLegs().isEmpty()
-                ) {
+        if (contract == null || contract.calcTrasnportLegs() == null || contract.calcTrasnportLegs().isEmpty()) {
             return errors;
         }
         checkDateTypeCountPerLeg(contract, errors);
