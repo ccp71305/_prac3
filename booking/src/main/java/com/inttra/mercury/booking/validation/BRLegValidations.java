@@ -30,11 +30,10 @@ public class BRLegValidations {
 
     private static final MessageSupport messages = new MessageSupport("BRLegValidations");
 
-    public List<ValidationError> executeBRLegRules(Contract contract, ValidationContext context) {
+    public List<ValidationError> executeBRLegRules(Contract contract) {
         List<ValidationError> errors = new ArrayList<>();
 
         if (contract == null
-                || context == null
                 || contract.calcTrasnportLegs() == null
                 || contract.calcTrasnportLegs().isEmpty()
                 ) {
@@ -47,9 +46,13 @@ public class BRLegValidations {
     private void checkDateTypeCountPerLeg(Contract contract, List<ValidationError> errors) {
 
         for (TransportLeg transportLeg : contract.calcTrasnportLegs()) {
-            List<TransportLocation> transportLocationsPerLeg = new ArrayList<TransportLocation>();
-            transportLocationsPerLeg.add(transportLeg.getStartLocation());
-            transportLocationsPerLeg.add(transportLeg.getEndLocation());
+            List<TransportLocation> transportLocationsPerLeg = new ArrayList<>();
+            if(transportLeg.getStartLocation() != null) {
+                transportLocationsPerLeg.add(transportLeg.getStartLocation());
+            }
+            if(transportLeg.getEndLocation() != null) {
+                transportLocationsPerLeg.add(transportLeg.getEndLocation());
+            }
 
             if (getLocationDateTypeCount(transportLocationsPerLeg, LocationDateType.EstimatedArrivalDate) > 1) {
                 errors.add(ValidationError.builder(messages, ERROR_215329)
