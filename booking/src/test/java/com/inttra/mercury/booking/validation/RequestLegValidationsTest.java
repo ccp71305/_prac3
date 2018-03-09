@@ -52,7 +52,6 @@ public class RequestLegValidationsTest {
       errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215329)).collect(Collectors.toList());
       Assert.assertEquals(errors.size(), 1);
       Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_215329);
-
       // Multiple Legs, same LocationDateType
       BRLeg brLeg2 = new BRLeg();
       brLeg2.setStartLocation(transportLocation1);

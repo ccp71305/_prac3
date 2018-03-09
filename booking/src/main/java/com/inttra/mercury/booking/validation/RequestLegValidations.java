@@ -30,7 +30,7 @@ public class RequestLegValidations {
 
     private static final MessageSupport messages = new MessageSupport("RequestLegValidations");
 
-    public List<ValidationError> executeBRLegRules(Contract contract) {
+    public List<ValidationError> executeBRLegRules(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
 
         if (contract == null || contract.calcTrasnportLegs() == null || contract.calcTrasnportLegs().isEmpty()) {
