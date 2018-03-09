@@ -1,10 +1,11 @@
 package com.inttra.mercury.dynamo.respository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CrudRepository<T, ID> {
 
-    T findOne(ID id);
+    Optional<T> findOne(ID id);
 
     List<T> findAll(Iterable<ID> ids);
 

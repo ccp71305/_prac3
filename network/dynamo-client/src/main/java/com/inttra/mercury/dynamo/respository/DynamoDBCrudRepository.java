@@ -10,16 +10,18 @@ import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.dynamo.respository.config.DynamoDBAccessConfig;
 import com.inttra.mercury.dynamo.respository.config.EnableScanPermissions;
 import com.inttra.mercury.dynamo.respository.id.DynamoCompositeId;
-import com.inttra.mercury.dynamo.respository.id.DynamoDBId;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyId;
 import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
-public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, DynamoDBId> {
+@Slf4j
+public abstract class DynamoDBCrudRepository<T, ID> implements CrudRepository<T, ID> {
 
     protected DynamoDBAccessConfig entityInformation;
 
@@ -30,6 +32,8 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
     protected DynamoDBMapperConfig dynamoDBMapperConfig;
 
     private EnableScanPermissions enableScanPermissions;
+
+    private String tableName;
 
     public DynamoDBCrudRepository(
         DynamoDBMapper dynamoDBMapper,
@@ -44,23 +48,23 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
     }
 
     @Override
-    public T findOne(DynamoDBId id) {
+    public Optional<T> findOne(ID id) {
         if (id instanceof DynamoCompositeId) {
             DynamoCompositeId compositeId = (DynamoCompositeId) id;
-            return dynamoDBOperations.load(domainType, compositeId.getHashKey(), compositeId.getSortKey());
+            return Optional.ofNullable(dynamoDBOperations.load(domainType, compositeId.getHashKey(), compositeId.getSortKey()));
         } else if (id instanceof DynamoHashKeyId) {
             DynamoHashKeyId hashKeyId = (DynamoHashKeyId) id;
-            return dynamoDBOperations.load(domainType, hashKeyId.getHashKey());
+            return Optional.ofNullable(dynamoDBOperations.load(domainType, hashKeyId.getHashKey()));
         } else {
             throw new RuntimeException("Dynamo Domain should implements DynamoCompositeId or DynamoHashKeyId interface");
         }
     }
 
     @Override
-    public List<T> findAll(Iterable<DynamoDBId> ids) {
+    public List<T> findAll(Iterable<ID> ids) {
         Map<Class<?>, List<KeyPair>> keyPairsMap = new HashMap<>();
         List<KeyPair> keyPairs = new ArrayList<>();
-        for (DynamoDBId id : ids) {
+        for (ID id : ids) {
             if (id instanceof DynamoCompositeId) {
                 DynamoCompositeId compositeId = (DynamoCompositeId) id;
                 keyPairs.add(new KeyPair().withHashKey(
@@ -68,7 +72,7 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
                     compositeId.getSortKey()));
             } else if (id instanceof DynamoHashKeyId) {
                 DynamoHashKeyId hashKeyId = (DynamoHashKeyId) id;
-                keyPairs.add(new KeyPair().withHashKey(hashKeyId));
+                keyPairs.add(new KeyPair().withHashKey(hashKeyId.getHashKey()));
             }
         }
         keyPairsMap.put(domainType, keyPairs);
@@ -85,16 +89,24 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
 
     @Override
     public <S extends T> List<S> save(Iterable<S> entities) {
-        final List<S> entityList = new ArrayList<S>();
+        final List<S> entityList = new ArrayList<>();
         for (S entity : entities) {
             entityList.add(entity);
         }
-        dynamoDBOperations.batchSave(entityList);
+
+        List<DynamoDBMapper.FailedBatch> failedBatches = dynamoDBOperations.batchSave(entities);
+
+        if (!failedBatches.isEmpty()) {
+            for (DynamoDBMapper.FailedBatch batch : failedBatches) {
+                log.error("Failed to save items: " + batch.getException());
+                log.error("Unable to save " + batch.getUnprocessedItems());
+            }
+        }
         return entityList;
     }
 
     @Override
-    public boolean exists(@NonNull DynamoDBId id) {
+    public boolean exists(@NonNull ID id) {
         return findOne(id) != null;
     }
 
@@ -114,13 +126,13 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
     }
 
     @Override
-    public void deleteById(@NonNull DynamoDBId id) {
+    public void deleteById(@NonNull ID id) {
 
-        T entity = findOne(id);
-        if (entity == null) {
+        Optional<T> entity = findOne(id);
+        if (!entity.isPresent()) {
             throw new RuntimeException(String.format("No %s entity with id %s exists!", domainType, id));
         }
-        dynamoDBOperations.delete(entity);
+        dynamoDBOperations.delete(entity.get());
     }
 
     @Override
@@ -131,7 +143,7 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
     @Override
     public void delete(@NonNull Iterable<? extends T> entities) {
 
-        List<T> entityList = new ArrayList<T>();
+        List<T> entityList = new ArrayList<>();
         for (T entity : entities) {
             entityList.add(entity);
         }
@@ -160,15 +172,9 @@ public abstract class DynamoDBCrudRepository<T> implements CrudRepository<T, Dyn
     }
 
     private String getOverriddenTableName() {
-        String tableName = dynamoDBMapperConfig.getTableNameResolver().getTableName(domainType, dynamoDBMapperConfig);
-        if (dynamoDBMapperConfig.getTableNameOverride() != null) {
-            if (dynamoDBMapperConfig.getTableNameOverride().getTableName() != null) {
-                tableName = dynamoDBMapperConfig.getTableNameOverride().getTableName();
-            } else {
-                tableName = dynamoDBMapperConfig.getTableNameOverride().getTableNamePrefix() + tableName;
-            }
+        if (tableName == null) {
+            tableName = new DynamoDBMapperConfig.DefaultTableNameResolver().getTableName(domainType, dynamoDBMapperConfig);
         }
-
         return tableName;
     }
 
