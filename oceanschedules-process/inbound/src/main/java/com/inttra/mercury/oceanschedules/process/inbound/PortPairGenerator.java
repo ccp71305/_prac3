@@ -15,6 +15,8 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.LinkedHashSet;
+import java.util.ArrayList;
 import java.util.function.BiFunction;
 
 @Singleton
@@ -25,36 +27,23 @@ public class PortPairGenerator {
     public Set<PortPairSchedule> getPortPairs(CanonicalSchedule canonicalSchedule) throws IllegalAccessException, InvocationTargetException {
         BeanUtils.copyProperties(portPairSchedule, canonicalSchedule);
         Set<PortPairSchedule> portPairSchedules = new HashSet<>();
-        Set<Port> origins = new HashSet<>();
-        Set<Port> destinations = new HashSet<>();
-        List<Port> ports = canonicalSchedule.getPorts();
-        for (Port port : ports) {
-            if (EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(port.getPortType()) ||
-                    EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(port.getPortType())) {
-                origins.add(port);
-            }
-            if (EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType()) ||
-                    EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType())) {
-                destinations.add(port);
+        Multimap<Port, Port> originDeparturePermutations = HashMultimap.create();
+        Set<Port> portsSet = new LinkedHashSet<>(canonicalSchedule.getPorts());
+        List<Port> ports = new ArrayList<>(portsSet);
+        for (int i = 0; i < ports.size(); i++) {
+            if (EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(ports.get(i).getPortType()) ||
+                    EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(ports.get(i).getPortType())) {
+                for (int c = i + 1; c < ports.size(); c++) {
+                    if (EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(ports.get(c).getPortType()) ||
+                            EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(ports.get(c).getPortType())) {
+                        originDeparturePermutations.put(ports.get(i), ports.get(c));
+                    }
+                }
+
             }
         }
-        Multimap<Port, Port> originDeparturePermutations = calculatePermutations().apply(origins, destinations);
         buildPortPairSchedules(originDeparturePermutations, portPairSchedules);
         return portPairSchedules;
-    }
-
-    private static BiFunction<Set<Port>, Set<Port>, Multimap<Port, Port>> calculatePermutations() {
-        return (Set<Port> origins, Set<Port> destinations) -> {
-            Multimap<Port, Port> permutations = HashMultimap.create();
-            if (origins != null && destinations != null) {
-                origins.forEach((Port origin) -> {
-                    destinations.forEach((Port destination) -> {
-                        permutations.put(origin, destination);
-                    });
-                });
-            }
-            return permutations;
-        };
     }
 
     private void buildPortPairSchedules(Multimap<Port, Port> originDeparturePermutations, Set<PortPairSchedule> portPairSchedules) {
