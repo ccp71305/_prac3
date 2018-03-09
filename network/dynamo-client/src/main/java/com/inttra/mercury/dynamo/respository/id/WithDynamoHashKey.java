@@ -1,6 +1,6 @@
 package com.inttra.mercury.dynamo.respository.id;
 
-public interface DynamoHashKeyId<K> extends DynamoDBId {
+public interface WithDynamoHashKey<K> extends DynamoDBId {
 
     K getHashKey();
 

@@ -7,10 +7,9 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.KeyPair;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
-import com.inttra.mercury.dynamo.respository.config.DynamoDBAccessConfig;
-import com.inttra.mercury.dynamo.respository.config.EnableScanPermissions;
-import com.inttra.mercury.dynamo.respository.id.DynamoCompositeId;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyId;
+import com.inttra.mercury.dynamo.respository.id.DynamoDBId;
+import com.inttra.mercury.dynamo.respository.id.WithDynamoHashAndSortKey;
+import com.inttra.mercury.dynamo.respository.id.WithDynamoHashKey;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
@@ -21,42 +20,39 @@ import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
-public abstract class DynamoDBCrudRepository<T, ID> implements CrudRepository<T, ID> {
+public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implements CrudRepository<T, ID> {
 
-    protected DynamoDBAccessConfig entityInformation;
+    protected DynamoRepositoryConfig entityInformation;
 
     protected Class<T> domainType;
 
-    protected DynamoDBMapper dynamoDBOperations;
+    protected DynamoDBMapper dynamoDBMapper;
 
     protected DynamoDBMapperConfig dynamoDBMapperConfig;
-
-    private EnableScanPermissions enableScanPermissions;
 
     private String tableName;
 
     public DynamoDBCrudRepository(
         DynamoDBMapper dynamoDBMapper,
         DynamoDBMapperConfig dynamoDBMapperConfig,
-        DynamoDBAccessConfig entityInformation) {
+        DynamoRepositoryConfig entityInformation) {
 
         this.entityInformation = entityInformation;
-        this.dynamoDBOperations = dynamoDBMapper;
+        this.dynamoDBMapper = dynamoDBMapper;
         this.dynamoDBMapperConfig = dynamoDBMapperConfig;
         this.domainType = entityInformation.getDomainType();
-        this.enableScanPermissions = entityInformation.getEnableScanPermissions();
     }
 
     @Override
     public Optional<T> findOne(ID id) {
-        if (id instanceof DynamoCompositeId) {
-            DynamoCompositeId compositeId = (DynamoCompositeId) id;
-            return Optional.ofNullable(dynamoDBOperations.load(domainType, compositeId.getHashKey(), compositeId.getSortKey()));
-        } else if (id instanceof DynamoHashKeyId) {
-            DynamoHashKeyId hashKeyId = (DynamoHashKeyId) id;
-            return Optional.ofNullable(dynamoDBOperations.load(domainType, hashKeyId.getHashKey()));
+        if (id instanceof WithDynamoHashAndSortKey) {
+            WithDynamoHashAndSortKey compositeId = (WithDynamoHashAndSortKey) id;
+            return Optional.ofNullable(dynamoDBMapper.load(domainType, compositeId.getHashKey(), compositeId.getSortKey()));
+        } else if (id instanceof WithDynamoHashKey) {
+            WithDynamoHashKey hashKeyId = (WithDynamoHashKey) id;
+            return Optional.ofNullable(dynamoDBMapper.load(domainType, hashKeyId.getHashKey()));
         } else {
-            throw new RuntimeException("Dynamo Domain should implements DynamoCompositeId or DynamoHashKeyId interface");
+            throw new RuntimeException("Dynamo Domain should implements WithDynamoHashAndSortKey or WithDynamoHashKey interface");
         }
     }
 
@@ -65,28 +61,32 @@ public abstract class DynamoDBCrudRepository<T, ID> implements CrudRepository<T,
         Map<Class<?>, List<KeyPair>> keyPairsMap = new HashMap<>();
         List<KeyPair> keyPairs = new ArrayList<>();
         for (ID id : ids) {
-            if (id instanceof DynamoCompositeId) {
-                DynamoCompositeId compositeId = (DynamoCompositeId) id;
+            if (id instanceof WithDynamoHashAndSortKey) {
+                WithDynamoHashAndSortKey compositeId = (WithDynamoHashAndSortKey) id;
                 keyPairs.add(new KeyPair().withHashKey(
                     compositeId.getHashKey()).withRangeKey(
                     compositeId.getSortKey()));
-            } else if (id instanceof DynamoHashKeyId) {
-                DynamoHashKeyId hashKeyId = (DynamoHashKeyId) id;
+            } else if (id instanceof WithDynamoHashKey) {
+                WithDynamoHashKey hashKeyId = (WithDynamoHashKey) id;
                 keyPairs.add(new KeyPair().withHashKey(hashKeyId.getHashKey()));
             }
         }
         keyPairsMap.put(domainType, keyPairs);
-        return (List<T>) dynamoDBOperations.batchLoad(keyPairsMap)
+        return (List<T>) dynamoDBMapper.batchLoad(keyPairsMap)
             .get(getOverriddenTableName());
     }
 
     @Override
     public <S extends T> S save(S entity) {
-
-        dynamoDBOperations.save(entity);
+        dynamoDBMapper.save(entity);
         return entity;
     }
 
+    /**
+     * Note:
+     * - Save up to 400KB items at one time.
+     * - Exponential retry logic is already implemented by dynamo itself if throughput throttle happens.
+     */
     @Override
     public <S extends T> List<S> save(Iterable<S> entities) {
         final List<S> entityList = new ArrayList<>();
@@ -94,7 +94,7 @@ public abstract class DynamoDBCrudRepository<T, ID> implements CrudRepository<T,
             entityList.add(entity);
         }
 
-        List<DynamoDBMapper.FailedBatch> failedBatches = dynamoDBOperations.batchSave(entities);
+        List<DynamoDBMapper.FailedBatch> failedBatches = dynamoDBMapper.batchSave(entities);
 
         if (!failedBatches.isEmpty()) {
             for (DynamoDBMapper.FailedBatch batch : failedBatches) {
@@ -112,32 +112,30 @@ public abstract class DynamoDBCrudRepository<T, ID> implements CrudRepository<T,
 
     @Override
     public List<T> findAll() {
-
-        assertScanEnabled(enableScanPermissions.isFindAllUnpaginatedScanEnabled(), "findAll");
+        assertScanEnabled(entityInformation.isFindAllUnpaginatedScanEnabled(), "findAll");
         DynamoDBScanExpression scanExpression = new DynamoDBScanExpression();
-        return dynamoDBOperations.scan(domainType, scanExpression);
+        return dynamoDBMapper.scan(domainType, scanExpression);
     }
 
     @Override
     public long count() {
-        assertScanEnabled(enableScanPermissions.isCountUnpaginatedScanEnabled(), "count");
+        assertScanEnabled(entityInformation.isCountUnpaginatedScanEnabled(), "count");
         final DynamoDBScanExpression scanExpression = new DynamoDBScanExpression();
-        return dynamoDBOperations.count(domainType, scanExpression);
+        return dynamoDBMapper.count(domainType, scanExpression);
     }
 
     @Override
     public void deleteById(@NonNull ID id) {
-
         Optional<T> entity = findOne(id);
         if (!entity.isPresent()) {
             throw new RuntimeException(String.format("No %s entity with id %s exists!", domainType, id));
         }
-        dynamoDBOperations.delete(entity.get());
+        dynamoDBMapper.delete(entity.get());
     }
 
     @Override
     public void delete(@NonNull T entity) {
-        dynamoDBOperations.delete(entity);
+        dynamoDBMapper.delete(entity);
     }
 
     @Override
@@ -147,17 +145,20 @@ public abstract class DynamoDBCrudRepository<T, ID> implements CrudRepository<T,
         for (T entity : entities) {
             entityList.add(entity);
         }
-        dynamoDBOperations.batchDelete(entityList);
+        dynamoDBMapper.batchDelete(entityList);
     }
 
     @Override
     public void deleteAll() {
-
-        assertScanEnabled(enableScanPermissions.isDeleteAllUnpaginatedScanEnabled(), "deleteAll");
-        dynamoDBOperations.batchDelete(findAll());
+        assertScanEnabled(entityInformation.isDeleteAllUnpaginatedScanEnabled(), "deleteAll");
+        dynamoDBMapper.batchDelete(findAll());
     }
 
-    protected List<T> queryWithExpression(String hashKey, String sortKey, String queryExpression) {
+    protected List<T> query(String hashKey, String sortKey, String queryExpression) {
+        return this.query(null, hashKey, sortKey, queryExpression);
+    }
+
+    protected List<T> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression) {
         final Map<String, AttributeValue> eav = new HashMap<>();
         eav.put(":hashKey", new AttributeValue().withS(hashKey));
         eav.put(":sortKey", new AttributeValue().withS(sortKey));
@@ -166,7 +167,12 @@ public abstract class DynamoDBCrudRepository<T, ID> implements CrudRepository<T,
             .withConsistentRead(false)
             .withKeyConditionExpression(queryExpression)
             .withExpressionAttributeValues(eav);
-        PaginatedQueryList<T> results = this.dynamoDBOperations.query(domainType, dynamoDBQueryExpression);
+
+        if (globalSecondaryIndexName != null) {
+            dynamoDBQueryExpression.withIndexName(globalSecondaryIndexName);
+        }
+
+        PaginatedQueryList<T> results = this.dynamoDBMapper.query(domainType, dynamoDBQueryExpression);
         results.loadAllResults();
         return new ArrayList<>(results);
     }

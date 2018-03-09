@@ -3,11 +3,10 @@ package com.inttra.mercury.subscriptions.model;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyId;
+import com.inttra.mercury.dynamo.respository.id.WithDynamoHashKey;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,7 +22,7 @@ import java.util.List;
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDBTable(tableName = "subscriptions")
-public class Subscription implements DynamoHashKeyId<String> {
+public class Subscription implements WithDynamoHashKey<String> {
 
     @DynamoDBIgnore
     private SubscriptionId subscriptionId;

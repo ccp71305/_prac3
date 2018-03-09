@@ -24,6 +24,7 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -76,27 +77,18 @@ public class SubscriptionsResource {
     @Path("/{inttraCompanyId}")
     public Subscription getSubscription(
         @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
-        @QueryParam("contextCode") @NotNull ContextCode contextCode) {
-
-        final SubscriptionId id = new SubscriptionId(inttraCompanyId, ModuleType.Booking, ContextCode.BK_REQUEST);
-        return subscriptionsDao.findOne(id).orElse(null);
-    }
-
-    @GET
-    @Timed
-    @Path("/{inttraCompanyId}")
-    public Subscription getSubscription(
-        @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
         @QueryParam("contextCode") @NotNull ContextCode contextCode,
-        @QueryParam("targetType") @NotNull TargetType targetType) {
+        @QueryParam("targetType") Optional<TargetType> targetType) {
 
         final SubscriptionId id = new SubscriptionId(inttraCompanyId, ModuleType.Booking, ContextCode.BK_REQUEST);
         return subscriptionsDao.findOne(id)
             .map(s -> {
-                s.setActions(s.getActions()
-                    .stream()
-                    .filter(a -> a.getTargetType().equals(targetType))
-                    .collect(Collectors.toList()));
+                targetType.ifPresent(t -> {
+                    s.setActions(s.getActions()
+                        .stream()
+                        .filter(a -> t.equals(a.getTargetType()))
+                        .collect(Collectors.toList()));
+                });
                 return s;
             }).orElse(null);
     }
