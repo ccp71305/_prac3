@@ -1,33 +1,22 @@
 package com.inttra.mercury.booking.validation;
 
-import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
-import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
-import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.NoArgsConstructor;
-
-import javax.swing.text.html.Option;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.DateTimeException;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.FormatStyle;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Optional;
 
 
 @NoArgsConstructor
@@ -86,20 +75,43 @@ public class RequestLegValidations {
 
     private void checkTimeComponent(Contract contract, List<ValidationError> errors) {
         for (TransportLeg transportLeg : contract.calcTrasnportLegs()) {
+            TransportLocation startLocation = null;
+            TransportLocation endLocation = null;
+            TransportStageType stageType = null;
+            LocationType startLocationType = null;
+            LocationType endLocationType = null;
+            LocationDate startLocationDate = null;
+            LocationDate endLocationDate = null;
+            LocationDateType startLocationDateType = null;
+            LocationDateType endLocationDateType = null;
+            DateFormat startLocationDateFormat = null;
+            DateFormat endLocationDateFormat = null;
+            String startLocationDateValue = null;
+            String endLocationDateValue = null;
+            if (transportLeg != null) {
+                startLocation = Optional.of(transportLeg).map(TransportLeg::getStartLocation).orElse(null);
+                endLocation = Optional.of(transportLeg).map(TransportLeg::getEndLocation).orElse(null);
+                stageType = Optional.of(transportLeg).map(TransportLeg::getStage).orElse(null);
+            }
+            if (startLocation != null) {
+                startLocationType = Optional.of(startLocation).map(TransportLocation::getLocationType).orElse(null);
+                startLocationDate = Optional.of(startLocation).map(TransportLocation::getLocationDate).orElse(null);
+            }
+            if (endLocation != null) {
+                endLocationType = Optional.of(endLocation).map(TransportLocation::getLocationType).orElse(null);
+                endLocationDate = Optional.of(endLocation).map(TransportLocation::getLocationDate).orElse(null);
+            }
+            if (startLocationDate != null) {
+                startLocationDateType = Optional.of(startLocationDate).map(LocationDate::getType).orElse(null);
+                startLocationDateFormat = Optional.of(startLocationDate).map(LocationDate::getDateFormat).orElse(null);
+                startLocationDateValue = Optional.of(startLocationDate).map(LocationDate::getDateValue).orElse(null);
+            }
 
-            TransportLocation startLocation = Optional.ofNullable(transportLeg).map(TransportLeg::getStartLocation).orElse(null);
-            TransportLocation endLocation = Optional.ofNullable(transportLeg).map(TransportLeg::getEndLocation).orElse(null);
-            TransportStageType stageType = Optional.ofNullable(transportLeg).map(TransportLeg::getStage).orElse(null);
-            LocationType startLocationType = Optional.ofNullable(startLocation).map(TransportLocation::getLocationType).orElse(null);
-            LocationType endLocationType = Optional.ofNullable(endLocation).map(TransportLocation::getLocationType).orElse(null);
-            LocationDate startLocationDate = Optional.ofNullable(startLocation).map(TransportLocation::getLocationDate).orElse(null);
-            LocationDate endLocationDate = Optional.ofNullable(endLocation).map(TransportLocation::getLocationDate).orElse(null);
-            LocationDateType startLocationDateType = Optional.ofNullable(startLocationDate).map(LocationDate::getType).orElse(null);
-            LocationDateType endLocationDateType = Optional.ofNullable(endLocationDate).map(LocationDate::getType).orElse(null);
-            DateFormat startLocationDateFormat = Optional.ofNullable(startLocationDate).map(LocationDate::getDateFormat).orElse(null);
-            DateFormat endLocationDateFormat = Optional.ofNullable(endLocationDate).map(LocationDate::getDateFormat).orElse(null);
-            String startLocationDateValue = Optional.ofNullable(startLocationDate).map(LocationDate::getDateValue).orElse(null);
-            String endLocationDateValue = Optional.ofNullable(endLocationDate).map(LocationDate::getDateValue).orElse(null);
+            if (endLocationDate != null) {
+                endLocationDateType = Optional.of(endLocationDate).map(LocationDate::getType).orElse(null);
+                endLocationDateFormat = Optional.of(endLocationDate).map(LocationDate::getDateFormat).orElse(null);
+                endLocationDateValue = Optional.of(endLocationDate).map(LocationDate::getDateValue).orElse(null);
+            }
 
             if (startLocation != null && startLocationDate != null
                     && startLocationDateFormat != null && startLocationDateValue != null) {
