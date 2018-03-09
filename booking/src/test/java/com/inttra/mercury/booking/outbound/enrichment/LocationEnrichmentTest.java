@@ -56,7 +56,7 @@ public class LocationEnrichmentTest {
       GeographyService geographyService = Mockito.mock(GeographyService.class);
       Mockito.when(geographyService.findAlias(Mockito.eq(locationId),Mockito.eq(ownerId))).thenReturn(Optional.ofNullable(alias));
       LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
-      locationEnrichment.enrichTransactionLocations(contract,enrichedAttributes,carrierParticipant);
+      locationEnrichment.enrichTransactionLocations(contract,enrichedAttributes,ownerId);
 
       Assert.assertNotNull(contract.getTransactionLocations());
       Assert.assertEquals(contract.getTransactionLocations().size(),1);

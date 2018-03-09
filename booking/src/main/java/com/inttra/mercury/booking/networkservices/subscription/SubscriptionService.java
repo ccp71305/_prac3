@@ -6,7 +6,7 @@ import com.inttra.mercury.booking.networkservices.subscription.model.Subscriptio
 import java.util.List;
 
 public interface SubscriptionService {
-    String PATH_KEY = "subscriptionSearchPath";
+    String PATH_KEY = "subscriptions";
 
     List<Subscription> findSubscriptions(String contextCode, Integer... networkParticipantIds);
 }

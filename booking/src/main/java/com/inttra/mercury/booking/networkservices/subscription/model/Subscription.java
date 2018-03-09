@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.networkservices.subscription.model;
 
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,4 +21,11 @@ public class Subscription {
     private Integer participantId;
     private String contextCode;
     private List<SubscriptionAction> actions;
+
+
+    public List<SubscriptionAction> getEDIActions(){
+        return actions.stream()
+            .filter(action -> action.getTargetType().equalsIgnoreCase("IntegrationProfileFormat"))
+            .collect(Collectors.toList());
+    }
 }

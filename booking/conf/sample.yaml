@@ -86,3 +86,11 @@ elasticsearchConfig:
 
 # uncomment to enable the Swagger UI for this environment
 #enableSwaggerUI: true
+
+transformerRouterConfig:
+  # set workspace bucket
+  #s3BucketName: sgo001-dev-workspace
+
+  # set transformer lookup sqs
+  #sqsUrl: https://sqs.us-east-1.amazonaws.com/081020446316/sgo001_dev_sqs_ce_inbound_pu
+
