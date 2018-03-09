@@ -56,13 +56,13 @@ public class RequestLegValidations {
 
             if (getLocationDateTypeCount(transportLocationsPerLeg, LocationDateType.EstimatedArrivalDate) > 1) {
                 errors.add(ValidationError.builder(messages, ERROR_215329)
-                        .locationDateType(LocationDateType.EstimatedArrivalDate.toString())
+                        .locationDateType(LocationDateType.EstimatedArrivalDate.getDescription())
                         .build());
             }
 
             if (getLocationDateTypeCount(transportLocationsPerLeg, LocationDateType.EstimatedDepartureDate) > 1) {
                 errors.add(ValidationError.builder(messages, ERROR_215329)
-                        .locationDateType(LocationDateType.EstimatedDepartureDate.toString())
+                        .locationDateType(LocationDateType.EstimatedDepartureDate.getDescription())
                         .build());
             }
         }
@@ -116,22 +116,24 @@ public class RequestLegValidations {
             if (startLocation != null && startLocationDate != null
                     && startLocationDateFormat != null && startLocationDateValue != null) {
                 if(!isValidDateTimeFormat(startLocation)) {
-                    errors.add(ValidationError.builder(messages,ERROR_215052)
-                            .locationDateType(startLocationDateType == null ? "" : startLocationDateType.toString())
-                            .locationType(startLocationType == null ? "": startLocationType.toString())
+                    errors.add(ValidationError.builder(messages,startLocationDateFormat.toString() == "CCYYMMDD" ? ERROR_215051 : ERROR_215052)
+                            .locationDateType(startLocationDateType == null ? "" : startLocationDateType.getDescription())
+                            .locationType(startLocationType == null ? "": startLocationType.getDescription())
                             .transportsequenceNo(contract.calcTrasnportLegs().indexOf(transportLeg))
-                            .transportstage(stageType == null ? "" : stageType.toString())
+                            .transportstage(stageType == null ? "" : stageType.getDescription())
+                            .datevalue(startLocationDateValue == null ? "" : startLocationDateValue)
                             .build());
                 }
             }
             if (endLocation != null && endLocationDate != null
                     && endLocationDateFormat != null && endLocationDateValue != null) {
                 if(!isValidDateTimeFormat(endLocation)) {
-                    errors.add(ValidationError.builder(messages,ERROR_215052)
-                            .locationDateType(endLocationDateType == null ? "" : endLocationDateType.toString())
-                            .locationType(endLocationType == null ? "": endLocationType.toString())
+                    errors.add(ValidationError.builder(messages,endLocationDateFormat.toString() == "CCYYMMDD" ? ERROR_215051 : ERROR_215052)
+                            .locationDateType(endLocationDateType == null ? "" : endLocationDateType.getDescription())
+                            .locationType(endLocationType == null ? "": endLocationType.getDescription())
                             .transportsequenceNo(contract.calcTrasnportLegs().indexOf(transportLeg))
-                            .transportstage(stageType == null ? "" : stageType.toString())
+                            .transportstage(stageType == null ? "" : stageType.getDescription())
+                            .datevalue(endLocationDateValue == null ? "" : endLocationDateValue)
                             .build());
                 }
             }
