@@ -1,19 +1,13 @@
 package com.inttra.mercury.dynamo.module;
 
-import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
-import com.amazonaws.regions.Regions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClient;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClientOptions;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import io.dropwizard.setup.Environment;
-
-import java.util.concurrent.TimeUnit;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
@@ -30,11 +24,7 @@ public class DynamoDBModule extends AbstractModule {
     @Override
     protected void configure() {
 
-        final AmazonDynamoDB dynamoDbClient = AmazonDynamoDBClientBuilder.standard()
-            .withRegion(Regions.US_EAST_1)
-            .withCredentials(new DefaultAWSCredentialsProviderChain())
-            .build();
-
+        final AmazonDynamoDB dynamoDbClient = AmazonDynamoDBClientBuilder.standard().build();
         final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
         final DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
             .withTableNameOverride(withTableNamePrefix(prefix))
