@@ -7,7 +7,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.dynamo.respository.id.DynamoCompositeId;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -22,8 +22,8 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-@DynamoDBTable(tableName = "subscription")
-public class Subscription implements DynamoCompositeId<String> {
+@DynamoDBTable(tableName = "subscriptions")
+public class Subscription implements DynamoHashKeyId<String> {
 
     @DynamoDBIgnore
     private SubscriptionId subscriptionId;
@@ -33,13 +33,14 @@ public class Subscription implements DynamoCompositeId<String> {
     @DynamoDBAttribute(attributeName = "actions")
     private List<Action> actions;
 
-    @Override
     @JsonIgnore
     @DynamoDBHashKey(attributeName = "hashKey")
+    @Override
     public String getHashKey() {
         return subscriptionId.getHashKey();
     }
 
+    @Override
     public void setHashKey(String hashKey) {
         if (subscriptionId == null) {
             subscriptionId = new SubscriptionId();
@@ -47,17 +48,4 @@ public class Subscription implements DynamoCompositeId<String> {
         subscriptionId.setHashKey(hashKey);
     }
 
-    @Override
-    @JsonIgnore
-    @DynamoDBRangeKey(attributeName = "sortKey")
-    public String getSortKey() {
-        return subscriptionId.getSortKey();
-    }
-
-    public void setSortKey(String sortKey) {
-        if (subscriptionId == null) {
-            subscriptionId = new SubscriptionId();
-        }
-        subscriptionId.setSortKey(sortKey);
-    }
 }

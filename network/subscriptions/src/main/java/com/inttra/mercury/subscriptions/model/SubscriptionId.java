@@ -1,6 +1,6 @@
 package com.inttra.mercury.subscriptions.model;
 
-import com.inttra.mercury.dynamo.respository.id.DynamoCompositeId;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyId;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,7 +13,7 @@ import static java.util.stream.Collectors.joining;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class SubscriptionId implements DynamoCompositeId<String> {
+public class SubscriptionId implements DynamoHashKeyId<String> {
 
     @NotNull
     private Integer inttraCompnayId;
@@ -24,11 +24,9 @@ public class SubscriptionId implements DynamoCompositeId<String> {
     @NotNull
     private ContextCode contextCode;
 
-    private TargetType targetType;
-
     @Override
     public String getHashKey() {
-        return Stream.of(inttraCompnayId, moduleType)
+        return Stream.of(inttraCompnayId, moduleType, contextCode)
             .map(s -> s == null ? "" : s.toString())
             .collect(joining(KEY_SPLITTER));
     }
@@ -38,23 +36,6 @@ public class SubscriptionId implements DynamoCompositeId<String> {
         final String[] keys = hashKey.split("\\" + KEY_SPLITTER);
         this.setInttraCompnayId(Integer.valueOf(keys[0]));
         this.setModuleType(ModuleType.valueOf(keys[1]));
-    }
-
-    @Override
-    public String getSortKey() {
-        return Stream.of(SORT_KEY_PREFIX, contextCode, targetType)
-            .map(s -> s == null ? "" : s.toString())
-            .collect(joining(KEY_SPLITTER));
-    }
-
-    @Override
-    public void setSortKey(String sortKey) {
-        final String[] keys = sortKey.split("\\" + KEY_SPLITTER);
-        this.setContextCode(ContextCode.valueOf(keys[1]));
-        this.setTargetType(TargetType.valueOf(keys[2]));
-    }
-
-    public String getContextCodeMatcher() {
-        return SORT_KEY_PREFIX + KEY_SPLITTER + contextCode;
+        this.setContextCode(ContextCode.valueOf(keys[2]));
     }
 }
