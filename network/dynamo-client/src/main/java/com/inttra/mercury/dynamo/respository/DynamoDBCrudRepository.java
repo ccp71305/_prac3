@@ -158,15 +158,10 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         return this.query(null, hashKey, sortKey, queryExpression);
     }
 
-    /**
-     * Better to have common fixed attribute name for hashKey, sortKey because later on it would be
-     * easier to change and fit combined attributes into keys. Have a key tied to one attribute name would be hard
-     * to once needs those change.
-     */
     protected List<T> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression) {
         final Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":hashKey", new AttributeValue().withS(hashKey));
-        eav.put(":sortKey", new AttributeValue().withS(sortKey));
+        eav.put(":hashKeyValue", new AttributeValue().withS(hashKey));
+        eav.put(":sortKeyValue", new AttributeValue().withS(sortKey));
 
         final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
             .withConsistentRead(false)
