@@ -38,7 +38,6 @@ public class PortPairGenerator {
                         originDeparturePermutations.put(ports.get(i), ports.get(c));
                     }
                 }
-
             }
         }
         buildPortPairSchedules(originDeparturePermutations, portPairSchedules);

@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.inbound.Predicates;
 
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.util.PortPairPredicateProperties;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -35,7 +36,7 @@ public class PortPairPredicates {
         LocalDateTime destinationPortArrivalDate = portPairSchedule.getDestinationPortArrivalDate().truncatedTo(ChronoUnit.DAYS);
         long dayDifference = ChronoUnit.DAYS.between(loadPortDepartureDate, destinationPortArrivalDate);
         int difference = Long.valueOf(dayDifference).intValue();
-        if (difference <= 90) {
+        if (difference <= Integer.parseInt(PortPairPredicateProperties.DATE_UPPER_LIMIT.getAttribute())) {
             return true;
         }
         return false;
@@ -46,7 +47,7 @@ public class PortPairPredicates {
         LocalDateTime destinationPortArrivalDate = portPairSchedule.getDestinationPortArrivalDate().truncatedTo(ChronoUnit.HOURS);
         long hourDifference = ChronoUnit.HOURS.between(loadPortDepartureDate, destinationPortArrivalDate);
         int difference = Long.valueOf(hourDifference).intValue();
-        if (difference > 6) {
+        if (difference > Integer.parseInt(PortPairPredicateProperties.HOUR_LOWER_LIMIT.getAttribute())) {
             return true;
         }
         return false;
