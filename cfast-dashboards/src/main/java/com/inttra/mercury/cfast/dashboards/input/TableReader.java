@@ -17,7 +17,8 @@ public class TableReader implements Runnable {
     private final AmazonDynamoDB dynamoDbClient;
     private final String tableName;
 
-    public TableReader(AmazonDynamoDB dynamoDbClient, String tableName,
+    public TableReader(AmazonDynamoDB dynamoDbClient,
+                       String tableName,
                        EventConsumer<Map<String, AttributeValue>> eventConsumer) {
         this.tableName = tableName;
         this.eventConsumer = eventConsumer;
@@ -28,7 +29,10 @@ public class TableReader implements Runnable {
     public void run() {
         log.info(String.format("Started scanning %s.", tableName));
 
-        RateLimiter rateLimiter = RateLimiter.create(getRCU());
+        int provisionedRCU = getProvisionedRCU();
+        RateLimiter rateLimiter = createRateLimiter(provisionedRCU);
+
+        int pageLimit = 2 * provisionedRCU;
         int permitsToConsume = 1;
         int totalCount = 0;
         Map<String, AttributeValue> exclusiveStartKey = null;
@@ -38,7 +42,7 @@ public class TableReader implements Runnable {
             log.info(String.format("Waiting for %s seconds to not increase RCU.", waitTimeInSeconds));
 
             ScanRequest scanRequest = new ScanRequest().withTableName(tableName)
-                    .withLimit(100)
+                    .withLimit(pageLimit)
                     .withReturnConsumedCapacity(ReturnConsumedCapacity.TOTAL)
                     .withExclusiveStartKey(exclusiveStartKey);
             ScanResult scanResult = dynamoDbClient.scan(scanRequest);
@@ -50,20 +54,33 @@ public class TableReader implements Runnable {
             exclusiveStartKey = scanResult.getLastEvaluatedKey();
 
             double consumedCapacity = scanResult.getConsumedCapacity().getCapacityUnits();
+
             permitsToConsume = (int) consumedCapacity;
-            log.info(String.format("Consumed %s read units with a rate of %s.", consumedCapacity, rateLimiter));
+            log.info(String.format("Consumed %s read units with a rate of %s qps.", consumedCapacity, rateLimiter.getRate()));
             if (permitsToConsume <= 0) {
                 permitsToConsume = 1;
             }
+
+            pageLimit = calculatePageLimit(consumedCapacity, provisionedRCU, pageLimit);
         } while (exclusiveStartKey != null);
 
         log.info(String.format("Done scanning %s, total items: %d.", tableName, totalCount));
     }
 
-    private int getRCU() {
+    RateLimiter createRateLimiter(int provisionedRCU) {
+        return RateLimiter.create(provisionedRCU);
+    }
+
+    private int getProvisionedRCU() {
         return dynamoDbClient.describeTable(tableName)
                 .getTable()
                 .getProvisionedThroughput()
                 .getReadCapacityUnits().intValue();
+    }
+
+    private int calculatePageLimit(double consumedRCU, int provisionedRCU, int pageLimit) {
+        if (consumedRCU == 0) return pageLimit;
+        double ratio = consumedRCU / provisionedRCU;
+        return (int) (pageLimit / ratio);
     }
 }
