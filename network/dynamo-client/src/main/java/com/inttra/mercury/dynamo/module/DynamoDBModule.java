@@ -35,14 +35,6 @@ public class DynamoDBModule extends AbstractModule {
             .withCredentials(new DefaultAWSCredentialsProviderChain())
             .build();
 
-        final AmazonDynamoDBLockClient dynamoDBLockClient = new AmazonDynamoDBLockClient(
-            AmazonDynamoDBLockClientOptions.builder(dynamoDbClient, config.getDynamoDBPrefix() + LockClient.LOCK_TABLE)
-                .withTimeUnit(TimeUnit.SECONDS)
-                .withLeaseDuration(30L)
-                .withHeartbeatPeriod(3L)
-                .withCreateHeartbeatBackgroundThread(true)
-                .build());
-
         final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
         final DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
             .withTableNameOverride(withTableNamePrefix(prefix))
@@ -53,7 +45,6 @@ public class DynamoDBModule extends AbstractModule {
         bind(AmazonDynamoDB.class).toInstance(dynamoDbClient);
         bind(DynamoDB.class).toInstance(new DynamoDB(dynamoDbClient));
         bind(DynamoDBMapper.class).toInstance(mapper);
-        bind(AmazonDynamoDBLockClient.class).toInstance(dynamoDBLockClient);
 
     }
 }
