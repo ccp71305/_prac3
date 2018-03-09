@@ -1,16 +1,15 @@
 package com.inttra.mercury.subscriptions.model;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+@AllArgsConstructor
 public enum ActionType {
 
     EMAIL("email"),
-    EDI_OUTBOUND("edioutbound");
+    EDI("edi");
 
     @Getter
     private String description;
 
-    ActionType(String description) {
-        this.description = description;
-    }
 }
