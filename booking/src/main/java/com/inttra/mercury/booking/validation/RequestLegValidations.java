@@ -28,7 +28,7 @@ public class RequestLegValidations {
     static final String ERROR_215052 = "215052";
     static final String ERROR_215329 = "215329";
 
-    private static final MessageSupport messages = new MessageSupport("BRLegValidations");
+    private static final MessageSupport messages = new MessageSupport("RequestLegValidations");
 
     public List<ValidationError> executeBRLegRules(Contract contract) {
         List<ValidationError> errors = new ArrayList<>();
