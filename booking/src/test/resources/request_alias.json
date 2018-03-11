@@ -365,7 +365,7 @@
   }
   ],
   "transportLegs": [{
-    "sequenceNumber": "SEQUENCENUMBER_01",
+    "sequenceNumber": "SEQUENCENUMBER_vXQ54Nw",
     "stage": "OnCarriage",
     "carrierScac": "CARRIERSCAC_aGm4i",
     "mode": "Road_WaterTransport",
@@ -375,14 +375,14 @@
     "vesselFlagCountry": {
       "countryCodeType": "ISO",
       "countryCodeValue": "DE",
-      "countryName": "TEST_CNTRY_NAME"
+        "countryName": "TEST_CNTRY_NAME"
     },
     "serviceName": "SERVICENAME_EOJEATiyI",
     "conveyanceNumber": "CONVEYANCENUMBER_UqGWcF",
     "startLocation": {
       "locationDate": {
         "dateValue": "20180104",
-        "dateFormat": "CCYYMMDD",
+        "dateFormat": "CCYYMMDDHHMMSS",
         "type": "EstimatedDepartureDate"
       },
       "identifierType": "UNLOC",
@@ -399,8 +399,8 @@
     "endLocation": {
       "locationDate": {
         "dateValue": "20180104",
-        "dateFormat": "CCYYMMDD",
-        "type": "EstimatedArrivalDate"
+        "dateFormat": "CCYYMMDDHHMMSS",
+        "type": "EstimatedDepartureDate"
       },
       "identifierType": "UNLOC",
       "identifierValue": "IDENTIFIERVALUE_DFDpXp5L",
