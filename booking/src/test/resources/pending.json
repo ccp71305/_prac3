@@ -175,53 +175,52 @@
   }
   ],
   "transportLegs": [{
-    "sequenceNumber": "SEQUENCENUMBER_01",
-    "stage": "OnCarriage",
-    "carrierScac": "CARRIERSCAC_aGm4i",
+    "sequenceNumber": "SEQUENCENUMBER_QMUDRx",
+    "stage": "MainCarriage",
+    "carrierScac": "CARRIERSCAC_Ev0yrZVOe",
     "mode": "Road_WaterTransport",
-    "means": "FeederVessel",
-    "vesselName": "VESSELNAME_FKs3HSLpz",
-    "lloydsCode": "LLOYDSCODE_rb6vdeXdv",
+    "means": "BulkCarrier",
+    "vesselName": "VESSELNAME_O2rXl1",
+    "lloydsCode": "LLOYDSCODE_GvA5Qhs",
     "vesselFlagCountry": {
       "countryCodeType": "ISO",
       "countryCodeValue": "DE",
-      "countryName": "TEST_CNTRY_NAME"
+        "countryName": "TEST_CNTRY_NAME"
     },
-    "serviceName": "SERVICENAME_EOJEATiyI",
-    "conveyanceNumber": "CONVEYANCENUMBER_UqGWcF",
+    "conveyanceNumber": "CONVEYANCENUMBER_Byd9hX",
     "startLocation": {
       "locationDate": {
-        "dateValue": "20180104",
+        "dateValue": "20180126",
         "dateFormat": "CCYYMMDD",
         "type": "EstimatedDepartureDate"
       },
       "identifierType": "UNLOC",
-      "identifierValue": "IDENTIFIERVALUE_i5mq4Y2ZL",
-      "city": "CITY_W3dMJ80m0",
-      "subdivision": "SUBDIVISION_7O5z9p",
+      "identifierValue": "IDENTIFIERVALUE_SaKY3WH5W",
+      "city": "CITY_N8teIOH",
+      "subdivision": "SUBDIVISION_shNbS",
       "country": {
         "countryCodeType": "ISO",
         "countryCodeValue": "DE",
         "countryName": "TEST_CNTRY_NAME"
       },
-      "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_gYVIks0"
+      "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_5ZhsR9"
     },
     "endLocation": {
       "locationDate": {
-        "dateValue": "20180104",
-        "dateFormat": "CCYYMMDD",
+        "dateValue": "20180126000000",
+        "dateFormat": "CCYYMMDDHHMMSS",
         "type": "EstimatedArrivalDate"
       },
       "identifierType": "UNLOC",
-      "identifierValue": "IDENTIFIERVALUE_DFDpXp5L",
-      "city": "CITY_VvkVb",
-      "subdivision": "SUBDIVISION_ZVtrn",
+      "identifierValue": "IDENTIFIERVALUE_K1nAmd",
+      "city": "CITY_X4OxpUGl",
+      "subdivision": "SUBDIVISION_lwq8Bb9",
       "country": {
         "countryCodeType": "ISO",
         "countryCodeValue": "DE",
         "countryName": "TEST_CNTRY_NAME"
       },
-      "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_FhhkQE"
+      "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_8idBBsD"
     }
   }, {
     "sequenceNumber": "SEQUENCENUMBER_Mq0nE",

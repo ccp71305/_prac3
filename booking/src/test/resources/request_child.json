@@ -366,7 +366,7 @@
   }
   ],
   "transportLegs": [{
-    "sequenceNumber": "SEQUENCENUMBER_01",
+    "sequenceNumber": "SEQUENCENUMBER_vXQ54Nw",
     "stage": "OnCarriage",
     "carrierScac": "CARRIERSCAC_aGm4i",
     "mode": "Road_WaterTransport",
@@ -415,7 +415,7 @@
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_FhhkQE"
     }
   }, {
-    "sequenceNumber": "SEQUENCENUMBER_02",
+    "sequenceNumber": "SEQUENCENUMBER_7KyCv",
     "stage": "MainCarriage",
     "carrierScac": "CARRIERSCAC_GxkdWBc",
     "mode": "Rail_RoadTransport",
