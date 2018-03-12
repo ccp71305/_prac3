@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference.logger;
 
 import com.google.common.collect.Sets;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombination;
+import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.util.HashSet;
 import mockit.integration.junit4.JMockit;
@@ -22,7 +23,7 @@ public class ScheduleExportSummaryTest {
     @Test
     public void testScheduleExportSummary() {
         System.out.println("ScheduleExportSummary");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
     }
 
@@ -45,7 +46,7 @@ public class ScheduleExportSummaryTest {
     @Test
     public void testGetScheduleProcessingStartTime() {
         System.out.println("testGetScheduleProcessingStartTime");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
         Assert.assertEquals("Schedule processing start time match", currentTime, summary.getScheduleProcessingStartTime());
     }
@@ -56,7 +57,7 @@ public class ScheduleExportSummaryTest {
     @Test
     public void testSetScheduleProcessingStartTime() {
         System.out.println("setScheduleProcessingStartTime");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary summary = new ScheduleExportSummary();
         summary.setScheduleProcessingStartTime(currentTime);
         Assert.assertEquals("Export start time match", currentTime, summary.getScheduleProcessingStartTime());
@@ -68,7 +69,7 @@ public class ScheduleExportSummaryTest {
     @Test
     public void testGetIncludeCarrierScacs() {
         System.out.println("getIncludeCarrierScacs");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
         Assert.assertEquals("Carrier scacs object should match", 0, summary.getIncludeCarrierScacs().size());
     }
@@ -90,7 +91,7 @@ public class ScheduleExportSummaryTest {
     @Test
     public void testGetIncludePortCombinations() {
         System.out.println("getIncludePortCombinations");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
         Assert.assertEquals("Port combination object should match", 0, summary.getIncludePortCombinations().size());
     }
@@ -112,7 +113,7 @@ public class ScheduleExportSummaryTest {
     @Test
     public void testGetAcceptFutureDepartureDate() {
         System.out.println("getAcceptFutureDepartureDate");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
         Assert.assertTrue(summary.getAcceptFutureDepartureDate());
     }
@@ -134,7 +135,7 @@ public class ScheduleExportSummaryTest {
     @Test
     public void testGetFutureDepartureDateWeeksOut() {
         System.out.println("getFutureDepartureDateWeeksOut");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 8, true, true);
         Assert.assertEquals("Future departure date weeks out must match", 8, summary.getFutureDepartureDateWeeksOut());
     }
@@ -156,7 +157,7 @@ public class ScheduleExportSummaryTest {
     @Test
     public void testGetAcceptFutureArrivalDate() {
         System.out.println("getAcceptFutureArrivalDate");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
         Assert.assertTrue(summary.getAcceptFutureArrivalDate());
     }
@@ -178,7 +179,7 @@ public class ScheduleExportSummaryTest {
     @Test
     public void testGetAcceptSingleVoyageNumber() {
         System.out.println("getAcceptSingleVoyageNumber");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
         Assert.assertTrue(summary.getAcceptSingleVoyageNumber());
     }
@@ -200,7 +201,7 @@ public class ScheduleExportSummaryTest {
     @Test
     public void testGetMessagesSuccess() {
         System.out.println("getMessages");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
         Assert.assertEquals("Empty messages", 0, summary.getMessages().size());
     }
@@ -211,7 +212,7 @@ public class ScheduleExportSummaryTest {
     @Test
     public void testAddMessageSuccess() {
         System.out.println("addMessageSuccess");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
         summary.addMessage("Hello");
         Assert.assertEquals("Message should match", "Hello", summary.getMessages().get(0));
@@ -223,7 +224,7 @@ public class ScheduleExportSummaryTest {
     @Test
     public void testAddMessageEmpty() {
         System.out.println("addMessageNull");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
         summary.addMessage(null);
         Assert.assertEquals("Message should be empty", 0, summary.getMessages().size());
@@ -235,7 +236,7 @@ public class ScheduleExportSummaryTest {
     @Test
     public void testAddMessageNull() {
         System.out.println("addMessageEmpty");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
         summary.addMessage("");
         Assert.assertEquals("Message should be empty", 0, summary.getMessages().size());

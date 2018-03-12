@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference.logger;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombination;
+import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +15,7 @@ import org.apache.commons.lang.StringUtils;
 public class ScheduleExportSummary {
 
     private ZonedDateTime exportStartTime;
-    private ZonedDateTime scheduleProcessingStartTime;
+    private LocalDateTime scheduleProcessingStartTime;
     private Set<String> includeCarrierScacs;
     private Set<PortCombination> includePortCombinations;
     private Boolean acceptFutureDepartureDate;
@@ -28,7 +29,7 @@ public class ScheduleExportSummary {
         messages = new ArrayList<>();
     }
 
-    public ScheduleExportSummary(ZonedDateTime scheduleProcessingStartTime, Set<String> includeCarrierScacs, Set<PortCombination> includePortCombinations,
+    public ScheduleExportSummary(LocalDateTime scheduleProcessingStartTime, Set<String> includeCarrierScacs, Set<PortCombination> includePortCombinations,
             Boolean acceptFutureDepartureDate, int futureDepartureDateWeeksOut, Boolean acceptFutureArrivalDate, Boolean acceptSingleVoyageNumber) {
         this();
         this.scheduleProcessingStartTime = scheduleProcessingStartTime;
@@ -38,18 +39,17 @@ public class ScheduleExportSummary {
         this.futureDepartureDateWeeksOut = futureDepartureDateWeeksOut;
         this.acceptFutureArrivalDate = acceptFutureArrivalDate;
         this.acceptSingleVoyageNumber = acceptSingleVoyageNumber;
-
     }
 
     public ZonedDateTime getExportStartTime() {
         return exportStartTime;
     }
 
-    public ZonedDateTime getScheduleProcessingStartTime() {
+    public LocalDateTime getScheduleProcessingStartTime() {
         return scheduleProcessingStartTime;
     }
 
-    public void setScheduleProcessingStartTime(ZonedDateTime scheduleProcessingStartTime) {
+    public void setScheduleProcessingStartTime(LocalDateTime scheduleProcessingStartTime) {
         this.scheduleProcessingStartTime = scheduleProcessingStartTime;
     }
 

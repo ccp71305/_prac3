@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
-import java.time.ZonedDateTime;
+import java.time.LocalDateTime;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Test;
@@ -79,7 +79,7 @@ public class FutureArrivalDatePreferenceTest {
     @Test
     public void testGetExportPreferenceFilterAcceptTruePastArrivalDate() {
         System.out.println("testGetExportPreferenceFilterAcceptTruePastArrivalDate");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         scheduleExportSummary.setAcceptFutureArrivalDate(true);
         scheduleExportSummary.setScheduleProcessingStartTime(currentTime);
@@ -100,7 +100,7 @@ public class FutureArrivalDatePreferenceTest {
     @Test
     public void testGetExportPreferenceFilterAcceptFalsePastArrivalDate() {
         System.out.println("testGetExportPreferenceFilterAcceptFalsePastArrivalDate");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         scheduleExportSummary.setAcceptFutureArrivalDate(false);
         scheduleExportSummary.setScheduleProcessingStartTime(currentTime);
@@ -121,7 +121,7 @@ public class FutureArrivalDatePreferenceTest {
     @Test
     public void testGetExportPreferenceFilterAcceptTrueFutureArrivalDate() {
         System.out.println("testGetExportPreferenceFilterAcceptTruePastArrivalDate");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         scheduleExportSummary.setAcceptFutureArrivalDate(true);
         scheduleExportSummary.setScheduleProcessingStartTime(currentTime);
@@ -142,7 +142,7 @@ public class FutureArrivalDatePreferenceTest {
     @Test
     public void testGetExportPreferenceFilterAcceptFalseFutureArrivalDate() {
         System.out.println("testGetExportPreferenceFilterAcceptFalsePastArrivalDate");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         scheduleExportSummary.setAcceptFutureArrivalDate(false);
         scheduleExportSummary.setScheduleProcessingStartTime(currentTime);

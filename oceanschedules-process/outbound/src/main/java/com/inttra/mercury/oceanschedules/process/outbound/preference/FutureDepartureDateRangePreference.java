@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
-import java.time.ZonedDateTime;
+import java.time.LocalDateTime;
 import java.util.function.Predicate;
 
 /**
@@ -14,7 +14,7 @@ public class FutureDepartureDateRangePreference implements
 
     private static final String EXPORT_PREFERENCE_NAME = FutureDepartureDateRangePreference.class.getSimpleName();
     private final ScheduleExportSummary scheduleExportSummary;
-    private final ZonedDateTime latestFutureDepartureDate;
+    private final LocalDateTime latestFutureDepartureDate;
 
     public FutureDepartureDateRangePreference(ScheduleExportSummary scheduleExportSummary) {
         this.scheduleExportSummary = scheduleExportSummary;

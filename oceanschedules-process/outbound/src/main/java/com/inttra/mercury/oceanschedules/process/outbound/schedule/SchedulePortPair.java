@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.outbound.schedule;
 
-import java.time.ZonedDateTime;
+import java.time.LocalDateTime;
 
 /**
  * Schedule port pair object containing schedule data ingested and stored from os-inbound schedule processing
@@ -12,8 +12,8 @@ public class SchedulePortPair {
     private String voyageNumber;
     private String destinationPortUnCode;
     private String loadPortUnCode;
-    private ZonedDateTime departureDate;
-    private ZonedDateTime arrivalDate;
+    private LocalDateTime departureDate;
+    private LocalDateTime arrivalDate;
 
     public String getId() {
         return id;
@@ -47,20 +47,19 @@ public class SchedulePortPair {
         this.loadPortUnCode = loadPortUnCode;
     }
 
-    public ZonedDateTime getDepartureDate() {
+    public LocalDateTime getDepartureDate() {
         return departureDate;
     }
 
-    public void setDepartureDate(ZonedDateTime departureDate) {
+    public void setDepartureDate(LocalDateTime departureDate) {
         this.departureDate = departureDate;
     }
 
-    public ZonedDateTime getArrivalDate() {
+    public LocalDateTime getArrivalDate() {
         return arrivalDate;
     }
 
-    public void setArrivalDate(ZonedDateTime arrivalDate) {
+    public void setArrivalDate(LocalDateTime arrivalDate) {
         this.arrivalDate = arrivalDate;
     }
-
 }
