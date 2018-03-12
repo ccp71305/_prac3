@@ -15,6 +15,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.List;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CARRIER_AND_CONTRACT_REQUIRED_FOR_NAC;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.NAC_AFTER_FAK_NOT_ALLOWED;
 import static java.util.Collections.emptyList;
@@ -76,8 +77,10 @@ public class AllocationPreferenceListMapperTest {
     public void shouldReturnFailureIfAnyPreferenceMappingFailed() {
         //given
         given(allocationPreferenceMapperMock.map(eq(0), any(), eq(userMock))).willReturn(Result.success(new AllocationPreference()));
-        given(allocationPreferenceMapperMock.map(eq(1), any(), eq(userMock))).willReturn(Result.failure("1 mapping failed"));
-        given(allocationPreferenceMapperMock.map(eq(2), any(), eq(userMock))).willReturn(Result.failure("2 mapping failed"));
+        given(allocationPreferenceMapperMock.map(eq(1), any(), eq(userMock)))
+                .willReturn(Result.failure(wrap("1 mapping failed")));
+        given(allocationPreferenceMapperMock.map(eq(2), any(), eq(userMock)))
+                .willReturn(Result.failure(wrap("2 mapping failed")));
 
         //when
         Result<List<AllocationPreference>> actual = mapper.map(ExcelRow.fromCells(0, emptyList()), ExcelRow.fromCells(0, emptyList()), userMock);
@@ -85,8 +88,8 @@ public class AllocationPreferenceListMapperTest {
         //then
         assertThat(actual.isFailure()).isTrue();
         assertThat(actual.getErrors())
-                .contains("1 mapping failed")
-                .contains("2 mapping failed");
+                .contains(wrap("1 mapping failed"))
+                .contains(wrap("2 mapping failed"));
     }
 
     @Test
@@ -108,8 +111,8 @@ public class AllocationPreferenceListMapperTest {
         //then
         assertThat(actual.isFailure()).isTrue();
         assertThat(actual.getErrors())
-                .contains(NAC_AFTER_FAK_NOT_ALLOWED)
-                .contains(CARRIER_AND_CONTRACT_REQUIRED_FOR_NAC);
+                .contains(wrap(NAC_AFTER_FAK_NOT_ALLOWED))
+                .contains(wrap(CARRIER_AND_CONTRACT_REQUIRED_FOR_NAC));
     }
 
 }

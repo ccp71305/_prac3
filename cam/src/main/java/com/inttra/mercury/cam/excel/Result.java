@@ -1,5 +1,7 @@
 package com.inttra.mercury.cam.excel;
 
+import com.inttra.mercury.cam.core.service.message.ErrorString;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -19,7 +21,7 @@ import static java.util.Optional.empty;
  */
 public abstract class Result<T> {
     private final T value;
-    private final List<String> errors;
+    private final List<ErrorString> errors;
 
     public abstract boolean isSuccess();
 
@@ -27,11 +29,11 @@ public abstract class Result<T> {
         return !isSuccess();
     }
 
-    public static <T> Result<T> failure(String... errors) {
+    public static <T> Result<T> failure(ErrorString... errors) {
         return new FailureResult<>(copyOf(errors));
     }
 
-    public static <T> Result<T> failure(Collection<String> errors) {
+    public static <T> Result<T> failure(Collection<ErrorString> errors) {
         return new FailureResult<>(errors);
     }
 
@@ -43,7 +45,7 @@ public abstract class Result<T> {
         return new SuccessfulResult<>();
     }
 
-    private Result(Collection<String> errors) {
+    private Result(Collection<ErrorString> errors) {
         this.value = null;
         this.errors = copyOf(errors);
     }
@@ -68,7 +70,7 @@ public abstract class Result<T> {
         return isSuccess() && value != null;
     }
 
-    public List<String> getErrors() {
+    public List<ErrorString> getErrors() {
         return copyOf(errors);
     }
 
@@ -117,7 +119,7 @@ public abstract class Result<T> {
             return false;
         }
 
-        private FailureResult(Collection<String> errors) {
+        private FailureResult(Collection<ErrorString> errors) {
             super(errors);
         }
     }

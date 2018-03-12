@@ -13,6 +13,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -36,14 +37,14 @@ public class MultiForecastMapperTest {
     public void shouldReturnErrorsIfForecastDetailsMappingFailed() {
         //given
         String errorMessage = "failed to map details";
-        given(forecastDetailsMapperMock.map(any(), any(), eq(userMock))).willReturn(Result.failure(errorMessage));
+        given(forecastDetailsMapperMock.map(any(), any(), eq(userMock))).willReturn(Result.failure(wrap(errorMessage)));
         given(quantitiesMapperMock.map(any(), any(), eq(userMock))).willReturn(Result.success(emptyList()));
 
         //when
         Result<MultiForecast> actual = multiForecastMapper.map(null, null, userMock);
 
         //then
-        assertThat(actual.getErrors()).containsExactly(errorMessage);
+        assertThat(actual.getErrors()).containsExactly(wrap(errorMessage));
 
     }
 
@@ -52,13 +53,13 @@ public class MultiForecastMapperTest {
         //given
         String errorMessage = "failed to map quantities";
         given(forecastDetailsMapperMock.map(any(), any(), eq(userMock))).willReturn(Result.success(new ForecastDetails()));
-        given(quantitiesMapperMock.map(any(), any(), eq(userMock))).willReturn(Result.failure(errorMessage));
+        given(quantitiesMapperMock.map(any(), any(), eq(userMock))).willReturn(Result.failure(wrap(errorMessage)));
 
         //when
         Result<MultiForecast> actual = multiForecastMapper.map(null, null, userMock);
 
         //then
-        assertThat(actual.getErrors()).containsExactly(errorMessage);
+        assertThat(actual.getErrors()).containsExactly(wrap(errorMessage));
     }
 
     @Test

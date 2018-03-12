@@ -10,6 +10,7 @@ import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
@@ -27,6 +28,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 
 @Singleton
 @Slf4j
@@ -67,15 +70,15 @@ public class ContractImportMapper {
         if (contract.getBean().getContractLevelMqcs() != null &&
                 contract.getBean().getCommitments().stream()
                         .anyMatch(commitment -> commitment.getMqcsInTEUs() != null)) {
-            contract.getErrors().add(ErrorMessages.BOTH_MQCS_PROVIDED);
+            contract.getErrors().add(wrap(ErrorMessages.BOTH_MQCS_PROVIDED));
         }
     }
 
     private void validateWithBeanAnnotations(ProcessedRecord<Contract> contract) {
         Set<ConstraintViolation<Contract>> violations = validator.validate(contract.getBean());
         if (!violations.isEmpty()) {
-            List<String> errors = violations.stream()
-                    .map(ConstraintViolation::getMessage)
+            List<ErrorString> errors = violations.stream()
+                    .map(violation -> wrap(violation.getMessage()))
                     .collect(Collectors.toList());
             contract.getErrors().addAll(errors);
         }
@@ -83,7 +86,7 @@ public class ContractImportMapper {
 
     private ProcessedRecord<Contract> createContract(ProcessedRecord<ContractExcelRecord> record) {
         ContractExcelRecord contractExcelRecord = record.getBean();
-        List<String> errors = new ArrayList<>();
+        List<ErrorString> errors = new ArrayList<>();
 
         Integer companyId = inttraSecurityContext.getCompanyId();
         Integer globalParticipantId = cachingCompanyToParticipantResolver.getGlobalParticipantId(companyId);
@@ -107,7 +110,7 @@ public class ContractImportMapper {
         return new ProcessedRecord<>(record.getRowIndex(), contract, errors);
     }
 
-    private void enrichContractWithCarrierInfo(Integer globalParticipantId, String scac, Contract contract, List<String> errors) {
+    private void enrichContractWithCarrierInfo(Integer globalParticipantId, String scac, Contract contract, List<ErrorString> errors) {
         Optional<NetworkParticipant> networkParticipantOptional = networkParticipantServiceClient.findNetworkParticipantByScac(scac);
         if (networkParticipantOptional.isPresent()) {
             NetworkParticipant networkParticipant = networkParticipantOptional.get();
@@ -115,14 +118,14 @@ public class ContractImportMapper {
                 contract.setCarrierName(networkParticipant.getName());
                 contract.setCarrierParticipantId(networkParticipant.getId());
             } else {
-                errors.add(String.format(ErrorMessages.CARRIER_UNCONFIGURED, scac));
+                errors.add(wrap(ErrorMessages.CARRIER_UNCONFIGURED, scac));
             }
         } else {
-            errors.add(String.format(ErrorMessages.CARRIER_SCAC_IS_INVALID, scac));
+            errors.add(wrap(ErrorMessages.CARRIER_SCAC_IS_INVALID, scac));
         }
     }
 
-    private Commitment createCommitment(CommitmentExcelRecord commitmentRaw, Integer globalParticipantId, List<String> errors) {
+    private Commitment createCommitment(CommitmentExcelRecord commitmentRaw, Integer globalParticipantId, List<ErrorString> errors) {
         Commitment commitment = Commitment.builder()
                 .rateType(commitmentRaw.getRateType())
                 .mqcsInTEUs(commitmentRaw.getMqc())
@@ -141,10 +144,10 @@ public class ContractImportMapper {
         return commitment;
     }
 
-    private Optional<Customer> getCustomerByAlias(String accountAlias, Integer globalParticipantId, List<String> errors) {
+    private Optional<Customer> getCustomerByAlias(String accountAlias, Integer globalParticipantId, List<ErrorString> errors) {
         Optional<Customer> customer = customerService.getByAlias(globalParticipantId, accountAlias);
         if (!customer.isPresent()) {
-            errors.add(String.format(ErrorMessages.CUSTOMER_ALIAS_IS_INVALID, accountAlias));
+            errors.add(wrap(ErrorMessages.CUSTOMER_ALIAS_IS_INVALID, accountAlias));
         }
         return customer;
     }

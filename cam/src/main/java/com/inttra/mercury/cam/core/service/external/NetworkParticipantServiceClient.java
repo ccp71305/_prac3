@@ -26,7 +26,7 @@ import java.util.Optional;
 @Slf4j
 @Singleton
 public class NetworkParticipantServiceClient {
-    public static final String CAM_MODULE = "ContainerAllocationManagement";
+    public static final String CAM_MODULE = "cfast";
 
     private static final String SERVICE_NAME = "network-participant";
     private static final String GET_NP_PATH = "/network/reference/participants";

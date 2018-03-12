@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.excel.ExcelRow;
@@ -19,6 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.excel.ExcelRow.fromWorksheet;
 import static java.util.Collections.singletonList;
 import static java.util.Collections.singletonMap;
@@ -39,13 +41,15 @@ public class ContractImportService {
     private final ContractRecordParser contractRecordParser = new ContractRecordParser();
     private final ContractImportMapper contractImportMapper;
     private final ContractService contractService;
+    private final ErrorMessagesService errorMessagesService;
 
     @Inject
     public ContractImportService(
             ContractService contractService,
-            ContractImportMapper contractImportMapper) {
+            ContractImportMapper contractImportMapper, ErrorMessagesService errorMessagesService) {
         this.contractService = contractService;
         this.contractImportMapper = contractImportMapper;
+        this.errorMessagesService = errorMessagesService;
     }
 
     public ImportResult importContracts(ExcelWorkbook excelWorkbook, User user) {
@@ -98,7 +102,7 @@ public class ContractImportService {
                     .map(ProcessedRecord::getRowIndex)
                     .map(Object::toString)
                     .collect(Collectors.joining(", "));
-            duplicateContracts.get(0).getErrors().add(String.format(ErrorMessages.DUPLICATE_CONTRACTS, duplicateRows));
+            duplicateContracts.get(0).getErrors().add(wrap(ErrorMessages.DUPLICATE_CONTRACTS, duplicateRows));
         }
     }
 
@@ -111,7 +115,7 @@ public class ContractImportService {
                 .stream().map(Contract::getUniqueId).collect(toSet());
         contracts.forEach(contract -> {
             if (existingContracts.contains(contract.getBean().getUniqueId())) {
-                contract.getErrors().add(ErrorMessages.CONTRACT_ALREADY_EXISTS);
+                contract.getErrors().add(wrap(ErrorMessages.CONTRACT_ALREADY_EXISTS));
             }
         });
     }
@@ -134,6 +138,8 @@ public class ContractImportService {
     private <T> Map<Integer, List<String>> collectErrors(List<ProcessedRecord<T>> processedRecords) {
         return processedRecords.stream()
                 .filter(record -> !record.isValid())
-                .collect(toMap(ProcessedRecord::getRowIndex, ProcessedRecord::getErrors));
+                .collect(toMap(ProcessedRecord::getRowIndex, (ProcessedRecord<?> record) -> record.getErrors().stream()
+                        .map(errorMessagesService::formatError)
+                        .collect(toList())));
     }
 }

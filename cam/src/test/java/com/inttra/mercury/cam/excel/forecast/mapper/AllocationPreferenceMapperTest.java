@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.inttra.mercury.cam.core.model.RateType.NAC;
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_NOT_ACTIVE;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_NUMBER_IS_INVALID;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_RATE_TYPE_PREFERENCE;
@@ -140,7 +141,7 @@ public class AllocationPreferenceMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(String.format(INVALID_RATE_TYPE_PREFERENCE, "Fake"));
+        assertThat(actual.getErrors()).contains(wrap(INVALID_RATE_TYPE_PREFERENCE, "Fake"));
     }
 
     @Test
@@ -157,7 +158,7 @@ public class AllocationPreferenceMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(String.format(CONTRACT_NUMBER_IS_INVALID, CONTRACT_NUMBER));
+        assertThat(actual.getErrors()).contains(wrap(CONTRACT_NUMBER_IS_INVALID, CONTRACT_NUMBER));
     }
 
     @Test
@@ -174,7 +175,7 @@ public class AllocationPreferenceMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(String.format(CONTRACT_NOT_ACTIVE, CONTRACT_NUMBER));
+        assertThat(actual.getErrors()).contains(wrap(CONTRACT_NOT_ACTIVE, CONTRACT_NUMBER));
     }
 
     @Test
@@ -208,7 +209,7 @@ public class AllocationPreferenceMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(String.format(SERVICE_DOESNT_BELONG_TO_CARRIER, CARRIER_SERVICE_NAME, "MAEU"));
+        assertThat(actual.getErrors()).contains(wrap(SERVICE_DOESNT_BELONG_TO_CARRIER, CARRIER_SERVICE_NAME, "MAEU"));
     }
 
     @Test

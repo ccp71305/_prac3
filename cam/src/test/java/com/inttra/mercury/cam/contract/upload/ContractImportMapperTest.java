@@ -31,6 +31,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -134,7 +135,7 @@ public class ContractImportMapperTest {
 
         //then
         assertThat(contract.getErrors())
-                .containsExactly("Effective Until cannot occur sooner than Effective From.");
+                .containsExactly(wrap("Effective Until cannot occur sooner than Effective From."));
     }
 
     @Test
@@ -147,7 +148,7 @@ public class ContractImportMapperTest {
 
         //then
         assertThat(contract.getErrors())
-                .containsExactly(String.format("C-FAST is not configured to use carrier '%s'.", CARRIER_SCAC2));
+                .containsExactly(wrap("C-FAST is not configured to use carrier '%s'.", CARRIER_SCAC2));
     }
 
     @Test
@@ -161,7 +162,7 @@ public class ContractImportMapperTest {
 
         //then
         assertThat(contract.getErrors())
-                .containsExactly("A named account cannot appear multiple times in a contract.");
+                .containsExactly(wrap("A named account cannot appear multiple times in a contract."));
     }
 
     @Test
@@ -186,7 +187,7 @@ public class ContractImportMapperTest {
         ProcessedRecord<Contract> contract = contractImportMapper.map(contractExcelRowToMap);
 
         //then
-        assertThat(contract.getErrors()).containsExactly(ErrorMessages.BOTH_MQCS_PROVIDED);
+        assertThat(contract.getErrors()).containsExactly(wrap(ErrorMessages.BOTH_MQCS_PROVIDED));
     }
 
     private ContractExcelRecord createValidContractExcelRow(String contractNumber) {

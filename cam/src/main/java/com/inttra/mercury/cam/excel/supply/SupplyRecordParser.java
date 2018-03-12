@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.excel.supply;
 
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.core.validation.ContainerQuantity;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.excel.ContractNumber;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INTERNAL_ERROR;
 import static com.inttra.mercury.cam.excel.ExcelDataParseUtil.parseYearAndWeek;
 import static org.apache.commons.lang3.StringUtils.isBlank;
@@ -27,7 +29,7 @@ public class SupplyRecordParser {
 
     public ProcessedRecord<SupplyExcelRow> parse(ExcelRow weekHeader, ExcelRow fieldHeader, ExcelRow valueRow) {
         final SupplyExcelRow row = new SupplyExcelRow();
-        List<String> errors = new ArrayList<>();
+        List<ErrorString> errors = new ArrayList<>();
 
         String scacWithDescription = valueRow.getColumnValue(SupplyExcelRow.Column.CARRIER_SCAC);
         ExcelDataParseUtil.getCarrierScac(scacWithDescription, errors).ifPresent(row::setCarrierScac);
@@ -45,22 +47,22 @@ public class SupplyRecordParser {
                     .ifPresent(weeklyQuantities::add);
         }
         if (weeklyQuantities.isEmpty()) {
-            errors.add(ErrorMessages.NO_CONTAINERS_SCHEDULED);
+            errors.add(wrap(ErrorMessages.NO_CONTAINERS_SCHEDULED));
         }
         row.setWeeklyQuantities(weeklyQuantities);
         return new ProcessedRecord<>(valueRow.getRowIndex(), row, errors);
     }
 
-    private void setCarrierService(ExcelRow valueRow, SupplyExcelRow row, List<String> errors) {
+    private void setCarrierService(ExcelRow valueRow, SupplyExcelRow row, List<ErrorString> errors) {
         String carrierService = trim(valueRow.getColumnValue(SupplyExcelRow.Column.CARRIER_SERVICE_NAME));
         if (isBlank(carrierService)) {
-            errors.add(String.format(INVALID_CARRIER_SERVICE, row.getCarrierScac()));
+            errors.add(wrap(INVALID_CARRIER_SERVICE, row.getCarrierScac()));
         } else {
             row.setCarrierServiceName(carrierService);
         }
     }
 
-    private Optional<SupplyExcelRow.RateTypeWeekQty> getTimetableItem(ExcelRow weekHeader, ExcelRow fieldHeader, ExcelRow valueRow, List<String> errors, int i) {
+    private Optional<SupplyExcelRow.RateTypeWeekQty> getTimetableItem(ExcelRow weekHeader, ExcelRow fieldHeader, ExcelRow valueRow, List<ErrorString> errors, int i) {
         final Integer qty = getQty(trim(valueRow.getColumnValue(i)), errors);
         if (qty > 0) {
             String rateTypeRaw = fieldHeader.getColumnValue(i);
@@ -71,17 +73,17 @@ public class SupplyRecordParser {
                     SupplyExcelRow.RateTypeWeekQty rateTypeWeekQty = new SupplyExcelRow.RateTypeWeekQty(rateType.get(), yearAndWeekOptional.get(), qty);
                     return Optional.of(rateTypeWeekQty);
                 } else {
-                    errors.add(INTERNAL_ERROR);
+                    errors.add(wrap(INTERNAL_ERROR));
                 }
             } else {
-                errors.add(String.format(ExcelErrorMessages.RATE_TYPE_INVALID, rateTypeRaw));
+                errors.add(wrap(ExcelErrorMessages.RATE_TYPE_INVALID, rateTypeRaw));
             }
 
         }
         return Optional.empty();
     }
 
-    private void setContract(SupplyExcelRow row, String contractNumberAndDates, List<String> errors) {
+    private void setContract(SupplyExcelRow row, String contractNumberAndDates, List<ErrorString> errors) {
         try {
             ContractNumber contractNumber = ExcelDataParseUtil.parseContract(contractNumberAndDates);
 
@@ -89,20 +91,20 @@ public class SupplyRecordParser {
             row.setContractFrom(contractNumber.getEffectiveFrom());
             row.setContractTo(contractNumber.getEffectiveUntil());
         } catch (Exception e) {
-            errors.add(String.format(ExcelErrorMessages.CONTRACT_NUMBER_INVALID, contractNumberAndDates));
+            errors.add(wrap(ExcelErrorMessages.CONTRACT_NUMBER_INVALID, contractNumberAndDates));
         }
     }
 
-    private Integer getQty(String qty, List<String> errors) {
+    private Integer getQty(String qty, List<ErrorString> errors) {
         if (isNotBlank(qty)) {
             try {
                 Integer quantity = Integer.valueOf(qty);
                 if (quantity < ContainerQuantity.MIN || quantity > ContainerQuantity.MAX) {
-                    errors.add(ErrorMessages.CONTAINER_QUANTITY_INVALID);
+                    errors.add(wrap(ErrorMessages.CONTAINER_QUANTITY_INVALID));
                 }
                 return quantity;
             } catch (NumberFormatException e) {
-                errors.add(ErrorMessages.CONTAINER_QUANTITY_INVALID);
+                errors.add(wrap(ErrorMessages.CONTAINER_QUANTITY_INVALID));
             }
         }
         return 0;

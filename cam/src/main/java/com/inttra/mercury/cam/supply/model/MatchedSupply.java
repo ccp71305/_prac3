@@ -1,7 +1,6 @@
 package com.inttra.mercury.cam.supply.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.cam.supply.model.Supply;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTAINER_QUANTITY_INVALID;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.NO_CONTAINERS_SCHEDULED;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED;
@@ -90,8 +91,8 @@ public class QuantitiesMapperTest {
         //then
         assertThat(actual.isFailure()).isTrue();
         assertThat(actual.getErrors()).contains(
-                QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED,
-                CONTAINER_QUANTITY_INVALID);
+                wrap(QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED),
+                wrap(CONTAINER_QUANTITY_INVALID));
     }
 
     @Test
@@ -105,7 +106,7 @@ public class QuantitiesMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).containsExactly(NO_CONTAINERS_SCHEDULED);
+        assertThat(actual.getErrors()).containsExactly(wrap(NO_CONTAINERS_SCHEDULED));
     }
 
     @Test
@@ -122,7 +123,7 @@ public class QuantitiesMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).containsExactly(CONTAINER_QUANTITY_INVALID);
+        assertThat(actual.getErrors()).containsExactly(wrap(CONTAINER_QUANTITY_INVALID));
     }
 
     private ExcelRow createRow(String... values) {

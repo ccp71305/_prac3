@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.excel;
 
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.core.validation.ContainerQuantity;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import org.apache.commons.lang3.StringUtils;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CARRIER_SCAC_IS_INVALID;
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.CONTRACT_NUMBER_INVALID;
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.WEEK_YEAR_HEADER_INVALID;
@@ -74,13 +76,13 @@ public final class ExcelDataParseUtil {
         }
     }
 
-    public static Optional<String> getCarrierScac(String columnValue, List<String> errors) {
+    public static Optional<String> getCarrierScac(String columnValue, List<ErrorString> errors) {
         columnValue = StringUtils.defaultIfBlank(columnValue, StringUtils.EMPTY);
 
         String scacWithDescription = trim(columnValue);
         Matcher scacCodeMatcher = ExcelRegexp.CODE_WITH_DESCRIPTION_REGEX.matcher(scacWithDescription);
         if (!scacCodeMatcher.find()) {
-            errors.add(String.format(ExcelErrorMessages.CARRIER_SCAC_INVALID, scacWithDescription));
+            errors.add(wrap(ExcelErrorMessages.CARRIER_SCAC_INVALID, scacWithDescription));
             return Optional.empty();
         }
 
@@ -95,24 +97,24 @@ public final class ExcelDataParseUtil {
         }
     }
 
-    public static Optional<Integer> getMqc(String mqcRaw, List<String> errors) {
+    public static Optional<Integer> getMqc(String mqcRaw, List<ErrorString> errors) {
         if (StringUtils.isBlank(mqcRaw)) {
             return Optional.empty();
         }
         try {
             Integer mqc = Integer.parseInt(mqcRaw);
             if (mqc < ContainerQuantity.MIN) {
-                errors.add(ErrorMessages.CONTAINER_QUANTITY_INVALID);
+                errors.add(wrap(ErrorMessages.CONTAINER_QUANTITY_INVALID));
                 return Optional.empty();
             }
             return Optional.of(mqc);
         } catch (Exception e) {
-            errors.add(ErrorMessages.CONTAINER_QUANTITY_INVALID);
+            errors.add(wrap(ErrorMessages.CONTAINER_QUANTITY_INVALID));
             return Optional.empty();
         }
     }
 
-    public static Optional<LocalDate> getLocalDate(Cell cell, String errorFormat, List<String> errors) {
+    public static Optional<LocalDate> getLocalDate(Cell cell, String errorFormat, List<ErrorString> errors) {
         if (cell == null) {
             return Optional.empty();
         }
@@ -122,7 +124,7 @@ public final class ExcelDataParseUtil {
             }
             return Optional.ofNullable(ExcelDataParseUtil.toLocalDate(cell.getW()));
         } catch (Exception exception) {
-            errors.add(String.format(errorFormat, cell.getW()));
+            errors.add(wrap(errorFormat, cell.getW()));
             return Optional.empty();
         }
     }

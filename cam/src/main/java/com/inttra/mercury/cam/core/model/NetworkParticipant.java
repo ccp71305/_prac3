@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 @AllArgsConstructor
@@ -23,4 +25,5 @@ public class NetworkParticipant {
 
     private Integer globalParentId;
 
+    private List<NetworkParticipantFunction> networkFunction;
 }

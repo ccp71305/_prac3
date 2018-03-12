@@ -1,5 +1,7 @@
 package com.inttra.mercury.cam.excel.customer;
 
+import com.inttra.mercury.cam.customer.model.Address;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.excel.ExcelRow;
@@ -10,6 +12,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.ADDRESS_CITY_BLANK;
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.ADDRESS_COUNTRY_BLANK;
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.ADDRESS_STATE_BLANK;
@@ -63,13 +66,13 @@ public class CustomerRecordParserTest {
 
         //then
         assertThat(parsed.getErrors()).containsOnly(
-                CUSTOMER_NAME_BLANK,
-                CUSTOMER_ALIAS_BLANK,
-                ADDRESS_STREET1_BLANK,
-                ADDRESS_STATE_BLANK,
-                ADDRESS_CITY_BLANK,
-                ADDRESS_COUNTRY_BLANK,
-                HEADQUARTERS_INVALID
+                wrap(CUSTOMER_NAME_BLANK),
+                wrap(CUSTOMER_ALIAS_BLANK),
+                wrap(ADDRESS_STREET1_BLANK),
+                wrap(ADDRESS_STATE_BLANK),
+                wrap(ADDRESS_CITY_BLANK),
+                wrap(ADDRESS_COUNTRY_BLANK),
+                wrap(HEADQUARTERS_INVALID)
         );
         CustomerExcelRow customerRow = parsed.getBean();
         assertThat(customerRow.getName()).isNull();
@@ -100,16 +103,16 @@ public class CustomerRecordParserTest {
 
         //then
         assertThat(parsed.getErrors()).containsOnly(
-                ExcelErrorMessages.CUSTOMER_NAME_TOO_LONG,
-                ExcelErrorMessages.CUSTOMER_ALIAS_TOO_LONG,
-                ExcelErrorMessages.PARENT_CUSTOMER_ALIAS_TOO_LONG,
-                ExcelErrorMessages.HEADQUARTERS_INVALID,
-                ExcelErrorMessages.ADDRESS_CITY_TOO_LONG,
-                ExcelErrorMessages.ADDRESS_COUNTRY_TOO_LONG,
-                ExcelErrorMessages.ADDRESS_STATE_TOO_LONG,
-                ExcelErrorMessages.ADDRESS_POSTAL_CODE_TOO_LONG,
-                ExcelErrorMessages.ADDRESS_STREET1_TOO_LONG,
-                ExcelErrorMessages.ADDRESS_STREET2_TOO_LONG
+                wrap(ExcelErrorMessages.CUSTOMER_NAME_TOO_LONG, Customer.NAME_MAX),
+                wrap(ExcelErrorMessages.CUSTOMER_ALIAS_TOO_LONG, Customer.ALIAS_MAX),
+                wrap(ExcelErrorMessages.PARENT_CUSTOMER_ALIAS_TOO_LONG, Customer.ALIAS_MAX),
+                wrap(ExcelErrorMessages.HEADQUARTERS_INVALID),
+                wrap(ExcelErrorMessages.ADDRESS_CITY_TOO_LONG, Address.CITY_MAX),
+                wrap(ExcelErrorMessages.ADDRESS_COUNTRY_TOO_LONG, Address.COUNTRY_MAX),
+                wrap(ExcelErrorMessages.ADDRESS_STATE_TOO_LONG, Address.STATE_MAX),
+                wrap(ExcelErrorMessages.ADDRESS_POSTAL_CODE_TOO_LONG, Address.POSTAL_CODE_MAX),
+                wrap(ExcelErrorMessages.ADDRESS_STREET1_TOO_LONG, Address.STREET1_MAX),
+                wrap(ExcelErrorMessages.ADDRESS_STREET2_TOO_LONG, Address.STREET2_MAX)
         );
     }
 
@@ -126,7 +129,7 @@ public class CustomerRecordParserTest {
         //then
         assertThat(parsed.getRowIndex()).isEqualTo(ROW_INDEX);
         assertThat(parsed.getErrors()).containsOnly(
-                ExcelErrorMessages.INVALID_CHILD_HEADQUARTER
+                wrap(ExcelErrorMessages.INVALID_CHILD_HEADQUARTER)
         );
     }
 

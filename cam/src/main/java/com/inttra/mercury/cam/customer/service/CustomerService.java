@@ -15,6 +15,7 @@ import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
 import com.inttra.mercury.cam.customer.CustomerNotFoundException;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -40,6 +41,7 @@ public class CustomerService {
     private final InttraSecurityContext userContext;
     private final CachingCompanyToParticipantResolver companyToParticipantResolver;
     private final GeographyClient geographyClient;
+    private final ErrorMessagesService errorMessagesService;
 
     @Inject
     public CustomerService(CustomerDao customerDao,
@@ -49,7 +51,7 @@ public class CustomerService {
                            InttraSecurityContext userContext,
                            ElasticSearchRepository elasticSearchRepository,
                            CachingCompanyToParticipantResolver companyToParticipantResolver,
-                           GeographyClient geographyClient) {
+                           GeographyClient geographyClient, ErrorMessagesService errorMessagesService) {
         this.customerDao = customerDao;
         this.customerReferenceDao = customerReferenceDao;
         this.participantServiceClient = participantServiceClient;
@@ -58,6 +60,7 @@ public class CustomerService {
         this.elasticSearchRepository = elasticSearchRepository;
         this.companyToParticipantResolver = companyToParticipantResolver;
         this.geographyClient = geographyClient;
+        this.errorMessagesService = errorMessagesService;
     }
 
     public Customer addCustomer(Customer customer) {

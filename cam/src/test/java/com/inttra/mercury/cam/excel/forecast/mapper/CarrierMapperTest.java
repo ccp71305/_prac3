@@ -14,6 +14,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CARRIER_SCAC_IS_INVALID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -76,7 +77,7 @@ public class CarrierMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).containsExactly(String.format(CARRIER_SCAC_IS_INVALID, "MAEU !- Maersk Line"));
+        assertThat(actual.getErrors()).containsExactly(wrap(CARRIER_SCAC_IS_INVALID, "MAEU !- Maersk Line"));
     }
 
     @Test
@@ -89,7 +90,7 @@ public class CarrierMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).containsExactly(String.format(CARRIER_SCAC_IS_INVALID, "NOT_MAEU"));
+        assertThat(actual.getErrors()).containsExactly(wrap(CARRIER_SCAC_IS_INVALID, "NOT_MAEU"));
     }
 
     @Test
@@ -102,7 +103,7 @@ public class CarrierMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).containsExactly("C-FAST is not configured to use carrier 'MAEU'.");
+        assertThat(actual.getErrors()).containsExactly(wrap("C-FAST is not configured to use carrier '%s'.", "MAEU"));
     }
 
 }
