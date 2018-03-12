@@ -97,8 +97,12 @@ public class ConnectionsResource {
     public Map<Integer, Boolean> verifyConnection(
             @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
             @NotNull @QueryParam("type") ConnectionType type,
-            @NotNull @QueryParam("module") ModuleType module,
+            @QueryParam("module") ModuleType module,
             @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
+
+        if (module == null) {
+            module = ModuleType.ContainerAllocationManagement;
+        }
 
         return connectionSearchService.
                 verifyConnectionBetweenParticipants(globalParticipantId, type, module, idsToVerify);
