@@ -70,6 +70,12 @@ public class ValidationError {
   private Integer placeOfDelivery;
 
   @JsonIgnore
+  private String placeOfDischarge;
+
+  @JsonIgnore
+  private String placeOfLoad;
+
+  @JsonIgnore
   private String locationType;
 
   @JsonIgnore
@@ -190,6 +196,10 @@ public class ValidationError {
                 placeOfReceipt,
                 "PlaceOfDelivery",
                 placeOfDelivery,
+                "placeOfDischarge",
+                placeOfDischarge,
+                "placeOfLoad",
+                placeOfLoad,
                 "rule",
                 rule,
                 "locationDateType",
