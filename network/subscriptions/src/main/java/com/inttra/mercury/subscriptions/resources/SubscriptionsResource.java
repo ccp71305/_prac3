@@ -2,6 +2,7 @@ package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.ActionType;
 import com.inttra.mercury.subscriptions.model.ContextCode;
@@ -10,8 +11,8 @@ import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.model.SubscriptionId;
 import com.inttra.mercury.subscriptions.model.TargetType;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
-import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.java.Log;
+import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.inject.Singleton;
 import javax.validation.constraints.NotNull;
@@ -44,44 +45,57 @@ public class SubscriptionsResource {
 
     @PUT
     @Timed
-    @Path("/{inttraCompanyId}")
+    @Path("/{moduleType}/{inttraCompanyId}")
     public Subscription createOrUpdate(
+        @PathParam("moduleType") @NotNull ModuleType moduleType,
         @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
-        @QueryParam("contextCode") @NotNull ContextCode contextCode) {
+        @QueryParam("contextCode") @NotNull ContextCode contextCode,
+        @QueryParam("targetType") @NotNull TargetType targetType,
+        @QueryParam("actionType") @NotNull ActionType actionType) {
 
-        final Subscription subscription = Subscription
-            .builder()
-            .subscriptionId(
-                new SubscriptionId(inttraCompanyId, ModuleType.Booking, contextCode)
-            ).actions(
-                CollectionSupport.list(
-                    new Action(TargetType.CARGO_TYPE, ActionType.EMAIL)
-                )
-            ).build();
+        SubscriptionId subscriptionId = new SubscriptionId(inttraCompanyId, moduleType, contextCode);
+        return subscriptionsDao.findOne(subscriptionId)
+            .map(s -> {
+                List<Action> actions = s.getActions();
 
-        return subscriptionsDao.save(subscription);
+                boolean found = false;
+                for (Action a : actions) {
+                    if (targetType.equals(a.getTargetType())) {
+                        a.setActionType(actionType);
+                        found = true;
+                    }
+                }
+                if(!found) {
+                    actions.add(new Action(targetType, actionType));
+                }
+                return s;
+            })
+            .map(subscriptionsDao::save)
+            .get();
     }
 
     @DELETE
     @Timed
-    @Path("/{inttraCompanyId}")
+    @Path("/{moduleType}/{inttraCompanyId}")
     public void delete(
+        @PathParam("moduleType") @NotNull ModuleType moduleType,
         @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
         @QueryParam("contextCode") @NotNull ContextCode contextCode) {
 
-        final SubscriptionId id = new SubscriptionId(inttraCompanyId, ModuleType.Booking, contextCode);
+        final SubscriptionId id = new SubscriptionId(inttraCompanyId, moduleType, contextCode);
         subscriptionsDao.deleteById(id);
     }
 
     @GET
     @Timed
-    @Path("/{inttraCompanyId}")
+    @Path("/{moduleType}/{inttraCompanyId}")
     public Subscription getSubscription(
+        @PathParam("moduleType") @NotNull ModuleType moduleType,
         @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
         @QueryParam("contextCode") @NotNull ContextCode contextCode,
         @QueryParam("targetType") Optional<TargetType> targetType) {
 
-        final SubscriptionId id = new SubscriptionId(inttraCompanyId, ModuleType.Booking, contextCode);
+        final SubscriptionId id = new SubscriptionId(inttraCompanyId, moduleType, contextCode);
         return subscriptionsDao.findOne(id)
             .map(s -> {
                 // return filtered actions if target present or else return original actions list
@@ -93,6 +107,21 @@ public class SubscriptionsResource {
                     return s;
                 }).orElse(s);
             }).orElse(null);
+    }
+
+    @GET
+    @Timed
+    @Path("/{moduleType}")
+    public List<Subscription> getSubscription(
+        @PathParam("moduleType") @NotNull ModuleType moduleType,
+        @QueryParam("inttraCompanyIds") @NotNull @NotEmpty List<Integer> inttraCompanyIds,
+        @QueryParam("contextCode") @NotNull ContextCode contextCode) {
+
+        List<DynamoHashKey<String>> subscriptionIds = inttraCompanyIds
+            .stream()
+            .map(id -> new SubscriptionId(id, moduleType, contextCode))
+            .collect(Collectors.toList());
+        return subscriptionsDao.findAll(subscriptionIds);
     }
 
 }

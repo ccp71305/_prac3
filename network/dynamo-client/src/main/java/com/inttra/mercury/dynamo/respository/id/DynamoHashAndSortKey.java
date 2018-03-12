@@ -1,6 +1,6 @@
 package com.inttra.mercury.dynamo.respository.id;
 
-public interface WithDynamoHashAndSortKey<HK, SK> extends DynamoDBId {
+public interface DynamoHashAndSortKey<HK, SK> extends DynamoDBId {
 
     HK getHashKey();
 

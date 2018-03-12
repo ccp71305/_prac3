@@ -1,6 +1,6 @@
 package com.inttra.mercury.subscriptions.model;
 
-import com.inttra.mercury.dynamo.respository.id.WithDynamoHashKey;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,7 +13,7 @@ import static java.util.stream.Collectors.joining;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class SubscriptionId implements WithDynamoHashKey<String> {
+public class SubscriptionId implements DynamoHashKey<String> {
 
     @NotNull
     private Integer inttraCompnayId;
