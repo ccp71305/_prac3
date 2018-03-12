@@ -79,6 +79,15 @@ public class ValidationError {
   private String datevalue;
 
   @JsonIgnore
+  private String datevalue1;
+
+  @JsonIgnore
+  private String datevalue2;
+
+  @JsonIgnore
+  private String systemdate;
+
+  @JsonIgnore
   private Integer transportsequenceNo;
 
   @JsonIgnore
@@ -187,6 +196,12 @@ public class ValidationError {
                 locationDateType,
                 "datevalue",
                 datevalue,
+                "datevalue1",
+                datevalue1,
+                "datevalue2",
+                datevalue2,
+                "systemdate",
+                systemdate,
                 "transportsequenceNo",
                 transportsequenceNo,
                 "transportstage",

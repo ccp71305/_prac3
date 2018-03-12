@@ -14,9 +14,11 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 
 @NoArgsConstructor
@@ -66,11 +68,6 @@ public class RequestLegValidations {
                         .build());
             }
         }
-    }
-
-    private long getLocationDateTypeCount(List<TransportLocation> transportLocationsPerLeg, LocationDateType locationDateType) {
-        return transportLocationsPerLeg.stream()
-                .filter(p -> p.getLocationDate().getType().equals(locationDateType)).count();
     }
 
     private void checkTimeComponent(Contract contract, List<ValidationError> errors) {
@@ -166,5 +163,74 @@ public class RequestLegValidations {
             }
         }
         return parsedValue != null;
+    }
+
+    private void checkArrivalDatePortOfDischarge(Contract contract, List<ValidationError> errors) {
+
+        for (TransportLeg transportLeg : contract.calcTrasnportLegs()) {
+            List<TransportLocation> transportLocationsPerLeg = new ArrayList<>();
+            if (transportLeg.getStartLocation() != null) {
+                transportLocationsPerLeg.add(transportLeg.getStartLocation());
+            }
+            if (transportLeg.getEndLocation() != null) {
+                transportLocationsPerLeg.add(transportLeg.getEndLocation());
+            }
+
+            for (TransportLocation transportLocation : transportLocationsPerLeg) {
+                if (transportLocation.getLocationType() != null
+                        && transportLocation.getLocationType().equals(LocationType.PlaceOfDischarge)
+                        && transportLocation.getIdentifierValue() == null
+                        && transportLocation.getLocationDate().getType().equals(LocationDateType.EstimatedArrivalDate)) {
+                    errors.add(ValidationError.builder(messages, ERROR_200117)
+                            .datevalue(transportLocation.getLocationDate().getDateValue())
+                            .transportstage(transportLeg.getStage().getDescription())
+                            .build());
+                }
+
+                if (transportLocation.getLocationDate().getDateValue() != null
+                        && transportLocation.getLocationDate().getType().equals(LocationDateType.EstimatedArrivalDate)) {
+                    LocalDate today = LocalDate.now();
+                    String arrivalDateString = transportLocation.getLocationDate().getDateValue();
+                    LocalDate arrivalDate = transportLocation.getLocationDate()
+                            .getDateFormat().toLocalDateTime(arrivalDateString).toLocalDate();
+                    if ( ChronoUnit.DAYS.between(arrivalDate,today) > 400) {
+                        errors.add(ValidationError.builder(messages,ERROR_200116)
+                                .datevalue(arrivalDateString)
+                                .transportstage(transportLeg.getStage().getDescription())
+                                .systemdate(today.toString())
+                                .build());
+                    }
+                }
+            }
+            if (getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedArrivalDate) == 1
+                    && getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedDepartureDate) == 1) {
+                TransportLocation arrivalLocation = Optional.of(transportLocationsPerLeg.stream()
+                        .filter(p -> p.getLocationDate().getType().equals(LocationDateType.EstimatedArrivalDate))
+                        .collect(Collectors.toList())
+                        .get(0)).orElse(null);
+                TransportLocation departureLocation = Optional.of(transportLocationsPerLeg.stream()
+                        .filter(p -> p.getLocationDate().getType().equals(LocationDateType.EstimatedDepartureDate))
+                        .collect(Collectors.toList())
+                        .get(0)).orElse(null);
+                String arrivalDateString = arrivalLocation.getLocationDate().getDateValue();
+                LocalDate arrivalDate = arrivalLocation.getLocationDate().getDateFormat()
+                        .toLocalDateTime(arrivalDateString).toLocalDate();
+                String departureDateString = arrivalLocation.getLocationDate().getDateValue();
+                LocalDate departureDate = arrivalLocation.getLocationDate().getDateFormat()
+                        .toLocalDateTime(arrivalDateString).toLocalDate();
+                if ( ChronoUnit.DAYS.between(departureDate,arrivalDate) < 0) {
+                    errors.add(ValidationError.builder(messages,ERROR_200108)
+                            .datevalue1(arrivalDateString)
+                            .transportstage(transportLeg.getStage().getDescription())
+                            .datevalue2(departureDateString)
+                            .build());
+                }
+            }
+        }
+    }
+
+    private long getLocationDateTypeCount(List<TransportLocation> transportLocationsPerLeg, LocationDateType locationDateType) {
+        return transportLocationsPerLeg.stream()
+                .filter(p -> p.getLocationDate().getType().equals(locationDateType)).count();
     }
 }
