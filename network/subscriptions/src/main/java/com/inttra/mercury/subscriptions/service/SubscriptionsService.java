@@ -76,7 +76,7 @@ public class SubscriptionsService {
             });
     }
 
-    public Optional<Subscription> getFilteredSubscriptionByTargetType(Integer inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
+    public Optional<Subscription> getSubscription(Integer inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
         final SubscriptionId id = new SubscriptionId(inttraCompanyId, moduleType, contextCode);
         return subscriptionsDao.findOne(id);
     }

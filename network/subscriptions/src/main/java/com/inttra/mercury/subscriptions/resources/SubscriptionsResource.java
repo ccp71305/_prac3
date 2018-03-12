@@ -77,7 +77,7 @@ public class SubscriptionsResource {
             return subscriptionsService.getFilteredSubscriptionByTargetType(inttraCompanyId, moduleType, contextCode, targetType.get())
                 .orElse(null);
         } else {
-            return subscriptionsService.getFilteredSubscriptionByTargetType(inttraCompanyId, moduleType, contextCode)
+            return subscriptionsService.getSubscription(inttraCompanyId, moduleType, contextCode)
                 .orElse(null);
         }
 
