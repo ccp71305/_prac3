@@ -1,5 +1,6 @@
 package com.inttra.mercury.subscriptions.service;
 
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.subscriptions.model.Action;
@@ -21,6 +22,7 @@ public class SubscriptionsService {
 
     private SubscriptionsDao subscriptionsDao;
 
+    @Inject
     public SubscriptionsService(SubscriptionsDao subscriptionsDao) {
         this.subscriptionsDao = subscriptionsDao;
     }
