@@ -10,7 +10,9 @@ public enum ModuleType {
     ContainerEvent("container-event"),
     eInvoice("e-invoice"),
     OceanSchedule("ocean-schedules"),
-    ShippingInstruction("shipping-instruction");
+    ShippingInstruction("shipping-instruction"),
+    Network("network"),
+    Pipeline("pipeline");
 
     @Getter
     private String code;
@@ -35,6 +37,10 @@ public enum ModuleType {
                 return OceanSchedule;
             case "shipping-instruction":
                 return ShippingInstruction;
+            case "network":
+                return Network;
+            case "pipeline":
+                return Pipeline;
             default:
                 throw new IllegalArgumentException("No Module found for code:" + code);
         }
