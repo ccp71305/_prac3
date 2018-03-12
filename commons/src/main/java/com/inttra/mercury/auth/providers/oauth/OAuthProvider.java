@@ -82,9 +82,17 @@ public class OAuthProvider {
         }
     }
 
-    public <T extends InttraPrincipal> T getInttraPrincipal(String accessToken, Class<T> clazz) {
+    public <T extends InttraPrincipal> T getInttraPrincipal(String accessToken, Class<T> clazz, String oboCompanyId, String oboModule) {
         WebTarget webResource = jerseyClient.target(inttraPrincipalURL);
         Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("Authorization", accessToken);
+
+        if (!Strings.isNullOrEmpty(oboCompanyId) && !Strings.isNullOrEmpty(oboModule)) {
+            invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE)
+                    .header("Authorization", accessToken)
+                    .header("oboCompanyId", oboCompanyId)
+                    .header("oboModule", oboModule);
+        }
+
         Response response = invocationBuilder.get();
 
         if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {

@@ -8,7 +8,9 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.*;
+import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.clients.providers.inttra.ClientService;
+import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.providers.inttra.UserService;
@@ -32,6 +34,7 @@ import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * {@inheritDoc}
@@ -43,12 +46,14 @@ import java.util.Optional;
 @Slf4j
 public class AuthResource {
 
+    public static final String OBO_CLIENT_TYPE = "OBO_CLIENT";
     private static final String CLIENT_CREDENTIALS = "client_credentials";
     private static final String SESSION_KEY = "session_key";
     private static final String PASSWORD = "password";
 
     private static final String USER_RESPONSE_TYPE_SIMPLE = "simple";
     private static final String ONE_TIME_USE = "OneTimeUse";
+    public static final String OBO_ADMIN_ROLE = "OBO_ADMIN";
 
     private final List<PartnerDetail> partnerDetails;
     private final ClientService clientService;
@@ -57,9 +62,10 @@ public class AuthResource {
     private final OktaAuthenticator oktaAuthenticator;
     private final EntitlementsService entitlementsService;
     private final UserService userService;
+    private final RolesDao rolesDao;
 
     @Inject
-    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientService clientService, TokenService tokenService, PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator, EntitlementsService entitlementsService, UserService userService) {
+    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientService clientService, TokenService tokenService, PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator, EntitlementsService entitlementsService, UserService userService, RolesDao rolesDao) {
         this.clientService = clientService;
         this.tokenService = tokenService;
         this.ptuiAuthenticator = ptuiAuthenticator;
@@ -67,6 +73,7 @@ public class AuthResource {
         this.entitlementsService = entitlementsService;
         this.userService = userService;
         this.partnerDetails = applicationConfiguration.getPartnerDetails();
+        this.rolesDao = rolesDao;
     }
 
     @GET
@@ -76,14 +83,23 @@ public class AuthResource {
                               @HeaderParam("username") String username,
                               @HeaderParam("password") String password,
                               @NotNull @HeaderParam("grant_type") String grant_type,
-                              @HeaderParam("code") String code){
+                              @HeaderParam("code") String code) {
         switch (grant_type) {
             case CLIENT_CREDENTIALS: {
                 Client client = clientService.validateCredentials(client_id, client_secret, grant_type);
-                Token token = tokenService.generateToken(client, CLIENT_CREDENTIALS, null);
-                if (client.getRoles() != null) {
-                    token.setScope(Joiner.on(" ").join(client.getRoles()) + " " + Joiner.on(" ").join(client.getEntitlements()));
+
+                if (client == null) {
+                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
+
+                Token token = tokenService.generateToken(client, CLIENT_CREDENTIALS, null);
+
+                if (client.getRoles() != null && client.getEntitlements() != null) {
+                    token.setScope(Joiner.on(" ").join(client.getRoles()) + " " + Joiner.on(" ").join(client.getEntitlements()));
+                } else {
+                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                }
+
                 return token;
             }
             case SESSION_KEY: {
@@ -109,7 +125,6 @@ public class AuthResource {
         }
 
         clientService.validateCredentials(authRequest.getClientId(), authRequest.getClientSecret(), PASSWORD);
-
         User user = oktaAuthenticator.loginUser(authRequest.getUsername(), authRequest.getPassword());
 
         User inttraUser = userService.getUser(user.getLoginName());
@@ -134,10 +149,29 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/principal")
-    public InttraPrincipal getPrincipal(@HeaderParam("Authorization") String access_token) {
+    public InttraPrincipal getPrincipal(@HeaderParam("Authorization") String access_token,
+                                        @HeaderParam("oboCompanyId") String oboInttraCompanyId,
+                                        @HeaderParam("oboModule") String oboModule) {
         Token token = tokenService.validateToken(access_token);
         if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-            return clientService.getClient(token.getClientId());
+            Client client = clientService.getClient(token.getClientId());
+
+            if (!Strings.isNullOrEmpty(oboInttraCompanyId) && !Strings.isNullOrEmpty(oboModule) && client.getRoles().contains(OBO_ADMIN_ROLE)) {
+                List<Entitlement> entitlementsForOBOCompany = entitlementsService.getEntitlements(oboInttraCompanyId);
+                if (entitlementsForOBOCompany != null && entitlementsForOBOCompany.stream().anyMatch(entitlement -> entitlement.getModule().equals(oboModule))) {
+                    int networkParticipantId = entitlementsForOBOCompany.get(0).getNetworkParticipantId();
+                    Set<String> rolesForModule = rolesDao.getRolesForModule(oboModule);
+                        return Client.builder().companyId(Integer.parseInt(oboInttraCompanyId))
+                            .networkParticipantId(networkParticipantId)
+                            .clientType(OBO_CLIENT_TYPE)
+                            .roles(rolesForModule)
+                            .build();
+                } else {
+                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                }
+            } else {
+                return client;
+            }
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
             return userService.getUser(token.getUserId());
         } else {

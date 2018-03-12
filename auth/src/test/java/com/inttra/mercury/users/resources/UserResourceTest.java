@@ -1,7 +1,7 @@
 package com.inttra.mercury.users.resources;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -9,7 +9,6 @@ import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
-import com.inttra.mercury.users.resources.UserResource;
 import com.inttra.mercury.utils.email.EmailValidator;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;

@@ -70,12 +70,15 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
 
         String authToken = containerRequestContext.getHeaderString("Authorization");
+        String oboCompanyId = containerRequestContext.getHeaderString("oboCompanyId");
+        String oboModule = containerRequestContext.getHeaderString("oboModule");
+
         if (!Strings.isNullOrEmpty(authToken)) {
             Token token = oAuthProvider.validateToken(authToken, rootPath);
             if (token != null) {
                 if (!("/network/auth/validate-user".equals(path) || "/network/auth/principal".equals(path)
                         || ("/auth/validate-user".equals(path) || "/auth/principal".equals(path)))) {
-                    containerRequestContext.setSecurityContext(createPrincipalContext(authToken, token, path));
+                    containerRequestContext.setSecurityContext(createPrincipalContext(authToken, token, path, oboCompanyId, oboModule));
                 }
             } else {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -116,13 +119,13 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         return false;
     }
 
-    private SecurityContext createPrincipalContext(String authToken, Token token, String path) {
+    private SecurityContext createPrincipalContext(String authToken, Token token, String path, String oboCompanyId, String oboModule) {
         if (token.getGrantType().equals(SESSION_KEY)) {
             return createSecurityContext(oAuthProvider.getUserInfo(authToken));
         } else if (token.getGrantType().equals(RESOURCE_OWNER)) {
-            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, User.class));
+            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, User.class, oboCompanyId, oboModule));
         } else if (token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, Client.class));
+            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, Client.class, oboCompanyId, oboModule));
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
