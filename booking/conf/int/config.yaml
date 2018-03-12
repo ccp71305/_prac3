@@ -107,5 +107,5 @@ enableSwaggerUI: true
 
 appianWayConfig:
   s3WorkSpaceLocation: inttra-int-workspace
-  transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_inbound
+  transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_transformer_inbound
 

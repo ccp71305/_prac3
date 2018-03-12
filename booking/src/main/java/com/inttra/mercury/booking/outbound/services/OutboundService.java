@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.outbound.services;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
@@ -60,8 +62,10 @@ public class OutboundService {
             enrichmentService.contractEnrichment(copyOfContract,enrichedAttributes,subscription.getParticipantId());
             log.info("enrichment completed for participantId : " + String.valueOf(subscription.getParticipantId()));
 
+            // ContextCode
+            String contextCode = getContextCodeForTransformer(inputContract);
             // send to transformer
-            transformerService.sendToTransformer(copyOfContract,subscription.getEDIActions());
+            transformerService.sendToTransformer(copyOfContract,subscription.getEDIActions(),contextCode);
             log.info("Send to transformer (if any).");
 
             // send to email.
@@ -72,6 +76,11 @@ public class OutboundService {
         log.info("send to transformer");
 
 
+    }
+
+
+    private String getContextCodeForTransformer(Contract contract){
+        return (contract instanceof BookingRequestContract || contract instanceof CancelMessage) ? "requestBooking" : "confirmBooking" ;
     }
 
 

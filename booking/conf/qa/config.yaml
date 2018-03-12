@@ -107,5 +107,5 @@ elasticsearchConfig:
 
 appianWayConfig:
   s3WorkSpaceLocation: inttra2-qa-workspace
-  transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_inbound
+  transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_transformer_inbound
 

@@ -27,7 +27,7 @@ public class TransformerService {
         this.componentName = "BookingApp"; // Todo: Remove harcoding.
     }
 
-    public void sendToTransformer(Contract contract, List<SubscriptionAction> tranformerEDIActions){
+    public void sendToTransformer(Contract contract, List<SubscriptionAction> tranformerEDIActions,String contextCode){
 
         if(tranformerEDIActions.size() > 0) {
             log.info("send to transformer started.");
@@ -48,6 +48,7 @@ public class TransformerService {
                     s3BucketName,
                     workspaceFileName,
                     sqsUrl,
+                    contextCode,
                     subscriptionEDIAction));
         }
         else{
@@ -61,6 +62,7 @@ public class TransformerService {
                            String s3BucketName,
                            String workspaceFileName,
                            String sqsUrl,
+                           String contextCode,
                            SubscriptionAction subscriptionAction){
 
         try {
@@ -71,6 +73,7 @@ public class TransformerService {
                 workspaceFileName,
                 componentName,
                 LocalDateTime.now(Clock.systemUTC()))
+                .addProjections(MetaData.Projection.CONTEXT_CODE, contextCode)
                 .addProjections(MetaData.Projection.TARGET_ID, String.valueOf(subscriptionAction.getTargetId()))
                 .addProjections(MetaData.Projection.TARGET_TYPE, subscriptionAction.getTargetType());
 
