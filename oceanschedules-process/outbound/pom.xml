@@ -30,6 +30,7 @@
         <sonar.java.source>1.8</sonar.java.source>
         <sonar.jacoco.reportPaths>target/test-reports/jacoco.exec</sonar.jacoco.reportPaths>
         <jacoco.instruction.percentage>0.20</jacoco.instruction.percentage>
+        <jacoco.branch.percentage>0.20</jacoco.branch.percentage>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
     </properties>
@@ -310,6 +311,11 @@
                                             <counter>INSTRUCTION</counter>
                                             <value>COVEREDRATIO</value>
                                             <minimum>${jacoco.instruction.percentage}</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${jacoco.branch.percentage}</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
