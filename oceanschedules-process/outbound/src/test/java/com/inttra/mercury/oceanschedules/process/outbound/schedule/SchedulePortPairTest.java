@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.outbound.schedule;
 
-import java.time.ZonedDateTime;
+import java.time.LocalDateTime;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Test;
@@ -117,7 +117,7 @@ public class SchedulePortPairTest {
     public void testSetDepartureDateSuccess() {
         System.out.println("testSetDepartureDateSuccess");
         SchedulePortPair schedulePortPair = new SchedulePortPair();
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         schedulePortPair.setDepartureDate(currentTime);
         Assert.assertEquals(currentTime, schedulePortPair.getDepartureDate());
     }
@@ -139,7 +139,7 @@ public class SchedulePortPairTest {
     public void testSetArrivalDateSuccess() {
         System.out.println("testSetArrivalDateSuccess");
         SchedulePortPair schedulePortPair = new SchedulePortPair();
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         schedulePortPair.setArrivalDate(currentTime);
         Assert.assertEquals(currentTime, schedulePortPair.getArrivalDate());
     }

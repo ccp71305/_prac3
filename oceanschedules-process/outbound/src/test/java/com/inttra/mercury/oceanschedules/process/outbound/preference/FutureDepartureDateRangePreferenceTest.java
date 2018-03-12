@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
-import java.time.ZonedDateTime;
+import java.time.LocalDateTime;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Test;
@@ -45,7 +45,7 @@ public class FutureDepartureDateRangePreferenceTest {
     @Test(expected = NullPointerException.class)
     public void testFutureDepartureDateRangePreferenceWeeksOutNotSetNullPortPair() {
         System.out.println("testFutureDepartureDateRangePreferenceWeeksOutNotSetNullPortPair");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         scheduleExportSummary.setScheduleProcessingStartTime(currentTime);
         FutureDepartureDateRangePreference futureDepartureDateRangePreference = new FutureDepartureDateRangePreference(scheduleExportSummary);
@@ -59,7 +59,7 @@ public class FutureDepartureDateRangePreferenceTest {
     @Test()
     public void testFutureDepartureDateRangePreferenceWeeksOutNotSetFutureDepartureDate() {
         System.out.println("testFutureDepartureDateRangePreferenceWeeksOutNotSetFutureDepartureDate");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         scheduleExportSummary.setScheduleProcessingStartTime(currentTime);
         SchedulePortPair schedulePortPair = new SchedulePortPair();
@@ -89,7 +89,7 @@ public class FutureDepartureDateRangePreferenceTest {
     @Test()
     public void testFutureDepartureDateRangePreferenceWeeksOutEarlierThanDepartureDate() {
         System.out.println("testFutureDepartureDateRangePreferenceWeeksOutEarlierThanDepartureDate");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         scheduleExportSummary.setScheduleProcessingStartTime(currentTime);
         scheduleExportSummary.setFutureDepartureDateWeeksOut(4);
@@ -108,7 +108,7 @@ public class FutureDepartureDateRangePreferenceTest {
     @Test()
     public void testFutureDepartureDateRangePreferenceWeeksOutLaterThanDepartureDate() {
         System.out.println("testFutureDepartureDateRangePreferenceWeeksOutLaterThanDepartureDate");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         scheduleExportSummary.setScheduleProcessingStartTime(currentTime);
         scheduleExportSummary.setFutureDepartureDateWeeksOut(4);
@@ -127,7 +127,7 @@ public class FutureDepartureDateRangePreferenceTest {
     @Test()
     public void testFutureDepartureDateRangePreferenceWeeksOutLaterWithPastDepartureDate() {
         System.out.println("testFutureDepartureDateRangePreferenceWeeksOutLaterWithPastDepartureDate");
-        ZonedDateTime currentTime = ZonedDateTime.now();
+        LocalDateTime currentTime = LocalDateTime.now();
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
         scheduleExportSummary.setScheduleProcessingStartTime(currentTime);
         scheduleExportSummary.setFutureDepartureDateWeeksOut(4);
