@@ -196,6 +196,28 @@ public class ScheduleExportSummaryTest {
     }
 
     /**
+     * Test of getAcceptOnlyShortenedScheduleIds method, of class ScheduleExportSummary.
+     */
+    @Test
+    public void testGetAcceptOnlyShortenedScheduleIds() {
+        System.out.println("testGetAcceptOnlyShortenedScheduleIds");
+        LocalDateTime currentTime = LocalDateTime.now();
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true, true);
+        Assert.assertTrue(summary.getAcceptOnlyShortenedScheduleIds());
+    }
+
+    /**
+     * Test of setAcceptOnlyShortenedScheduleIds method, of class ScheduleExportSummary.
+     */
+    @Test
+    public void testSetAcceptOnlyShortenedScheduleIds() {
+        System.out.println("testSetAcceptOnlyShortenedScheduleIds");
+        ScheduleExportSummary summary = new ScheduleExportSummary();
+        summary.setAcceptOnlyShortenedScheduleIds(true);
+        Assert.assertTrue(summary.getAcceptSingleVoyageNumber());
+    }
+
+    /**
      * Test of getMessages method, of class ScheduleExportSummary.
      */
     @Test
