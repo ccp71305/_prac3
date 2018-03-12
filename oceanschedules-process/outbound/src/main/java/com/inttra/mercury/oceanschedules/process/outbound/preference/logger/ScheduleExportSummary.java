@@ -106,7 +106,7 @@ public class ScheduleExportSummary {
     }
 
     public void addMessage(String message) {
-        if (StringUtils.isBlank(message)) {
+        if (!StringUtils.isBlank(message)) {
             messages.add(message);
         }
     }
