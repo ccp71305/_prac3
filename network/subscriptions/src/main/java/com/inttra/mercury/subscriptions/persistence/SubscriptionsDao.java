@@ -17,8 +17,6 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
             DynamoRepositoryConfig
                 .builder()
                 .domainType(Subscription.class)
-                .isFindAllUnpaginatedScanEnabled(true)
-                .isCountUnpaginatedScanEnabled(true)
                 .build()
         );
     }
