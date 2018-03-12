@@ -214,7 +214,7 @@ public class ScheduleExportSummaryTest {
         System.out.println("testSetAcceptOnlyShortenedScheduleIds");
         ScheduleExportSummary summary = new ScheduleExportSummary();
         summary.setAcceptOnlyShortenedScheduleIds(true);
-        Assert.assertTrue(summary.getAcceptSingleVoyageNumber());
+        Assert.assertTrue(summary.getAcceptOnlyShortenedScheduleIds());
     }
 
     /**
