@@ -76,6 +76,15 @@ public class ValidationError {
   private String locationDateType;
 
   @JsonIgnore
+  private String datevalue;
+
+  @JsonIgnore
+  private Integer transportsequenceNo;
+
+  @JsonIgnore
+  private String transportstage;
+
+  @JsonIgnore
   private String identifierValue;
 
   @JsonIgnore
@@ -175,7 +184,13 @@ public class ValidationError {
                 "rule",
                 rule,
                 "locationDateType",
-                locationDateType),
+                locationDateType,
+                "datevalue",
+                datevalue,
+                "transportsequenceNo",
+                transportsequenceNo,
+                "transportstage",
+                transportstage),
             context.getLocale());
   }
 }

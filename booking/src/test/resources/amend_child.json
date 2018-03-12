@@ -384,7 +384,7 @@
     "startLocation": {
       "locationDate": {
         "dateValue": "20180104",
-        "dateFormat": "CCYYMMDDHHMMSS",
+        "dateFormat": "CCYYMMDD",
         "type": "EstimatedDepartureDate"
       },
       "identifierType": "UNLOC",
@@ -401,8 +401,8 @@
     "endLocation": {
       "locationDate": {
         "dateValue": "20180104",
-        "dateFormat": "CCYYMMDDHHMMSS",
-        "type": "EstimatedDepartureDate"
+        "dateFormat": "CCYYMMDD",
+        "type": "EstimatedArrivalDate"
       },
       "identifierType": "UNLOC",
       "identifierValue": "IDENTIFIERVALUE_DFDpXp5L",
@@ -450,8 +450,8 @@
     "endLocation": {
       "locationDate": {
         "dateValue": "20180104",
-        "dateFormat": "CCYYMMDDHHMMSS",
-        "type": "EstimatedDepartureDate"
+        "dateFormat": "CCYYMMDD",
+        "type": "EstimatedArrivalDate"
       },
       "identifierType": "UNLOC",
       "identifierValue": "IDENTIFIERVALUE_eKMhUR",
