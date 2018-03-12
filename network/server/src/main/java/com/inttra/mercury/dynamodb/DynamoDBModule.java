@@ -1,4 +1,4 @@
-package com.inttra.mercury.dynamo.module;
+package com.inttra.mercury.dynamodb;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
@@ -6,6 +6,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.google.inject.AbstractModule;
+import com.inttra.mercury.NetworkServicesConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import io.dropwizard.setup.Environment;
 
@@ -13,10 +14,10 @@ import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfi
 
 public class DynamoDBModule extends AbstractModule {
 
-    private final ApplicationConfiguration config;
+    private final NetworkServicesConfig config;
     private final Environment environment;
 
-    public DynamoDBModule(ApplicationConfiguration config, Environment environment) {
+    public DynamoDBModule(NetworkServicesConfig config, Environment environment) {
         this.config = config;
         this.environment = environment;
     }
