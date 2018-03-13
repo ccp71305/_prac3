@@ -94,7 +94,7 @@ public class ValidationError {
   private String systemdate;
 
   @JsonIgnore
-  private Integer transportsequenceNo;
+  private String transportsequenceNo;
 
   @JsonIgnore
   private String transportstage;
