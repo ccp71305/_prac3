@@ -94,7 +94,7 @@ public class TransformerService {
     private void sendToS3(String s3BucketName,String workspaceFileName,Contract contract){
 
         try {
-            final String content = Json.toJsonStringPretty(contract);
+            final String content = Json.toJsonString(contract);
             awsSupport.putObjectToS3(s3BucketName, workspaceFileName, content);
         }
         catch (Exception ex){
