@@ -38,8 +38,7 @@ public class ContainerTypeResource {
                                                  @QueryParam("groupCode") String groupCode,
                                                  @QueryParam("typeCategory") String typeCategory,
                                                  @QueryParam("description") String description,
-                                                 @QueryParam("displayFlag") boolean displayFlag,
-                                                 @QueryParam("statusCode") Status statusCode) {
-        return containerTypeDao.getContainerTypes(typeCode, groupCode, typeCategory, description, displayFlag, statusCode);
+                                                 @QueryParam("displayFlag") boolean displayFlag) {
+        return containerTypeDao.getContainerTypes(typeCode, groupCode, typeCategory, description, displayFlag);
     }
 }
