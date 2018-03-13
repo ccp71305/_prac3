@@ -3,6 +3,8 @@ package com.inttra.mercury.booking.outbound.services;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.sqs.model.SendMessageResult;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.common.messaging.SQSClient;
+import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -41,24 +43,22 @@ public class TransformerServiceTest {
       appianWayConfig.setTransformerSQSUrl(TestSupport.genRandomString("SQS_URL_"));
       Mockito.when(bookingConfig.getAppianWayConfig()).thenReturn(appianWayConfig);
 
-      AWSSupport awsSupport = Mockito.mock(AWSSupport.class);
+      SQSClient sqsClient = Mockito.mock(SQSClient.class);
+      S3WorkspaceService s3Service = Mockito.mock(S3WorkspaceService.class);
       PutObjectResult putObjectResult = new PutObjectResult();
       SendMessageResult sendMessageResult = new SendMessageResult();
 
-      Mockito.when(
-          awsSupport.putObjectToS3(Mockito.anyString(), Mockito.anyString(), Mockito.anyString()))
+      Mockito.when(s3Service.putObject(Mockito.anyString(), Mockito.anyString(), Mockito.anyString()))
           .thenReturn(putObjectResult);
-      Mockito.when(awsSupport.sendMessageToSQS(Mockito.anyString(), Mockito.anyString()))
-          .thenReturn(sendMessageResult);
+      Mockito.doNothing().when(sqsClient).sendMessage(Mockito.anyString(), Mockito.anyString());
 
-      TransformerService transformerService =
-          new TransformerService(bookingConfig, awsSupport);
+      TransformerService transformerService = new TransformerService(bookingConfig, sqsClient, s3Service);
       String contextCode = "requestBooking";
       transformerService.sendToTransformer(bookingRequestContract, tranformerActions,contextCode);
 
-      Mockito.verify(awsSupport).sendMessageToSQS(Mockito.anyString(), Mockito.anyString());
-      Mockito.verify(awsSupport)
-          .putObjectToS3(Mockito.anyString(), Mockito.anyString(), Mockito.anyString());
-      Mockito.verifyNoMoreInteractions(awsSupport);
+      Mockito.verify(sqsClient).sendMessage(Mockito.anyString(), Mockito.anyString());
+      Mockito.verify(s3Service).putObject(Mockito.anyString(), Mockito.anyString(), Mockito.anyString());
+      Mockito.verifyNoMoreInteractions(sqsClient);
+      Mockito.verifyNoMoreInteractions(s3Service);
   }
 }
