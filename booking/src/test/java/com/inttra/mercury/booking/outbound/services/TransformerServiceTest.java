@@ -12,7 +12,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateTy
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionAction;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
-import com.inttra.mercury.booking.util.AWSSupport;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
