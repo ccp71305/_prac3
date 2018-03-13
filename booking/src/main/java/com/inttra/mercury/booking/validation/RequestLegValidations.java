@@ -147,7 +147,8 @@ public class RequestLegValidations {
                 locationIdentifierValue = Optional.of(location).map(TransportLocation::getIdentifierValue).orElse(null);
 
 
-                if (locationType.equals(LocationType.PlaceOfDischarge) && locationDateType.equals(LocationDateType.EstimatedArrivalDate)
+                if (locationType != null && locationDateType != null && locationType.equals(LocationType.PlaceOfDischarge)
+                        && locationDateType.equals(LocationDateType.EstimatedArrivalDate)
                         && locationIdentifierValue == null) {
                     errors.add(ValidationError.builder(messages, ERROR_200117)
                             .datevalue(locationDateValue == null ? "" : locationDateValue)
@@ -155,7 +156,8 @@ public class RequestLegValidations {
                             .build());
                 }
 
-                if (locationType.equals(LocationType.PlaceOfLoad) && locationDateType.equals(LocationDateType.EstimatedDepartureDate)
+                if (locationType != null && locationDateType != null && locationType.equals(LocationType.PlaceOfLoad)
+                        && locationDateType.equals(LocationDateType.EstimatedDepartureDate)
                         && locationIdentifierValue == null) {
                     errors.add(ValidationError.builder(messages, ERROR_200767)
                             .datevalue(locationDateValue)
@@ -163,31 +165,28 @@ public class RequestLegValidations {
                             .build());
                 }
 
-                if (locationDateValue != null && locationType.equals(LocationDateType.EstimatedArrivalDate)) {
+                if (locationDateValue != null && locationDateType != null) {
                     LocalDate today = LocalDate.now();
-                    String arrivalDateString = locationDateValue;
-                    LocalDate arrivalDate = location.getLocationDate().getDateFormat().toLocalDateTime(arrivalDateString).toLocalDate();
-                    if ( ChronoUnit.DAYS.between(arrivalDate,today) > 400) {
-                        errors.add(ValidationError.builder(messages,ERROR_200116)
-                                .datevalue(arrivalDateString)
-                                .placeOfDischarge(locationIdentifierValue == null ? "" : locationIdentifierValue)
-                                .transportstage(stageType == null ? "" : stageType.getDescription())
-                                .systemdate(today.toString())
-                                .build());
-                    }
-                }
+                    DateFormat dateFormat = DateFormat.CCYYMMDD;
+                    LocalDate localDate = dateFormat.toLocalDateTime(locationDateValue.length() > 8 ? locationDateValue.substring(0,8) : locationDateValue).toLocalDate();
 
-                if (locationDateValue != null && locationType.equals(LocationDateType.EstimatedDepartureDate)) {
-                    LocalDate today = LocalDate.now();
-                    String departureDateString = locationDateValue;
-                    LocalDate departureDate = location.getLocationDate().getDateFormat().toLocalDateTime(departureDateString).toLocalDate();
-                    if (ChronoUnit.DAYS.between(departureDate, today) > 400) {
-                        errors.add(ValidationError.builder(messages, ERROR_200107)
-                                .datevalue(departureDateString)
-                                .placeOfLoad(locationIdentifierValue == null ? "" : locationIdentifierValue)
-                                .transportstage(stageType == null ? "" : stageType.getDescription())
-                                .systemdate(today.toString())
-                                .build());
+                    if ( localDate != null && ChronoUnit.DAYS.between(localDate,today) > 400) {
+                        if (locationDateType.equals(LocationDateType.EstimatedArrivalDate)) {
+                            errors.add(ValidationError.builder(messages, ERROR_200116)
+                                    .datevalue(locationDateValue)
+                                    .placeOfDischarge(locationIdentifierValue == null ? "" : locationIdentifierValue)
+                                    .transportstage(stageType == null ? "" : stageType.getDescription())
+                                    .systemdate(today.toString())
+                                    .build());
+                        }
+                        if (locationDateType.equals(LocationDateType.EstimatedDepartureDate)) {
+                            errors.add(ValidationError.builder(messages, ERROR_200107)
+                                    .datevalue(locationDateValue)
+                                    .placeOfLoad(locationIdentifierValue == null ? "" : locationIdentifierValue)
+                                    .transportstage(stageType == null ? "" : stageType.getDescription())
+                                    .systemdate(today.toString())
+                                    .build());
+                        }
                     }
                 }
             }

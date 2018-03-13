@@ -174,6 +174,7 @@ public class RequestLegValidationsTest {
       LocationDate locationDate = new LocationDate();
       locationDate.setType(LocationDateType.EstimatedArrivalDate);
       locationDate.setDateValue("20160101");
+      locationDate.setDateFormat(DateFormat.CCYYMMDD);
       TransportLocation transportLocation = new TransportLocation();
       transportLocation.setLocationDate(locationDate);
       BRLeg brLeg = new BRLeg();
