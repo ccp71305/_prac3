@@ -19,7 +19,7 @@ import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfi
 public abstract class AbstractDynamoCommand extends ConfiguredCommand<NetworkServicesConfig> {
 
     public AbstractDynamoCommand() {
-        super("dynamo-create", "Create's Dynamo Network-services tables.");
+        super("dynamo-create", "Create dynamo network-services tables.");
     }
 
     protected void execute(Command command, NetworkServicesConfig config) throws InterruptedException {
