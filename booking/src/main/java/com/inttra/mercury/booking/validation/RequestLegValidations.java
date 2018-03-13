@@ -160,8 +160,8 @@ public class RequestLegValidations {
                         && locationDateType.equals(LocationDateType.EstimatedDepartureDate)
                         && locationIdentifierValue == null) {
                     errors.add(ValidationError.builder(messages, ERROR_200767)
-                            .datevalue(locationDateValue)
-                            .transportstage(stageType.getDescription())
+                            .datevalue(locationDateValue == null ? "" : locationDateValue)
+                            .transportstage(stageType == null ? "" : stageType.getDescription())
                             .build());
                 }
 
@@ -190,6 +190,7 @@ public class RequestLegValidations {
                     }
                 }
             }
+
             if (getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedArrivalDate) == 1
                     && getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedDepartureDate) == 1) {
                 TransportLocation arrivalLocation = Optional.of(transportLocationsPerLeg.stream()
@@ -200,17 +201,17 @@ public class RequestLegValidations {
                         .filter(p -> p.getLocationDate().getType().equals(LocationDateType.EstimatedDepartureDate))
                         .collect(Collectors.toList())
                         .get(0)).orElse(null);
-                String arrivalDateString = arrivalLocation.getLocationDate().getDateValue();
+                String arrivalDateString = Optional.of(arrivalLocation).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
                 LocalDate arrivalDate = arrivalLocation.getLocationDate().getDateFormat()
                         .toLocalDateTime(arrivalDateString).toLocalDate();
-                String departureDateString = departureLocation.getLocationDate().getDateValue();
+                String departureDateString = Optional.of(departureLocation).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
                 LocalDate departureDate = departureLocation.getLocationDate().getDateFormat()
-                        .toLocalDateTime(arrivalDateString).toLocalDate();
-                if ( ChronoUnit.DAYS.between(departureDate,arrivalDate) < 0) {
+                        .toLocalDateTime(departureDateString).toLocalDate();
+                if ( arrivalDate != null && departureDate != null && ChronoUnit.DAYS.between(departureDate,arrivalDate) < 0) {
                     errors.add(ValidationError.builder(messages,ERROR_200108)
                             .datevalue1(arrivalDateString)
-                            .placeOfDischarge(arrivalLocation.getIdentifierValue())
-                            .transportstage(stageType.getDescription())
+                            .placeOfDischarge(arrivalLocation.getIdentifierValue() == null ? "" : arrivalLocation.getIdentifierValue())
+                            .transportstage(stageType == null ? "" : stageType.getDescription())
                             .datevalue2(departureDateString)
                             .build());
                 }
