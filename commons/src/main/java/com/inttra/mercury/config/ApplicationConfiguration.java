@@ -83,5 +83,4 @@ public class ApplicationConfiguration extends Configuration {
     public void setPartnerDetails(List<PartnerDetail> partnerDetails) {
         this.partnerDetails = partnerDetails;
     }
-
 }

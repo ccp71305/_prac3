@@ -1,11 +1,27 @@
 package com.inttra.mercury.subscriptions.model;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.constraints.NotNull;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
+@DynamoDBDocument
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Action {
-    private int actionId;
-    private int subscriptionId;
-    private String targetType;
-    private int targetId;
+
+    @NotNull
+    @DynamoDBTypeConvertedEnum
+    private TargetType targetType;
+
+    @NotNull
+    @DynamoDBTypeConvertedEnum
+    private ActionType actionType;
+
 }
