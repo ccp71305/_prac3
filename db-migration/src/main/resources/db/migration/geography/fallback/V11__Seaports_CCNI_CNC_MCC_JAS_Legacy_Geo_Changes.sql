@@ -13,8 +13,6 @@ INSERT INTO `LocationFunction` (`locationReferenceId`, `functionCode`, `createdD
 
 INSERT INTO `LocationFunction` (`locationReferenceId`, `functionCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`, `active`) Values (221911, 'seaport', '2018-03-13 12:00:00', 'admin', '2018-03-13 12:00:00', 'admin', NULL);
 INSERT INTO `LocationFunction` (`locationReferenceId`, `functionCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`, `active`) Values (263453, 'seaport', '2018-03-13 12:00:00', 'admin', '2018-03-13 12:00:00', 'admin', NULL);
-INSERT INTO `LocationFunction` (`locationReferenceId`, `functionCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`, `active`) Values (265267, 'seaport', '2018-03-13 12:00:00', 'admin', '2018-03-13 12:00:00', 'admin', NULL);
-INSERT INTO `LocationFunction` (`locationReferenceId`, `functionCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`, `active`) Values (265932, 'seaport', '2018-03-13 12:00:00', 'admin', '2018-03-13 12:00:00', 'admin', NULL);
 
 -- New Location Identifier Association for Batam, Indonesia per JAS Request (3/13/2018)
 
