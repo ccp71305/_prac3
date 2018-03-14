@@ -47,8 +47,9 @@ public class RequestLegValidations {
 
     private void executeAllRulesPerLeg(Contract contract, List<ValidationError> errors) {
 
+        List<TransportLocation> transportLocationsPerLeg;
         for (TransportLeg transportLeg : contract.calcTrasnportLegs()) {
-            List<TransportLocation> transportLocationsPerLeg = new ArrayList<>();
+            transportLocationsPerLeg = new ArrayList<>();
             if (transportLeg.getStartLocation() != null) {
                 transportLocationsPerLeg.add(transportLeg.getStartLocation());
             }
