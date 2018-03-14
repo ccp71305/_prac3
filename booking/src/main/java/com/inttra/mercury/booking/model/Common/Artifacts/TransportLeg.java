@@ -10,6 +10,8 @@ public interface TransportLeg {
     public String getVesselName();
     
     public String getConveyanceNumber();
+
+    public String getSequenceNumber();
     
     public TransportLocation getStartLocation();
     

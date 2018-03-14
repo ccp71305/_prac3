@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -14,9 +15,11 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 
 @NoArgsConstructor
@@ -38,21 +41,29 @@ public class RequestLegValidations {
         if (contract == null || contract.calcTrasnportLegs() == null || contract.calcTrasnportLegs().isEmpty()) {
             return errors;
         }
-        checkDateTypeCountPerLeg(contract, errors);
-        checkTimeComponent(contract, errors);
+        executeAllRulesPerLeg(contract,errors);
         return errors;
     }
 
-    private void checkDateTypeCountPerLeg(Contract contract, List<ValidationError> errors) {
+    private void executeAllRulesPerLeg(Contract contract, List<ValidationError> errors) {
 
+        List<TransportLocation> transportLocationsPerLeg;
         for (TransportLeg transportLeg : contract.calcTrasnportLegs()) {
-            List<TransportLocation> transportLocationsPerLeg = new ArrayList<>();
+            transportLocationsPerLeg = new ArrayList<>();
             if (transportLeg.getStartLocation() != null) {
                 transportLocationsPerLeg.add(transportLeg.getStartLocation());
             }
             if (transportLeg.getEndLocation() != null) {
                 transportLocationsPerLeg.add(transportLeg.getEndLocation());
             }
+
+            checkDateTypeCountPerLeg(transportLocationsPerLeg,errors);
+            checkTimeComponent(transportLocationsPerLeg,transportLeg.getStage(),transportLeg.getSequenceNumber(),errors);
+            checkDateAndPortRules(transportLocationsPerLeg,transportLeg.getStage(),errors);
+        }
+    }
+
+    private void checkDateTypeCountPerLeg(List<TransportLocation> transportLocationsPerLeg, List<ValidationError> errors) {
 
             if (getLocationDateTypeCount(transportLocationsPerLeg, LocationDateType.EstimatedArrivalDate) > 1) {
                 errors.add(ValidationError.builder(messages, ERROR_215329)
@@ -65,106 +76,146 @@ public class RequestLegValidations {
                         .locationDateType(LocationDateType.EstimatedDepartureDate.getDescription())
                         .build());
             }
+    }
+
+    private void checkTimeComponent(List<TransportLocation> transportLocationsPerLeg,TransportStageType stageType, String sequenceNumber, List<ValidationError> errors) {
+            DateFormat locationDateFormat = null;
+            String locationDateValue = null;
+
+            for (TransportLocation location : transportLocationsPerLeg) {
+                locationDateFormat = Optional.of(location).map(TransportLocation::getLocationDate).map(LocationDate::getDateFormat).orElse(null);
+                locationDateValue = Optional.of(location).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
+
+                if (locationDateFormat != null && locationDateValue != null && !isValidDateTimeFormat(locationDateFormat.toString(), locationDateValue)) {
+                    errors.add(ValidationError.builder(messages, locationDateFormat.toString().equals("CCYYMMDD") ? ERROR_215051 : ERROR_215052)
+                            .locationDateType(location.getLocationDate().getType() == null ? "" : location.getLocationDate().getType().getDescription())
+                            .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
+                            .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
+                            .transportstage(stageType == null ? "" : stageType.getDescription())
+                            .datevalue(locationDateValue == null ? "" : locationDateValue)
+                            .build());
+                }
+            }
+    }
+
+    private boolean isValidDateTimeFormat(String format, String value) {
+        String parsedValue = null;
+        if (format.equals("CCYYMMDDHHMM")) {
+            try {
+                parsedValue = LocalDateTime.parse(value, DateTimeFormatter.ofPattern("uuuuMMddHHmm")).toString();
+            } catch (DateTimeException e) {
+                parsedValue = null;
+            }
         }
+        if (format.equals("CCYYMMDDHHMMSS")) {
+            try {
+                parsedValue = LocalDateTime.parse(value, DateTimeFormatter.ofPattern("uuuuMMddHHmmss")).toString();
+            } catch (DateTimeException e) {
+                parsedValue = null;
+            }
+        }
+        if (format.equals("CCYYMMDD")) {
+            try {
+                parsedValue = LocalDate.parse(value, DateTimeFormatter.ofPattern("uuuuMMdd")).toString();
+            } catch (DateTimeException e) {
+                parsedValue = null;
+            }
+        }
+        return parsedValue != null;
+    }
+
+    private void checkDateAndPortRules(List<TransportLocation> transportLocationsPerLeg,TransportStageType stageType, List<ValidationError> errors) {
+
+            LocationType locationType = null;
+            LocationDateType locationDateType = null;
+            String locationIdentifierValue = null;
+            String locationDateValue = null;
+
+            for (TransportLocation location : transportLocationsPerLeg) {
+
+                locationType = Optional.of(location).map(TransportLocation::getLocationType).orElse(null);
+                locationDateType = Optional.of(location).map(TransportLocation::getLocationDate).map(LocationDate::getType).orElse(null);
+                locationDateValue = Optional.of(location).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
+                locationIdentifierValue = Optional.of(location).map(TransportLocation::getIdentifierValue).orElse(null);
+
+
+                if (locationType != null && locationDateType != null && locationType.equals(LocationType.PlaceOfDischarge)
+                        && locationDateType.equals(LocationDateType.EstimatedArrivalDate)
+                        && locationIdentifierValue == null) {
+                    errors.add(ValidationError.builder(messages, ERROR_200117)
+                            .datevalue(locationDateValue == null ? "" : locationDateValue)
+                            .transportstage(stageType == null ? "" : stageType.getDescription())
+                            .build());
+                }
+
+                if (locationType != null && locationDateType != null && locationType.equals(LocationType.PlaceOfLoad)
+                        && locationDateType.equals(LocationDateType.EstimatedDepartureDate)
+                        && locationIdentifierValue == null) {
+                    errors.add(ValidationError.builder(messages, ERROR_200767)
+                            .datevalue(locationDateValue == null ? "" : locationDateValue)
+                            .transportstage(stageType == null ? "" : stageType.getDescription())
+                            .build());
+                }
+
+                if (locationDateValue != null && locationDateType != null) {
+                    LocalDate today = LocalDate.now();
+                    DateFormat dateFormat = DateFormat.CCYYMMDD;
+                    LocalDate localDate = dateFormat.toLocalDateTime(locationDateValue.length() > 8 ? locationDateValue.substring(0,8) : locationDateValue).toLocalDate();
+
+                    if ( localDate != null && ChronoUnit.DAYS.between(localDate,today) > 400) {
+                        if (locationDateType.equals(LocationDateType.EstimatedArrivalDate)) {
+                            errors.add(ValidationError.builder(messages, ERROR_200116)
+                                    .datevalue(locationDateValue)
+                                    .placeOfDischarge(locationIdentifierValue == null ? "" : locationIdentifierValue)
+                                    .transportstage(stageType == null ? "" : stageType.getDescription())
+                                    .systemdate(today.toString())
+                                    .build());
+                        }
+                        if (locationDateType.equals(LocationDateType.EstimatedDepartureDate)) {
+                            errors.add(ValidationError.builder(messages, ERROR_200107)
+                                    .datevalue(locationDateValue)
+                                    .placeOfLoad(locationIdentifierValue == null ? "" : locationIdentifierValue)
+                                    .transportstage(stageType == null ? "" : stageType.getDescription())
+                                    .systemdate(today.toString())
+                                    .build());
+                        }
+                    }
+                }
+            }
+
+            if (getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedArrivalDate) == 1
+                    && getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedDepartureDate) == 1) {
+                LocalDate arrivalDate = null;
+                LocalDate departureDate = null;
+                TransportLocation arrivalLocation = Optional.of(transportLocationsPerLeg.stream()
+                        .filter(p -> p.getLocationDate().getType().equals(LocationDateType.EstimatedArrivalDate))
+                        .collect(Collectors.toList())
+                        .get(0)).orElse(null);
+                TransportLocation departureLocation = Optional.of(transportLocationsPerLeg.stream()
+                        .filter(p -> p.getLocationDate().getType().equals(LocationDateType.EstimatedDepartureDate))
+                        .collect(Collectors.toList())
+                        .get(0)).orElse(null);
+                String arrivalDateString = Optional.of(arrivalLocation).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
+                if (arrivalDateString != null) {
+                    arrivalDate = DateFormat.CCYYMMDD.toLocalDateTime(arrivalDateString.length() > 8 ? arrivalDateString.substring(0, 8) : arrivalDateString).toLocalDate();
+                }
+                String departureDateString = Optional.of(departureLocation).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
+                if (departureDateString != null) {
+                    departureDate =  DateFormat.CCYYMMDD.toLocalDateTime(departureDateString.length() > 8 ? departureDateString.substring(0, 8) : departureDateString).toLocalDate();
+                }
+                if ( arrivalDate != null && departureDate != null && ChronoUnit.DAYS.between(departureDate,arrivalDate) < 0) {
+                    errors.add(ValidationError.builder(messages,ERROR_200108)
+                            .datevalue1(arrivalDateString)
+                            .placeOfDischarge(arrivalLocation.getIdentifierValue() == null ? "" : arrivalLocation.getIdentifierValue())
+                            .transportstage(stageType == null ? "" : stageType.getDescription())
+                            .datevalue2(departureDateString)
+                            .build());
+                }
+            }
     }
 
     private long getLocationDateTypeCount(List<TransportLocation> transportLocationsPerLeg, LocationDateType locationDateType) {
         return transportLocationsPerLeg.stream()
                 .filter(p -> p.getLocationDate().getType().equals(locationDateType)).count();
-    }
-
-    private void checkTimeComponent(Contract contract, List<ValidationError> errors) {
-        for (TransportLeg transportLeg : contract.calcTrasnportLegs()) {
-            TransportLocation startLocation = null;
-            TransportLocation endLocation = null;
-            TransportStageType stageType = null;
-            LocationType startLocationType = null;
-            LocationType endLocationType = null;
-            LocationDate startLocationDate = null;
-            LocationDate endLocationDate = null;
-            LocationDateType startLocationDateType = null;
-            LocationDateType endLocationDateType = null;
-            DateFormat startLocationDateFormat = null;
-            DateFormat endLocationDateFormat = null;
-            String startLocationDateValue = null;
-            String endLocationDateValue = null;
-            if (transportLeg != null) {
-                startLocation = Optional.of(transportLeg).map(TransportLeg::getStartLocation).orElse(null);
-                endLocation = Optional.of(transportLeg).map(TransportLeg::getEndLocation).orElse(null);
-                stageType = Optional.of(transportLeg).map(TransportLeg::getStage).orElse(null);
-            }
-            if (startLocation != null) {
-                startLocationType = Optional.of(startLocation).map(TransportLocation::getLocationType).orElse(null);
-                startLocationDate = Optional.of(startLocation).map(TransportLocation::getLocationDate).orElse(null);
-            }
-            if (endLocation != null) {
-                endLocationType = Optional.of(endLocation).map(TransportLocation::getLocationType).orElse(null);
-                endLocationDate = Optional.of(endLocation).map(TransportLocation::getLocationDate).orElse(null);
-            }
-            if (startLocationDate != null) {
-                startLocationDateType = Optional.of(startLocationDate).map(LocationDate::getType).orElse(null);
-                startLocationDateFormat = Optional.of(startLocationDate).map(LocationDate::getDateFormat).orElse(null);
-                startLocationDateValue = Optional.of(startLocationDate).map(LocationDate::getDateValue).orElse(null);
-            }
-
-            if (endLocationDate != null) {
-                endLocationDateType = Optional.of(endLocationDate).map(LocationDate::getType).orElse(null);
-                endLocationDateFormat = Optional.of(endLocationDate).map(LocationDate::getDateFormat).orElse(null);
-                endLocationDateValue = Optional.of(endLocationDate).map(LocationDate::getDateValue).orElse(null);
-            }
-
-            if (startLocation != null && startLocationDate != null
-                    && startLocationDateFormat != null && startLocationDateValue != null) {
-                if(!isValidDateTimeFormat(startLocation)) {
-                    errors.add(ValidationError.builder(messages,startLocationDateFormat.toString() == "CCYYMMDD" ? ERROR_215051 : ERROR_215052)
-                            .locationDateType(startLocationDateType == null ? "" : startLocationDateType.getDescription())
-                            .locationType(startLocationType == null ? "": startLocationType.getDescription())
-                            .transportsequenceNo(contract.calcTrasnportLegs().indexOf(transportLeg))
-                            .transportstage(stageType == null ? "" : stageType.getDescription())
-                            .datevalue(startLocationDateValue == null ? "" : startLocationDateValue)
-                            .build());
-                }
-            }
-            if (endLocation != null && endLocationDate != null
-                    && endLocationDateFormat != null && endLocationDateValue != null) {
-                if(!isValidDateTimeFormat(endLocation)) {
-                    errors.add(ValidationError.builder(messages,endLocationDateFormat.toString() == "CCYYMMDD" ? ERROR_215051 : ERROR_215052)
-                            .locationDateType(endLocationDateType == null ? "" : endLocationDateType.getDescription())
-                            .locationType(endLocationType == null ? "": endLocationType.getDescription())
-                            .transportsequenceNo(contract.calcTrasnportLegs().indexOf(transportLeg))
-                            .transportstage(stageType == null ? "" : stageType.getDescription())
-                            .datevalue(endLocationDateValue == null ? "" : endLocationDateValue)
-                            .build());
-                }
-            }
-        }
-    }
-
-    private boolean isValidDateTimeFormat(TransportLocation transportLocation) {
-        String parsedValue = null;
-        String format = transportLocation.getLocationDate().getDateFormat().toString();
-        String value =  transportLocation.getLocationDate().getDateValue();
-        if (format == "CCYYMMDDHHMM") {
-            try {
-                parsedValue = LocalDateTime.parse(value, DateTimeFormatter.ofPattern("uuuuMMddHHmm")).toString();
-                return true;
-            } catch (DateTimeException e) {
-            }
-        }
-        if (format == "CCYYMMDDHHMMSS") {
-            try {
-                parsedValue = LocalDateTime.parse(value, DateTimeFormatter.ofPattern("uuuuMMddHHmmss")).toString();
-                return true;
-            } catch (DateTimeException e) {
-            }
-        }
-        if (format == "CCYYMMDD") {
-            try {
-                parsedValue = LocalDate.parse(value, DateTimeFormatter.ofPattern("uuuuMMdd")).toString();
-                return true;
-            } catch (DateTimeException e) {
-            }
-        }
-        return parsedValue != null;
     }
 }
