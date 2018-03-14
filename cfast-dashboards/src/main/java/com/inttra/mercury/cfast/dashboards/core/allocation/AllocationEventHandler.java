@@ -6,27 +6,30 @@ import com.inttra.mercury.cfast.dashboards.core.events.StreamEventType;
 import com.inttra.mercury.cfast.dashboards.framework.AuditRemovePredicate;
 import com.inttra.mercury.cfast.dashboards.framework.AuditUpdatePredicate;
 import com.inttra.mercury.cfast.dashboards.framework.ConditionalFlatView;
+import com.inttra.mercury.cfast.dashboards.framework.Pipe;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 
-public class AllocationEventHandler extends ConditionalFlatView<String, LightAllocation> implements StreamEventHandler {
+import java.util.function.Function;
 
+public class AllocationEventHandler extends ConditionalFlatView<String, LightAllocation> implements StreamEventHandler {
+    private final Pipe<LightAllocation, LightAllocation> pipe;
     public AllocationEventHandler(Store<String, LightAllocation> store) {
         super(store, new AuditUpdatePredicate(), new AuditRemovePredicate());
+        pipe = new Pipe<>(Function.identity(), this);
     }
 
     public void handleEvent(BaseStreamEvent event) {
         StreamEventType type = event.getType();
         switch (type) {
             case ALLOCATION_ADDED:
-                add(((AllocationAddedEvent) event).getItem());
+                pipe.onAdd(((AllocationAddedEvent) event).getItem());
                 break;
             case ALLOCATION_UPDATED:
                 AllocationUpdatedEvent realEvent = (AllocationUpdatedEvent) event;
-                remove(realEvent.getOldItem());
-                update(realEvent.getNewItem());
+                pipe.onUpdate(realEvent.getOldItem(), realEvent.getNewItem());
                 break;
             case ALLOCATION_REMOVED:
-                remove(((AllocationRemovedEvent) event).getItem());
+                pipe.onRemove(((AllocationRemovedEvent) event).getItem());
                 break;
             default: break;
         }
