@@ -46,6 +46,7 @@ public class RequestLegValidations {
     }
 
     private void executeAllRulesPerLeg(Contract contract, List<ValidationError> errors) {
+
         for (TransportLeg transportLeg : contract.calcTrasnportLegs()) {
             List<TransportLocation> transportLocationsPerLeg = new ArrayList<>();
             if (transportLeg.getStartLocation() != null) {
@@ -77,9 +78,6 @@ public class RequestLegValidations {
     }
 
     private void checkTimeComponent(List<TransportLocation> transportLocationsPerLeg,TransportStageType stageType, String sequenceNumber, List<ValidationError> errors) {
-            LocationType locationType = null;
-            LocationDate locationDate = null;
-            LocationDateType locationDateType = null;
             DateFormat locationDateFormat = null;
             String locationDateValue = null;
 
@@ -87,46 +85,39 @@ public class RequestLegValidations {
                 locationDateFormat = Optional.of(location).map(TransportLocation::getLocationDate).map(LocationDate::getDateFormat).orElse(null);
                 locationDateValue = Optional.of(location).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
 
-                if (locationDateFormat != null && locationDateValue != null) {
-                    if(!isValidDateTimeFormat(location)) {
-                        errors.add(ValidationError.builder(messages,locationDateFormat.toString().equals("CCYYMMDD") ? ERROR_215051 : ERROR_215052)
-                                .locationDateType(location.getLocationDate().getType() == null ? "" : location.getLocationDate().getType().getDescription())
-                                .locationType(location.getLocationType() == null ? "": location.getLocationType().getDescription())
-                                .transportsequenceNo(sequenceNumber)
-                                .transportstage(stageType == null ? "" : stageType.getDescription())
-                                .datevalue(locationDateValue == null ? "" : locationDateValue)
-                                .build());
-                    }
+                if (locationDateFormat != null && locationDateValue != null && !isValidDateTimeFormat(locationDateFormat.toString(), locationDateValue)) {
+                    errors.add(ValidationError.builder(messages, locationDateFormat.toString().equals("CCYYMMDD") ? ERROR_215051 : ERROR_215052)
+                            .locationDateType(location.getLocationDate().getType() == null ? "" : location.getLocationDate().getType().getDescription())
+                            .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
+                            .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
+                            .transportstage(stageType == null ? "" : stageType.getDescription())
+                            .datevalue(locationDateValue == null ? "" : locationDateValue)
+                            .build());
                 }
             }
     }
 
-    private boolean isValidDateTimeFormat(TransportLocation transportLocation) {
+    private boolean isValidDateTimeFormat(String format, String value) {
         String parsedValue = null;
-        String format = transportLocation.getLocationDate().getDateFormat().toString();
-        String value =  transportLocation.getLocationDate().getDateValue();
         if (format.equals("CCYYMMDDHHMM")) {
             try {
                 parsedValue = LocalDateTime.parse(value, DateTimeFormatter.ofPattern("uuuuMMddHHmm")).toString();
-                return true;
             } catch (DateTimeException e) {
-                // To do - handle exceptions
+                parsedValue = null;
             }
         }
         if (format.equals("CCYYMMDDHHMMSS")) {
             try {
                 parsedValue = LocalDateTime.parse(value, DateTimeFormatter.ofPattern("uuuuMMddHHmmss")).toString();
-                return true;
             } catch (DateTimeException e) {
-                // To do - handle exceptions
+                parsedValue = null;
             }
         }
         if (format.equals("CCYYMMDD")) {
             try {
                 parsedValue = LocalDate.parse(value, DateTimeFormatter.ofPattern("uuuuMMdd")).toString();
-                return true;
             } catch (DateTimeException e) {
-                // To do - handle exceptions
+                parsedValue = null;
             }
         }
         return parsedValue != null;
@@ -193,6 +184,8 @@ public class RequestLegValidations {
 
             if (getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedArrivalDate) == 1
                     && getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedDepartureDate) == 1) {
+                LocalDate arrivalDate = null;
+                LocalDate departureDate = null;
                 TransportLocation arrivalLocation = Optional.of(transportLocationsPerLeg.stream()
                         .filter(p -> p.getLocationDate().getType().equals(LocationDateType.EstimatedArrivalDate))
                         .collect(Collectors.toList())
@@ -202,11 +195,13 @@ public class RequestLegValidations {
                         .collect(Collectors.toList())
                         .get(0)).orElse(null);
                 String arrivalDateString = Optional.of(arrivalLocation).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
-                LocalDate arrivalDate = arrivalLocation.getLocationDate().getDateFormat()
-                        .toLocalDateTime(arrivalDateString).toLocalDate();
+                if (arrivalDateString != null) {
+                    arrivalDate = DateFormat.CCYYMMDD.toLocalDateTime(arrivalDateString.length() > 8 ? arrivalDateString.substring(0, 8) : arrivalDateString).toLocalDate();
+                }
                 String departureDateString = Optional.of(departureLocation).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
-                LocalDate departureDate = departureLocation.getLocationDate().getDateFormat()
-                        .toLocalDateTime(departureDateString).toLocalDate();
+                if (departureDateString != null) {
+                    departureDate =  DateFormat.CCYYMMDD.toLocalDateTime(departureDateString.length() > 8 ? departureDateString.substring(0, 8) : departureDateString).toLocalDate();
+                }
                 if ( arrivalDate != null && departureDate != null && ChronoUnit.DAYS.between(departureDate,arrivalDate) < 0) {
                     errors.add(ValidationError.builder(messages,ERROR_200108)
                             .datevalue1(arrivalDateString)
