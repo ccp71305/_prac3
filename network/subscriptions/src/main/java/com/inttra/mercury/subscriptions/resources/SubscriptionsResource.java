@@ -41,27 +41,9 @@ public class SubscriptionsResource {
 
     @PUT
     @Timed
-    @Path("/{moduleType}/{inttraCompanyId}")
-    public Subscription createOrUpdate(
-        @PathParam("moduleType") @NotNull ModuleType moduleType,
-        @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
-        @QueryParam("contextCode") @NotNull ContextCode contextCode,
-        @QueryParam("targetType") @NotNull TargetType targetType,
-        @QueryParam("actionType") @NotNull ActionType actionType) {
+    public Subscription createOrUpdate(Subscription subscription) {
 
-        return subscriptionsService.createOrUpdate(inttraCompanyId, moduleType, contextCode, targetType, actionType);
-
-    }
-
-    @DELETE
-    @Timed
-    @Path("/{moduleType}/{inttraCompanyId}")
-    public void delete(
-        @PathParam("moduleType") @NotNull ModuleType moduleType,
-        @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
-        @QueryParam("contextCode") @NotNull ContextCode contextCode) {
-
-        subscriptionsService.deleteById(inttraCompanyId, moduleType, contextCode);
+        return subscriptionsService.createOrUpdate(subscription);
     }
 
     @GET
@@ -70,17 +52,10 @@ public class SubscriptionsResource {
     public Subscription getSubscription(
         @PathParam("moduleType") @NotNull ModuleType moduleType,
         @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
-        @QueryParam("contextCode") @NotNull ContextCode contextCode,
-        @QueryParam("targetType") Optional<TargetType> targetType) {
+        @QueryParam("contextCode") @NotNull ContextCode contextCode) {
 
-        if (targetType.isPresent()) {
-            return subscriptionsService.getFilteredSubscriptionByTargetType(inttraCompanyId, moduleType, contextCode, targetType.get())
-                .orElse(null);
-        } else {
-            return subscriptionsService.getSubscription(inttraCompanyId, moduleType, contextCode)
-                .orElse(null);
-        }
-
+        return subscriptionsService.findSubscriptionById(inttraCompanyId, moduleType, contextCode)
+            .orElse(null);
     }
 
     @GET
