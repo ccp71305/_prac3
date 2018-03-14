@@ -43,7 +43,9 @@ public class SubscriptionsService {
                 .moduleType(moduleType)
                 .contextCode(contextCode)
                 .build()
-            ).collect(Collectors.toList());
+            )
+            .distinct()
+            .collect(Collectors.toList());
         return subscriptionsDao.findAll(subscriptionIds);
     }
 
