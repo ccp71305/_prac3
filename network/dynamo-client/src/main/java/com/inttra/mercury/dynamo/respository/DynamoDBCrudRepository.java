@@ -8,8 +8,8 @@ import com.amazonaws.services.dynamodbv2.datamodeling.KeyPair;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.dynamo.respository.id.DynamoDBId;
-import com.inttra.mercury.dynamo.respository.id.WithDynamoHashAndSortKey;
-import com.inttra.mercury.dynamo.respository.id.WithDynamoHashKey;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
@@ -45,14 +45,14 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
 
     @Override
     public Optional<T> findOne(ID id) {
-        if (id instanceof WithDynamoHashAndSortKey) {
-            WithDynamoHashAndSortKey compositeId = (WithDynamoHashAndSortKey) id;
+        if (id instanceof DynamoHashAndSortKey) {
+            DynamoHashAndSortKey compositeId = (DynamoHashAndSortKey) id;
             return Optional.ofNullable(dynamoDBMapper.load(domainType, compositeId.getHashKey(), compositeId.getSortKey()));
-        } else if (id instanceof WithDynamoHashKey) {
-            WithDynamoHashKey hashKeyId = (WithDynamoHashKey) id;
+        } else if (id instanceof DynamoHashKey) {
+            DynamoHashKey hashKeyId = (DynamoHashKey) id;
             return Optional.ofNullable(dynamoDBMapper.load(domainType, hashKeyId.getHashKey()));
         } else {
-            throw new RuntimeException("Dynamo Domain should implements WithDynamoHashAndSortKey or WithDynamoHashKey interface");
+            throw new RuntimeException("Dynamo Domain should implements DynamoHashAndSortKey or DynamoHashKey interface");
         }
     }
 
@@ -61,13 +61,13 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         Map<Class<?>, List<KeyPair>> keyPairsMap = new HashMap<>();
         List<KeyPair> keyPairs = new ArrayList<>();
         for (ID id : ids) {
-            if (id instanceof WithDynamoHashAndSortKey) {
-                WithDynamoHashAndSortKey compositeId = (WithDynamoHashAndSortKey) id;
+            if (id instanceof DynamoHashAndSortKey) {
+                DynamoHashAndSortKey compositeId = (DynamoHashAndSortKey) id;
                 keyPairs.add(new KeyPair().withHashKey(
                     compositeId.getHashKey()).withRangeKey(
                     compositeId.getSortKey()));
-            } else if (id instanceof WithDynamoHashKey) {
-                WithDynamoHashKey hashKeyId = (WithDynamoHashKey) id;
+            } else if (id instanceof DynamoHashKey) {
+                DynamoHashKey hashKeyId = (DynamoHashKey) id;
                 keyPairs.add(new KeyPair().withHashKey(hashKeyId.getHashKey()));
             }
         }

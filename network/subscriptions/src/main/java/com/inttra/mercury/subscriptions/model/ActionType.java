@@ -5,11 +5,6 @@ import lombok.Getter;
 
 @AllArgsConstructor
 public enum ActionType {
-
-    EMAIL("email"),
-    EDI("edi");
-
-    @Getter
-    private String description;
-
+    EMAIL,
+    EDI;
 }
