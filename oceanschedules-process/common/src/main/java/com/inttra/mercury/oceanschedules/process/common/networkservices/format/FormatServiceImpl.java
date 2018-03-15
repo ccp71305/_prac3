@@ -38,7 +38,6 @@ public class FormatServiceImpl implements FormatService {
     @ExternalCall
     public Optional<Format> findFormat(String id) {
         return formatIdToFormatCache.getValue(id);
-        //return client.get(formatServiceDefinition.getUri() + "/" + id, null, Format.class);
     }
 
     private CacheLoader<String, Optional<Format>> createCacheLoaderForFormatIdToFormatCache() {
