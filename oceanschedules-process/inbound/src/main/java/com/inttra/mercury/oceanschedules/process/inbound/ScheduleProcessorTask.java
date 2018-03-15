@@ -6,12 +6,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -29,12 +32,15 @@ public class ScheduleProcessorTask {
     private final S3WorkspaceService s3WorkspaceService;
     private final JsonMapper jsonMapper;
     private final PortPairGenerator portPairGenerator;
+    private final FormatServiceImpl formatServiceImpl;
+    private String envelopeCode = null;
 
     @Inject
-    public ScheduleProcessorTask(S3WorkspaceService s3WorkspaceService, JsonMapper jsonMapper, PortPairGenerator portPairGenerator) {
+    public ScheduleProcessorTask(S3WorkspaceService s3WorkspaceService, JsonMapper jsonMapper, PortPairGenerator portPairGenerator, FormatServiceImpl formatServiceImpl) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.jsonMapper = jsonMapper;
         this.portPairGenerator = portPairGenerator;
+        this.formatServiceImpl = formatServiceImpl;
     }
 
     public boolean process(List<Message> messages) {
@@ -44,6 +50,11 @@ public class ScheduleProcessorTask {
                 MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
                 String bucketName = metaData.getBucket();
                 String fileName = metaData.getFileName();
+                String formatId = metaData.getProjections().getFormatId();
+                Optional<Format> formatOptional = formatServiceImpl.findFormat(formatId);
+                formatOptional.ifPresent((Format format) -> {
+                    envelopeCode = format.getEnvelopeCode();
+                });
                 String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                 List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString);
                 Set<Set<PortPairSchedule>> portPairSchedules = new HashSet<>();
