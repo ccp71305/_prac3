@@ -35,5 +35,4 @@ public class OceanSchedulesInboundProcessorApplication {
 
         startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
     }
-
 }

@@ -3,16 +3,14 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
-import com.google.inject.Injector;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import static com.inttra.mercury.oceanschedules.process.inbound.CanonicalScheduleEnricher.enrichCanonicalSchedule;
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.EdifactCanonicalPredicates.buildCanonicalScheduleValidator;
 import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.EdifactPortPredicates.buildPortValidator;
-import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.filterSchedules.filterCanonicalSchedules;
+import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.FilterSchedules.filterCanonicalSchedules;
 
 import java.io.IOException;
 import java.util.List;

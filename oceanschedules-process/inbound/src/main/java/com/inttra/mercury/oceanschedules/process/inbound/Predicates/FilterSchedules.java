@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
  * as per the business rules in the IG for
  * ocenaschedules inbound EDi
  */
-public class filterSchedules {
+public class FilterSchedules {
 
     public static List<CanonicalSchedule> filterCanonicalSchedules(List<CanonicalSchedule> canonicalSchedules, Predicate<CanonicalSchedule> canonicalPredicate, Predicate<Port> portPredicate) {
         return canonicalSchedules.stream()
