@@ -1,11 +1,18 @@
 package com.inttra.mercury.oceanschedules.process.inbound.models.ansi;
 
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.io.Serializable;
 import java.util.List;
 
 /*
  * This class represents an ANSI (X12) implmentation of a schedule (323 message)
  */
+@Getter
+@Setter
+@NoArgsConstructor
 public class AnsiSchedule implements Serializable {
     private String interchangeTimestamp;
     private String actionType;
