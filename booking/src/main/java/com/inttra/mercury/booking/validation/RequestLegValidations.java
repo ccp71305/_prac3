@@ -107,13 +107,6 @@ public class RequestLegValidations {
                 parsedValue = null;
             }
         }
-        if (format.equals("CCYYMMDDHHMMSS")) {
-            try {
-                parsedValue = LocalDateTime.parse(value, DateTimeFormatter.ofPattern("uuuuMMddHHmmss")).toString();
-            } catch (DateTimeException e) {
-                parsedValue = null;
-            }
-        }
         if (format.equals("CCYYMMDD")) {
             try {
                 parsedValue = LocalDate.parse(value, DateTimeFormatter.ofPattern("uuuuMMdd")).toString();
@@ -162,7 +155,7 @@ public class RequestLegValidations {
                     DateFormat dateFormat = DateFormat.CCYYMMDD;
                     LocalDate localDate = dateFormat.toLocalDateTime(locationDateValue.length() > 8 ? locationDateValue.substring(0,8) : locationDateValue).toLocalDate();
 
-                    if ( localDate != null && ChronoUnit.DAYS.between(localDate,today) > 400) {
+                    if ( localDate != null && Math.abs(ChronoUnit.DAYS.between(localDate,today)) > 400) {
                         if (locationDateType.equals(LocationDateType.EstimatedArrivalDate)) {
                             errors.add(ValidationError.builder(messages, ERROR_200116)
                                     .datevalue(locationDateValue)
