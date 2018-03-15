@@ -3,7 +3,6 @@ package com.inttra.mercury.cfast.dashboards.core;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.inttra.mercury.cfast.dashboards.input.TableReader;
 import io.dropwizard.lifecycle.Managed;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
@@ -17,9 +16,9 @@ public class StreamingStarter implements Managed {
     public static final boolean WITH_INTERRUPTION = true;
     private final ExecutorService streamProcessingExecutor;
     private final Reactor reactor;
-    private final TableReader contractTableReader;
-    private final TableReader supplyTableReader;
-    private final TableReader typedEntityReader;
+    private final Runnable contractTableReader;
+    private final Runnable supplyTableReader;
+    private final Runnable typedEntityReader;
 
     private Future<?> reactorFuture;
     private Future<?> contractReaderFuture;
@@ -30,9 +29,9 @@ public class StreamingStarter implements Managed {
     public StreamingStarter(Environment environment,
                             @Named("streamProcessingExecutor") ExecutorService streamProcessingExecutor,
                             Reactor reactor,
-                            @Named("contractTableReader") TableReader contractTableReader,
-                            @Named("supplyTableReader") TableReader supplyTableReader,
-                            @Named("typedEntityTableReader") TableReader typedEntityReader) {
+                            @Named("contractTableReader") Runnable contractTableReader,
+                            @Named("supplyTableReader") Runnable supplyTableReader,
+                            @Named("typedEntityTableReader") Runnable typedEntityReader) {
         this.streamProcessingExecutor = streamProcessingExecutor;
         this.reactor = reactor;
         this.contractTableReader = contractTableReader;

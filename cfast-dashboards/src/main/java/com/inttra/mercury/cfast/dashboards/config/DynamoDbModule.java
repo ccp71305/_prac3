@@ -13,18 +13,22 @@ import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.inttra.mercury.cfast.dashboards.health.TableHealthCheck;
 import com.inttra.mercury.cfast.ddbmodel.Allocation;
 import com.inttra.mercury.cfast.ddbmodel.Contract;
 import com.inttra.mercury.cfast.ddbmodel.Forecast;
 import com.inttra.mercury.cfast.ddbmodel.Supply;
+import io.dropwizard.setup.Environment;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
 public class DynamoDbModule extends AbstractModule {
     private final CfastDashboardsConfig config;
+    private final Environment environment;
 
-    public DynamoDbModule(CfastDashboardsConfig config) {
+    public DynamoDbModule(CfastDashboardsConfig config, Environment environment) {
         this.config = config;
+        this.environment = environment;
     }
 
     @Override
@@ -50,6 +54,15 @@ public class DynamoDbModule extends AbstractModule {
                 .toInstance(new DynamoDBMapper(dynamoDbClient, dynamoDBMapperConfig, credentialsProvider));
         bind(AmazonDynamoDB.class).toInstance(dynamoDbClient);
         bind(DynamoDB.class).toInstance(new DynamoDB(dynamoDbClient));
+
+        registerTableHealthCheck(dynamoDbClient, dynamoDBMapperConfig, Contract.class);
+        registerTableHealthCheck(dynamoDbClient, dynamoDBMapperConfig, Supply.class);
+        registerTableHealthCheck(dynamoDbClient, dynamoDBMapperConfig, Forecast.class);
+    }
+
+    private void registerTableHealthCheck(AmazonDynamoDB amazonDynamoDB, DynamoDBMapperConfig dynamoDBMapperConfig, Class<?> table) {
+        final String tableName = DynamoDBMapperConfig.DefaultTableNameResolver.INSTANCE.getTableName(table, dynamoDBMapperConfig);
+        environment.healthChecks().register(table.getSimpleName().toLowerCase() + "TableHealth", new TableHealthCheck(amazonDynamoDB, tableName));
     }
 
     @Provides

@@ -41,4 +41,8 @@ public class Reactor implements Runnable {
             Thread.currentThread().interrupt();
         }
     }
+
+    public int getQueueSize() {
+        return eventQueue.size();
+    }
 }
