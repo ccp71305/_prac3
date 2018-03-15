@@ -89,7 +89,7 @@ public class RequestLegValidationsTest {
   }
 
   @Test
-  public void isValidDateFormat_CCYYMMDDHHMMSS() {
+  public void isInValidDateFormat_CCYYMMDDHHMMSS() {
         LocationDate locationDate = new LocationDate();
         locationDate.setType(LocationDateType.EstimatedArrivalDate);
         locationDate.setDateFormat(DateFormat.CCYYMMDDHHMMSS);
@@ -105,7 +105,7 @@ public class RequestLegValidationsTest {
                 validations.executeRequestLegRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215052)).collect(Collectors.toList());
-        Assert.assertEquals(errors.size(), 0);
+        Assert.assertEquals(errors.size(), 1);
     }
 
   @Test
