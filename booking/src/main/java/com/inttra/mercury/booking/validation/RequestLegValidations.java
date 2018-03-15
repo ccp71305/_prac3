@@ -162,7 +162,7 @@ public class RequestLegValidations {
                     DateFormat dateFormat = DateFormat.CCYYMMDD;
                     LocalDate localDate = dateFormat.toLocalDateTime(locationDateValue.length() > 8 ? locationDateValue.substring(0,8) : locationDateValue).toLocalDate();
 
-                    if ( localDate != null && ChronoUnit.DAYS.between(localDate,today) > 400) {
+                    if ( localDate != null && Math.abs(ChronoUnit.DAYS.between(localDate,today)) > 400) {
                         if (locationDateType.equals(LocationDateType.EstimatedArrivalDate)) {
                             errors.add(ValidationError.builder(messages, ERROR_200116)
                                     .datevalue(locationDateValue)
