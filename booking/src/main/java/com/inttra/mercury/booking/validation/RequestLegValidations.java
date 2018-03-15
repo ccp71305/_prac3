@@ -107,6 +107,13 @@ public class RequestLegValidations {
                 parsedValue = null;
             }
         }
+        if (format.equals("CCYYMMDDHHMMSS")) {
+            try {
+                parsedValue = LocalDateTime.parse(value, DateTimeFormatter.ofPattern("uuuuMMddHHmmss")).toString();
+            } catch (DateTimeException e) {
+                parsedValue = null;
+            }
+        }
         if (format.equals("CCYYMMDD")) {
             try {
                 parsedValue = LocalDate.parse(value, DateTimeFormatter.ofPattern("uuuuMMdd")).toString();
