@@ -29,7 +29,7 @@ public class ShortenedScheduleIdPreference implements ExportPreference<ScheduleP
 
     private boolean checkHasShortenedScheduleId(SchedulePortPair schedulePortPair) {
         String shortenedScheduleId = schedulePortPair.getShortenedId();
-        if (acceptOnlyShortenedScheduleIds == null) {
+        if (acceptOnlyShortenedScheduleIds == null || !acceptOnlyShortenedScheduleIds) {
             return true;
         } else if (acceptOnlyShortenedScheduleIds && !StringUtils.isBlank(shortenedScheduleId) && shortenedScheduleId.length() <= SHORTENED_SCHEDULE_ID_LENGTH) {
             return true;

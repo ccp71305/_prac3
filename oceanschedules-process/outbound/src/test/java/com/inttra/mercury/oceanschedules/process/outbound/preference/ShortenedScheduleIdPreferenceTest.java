@@ -74,7 +74,23 @@ public class ShortenedScheduleIdPreferenceTest {
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setShortenedId("abcd1234");
         boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(schedulePortPair);
-        Assert.assertFalse(result);
+        Assert.assertTrue(result);
+    }
+
+    /**
+     * Test of getExportPreferenceFilter method, of class ShortenedScheduleIdPreference
+     * accept false, null shortened scheduleId
+     */
+    @Test()
+    public void testGetExportPreferenceFilterAcceptFalseNullShortenedScheduleId() {
+        System.out.println("testGetExportPreferenceFilterAcceptFalseNullShortenedScheduleId");
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        scheduleExportSummary.setAcceptOnlyShortenedScheduleIds(false);
+        ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
+        SchedulePortPair schedulePortPair = new SchedulePortPair();
+        schedulePortPair.setShortenedId("abcd1234");
+        boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(schedulePortPair);
+        Assert.assertTrue(result);
     }
 
     /**
