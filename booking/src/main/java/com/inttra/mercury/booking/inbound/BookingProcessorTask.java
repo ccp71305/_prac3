@@ -41,14 +41,13 @@ public class BookingProcessorTask {
                     String bucketName = metaData.getBucket();
                     String fileName = metaData.getFileName();
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
-
-
+                    log.debug("Received Message File: " + responseString);
                     return true;
                 } catch (Exception e) {
                     log.error("Exception occurred in processing messages: ", e);
                 }
             }
         }
-        return false;
+        return true;
     }
 }
