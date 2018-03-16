@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 public class SchedulePortPair {
 
     private String id;
+    private String shortenedId;
     private String voyageNumber;
     private String destinationPortUnCode;
     private String loadPortUnCode;
@@ -21,6 +22,14 @@ public class SchedulePortPair {
 
     public void setId(String id) {
         this.id = id;
+    }
+
+    public String getShortenedId() {
+        return shortenedId;
+    }
+
+    public void setShortenedId(String shortenedId) {
+        this.shortenedId = shortenedId;
     }
 
     public String getVoyageNumber() {
