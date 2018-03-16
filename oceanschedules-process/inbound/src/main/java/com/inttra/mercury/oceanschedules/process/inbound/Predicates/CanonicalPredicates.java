@@ -77,10 +77,12 @@ public class CanonicalPredicates {
         boolean departurePortFlag = false;
         boolean arrivalPortFlag = false;
         for (Port port : ports) {
-            if (PortType.DESTINATION_PORT.getAttribute().equalsIgnoreCase(port.getPortType())) {
+            if (PortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType()) ||
+                    (PortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType()))) {
                 arrivalPortFlag = true;
             }
-            if (PortType.ORIGIN_PORT.getAttribute().equalsIgnoreCase(port.getPortType())) {
+            if (PortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(port.getPortType()) ||
+                    (PortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(port.getPortType()))) {
                 departurePortFlag = true;
             }
             if (arrivalPortFlag && departurePortFlag) {

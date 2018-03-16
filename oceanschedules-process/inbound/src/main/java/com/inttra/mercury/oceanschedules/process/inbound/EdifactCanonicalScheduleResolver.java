@@ -63,13 +63,14 @@ public class EdifactCanonicalScheduleResolver {
 
     private BiConsumer<EdifactPort, Port> resolvePorts() {
         return (edifactPort, canonicalPort) -> {
-            if ((EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(edifactPort.getPortType())) ||
-                    (EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(PortType.ORIGIN_PORT.getAttribute());
-            }
-            if ((EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(edifactPort.getPortType())) ||
-                    (EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(PortType.DESTINATION_PORT.getAttribute());
+            if ((EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+                canonicalPort.setPortType(PortType.PLACE_OF_RECEIPT.getAttribute());
+            } else if ((EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+                canonicalPort.setPortType(PortType.PORT_OF_LOAD.getAttribute());
+            } else if ((EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+                canonicalPort.setPortType(PortType.PLACE_OF_DELIVERY.getAttribute());
+            } else if ((EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+                canonicalPort.setPortType(PortType.PORT_OF_DISCHARGE.getAttribute());
             }
             List<EdifactDate> dates = edifactPort.getDates();
             for (EdifactDate date : dates) {

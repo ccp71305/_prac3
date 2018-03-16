@@ -46,17 +46,21 @@ public class PortPredicates {
     }
 
     private static Boolean testDate(Port p) {
-        if (PortType.DESTINATION_PORT.getAttribute().equalsIgnoreCase(p.getPortType())) {
+        if (PortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(p.getPortType()) ||
+                (PortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(p.getPortType()))) {
             return p.getArrivalDate() != null;
         }
-        if (PortType.ORIGIN_PORT.getAttribute().equalsIgnoreCase(p.getPortType())) {
+        if (PortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(p.getPortType()) ||
+                (PortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(p.getPortType()))) {
             return p.getDepartureDate() != null;
         }
         return false;
     }
 
     private static Boolean testPortValid(Port p) {
-        return PortType.ORIGIN_PORT.getAttribute().equalsIgnoreCase(p.getPortType()) ||
-                PortType.DESTINATION_PORT.getAttribute().equalsIgnoreCase(p.getPortType());
+        return PortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(p.getPortType()) ||
+                PortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(p.getPortType()) ||
+                PortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(p.getPortType()) ||
+                PortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(p.getPortType());
     }
 }

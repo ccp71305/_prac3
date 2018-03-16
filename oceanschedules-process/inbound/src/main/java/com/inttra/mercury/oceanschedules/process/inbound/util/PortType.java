@@ -4,8 +4,10 @@ package com.inttra.mercury.oceanschedules.process.inbound.util;
  * This enum holds the different types of Ports
  */
 public enum PortType {
-    ORIGIN_PORT("OriginPort"),
-    DESTINATION_PORT("DestinationPort");
+    PLACE_OF_DELIVERY("Place of Delivery"),
+    PORT_OF_LOAD("Port of Load"),
+    PLACE_OF_RECEIPT("Place of Receipt"),
+    PORT_OF_DISCHARGE("Port of Discharge");
 
     private final String attribute;
 
