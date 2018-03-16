@@ -7,7 +7,11 @@ import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.*;
+import com.inttra.mercury.auth.model.AuthRequest;
+import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.entitlements.model.Entitlement;
@@ -46,14 +50,14 @@ import java.util.Set;
 @Slf4j
 public class AuthResource {
 
-    public static final String OBO_CLIENT_TYPE = "OBO_CLIENT";
+    public static final String SUDO_CLIENT_TYPE = "SUDO_CLIENT";
     private static final String CLIENT_CREDENTIALS = "client_credentials";
     private static final String SESSION_KEY = "session_key";
     private static final String PASSWORD = "password";
 
     private static final String USER_RESPONSE_TYPE_SIMPLE = "simple";
     private static final String ONE_TIME_USE = "OneTimeUse";
-    public static final String OBO_ADMIN_ROLE = "OBO_ADMIN";
+    public static final String SUDO_ADMIN_ROLE = "SUDO_ADMIN";
 
     private final List<PartnerDetail> partnerDetails;
     private final ClientService clientService;
@@ -65,7 +69,10 @@ public class AuthResource {
     private final RolesDao rolesDao;
 
     @Inject
-    public AuthResource(ApplicationConfiguration applicationConfiguration, ClientService clientService, TokenService tokenService, PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator, EntitlementsService entitlementsService, UserService userService, RolesDao rolesDao) {
+    public AuthResource(ApplicationConfiguration applicationConfiguration,
+                        ClientService clientService, TokenService tokenService,
+                        PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator,
+                        EntitlementsService entitlementsService, UserService userService, RolesDao rolesDao) {
         this.clientService = clientService;
         this.tokenService = tokenService;
         this.ptuiAuthenticator = ptuiAuthenticator;
@@ -150,22 +157,26 @@ public class AuthResource {
     @Timed
     @Path("/principal")
     public InttraPrincipal getPrincipal(@HeaderParam("Authorization") String access_token,
-                                        @HeaderParam("oboCompanyId") String oboInttraCompanyId,
-                                        @HeaderParam("oboModule") String oboModule) {
+                                        @HeaderParam("sudoCompanyId") String sudoInttraCompanyId,
+                                        @HeaderParam("sudoModule") String sudoModule) {
         Token token = tokenService.validateToken(access_token);
         if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
             Client client = clientService.getClient(token.getClientId());
 
-            if (!Strings.isNullOrEmpty(oboInttraCompanyId) && !Strings.isNullOrEmpty(oboModule) && client.getRoles().contains(OBO_ADMIN_ROLE)) {
-                List<Entitlement> entitlementsForOBOCompany = entitlementsService.getEntitlements(oboInttraCompanyId);
-                if (entitlementsForOBOCompany != null && entitlementsForOBOCompany.stream().anyMatch(entitlement -> entitlement.getModule().equals(oboModule))) {
-                    int networkParticipantId = entitlementsForOBOCompany.get(0).getNetworkParticipantId();
-                    Set<String> rolesForModule = rolesDao.getRolesForModule(oboModule);
-                        return Client.builder().companyId(Integer.parseInt(oboInttraCompanyId))
-                            .networkParticipantId(networkParticipantId)
-                            .clientType(OBO_CLIENT_TYPE)
-                            .roles(rolesForModule)
-                            .build();
+            if (!Strings.isNullOrEmpty(sudoInttraCompanyId) && !Strings.isNullOrEmpty(sudoModule)) {
+                if (client.getRoles().contains(SUDO_ADMIN_ROLE)) {
+                    List<Entitlement> entitlementsForSUDOCompany = entitlementsService.getEntitlements(sudoInttraCompanyId);
+                    if (entitlementsForSUDOCompany != null && entitlementsForSUDOCompany.stream().anyMatch(entitlement -> entitlement.getModule().equals(sudoModule))) {
+                        int networkParticipantId = entitlementsForSUDOCompany.get(0).getNetworkParticipantId();
+                        Set<String> rolesForModule = rolesDao.getRolesForModule(sudoModule);
+                        return Client.builder().companyId(Integer.parseInt(sudoInttraCompanyId))
+                                .networkParticipantId(networkParticipantId)
+                                .clientType(SUDO_CLIENT_TYPE)
+                                .roles(rolesForModule)
+                                .build();
+                    } else {
+                        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                    }
                 } else {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }

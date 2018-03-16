@@ -70,15 +70,15 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
 
         String authToken = containerRequestContext.getHeaderString("Authorization");
-        String oboCompanyId = containerRequestContext.getHeaderString("oboCompanyId");
-        String oboModule = containerRequestContext.getHeaderString("oboModule");
+        String sudoCompanyId = containerRequestContext.getHeaderString("sudoCompanyId");
+        String sudoModule = containerRequestContext.getHeaderString("sudoModule");
 
         if (!Strings.isNullOrEmpty(authToken)) {
             Token token = oAuthProvider.validateToken(authToken, rootPath);
             if (token != null) {
                 if (!("/network/auth/validate-user".equals(path) || "/network/auth/principal".equals(path)
                         || ("/auth/validate-user".equals(path) || "/auth/principal".equals(path)))) {
-                    containerRequestContext.setSecurityContext(createPrincipalContext(authToken, token, path, oboCompanyId, oboModule));
+                    containerRequestContext.setSecurityContext(createPrincipalContext(authToken, token, path, sudoCompanyId, sudoModule));
                 }
             } else {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -119,13 +119,13 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         return false;
     }
 
-    private SecurityContext createPrincipalContext(String authToken, Token token, String path, String oboCompanyId, String oboModule) {
+    private SecurityContext createPrincipalContext(String authToken, Token token, String path, String sudoCompanyId, String sudoModule) {
         if (token.getGrantType().equals(SESSION_KEY)) {
             return createSecurityContext(oAuthProvider.getUserInfo(authToken));
         } else if (token.getGrantType().equals(RESOURCE_OWNER)) {
-            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, User.class, oboCompanyId, oboModule));
+            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, User.class, sudoCompanyId, sudoModule));
         } else if (token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, Client.class, oboCompanyId, oboModule));
+            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, Client.class, sudoCompanyId, sudoModule));
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
