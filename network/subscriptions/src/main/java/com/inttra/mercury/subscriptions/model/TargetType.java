@@ -8,10 +8,10 @@ import lombok.ToString;
 public enum TargetType {
 
     CARGO_TYPE("CargoType"),
-    PLACE_OF_RECEIPT("Place_of_Receipt"),
-    PORT_OF_LOAD("Port_of_Load"),
-    BOOKING_OFFICE("Booking_office"),
-    BOOKERS_LOCATION("Bookers_location"),
+    PLACE_OF_RECEIPT("Place_Of_Receipt"),
+    PORT_OF_LOAD("Port_Of_Load"),
+    BOOKING_OFFICE("Booking_Office"),
+    BOOKERS_LOCATION("Bookers_Location"),
     SHIPPER("Shipper"),
     BOOKER("Booker"),
     NOTIFIY_PARTY("Notify_Party");
