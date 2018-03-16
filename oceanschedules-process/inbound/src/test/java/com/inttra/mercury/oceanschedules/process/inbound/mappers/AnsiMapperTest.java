@@ -279,6 +279,92 @@ public class AnsiMapperTest {
             " }]\n" +
             "}\n";
 
+    private String twoDepartureDatesContent = "{\n" +
+            " \"schedules\": [{\n" +
+            "  \"interchangeTimestamp\": \"1803122345\",\n" +
+            "  \"actionType\": \"9\",\n" +
+            "  \"scacCode\": \"CU20\",\n" +
+            "  \"conveyanceReferenceNumber\": \"MyCRN\",\n" +
+            "  \"vesselOwner\": \"US\",\n" +
+            "  \"lloydsNumber\": \"999999\",\n" +
+            "  \"vesselName\": \"VSL 101\",\n" +
+            "  \"vesselCountryOfOrigin\": \"VSL US\",\n" +
+            "  \"voyageNumber\": \"EAST\",\n" +
+            "  \"alternateVoyageNumber\": \"WEST\",\n" +
+            "  \"serviceName\": \"ServiceName\",\n" +
+            "  \"ports\": [{\n" +
+            "   \"portTypeId\": \"L\",\n" +
+            "   \"unLocCode\": \"USNYC\",\n" +
+            "   \"name\": \"NAME\",\n" +
+            "   \"countryCode\": \"US\",\n" +
+            "   \"dates\": [{\n" +
+            "    \"dateType\":\"369\",\n" +
+            "    \"dateValue\":\"201804072222\"\n" +
+            "   },\n" +
+            "   {\n" +
+            "    \"dateType\":\"370\",\n" +
+            "    \"dateValue\":\"201804041111\"\n" +
+            "   }]\n" +
+            "  }]\n" +
+            " }]\n" +
+            "}\n";
+
+    private String twoArrivalDatesContent = "{\n" +
+            " \"schedules\": [{\n" +
+            "  \"interchangeTimestamp\": \"1803122345\",\n" +
+            "  \"actionType\": \"9\",\n" +
+            "  \"scacCode\": \"CU20\",\n" +
+            "  \"conveyanceReferenceNumber\": \"MyCRN\",\n" +
+            "  \"vesselOwner\": \"US\",\n" +
+            "  \"lloydsNumber\": \"999999\",\n" +
+            "  \"vesselName\": \"VSL 101\",\n" +
+            "  \"vesselCountryOfOrigin\": \"VSL US\",\n" +
+            "  \"voyageNumber\": \"EAST\",\n" +
+            "  \"alternateVoyageNumber\": \"WEST\",\n" +
+            "  \"serviceName\": \"ServiceName\",\n" +
+            "  \"ports\": [{\n" +
+            "   \"portTypeId\": \"L\",\n" +
+            "   \"unLocCode\": \"USNYC\",\n" +
+            "   \"name\": \"NAME\",\n" +
+            "   \"countryCode\": \"US\",\n" +
+            "   \"dates\": [{\n" +
+            "    \"dateType\":\"371\",\n" +
+            "    \"dateValue\":\"201804072222\"\n" +
+            "   },\n" +
+            "   {\n" +
+            "    \"dateType\":\"372\",\n" +
+            "    \"dateValue\":\"201804041111\"\n" +
+            "   }]\n" +
+            "  }]\n" +
+            " }]\n" +
+            "}\n";
+
+    private String invalidPortType = "{\n" +
+            " \"schedules\": [{\n" +
+            "  \"interchangeTimestamp\": \"1803122345\",\n" +
+            "  \"actionType\": \"9\",\n" +
+            "  \"scacCode\": \"CU20\",\n" +
+            "  \"conveyanceReferenceNumber\": \"MyCRN\",\n" +
+            "  \"vesselOwner\": \"US\",\n" +
+            "  \"lloydsNumber\": \"999999\",\n" +
+            "  \"vesselName\": \"VSL 101\",\n" +
+            "  \"vesselCountryOfOrigin\": \"VSL US\",\n" +
+            "  \"voyageNumber\": \"EAST\",\n" +
+            "  \"alternateVoyageNumber\": \"WEST\",\n" +
+            "  \"serviceName\": \"ServiceName\",\n" +
+            "  \"ports\": [{\n" +
+            "   \"portTypeId\": \"P\",\n" +
+            "   \"unLocCode\": \"USNYC\",\n" +
+            "   \"name\": \"NAME\",\n" +
+            "   \"countryCode\": \"US\",\n" +
+            "   \"dates\": [{\n" +
+            "    \"dateType\":\"370\",\n" +
+            "    \"dateValue\":\"201803011010\"\n" +
+            "   }]\n" +
+            "  }]\n" +
+            " }]\n" +
+            "}\n";
+
     @Before
     public void setUp() throws Exception {
         ansiMapper = new AnsiMapper();
@@ -566,4 +652,119 @@ public class AnsiMapperTest {
         List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(noContent);
         assertNull(ansiSchedules);
     }
+
+    /**
+     * Test estimated then actual departure dates
+     */
+    @Test
+    public void twoDepartureDates() {
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoDepartureDatesContent);
+
+        DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),"201804041111");
+
+        assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualDepartureIndicator());
+    }
+
+    /**
+     * Test two estimated departure dates
+     */
+    @Test
+    public void twoDepartureDates2() {
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoDepartureDatesContent.replaceAll("370", "369"));
+
+        DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),"201804041111");
+
+        assertFalse(canonicalSchedules.get(0).getPorts().get(0).getActualDepartureIndicator());
+    }
+
+    /**
+     * Test two actual departure dates
+     */
+    @Test
+    public void twoDepartureDates3() {
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoDepartureDatesContent.replaceAll("369", "370"));
+
+        DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),"201804041111");
+
+        assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualDepartureIndicator());
+    }
+
+    /**
+     * Test actual, then estimated departure dates
+     */
+    @Test
+    public void twoDepartureDates4() {
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoDepartureDatesContent.replaceAll("369", "300"). replaceAll("370", "369").replaceAll("300","370"));
+
+        DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),"201804072222");
+
+        assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualDepartureIndicator());
+    }
+
+    /**
+     * Test estimated then actual arrival dates
+     */
+    @Test
+    public void twoArrivalDates() {
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoArrivalDatesContent);
+
+        DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()),"201804041111");
+
+        assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualArrivalIndicator());
+    }
+
+    /**
+     * Test two estimated arrival dates
+     */
+    @Test
+    public void twoArrivalDates2() {
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoArrivalDatesContent.replaceAll("372", "371"));
+
+        DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()),"201804041111");
+
+        assertFalse(canonicalSchedules.get(0).getPorts().get(0).getActualArrivalIndicator());
+    }
+
+    /**
+     * Test two actual arrival dates
+     */
+    @Test
+    public void twoArrivalDates3() {
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoArrivalDatesContent.replaceAll("371", "372"));
+
+        DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()),"201804041111");
+
+        assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualArrivalIndicator());
+    }
+
+    /**
+     * Test actual, then estimated arrival dates
+     */
+    @Test
+    public void twoArrivalDates4() {
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoArrivalDatesContent.replaceAll("371", "300"). replaceAll("372", "371").replaceAll("300","372"));
+
+        DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()),"201804072222");
+
+        assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualArrivalIndicator());
+    }
+
+    /**
+     * Test invalid port type
+     */
+    @Test
+    public void testInvalidPortType() {
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(invalidPortType);
+
+        assertNull(canonicalSchedules.get(0).getPorts().get(0).getPortType());
+    }
+
 }

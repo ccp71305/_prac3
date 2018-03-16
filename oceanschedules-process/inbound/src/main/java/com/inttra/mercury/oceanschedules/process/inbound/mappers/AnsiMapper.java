@@ -1,7 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
@@ -10,12 +8,8 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
-import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -23,11 +17,7 @@ import java.util.stream.Collectors;
  * This class will be responsible for mapping JSON content into
  * ANSI Schedules and ANSI schedules into Canonical schedules
  */
-public class AnsiMapper {
-    private final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-            .configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
-
+public class AnsiMapper extends BaseScheduleMapper {
     /**
      * Convenience method for generating Canonical Schedules from a string
      * @param content - String content containing ANSI formatted schedules
@@ -97,19 +87,6 @@ public class AnsiMapper {
         return canonicalSchedule;
     }
 
-    private LocalDateTime convertInterchangeTimestamp(String datetimeString) {
-        if (Strings.isNullOrEmpty(datetimeString)) {
-            // TODO log warning
-        } else {
-            try {
-                return LocalDateTime.parse(datetimeString, DateTimeFormatter.ofPattern(DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute()));
-            } catch (DateTimeParseException e) {
-                // TODO log warning
-            }
-        }
-        return null;
-    }
-
     private List<Port> mapAnsiPorts(List<AnsiPort> ports) {
         if (ports == null) {
             return null;
@@ -127,16 +104,38 @@ public class AnsiMapper {
         if (ansiPort.getDates() != null) {
             for (AnsiDate ansiDate : ansiPort.getDates()) {
                 if (AnsiDateTypeId.ESTIMATED_DEPARTURE.getAttribute().equalsIgnoreCase(ansiDate.getDateType())) {
+                    if (canonicalPort.getDepartureDate() != null) {
+                        //TODO: log warning about two dates of the same type were provided
+
+                        if (canonicalPort.getActualDepartureIndicator() != null &&
+                                canonicalPort.getActualDepartureIndicator()) {
+                            continue;
+                        }
+                    }
                     canonicalPort.setActualDepartureIndicator(false);
                     canonicalPort.setDepartureDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else if (AnsiDateTypeId.ACTUAL_DEPARTURE.getAttribute().equalsIgnoreCase(ansiDate.getDateType())) {
+                    if (canonicalPort.getDepartureDate() != null) {
+                        //TODO: log warning about two dates of the same type were provided
+                    }
                     canonicalPort.setActualDepartureIndicator(true);
                     canonicalPort.setDepartureDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else if (AnsiDateTypeId.ESTIMATED_ARRIVAL.getAttribute().equalsIgnoreCase(ansiDate.getDateType())) {
+                    if (canonicalPort.getArrivalDate() != null) {
+                        //TODO: log warning about two dates of the same type were provided
+
+                        if (canonicalPort.getActualArrivalIndicator() != null &&
+                                canonicalPort.getActualArrivalIndicator()) {
+                            continue;
+                        }
+                    }
                     canonicalPort.setActualArrivalIndicator(false);
                     canonicalPort.setArrivalDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else if (AnsiDateTypeId.ACTUAL_ARRIVAL.getAttribute().equalsIgnoreCase(ansiDate.getDateType())) {
-                    canonicalPort.setActualArrivalIndicator(false);
+                    if (canonicalPort.getArrivalDate() != null) {
+                        //TODO: log wanrning, but overwrite anyway
+                    }
+                    canonicalPort.setActualArrivalIndicator(true);
                     canonicalPort.setArrivalDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else {
                     // TODO: log warning
@@ -159,33 +158,6 @@ public class AnsiMapper {
             // TODO: log warning
             return null;
         }
-    }
-
-    private LocalDateTime convertLocationDatetime(String datetimeString) {
-        if (Strings.isNullOrEmpty(datetimeString)) {
-            //TODO Log Warning
-            return null;
-        }
-
-        int upperLimit = Integer.parseInt(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute());
-        int lowerLimit = Integer.parseInt(DateResolver.DATE_LENGTH_LOWER_LIMIT.getAttribute());
-        String fixedDatetimeString;
-        if (datetimeString.length() >= upperLimit) {
-            fixedDatetimeString = datetimeString.substring(0, upperLimit);
-        } else if (datetimeString.length() == lowerLimit) {
-            fixedDatetimeString = datetimeString.concat(DateResolver.APPEND_TIME.getAttribute());
-        } else {
-            //TODO Log Warning
-            return null;
-        }
-
-        try {
-            return LocalDateTime.parse(fixedDatetimeString, DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute()));
-        } catch (DateTimeParseException e) {
-            //TODO Log Warning
-        }
-
-        return null;
     }
 
 }

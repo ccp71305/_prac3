@@ -17,4 +17,5 @@ public class AnsiPortTypeIdTest {
     public void getAttribute() {
         assertEquals(ansiPortTypeId.getAttribute(), "E");
     }
+
 }
