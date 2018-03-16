@@ -94,128 +94,126 @@ public class DeclineMessage implements Contract {
     @JsonProperty
     private String splitSpecifics;
 
+  @JsonIgnore
+  @DynamoDBIgnore
+  private TransactionParty getSingleParty(PartyRole partyRole) {
+    return this.parties
+        .stream()
+        .filter(party -> party.getPartyRole().equals(partyRole))
+        .findFirst()
+        .orElse(null);
+  }
 
-    @JsonIgnore
-    @DynamoDBIgnore
-    private TransactionParty getSingleParty(PartyRole partyRole){
-        return this.parties.stream()
-                .filter(party -> party.getPartyRole().equals(partyRole))
-                .findFirst()
-                .orElse(null);
+  @DynamoDBIgnore
+  @JsonIgnore
+  public BookingState getBookingStateValue() {
+    if (bookingState != null) {
+      return bookingState.getValue();
+    } else {
+      return null;
     }
+  }
 
-    @DynamoDBIgnore
-    @JsonIgnore
-    public BookingState getBookingStateValue() {
-        if (bookingState != null) {
-            return bookingState.getValue();
-        }
-        else {
-            return null;
-        }
+  @Override
+  @JsonIgnore
+  @DynamoDBIgnore
+  public String getCarrierId() {
+    TransactionParty party = getSingleParty(PartyRole.Carrier);
+    if (party != null) {
+      return party.getPartyId();
     }
+    return null;
+  }
 
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public String getCarrierId() {
-        TransactionParty party = getSingleParty(PartyRole.Carrier);
-        if(party != null){
-            return party.getPartyId();
-        }
-        return null;
-
+  @Override
+  @JsonIgnore
+  @DynamoDBIgnore
+  public String getShipperId() {
+    TransactionParty party = getSingleParty(PartyRole.Shipper);
+    if (party != null) {
+      return party.getPartyId();
     }
+    return null;
+  }
 
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public String getShipperId() {
-        TransactionParty party = getSingleParty(PartyRole.Shipper);
-        if(party != null){
-            return party.getPartyId();
-        }
-        return null;
+  @Override
+  @JsonIgnore
+  @DynamoDBIgnore
+  public String getForwarderId() {
+    TransactionParty party = getSingleParty(PartyRole.Forwarder);
+    if (party != null) {
+      return party.getPartyId();
     }
+    return null;
+  }
 
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public String getForwarderId() {
-        TransactionParty party = getSingleParty(PartyRole.Forwarder);
-        if(party != null){
-            return party.getPartyId();
-        }
-        return null;
+  @Override
+  @JsonIgnore
+  @DynamoDBIgnore
+  public String getBookerId() {
+    TransactionParty party = getSingleParty(PartyRole.Booker);
+    if (party != null) {
+      return party.getPartyId();
     }
+    return null;
+  }
 
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public String getBookerId() {
-        TransactionParty party = getSingleParty(PartyRole.Booker);
-        if(party != null){
-            return party.getPartyId();
-        }
-        return null;
-    }
+  @Override
+  @JsonIgnore
+  @DynamoDBIgnore
+  public Party getCarrier() {
+    return getSingleParty(PartyRole.Carrier);
+  }
 
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public Party getCarrier() {
-        return getSingleParty(PartyRole.Carrier);
-    }
+  @Override
+  @JsonIgnore
+  @DynamoDBIgnore
+  public String getCarrierReferenceNumber() {
+    return this.carrierReferenceNumber;
+  }
 
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public String getCarrierReferenceNumber() {
-        return  this.carrierReferenceNumber;
-    }
+  @Override
+  @JsonIgnore
+  @DynamoDBIgnore
+  public Party getBooker() {
+    return getSingleParty(PartyRole.Booker);
+  }
 
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public Party getBooker() {
-        return getSingleParty(PartyRole.Booker);
-    }
+  @Override
+  @JsonIgnore
+  @DynamoDBIgnore
+  public Party getParty(PartyRole partyRole) {
+    return getSingleParty(partyRole);
+  }
 
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public Party getParty(PartyRole partyRole) {
-        return  getSingleParty(partyRole);
-    }
+  @Override
+  @JsonIgnore
+  @DynamoDBIgnore
+  public List<TransactionParty> getTransactionParties() {
+    return this.parties;
+  }
 
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public List<TransactionParty> getTransactionParties() {
-        return this.parties;
-    }
+  @Override
+  public List<Location> getTransactionLocations() {
+    return null;
+  }
 
-    @Override
-    public List<Location> getTransactionLocations() {
-        return null;
-    }
+  @Override
+  public String getShipmentId() {
+    return null;
+  }
 
-    @Override
-    public String getShipmentId() {
-        return null;
-    }
+  @Override
+  @JsonIgnore
+  @DynamoDBIgnore
+  public List<TransactionReference> calcTransactionReferences() {
+    return Collections.emptyList();
+  }
 
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public List<TransactionReference> calcTransactionReferences() {
-        return Collections.emptyList();
-    }
-
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public List<TransportLeg> calcTrasnportLegs() {
-        return Collections.emptyList();
-    }
+  @Override
+  @JsonIgnore
+  @DynamoDBIgnore
+  public List<TransportLeg> calcTrasnportLegs() {
+    return Collections.emptyList();
+  }
 }
