@@ -6,22 +6,26 @@ import com.amazonaws.services.dynamodbv2.model.ReturnConsumedCapacity;
 import com.amazonaws.services.dynamodbv2.model.ScanRequest;
 import com.amazonaws.services.dynamodbv2.model.ScanResult;
 import com.google.common.util.concurrent.RateLimiter;
-import com.inttra.mercury.cfast.dashboards.framework.EventConsumer;
+import com.inttra.mercury.cfast.dashboards.framework.Subscriber;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
 
 @Slf4j
 public class TableReader implements Runnable {
-    private final EventConsumer<Map<String, AttributeValue>> eventConsumer;
+    private final Subscriber<Map<String, AttributeValue>> subscriber;
     private final AmazonDynamoDB dynamoDbClient;
     private final String tableName;
 
+    private int currentItemCount;
+    private int currentPageLimit;
+    private int provisionedRCU;
+
     public TableReader(AmazonDynamoDB dynamoDbClient,
                        String tableName,
-                       EventConsumer<Map<String, AttributeValue>> eventConsumer) {
+                       Subscriber<Map<String, AttributeValue>> subscriber) {
         this.tableName = tableName;
-        this.eventConsumer = eventConsumer;
+        this.subscriber = subscriber;
         this.dynamoDbClient = dynamoDbClient;
     }
 
@@ -29,12 +33,11 @@ public class TableReader implements Runnable {
     public void run() {
         log.info(String.format("Started scanning %s.", tableName));
 
-        int provisionedRCU = getProvisionedRCU();
+        provisionedRCU = retrieveProvisionedRCU();
         RateLimiter rateLimiter = createRateLimiter(provisionedRCU);
 
-        int pageLimit = 2 * provisionedRCU;
+        currentPageLimit = 2 * provisionedRCU;
         int permitsToConsume = 1;
-        int totalCount = 0;
         Map<String, AttributeValue> exclusiveStartKey = null;
 
         do {
@@ -42,14 +45,14 @@ public class TableReader implements Runnable {
             log.info(String.format("Waiting for %s seconds to not increase RCU.", waitTimeInSeconds));
 
             ScanRequest scanRequest = new ScanRequest().withTableName(tableName)
-                    .withLimit(pageLimit)
+                    .withLimit(currentPageLimit)
                     .withReturnConsumedCapacity(ReturnConsumedCapacity.TOTAL)
                     .withExclusiveStartKey(exclusiveStartKey);
             ScanResult scanResult = dynamoDbClient.scan(scanRequest);
 
             log.info(String.format("Scanned %s items from %s.", scanResult.getScannedCount(), tableName));
-            totalCount += scanResult.getCount();
-            scanResult.getItems().forEach(eventConsumer::onAdd);
+            currentItemCount += scanResult.getCount();
+            scanResult.getItems().forEach(subscriber::onAdd);
 
             exclusiveStartKey = scanResult.getLastEvaluatedKey();
 
@@ -61,17 +64,29 @@ public class TableReader implements Runnable {
                 permitsToConsume = 1;
             }
 
-            pageLimit = calculatePageLimit(consumedCapacity, provisionedRCU, pageLimit);
+            currentPageLimit = calculatePageLimit(consumedCapacity, provisionedRCU, currentPageLimit);
         } while (exclusiveStartKey != null);
 
-        log.info(String.format("Done scanning %s, total items: %d.", tableName, totalCount));
+        log.info(String.format("Done scanning %s, total items: %d.", tableName, currentItemCount));
+    }
+
+    public int getCurrentItemCount() {
+        return currentItemCount;
+    }
+
+    public int getCurrentPageLimit() {
+        return currentPageLimit;
+    }
+
+    public int getProvisionedRCU() {
+        return provisionedRCU;
     }
 
     RateLimiter createRateLimiter(int provisionedRCU) {
         return RateLimiter.create(provisionedRCU);
     }
 
-    private int getProvisionedRCU() {
+    private int retrieveProvisionedRCU() {
         return dynamoDbClient.describeTable(tableName)
                 .getTable()
                 .getProvisionedThroughput()

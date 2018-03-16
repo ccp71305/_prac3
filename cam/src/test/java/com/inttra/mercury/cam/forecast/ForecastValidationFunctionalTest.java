@@ -44,6 +44,6 @@ public class ForecastValidationFunctionalTest extends TestDataContext {
 
         //then
         assertThat(response.getStatus()).isEqualTo(400);
-        assertThat(prettify(response.getBody())).contains("Provided customer does not exists");
+        assertThat(prettify(response.getBody())).contains("Provided customer does not exist");
     }
 }

@@ -59,7 +59,9 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             return;
         }
 
-        if ("/network/ui-configuration".equals(path)) {
+        String authToken = containerRequestContext.getHeaderString("Authorization");
+
+        if ("/network/ui-configuration".equals(path) && Strings.isNullOrEmpty(authToken)) {
             Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
             if (sessionKeyCookie == null) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);

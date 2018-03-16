@@ -1,0 +1,193 @@
+package com.inttra.mercury.dynamo.respository;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
+import com.amazonaws.services.dynamodbv2.datamodeling.KeyPair;
+import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.inttra.mercury.dynamo.respository.id.DynamoDBId;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+@Slf4j
+public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implements CrudRepository<T, ID> {
+
+    protected DynamoRepositoryConfig entityInformation;
+
+    protected Class<T> domainType;
+
+    protected DynamoDBMapper dynamoDBMapper;
+
+    protected DynamoDBMapperConfig dynamoDBMapperConfig;
+
+    private String tableName;
+
+    public DynamoDBCrudRepository(
+        DynamoDBMapper dynamoDBMapper,
+        DynamoDBMapperConfig dynamoDBMapperConfig,
+        DynamoRepositoryConfig entityInformation) {
+
+        this.entityInformation = entityInformation;
+        this.dynamoDBMapper = dynamoDBMapper;
+        this.dynamoDBMapperConfig = dynamoDBMapperConfig;
+        this.domainType = entityInformation.getDomainType();
+    }
+
+    @Override
+    public Optional<T> findOne(ID id) {
+        if (id instanceof DynamoHashAndSortKey) {
+            DynamoHashAndSortKey compositeId = (DynamoHashAndSortKey) id;
+            return Optional.ofNullable(dynamoDBMapper.load(domainType, compositeId.getHashKey(), compositeId.getSortKey()));
+        } else if (id instanceof DynamoHashKey) {
+            DynamoHashKey hashKeyId = (DynamoHashKey) id;
+            return Optional.ofNullable(dynamoDBMapper.load(domainType, hashKeyId.getHashKey()));
+        } else {
+            throw new RuntimeException("Dynamo Domain should implements DynamoHashAndSortKey or DynamoHashKey interface");
+        }
+    }
+
+    @Override
+    public List<T> findAll(Iterable<ID> ids) {
+        Map<Class<?>, List<KeyPair>> keyPairsMap = new HashMap<>();
+        List<KeyPair> keyPairs = new ArrayList<>();
+        for (ID id : ids) {
+            if (id instanceof DynamoHashAndSortKey) {
+                DynamoHashAndSortKey compositeId = (DynamoHashAndSortKey) id;
+                keyPairs.add(new KeyPair().withHashKey(
+                    compositeId.getHashKey()).withRangeKey(
+                    compositeId.getSortKey()));
+            } else if (id instanceof DynamoHashKey) {
+                DynamoHashKey hashKeyId = (DynamoHashKey) id;
+                keyPairs.add(new KeyPair().withHashKey(hashKeyId.getHashKey()));
+            }
+        }
+        keyPairsMap.put(domainType, keyPairs);
+        return (List<T>) dynamoDBMapper.batchLoad(keyPairsMap)
+            .get(getOverriddenTableName());
+    }
+
+    @Override
+    public <S extends T> S save(S entity) {
+        dynamoDBMapper.save(entity);
+        return entity;
+    }
+
+    /**
+     * Note:
+     * - Save up to 400KB items at one time.
+     * - Exponential retry logic is already implemented by dynamo itself if throughput throttle happens.
+     */
+    @Override
+    public <S extends T> List<S> save(Iterable<S> entities) {
+        final List<S> entityList = new ArrayList<>();
+        for (S entity : entities) {
+            entityList.add(entity);
+        }
+
+        List<DynamoDBMapper.FailedBatch> failedBatches = dynamoDBMapper.batchSave(entities);
+
+        if (!failedBatches.isEmpty()) {
+            for (DynamoDBMapper.FailedBatch batch : failedBatches) {
+                log.error("Failed to save items: " + batch.getException());
+                log.error("Unable to save " + batch.getUnprocessedItems());
+            }
+        }
+        return entityList;
+    }
+
+    @Override
+    public boolean exists(@NonNull ID id) {
+        return findOne(id) != null;
+    }
+
+    @Override
+    public List<T> findAll() {
+        assertScanEnabled(entityInformation.isFindAllUnpaginatedScanEnabled(), "findAll");
+        DynamoDBScanExpression scanExpression = new DynamoDBScanExpression();
+        return dynamoDBMapper.scan(domainType, scanExpression);
+    }
+
+    @Override
+    public long count() {
+        assertScanEnabled(entityInformation.isCountUnpaginatedScanEnabled(), "count");
+        final DynamoDBScanExpression scanExpression = new DynamoDBScanExpression();
+        return dynamoDBMapper.count(domainType, scanExpression);
+    }
+
+    @Override
+    public void deleteById(@NonNull ID id) {
+        Optional<T> entity = findOne(id);
+        if (!entity.isPresent()) {
+            throw new RuntimeException(String.format("No %s entity with id %s exists!", domainType, id));
+        }
+        dynamoDBMapper.delete(entity.get());
+    }
+
+    @Override
+    public void delete(@NonNull T entity) {
+        dynamoDBMapper.delete(entity);
+    }
+
+    @Override
+    public void delete(@NonNull Iterable<? extends T> entities) {
+
+        List<T> entityList = new ArrayList<>();
+        for (T entity : entities) {
+            entityList.add(entity);
+        }
+        dynamoDBMapper.batchDelete(entityList);
+    }
+
+    @Override
+    public void deleteAll() {
+        assertScanEnabled(entityInformation.isDeleteAllUnpaginatedScanEnabled(), "deleteAll");
+        dynamoDBMapper.batchDelete(findAll());
+    }
+
+    protected List<T> query(String hashKey, String sortKey, String queryExpression) {
+        return this.query(null, hashKey, sortKey, queryExpression);
+    }
+
+    protected List<T> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression) {
+        final Map<String, AttributeValue> eav = new HashMap<>();
+        eav.put(":hashKeyValue", new AttributeValue().withS(hashKey));
+        eav.put(":sortKeyValue", new AttributeValue().withS(sortKey));
+
+        final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
+            .withConsistentRead(false)
+            .withKeyConditionExpression(queryExpression)
+            .withExpressionAttributeValues(eav);
+
+        if (globalSecondaryIndexName != null) {
+            dynamoDBQueryExpression.withIndexName(globalSecondaryIndexName);
+        }
+
+        PaginatedQueryList<T> results = this.dynamoDBMapper.query(domainType, dynamoDBQueryExpression);
+        results.loadAllResults();
+        return new ArrayList<>(results);
+    }
+
+    private String getOverriddenTableName() {
+        if (tableName == null) {
+            tableName = new DynamoDBMapperConfig.DefaultTableNameResolver().getTableName(domainType, dynamoDBMapperConfig);
+        }
+        return tableName;
+    }
+
+    private void assertScanEnabled(boolean scanEnabled, String methodName) {
+        if (!scanEnabled) {
+            throw new RuntimeException("Scanning for " + methodName + "() queries is not enabled.");
+        }
+    }
+
+}

@@ -52,6 +52,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com
   - name: country
     uri: https://api-alpha.inttra.com/network/reference/country
+  - name: format
+    uri: https://api-alpha.inttra.com/network/message/format
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

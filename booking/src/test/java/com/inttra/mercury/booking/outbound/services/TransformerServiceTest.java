@@ -53,7 +53,8 @@ public class TransformerServiceTest {
 
       TransformerService transformerService =
           new TransformerService(bookingConfig, awsSupport);
-      transformerService.sendToTransformer(bookingRequestContract, tranformerActions);
+      String contextCode = "requestBooking";
+      transformerService.sendToTransformer(bookingRequestContract, tranformerActions,contextCode);
 
       Mockito.verify(awsSupport).sendMessageToSQS(Mockito.anyString(), Mockito.anyString());
       Mockito.verify(awsSupport)

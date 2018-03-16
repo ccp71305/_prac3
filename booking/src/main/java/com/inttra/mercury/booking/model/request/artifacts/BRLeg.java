@@ -58,6 +58,8 @@ public class BRLeg implements TransportLeg {
 
     private String conveyanceNumber;
 
+    private String SequenceNumber;
+
     @Valid
     private TransportLocation startLocation;
 

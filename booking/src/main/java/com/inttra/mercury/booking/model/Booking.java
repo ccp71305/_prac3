@@ -370,4 +370,8 @@ public class Booking {
 		}
 		return null;
 	}
+
+	public String calcLegSequenceNumber() {
+		return calcMainCarriageTransportLeg().map(TransportLeg::getConveyanceNumber).orElse(null);
+	}
 }

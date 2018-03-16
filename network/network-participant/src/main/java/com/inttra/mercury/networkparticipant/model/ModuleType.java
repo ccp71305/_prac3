@@ -22,6 +22,10 @@ public enum ModuleType {
     }
 
     public static ModuleType fromCode(String code) {
+        if (code == null) {
+            throw new IllegalArgumentException("No code provided for ModuleType");
+        }
+
         switch(code) {
             case "bill-of-lading":
                 return BillOfLading;

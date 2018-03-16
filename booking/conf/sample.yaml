@@ -89,8 +89,8 @@ elasticsearchConfig:
 
 transformerRouterConfig:
   # set workspace bucket
-  #s3BucketName: sgo001-dev-workspace
+  #s3BucketName: inttra-int-workspace
 
   # set transformer lookup sqs
-  #sqsUrl: https://sqs.us-east-1.amazonaws.com/081020446316/sgo001_dev_sqs_ce_inbound_pu
+  #sqsUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_transformer_inbound
 

@@ -2,46 +2,71 @@ package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.subscriptions.model.ActionType;
+import com.inttra.mercury.subscriptions.model.ContextCode;
+import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
-import com.inttra.mercury.subscriptions.model.SubscriptionQuery;
-import com.inttra.mercury.subscriptions.model.Subscriptions;
-import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
+import com.inttra.mercury.subscriptions.model.TargetType;
+import com.inttra.mercury.subscriptions.service.SubscriptionsService;
 import lombok.extern.java.Log;
+import org.hibernate.validator.constraints.NotEmpty;
 
-import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
-import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
+import java.util.List;
+import java.util.Optional;
 
 @Singleton
-@Path("/subscriptions")
+@Path("/subscription")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Log
 public class SubscriptionsResource {
-    private final SubscriptionsDao persistenceLayer;
+
+    private SubscriptionsService subscriptionsService;
 
     @Inject
-    public SubscriptionsResource(SubscriptionsDao persistenceLayer) {
-        this.persistenceLayer = persistenceLayer;
+    public SubscriptionsResource(SubscriptionsService subscriptionsService) {
+        this.subscriptionsService = subscriptionsService;
     }
 
-    @POST
+    @PUT
     @Timed
-    @Path("/search")
-    public Subscriptions searchSubscriptions(SubscriptionQuery query) {
-        return new Subscriptions(persistenceLayer.find(query));
+    public Subscription createOrUpdate(Subscription subscription) {
+
+        return subscriptionsService.createOrUpdate(subscription);
     }
 
     @GET
     @Timed
-    @Path("/{subscriptionId}")
-    public Subscription getSubscriptionById(@PathParam("subscriptionId") int subscriptionId) {
-        return persistenceLayer.getSubscriptionById(subscriptionId);
+    @Path("/{moduleType}/{inttraCompanyId}")
+    public Subscription getSubscription(
+        @PathParam("moduleType") @NotNull ModuleType moduleType,
+        @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
+        @QueryParam("contextCode") @NotNull ContextCode contextCode) {
+
+        return subscriptionsService.findSubscriptionById(inttraCompanyId, moduleType, contextCode)
+            .orElse(null);
     }
+
+    @GET
+    @Timed
+    @Path("/{moduleType}")
+    public List<Subscription> getSubscription(
+        @PathParam("moduleType") @NotNull ModuleType moduleType,
+        @QueryParam("inttraCompanyIds") @NotNull @NotEmpty List<Integer> inttraCompanyIds,
+        @QueryParam("contextCode") @NotNull ContextCode contextCode) {
+
+        return subscriptionsService.findAllSubscriptions(inttraCompanyIds, moduleType, contextCode);
+    }
+
 }

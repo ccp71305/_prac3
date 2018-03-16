@@ -17,11 +17,16 @@ import com.amazonaws.services.dynamodbv2.model.StreamSpecification;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
+import com.amazonaws.services.kinesis.clientlibrary.lib.worker.KinesisClientLibConfiguration;
+import com.amazonaws.services.kinesis.leases.exceptions.DependencyException;
+import com.amazonaws.services.kinesis.leases.exceptions.ProvisionedThroughputException;
+import com.amazonaws.services.kinesis.leases.impl.KinesisClientLeaseManager;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.clientconfig.ClientConfiguration;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
+import com.inttra.mercury.cam.config.CustomerStreamWorkerConfig;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.model.ContractTracker;
@@ -121,7 +126,10 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
 
         log.info("Create table results: " + tableNameToCreated);
 
+        String workerLockTableName = (dynamoDbConfig.getResourcePrefix() == null ? "" : dynamoDbConfig.getResourcePrefix()) + CustomerStreamWorkerConfig.LOCK_TABLE_NAME;
         String lockTableName = (dynamoDbConfig.getResourcePrefix() == null ? "" : dynamoDbConfig.getResourcePrefix()) + LockClient.LOCK_TABLE;
+
+        createWriterLockTableIfNotExists(dynamoDB, workerLockTableName);
         createLockTableIfNotExists(dynamoDB, lockTableName);
 
         return tableNameToCreated;
@@ -177,18 +185,36 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
         return createTableRequest;
     }
 
-    private static void createLockTableIfNotExists(AmazonDynamoDB client, String lockTableName) {
+    private static void createLockTableIfNotExists(AmazonDynamoDB client, String tableName) {
         CreateDynamoDBTableOptions lockTableOptions = CreateDynamoDBTableOptions
-                .builder(client, new ProvisionedThroughput(8L, 1L), lockTableName)
+                .builder(client, new ProvisionedThroughput(8L, 1L), tableName)
                 .build();
 
         try {
             AmazonDynamoDBLockClient.createLockTableInDynamoDB(lockTableOptions);
-            waitTableReady(client, lockTableName);
+            waitTableReady(client, tableName);
         } catch (final ResourceInUseException e) {
             if (log.isTraceEnabled()) {
-                log.trace("Table " + lockTableName + " already exists", e);
+                log.trace("Table " + tableName + " already exists", e);
             }
+        }
+    }
+
+    private static void createWriterLockTableIfNotExists(AmazonDynamoDB dynamoDB, String tableName) {
+        KinesisClientLeaseManager leaseManager = new KinesisClientLeaseManager(tableName, dynamoDB);
+
+        try {
+            boolean created = leaseManager.createLeaseTableIfNotExists(
+                    (long) KinesisClientLibConfiguration.DEFAULT_INITIAL_LEASE_TABLE_READ_CAPACITY,
+                    (long) KinesisClientLibConfiguration.DEFAULT_INITIAL_LEASE_TABLE_WRITE_CAPACITY);
+
+            if (!created) {
+                log.trace("Table " + tableName + " already exists");
+            }
+
+            waitTableReady(dynamoDB, tableName);
+        } catch (ProvisionedThroughputException | DependencyException e) {
+            throw new RuntimeException("Unable to create table to store workers' locks", e);
         }
     }
 

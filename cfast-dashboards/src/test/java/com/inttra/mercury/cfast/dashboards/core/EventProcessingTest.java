@@ -8,6 +8,8 @@ import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierDashboardServi
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationAddedEvent;
 import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationEventHandler;
+import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationRemovedEvent;
+import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationUpdatedEvent;
 import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocation;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractAddedEvent;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractEventHandler;
@@ -18,6 +20,8 @@ import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAddedEvent;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggrKey;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggregate;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyEventHandler;
+import com.inttra.mercury.cfast.dashboards.core.supply.SupplyRemovedEvent;
+import com.inttra.mercury.cfast.dashboards.core.supply.SupplyUpdatedEvent;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import org.junit.Before;
 import org.junit.Test;
@@ -100,6 +104,67 @@ public class EventProcessingTest {
         assertThat(query).hasSize(2); // two different carriers
         assertThat(query).contains(createSupplyAggregate(120, 56, 47, 17));
         assertThat(query).contains(createSupplyAggregate(124, 77, 76, 75));
+    }
+
+    @Test
+    public void shouldHandleUpdatesCorrectly() {
+        //given
+        SupplyAddedEvent supplyAddedEvent = new SupplyAddedEvent(createSupply("abcd", 120, 1, 44));
+        supplyEventHandler.handleEvent(supplyAddedEvent);
+        supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("xyzw", 120, 1, 2000)));
+        AllocationAddedEvent allocationAddedEvent = new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5.00f));
+        allocationEventHandler.handleEvent(allocationAddedEvent);
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a2", "abcd", DATE_TIME, 1000, 500.00f)));
+        LightAllocation allocationUpdate = createAllocation("a1", "abcd", DATE_TIME.plus(1, ChronoUnit.MINUTES), 13, 6.00f);
+        allocationEventHandler.handleEvent(new AllocationUpdatedEvent(allocationAddedEvent.getItem(), allocationUpdate));
+        LightSupply supplyUpdate = createSupply("abcd", 120, 2, 30);
+        supplyEventHandler.handleEvent(new SupplyUpdatedEvent(supplyAddedEvent.getItem(), supplyUpdate));
+
+        //when
+        List<SupplyAggregate> query = aggregateStore.query(ALL_ITEMS);
+
+        //then
+        assertThat(query).hasSize(1);
+        assertThat(query).contains(createSupplyAggregate(120, 2030, 1013, 506.0f));
+    }
+
+    @Test
+    public void shouldHandleConditionalUpdatesCorrectly() {
+        //given
+        SupplyAddedEvent supplyAddedEvent = new SupplyAddedEvent(createSupply("abcd", 120, 1, 44));
+        AllocationAddedEvent allocationAddedEvent = new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5.00f));
+        allocationEventHandler.handleEvent(allocationAddedEvent);
+        supplyEventHandler.handleEvent(supplyAddedEvent);
+        supplyEventHandler.handleEvent(new SupplyRemovedEvent(supplyAddedEvent.getItem()));
+        allocationEventHandler.handleEvent(new AllocationRemovedEvent(allocationAddedEvent.getItem()));
+
+        //when
+        List<SupplyAggregate> query = aggregateStore.query(ALL_ITEMS);
+
+        //then
+        assertThat(query).hasSize(0);
+    }
+
+
+    @Test
+    public void shouldHandleRemovesCorrectly() {
+        //given
+        SupplyAddedEvent supplyAddedEvent = new SupplyAddedEvent(createSupply("abcd", 120, 1, 44));
+        supplyEventHandler.handleEvent(supplyAddedEvent);
+        supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("xyzw", 120, 1, 2000)));
+        AllocationAddedEvent allocationAddedEvent = new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5.00f));
+        allocationEventHandler.handleEvent(allocationAddedEvent);
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a2", "abcd", DATE_TIME, 1000, 500.00f)));
+
+        allocationEventHandler.handleEvent(new AllocationRemovedEvent(allocationAddedEvent.getItem()));
+        supplyEventHandler.handleEvent(new SupplyRemovedEvent(supplyAddedEvent.getItem()));
+
+        //when
+        List<SupplyAggregate> query = aggregateStore.query(ALL_ITEMS);
+
+        //then
+        assertThat(query).hasSize(1);
+        assertThat(query).contains(createSupplyAggregate(120, 2000, 1000, 500.0f));
     }
 
     @Test

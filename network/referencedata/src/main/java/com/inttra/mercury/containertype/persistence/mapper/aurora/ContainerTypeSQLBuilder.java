@@ -34,10 +34,7 @@ public class ContainerTypeSQLBuilder {
                 WHERE("ct.displayFlag = #{displayFlag}");
             }
 
-            if (containerType.getStatusCode() != null) {
-                WHERE("ct.statusCode = #{statusCode}");
-            }
-
+            WHERE("ct.statusCode = #{statusCode}");
         }}.toString();
     }
 }

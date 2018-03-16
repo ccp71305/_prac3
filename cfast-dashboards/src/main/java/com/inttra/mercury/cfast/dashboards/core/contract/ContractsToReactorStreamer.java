@@ -3,16 +3,16 @@ package com.inttra.mercury.cfast.dashboards.core.contract;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cfast.dashboards.core.Reactor;
-import com.inttra.mercury.cfast.dashboards.framework.EventConsumer;
+import com.inttra.mercury.cfast.dashboards.framework.Subscriber;
 import com.inttra.mercury.cfast.ddbmodel.Contract;
 
 @Singleton
-public class ContractsToReactorStreamer implements EventConsumer<Contract> {
+public class ContractsToReactorStreamer implements Subscriber<Contract> {
     private final Reactor reactor;
-    private final ContractToLightContractConverter converter;
+    private final ContractLightener converter;
 
     @Inject
-    public ContractsToReactorStreamer(Reactor reactor, ContractToLightContractConverter converter) {
+    public ContractsToReactorStreamer(Reactor reactor, ContractLightener converter) {
         this.reactor = reactor;
         this.converter = converter;
     }

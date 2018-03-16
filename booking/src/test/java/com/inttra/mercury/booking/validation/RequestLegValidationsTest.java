@@ -1,9 +1,11 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
 import com.inttra.mercury.booking.service.BookingServiceTest;
 import com.inttra.mercury.booking.service.ValidationService;
@@ -11,8 +13,6 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
-
-import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -34,7 +34,7 @@ public class RequestLegValidationsTest {
   }
 
   @Test
-  public void countBRLegDateType() throws Exception {
+  public void countBRLegDateType() {
       //single Leg, repeated same LocationDateType
       LocationDate locationDate1 = new LocationDate();
       locationDate1.setType(LocationDateType.EstimatedArrivalDate);
@@ -47,12 +47,11 @@ public class RequestLegValidationsTest {
       brLegs.add(brLeg1);
       bookingRequestContract.setTransportLegs(brLegs);
       List<ValidationError> errors =
-              validations.executeBRLegRules(bookingRequestContract);
+              validations.executeRequestLegRules(bookingRequestContract,validationContext);
       Assert.assertNotNull(errors);
       errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215329)).collect(Collectors.toList());
       Assert.assertEquals(errors.size(), 1);
       Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_215329);
-
       // Multiple Legs, same LocationDateType
       BRLeg brLeg2 = new BRLeg();
       brLeg2.setStartLocation(transportLocation1);
@@ -63,8 +62,178 @@ public class RequestLegValidationsTest {
       brLegs.add(brLeg3);
       bookingRequestContract.setTransportLegs(brLegs);
       errors.clear();
-      errors = validations.executeBRLegRules(bookingRequestContract);
+      errors = validations.executeRequestLegRules(bookingRequestContract,validationContext);
       Assert.assertNotNull(errors);
       Assert.assertEquals(errors.size(), 0);
+  }
+
+  @Test
+  public void isValidDateFormat_CCYYMMDDHHMM() {
+      LocationDate locationDate = new LocationDate();
+      locationDate.setType(LocationDateType.EstimatedArrivalDate);
+      locationDate.setDateFormat(DateFormat.CCYYMMDDHHMM);
+      locationDate.setDateValue("201803082302");
+      TransportLocation transportLocation = new TransportLocation();
+      transportLocation.setLocationDate(locationDate);
+      BRLeg brLeg = new BRLeg();
+      brLeg.setStartLocation(transportLocation);
+      brLeg.setEndLocation(transportLocation);
+      List<BRLeg> brLegs = new ArrayList<>();
+      brLegs.add(brLeg);
+      bookingRequestContract.setTransportLegs(brLegs);
+      List<ValidationError> errors =
+              validations.executeRequestLegRules(bookingRequestContract,validationContext);
+      Assert.assertNotNull(errors);
+      errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215052)).collect(Collectors.toList());
+      Assert.assertEquals(errors.size(), 0);
+  }
+
+  @Test
+  public void isValidDateFormat_CCYYMMDD() {
+        LocationDate locationDate = new LocationDate();
+        locationDate.setType(LocationDateType.EstimatedArrivalDate);
+        locationDate.setDateFormat(DateFormat.CCYYMMDD);
+        locationDate.setDateValue("20180308");
+        TransportLocation transportLocation = new TransportLocation();
+        transportLocation.setLocationDate(locationDate);
+        BRLeg brLeg = new BRLeg();
+        brLeg.setStartLocation(transportLocation);
+        List<BRLeg> brLegs = new ArrayList<>();
+        brLegs.add(brLeg);
+        bookingRequestContract.setTransportLegs(brLegs);
+        List<ValidationError> errors =
+                validations.executeRequestLegRules(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215052)).collect(Collectors.toList());
+        Assert.assertEquals(errors.size(), 0);
+    }
+
+  @Test
+  public void isInvalidDateFormat_CCYYMMDDHHMM() throws Exception {
+      LocationDate locationDate = new LocationDate();
+      locationDate.setType(LocationDateType.EstimatedArrivalDate);
+      locationDate.setDateFormat(DateFormat.CCYYMMDDHHMM);
+      locationDate.setDateValue("2018030823");
+      TransportLocation transportLocation = new TransportLocation();
+      transportLocation.setLocationDate(locationDate);
+      BRLeg brLeg = new BRLeg();
+      brLeg.setStartLocation(transportLocation);
+      List<BRLeg> brLegs = new ArrayList<>();
+      brLegs.add(brLeg);
+      bookingRequestContract.setTransportLegs(brLegs);
+      List<ValidationError> errors =
+              validations.executeRequestLegRules(bookingRequestContract,validationContext);
+      Assert.assertNotNull(errors);
+      errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215052)).collect(Collectors.toList());
+      Assert.assertEquals(errors.size(), 1);
+      Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_215052);
+  }
+
+  @Test
+    public void locationRequiredArrivalDatePortOfDischarge() {
+        LocationDate locationDate = new LocationDate();
+        locationDate.setType(LocationDateType.EstimatedArrivalDate);
+        TransportLocation transportLocation = new TransportLocation();
+        transportLocation.setLocationDate(locationDate);
+        transportLocation.setLocationType(LocationType.PlaceOfDischarge);
+        BRLeg brLeg = new BRLeg();
+        brLeg.setStartLocation(transportLocation);
+        List<BRLeg> brLegs = new ArrayList<>();
+        brLegs.add(brLeg);
+        bookingRequestContract.setTransportLegs(brLegs);
+        List<ValidationError> errors =
+                validations.executeRequestLegRules(bookingRequestContract, validationContext);
+        Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_200117)).collect(Collectors.toList());
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_200117);
+    }
+
+  @Test
+  public void locationRequiredDepartureDatePortOfLoad() {
+      LocationDate locationDate = new LocationDate();
+      locationDate.setType(LocationDateType.EstimatedDepartureDate);
+      TransportLocation transportLocation = new TransportLocation();
+      transportLocation.setLocationDate(locationDate);
+      transportLocation.setLocationType(LocationType.PlaceOfLoad);
+      BRLeg brLeg = new BRLeg();
+      brLeg.setStartLocation(transportLocation);
+      List<BRLeg> brLegs = new ArrayList<>();
+      brLegs.add(brLeg);
+      bookingRequestContract.setTransportLegs(brLegs);
+      List<ValidationError> errors =
+              validations.executeRequestLegRules(bookingRequestContract, validationContext);
+      Assert.assertNotNull(errors);
+      errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_200767)).collect(Collectors.toList());
+      Assert.assertEquals(errors.size(), 1);
+      Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_200767);
+  }
+  @Test
+  public void locationArrivalDate400Days() {
+      LocationDate locationDate = new LocationDate();
+      locationDate.setType(LocationDateType.EstimatedArrivalDate);
+      locationDate.setDateValue("20160101");
+      locationDate.setDateFormat(DateFormat.CCYYMMDD);
+      TransportLocation transportLocation = new TransportLocation();
+      transportLocation.setLocationDate(locationDate);
+      BRLeg brLeg = new BRLeg();
+      brLeg.setStartLocation(transportLocation);
+      List<BRLeg> brLegs = new ArrayList<>();
+      brLegs.add(brLeg);
+      bookingRequestContract.setTransportLegs(brLegs);
+      List<ValidationError> errors =
+              validations.executeRequestLegRules(bookingRequestContract, validationContext);
+      Assert.assertNotNull(errors);
+      errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_200116)).collect(Collectors.toList());
+      Assert.assertEquals(errors.size(), 1);
+      Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_200116);
+  }
+  @Test
+  public void locationDepartureDate400Days() {
+      LocationDate locationDate = new LocationDate();
+      locationDate.setType(LocationDateType.EstimatedDepartureDate);
+      locationDate.setDateValue("20160101");
+      locationDate.setDateFormat(DateFormat.CCYYMMDD);
+      TransportLocation transportLocation = new TransportLocation();
+      transportLocation.setLocationDate(locationDate);
+      BRLeg brLeg = new BRLeg();
+      brLeg.setStartLocation(transportLocation);
+      List<BRLeg> brLegs = new ArrayList<>();
+      brLegs.add(brLeg);
+      bookingRequestContract.setTransportLegs(brLegs);
+      List<ValidationError> errors =
+              validations.executeRequestLegRules(bookingRequestContract, validationContext);
+      Assert.assertNotNull(errors);
+      errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_200107)).collect(Collectors.toList());
+      Assert.assertEquals(errors.size(), 1);
+      Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_200107);
+  }
+
+  @Test
+  public void locationDepartureAfterArrival() {
+      LocationDate locationDate1 = new LocationDate();
+      locationDate1.setType(LocationDateType.EstimatedDepartureDate);
+      locationDate1.setDateValue("20180401");
+      locationDate1.setDateFormat(DateFormat.CCYYMMDD);
+      TransportLocation transportLocation1 = new TransportLocation();
+      transportLocation1.setLocationDate(locationDate1);
+      LocationDate locationDate2 = new LocationDate();
+      locationDate2.setType(LocationDateType.EstimatedArrivalDate);
+      locationDate2.setDateValue("20180301");
+      locationDate2.setDateFormat(DateFormat.CCYYMMDD);
+      TransportLocation transportLocation2 = new TransportLocation();
+      transportLocation2.setLocationDate(locationDate2);
+      BRLeg brLeg = new BRLeg();
+      brLeg.setStartLocation(transportLocation1);
+      brLeg.setEndLocation(transportLocation2);
+      List<BRLeg> brLegs = new ArrayList<>();
+      brLegs.add(brLeg);
+      bookingRequestContract.setTransportLegs(brLegs);
+      List<ValidationError> errors =
+              validations.executeRequestLegRules(bookingRequestContract, validationContext);
+      Assert.assertNotNull(errors);
+      errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_200108)).collect(Collectors.toList());
+      Assert.assertEquals(errors.size(), 1);
+      Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_200108);
   }
 }

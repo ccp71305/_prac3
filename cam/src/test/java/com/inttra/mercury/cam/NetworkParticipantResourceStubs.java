@@ -116,7 +116,7 @@ public class NetworkParticipantResourceStubs {
 
                 get(urlPathEqualTo("/network/connections/verify"))
                         .withQueryParam("globalParticipantId", equalTo(GLOBAL_PARTICIPANT_ID.toString()))
-                        .withQueryParam("module", equalTo("cfast"))
+                        .withQueryParam("module", equalTo("ContainerAllocationManagement"))
                         .withQueryParam("type", equalTo("carrier"))
                         .withQueryParam("targetId", equalTo(CMA_PARTICIPANT_ID.toString()))
                         .willReturn(aResponse()
@@ -125,7 +125,7 @@ public class NetworkParticipantResourceStubs {
 
                 get(urlPathEqualTo("/network/connections/verify"))
                         .withQueryParam("globalParticipantId", equalTo(GLOBAL_PARTICIPANT_ID.toString()))
-                        .withQueryParam("module", equalTo("cfast"))
+                        .withQueryParam("module", equalTo("ContainerAllocationManagement"))
                         .withQueryParam("type", equalTo("carrier"))
                         .withQueryParam("targetId", equalTo(MAERSK_PARTICIPANT_ID.toString()))
                         .willReturn(aResponse()

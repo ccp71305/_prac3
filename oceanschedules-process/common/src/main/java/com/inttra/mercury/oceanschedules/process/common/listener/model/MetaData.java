@@ -14,5 +14,5 @@ public final class MetaData {
     private final String parentWorkflowId;
     private final String bucket;
     private final String fileName;
-
+    private final Projection projections;
 }

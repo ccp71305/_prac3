@@ -34,7 +34,7 @@ public class SubscriptionService {
         SubscriptionAction action =  SubscriptionAction.builder()
             .actionId(1)
             .subscriptionId(1)
-            .targetId(2)
+            .targetId(8)
             .targetType("IntegrationProfileFormat")
             .build();
 

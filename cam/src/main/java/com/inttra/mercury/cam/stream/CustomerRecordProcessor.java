@@ -43,11 +43,13 @@ public class CustomerRecordProcessor implements IRecordProcessor {
 
     @Override
     public void initialize(String shardId) {
+        log.debug("Received initialize with shardId: {}", shardId);
         //do nothing
     }
 
     @Override
     public void processRecords(List<Record> records, IRecordProcessorCheckpointer checkpointer) {
+        log.debug("Received {} records", records.size());
         records.forEach(record -> {
 
             RecordAdapter recordAdapter = (RecordAdapter) record;
@@ -85,6 +87,8 @@ public class CustomerRecordProcessor implements IRecordProcessor {
 
     @Override
     public void shutdown(IRecordProcessorCheckpointer checkpointer, ShutdownReason reason) {
+        log.debug("Received shutdown with reason: {}", reason.name());
+
         if (reason == ShutdownReason.TERMINATE) {
             try {
                 checkpointer.checkpoint();
