@@ -16,6 +16,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -37,14 +38,14 @@ public class DeclineMessage implements Contract {
     private String payloadID;
 
     @JsonProperty
-    @Valid
     private Date messageDate;
 
     @JsonProperty
-    @Valid
     private Date creationDate;
 
     @JsonProperty
+    @Valid
+    @NotNull
     private String inttraReference;
 
     @JsonProperty
@@ -112,10 +113,6 @@ public class DeclineMessage implements Contract {
   @JsonIgnore
   @DynamoDBIgnore
   public String getShipperId() {
-    TransactionParty party = getSingleParty(PartyRole.Shipper);
-    if (party != null) {
-      return party.getPartyId();
-    }
     return null;
   }
 
@@ -123,10 +120,6 @@ public class DeclineMessage implements Contract {
   @JsonIgnore
   @DynamoDBIgnore
   public String getForwarderId() {
-    TransactionParty party = getSingleParty(PartyRole.Forwarder);
-    if (party != null) {
-      return party.getPartyId();
-    }
     return null;
   }
 
@@ -134,10 +127,6 @@ public class DeclineMessage implements Contract {
   @JsonIgnore
   @DynamoDBIgnore
   public String getBookerId() {
-    TransactionParty party = getSingleParty(PartyRole.Booker);
-    if (party != null) {
-      return party.getPartyId();
-    }
     return null;
   }
 
@@ -159,7 +148,7 @@ public class DeclineMessage implements Contract {
   @JsonIgnore
   @DynamoDBIgnore
   public Party getBooker() {
-    return getSingleParty(PartyRole.Booker);
+    return null;
   }
 
   @Override
