@@ -60,6 +60,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
 
         String authToken = containerRequestContext.getHeaderString("Authorization");
+        String sudoCompanyId = containerRequestContext.getHeaderString("sudoCompanyId");
+        String sudoModule = containerRequestContext.getHeaderString("sudoModule");
 
         if ("/network/ui-configuration".equals(path) && Strings.isNullOrEmpty(authToken)) {
             Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
@@ -70,10 +72,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             containerRequestContext.setSecurityContext(createSecurityContext(user));
             return;
         }
-
-        String authToken = containerRequestContext.getHeaderString("Authorization");
-        String sudoCompanyId = containerRequestContext.getHeaderString("sudoCompanyId");
-        String sudoModule = containerRequestContext.getHeaderString("sudoModule");
 
         if (!Strings.isNullOrEmpty(authToken)) {
             Token token = oAuthProvider.validateToken(authToken, rootPath);
