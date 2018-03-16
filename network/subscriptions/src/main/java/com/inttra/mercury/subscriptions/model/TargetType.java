@@ -9,7 +9,9 @@ public enum TargetType {
 
     CARGO_TYPE("CargoType"),
     PLACE_OF_RECEIPT("Place_of_Receipt"),
-    PLACE_OF_DELIVERY("Place_of_Delivery"),
+    PORT_OF_LOAD("Port_of_Load"),
+    BOOKING_OFFICE("Booking_office"),
+    BOOKERS_LOCATION("Bookers_location"),
     SHIPPER("Shipper"),
     BOOKER("Booker"),
     NOTIFIY_PARTY("Notify_Party");
