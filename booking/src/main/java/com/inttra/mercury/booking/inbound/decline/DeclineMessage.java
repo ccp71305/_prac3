@@ -28,6 +28,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.http.MethodNotSupportedException;
 
 import javax.validation.Valid;
 import java.util.ArrayList;
@@ -65,157 +66,42 @@ public class DeclineMessage implements Contract {
 
     @JsonProperty
     @Valid
-    private BookingResponseType bookingResponseType;
+    private List<TransactionParty> parties = new ArrayList<TransactionParty>();
 
     @JsonProperty
     private String carrierReferenceNumber;
-
-    @JsonProperty
-    private String shipmentId;
-
-    @JsonProperty
-    @Valid
-    private Date siDueDate;
 
     @Valid
     @JsonProperty
     private Contact transactionContact;
 
     @JsonProperty
-    private Boolean cargoHazardousIndicator;
-
-    @JsonProperty
-    private Boolean cargoControlledEnvironmentIndicator;
-
-    @JsonProperty
-    private Boolean cargoEnvironmentalPollutantIndicator;
-
-    @JsonProperty
-    private Boolean cargoOutofGaugeIndicator;
-
-    @JsonProperty
     @Valid
-    private MoveType moveType;
+    private List<String> carrierComments = new ArrayList<String>();
 
     @JsonProperty
-    @Valid
-    private BCPendingReasonType pendingReason;
+    private Boolean splitIndicator;
 
     @JsonProperty
-    private String pendingDescription;
-
-    @Valid
-    @JsonProperty
-    private ManifestFiler complianceDetails;
+    private String splitParentInttraReference;
 
     @JsonProperty
-    @Valid
-    private List<String> generalComments = new ArrayList<String>();
+    private String splitReason;
 
     @JsonProperty
-    @Valid
-    private List<String> carrierCommoditySummary = new ArrayList<String>();
+    private String splitDescription;
 
     @JsonProperty
-    @Valid
-    private List<String> carrierHazardousSummary = new ArrayList<String>();
+    private String splitSpecifics;
 
-    @JsonProperty
-    @Valid
-    private List<String> vesselRateOfExchange = new ArrayList<String>();
 
-    @JsonProperty
-    @Valid
-    private List<String> carrierTermsAndConditions = new ArrayList<String>();
-
-    @JsonProperty
-    @Valid
-    private List<String> carrierReasonForChange = new ArrayList<String>();
-
-    @Valid
-    @JsonProperty
-    private List<Location> transactionLocations =
-        new ArrayList<Location>();
-
-    @Valid
-    @JsonProperty
-    private List<BCCharge> acknowledgedCharges = new ArrayList<BCCharge>();
-
-    @Valid
-    @JsonProperty
-    private List<BCReference> references = new ArrayList<BCReference>();
-
-    @Valid
-    @JsonProperty
-    private List<TransactionParty> parties = new ArrayList<TransactionParty>();
-
-    @Valid
-    @JsonProperty
-    private List<BCLeg> transportLegs = new ArrayList<BCLeg>();
-
-    @Valid
-    @JsonProperty
-    private List<CargoLine> cargoLines = new ArrayList<CargoLine>();
-
-    @Valid
-    @JsonProperty
-    private List<BCEquipment> equipments = new ArrayList<BCEquipment>();
-
-    @DynamoDBIgnore
     @JsonIgnore
-    public Optional<TransactionParty> getSinglePartyOfType(PartyRole pr) {
-        return this.parties.stream().filter(x -> x.getPartyRole() == pr).findFirst();
-    }
-
     @DynamoDBIgnore
-    @JsonIgnore
-    public String getPartyID(PartyRole pr) {
-        return getSinglePartyOfType(pr).map(x -> x.getPartyINTTRACompanyId()).orElse(null);
-    }
-
-    @DynamoDBIgnore
-    @JsonIgnore
-    public String getCarrierId() {
-        return getPartyID(PartyRole.Carrier);
-    }
-
-    @DynamoDBIgnore
-    @JsonIgnore
-    public String getShipperId() {
-        return getPartyID(PartyRole.Shipper);
-    }
-
-    @DynamoDBIgnore
-    @JsonIgnore
-    public String getForwarderId() {
-        return getPartyID(PartyRole.Forwarder);
-    }
-
-    @DynamoDBIgnore
-    @JsonIgnore
-    public String getBookerId() {
-        return getPartyID(PartyRole.Booker);
-    }
-
-    @DynamoDBIgnore
-    @JsonIgnore
-    public Party getCarrier() {
-        Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
-        if (party.isPresent()) {
-            return party.get();
-        }
-        return null;
-    }
-
-
-    @DynamoDBIgnore
-    @JsonIgnore
-    public Party getBooker() {
-        Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
-        if (party.isPresent()) {
-            return party.get();
-        }
-        return null;
+    private TransactionParty getSingleParty(PartyRole partyRole){
+        return this.parties.stream()
+                .filter(party -> party.getPartyRole().equals(partyRole))
+                .findFirst()
+                .orElse(null);
     }
 
     @DynamoDBIgnore
@@ -229,108 +115,107 @@ public class DeclineMessage implements Contract {
         }
     }
 
-    private void addEquipment(BCEquipment equipment) {
-        if (this.equipments == null) {
-            this.equipments = new ArrayList<BCEquipment>();
-        }
-        this.equipments.add(equipment);
-    }
-
-    public void addCargoLine(CargoLine cargoLine) {
-        if (this.cargoLines == null) {
-            this.cargoLines = new ArrayList<CargoLine>();
-        }
-        this.cargoLines.add(cargoLine);
-    }
-
-    public void addTransportLeg(BCLeg leg) {
-        if (this.transportLegs == null) {
-            this.transportLegs = new ArrayList<BCLeg>();
-        }
-        this.transportLegs.add(leg);
-    }
-
-    public void addTransactionParties(TransactionParty party) {
-        if (this.parties == null) {
-            this.parties = new ArrayList<TransactionParty>();
-        }
-        this.parties.add(party);
-    }
-
-    public void addReference(BCReference reference) {
-        if (this.references == null) {
-            this.references = new ArrayList<BCReference>();
-        }
-        this.references.add(reference);
-    }
-
-    public void addCharge(BCCharge bcCharge) {
-        if (this.acknowledgedCharges == null) {
-            this.acknowledgedCharges = new ArrayList<BCCharge>();
-        }
-        this.acknowledgedCharges.add(bcCharge);
-    }
-
-    public void addTransactionLocation(Location transactionLocation) {
-        if (this.transactionLocations == null) {
-            this.transactionLocations = new ArrayList<Location>();
-        }
-        this.transactionLocations.add(transactionLocation);
-    }
-
-    public void addGeneralComment(String comment) {
-        if (this.generalComments == null) {
-            this.generalComments = new ArrayList<String>();
-        }
-        this.generalComments.add(comment);
-    }
-
+    @Override
     @JsonIgnore
-    public List<TransactionParty> getTransactionParties() {
-        return this.parties.stream().map(party -> getTransactionParty(party)).collect(Collectors.toList());
-    }
-
     @DynamoDBIgnore
+    public String getCarrierId() {
+        TransactionParty party = getSingleParty(PartyRole.Carrier);
+        if(party != null){
+            return party.getPartyId();
+        }
+        return null;
+
+    }
+
+    @Override
     @JsonIgnore
-    public Party getParty(PartyRole partyRole) {
-        Optional<TransactionParty> party = getSinglePartyOfType(partyRole);
-        if (party.isPresent()) {
-            return party.get();
+    @DynamoDBIgnore
+    public String getShipperId() {
+        TransactionParty party = getSingleParty(PartyRole.Shipper);
+        if(party != null){
+            return party.getPartyId();
         }
         return null;
     }
 
+    @Override
     @JsonIgnore
-    private TransactionParty getTransactionParty(TransactionParty requestParty){
-        TransactionParty resultParty = new TransactionParty(
-            requestParty.getPartyRole().toString(),
-            requestParty.getPartyINTTRACompanyId(),
-            requestParty.getPartyAlias(),
-            requestParty.getPartyName(),
-            requestParty.getDunsNumber(),
-            requestParty.getPassThroughCode(),
-            requestParty.getAddress(),
-            requestParty.getContacts(),
-            null,
-            null
-        );
-
-        return resultParty;
+    @DynamoDBIgnore
+    public String getForwarderId() {
+        TransactionParty party = getSingleParty(PartyRole.Forwarder);
+        if(party != null){
+            return party.getPartyId();
+        }
+        return null;
     }
 
     @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public String getBookerId() {
+        TransactionParty party = getSingleParty(PartyRole.Booker);
+        if(party != null){
+            return party.getPartyId();
+        }
+        return null;
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public Party getCarrier() {
+        return getSingleParty(PartyRole.Carrier);
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public String getCarrierReferenceNumber() {
+        return  this.carrierReferenceNumber;
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public Party getBooker() {
+        return getSingleParty(PartyRole.Booker);
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public Party getParty(PartyRole partyRole) {
+        return  getSingleParty(partyRole);
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<TransactionParty> getTransactionParties() {
+        return this.parties;
+    }
+
+    @Override
+    public List<Location> getTransactionLocations() {
+        return null;
+    }
+
+    @Override
+    public String getShipmentId() {
+        return null;
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
     public List<TransactionReference> calcTransactionReferences() {
-        return Optional.ofNullable(references)
-            .orElse(Collections.emptyList())
-            .stream()
-            .collect(Collectors.toList());
+        return Collections.emptyList();
     }
 
     @Override
+    @JsonIgnore
+    @DynamoDBIgnore
     public List<TransportLeg> calcTrasnportLegs() {
-        return Optional.ofNullable(transportLegs)
-            .orElse(Collections.emptyList())
-            .stream()
-            .collect(Collectors.toList());
+        return Collections.emptyList();
     }
 }
