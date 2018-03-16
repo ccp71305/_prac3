@@ -3,8 +3,8 @@ package com.inttra.mercury.oceanschedules.process.inbound.Predicates;
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
-import com.inttra.mercury.oceanschedules.process.inbound.util.EdifactActionType;
-import com.inttra.mercury.oceanschedules.process.inbound.util.EdifactPortType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.PortType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +15,7 @@ import java.util.function.Predicate;
  * canonical schedule object as per the IG for
  * oceanschedules inbound EDI
  */
-public class EdifactCanonicalPredicates {
+public class CanonicalPredicates {
 
     public static Predicate<CanonicalSchedule> buildCanonicalScheduleValidator() {
         List<Predicate<CanonicalSchedule>> predicateList = new ArrayList<>();
@@ -77,10 +77,10 @@ public class EdifactCanonicalPredicates {
         boolean departurePortFlag = false;
         boolean arrivalPortFlag = false;
         for (Port port : ports) {
-            if ((EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType())) || (EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType()))) {
+            if (PortType.DESTINATION_PORT.getAttribute().equalsIgnoreCase(port.getPortType())) {
                 arrivalPortFlag = true;
             }
-            if ((EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(port.getPortType())) || (EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(port.getPortType()))) {
+            if (PortType.ORIGIN_PORT.getAttribute().equalsIgnoreCase(port.getPortType())) {
                 departurePortFlag = true;
             }
             if (arrivalPortFlag && departurePortFlag) {
@@ -91,9 +91,9 @@ public class EdifactCanonicalPredicates {
     }
 
     private static Boolean testActionValid(CanonicalSchedule canonicalSchedule) {
-        return EdifactActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
-                EdifactActionType.REPLACE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
-                EdifactActionType.ORIGINAL.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
-                EdifactActionType.REISSUE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType());
+        return ActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
+                ActionType.REPLACE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
+                ActionType.ORIGINAL.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
+                ActionType.REISSUE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType());
     }
 }

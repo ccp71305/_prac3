@@ -7,6 +7,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.util.EdifactPortType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.PortType;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.SerializationUtils;
 
@@ -30,11 +31,9 @@ public class PortPairGenerator {
         Set<Port> portsSet = new LinkedHashSet<>(canonicalSchedule.getPorts());
         List<Port> ports = new ArrayList<>(portsSet);
         for (int i = 0; i < ports.size(); i++) {
-            if (EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(ports.get(i).getPortType()) ||
-                    EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(ports.get(i).getPortType())) {
+            if (PortType.ORIGIN_PORT.getAttribute().equalsIgnoreCase(ports.get(i).getPortType())) {
                 for (int c = i + 1; c < ports.size(); c++) {
-                    if (EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(ports.get(c).getPortType()) ||
-                            EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(ports.get(c).getPortType())) {
+                    if (PortType.DESTINATION_PORT.getAttribute().equalsIgnoreCase(ports.get(c).getPortType())) {
                         originDeparturePermutations.put(ports.get(i), ports.get(c));
                     }
                 }

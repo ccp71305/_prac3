@@ -1,27 +1,19 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
-import com.google.inject.Inject;
+import com.google.common.base.Strings;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.Identifier;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Dates;
-import com.inttra.mercury.oceanschedules.process.inbound.models.DocumentDate;
-import com.inttra.mercury.oceanschedules.process.inbound.models.VoyageNumbers;
-import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
-import com.inttra.mercury.oceanschedules.process.inbound.util.EdifactDateType;
-import com.inttra.mercury.oceanschedules.process.inbound.util.EdifactVoyageType;
+import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactDate;
+import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactPort;
+import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactVoyage;
+import com.inttra.mercury.oceanschedules.process.inbound.util.*;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 
 /**
  * Resolves Json from Contivo into fields needed for Canonical Schedule Object
@@ -29,55 +21,20 @@ import java.util.function.Consumer;
 @Singleton
 public class EdifactCanonicalScheduleResolver {
 
-    private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
-    private final GeographyService geographyService;
-    private static final String CARRIER_ID = "carrierId";
-
-    @Inject
-    public EdifactCanonicalScheduleResolver(NetworkParticipantServiceImpl networkParticipantServiceImpl, GeographyService geographyService) {
-        this.networkParticipantServiceImpl = networkParticipantServiceImpl;
-        this.geographyService = geographyService;
-    }
-
-    public Consumer<CanonicalSchedule> resolveCanonicalSchedule() {
-        return (canonicalSchedule) -> {
-            resolveScacCode().accept(canonicalSchedule);
-            resolveVoyageNumber().accept(canonicalSchedule);
-            resolveDocumentDate().accept(canonicalSchedule);
-            resolvePortsObject().accept(canonicalSchedule);
+    public BiConsumer<EdifactSchedule, CanonicalSchedule> resolveEdifactCanonicalSchedule() {
+        return (edifactSchedule, canonicalSchedule) -> {
+            resolveVoyageNumber().accept(edifactSchedule, canonicalSchedule);
+            resolveDocumentDate().accept(edifactSchedule, canonicalSchedule);
+            resolvePortsObject().accept(edifactSchedule, canonicalSchedule);
+            resolveActionType().accept(edifactSchedule, canonicalSchedule);
+            resolveServiceName().accept(edifactSchedule, canonicalSchedule);
         };
     }
 
-    private Consumer<CanonicalSchedule> resolveScacCode() {
-        return (canonicalSchedule) -> {
-            Optional<NetworkParticipant> networkParticipantOptional = networkParticipantServiceImpl.getByScacCode(canonicalSchedule.getScacCode());
-            networkParticipantOptional.ifPresent((NetworkParticipant networkParticipant) -> {
-                resolveNetworkParticipantId().accept(canonicalSchedule, networkParticipant);
-                resolveCarrierId().accept(canonicalSchedule, networkParticipant);
-            });
-        };
-    }
-
-    private BiConsumer<CanonicalSchedule, NetworkParticipant> resolveNetworkParticipantId() {
-        return ((canonicalSchedule, networkParticipant) -> {
-           canonicalSchedule.setNetworkParticipantId(networkParticipant.getId());
-        });
-    }
-
-    private BiConsumer<CanonicalSchedule, NetworkParticipant> resolveCarrierId() {
-        return ((canonicalSchedule, networkParticipant) -> {
-           networkParticipant.getIdentifier().forEach((Identifier identifier) -> {
-               if (identifier.getType().equalsIgnoreCase(CARRIER_ID)) {
-                   canonicalSchedule.setCarrierId(Integer.parseInt(identifier.getValue()));
-               }
-           });
-        });
-    }
-
-    private Consumer<CanonicalSchedule> resolveVoyageNumber() {
-        return (canonicalSchedule) -> {
-            List<VoyageNumbers> voyageNumbers = canonicalSchedule.getVoyageNumbers();
-            for (VoyageNumbers voyageNumber : voyageNumbers) {
+    private BiConsumer<EdifactSchedule, CanonicalSchedule> resolveVoyageNumber() {
+        return (edifactSchedule, canonicalSchedule) -> {
+            List<EdifactVoyage> voyageNumbers = edifactSchedule.getVoyageNumbers();
+            for (EdifactVoyage voyageNumber : voyageNumbers) {
                 if (EdifactVoyageType.VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(voyageNumber.getVoyageType())) {
                     canonicalSchedule.setVoyageNumber(voyageNumber.getVoyageValue());
                 } else if (EdifactVoyageType.ALTERNATE_VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(voyageNumber.getVoyageType())) {
@@ -87,52 +44,53 @@ public class EdifactCanonicalScheduleResolver {
         };
     }
 
-    private Consumer<CanonicalSchedule> resolveDocumentDate() {
-        return (canonicalSchedule) -> {
-            DocumentDate documentDate = canonicalSchedule.getDocumentDate();
-            canonicalSchedule.setDocumentTimestamp(resolveDate(documentDate.getDateValue()));
+    private BiConsumer<EdifactSchedule, CanonicalSchedule> resolveDocumentDate() {
+        return (edifactSchedule, canonicalSchedule) -> {
+            EdifactDate edifactDate = edifactSchedule.getDocumentDate();
+            canonicalSchedule.setDocumentTimestamp(resolveDate(edifactDate.getDateValue()));
         };
     }
 
-    private Consumer<CanonicalSchedule> resolvePortsObject() {
-        return (canonicalSchedule) -> {
-            List<Port> ports = canonicalSchedule.getPorts();
-            ports.forEach(resolvePorts());
-            ports.forEach(resolveUnLocCodes());
-        };
-    }
-
-    private Consumer<Port> resolvePorts() {
-        return (port) -> {
-            List<Dates> dates = port.getDates();
-            for (Dates date : dates) {
-                if (EdifactDateType.ESTIMATED_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
-                    if (port.getActualArrivalIndicator() == null || !port.getActualArrivalIndicator()) {
-                        port.setArrivalDate(resolveDate(date.getDateValue()));
-                        port.setActualArrivalIndicator(false);
-                    }
-                } else if (EdifactDateType.ACTUAL_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
-                    port.setArrivalDate(resolveDate(date.getDateValue()));
-                    port.setActualArrivalIndicator(true);
-                } else if (EdifactDateType.ESTIMATED_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
-                    if (port.getActualDepartureIndicator() == null || !port.getActualDepartureIndicator()) {
-                        port.setDepartureDate(resolveDate(date.getDateValue()));
-                        port.setActualDepartureIndicator(false);
-                    }
-                } else if (EdifactDateType.ACTUAL_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
-                    port.setDepartureDate(resolveDate(date.getDateValue()));
-                    port.setActualDepartureIndicator(true);
-                }
+    private BiConsumer<EdifactSchedule, CanonicalSchedule> resolvePortsObject() {
+        return (edifactSchedule, canonicalSchedule) -> {
+            List<EdifactPort> edifactPorts = edifactSchedule.getPorts();
+            List<Port> canonicalPorts = canonicalSchedule.getPorts();
+            for (int i = 0; i < edifactPorts.size(); i++) {
+                resolvePorts().accept(edifactPorts.get(i), canonicalPorts.get(i));
             }
         };
     }
 
-    private Consumer<Port> resolveUnLocCodes() {
-        return (port) -> {
-            Optional<Geography> geographyOptional = geographyService.getByLocationCode(port.getUnLocCode());
-            geographyOptional.ifPresent((Geography geography) -> {
-                port.setLocationId(geography.getLocationId());
-            });
+    private BiConsumer<EdifactPort, Port> resolvePorts() {
+        return (edifactPort, canonicalPort) -> {
+            if ((EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(edifactPort.getPortType())) ||
+                    (EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+                canonicalPort.setPortType(PortType.ORIGIN_PORT.getAttribute());
+            }
+            if ((EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(edifactPort.getPortType())) ||
+                    (EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+                canonicalPort.setPortType(PortType.DESTINATION_PORT.getAttribute());
+            }
+            List<EdifactDate> dates = edifactPort.getDates();
+            for (EdifactDate date : dates) {
+                if (EdifactDateType.ESTIMATED_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
+                    if (canonicalPort.getActualArrivalIndicator() == null || !canonicalPort.getActualArrivalIndicator()) {
+                        canonicalPort.setArrivalDate(resolveDate(date.getDateValue()));
+                        canonicalPort.setActualArrivalIndicator(false);
+                    }
+                } else if (EdifactDateType.ACTUAL_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
+                    canonicalPort.setArrivalDate(resolveDate(date.getDateValue()));
+                    canonicalPort.setActualArrivalIndicator(true);
+                } else if (EdifactDateType.ESTIMATED_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
+                    if (canonicalPort.getActualDepartureIndicator() == null || !canonicalPort.getActualDepartureIndicator()) {
+                        canonicalPort.setDepartureDate(resolveDate(date.getDateValue()));
+                        canonicalPort.setActualDepartureIndicator(false);
+                    }
+                } else if (EdifactDateType.ACTUAL_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
+                    canonicalPort.setDepartureDate(resolveDate(date.getDateValue()));
+                    canonicalPort.setActualDepartureIndicator(true);
+                }
+            }
         };
     }
 
@@ -147,5 +105,31 @@ public class EdifactCanonicalScheduleResolver {
             //TODO Log Error
         }
         return null;
+    }
+
+    private BiConsumer<EdifactSchedule, CanonicalSchedule> resolveActionType() {
+        return (edifactSchedule, canonicalSchedule) -> {
+            if (EdifactActionType.CANCELLATION.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
+                canonicalSchedule.setActionType(ActionType.CANCELLATION.getAttribute());
+            } else if (EdifactActionType.REPLACE.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
+                canonicalSchedule.setActionType(ActionType.REPLACE.getAttribute());
+            } else if (EdifactActionType.ORIGINAL.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
+                canonicalSchedule.setActionType(ActionType.ORIGINAL.getAttribute());
+            } else if (EdifactActionType.REISSUE.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
+                canonicalSchedule.setActionType(ActionType.REISSUE.getAttribute());
+            }
+        };
+    }
+
+    private BiConsumer<EdifactSchedule, CanonicalSchedule> resolveServiceName() {
+        return (edifactSchedule, canonicalSchedule) -> {
+            List<String> serviceNames = edifactSchedule.getServiceName();
+            for (String serviceName : serviceNames) {
+                if (!Strings.isNullOrEmpty(serviceName)) {
+                    canonicalSchedule.setServiceName(serviceName);
+                    break;
+                }
+            }
+        };
     }
 }

@@ -1,5 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.inbound.models.edifact;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
@@ -12,8 +15,9 @@ import java.util.List;
 /*
  * This class represents an EDIFACT implmentation of a schedule (IFTSAI message)
  */
-@Getter
-@Setter
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
+@Data
 @NoArgsConstructor
 public class EdifactSchedule implements Serializable {
     private String interchangeTimestamp;
