@@ -59,6 +59,8 @@ serviceDefinitions:
     uri: http://localhost:8095
   - name: country
     uri: http://localhost:8095/network/reference/country
+  - name: subscription
+    uri: https://localhost:8095/network/subscription
 
 dynamoDbConfig:
   # set these only when running the local Dynamo emulator
