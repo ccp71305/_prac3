@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.model;
 
-import java.util.Date;
-
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
@@ -16,15 +14,15 @@ import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.Auditable;
 import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
 import com.inttra.mercury.booking.dynamodb.Expires;
-import com.inttra.mercury.booking.dynamodb.Versioned;
-
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.Date;
 
 @DynamoDBTable(tableName = "BookingDetail")
 @Data
 @NoArgsConstructor
-public class BookingDetail implements Versioned, Auditable, Expires {
+public class BookingDetail implements Auditable, Expires {
 
 	public static final String CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX =
 			"carrierId_carrierReferenceNumber";
