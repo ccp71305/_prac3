@@ -11,9 +11,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactS
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
 
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @Singleton
@@ -30,21 +28,18 @@ public class EdifactMapper {
         this.edifactCanonicalScheduleResolver = edifactCanonicalScheduleResolver;
     }
 
-    public List<CanonicalSchedule> getCanonicalObject(String responseString) throws IOException, IllegalAccessException, InvocationTargetException {
-        try {
-            EdifactScheduleWrapper edifactScheduleWrapper = OBJECT_MAPPER.readValue(responseString, EdifactScheduleWrapper.class);
-            List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedule();
-            List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
-            for (EdifactSchedule edifactSchedule : edifactSchedules) {
-                CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
-                setCanonicalScheduleValues(edifactSchedule, canonicalSchedule);
-                edifactCanonicalScheduleResolver.resolveEdifactCanonicalSchedule().accept(edifactSchedule, canonicalSchedule);
-                canonicalSchedules.add(canonicalSchedule);
-            }
-            return canonicalSchedules;
-        } catch (Exception e) {
-            return null;
+    public List<CanonicalSchedule> getCanonicalObject(String responseString) throws IOException {
+        EdifactScheduleWrapper edifactScheduleWrapper = OBJECT_MAPPER.readValue(responseString, EdifactScheduleWrapper.class);
+        List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedule();
+        List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
+        for (EdifactSchedule edifactSchedule : edifactSchedules) {
+            CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
+            setCanonicalScheduleValues(edifactSchedule, canonicalSchedule);
+            edifactCanonicalScheduleResolver.resolveEdifactCanonicalSchedule().accept(edifactSchedule, canonicalSchedule);
+            canonicalSchedules.add(canonicalSchedule);
         }
+        return canonicalSchedules;
+
     }
 
     private void setCanonicalScheduleValues(EdifactSchedule edifactSchedule, CanonicalSchedule canonicalSchedule) {

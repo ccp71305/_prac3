@@ -6,7 +6,6 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.util.EdifactPortType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.PortType;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.SerializationUtils;

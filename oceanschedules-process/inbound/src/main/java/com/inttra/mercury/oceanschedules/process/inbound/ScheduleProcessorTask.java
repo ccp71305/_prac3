@@ -12,7 +12,7 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
 
-import java.util.HashSet;
+import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -53,35 +53,51 @@ public class ScheduleProcessorTask {
                 MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
                 String bucketName = metaData.getBucket();
                 String fileName = metaData.getFileName();
-                String formatId = metaData.getProjections().getFormatId();
-                Optional<Format> formatOptional = formatServiceImpl.findFormat(formatId);
-                formatOptional.ifPresent((Format format) -> {
-                    envelopeCode = format.getEnvelopeCode();
-                });
+                envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
                 String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                 List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString, envelopeCode);
                 Map<String, Set<PortPairSchedule>> portPairSchedules = new HashMap<>();
-                for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
-                    String scacCode = canonicalSchedule.getScacCode();
-                    String conveyanceReferenceNumber = canonicalSchedule.getConveyanceReferenceNumber();
-                    String key = scacCode + "_" + conveyanceReferenceNumber;
-                    portPairSchedules.put(key, portPairGenerator.getPortPairs(canonicalSchedule));
-                }
+                portPairSchedules = createPortPairMap(portPairSchedules, canonicalSchedules);
                 List<PortPairSchedule> portPairScheduleList = portPairSchedules.values().stream().flatMap(x -> x.stream()).collect(Collectors.toList());
                 portPairScheduleList = validatePortPair(portPairScheduleList);
                 Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = new HashMap<>();
-                for (PortPairSchedule portPairSchedule : portPairScheduleList) {
-                    String scacCode = portPairSchedule.getScacCode();
-                    if (portPairSchedulesByScacCode.get(scacCode) == null) {
-                        portPairSchedulesByScacCode.put(scacCode, new ArrayList<>());
-                    }
-                    portPairSchedulesByScacCode.get(scacCode).add(portPairSchedule);
-                }
+                portPairSchedulesByScacCode = createPortPairByScacCode(portPairSchedulesByScacCode, portPairScheduleList);
                 return true;
             } catch (Exception e) {
                 //TODO Log Errors
             }
         }
         return false;
+    }
+
+    private String getEnvelopeCode(String formatId) {
+        Optional<Format> formatOptional = formatServiceImpl.findFormat(formatId);
+        formatOptional.ifPresent((Format format) -> {
+            envelopeCode = format.getEnvelopeCode();
+        });
+        return envelopeCode;
+    }
+
+    private Map<String, Set<PortPairSchedule>> createPortPairMap(Map<String, Set<PortPairSchedule>> portPairSchedules,
+                                                                 List<CanonicalSchedule> canonicalSchedules) throws IllegalAccessException, InvocationTargetException {
+        for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
+            String scacCode = canonicalSchedule.getScacCode();
+            String conveyanceReferenceNumber = canonicalSchedule.getConveyanceReferenceNumber();
+            String key = scacCode + "_" + conveyanceReferenceNumber;
+            portPairSchedules.put(key, portPairGenerator.getPortPairs(canonicalSchedule));
+        }
+        return portPairSchedules;
+    }
+
+    private Map<String, List<PortPairSchedule>> createPortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode,
+                                                                         List<PortPairSchedule> portPairScheduleList) {
+        for (PortPairSchedule portPairSchedule : portPairScheduleList) {
+            String scacCode = portPairSchedule.getScacCode();
+            if (portPairSchedulesByScacCode.get(scacCode) == null) {
+                portPairSchedulesByScacCode.put(scacCode, new ArrayList<>());
+            }
+            portPairSchedulesByScacCode.get(scacCode).add(portPairSchedule);
+        }
+        return portPairSchedulesByScacCode;
     }
 }
