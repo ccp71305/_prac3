@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.service;
+package com.inttra.mercury.booking.carrierrule.service;
 
 import java.util.Collections;
 import java.util.Optional;
@@ -10,8 +10,8 @@ import org.testng.annotations.Test;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.dao.CarrierRuleDao;
-import com.inttra.mercury.booking.model.CarrierRule;
+import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
+import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionTarget;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;

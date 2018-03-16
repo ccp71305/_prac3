@@ -26,7 +26,7 @@ import com.inttra.mercury.booking.elasticsearch.DeleteIndex;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingResource;
-import com.inttra.mercury.booking.resources.ConfigurationResource;
+import com.inttra.mercury.booking.carrierrule.resource.ConfigurationResource;
 import com.inttra.mercury.util.CollectionSupport;
 
 import io.dropwizard.assets.AssetsBundle;
