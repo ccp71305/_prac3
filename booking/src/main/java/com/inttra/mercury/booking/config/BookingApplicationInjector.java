@@ -55,10 +55,6 @@ public class BookingApplicationInjector extends AbstractModule {
         AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
         bind(AmazonDynamoDB.class).toInstance(client);
 
-        final ClientConfiguration retriesConfig = new ClientConfiguration().withMaxErrorRetry(3);
-        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(retriesConfig).build());
-        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(retriesConfig).build());
-
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
         bind(DynamoDBMapper.class).toInstance(mapper);
 

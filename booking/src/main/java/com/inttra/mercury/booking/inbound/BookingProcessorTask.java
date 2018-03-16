@@ -33,6 +33,7 @@ public class BookingProcessorTask {
     }
 
     public boolean process(List<Message> messages) {
+        log.debug("Processing Messages");
         if (!messages.isEmpty()) {
             for (Message message : messages) {
                 try {
