@@ -29,6 +29,12 @@ public class Condition {
     @DynamoDBAttribute
     private Operator operator;
 
+    @NotNull
+    @DynamoDBTypeConvertedEnum
+    @DynamoDBAttribute
+    private ValueType valueType;
+
+
     @NotEmpty
     @DynamoDBAttribute(attributeName = "values")
     private List<String> values;
