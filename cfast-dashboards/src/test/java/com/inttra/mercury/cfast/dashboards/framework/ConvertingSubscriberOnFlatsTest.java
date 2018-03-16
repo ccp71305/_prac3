@@ -10,29 +10,29 @@ import java.util.function.Function;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class PipeOnFlatViewsTest {
-    private FlatView<String, Contract> flatView1;
+public class ConvertingSubscriberOnFlatsTest {
+    private StoreProcessor<String, Contract> storeProcessor1;
     private HashMapStore<String, Contract> contractStore1;
     private HashMapStore<String, Contract> contractStore2;
 
     @Before
     public void setUp() {
         contractStore1 = new HashMapStore<>();
-        flatView1 = new FlatView<>(contractStore1);
+        storeProcessor1 = new StoreProcessor<>(contractStore1);
 
         contractStore2 = new HashMapStore<>();
-        FlatView<String, Contract> flatView2 = new FlatView<>(contractStore2);
+        StoreProcessor<String, Contract> storeProcessor2 = new StoreProcessor<>(contractStore2);
 
-        flatView1.streamEventsTo(new Pipe<>(Function.identity(), flatView2));
+        storeProcessor1.subscribe(new ConvertingSubscriber<>(Function.identity(), storeProcessor2));
     }
 
     @Test
-    public void shouldMirrorFlatViewsAddition() {
+    public void shouldMirrorFlatStoresAddition() {
         //given
         Contract contract = createContract("abc", 100);
 
         //when
-        flatView1.add(contract);
+        storeProcessor1.add(contract);
 
         //then
         assertThat(contractStore1.getItem(contract.getKey())).hasValue(contract);
@@ -40,16 +40,16 @@ public class PipeOnFlatViewsTest {
     }
 
     @Test
-    public void shouldMirrorFlatViewsUpdates() {
+    public void shouldMirrorFlatStoresUpdates() {
         //given
         Contract contract = createContract("abc", 100);
         Contract contractUpdated1 = createContract("abc", 150);
         Contract contractUpdated2 = createContract("abc", 200);
 
         //when
-        flatView1.add(contract);
-        flatView1.update(contractUpdated1);
-        flatView1.update(contractUpdated2);
+        storeProcessor1.add(contract);
+        storeProcessor1.update(contractUpdated1);
+        storeProcessor1.update(contractUpdated2);
 
         //then
         assertThat(contractStore1.getItem(contract.getKey())).hasValue(contractUpdated2);
@@ -57,14 +57,14 @@ public class PipeOnFlatViewsTest {
     }
 
     @Test
-    public void shouldMirrorFlatViewsRemoves() {
+    public void shouldMirrorFlatStoresRemoves() {
         //given
         Contract contract = createContract("abc", 100);
         Contract contractRemoved = createContract("abc", 0);
 
         //when
-        flatView1.add(contract);
-        flatView1.remove(contractRemoved);
+        storeProcessor1.add(contract);
+        storeProcessor1.remove(contractRemoved);
 
         //then
         assertThat(contractStore1.getItem(contract.getKey()))

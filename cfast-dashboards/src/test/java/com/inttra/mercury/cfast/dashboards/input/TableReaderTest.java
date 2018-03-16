@@ -5,7 +5,7 @@ import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.ConsumedCapacity;
 import com.amazonaws.services.dynamodbv2.model.ScanResult;
 import com.google.common.util.concurrent.RateLimiter;
-import com.inttra.mercury.cfast.dashboards.framework.EventConsumer;
+import com.inttra.mercury.cfast.dashboards.framework.Subscriber;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -35,13 +35,13 @@ public class TableReaderTest {
     private AmazonDynamoDB amazonDynamoDB;
 
     @Mock
-    private EventConsumer<Map<String, AttributeValue>> eventConsumer;
+    private Subscriber<Map<String, AttributeValue>> subscriber;
 
     private TableReader tableReader;
 
     @Before
     public void setUp() {
-        tableReader = spy(new TableReader(amazonDynamoDB, TABLE_NAME, eventConsumer));
+        tableReader = spy(new TableReader(amazonDynamoDB, TABLE_NAME, subscriber));
         given(tableReader.createRateLimiter((int) RCU)).willReturn(mock(RateLimiter.class));
     }
 
@@ -59,9 +59,9 @@ public class TableReaderTest {
         tableReader.run();
 
         //then
-        verify(eventConsumer, times(24)).onAdd(any());
-        verify(eventConsumer, never()).onRemove(any());
-        verify(eventConsumer, never()).onUpdate(any(), any());
+        verify(subscriber, times(24)).onAdd(any());
+        verify(subscriber, never()).onRemove(any());
+        verify(subscriber, never()).onUpdate(any(), any());
     }
 
     private ScanResult createScanResult(int amountOfItems, double consumedCapacityUnits, boolean hasLastEvaluatedKey) {

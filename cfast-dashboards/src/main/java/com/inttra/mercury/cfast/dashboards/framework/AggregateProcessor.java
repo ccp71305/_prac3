@@ -2,17 +2,17 @@ package com.inttra.mercury.cfast.dashboards.framework;
 
 import java.util.Optional;
 
-public class AggregateView<K, T extends HasKey<K>> extends FlatView<K, T> {
+public class AggregateProcessor<K, T extends HasKey<K>> extends StoreProcessor<K, T> {
     private final Accumulator<T> accumulator;
     private final Reducer<T> reducer;
 
-    public AggregateView(Store<K, T> store, Accumulator<T> accumulator, Reducer<T> reducer) {
+    public AggregateProcessor(Store<K, T> store, Accumulator<T> accumulator, Reducer<T> reducer) {
         super(store);
         this.accumulator = accumulator;
         this.reducer = reducer;
     }
 
-    public <P extends Accumulator<T> & Reducer<T>> AggregateView(Store<K, T> store, P processor) {
+    public <P extends Accumulator<T> & Reducer<T>> AggregateProcessor(Store<K, T> store, P processor) {
         super(store);
         this.accumulator = processor;
         this.reducer = processor;

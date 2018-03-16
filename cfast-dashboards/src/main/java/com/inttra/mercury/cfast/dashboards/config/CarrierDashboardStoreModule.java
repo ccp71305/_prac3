@@ -10,21 +10,26 @@ import com.inttra.mercury.cfast.dashboards.carrier.aggregation.SupplyAggregatePr
 import com.inttra.mercury.cfast.dashboards.carrier.aggregation.SupplyProcessor;
 import com.inttra.mercury.cfast.dashboards.carrier.converter.AllocationToSupplyConverter;
 import com.inttra.mercury.cfast.dashboards.carrier.converter.SupplyToSupplyAggregateConverter;
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.AuditRemovePredicate;
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.AuditUpdatePredicate;
 import com.inttra.mercury.cfast.dashboards.carrier.predicate.CompleteSupplyPredicate;
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.ContractsWithDatesPredicate;
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.VersionRemovePredicate;
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.VersionUpdatePredicate;
 import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocation;
+import com.inttra.mercury.cfast.dashboards.core.contract.ContractEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggrKey;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggregate;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyEventHandler;
-import com.inttra.mercury.cfast.dashboards.framework.AggregateView;
-import com.inttra.mercury.cfast.dashboards.framework.FilteringPipe;
-import com.inttra.mercury.cfast.dashboards.framework.Pipe;
+import com.inttra.mercury.cfast.dashboards.framework.AggregateProcessor;
+import com.inttra.mercury.cfast.dashboards.framework.ConditionalStoreProcessor;
+import com.inttra.mercury.cfast.dashboards.framework.ConditionalSubscriber;
+import com.inttra.mercury.cfast.dashboards.framework.ConvertingSubscriber;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import com.inttra.mercury.cfast.dashboards.store.HashMapStore;
-
-import java.util.function.Function;
 
 public class CarrierDashboardStoreModule extends AbstractModule {
     @Override
@@ -50,38 +55,47 @@ public class CarrierDashboardStoreModule extends AbstractModule {
 
     @Provides
     @Singleton
+    ContractEventHandler contractEventHandler(Store<String, LightContract> store) {
+        ConditionalStoreProcessor<String, LightContract> contractStoreProcessor = new ConditionalStoreProcessor<>(store, new ContractsWithDatesPredicate(), new VersionUpdatePredicate<>(), new VersionRemovePredicate<>());
+        return new ContractEventHandler(contractStoreProcessor);
+    }
+
+    @Provides
+    @Singleton
     AllocationEventHandler allocationEventHandler(Store<String, LightAllocation> store,
-                                                  AggregateView<String, LightSupply> supplySemiView) {
-        AllocationEventHandler allocationFlatView = new AllocationEventHandler(store);
-        allocationFlatView.streamEventsTo(new Pipe<>(new AllocationToSupplyConverter(), supplySemiView));
-        return allocationFlatView;
+                                                  AggregateProcessor<String, LightSupply> supplySummaryProcessor) {
+        ConditionalStoreProcessor<String, LightAllocation> allocationStoreProcessor = new ConditionalStoreProcessor<>(store, new AuditUpdatePredicate(), new AuditRemovePredicate());
+        AllocationEventHandler allocationEventHandler = new AllocationEventHandler(allocationStoreProcessor);
+        allocationStoreProcessor.subscribe(new ConvertingSubscriber<>(new AllocationToSupplyConverter(), supplySummaryProcessor));
+        return allocationEventHandler;
     }
 
     @Provides
     @Singleton
     SupplyEventHandler supplyEventHandler(@Named("flatSupplyStore") Store<String, LightSupply> store,
-                                         AggregateView<String, LightSupply> supplySemiView) {
-        SupplyEventHandler supplyFlatView = new SupplyEventHandler(store);
-        supplyFlatView.streamEventsTo(new Pipe<>(Function.identity(), supplySemiView));
-        return supplyFlatView;
+                                         AggregateProcessor<String, LightSupply> supplyAggregateProcessor) {
+        ConditionalStoreProcessor<String, LightSupply> supplyStoreProcessor = new ConditionalStoreProcessor<>(store, new VersionUpdatePredicate<>(), new VersionRemovePredicate<>());
+        SupplyEventHandler supplyEventHandler = new SupplyEventHandler(supplyStoreProcessor);
+        supplyStoreProcessor.subscribe(supplyAggregateProcessor);
+        return supplyEventHandler;
     }
 
     @Provides
     @Singleton
-    AggregateView<String, LightSupply> getSupplySemiAggrView(@Named("semiAggrSupplyStore") Store<String, LightSupply> store,
-                                                             SupplyProcessor processor,
-                                                             AggregateView<SupplyAggrKey, SupplyAggregate> supplyAggregateView) {
-        AggregateView<String, LightSupply> supplySemiAggrView = new AggregateView<>(store, processor);
-        Pipe<LightSupply, SupplyAggregate> supplyAggregatePipe = new Pipe<>(new SupplyToSupplyAggregateConverter(), supplyAggregateView);
-        FilteringPipe<LightSupply, SupplyAggregate> completeSupplyFilteringPipe = new FilteringPipe<>(supplyAggregatePipe, new CompleteSupplyPredicate());
-        supplySemiAggrView.streamEventsTo(completeSupplyFilteringPipe);
-        return supplySemiAggrView;
+    AggregateProcessor<String, LightSupply> getSupplySemiAggrProcessor(@Named("semiAggrSupplyStore") Store<String, LightSupply> store,
+                                                                       SupplyProcessor processor,
+                                                                       AggregateProcessor<SupplyAggrKey, SupplyAggregate> supplyAggregateProcessor) {
+        AggregateProcessor<String, LightSupply> supplySemiAggrProcessor = new AggregateProcessor<>(store, processor);
+        ConvertingSubscriber<LightSupply, SupplyAggregate> supplyAggregateConvertingSubscriber = new ConvertingSubscriber<>(new SupplyToSupplyAggregateConverter(), supplyAggregateProcessor);
+        ConditionalSubscriber<LightSupply> completeSupplyConditionalSubscriber = new ConditionalSubscriber<>(supplyAggregateConvertingSubscriber, new CompleteSupplyPredicate());
+        supplySemiAggrProcessor.subscribe(completeSupplyConditionalSubscriber);
+        return supplySemiAggrProcessor;
     }
 
     @Provides
     @Singleton
-    AggregateView<SupplyAggrKey, SupplyAggregate> getSupplyAggregateView(Store<SupplyAggrKey, SupplyAggregate> store,
-                                                                         SupplyAggregateProcessor processor) {
-        return new AggregateView<>(store, processor);
+    AggregateProcessor<SupplyAggrKey, SupplyAggregate> getSupplyAggregateProcessor(Store<SupplyAggrKey, SupplyAggregate> store,
+                                                                                   SupplyAggregateProcessor processor) {
+        return new AggregateProcessor<>(store, processor);
     }
 }

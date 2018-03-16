@@ -2,32 +2,31 @@ package com.inttra.mercury.cfast.dashboards.framework;
 
 import java.util.function.Function;
 
-public class Pipe<FROM, TO extends HasKey> implements EventConsumer<FROM> {
+public class ConvertingSubscriber<FROM, TO extends HasKey> implements Subscriber<FROM> {
     private final Function<FROM, TO> converter;
-    private final View<TO> destinationView;
+    private final Subscriber<TO> subscriber;
 
-    public Pipe(Function<FROM, TO> converter, View<TO> destinationView) {
+    public ConvertingSubscriber(Function<FROM, TO> converter, Subscriber<TO> subscriber) {
         this.converter = converter;
-        this.destinationView = destinationView;
+        this.subscriber = subscriber;
     }
 
     @Override
     public void onAdd(FROM item) {
         final TO convertedItem = converter.apply(item);
-        destinationView.add(convertedItem);
+        subscriber.onAdd(convertedItem);
     }
 
     @Override
     public void onUpdate(FROM oldItem, FROM newItem) {
         final TO convertedNewItem = converter.apply(newItem);
         final TO convertedOldItem = converter.apply(oldItem);
-        destinationView.remove(convertedOldItem);
-        destinationView.add(convertedNewItem);
+        subscriber.onUpdate(convertedOldItem, convertedNewItem);
     }
 
     @Override
     public void onRemove(FROM removedItem) {
         final TO convertedItem = converter.apply(removedItem);
-        destinationView.remove(convertedItem);
+        subscriber.onRemove(convertedItem);
     }
 }

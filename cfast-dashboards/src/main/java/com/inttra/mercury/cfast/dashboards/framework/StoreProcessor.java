@@ -2,11 +2,11 @@ package com.inttra.mercury.cfast.dashboards.framework;
 
 import java.util.Optional;
 
-public class FlatView<K, T extends HasKey<K>> implements View<T> {
+public class StoreProcessor<K, T extends HasKey<K>> implements ObservableStore<T>, Subscriber<T> {
     protected final Store<K, T> store;
-    private EventConsumer<T> eventConsumer;
+    private Subscriber<T> subscriber;
 
-    public FlatView(Store<K, T> store) {
+    public StoreProcessor(Store<K, T> store) {
         this.store = store;
     }
 
@@ -41,26 +41,42 @@ public class FlatView<K, T extends HasKey<K>> implements View<T> {
         }
     }
 
-    protected void notifyRemoval(T removedItem) {
-        if (eventConsumer != null) {
-            eventConsumer.onRemove(removedItem);
+    private void notifyAddition(T item) {
+        if (subscriber != null) {
+            subscriber.onAdd(item);
         }
     }
 
-    protected void notifyAddition(T item) {
-        if (eventConsumer != null) {
-            eventConsumer.onAdd(item);
+    void notifyUpdate(T oldItem, T item) {
+        if (subscriber != null) {
+            subscriber.onUpdate(oldItem, item);
         }
     }
 
-    protected void notifyUpdate(T oldItem, T item) {
-        if (eventConsumer != null) {
-            eventConsumer.onUpdate(oldItem, item);
+    void notifyRemoval(T removedItem) {
+        if (subscriber != null) {
+            subscriber.onRemove(removedItem);
         }
     }
 
     @Override
-    public void streamEventsTo(EventConsumer<T> listener) {
-        eventConsumer = listener;
+    public void subscribe(Subscriber<T> subscriber) {
+        this.subscriber = subscriber;
+    }
+
+    @Override
+    public void onAdd(T item) {
+        add(item);
+    }
+
+    @Override
+    public void onUpdate(T oldItem, T newItem) {
+        remove(oldItem);
+        add(newItem);
+    }
+
+    @Override
+    public void onRemove(T removedItem) {
+        remove(removedItem);
     }
 }

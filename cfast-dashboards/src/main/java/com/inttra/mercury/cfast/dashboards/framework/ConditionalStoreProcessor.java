@@ -4,19 +4,19 @@ import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
-public class ConditionalFlatView<K, T extends HasKey<K>> extends FlatView<K, T> {
+public class ConditionalStoreProcessor<K, T extends HasKey<K>> extends StoreProcessor<K, T> {
     private final Predicate<T> addPredicate;
     private final BiPredicate<T, T> updatePredicate;
     private final BiPredicate<T, T> removePredicate;
 
-    public ConditionalFlatView(Store<K, T> store, Predicate<T> addPredicate, BiPredicate<T, T> updatePredicate, BiPredicate<T, T> removePredicate) {
+    public ConditionalStoreProcessor(Store<K, T> store, Predicate<T> addPredicate, BiPredicate<T, T> updatePredicate, BiPredicate<T, T> removePredicate) {
         super(store);
         this.addPredicate = addPredicate;
         this.updatePredicate = updatePredicate;
         this.removePredicate = removePredicate;
     }
 
-    public ConditionalFlatView(Store<K, T> store, BiPredicate<T, T> updatePredicate, BiPredicate<T, T> removePredicate) {
+    public ConditionalStoreProcessor(Store<K, T> store, BiPredicate<T, T> updatePredicate, BiPredicate<T, T> removePredicate) {
         super(store);
         this.addPredicate = (T item) -> true;
         this.updatePredicate = updatePredicate;

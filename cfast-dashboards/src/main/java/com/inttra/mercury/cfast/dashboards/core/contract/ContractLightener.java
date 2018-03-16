@@ -8,7 +8,7 @@ import com.inttra.mercury.cfast.ddbmodel.MqcType;
 import java.util.function.Function;
 
 @Singleton
-public class ContractToLightContractConverter implements Function<Contract, LightContract> {
+public class ContractLightener implements Function<Contract, LightContract> {
 
     @Override
     public LightContract apply(Contract item) {

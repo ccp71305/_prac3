@@ -18,21 +18,21 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 @RunWith(MockitoJUnitRunner.class)
-public class AggregateViewTest {
+public class AggregateProcessorTest {
     @Mock
     private HashMapStore<SupplyAggrKey, SupplyAggregate> store;
     @Mock
-    private EventConsumer<SupplyAggregate> eventConsumer;
+    private Subscriber<SupplyAggregate> subscriber;
     @Mock
     private Accumulator<SupplyAggregate> accumulator;
     @Mock
     private Reducer<SupplyAggregate> reducer;
     @InjectMocks
-    private AggregateView<SupplyAggrKey, SupplyAggregate> aggregateView;
+    private AggregateProcessor<SupplyAggrKey, SupplyAggregate> aggregateProcessor;
 
     @Before
     public void setUp() {
-        aggregateView.streamEventsTo(eventConsumer);
+        aggregateProcessor.subscribe(subscriber);
     }
 
     @Test
@@ -41,12 +41,12 @@ public class AggregateViewTest {
         SupplyAggregate supplyAggregate = createSupplyAggregate("contractId1", 100);
 
         //when
-        aggregateView.add(supplyAggregate);
+        aggregateProcessor.add(supplyAggregate);
 
         //then
         verify(store).getItem(eq(supplyAggregate.getKey()));
         verify(store).putItem(eq(supplyAggregate));
-        verify(eventConsumer).onAdd(eq(supplyAggregate));
+        verify(subscriber).onAdd(eq(supplyAggregate));
     }
 
     @Test
@@ -57,12 +57,12 @@ public class AggregateViewTest {
         given(accumulator.accumulate(eq(supplyAggregate), eq(supplyAggregate))).willReturn(supplyAggregate);
 
         //when
-        aggregateView.add(supplyAggregate);
+        aggregateProcessor.add(supplyAggregate);
 
         //then
         verify(store, times(2)).getItem(eq(supplyAggregate.getKey()));
         verify(store).putItem(eq(supplyAggregate));
-        verify(eventConsumer).onUpdate(eq(supplyAggregate), eq(supplyAggregate));
+        verify(subscriber).onUpdate(eq(supplyAggregate), eq(supplyAggregate));
     }
 
     @Test
@@ -75,12 +75,12 @@ public class AggregateViewTest {
         given(accumulator.accumulate(eq(supplyAggregate), eq(supplyAggregateUpdated))).willReturn(supplyAggregateAccumulated);
 
         //when
-        aggregateView.update(supplyAggregateUpdated);
+        aggregateProcessor.update(supplyAggregateUpdated);
 
         //then
         verify(store).getItem(eq(supplyAggregate.getKey()));
         verify(store).putItem(eq(supplyAggregateAccumulated));
-        verify(eventConsumer).onUpdate(eq(supplyAggregate), eq(supplyAggregateAccumulated));
+        verify(subscriber).onUpdate(eq(supplyAggregate), eq(supplyAggregateAccumulated));
     }
 
     @Test
@@ -93,12 +93,12 @@ public class AggregateViewTest {
         given(reducer.reduce(eq(supplyAggregate), eq(supplyAggregateRemoved))).willReturn(Optional.of(supplyAggregateReduced));
 
         //when
-        aggregateView.remove(supplyAggregateRemoved);
+        aggregateProcessor.remove(supplyAggregateRemoved);
 
         //then
         verify(store).getItem(eq(supplyAggregate.getKey()));
         verify(store).putItem(eq(supplyAggregateReduced));
-        verify(eventConsumer).onUpdate(eq(supplyAggregate), eq(supplyAggregateReduced));
+        verify(subscriber).onUpdate(eq(supplyAggregate), eq(supplyAggregateReduced));
     }
 
     @Test
@@ -110,12 +110,12 @@ public class AggregateViewTest {
         given(reducer.reduce(eq(supplyAggregate), eq(supplyAggregateRemoved))).willReturn(Optional.empty());
 
         //when
-        aggregateView.remove(supplyAggregateRemoved);
+        aggregateProcessor.remove(supplyAggregateRemoved);
 
         //then
         verify(store).getItem(eq(supplyAggregate.getKey()));
         verify(store).removeItem(eq(supplyAggregate.getKey()));
-        verify(eventConsumer).onRemove(eq(supplyAggregate));
+        verify(subscriber).onRemove(eq(supplyAggregate));
     }
 
 

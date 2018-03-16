@@ -19,17 +19,17 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 @RunWith(MockitoJUnitRunner.class)
-public class FlatViewTest {
+public class StoreProcessorTest {
     @Mock
     private HashMapStore<String, Contract> store;
     @Mock
-    private EventConsumer<Contract> eventConsumer;
+    private Subscriber<Contract> subscriber;
     @InjectMocks
-    private FlatView<String, Contract> flatView;
+    private StoreProcessor<String, Contract> storeProcessor;
 
     @Before
     public void setUp() {
-        flatView.streamEventsTo(eventConsumer);
+        storeProcessor.subscribe(subscriber);
     }
 
     @Test
@@ -38,12 +38,12 @@ public class FlatViewTest {
         Contract contract = createContract("ContractNumber", 40);
 
         //when
-        flatView.add(contract);
+        storeProcessor.add(contract);
 
         //then
         verify(store).getItem(eq(contract.getKey()));
         verify(store).putItem(eq(contract));
-        verify(eventConsumer).onAdd(eq(contract));
+        verify(subscriber).onAdd(eq(contract));
     }
 
     @Test
@@ -54,12 +54,12 @@ public class FlatViewTest {
         given(store.getItem(contract.getKey())).willReturn(Optional.of(contract));
 
         //when
-        flatView.add(contractUpdate);
+        storeProcessor.add(contractUpdate);
 
         //then
         verify(store, times(2)).getItem(eq(contract.getKey()));
         verify(store).putItem(eq(contractUpdate));
-        verify(eventConsumer).onUpdate(eq(contract), eq(contractUpdate));
+        verify(subscriber).onUpdate(eq(contract), eq(contractUpdate));
     }
 
     @Test
@@ -70,12 +70,12 @@ public class FlatViewTest {
         given(store.getItem(contract.getKey())).willReturn(Optional.of(contract));
 
         //when
-        flatView.update(contractUpdate);
+        storeProcessor.update(contractUpdate);
 
         //then
         verify(store).getItem(eq(contract.getKey()));
         verify(store).putItem(eq(contractUpdate));
-        verify(eventConsumer).onUpdate(eq(contract), eq(contractUpdate));
+        verify(subscriber).onUpdate(eq(contract), eq(contractUpdate));
     }
 
     @Test
@@ -85,23 +85,23 @@ public class FlatViewTest {
         given(store.getItem(contract.getKey())).willReturn(Optional.of(contract));
 
         //when
-        flatView.remove(contract);
+        storeProcessor.remove(contract);
 
         //then
         verify(store).getItem(eq(contract.getKey()));
         verify(store).removeItem(eq(contract.getKey()));
-        verify(eventConsumer).onRemove(eq(contract));
+        verify(subscriber).onRemove(eq(contract));
     }
 
     @Test
     public void shouldStoreAddedItems() {
         //given
         HashMapStore<String, Contract> store = new HashMapStore<>();
-        FlatView<String, Contract> contractView = new FlatView<>(store);
+        StoreProcessor<String, Contract> contractStoreProcessor = new StoreProcessor<>(store);
         Contract abcContract = createContract("ABC", 44);
 
         //when
-        contractView.add(abcContract);
+        contractStoreProcessor.add(abcContract);
 
         //then
         assertThat(store.getItem(abcContract.getKey()))
@@ -113,15 +113,15 @@ public class FlatViewTest {
     public void shouldStoreUpdatedItems() {
         //given
         HashMapStore<String, Contract> store = new HashMapStore<>();
-        FlatView<String, Contract> contractView = new FlatView<>(store);
+        StoreProcessor<String, Contract> contractStoreProcessor = new StoreProcessor<>(store);
         Contract abcContract = createContract("ABC", 44);
         Contract abcContractUpdated = createContract("ABC", 20);
         Contract xyzContract = createContract("XYZ", 77);
 
         //when
-        contractView.add(abcContract);
-        contractView.update(abcContractUpdated);
-        contractView.update(xyzContract);
+        contractStoreProcessor.add(abcContract);
+        contractStoreProcessor.update(abcContractUpdated);
+        contractStoreProcessor.update(xyzContract);
 
         //then
         assertThat(store.getItem(abcContract.getKey()))
@@ -135,12 +135,12 @@ public class FlatViewTest {
     public void shouldRemoveItems() {
         //given
         HashMapStore<String, Contract> store = new HashMapStore<>();
-        FlatView<String, Contract> contractView = new FlatView<>(store);
+        StoreProcessor<String, Contract> contractStoreProcessor = new StoreProcessor<>(store);
         Contract abcContract = createContract("ABC", 44);
 
         //when
-        contractView.add(abcContract);
-        contractView.remove(abcContract);
+        contractStoreProcessor.add(abcContract);
+        contractStoreProcessor.remove(abcContract);
 
         //then
         assertThat(store.getItem(abcContract.getKey()))
@@ -151,16 +151,16 @@ public class FlatViewTest {
     public void shouldSupportCrudOpsOnItems() {
         //given
         HashMapStore<String, Contract> store = new HashMapStore<>();
-        FlatView<String, Contract> contractView = new FlatView<>(store);
+        StoreProcessor<String, Contract> contractStoreProcessor = new StoreProcessor<>(store);
         Contract abcContract = createContract("ABC", 44);
         Contract xyzContract = createContract("XYZ", 44);
         Contract xyzContractUpdated = createContract("XYZ", 33);
 
         //when
-        contractView.add(abcContract);
-        contractView.add(xyzContract);
-        contractView.update(xyzContractUpdated);
-        contractView.remove(createContract("ABC", 0));
+        contractStoreProcessor.add(abcContract);
+        contractStoreProcessor.add(xyzContract);
+        contractStoreProcessor.update(xyzContractUpdated);
+        contractStoreProcessor.remove(createContract("ABC", 0));
 
         //then
         assertThat(store.getItem(abcContract.getKey())).isNotPresent();

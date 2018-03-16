@@ -6,7 +6,7 @@ import com.inttra.mercury.cfast.ddbmodel.Supply;
 import java.util.function.Function;
 
 @Singleton
-public class SupplyToLightSupplyConverter implements Function<Supply, LightSupply> {
+public class SupplyLightener implements Function<Supply, LightSupply> {
     @Override
     public LightSupply apply(Supply supply) {
         return LightSupply.builder()

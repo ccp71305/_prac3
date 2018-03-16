@@ -2,11 +2,14 @@ package com.inttra.mercury.cfast.dashboards.core;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationAddedEvent;
 import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocation;
+import com.inttra.mercury.cfast.dashboards.core.contract.ContractAddedEvent;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
+import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAddedEvent;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyEventHandler;
 import io.dropwizard.lifecycle.Managed;
 import io.dropwizard.setup.Environment;
@@ -52,17 +55,17 @@ public class MemoryBenchmark implements Managed {
 
         IntStream.range(0, 100_00)
                 .mapToObj(this::createContract)
-                .forEach(contractEventHandler::add);
+                .forEach(contract -> contractEventHandler.handleEvent(new ContractAddedEvent(contract)));
 
         final String supplyId = UUID.randomUUID().toString();
         createSupply(supplyId);
         IntStream.range(0, 500_000)
                 .mapToObj(id -> createSupply(UUID.randomUUID().toString()))
-                .forEach(supplyEventHandler::add);
+                .forEach(supply -> supplyEventHandler.handleEvent(new SupplyAddedEvent(supply)));
 
         IntStream.range(0, 500_000)
                 .mapToObj(id -> createAllocation(UUID.randomUUID().toString(), supplyId))
-                .forEach(allocationEventHandler::add);
+                .forEach(allocation -> allocationEventHandler.handleEvent(new AllocationAddedEvent(allocation)));
 
         log.info("Finished memory benchmark.");
     }

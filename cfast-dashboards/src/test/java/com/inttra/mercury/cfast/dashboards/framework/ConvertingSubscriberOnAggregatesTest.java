@@ -11,25 +11,25 @@ import org.junit.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class PipeOnAggregateViewsTest {
+public class ConvertingSubscriberOnAggregatesTest {
     private static final int TENANT_ID = 190;
     private static final String TRADE_LANE = "AF-AS";
     private static final int CARRIER_ID = 120;
-    private FlatView<String, LightSupply> flatView;
+    private StoreProcessor<String, LightSupply> storeProcessor;
     private HashMapStore<String, LightSupply> flatStore;
     private HashMapStore<SupplyAggrKey, SupplyAggregate> aggregateStore;
 
     @Before
     public void setUp() {
         flatStore = new HashMapStore<>();
-        flatView = new FlatView<>(flatStore);
+        storeProcessor = new StoreProcessor<>(flatStore);
 
         aggregateStore = new HashMapStore<>();
         SupplyAggregateProcessor supplyAggregateProcessor = new SupplyAggregateProcessor();
 
-        AggregateView<SupplyAggrKey, SupplyAggregate> aggregateView = new AggregateView<>(aggregateStore, supplyAggregateProcessor);
+        AggregateProcessor<SupplyAggrKey, SupplyAggregate> aggregateProcessor = new AggregateProcessor<>(aggregateStore, supplyAggregateProcessor);
 
-        flatView.streamEventsTo(new Pipe<>(new SupplyToSupplyAggregateConverter(), aggregateView));
+        storeProcessor.subscribe(new ConvertingSubscriber<>(new SupplyToSupplyAggregateConverter(), aggregateProcessor));
     }
 
     @Test
@@ -39,8 +39,8 @@ public class PipeOnAggregateViewsTest {
         LightSupply supply2 = createSupply("efgh-abc", "contractId", 70);
 
         //when
-        flatView.add(supply1);
-        flatView.add(supply2);
+        storeProcessor.add(supply1);
+        storeProcessor.add(supply2);
 
         //then
         assertThat(flatStore.getItem(supply1.getKey())).hasValue(supply1);
@@ -67,9 +67,9 @@ public class PipeOnAggregateViewsTest {
         LightSupply supply21 = createSupply("efgh-abc", "contractId", 25);
 
         //when
-        flatView.add(supply1);
-        flatView.add(supply2);
-        flatView.update(supply21);
+        storeProcessor.add(supply1);
+        storeProcessor.add(supply2);
+        storeProcessor.update(supply21);
 
         //then
         assertThat(flatStore.getItem(supply1.getKey())).hasValue(supply1);
@@ -96,9 +96,9 @@ public class PipeOnAggregateViewsTest {
         LightSupply supply21 = createSupply("efgh-abc", "contractId", 25);
 
         //when
-        flatView.add(supply1);
-        flatView.add(supply2);
-        flatView.remove(supply21);
+        storeProcessor.add(supply1);
+        storeProcessor.add(supply2);
+        storeProcessor.remove(supply21);
 
         //then
         assertThat(flatStore.getItem(supply1.getKey())).hasValue(supply1);
@@ -125,10 +125,10 @@ public class PipeOnAggregateViewsTest {
         LightSupply supply21 = createSupply("efgh-abc", "contractId", 25);
 
         //when
-        flatView.add(supply1);
-        flatView.add(supply2);
-        flatView.remove(supply21);
-        flatView.remove(supply1);
+        storeProcessor.add(supply1);
+        storeProcessor.add(supply2);
+        storeProcessor.remove(supply21);
+        storeProcessor.remove(supply1);
 
         //then
         assertThat(flatStore.getItem(supply1.getKey())).isNotPresent();

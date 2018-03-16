@@ -129,6 +129,24 @@ public class EventProcessingTest {
     }
 
     @Test
+    public void shouldHandleConditionalUpdatesCorrectly() {
+        //given
+        SupplyAddedEvent supplyAddedEvent = new SupplyAddedEvent(createSupply("abcd", 120, 1, 44));
+        AllocationAddedEvent allocationAddedEvent = new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5.00f));
+        allocationEventHandler.handleEvent(allocationAddedEvent);
+        supplyEventHandler.handleEvent(supplyAddedEvent);
+        supplyEventHandler.handleEvent(new SupplyRemovedEvent(supplyAddedEvent.getItem()));
+        allocationEventHandler.handleEvent(new AllocationRemovedEvent(allocationAddedEvent.getItem()));
+
+        //when
+        List<SupplyAggregate> query = aggregateStore.query(ALL_ITEMS);
+
+        //then
+        assertThat(query).hasSize(0);
+    }
+
+
+    @Test
     public void shouldHandleRemovesCorrectly() {
         //given
         SupplyAddedEvent supplyAddedEvent = new SupplyAddedEvent(createSupply("abcd", 120, 1, 44));
@@ -137,7 +155,6 @@ public class EventProcessingTest {
         AllocationAddedEvent allocationAddedEvent = new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5.00f));
         allocationEventHandler.handleEvent(allocationAddedEvent);
         allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a2", "abcd", DATE_TIME, 1000, 500.00f)));
-
 
         allocationEventHandler.handleEvent(new AllocationRemovedEvent(allocationAddedEvent.getItem()));
         supplyEventHandler.handleEvent(new SupplyRemovedEvent(supplyAddedEvent.getItem()));

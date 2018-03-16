@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.framework;
+package com.inttra.mercury.cfast.dashboards.carrier.predicate;
 
 import com.inttra.mercury.cfast.ddbmodel.Versioned;
 
