@@ -33,12 +33,16 @@ public class CanonicalSchedule implements Serializable {
     private String serviceName;
     private List<Port> ports;
 
-    private void setInterchangeTimestamp(String input) {
+    public void setInterchangeTimestamp(String input) {
         if (!Strings.isNullOrEmpty(input)) {
             this.interchangeTimestamp = LocalDateTime.parse(input, DateTimeFormatter.ofPattern(DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute()));
         } else {
             this.interchangeTimestamp = null;
         }
+    }
+
+    public void setInterchangeTimestamp(LocalDateTime interchangeTimestamp) {
+        this.interchangeTimestamp = interchangeTimestamp;
     }
 }
 
