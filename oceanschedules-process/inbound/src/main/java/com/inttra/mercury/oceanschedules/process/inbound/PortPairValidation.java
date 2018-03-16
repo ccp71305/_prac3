@@ -10,9 +10,10 @@ import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.PortP
 
 public class PortPairValidation {
 
+    private final static Predicate<PortPairSchedule> portPairSchedulePredicate = buildPortPairScheduleValidator();
+
     public static List<PortPairSchedule> validatePortPair(List<PortPairSchedule> portPairSchedules) {
         if (portPairSchedules != null) {
-            Predicate<PortPairSchedule> portPairSchedulePredicate = buildPortPairScheduleValidator();
             portPairSchedules = filterPortPairSchedules(portPairSchedules, portPairSchedulePredicate);
             return portPairSchedules;
         }
