@@ -5,7 +5,7 @@
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
 
     <modelVersion>4.0.0</modelVersion>
-    <groupId>com.inttra.mercury.oceanschedules.process.outbound</groupId>
+    <groupId>com.inttra.mercury</groupId>
     <artifactId>os-outbound-procesor</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
@@ -29,8 +29,9 @@
         <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
         <sonar.java.source>1.8</sonar.java.source>
         <sonar.jacoco.reportPaths>target/test-reports/jacoco.exec</sonar.jacoco.reportPaths>
-        <jacoco.instruction.percentage>0.20</jacoco.instruction.percentage>
-        <jacoco.branch.percentage>0.20</jacoco.branch.percentage>
+        <jacoco.instruction.percentage>0.95</jacoco.instruction.percentage>
+        <jacoco.branch.percentage>0.95</jacoco.branch.percentage>
+        <jacoco.complexity.max>10</jacoco.complexity.max>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
     </properties>
@@ -77,7 +78,7 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>com.inttra.mercury.oceanschedules</groupId>
+            <groupId>com.inttra.mercury</groupId>
             <artifactId>os-process-common</artifactId>
             <version>1.0</version>
         </dependency>
@@ -220,7 +221,7 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.7.9</version>
+                <version>0.8.0</version>
                 <executions>
                     <!--
                         Prepares the property pointing to the JaCoCo runtime agent which
@@ -316,6 +317,16 @@
                                             <counter>BRANCH</counter>
                                             <value>COVEREDRATIO</value>
                                             <minimum>${jacoco.branch.percentage}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                                <rule>
+                                    <element>METHOD</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>COMPLEXITY</counter>
+                                            <value>TOTALCOUNT</value>
+                                            <maximum>${jacoco.complexity.max}</maximum>
                                         </limit>
                                     </limits>
                                 </rule>
