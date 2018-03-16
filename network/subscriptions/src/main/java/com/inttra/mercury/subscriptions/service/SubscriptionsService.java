@@ -27,7 +27,7 @@ public class SubscriptionsService {
 
     public Optional<Subscription> findSubscriptionById(Integer inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
         final DynamoHashKey<String> id = Subscription.builder()
-            .inttraCompnayId(inttraCompanyId)
+            .inttraCompanyId(inttraCompanyId)
             .moduleType(moduleType)
             .contextCode(contextCode)
             .build();
@@ -38,7 +38,7 @@ public class SubscriptionsService {
         List<DynamoHashKey<String>> subscriptionIds = inttraCompanyIds
             .stream()
             .map(id -> Subscription.builder()
-                .inttraCompnayId(id)
+                .inttraCompanyId(id)
                 .moduleType(moduleType)
                 .contextCode(contextCode)
                 .build()
