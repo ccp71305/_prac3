@@ -38,8 +38,8 @@
         <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
         <sonar.java.source>1.8</sonar.java.source>
         <sonar.jacoco.reportPaths>target/test-reports/jacoco.exec</sonar.jacoco.reportPaths>
-        <jacoco.instruction.percentage>0.43</jacoco.instruction.percentage>
-        <jacoco.branch.percentage>0.50</jacoco.branch.percentage>
+        <jacoco.instruction.percentage>0.80</jacoco.instruction.percentage>
+        <jacoco.branch.percentage>0.80</jacoco.branch.percentage>
         <jacoco.complexity.max>10</jacoco.complexity.max>
     </properties>
 
