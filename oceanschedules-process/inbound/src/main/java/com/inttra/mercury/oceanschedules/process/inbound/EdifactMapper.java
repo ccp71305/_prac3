@@ -54,5 +54,13 @@ public class EdifactMapper {
         canonicalSchedule.setVesselOwner(edifactSchedule.getVesselOwner());
         canonicalSchedule.setLloydsNumber(edifactSchedule.getLloydsNumber());
         canonicalSchedule.setVesselName(edifactSchedule.getVesselName());
+        List<Port> ports = new ArrayList<>();
+        for (EdifactPort edifactPort : edifactSchedule.getPorts()) {
+            Port port = new Port();
+            port.setUnLocCode(edifactPort.getUnLocCode());
+            port.setName(edifactPort.getName());
+            ports.add(port);
+        }
+        canonicalSchedule.setPorts(ports);
     }
 }
