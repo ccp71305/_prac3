@@ -8,7 +8,9 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
+import lombok.extern.slf4j.Slf4j;
 
+import javax.validation.constraints.Size;
 import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -17,6 +19,7 @@ import java.util.stream.Collectors;
  * This class will be responsible for mapping JSON content into
  * ANSI Schedules and ANSI schedules into Canonical schedules
  */
+@Slf4j
 public class AnsiMapper extends BaseScheduleMapper {
     /**
      * Convenience method for generating Canonical Schedules from a string
@@ -45,11 +48,14 @@ public class AnsiMapper extends BaseScheduleMapper {
         }
         try {
             AnsiScheduleWrapper ansiScheduleWrapper = OBJECT_MAPPER.readValue(content, AnsiScheduleWrapper.class);
-            if (ansiScheduleWrapper != null && ansiScheduleWrapper.getSchedules() != null) {
+            if (ansiScheduleWrapper.getSchedules() != null) {
                 return ansiScheduleWrapper.getSchedules();
+            } else {
+                //TODO: Log no schedules found in content
             }
         } catch (IOException e) {
             //TODO: log error event
+            log.error("Could not convert: {}",content,e );
 
         }
 
@@ -107,8 +113,7 @@ public class AnsiMapper extends BaseScheduleMapper {
                     if (canonicalPort.getDepartureDate() != null) {
                         //TODO: log warning about two dates of the same type were provided
 
-                        if (canonicalPort.getActualDepartureIndicator() != null &&
-                                canonicalPort.getActualDepartureIndicator()) {
+                        if (canonicalPort.getActualDepartureIndicator()) {
                             continue;
                         }
                     }
@@ -124,8 +129,7 @@ public class AnsiMapper extends BaseScheduleMapper {
                     if (canonicalPort.getArrivalDate() != null) {
                         //TODO: log warning about two dates of the same type were provided
 
-                        if (canonicalPort.getActualArrivalIndicator() != null &&
-                                canonicalPort.getActualArrivalIndicator()) {
+                        if (canonicalPort.getActualArrivalIndicator()) {
                             continue;
                         }
                     }

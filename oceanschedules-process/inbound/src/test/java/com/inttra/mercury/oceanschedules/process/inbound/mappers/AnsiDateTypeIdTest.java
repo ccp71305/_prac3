@@ -13,7 +13,19 @@ public class AnsiDateTypeIdTest {
     }
 
     @Test
-    public void getAttribute() {
+    public void testGetAttribute() {
         assertEquals(ansiDateTypeId.getAttribute(), "372");
+    }
+
+    @Test
+    public void testValues() {
+        AnsiDateTypeId[] values = AnsiDateTypeId.values();
+        assertEquals(values.length, 4);
+    }
+
+    @Test
+    public void testValueOf() {
+        AnsiDateTypeId dateTypeId = AnsiDateTypeId.valueOf("ACTUAL_ARRIVAL");
+        assertEquals(dateTypeId, ansiDateTypeId);
     }
 }

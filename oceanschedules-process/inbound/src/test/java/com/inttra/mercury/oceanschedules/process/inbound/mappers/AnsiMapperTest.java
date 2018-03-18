@@ -27,7 +27,8 @@ public class AnsiMapperTest {
             " \"schedules\": []\n" +
             "}\n";
 
-    private String noContent = "{}";
+    private String emptyContent = "{}";
+    private String noContent = "";
 
     private String simpleValidContent = "{\n" +
             " \"schedules\": [{\n" +
@@ -279,7 +280,7 @@ public class AnsiMapperTest {
             " }]\n" +
             "}\n";
 
-    private String twoDepartureDatesContent = "{\n" +
+    private String twoDatesContent = "{\n" +
             " \"schedules\": [{\n" +
             "  \"interchangeTimestamp\": \"1803122345\",\n" +
             "  \"actionType\": \"9\",\n" +
@@ -298,11 +299,11 @@ public class AnsiMapperTest {
             "   \"name\": \"NAME\",\n" +
             "   \"countryCode\": \"US\",\n" +
             "   \"dates\": [{\n" +
-            "    \"dateType\":\"369\",\n" +
+            "    \"dateType\":\"DATE-TYPE-1\",\n" +
             "    \"dateValue\":\"201804072222\"\n" +
             "   },\n" +
             "   {\n" +
-            "    \"dateType\":\"370\",\n" +
+            "    \"dateType\":\"DATE-TYPE-2\",\n" +
             "    \"dateValue\":\"201804041111\"\n" +
             "   }]\n" +
             "  }]\n" +
@@ -403,7 +404,7 @@ public class AnsiMapperTest {
      * Test no content
      */
     @Test
-    public void noContentMapStringToAnsiSchedules() throws IOException {
+    public void testNullValueMapStringToAnsiSchedules() throws IOException {
         List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(null);
         assertNull(ansiSchedules);
     }
@@ -626,7 +627,7 @@ public class AnsiMapperTest {
     }
 
     /**
-     * Invalid conten test using convenience method
+     * Invalid content test using convenience method
      */
     @Test
     public void invalidContentMapStringToAnsiSchedules() {
@@ -645,33 +646,30 @@ public class AnsiMapperTest {
     }
 
     /**
-     * Test no content
+     * Test empty schedule content
      */
     @Test
-    public void noScheduleContentMapStringToAnsiSchedules() {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(noContent);
+    public void emptyScheduleContentMapStringToAnsiSchedules() {
+        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(emptyContent);
         assertNull(ansiSchedules);
     }
 
     /**
-     * Test estimated then actual departure dates
+     * Test no content
      */
     @Test
-    public void twoDepartureDates() {
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoDepartureDatesContent);
-
-        DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),"201804041111");
-
-        assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualDepartureIndicator());
+    public void testNoContentMapStringToAnsiSchedules() {
+        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(noContent);
+        assertNull(ansiSchedules);
     }
 
     /**
      * Test two estimated departure dates
      */
     @Test
-    public void twoDepartureDates2() {
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoDepartureDatesContent.replaceAll("370", "369"));
+    public void twoEstimatedDepartureDateTypes() {
+        String content = twoDatesContent.replace("DATE-TYPE-1", "369").replace("DATE-TYPE-2", "369");
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
         assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),"201804041111");
@@ -680,11 +678,12 @@ public class AnsiMapperTest {
     }
 
     /**
-     * Test two actual departure dates
+     * Test estimated and then actual dates
      */
     @Test
-    public void twoDepartureDates3() {
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoDepartureDatesContent.replaceAll("369", "370"));
+    public void estimatedThenActualDepartureDateTypes() {
+        String content = twoDatesContent.replace("DATE-TYPE-1", "369").replace("DATE-TYPE-2", "370");
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
         assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),"201804041111");
@@ -696,8 +695,9 @@ public class AnsiMapperTest {
      * Test actual, then estimated departure dates
      */
     @Test
-    public void twoDepartureDates4() {
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoDepartureDatesContent.replaceAll("369", "300"). replaceAll("370", "369").replaceAll("300","370"));
+    public void actualThenEstimatedDepartureDateTypes() {
+        String content = twoDatesContent.replace("DATE-TYPE-1", "370").replace("DATE-TYPE-2", "369");
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
         assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),"201804072222");
@@ -706,24 +706,28 @@ public class AnsiMapperTest {
     }
 
     /**
-     * Test estimated then actual arrival dates
+     * Test two actual departure dates
      */
     @Test
-    public void twoArrivalDates() {
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoArrivalDatesContent);
+    public void twoActualDepartureDateTypes() {
+        String content = twoDatesContent.replace("DATE-TYPE-1", "370").replace("DATE-TYPE-2", "370");
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()),"201804041111");
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),"201804041111");
 
-        assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualArrivalIndicator());
+        assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualDepartureIndicator());
     }
+
+
 
     /**
      * Test two estimated arrival dates
      */
     @Test
-    public void twoArrivalDates2() {
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoArrivalDatesContent.replaceAll("372", "371"));
+    public void twoEstimatedArrivalDateTypes() {
+        String content = twoDatesContent.replace("DATE-TYPE-1", "371").replace("DATE-TYPE-2", "371");
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
         assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()),"201804041111");
@@ -732,11 +736,12 @@ public class AnsiMapperTest {
     }
 
     /**
-     * Test two actual arrival dates
+     * Test estimated then actual arrival dates
      */
     @Test
-    public void twoArrivalDates3() {
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoArrivalDatesContent.replaceAll("371", "372"));
+    public void estimatedThenActualArrivalDateTypes() {
+        String content = twoDatesContent.replace("DATE-TYPE-1", "371").replace("DATE-TYPE-2", "372");
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
         assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()),"201804041111");
@@ -748,13 +753,40 @@ public class AnsiMapperTest {
      * Test actual, then estimated arrival dates
      */
     @Test
-    public void twoArrivalDates4() {
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(twoArrivalDatesContent.replaceAll("371", "300"). replaceAll("372", "371").replaceAll("300","372"));
+    public void actualThenEstimatedArrivalDateTypes() {
+        String content = twoDatesContent.replace("DATE-TYPE-1", "372").replace("DATE-TYPE-2", "371");
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
         assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()),"201804072222");
 
         assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualArrivalIndicator());
+    }
+
+    /**
+     * Test two actual arrival dates
+     */
+    @Test
+    public void twoActualArrivalDateTypes() {
+        String content = twoDatesContent.replace("DATE-TYPE-1", "372").replace("DATE-TYPE-2", "372");
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
+
+        DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()),"201804041111");
+
+        assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualArrivalIndicator());
+    }
+
+    /**
+     * Test invalid dat types
+     */
+    @Test
+    public void twoInvalidDateTypes() {
+        String content = twoDatesContent.replace("DATE-TYPE-1", "444").replace("DATE-TYPE-2", "555");
+        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
+
+        assertNull(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate());
+        assertNull(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate());
     }
 
     /**
