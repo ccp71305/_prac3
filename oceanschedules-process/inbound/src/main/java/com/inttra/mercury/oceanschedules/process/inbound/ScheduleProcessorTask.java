@@ -29,7 +29,6 @@ public class ScheduleProcessorTask {
     private final JsonMapper jsonMapper;
     private final PortPairGenerator portPairGenerator;
     private final FormatServiceImpl formatServiceImpl;
-    private String envelopeCode = null;
 
     @Inject
     public ScheduleProcessorTask(S3WorkspaceService s3WorkspaceService, JsonMapper jsonMapper, PortPairGenerator portPairGenerator, FormatServiceImpl formatServiceImpl) {
@@ -46,7 +45,7 @@ public class ScheduleProcessorTask {
                 MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
                 String bucketName = metaData.getBucket();
                 String fileName = metaData.getFileName();
-                envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
+                String envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
                 String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                 List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString, envelopeCode);
                 Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
@@ -59,10 +58,11 @@ public class ScheduleProcessorTask {
     }
 
     private String getEnvelopeCode(String formatId) {
+        String envelopeCode = null;
         Optional<Format> formatOptional = formatServiceImpl.findFormat(formatId);
-        formatOptional.ifPresent((Format format) -> {
-            envelopeCode = format.getEnvelopeCode();
-        });
+        if (formatOptional.isPresent()) {
+            envelopeCode = formatOptional.get().getEnvelopeCode();
+        }
         return envelopeCode;
     }
 }
