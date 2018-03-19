@@ -261,7 +261,9 @@ public class BookingService {
         Booking booking = context.getBooking();
         if (booking != null) {
             BookingState state = booking.calcState();
-            if (state == BookingState.DECLINE || state == BookingState.CANCEL) {
+            if (state == BookingState.DECLINE
+                    || state == BookingState.CANCEL
+                    || state == BookingState.REPLACE) {
                 return ignore(BookingState.DECLINE, booking);
             } else {
                 Optional<BookingState> to =
