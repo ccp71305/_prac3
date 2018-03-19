@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound.models;
 
+import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -10,8 +11,7 @@ import java.time.LocalDateTime;
 /**
  * Holds a Port Object POJO
  */
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 public class Port implements Serializable{
     private String portType;
