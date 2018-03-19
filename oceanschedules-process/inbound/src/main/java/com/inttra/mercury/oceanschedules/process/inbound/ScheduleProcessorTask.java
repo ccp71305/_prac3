@@ -12,13 +12,9 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import static com.inttra.mercury.oceanschedules.process.inbound.PortPairValidation.validatePortPair;
+import java.util.Map;
 
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
@@ -33,7 +29,6 @@ public class ScheduleProcessorTask {
     private final JsonMapper jsonMapper;
     private final PortPairGenerator portPairGenerator;
     private final FormatServiceImpl formatServiceImpl;
-    private String envelopeCode = null;
 
     @Inject
     public ScheduleProcessorTask(S3WorkspaceService s3WorkspaceService, JsonMapper jsonMapper, PortPairGenerator portPairGenerator, FormatServiceImpl formatServiceImpl) {
@@ -50,24 +45,24 @@ public class ScheduleProcessorTask {
                 MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
                 String bucketName = metaData.getBucket();
                 String fileName = metaData.getFileName();
-                String formatId = metaData.getProjections().getFormatId();
-                Optional<Format> formatOptional = formatServiceImpl.findFormat(formatId);
-                formatOptional.ifPresent((Format format) -> {
-                    envelopeCode = format.getEnvelopeCode();
-                });
+                String envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
                 String responseString = s3WorkspaceService.getContent(bucketName, fileName);
-                List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString);
-                Set<Set<PortPairSchedule>> portPairSchedules = new HashSet<>();
-                for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
-                    portPairSchedules.add(portPairGenerator.getPortPairs(canonicalSchedule));
-                }
-                List<PortPairSchedule> portPairScheduleList = portPairSchedules.stream().flatMap(x -> x.stream()).collect(Collectors.toList());
-                portPairScheduleList = validatePortPair(portPairScheduleList);
+                List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString, envelopeCode);
+                Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
                 return true;
             } catch (Exception e) {
                 //TODO Log Errors
             }
         }
         return false;
+    }
+
+    private String getEnvelopeCode(String formatId) {
+        String envelopeCode = null;
+        Optional<Format> formatOptional = formatServiceImpl.findFormat(formatId);
+        if (formatOptional.isPresent()) {
+            envelopeCode = formatOptional.get().getEnvelopeCode();
+        }
+        return envelopeCode;
     }
 }

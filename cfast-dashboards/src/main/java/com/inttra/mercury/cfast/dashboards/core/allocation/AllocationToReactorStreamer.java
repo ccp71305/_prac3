@@ -3,16 +3,16 @@ package com.inttra.mercury.cfast.dashboards.core.allocation;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cfast.dashboards.core.Reactor;
-import com.inttra.mercury.cfast.dashboards.framework.EventConsumer;
+import com.inttra.mercury.cfast.dashboards.framework.Subscriber;
 import com.inttra.mercury.cfast.ddbmodel.Allocation;
 
 @Singleton
-public class AllocationToReactorStreamer implements EventConsumer<Allocation> {
+public class AllocationToReactorStreamer implements Subscriber<Allocation> {
     private final Reactor reactor;
-    private final AllocationToLightAllocationConverter converter;
+    private final AllocationLightener converter;
 
     @Inject
-    public AllocationToReactorStreamer(Reactor reactor, AllocationToLightAllocationConverter converter) {
+    public AllocationToReactorStreamer(Reactor reactor, AllocationLightener converter) {
         this.reactor = reactor;
         this.converter = converter;
     }

@@ -1,9 +1,10 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.inttra.mercury.booking.common.messaging.SQSClient;
+import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionAction;
-import com.inttra.mercury.booking.util.AWSSupport;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import java.time.Clock;
@@ -16,15 +17,17 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class TransformerService {
 
-    private AWSSupport awsSupport;
     private BookingConfig bookingConfig;
     private String componentName;
+    private SQSClient sqsClient;
+    private S3WorkspaceService s3Service;
 
     @Inject
-    public TransformerService(BookingConfig bookingConfig, AWSSupport awsSupport){
+    public TransformerService(BookingConfig bookingConfig, SQSClient sqsClient, S3WorkspaceService s3WorkspaceService){
         this.bookingConfig = bookingConfig;
-        this.awsSupport = awsSupport;
         this.componentName = "BookingApp"; // Todo: Remove harcoding.
+        this.sqsClient = sqsClient;
+        this.s3Service = s3WorkspaceService;
     }
 
     public void sendToTransformer(Contract contract, List<SubscriptionAction> tranformerEDIActions,String contextCode){
@@ -41,6 +44,7 @@ public class TransformerService {
             // Send to S3
             sendToS3(s3BucketName, workspaceFileName, contract);
             log.info("Uploaded to bucket: " + s3BucketName + " , fileKey: " + workspaceFileName );
+
 
             // Send to Sqs
             tranformerEDIActions.forEach(subscriptionEDIAction ->
@@ -81,7 +85,7 @@ public class TransformerService {
             String metadataStr = metaData.toJsonString();
             log.info("Send metadata to SQS.");
             log.info("metadata:" + metadataStr);
-            awsSupport.sendMessageToSQS(sqsUrl, metadataStr);
+            sqsClient.sendMessage(sqsUrl, metadataStr);
         }
         catch (Exception ex){
             throw  ex;
@@ -95,7 +99,7 @@ public class TransformerService {
 
         try {
             final String content = Json.toJsonString(contract);
-            awsSupport.putObjectToS3(s3BucketName, workspaceFileName, content);
+            s3Service.putObject(s3BucketName, workspaceFileName, content);
         }
         catch (Exception ex){
             throw ex;

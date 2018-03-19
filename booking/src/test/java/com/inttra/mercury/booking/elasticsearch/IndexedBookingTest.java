@@ -34,15 +34,4 @@ public class IndexedBookingTest {
 		
 	}
 
-	@Test
-	public void testToLocalDateTimeHoursMinutesSeconds() {
-		LocationDate date = new LocationDate(LocationDateType.EstimatedArrivalDate, "20180401234515", DateFormat.CCYYMMDDHHMMSS);
-		
-		LocalDateTime localDateTime = IndexedBooking.toLocalDateTime(date);
-		
-		Assert.assertNotNull(localDateTime);
-		Assert.assertEquals(localDateTime, LocalDateTime.parse("2018-04-01T23:45:15"));
-		
-	}
-
 }

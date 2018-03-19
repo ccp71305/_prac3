@@ -3,11 +3,11 @@ package com.inttra.mercury.cfast.dashboards.core.forecast;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cfast.dashboards.core.Reactor;
-import com.inttra.mercury.cfast.dashboards.framework.EventConsumer;
+import com.inttra.mercury.cfast.dashboards.framework.Subscriber;
 import com.inttra.mercury.cfast.ddbmodel.Forecast;
 
 @Singleton
-public class ForecastToReactorStreamer implements EventConsumer<Forecast> {
+public class ForecastToReactorStreamer implements Subscriber<Forecast> {
     private final Reactor reactor;
     private final ForecastToLightForecastConverter converter;
 

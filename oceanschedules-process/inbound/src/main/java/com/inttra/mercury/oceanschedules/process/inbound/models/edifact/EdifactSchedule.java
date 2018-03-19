@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.inbound.models.edifact;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -12,6 +12,8 @@ import java.util.List;
 /*
  * This class represents an EDIFACT implmentation of a schedule (IFTSAI message)
  */
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
 @Getter
 @Setter
 @NoArgsConstructor

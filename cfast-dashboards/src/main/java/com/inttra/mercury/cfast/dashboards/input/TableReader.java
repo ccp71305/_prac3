@@ -6,14 +6,14 @@ import com.amazonaws.services.dynamodbv2.model.ReturnConsumedCapacity;
 import com.amazonaws.services.dynamodbv2.model.ScanRequest;
 import com.amazonaws.services.dynamodbv2.model.ScanResult;
 import com.google.common.util.concurrent.RateLimiter;
-import com.inttra.mercury.cfast.dashboards.framework.EventConsumer;
+import com.inttra.mercury.cfast.dashboards.framework.Subscriber;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
 
 @Slf4j
 public class TableReader implements Runnable {
-    private final EventConsumer<Map<String, AttributeValue>> eventConsumer;
+    private final Subscriber<Map<String, AttributeValue>> subscriber;
     private final AmazonDynamoDB dynamoDbClient;
     private final String tableName;
 
@@ -23,9 +23,9 @@ public class TableReader implements Runnable {
 
     public TableReader(AmazonDynamoDB dynamoDbClient,
                        String tableName,
-                       EventConsumer<Map<String, AttributeValue>> eventConsumer) {
+                       Subscriber<Map<String, AttributeValue>> subscriber) {
         this.tableName = tableName;
-        this.eventConsumer = eventConsumer;
+        this.subscriber = subscriber;
         this.dynamoDbClient = dynamoDbClient;
     }
 
@@ -52,7 +52,7 @@ public class TableReader implements Runnable {
 
             log.info(String.format("Scanned %s items from %s.", scanResult.getScannedCount(), tableName));
             currentItemCount += scanResult.getCount();
-            scanResult.getItems().forEach(eventConsumer::onAdd);
+            scanResult.getItems().forEach(subscriber::onAdd);
 
             exclusiveStartKey = scanResult.getLastEvaluatedKey();
 

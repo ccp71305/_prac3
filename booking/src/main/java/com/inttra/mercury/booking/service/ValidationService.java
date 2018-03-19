@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import org.apache.commons.lang3.StringUtils;
 
 import com.google.inject.Inject;
@@ -114,6 +115,56 @@ public class ValidationService {
 
     return new ValidationContext(
         actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);
+  }
+
+  //separated validate method for decline
+  public ValidationContext validate(
+      InttraPrincipal actor, DeclineMessage declineMessage, Channel channel) throws Exception {
+    ValidationContext context = buildDeclineValidationContext(actor, declineMessage, channel);
+
+    ValidationPlan plan = validationPlanFactory.declineValidationPlan(declineMessage, context);
+    plan.execute(declineMessage, context);
+
+    if (!context.hasValidationError()) {
+      bookingAuthorizer.checkAccess(context, declineMessage);
+    }
+    return context;
+  }
+
+  public ValidationContext buildDeclineValidationContext(
+      final InttraPrincipal actor, final DeclineMessage declineMessage, final Channel channel)
+      throws Exception {
+    // Party P would like to take action A on booking B with input I
+    final BookingState action = declineMessage.getBookingStateValue();
+    if (action == null) {
+      throw new IllegalArgumentException(
+          String.format("Can't determine action for contract %s", declineMessage));
+    }
+
+    if (declineMessage.getCarrier() == null) {
+      throw new ResolutionException(PartyValidations.ERROR_215053, ERROR_215053_MESSAGE);
+    }
+
+    // TODO Remove this once Raghul adds CompanyName to InttraPrincipal.
+    Party actorParty =
+        partyLocator.resolveParty(
+            new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
+    actor.setCompanyName(actorParty.getPartyName());
+
+    Party resolvedCarrier =
+        resolvePartyAndVerify(
+            new PartyRequestParams(declineMessage.getCarrier(), INTTRA_ALIAS_OWNER));
+
+    if (resolvedCarrier == null || StringUtils.isBlank(resolvedCarrier.getPartyId())) {
+      throw new ResolutionException(PartyValidations.ERROR_221032, ERROR_221032_MESSAGE);
+    }
+    final Set<Party> resolvedParties = new HashSet<>();
+    resolvedParties.add(resolvedCarrier);
+
+    final Booking booking =
+        bookingLocator.getBooking(declineMessage.getCarrier().getPartyId(), null, declineMessage);
+
+    return new ValidationContext(actor, booking, resolvedParties, null, channel);
   }
 
   private Set<Party> collectParties(Contract contract) {

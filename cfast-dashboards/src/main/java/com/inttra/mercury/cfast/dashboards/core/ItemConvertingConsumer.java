@@ -2,15 +2,15 @@ package com.inttra.mercury.cfast.dashboards.core;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperTableModel;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
-import com.inttra.mercury.cfast.dashboards.framework.EventConsumer;
+import com.inttra.mercury.cfast.dashboards.framework.Subscriber;
 
 import java.util.Map;
 
-public class ItemConvertingConsumer<T> implements EventConsumer<Map<String, AttributeValue>> {
-    private final EventConsumer<T> consumer;
+public class ItemConvertingConsumer<T> implements Subscriber<Map<String, AttributeValue>> {
+    private final Subscriber<T> consumer;
     private DynamoDBMapperTableModel<T> tableModel;
 
-    public ItemConvertingConsumer(EventConsumer<T> consumer, DynamoDBMapperTableModel<T> tableModel) {
+    public ItemConvertingConsumer(Subscriber<T> consumer, DynamoDBMapperTableModel<T> tableModel) {
         this.consumer = consumer;
         this.tableModel = tableModel;
     }

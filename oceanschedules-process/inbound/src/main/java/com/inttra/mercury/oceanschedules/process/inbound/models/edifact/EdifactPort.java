@@ -15,7 +15,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 public class EdifactPort implements Serializable{
-    private String portTypeId;
+    private String portType;
     private String unLocCode;
     private String name;
     private List<EdifactDate> dates;

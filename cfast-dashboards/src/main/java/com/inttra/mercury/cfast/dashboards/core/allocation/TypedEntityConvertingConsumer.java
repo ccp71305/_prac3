@@ -5,7 +5,7 @@ import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastToReactorStreamer;
-import com.inttra.mercury.cfast.dashboards.framework.EventConsumer;
+import com.inttra.mercury.cfast.dashboards.framework.Subscriber;
 import com.inttra.mercury.cfast.ddbmodel.Allocation;
 import com.inttra.mercury.cfast.ddbmodel.Forecast;
 import com.inttra.mercury.cfast.ddbmodel.TypedEntity;
@@ -13,11 +13,11 @@ import com.inttra.mercury.cfast.ddbmodel.TypedEntity;
 import java.util.Map;
 
 @Singleton
-public class TypedEntityConvertingConsumer implements EventConsumer<Map<String, AttributeValue>> {
+public class TypedEntityConvertingConsumer implements Subscriber<Map<String, AttributeValue>> {
     public static final String ENTITY_TYPE = "distinguishedName";
-    private final EventConsumer<Forecast> forecastConsumer;
+    private final Subscriber<Forecast> forecastConsumer;
     private final DynamoDBMapperTableModel<Forecast> forecastModel;
-    private final EventConsumer<Allocation> allocationConsumer;
+    private final Subscriber<Allocation> allocationConsumer;
     private final DynamoDBMapperTableModel<Allocation> allocationModel;
 
     @Inject

@@ -1,34 +1,42 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
-import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.Mockito;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 @RunWith(JMockit.class)
 public class PortPairGeneratorTest {
 
     private PortPairGenerator portPairGenerator;
-    private Set<Set<PortPairSchedule>> portPairSchedules = new HashSet<>();
     private String responseString;
-    private List<CanonicalSchedule> canonicalSchedules;
-    private JsonMapper jsonMapper;
-    private EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver;
+    private EdifactMapper edifactMapper;
+    private Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode;
 
     @Before
     public void setUp() {
-        edifactCanonicalScheduleResolver = new EdifactCanonicalScheduleResolver(Mockito.mock(NetworkParticipantServiceImpl.class), Mockito.mock(GeographyService.class));
+        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver());
         portPairGenerator = new PortPairGenerator();
+    }
+
+    public List<CanonicalSchedule> setCanonicalScheduleId(List<CanonicalSchedule> canonicalScheduleList) {
+        for (CanonicalSchedule canonicalSchedule : canonicalScheduleList) {
+            canonicalSchedule.setCarrierId(1);
+            canonicalSchedule.setNetworkParticipantId(1);
+            List<Port> ports = canonicalSchedule.getPorts();
+            int count = 0;
+            for (Port port : ports) {
+                port.setLocationId(count++);
+            }
+        }
+        return canonicalScheduleList;
     }
 
     @Test
@@ -36,80 +44,48 @@ public class PortPairGeneratorTest {
         System.out.println("testGetPortPairsSucess");
         responseString = "{\n" +
                 "\"schedule\": [{\n" +
-                "\"interchangeTimestamp\": \"1801110614\",\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateValue\": \"201801110612\"\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
                 "},\n" +
-                "\"documentTimestamp\": \"\",\n" +
-                "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"1\",\n" +
-                "\"carrierId\": \"1\",\n" +
-                "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
-                "\"vesselOwner\": \"SUDU\",\n" +
-                "\"lloydsNumber\": \"9260902\",\n" +
-                "\"vesselName\": \"AEGIALI\",\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
                 "\"voyageNumbers\": [{\n" +
                 "\"voyageType\": \"VON\",\n" +
-                "\"voyageValue\": \"748E\"\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
                 "}],\n" +
-                "\"voyageNumber\": \"\",\n" +
-                "\"alternateVoyageNumber\": \"\",\n" +
-                "\"serviceName\": \"MMGX\",\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
                 "\"ports\": [{\n" +
-                "\"portType\": \"88\",\n" +
-                "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"SEATTLE WA US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"DENVER CO US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
                 "}]\n" +
                 "}]\n" +
                 "}";
-        jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
-        canonicalSchedules = jsonMapper.getCanonicalObject(responseString);
-        for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
-            portPairSchedules.add(portPairGenerator.getPortPairs(canonicalSchedule));
-        }
-        Assert.assertEquals("Expect Port Pair Schedules size to be 1", 1, portPairSchedules.iterator().next().size());
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
+        portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
+        Assert.assertEquals("Expect Port Pair Schedules size to be 1", 1, portPairSchedulesByScacCode.values().size());
     }
 
     @Test
@@ -117,81 +93,49 @@ public class PortPairGeneratorTest {
         System.out.println("testGetPortPairsFailure");
         responseString = "{\n" +
                 "\"schedule\": [{\n" +
-                "\"interchangeTimestamp\": \"1801110614\",\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateValue\": \"201801110612\"\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
                 "},\n" +
-                "\"documentTimestamp\": \"\",\n" +
-                "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"1\",\n" +
-                "\"carrierId\": \"1\",\n" +
-                "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
-                "\"vesselOwner\": \"SUDU\",\n" +
-                "\"lloydsNumber\": \"9260902\",\n" +
-                "\"vesselName\": \"AEGIALI\",\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
                 "\"voyageNumbers\": [{\n" +
                 "\"voyageType\": \"VON\",\n" +
-                "\"voyageValue\": \"748E\"\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
                 "}],\n" +
-                "\"voyageNumber\": \"\",\n" +
-                "\"alternateVoyageNumber\": \"\",\n" +
-                "\"serviceName\": \"MMGX\",\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
                 "\"ports\": [{\n" +
-                "\"portType\": \"88\",\n" +
-                "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"SEATTLE WA US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"DENVER CO US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
                 "}]\n" +
                 "}]\n" +
                 "}";
-        jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
-        canonicalSchedules = jsonMapper.getCanonicalObject(responseString);
-        canonicalSchedules.clear();
-        for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
-            portPairSchedules.add(portPairGenerator.getPortPairs(canonicalSchedule));
-        }
-        Assert.assertEquals("Expect Port Pair Schedules size to be 0", 0, portPairSchedules.size());
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
+        canonicalScheduleList.clear();
+        portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
+        Assert.assertEquals("Expect Port Pair Schedules size to be 0", 0, portPairSchedulesByScacCode.values().size());
     }
 
     @Test
@@ -199,493 +143,264 @@ public class PortPairGeneratorTest {
         System.out.println("testGetPortPairsMultiplePermutations");
         responseString = "{\n" +
                 "\"schedule\": [{\n" +
-                "\"interchangeTimestamp\": \"1801110614\",\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateValue\": \"201801110612\"\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
                 "},\n" +
-                "\"documentTimestamp\": \"\",\n" +
-                "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"1\",\n" +
-                "\"carrierId\": \"1\",\n" +
-                "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
-                "\"vesselOwner\": \"SUDU\",\n" +
-                "\"lloydsNumber\": \"9260902\",\n" +
-                "\"vesselName\": \"AEGIALI\",\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
                 "\"voyageNumbers\": [{\n" +
                 "\"voyageType\": \"VON\",\n" +
-                "\"voyageValue\": \"748E\"\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
                 "}],\n" +
-                "\"voyageNumber\": \"\",\n" +
-                "\"alternateVoyageNumber\": \"\",\n" +
-                "\"serviceName\": \"MMGX\",\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
                 "\"ports\": [{\n" +
-                "\"portType\": \"88\",\n" +
-                "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"SEATTLE WA US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"DENVER CO US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"USDENA\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"DENVER CO US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"unLocCode\": \"AULSTA\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
                 "}]\n" +
                 "}]\n" +
                 "}";
-        jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
-        canonicalSchedules = jsonMapper.getCanonicalObject(responseString);
-        for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
-            portPairSchedules.add(portPairGenerator.getPortPairs(canonicalSchedule));
-        }
-        Assert.assertEquals("Expect Port Pair Schedules size to be 2", 2, portPairSchedules.iterator().next().size());
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
+        portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
+        Assert.assertEquals("Expect Port Pair Schedules size to be 2", 2, portPairSchedulesByScacCode.values().iterator().next().size());
     }
 
     @Test
     public void testGetMultipleSchedulesPortPairs() throws Exception {
         responseString = "{\n" +
                 "\"schedule\": [{\n" +
-                "\"interchangeTimestamp\": \"1801110614\",\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateValue\": \"201801110612\"\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
                 "},\n" +
-                "\"documentTimestamp\": \"\",\n" +
-                "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"1\",\n" +
-                "\"carrierId\": \"1\",\n" +
-                "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
-                "\"vesselOwner\": \"SUDU\",\n" +
-                "\"lloydsNumber\": \"9260902\",\n" +
-                "\"vesselName\": \"AEGIALI\",\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
                 "\"voyageNumbers\": [{\n" +
                 "\"voyageType\": \"VON\",\n" +
-                "\"voyageValue\": \"748E\"\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
                 "}],\n" +
-                "\"voyageNumber\": \"\",\n" +
-                "\"alternateVoyageNumber\": \"\",\n" +
-                "\"serviceName\": \"MMGX\",\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
                 "\"ports\": [{\n" +
-                "\"portType\": \"88\",\n" +
-                "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"SEATTLE WA US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"DENVER CO US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"USDENA\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"DENVER CO US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"unLocCode\": \"AULSTA\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
                 "}]\n" +
                 "},\n" +
                 "{\n" +
-                "\"interchangeTimestamp\": \"1801110614\",\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateValue\": \"201801110612\"\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
                 "},\n" +
-                "\"documentTimestamp\": \"\",\n" +
-                "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"1\",\n" +
-                "\"carrierId\": \"1\",\n" +
-                "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
-                "\"vesselOwner\": \"SUDU\",\n" +
-                "\"lloydsNumber\": \"9260902\",\n" +
-                "\"vesselName\": \"AEGIALI\",\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJSA\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
                 "\"voyageNumbers\": [{\n" +
                 "\"voyageType\": \"VON\",\n" +
-                "\"voyageValue\": \"748E\"\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
                 "}],\n" +
-                "\"voyageNumber\": \"\",\n" +
-                "\"alternateVoyageNumber\": \"\",\n" +
-                "\"serviceName\": \"MMGX\",\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
                 "\"ports\": [{\n" +
-                "\"portType\": \"88\",\n" +
-                "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"SEATTLE WA US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"DENVER CO US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"USDENB\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"DENVER CO US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"unLocCode\": \"AULSTB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
                 "}]\n" +
                 "}]\n" +
                 "}";
-        jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
-        canonicalSchedules = jsonMapper.getCanonicalObject(responseString);
-        for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
-            portPairSchedules.add(portPairGenerator.getPortPairs(canonicalSchedule));
-        }
-        int count = 0;
-        for (Set<PortPairSchedule> portPairSchedule: portPairSchedules){
-            count += portPairSchedule.size();
-        }
-        Assert.assertEquals("Expect Port Pair Schedules size to be 4", 4, count);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
+        portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
+        Assert.assertEquals("Expect Port Pair Schedules size to be 4", 4, portPairSchedulesByScacCode.values().iterator().next().size());
     }
 
     @Test
     public void testGetDuplicateSchedulesPortPairs() throws Exception{
         responseString = "{\n" +
                 "\"schedule\": [{\n" +
-                "\"interchangeTimestamp\": \"1801110614\",\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateValue\": \"201801110612\"\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
                 "},\n" +
-                "\"documentTimestamp\": \"\",\n" +
-                "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"1\",\n" +
-                "\"carrierId\": \"1\",\n" +
-                "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
-                "\"vesselOwner\": \"SUDU\",\n" +
-                "\"lloydsNumber\": \"9260902\",\n" +
-                "\"vesselName\": \"AEGIALI\",\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
                 "\"voyageNumbers\": [{\n" +
                 "\"voyageType\": \"VON\",\n" +
-                "\"voyageValue\": \"748E\"\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
                 "}],\n" +
-                "\"voyageNumber\": \"\",\n" +
-                "\"alternateVoyageNumber\": \"\",\n" +
-                "\"serviceName\": \"MMGX\",\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
                 "\"ports\": [{\n" +
-                "\"portType\": \"88\",\n" +
-                "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"SEATTLE WA US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"DENVER CO US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"USDENA\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"DENVER CO US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"unLocCode\": \"AULSTA\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
                 "}]\n" +
                 "},\n" +
                 "{\n" +
-                "\"interchangeTimestamp\": \"1801110614\",\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateValue\": \"201801110612\"\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
                 "},\n" +
-                "\"documentTimestamp\": \"\",\n" +
-                "\"scacCode\": \"SUDU\",\n" +
-                "\"networkParticipantId\": \"1\",\n" +
-                "\"carrierId\": \"1\",\n" +
-                "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
-                "\"vesselOwner\": \"SUDU\",\n" +
-                "\"lloydsNumber\": \"9260902\",\n" +
-                "\"vesselName\": \"AEGIALI\",\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
                 "\"voyageNumbers\": [{\n" +
                 "\"voyageType\": \"VON\",\n" +
-                "\"voyageValue\": \"748E\"\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
                 "}],\n" +
-                "\"voyageNumber\": \"\",\n" +
-                "\"alternateVoyageNumber\": \"\",\n" +
-                "\"serviceName\": \"MMGX\",\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
                 "\"ports\": [{\n" +
-                "\"portType\": \"88\",\n" +
-                "\"unLocCode\": \"USSEA\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"SEATTLE WA US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712140000\"\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"USDEN\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"DENVER CO US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"USDENA\",\n" +
-                "\"locationId\": \"1\",\n" +
-                "\"name\": \"DENVER CO US\",\n" +
-                "\"departureDate\": \"\",\n" +
-                "\"actualDepartureIndicator\": \"\",\n" +
-                "\"arrivalDate\": \"\",\n" +
-                "\"actualArrivalIndicator\": \"\",\n" +
+                "\"unLocCode\": \"AULSTB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
-                "},\n" +
-                "{\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"180\",\n" +
-                "\"dateValue\": \"201712150000\"\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
                 "}]\n" +
                 "}]\n" +
                 "}";
-        jsonMapper = new JsonMapper(edifactCanonicalScheduleResolver);
-        canonicalSchedules = jsonMapper.getCanonicalObject(responseString);
-        for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
-            portPairSchedules.add(portPairGenerator.getPortPairs(canonicalSchedule));
-        }
-        int count = 0;
-        for (Set<PortPairSchedule> portPairSchedule: portPairSchedules){
-            count += portPairSchedule.size();
-        }
-        Assert.assertEquals("Expect Port Pair Schedules size to be 2", 2, count);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
+        portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
+        Assert.assertEquals("Expect Port Pair Schedules size to be 2", 2, portPairSchedulesByScacCode.values().iterator().next().size());
     }
 }

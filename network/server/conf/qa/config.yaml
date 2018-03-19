@@ -63,9 +63,9 @@ jerseyClient:
 
 securityResources:
   ptuiAuthenticationUri: https://www.beta.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://api-beta.inttra.com/network/auth/validate
-  userInfoUri: https://api-beta.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://api-beta.inttra.com/network/auth/principal
+  oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
+  userInfoUri: https://api-beta.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-beta.inttra.com/auth/principal
 
 oktaConfig:
   oktaUrl: https://dev-291263.oktapreview.com

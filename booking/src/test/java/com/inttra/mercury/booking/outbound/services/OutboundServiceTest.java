@@ -3,6 +3,8 @@ package com.inttra.mercury.booking.outbound.services;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.sqs.model.SendMessageResult;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.common.messaging.SQSClient;
+import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -20,7 +22,6 @@ import com.inttra.mercury.booking.outbound.OutboundSupport;
 import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.util.AWSSupport;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -39,10 +40,11 @@ public class OutboundServiceTest {
     int locationId = 88999;
     List<SubscriptionAction> tranformerActions = new ArrayList<>();
     BookingConfig bookingConfig;
-    AWSSupport awsSupport;
     TransformerService transformerService;
     EnrichmentService enrichmentService;
     SubscriptionService subscriptionService;
+    SQSClient sqsClient;
+    S3WorkspaceService s3Service;
     private BookingRequestContract bookingRequestContract;
 
     @BeforeTest
@@ -126,17 +128,18 @@ public class OutboundServiceTest {
         appianWayConfig.setTransformerSQSUrl(TestSupport.genRandomString("SQS_URL_"));
         Mockito.when(bookingConfig.getAppianWayConfig()).thenReturn(appianWayConfig);
 
-        awsSupport = Mockito.mock(AWSSupport.class);
+        sqsClient = Mockito.mock(SQSClient.class);
+        s3Service = Mockito.mock(S3WorkspaceService.class);
+
         PutObjectResult putObjectResult = new PutObjectResult();
         SendMessageResult sendMessageResult = new SendMessageResult();
 
         Mockito.when(
-            awsSupport.putObjectToS3(Mockito.anyString(), Mockito.anyString(), Mockito.anyString()))
+            s3Service.putObject(Mockito.anyString(), Mockito.anyString(), Mockito.anyString()))
             .thenReturn(putObjectResult);
-        Mockito.when(awsSupport.sendMessageToSQS(Mockito.anyString(), Mockito.anyString()))
-            .thenReturn(sendMessageResult);
+        Mockito.doNothing().when(sqsClient).sendMessage(Mockito.anyString(), Mockito.anyString());
 
-        transformerService = new TransformerService(bookingConfig, awsSupport);
+        transformerService = new TransformerService(bookingConfig, sqsClient, s3Service);
     }
 
     @Test
@@ -160,9 +163,10 @@ public class OutboundServiceTest {
             bookingRequestContract.getTransactionLocations().get(0).getLocationResolvedAlias());
 
 
-        Mockito.verify(awsSupport).sendMessageToSQS(Mockito.anyString(), Mockito.anyString());
-        Mockito.verify(awsSupport)
-            .putObjectToS3(Mockito.anyString(), Mockito.anyString(), Mockito.anyString());
-        Mockito.verifyNoMoreInteractions(awsSupport);
+        Mockito.verify(sqsClient).sendMessage(Mockito.anyString(), Mockito.anyString());
+        Mockito.verify(s3Service)
+            .putObject(Mockito.anyString(), Mockito.anyString(), Mockito.anyString());
+        Mockito.verifyNoMoreInteractions(sqsClient);
+        Mockito.verifyNoMoreInteractions(s3Service);
     }
 }
