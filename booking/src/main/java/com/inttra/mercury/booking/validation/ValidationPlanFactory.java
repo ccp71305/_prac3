@@ -16,6 +16,8 @@ import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -103,7 +105,16 @@ public class ValidationPlanFactory {
 
 		return new ValidationPlan(rules);
 	}
-	
+
+    //added separate validation plan for decline
+	public ValidationPlan declineValidationPlan(DeclineMessage declineMessage, ValidationContext validationContext)	{
+		List<ValidationRule> rules = new ArrayList<>();
+		rules.add(ValidationSupport::mustBeJsr303Valid);
+
+		//TODO Business Rules
+		return new ValidationPlan(rules);
+	}
+
 	void addCarrierRules(List<ValidationRule> rules, ValidationContext context) {
 		Party carrier = context.getCarrier();
 		if (carrier.getPartyId()!=null) {
