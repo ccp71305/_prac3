@@ -247,6 +247,7 @@
       },
       "identifierType": "UNLOC",
       "identifierValue": "IDENTIFIERVALUE_SaKY3WH5W",
+      "locationType": "PlaceOfLoad",
       "city": "CITY_N8teIOH",
       "subdivision": "SUBDIVISION_shNbS",
       "country": {
@@ -264,6 +265,7 @@
       },
       "identifierType": "UNLOC",
       "identifierValue": "IDENTIFIERVALUE_K1nAmd",
+      "locationType": "PlaceOfDischarge",
       "city": "CITY_X4OxpUGl",
       "subdivision": "SUBDIVISION_lwq8Bb9",
       "country": {
@@ -295,6 +297,7 @@
       },
       "identifierType": "PartnerAlias",
       "identifierValue": "IDENTIFIERVALUE_1xQbO0y09",
+      "locationType": "PlaceOfLoad",
       "city": "CITY_oJf4OKcoB",
       "subdivision": "SUBDIVISION_bDgBw",
       "country": {
@@ -312,6 +315,7 @@
       },
       "identifierType": "PartnerAlias",
       "identifierValue": "IDENTIFIERVALUE_3fVcpRn",
+      "locationType": "PlaceOfDischarge",
       "city": "CITY_PycBuWj",
       "subdivision": "SUBDIVISION_uxFfTq",
       "country": {
