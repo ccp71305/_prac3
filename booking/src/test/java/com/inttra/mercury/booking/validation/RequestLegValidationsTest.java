@@ -135,7 +135,7 @@ public class RequestLegValidationsTest {
         locationDate.setType(LocationDateType.EstimatedArrivalDate);
         TransportLocation transportLocation = new TransportLocation();
         transportLocation.setLocationDate(locationDate);
-        transportLocation.setLocationType(LocationType.PlaceOfDischarge);
+        transportLocation.setLocationType(LocationType.PlaceOfReceipt);
         BRLeg brLeg = new BRLeg();
         brLeg.setStartLocation(transportLocation);
         List<BRLeg> brLegs = new ArrayList<>();
@@ -155,7 +155,7 @@ public class RequestLegValidationsTest {
       locationDate.setType(LocationDateType.EstimatedDepartureDate);
       TransportLocation transportLocation = new TransportLocation();
       transportLocation.setLocationDate(locationDate);
-      transportLocation.setLocationType(LocationType.PlaceOfLoad);
+      transportLocation.setLocationType(LocationType.PlaceOfReceipt);
       BRLeg brLeg = new BRLeg();
       brLeg.setStartLocation(transportLocation);
       List<BRLeg> brLegs = new ArrayList<>();
