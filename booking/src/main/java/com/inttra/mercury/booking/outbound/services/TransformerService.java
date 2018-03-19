@@ -4,7 +4,8 @@ import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionAction;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.ContextCode;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import java.time.Clock;
@@ -30,7 +31,7 @@ public class TransformerService {
         this.s3Service = s3WorkspaceService;
     }
 
-    public void sendToTransformer(Contract contract, List<SubscriptionAction> tranformerEDIActions,String contextCode){
+    public void sendToTransformer(Contract contract, List<Action> tranformerEDIActions, String contextCode){
 
         if(tranformerEDIActions.size() > 0) {
             log.info("send to transformer started.");
@@ -67,7 +68,7 @@ public class TransformerService {
                            String workspaceFileName,
                            String sqsUrl,
                            String contextCode,
-                           SubscriptionAction subscriptionAction){
+                           Action subscriptionAction){
 
         try {
             MetaData.Builder builder = new MetaData.Builder(rootWorkflowId,
@@ -78,8 +79,8 @@ public class TransformerService {
                 componentName,
                 LocalDateTime.now(Clock.systemUTC()))
                 .addProjections(MetaData.Projection.CONTEXT_CODE, contextCode)
-                .addProjections(MetaData.Projection.TARGET_ID, String.valueOf(subscriptionAction.getTargetId()))
-                .addProjections(MetaData.Projection.TARGET_TYPE, subscriptionAction.getTargetType());
+                .addProjections(MetaData.Projection.TARGET_ID, String.valueOf(subscriptionAction.getRefId()))
+                .addProjections(MetaData.Projection.TARGET_TYPE, subscriptionAction.getActionType().getNetworkServiceFormatType());
 
             MetaData metaData = builder.build();
             String metadataStr = metaData.toJsonString();

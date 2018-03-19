@@ -17,15 +17,22 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Subscription {
-    private Integer subscriptionId;
-    private Integer participantId;
-    private String contextCode;
-    private List<SubscriptionAction> actions;
+    private Integer inttraCompnayId;
+    private ModuleType moduleType;
+    private ContextCode contextCode;
+    private List<Condition> conditions;
+    private List<Action> actions;
 
 
-    public List<SubscriptionAction> getEDIActions(){
+    public List<Action> getEDIActions(){
         return actions.stream()
-            .filter(action -> action.getTargetType().equalsIgnoreCase("IntegrationProfileFormat"))
+            .filter(action -> action.getActionType().equals(ActionType.EDI))
+            .collect(Collectors.toList());
+    }
+
+    public List<Action> getEmailActions(){
+        return  actions.stream()
+            .filter(action -> action.getActionType().equals(ActionType.EMAIL))
             .collect(Collectors.toList());
     }
 }

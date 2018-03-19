@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
-import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionAction;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
 import java.util.Collection;
 import java.util.List;
