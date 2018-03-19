@@ -1,19 +1,20 @@
-package com.inttra.mercury.booking.dao;
-
-import java.time.OffsetDateTime;
-import java.util.List;
-
-import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+package com.inttra.mercury.booking.carrierrule.persistence;
 
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
+import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
+import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
 
 public class CarrierRuleDaoTest extends AbstractIntegrationTest {
 
@@ -37,12 +38,12 @@ public class CarrierRuleDaoTest extends AbstractIntegrationTest {
 		a.setCreatedDateUtc(now.toLocalDate());
 		a.setLastModifiedDateUtc(now.toLocalDate());
 		rule.setAudit(a);
-		
+
 		return rule;
 
 	}
 
-	@Test(groups={"integration"})
+	@Test(groups = {"integration"})
 	public void testFindByCarrierIdAndRuleId() {
 
 		CarrierRuleDao dao = getInstance(CarrierRuleDao.class);
@@ -54,13 +55,17 @@ public class CarrierRuleDaoTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(rule.getVersion());
 		Assert.assertNotNull(rule.getRuleId());
 
-		CarrierRule saved = dao.findByCarrierIdAndRuleId(rule.getCarrierId(), rule.getRuleId());
+		DynamoHashAndSortKey<String, String> id = CarrierRule.builder()
+			.carrierId(rule.getCarrierId())
+			.ruleId(rule.getRuleId())
+			.build();
+		Optional<CarrierRule> saved = dao.findOne(id);
 
-		Assert.assertNotNull(saved);
-		Assert.assertEquals(rule, saved);
+		Assert.assertTrue(saved.isPresent());
+		Assert.assertEquals(rule, saved.get());
 	}
 
-	@Test(groups={"integration"})
+	@Test(groups = {"integration"})
 	public void testFindByCarrierId() {
 
 		CarrierRuleDao dao = getInstance(CarrierRuleDao.class);
@@ -91,7 +96,7 @@ public class CarrierRuleDaoTest extends AbstractIntegrationTest {
 
 	}
 
-	@Test(groups={"integration"})
+	@Test(groups = {"integration"})
 	public void testDelete() {
 
 		CarrierRuleDao dao = getInstance(CarrierRuleDao.class);
@@ -103,14 +108,18 @@ public class CarrierRuleDaoTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(rule.getVersion());
 		Assert.assertNotNull(rule.getRuleId());
 
-		CarrierRule saved = dao.findByCarrierIdAndRuleId(rule.getCarrierId(), rule.getRuleId());
+		DynamoHashAndSortKey<String, String> id = CarrierRule.builder()
+			.carrierId(rule.getCarrierId())
+			.ruleId(rule.getRuleId())
+			.build();
+		Optional<CarrierRule> saved = dao.findOne(id);
 
-		Assert.assertNotNull(saved);
-		Assert.assertEquals(rule, saved);
+		Assert.assertTrue(saved.isPresent());
+		Assert.assertEquals(rule, saved.get());
 
-		dao.delete(saved);
+		dao.delete(saved.get());
 
-		Assert.assertNull(dao.findByCarrierIdAndRuleId(saved.getCarrierId(), saved.getRuleId()));
+		Assert.assertTrue(dao.findOne(id).isPresent());
 
 	}
 
