@@ -3,13 +3,14 @@ package com.inttra.mercury.booking.dao;
 import java.time.OffsetDateTime;
 import java.util.List;
 
+import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.model.CarrierRule;
+import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionTarget;
 import com.inttra.mercury.util.CollectionSupport;
