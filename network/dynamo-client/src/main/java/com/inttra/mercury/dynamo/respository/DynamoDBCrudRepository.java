@@ -154,14 +154,23 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         dynamoDBMapper.batchDelete(findAll());
     }
 
+    protected List<T> query(String hashKey, String queryExpression) {
+        return this.query(null, hashKey, null, queryExpression);
+    }
+
     protected List<T> query(String hashKey, String sortKey, String queryExpression) {
         return this.query(null, hashKey, sortKey, queryExpression);
     }
 
     protected List<T> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression) {
         final Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":hashKeyValue", new AttributeValue().withS(hashKey));
-        eav.put(":sortKeyValue", new AttributeValue().withS(sortKey));
+        if (hashKey != null) {
+            eav.put(":hashKeyValue", new AttributeValue().withS(hashKey));
+        }
+
+        if (sortKey != null) {
+            eav.put(":sortKeyValue", new AttributeValue().withS(sortKey));
+        }
 
         final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
             .withConsistentRead(false)

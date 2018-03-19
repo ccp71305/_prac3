@@ -26,7 +26,7 @@ public class CarrierRuleDao extends DynamoDBCrudRepository<CarrierRule, DynamoHa
     }
 
     public List<CarrierRule> findByCarrierId(String carrierId) {
-        return this.query(carrierId, null, "carrierId = :hashKeyValue");
+        return this.query(carrierId, "carrierId = :hashKeyValue");
     }
 
 }
