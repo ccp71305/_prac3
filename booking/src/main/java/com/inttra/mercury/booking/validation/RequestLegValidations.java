@@ -139,16 +139,20 @@ public class RequestLegValidations {
                 locationIdentifierValue = Optional.of(location).map(TransportLocation::getIdentifierValue).orElse(null);
 
 
-                if (locationType != null && locationDateType != null && locationDateType.equals(LocationDateType.EstimatedArrivalDate)
-                                && !locationType.equals(LocationType.PlaceOfDischarge)) {
+                if (locationDateType != null && locationDateType.equals(LocationDateType.EstimatedArrivalDate)
+                        && (locationType == null
+                        ||!locationType.equals(LocationType.PlaceOfDischarge)
+                        || (locationType.equals(LocationType.PlaceOfDischarge) && locationIdentifierValue == null))) {
                     errors.add(ValidationError.builder(messages, ERROR_200117)
                             .datevalue(locationDateValue == null ? "" : locationDateValue)
                             .transportstage(stageType == null ? "" : stageType.getDescription())
                             .build());
                 }
 
-                if (locationType != null && locationDateType != null && locationDateType.equals(LocationDateType.EstimatedDepartureDate)
-                        && !locationType.equals(LocationType.PlaceOfLoad)) {
+                if (locationDateType != null && locationDateType.equals(LocationDateType.EstimatedDepartureDate)
+                        && (locationType == null
+                        || !locationType.equals(LocationType.PlaceOfLoad)
+                        || (locationType.equals(LocationType.PlaceOfLoad) && locationIdentifierValue == null))) {
                     errors.add(ValidationError.builder(messages, ERROR_200767)
                             .datevalue(locationDateValue == null ? "" : locationDateValue)
                             .transportstage(stageType == null ? "" : stageType.getDescription())
