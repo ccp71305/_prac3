@@ -42,26 +42,14 @@ public class CanonicalScheduleResolver {
         return (canonicalSchedule) -> {
             Optional<NetworkParticipant> networkParticipantOptional = networkParticipantServiceImpl.getByScacCode(canonicalSchedule.getScacCode());
             networkParticipantOptional.ifPresent((NetworkParticipant networkParticipant) -> {
-                resolveNetworkParticipantId().accept(canonicalSchedule, networkParticipant);
-                resolveCarrierId().accept(canonicalSchedule, networkParticipant);
+                canonicalSchedule.setNetworkParticipantId(networkParticipant.getId());
+                networkParticipant.getIdentifier().forEach((Identifier identifier) -> {
+                    if (identifier.getType().equalsIgnoreCase(CARRIER_ID)) {
+                        canonicalSchedule.setCarrierId(Integer.parseInt(identifier.getValue()));
+                    }
+                });
             });
         };
-    }
-
-    private BiConsumer<CanonicalSchedule, NetworkParticipant> resolveNetworkParticipantId() {
-        return ((canonicalSchedule, networkParticipant) -> {
-            canonicalSchedule.setNetworkParticipantId(networkParticipant.getId());
-        });
-    }
-
-    private BiConsumer<CanonicalSchedule, NetworkParticipant> resolveCarrierId() {
-        return ((canonicalSchedule, networkParticipant) -> {
-            networkParticipant.getIdentifier().forEach((Identifier identifier) -> {
-                if (identifier.getType().equalsIgnoreCase(CARRIER_ID)) {
-                    canonicalSchedule.setCarrierId(Integer.parseInt(identifier.getValue()));
-                }
-            });
-        });
     }
 
     private Consumer<CanonicalSchedule> resolvePortsObject() {
