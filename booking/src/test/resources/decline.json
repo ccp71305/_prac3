@@ -7,8 +7,8 @@
     "dateFormat": "CCYYMMDD"
   },
   "creationDate": {
-    "dateValue": "20180126000000",
-    "dateFormat": "CCYYMMDDHHMMSS"
+    "dateValue": "201801260000",
+    "dateFormat": "CCYYMMDDHHMM"
   },
   "inttraReference": "INTTRAREFERENCE_G5tHXHX",
   "parties": [{
