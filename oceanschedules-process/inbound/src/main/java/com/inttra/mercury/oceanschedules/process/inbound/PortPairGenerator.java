@@ -55,11 +55,11 @@ public class PortPairGenerator {
                 }
             }
         }
-        buildPortPairSchedules(originDeparturePermutations, portPairSchedules);
+        buildPortPairSchedules(originDeparturePermutations, portPairSchedules, portPairSchedule);
         return portPairSchedules;
     }
 
-    private void buildPortPairSchedules(Multimap<Port, Port> originDeparturePermutations, Set<PortPairSchedule> portPairSchedules) {
+    private void buildPortPairSchedules(Multimap<Port, Port> originDeparturePermutations, Set<PortPairSchedule> portPairSchedules, PortPairSchedule portPairSchedule) {
         if (originDeparturePermutations != null) {
             originDeparturePermutations.keySet().forEach((Port origin) -> {
                 Collection<Port> destinationValues = originDeparturePermutations.get(origin);
