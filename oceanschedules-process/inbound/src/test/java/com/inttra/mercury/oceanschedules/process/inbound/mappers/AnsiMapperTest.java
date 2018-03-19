@@ -1,10 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import mockit.Deencapsulation;
 import org.junit.Before;
@@ -15,9 +12,11 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-import static junit.framework.Assert.fail;
-import static org.junit.Assert.*;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 public class AnsiMapperTest {
     private AnsiMapper ansiMapper;

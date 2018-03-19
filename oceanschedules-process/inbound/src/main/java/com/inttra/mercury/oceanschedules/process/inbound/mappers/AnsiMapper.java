@@ -10,7 +10,6 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedul
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.validation.constraints.Size;
 import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -150,13 +149,13 @@ public class AnsiMapper extends BaseScheduleMapper {
     }
 
     private String getCanonicalPortType(String ansiPortType) {
-        if (AnsiPortTypeId.POL.getAttribute().equalsIgnoreCase(ansiPortType)) {
+        if (AnsiPortTypeId.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(ansiPortType)) {
             return CanonicalPortType.PORT_OF_LOAD.name();
-        } else if (AnsiPortTypeId.PLOR.getAttribute().equalsIgnoreCase(ansiPortType)) {
+        } else if (AnsiPortTypeId.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(ansiPortType)) {
             return CanonicalPortType.PLACE_OF_RECEIPT.name();
-        } else if (AnsiPortTypeId.POD.getAttribute().equalsIgnoreCase(ansiPortType)) {
+        } else if (AnsiPortTypeId.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(ansiPortType)) {
             return CanonicalPortType.PORT_OF_DISCHARGE.name();
-        } else if (AnsiPortTypeId.PLOD.getAttribute().equalsIgnoreCase(ansiPortType)) {
+        } else if (AnsiPortTypeId.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(ansiPortType)) {
             return CanonicalPortType.PLACE_OF_DELIVERY.name();
         } else {
             // TODO: log warning

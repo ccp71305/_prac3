@@ -3,14 +3,14 @@ package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 import org.junit.Before;
 import org.junit.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 
 public class AnsiPortTypeIdTest {
 
     private AnsiPortTypeId ansiPortTypeId;
     @Before
     public void setUp() throws Exception {
-        ansiPortTypeId = AnsiPortTypeId.PLOD;
+        ansiPortTypeId = AnsiPortTypeId.PLACE_OF_DELIVERY;
     }
 
     @Test
@@ -26,7 +26,7 @@ public class AnsiPortTypeIdTest {
 
     @Test
     public void testValueOf() {
-        AnsiPortTypeId portTypeId = AnsiPortTypeId.valueOf("PLOD");
+        AnsiPortTypeId portTypeId = AnsiPortTypeId.valueOf("PLACE_OF_DELIVERY");
         assertEquals(portTypeId, ansiPortTypeId);
     }
 }

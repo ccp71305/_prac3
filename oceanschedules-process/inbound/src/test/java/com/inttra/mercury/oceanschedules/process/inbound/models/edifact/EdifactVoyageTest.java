@@ -3,10 +3,7 @@ package com.inttra.mercury.oceanschedules.process.inbound.models.edifact;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 
 public class EdifactVoyageTest {
     private EdifactVoyage edifactVoyage;
