@@ -117,7 +117,7 @@ public class AuthResourceTest {
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
-        clientResource.addClientRole(client.getClientId(), Arrays.asList(ClientRole.builder().clientId(client.getClientId()).role("NETWORK_USER").build()));
+        clientResource.addClientRole(client.getClientId(), Arrays.asList(ClientRole.builder().clientId(client.getClientId()).role("NETWORK_USER").build(), ClientRole.builder().clientId(client.getClientId()).role("SUDO_ADMIN").build()));
     }
 
     @Test
@@ -190,6 +190,22 @@ public class AuthResourceTest {
             assertEquals(401, wae.getResponse().getStatus());
         }
 
+    }
+
+    @Test
+    public void testOBO() throws Exception {
+        when(entitlementsDao.getEntitlements("834286"))
+                .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(190).module("Network").rootPath("network").build()));
+
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "client_credentials", "");
+
+        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null);
+        assertEquals(new Integer(1000), inttraPrincipal.getCompanyId());
+
+        InttraPrincipal inttraPrincipalSudo = authenticationResource.getPrincipal(token.getAccessToken(), "834286", "Network");
+        assertEquals(new Integer(834286), inttraPrincipalSudo.getCompanyId());
+        assertEquals(new Integer(190), inttraPrincipalSudo.getNetworkParticipantId());
+        assertEquals(4, inttraPrincipalSudo.getRoles().size());
     }
 
     @AfterClass
