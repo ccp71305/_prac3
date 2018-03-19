@@ -22,6 +22,7 @@ public class ScheduleExportSummary {
     private int futureDepartureDateWeeksOut;
     private Boolean acceptFutureArrivalDate;
     private Boolean acceptSingleVoyageNumber;
+    private Boolean acceptOnlyShortenedScheduleIds;
     private final List<String> messages;
 
     public ScheduleExportSummary() {
@@ -30,7 +31,8 @@ public class ScheduleExportSummary {
     }
 
     public ScheduleExportSummary(LocalDateTime scheduleProcessingStartTime, Set<String> includeCarrierScacs, Set<PortCombination> includePortCombinations,
-            Boolean acceptFutureDepartureDate, int futureDepartureDateWeeksOut, Boolean acceptFutureArrivalDate, Boolean acceptSingleVoyageNumber) {
+            Boolean acceptFutureDepartureDate, int futureDepartureDateWeeksOut, Boolean acceptFutureArrivalDate, Boolean acceptSingleVoyageNumber,
+            Boolean acceptOnlyShortenedScheduleIds) {
         this();
         this.scheduleProcessingStartTime = scheduleProcessingStartTime;
         this.includeCarrierScacs = includeCarrierScacs;
@@ -39,6 +41,7 @@ public class ScheduleExportSummary {
         this.futureDepartureDateWeeksOut = futureDepartureDateWeeksOut;
         this.acceptFutureArrivalDate = acceptFutureArrivalDate;
         this.acceptSingleVoyageNumber = acceptSingleVoyageNumber;
+        this.acceptOnlyShortenedScheduleIds = acceptOnlyShortenedScheduleIds;
     }
 
     public ZonedDateTime getExportStartTime() {
@@ -99,6 +102,14 @@ public class ScheduleExportSummary {
 
     public void setAcceptSingleVoyageNumber(Boolean acceptSingleVoyageNumber) {
         this.acceptSingleVoyageNumber = acceptSingleVoyageNumber;
+    }
+
+    public Boolean getAcceptOnlyShortenedScheduleIds() {
+        return acceptOnlyShortenedScheduleIds;
+    }
+
+    public void setAcceptOnlyShortenedScheduleIds(Boolean acceptOnlyShortenedScheduleIds) {
+        this.acceptOnlyShortenedScheduleIds = acceptOnlyShortenedScheduleIds;
     }
 
     public List<String> getMessages() {

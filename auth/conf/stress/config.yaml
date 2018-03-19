@@ -31,9 +31,9 @@ logging:
   level: INFO
   loggers:
     "org.eclipse.jetty":
-      level: DEBUG
+      level: ERROR
     "org.apache.http":
-      level: DEBUG
+      level: ERROR
     "org.coursera.metrics.datadog.transport":
       level: ERROR
     "com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper":

@@ -8,7 +8,7 @@
   },
   "creationDate": {
     "dateValue": "201801260000",
-    "dateFormat": "CCYYMMDDHHMMSS"
+    "dateFormat": "CCYYMMDDHHMM"
   },
   "inttraReference": "INTTRAREFERENCE_G5tHXHX",
   "bookingResponseType": "ConditionallyAccepted",
@@ -208,7 +208,7 @@
     "endLocation": {
       "locationDate": {
         "dateValue": "20180126000000",
-        "dateFormat": "CCYYMMDDHHMMSS",
+        "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedArrivalDate"
       },
       "identifierType": "UNLOC",
@@ -239,7 +239,7 @@
     "startLocation": {
       "locationDate": {
         "dateValue": "20180126000000",
-        "dateFormat": "CCYYMMDDHHMMSS",
+        "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedDepartureDate"
       },
       "identifierType": "PartnerAlias",
@@ -684,11 +684,11 @@
         },
         "dates": [{
           "dateValue": "20180126000000",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "EmptyPositioningDate"
         }, {
           "dateValue": "20180126000000",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "EmptyPickupDate"
         }
         ]
@@ -733,7 +733,7 @@
         },
         "dates": [{
           "dateValue": "20180126000000",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "EmptyPositioningDate"
         }, {
           "dateValue": "20180126",

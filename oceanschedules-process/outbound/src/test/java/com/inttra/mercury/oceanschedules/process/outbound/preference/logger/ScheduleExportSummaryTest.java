@@ -24,7 +24,7 @@ public class ScheduleExportSummaryTest {
     public void testScheduleExportSummary() {
         System.out.println("ScheduleExportSummary");
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true, true);
     }
 
     /**
@@ -47,7 +47,7 @@ public class ScheduleExportSummaryTest {
     public void testGetScheduleProcessingStartTime() {
         System.out.println("testGetScheduleProcessingStartTime");
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true, true);
         Assert.assertEquals("Schedule processing start time match", currentTime, summary.getScheduleProcessingStartTime());
     }
 
@@ -70,7 +70,7 @@ public class ScheduleExportSummaryTest {
     public void testGetIncludeCarrierScacs() {
         System.out.println("getIncludeCarrierScacs");
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true, true);
         Assert.assertEquals("Carrier scacs object should match", 0, summary.getIncludeCarrierScacs().size());
     }
 
@@ -92,7 +92,7 @@ public class ScheduleExportSummaryTest {
     public void testGetIncludePortCombinations() {
         System.out.println("getIncludePortCombinations");
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true, true);
         Assert.assertEquals("Port combination object should match", 0, summary.getIncludePortCombinations().size());
     }
 
@@ -114,7 +114,7 @@ public class ScheduleExportSummaryTest {
     public void testGetAcceptFutureDepartureDate() {
         System.out.println("getAcceptFutureDepartureDate");
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true, true);
         Assert.assertTrue(summary.getAcceptFutureDepartureDate());
     }
 
@@ -136,7 +136,7 @@ public class ScheduleExportSummaryTest {
     public void testGetFutureDepartureDateWeeksOut() {
         System.out.println("getFutureDepartureDateWeeksOut");
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 8, true, true);
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 8, true, true, true);
         Assert.assertEquals("Future departure date weeks out must match", 8, summary.getFutureDepartureDateWeeksOut());
     }
 
@@ -158,7 +158,7 @@ public class ScheduleExportSummaryTest {
     public void testGetAcceptFutureArrivalDate() {
         System.out.println("getAcceptFutureArrivalDate");
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true, true);
         Assert.assertTrue(summary.getAcceptFutureArrivalDate());
     }
 
@@ -180,7 +180,7 @@ public class ScheduleExportSummaryTest {
     public void testGetAcceptSingleVoyageNumber() {
         System.out.println("getAcceptSingleVoyageNumber");
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true, true);
         Assert.assertTrue(summary.getAcceptSingleVoyageNumber());
     }
 
@@ -196,13 +196,35 @@ public class ScheduleExportSummaryTest {
     }
 
     /**
+     * Test of getAcceptOnlyShortenedScheduleIds method, of class ScheduleExportSummary.
+     */
+    @Test
+    public void testGetAcceptOnlyShortenedScheduleIds() {
+        System.out.println("testGetAcceptOnlyShortenedScheduleIds");
+        LocalDateTime currentTime = LocalDateTime.now();
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true, true);
+        Assert.assertTrue(summary.getAcceptOnlyShortenedScheduleIds());
+    }
+
+    /**
+     * Test of setAcceptOnlyShortenedScheduleIds method, of class ScheduleExportSummary.
+     */
+    @Test
+    public void testSetAcceptOnlyShortenedScheduleIds() {
+        System.out.println("testSetAcceptOnlyShortenedScheduleIds");
+        ScheduleExportSummary summary = new ScheduleExportSummary();
+        summary.setAcceptOnlyShortenedScheduleIds(true);
+        Assert.assertTrue(summary.getAcceptOnlyShortenedScheduleIds());
+    }
+
+    /**
      * Test of getMessages method, of class ScheduleExportSummary.
      */
     @Test
     public void testGetMessagesSuccess() {
         System.out.println("getMessages");
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true, true);
         Assert.assertEquals("Empty messages", 0, summary.getMessages().size());
     }
 
@@ -213,7 +235,7 @@ public class ScheduleExportSummaryTest {
     public void testAddMessageSuccess() {
         System.out.println("addMessageSuccess");
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true, true);
         summary.addMessage("Hello");
         Assert.assertEquals("Message should match", "Hello", summary.getMessages().get(0));
     }
@@ -225,7 +247,7 @@ public class ScheduleExportSummaryTest {
     public void testAddMessageEmpty() {
         System.out.println("addMessageNull");
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true, true);
         summary.addMessage(null);
         Assert.assertEquals("Message should be empty", 0, summary.getMessages().size());
     }
@@ -237,7 +259,7 @@ public class ScheduleExportSummaryTest {
     public void testAddMessageNull() {
         System.out.println("addMessageEmpty");
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true);
+        ScheduleExportSummary summary = new ScheduleExportSummary(currentTime, new HashSet<>(), new HashSet<>(), true, 0, true, true, true);
         summary.addMessage("");
         Assert.assertEquals("Message should be empty", 0, summary.getMessages().size());
     }

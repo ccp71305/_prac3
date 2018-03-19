@@ -6,8 +6,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.function.Function;
 
 public enum DateFormat {
-
-    CCYYMMDDHHMMSS(x -> LocalDateTime.parse(x, DateTimeFormatter.ofPattern("uuuuMMddHHmmss"))),
     CCYYMMDDHHMM(x -> LocalDateTime.parse(x, DateTimeFormatter.ofPattern("uuuuMMddHHmm"))),
     CCYYMMDD(x -> LocalDate.parse(x, DateTimeFormatter.ofPattern("uuuuMMdd")).atTime(0, 0));
     

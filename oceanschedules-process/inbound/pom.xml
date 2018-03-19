@@ -5,7 +5,7 @@
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
 
     <modelVersion>4.0.0</modelVersion>
-    <groupId>com.inttra.mercury.oceanschedules.process.inbound</groupId>
+    <groupId>com.inttra.mercury</groupId>
     <artifactId>os-inbound-procesor</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
@@ -38,7 +38,9 @@
         <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
         <sonar.java.source>1.8</sonar.java.source>
         <sonar.jacoco.reportPaths>target/test-reports/jacoco.exec</sonar.jacoco.reportPaths>
-        <jacoco.instruction.percentage>0.43</jacoco.instruction.percentage>
+        <jacoco.instruction.percentage>0.80</jacoco.instruction.percentage>
+        <jacoco.branch.percentage>0.80</jacoco.branch.percentage>
+        <jacoco.complexity.max>10</jacoco.complexity.max>
     </properties>
 
     <profiles>
@@ -55,9 +57,35 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
             <version>1.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>log4j</groupId>
+                    <artifactId>log4j</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-jdk14</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-log4j12</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>vc.inreach.aws</groupId>
+                    <artifactId>aws-signing-request-interceptor</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>io.searchbox</groupId>
+                    <artifactId>jest</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
-            <groupId>com.inttra.mercury.oceanschedules</groupId>
+            <groupId>com.inttra.mercury</groupId>
             <artifactId>os-process-common</artifactId>
             <version>1.0</version>
         </dependency>
@@ -183,7 +211,7 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.7.9</version>
+                <version>0.8.0</version>
                 <executions>
                     <!--
                         Prepares the property pointing to the JaCoCo runtime agent which
@@ -274,6 +302,27 @@
                                             <counter>INSTRUCTION</counter>
                                             <value>COVEREDRATIO</value>
                                             <minimum>${jacoco.instruction.percentage}</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${jacoco.branch.percentage}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                                <rule>
+                                    <element>METHOD</element>
+                                    <excludes>
+                                        <exclude>com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule.equals(java.lang.Object)</exclude>
+                                        <exclude>com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule.hashCode()</exclude>
+                                        <exclude>com.inttra.mercury.oceanschedules.process.inbound.models.Dates.equals(java.lang.Object)</exclude>
+                                        <exclude>com.inttra.mercury.oceanschedules.process.inbound.models.Port.equals(java.lang.Object)</exclude>
+                                    </excludes>
+                                    <limits>
+                                        <limit>
+                                            <counter>COMPLEXITY</counter>
+                                            <value>TOTALCOUNT</value>
+                                            <maximum>${jacoco.complexity.max}</maximum>
                                         </limit>
                                     </limits>
                                 </rule>

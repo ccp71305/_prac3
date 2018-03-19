@@ -39,7 +39,7 @@ jerseyClient:
 
 serviceDefinitions:
   - name: auth
-    uri: http://localhost:8095
+    uri: http://localhost:8095/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: booking_app
     clientSecret: UltraSecretKey
