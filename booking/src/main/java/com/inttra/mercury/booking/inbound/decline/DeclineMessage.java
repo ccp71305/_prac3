@@ -44,8 +44,6 @@ public class DeclineMessage implements Contract {
     private Date creationDate;
 
     @JsonProperty
-    @Valid
-    @NotNull
     private String inttraReference;
 
     @JsonProperty
