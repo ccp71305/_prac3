@@ -31,7 +31,7 @@ public class ShortenedScheduleIdPreference implements ExportPreference<ScheduleP
         String shortenedScheduleId = schedulePortPair.getShortenedId();
         if (acceptOnlyShortenedScheduleIds == null || !acceptOnlyShortenedScheduleIds) {
             return true;
-        } else if (acceptOnlyShortenedScheduleIds && !StringUtils.isBlank(shortenedScheduleId) && shortenedScheduleId.length() <= SHORTENED_SCHEDULE_ID_LENGTH) {
+        } else if (!StringUtils.isBlank(shortenedScheduleId) && shortenedScheduleId.length() <= SHORTENED_SCHEDULE_ID_LENGTH) {
             return true;
         } else {
             reportFilteredSchedulePortPair(scheduleExportSummary, EXPORT_PREFERENCE_NAME, schedulePortPair.getId());
