@@ -138,7 +138,7 @@ public class RequestLegValidations {
                 locationDateValue = Optional.of(location).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
                 locationIdentifierValue = Optional.of(location).map(TransportLocation::getIdentifierValue).orElse(null);
 
-
+                // check for arrival date
                 if (locationDateType != null && locationDateType.equals(LocationDateType.EstimatedArrivalDate)
                         && (locationType == null
                         ||!locationType.equals(LocationType.PlaceOfDischarge)
