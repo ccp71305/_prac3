@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
@@ -9,8 +10,11 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
+import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,7 +49,7 @@ public class EdifactMapper {
     }
 
     private void setCanonicalScheduleValues(EdifactSchedule edifactSchedule, CanonicalSchedule canonicalSchedule) {
-        canonicalSchedule.setInterchangeTimestamp(edifactSchedule.getInterchangeTimestamp());
+        canonicalSchedule.setInterchangeTimestamp(setInterchangeTimestamp(edifactSchedule.getInterchangeTimestamp()));
         canonicalSchedule.setScacCode(edifactSchedule.getScacCode());
         canonicalSchedule.setConveyanceReferenceNumber(edifactSchedule.getConveyanceReferenceNumber());
         canonicalSchedule.setVesselOwner(edifactSchedule.getVesselOwner());
@@ -61,5 +65,15 @@ public class EdifactMapper {
             }
             canonicalSchedule.setPorts(ports);
         }
+    }
+
+    private LocalDateTime setInterchangeTimestamp(String input) {
+        LocalDateTime interchangeTimestamp;
+        if (!Strings.isNullOrEmpty(input)) {
+            interchangeTimestamp = LocalDateTime.parse(input, DateTimeFormatter.ofPattern(DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute()));
+        } else {
+            interchangeTimestamp = null;
+        }
+        return interchangeTimestamp;
     }
 }
