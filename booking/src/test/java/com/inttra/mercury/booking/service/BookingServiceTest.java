@@ -4,7 +4,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
-import com.inttra.mercury.booking.dao.CarrierRuleDao;
+import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;

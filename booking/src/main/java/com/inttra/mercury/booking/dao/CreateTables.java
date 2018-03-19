@@ -14,7 +14,7 @@ import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.CarrierRule;
+import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.util.CollectionSupport;
 
 import io.dropwizard.cli.ConfiguredCommand;

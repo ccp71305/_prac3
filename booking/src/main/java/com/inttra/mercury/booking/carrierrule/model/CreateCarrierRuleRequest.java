@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.resources;
+package com.inttra.mercury.booking.carrierrule.model;
 
 import java.util.ArrayList;
 import java.util.List;

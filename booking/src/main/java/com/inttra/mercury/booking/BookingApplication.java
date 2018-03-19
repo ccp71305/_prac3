@@ -11,6 +11,9 @@ import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 
+import com.google.inject.Injector;
+import com.inttra.mercury.booking.common.listener.Listener;
+import com.inttra.mercury.booking.common.listener.support.ListenerManager;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +29,7 @@ import com.inttra.mercury.booking.elasticsearch.DeleteIndex;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingResource;
-import com.inttra.mercury.booking.resources.ConfigurationResource;
+import com.inttra.mercury.booking.carrierrule.resource.ConfigurationResource;
 import com.inttra.mercury.util.CollectionSupport;
 
 import io.dropwizard.assets.AssetsBundle;
@@ -167,8 +170,19 @@ public class BookingApplication {
 
 	}
 
-    
+    private static void startListener(BookingConfig config, Environment env, Injector injector)
+            throws Exception {
+        final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class));
+        env.lifecycle().manage(listenerManager);
+
+        listenerManager.start();
+
+    }
+
     public static void main(final String[] args) throws Exception {
-        newServer().run(args);
+        InttraServer<BookingConfig> server = newServer();
+        server.run(args);
+
+        startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
     }
 }
