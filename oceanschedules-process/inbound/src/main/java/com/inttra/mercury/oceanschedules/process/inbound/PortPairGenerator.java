@@ -17,13 +17,28 @@ import java.util.List;
 import java.util.Set;
 import java.util.LinkedHashSet;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.stream.Collectors;
+
+import static com.inttra.mercury.oceanschedules.process.inbound.PortPairValidation.validatePortPair;
 
 @Singleton
 public class PortPairGenerator {
 
     private final PortPairSchedule portPairSchedule = new PortPairSchedule();
 
-    public Set<PortPairSchedule> getPortPairs(CanonicalSchedule canonicalSchedule) throws IllegalAccessException, InvocationTargetException {
+    public Map<String, List<PortPairSchedule>> createPortPairByScacCode(List<CanonicalSchedule> canonicalSchedules) throws IllegalAccessException, InvocationTargetException{
+        Map<String, Set<PortPairSchedule>> portPairSchedules = new HashMap<>();
+        portPairSchedules = createPortPairMap(portPairSchedules, canonicalSchedules);
+        List<PortPairSchedule> portPairScheduleList = portPairSchedules.values().stream().flatMap(x -> x.stream()).collect(Collectors.toList());
+        portPairScheduleList = validatePortPair(portPairScheduleList);
+        Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = new HashMap<>();
+        portPairSchedulesByScacCode = createPortPairByScacCode(portPairSchedulesByScacCode, portPairScheduleList);
+        return  portPairSchedulesByScacCode;
+    }
+
+    private Set<PortPairSchedule> getPortPairs(CanonicalSchedule canonicalSchedule) throws IllegalAccessException, InvocationTargetException {
         BeanUtils.copyProperties(portPairSchedule, canonicalSchedule);
         Set<PortPairSchedule> portPairSchedules = new HashSet<>();
         Multimap<Port, Port> originDeparturePermutations = HashMultimap.create();
@@ -78,5 +93,28 @@ public class PortPairGenerator {
         portPairScheduleClone.setDestinationPortActualDepartureIndicator(destination.getActualDepartureIndicator());
         portPairScheduleClone.setDestinationPortArrivalDate(destination.getArrivalDate());
         portPairScheduleClone.setDestinationPortActualArrivalIndicator(destination.getActualArrivalIndicator());
+    }
+
+    private Map<String, Set<PortPairSchedule>> createPortPairMap(Map<String, Set<PortPairSchedule>> portPairSchedules,
+                                                                 List<CanonicalSchedule> canonicalSchedules) throws IllegalAccessException, InvocationTargetException {
+        for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
+            String scacCode = canonicalSchedule.getScacCode();
+            String conveyanceReferenceNumber = canonicalSchedule.getConveyanceReferenceNumber();
+            String key = scacCode + "_" + conveyanceReferenceNumber;
+            portPairSchedules.put(key, getPortPairs(canonicalSchedule));
+        }
+        return portPairSchedules;
+    }
+
+    private Map<String, List<PortPairSchedule>> createPortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode,
+                                                                         List<PortPairSchedule> portPairScheduleList) {
+        for (PortPairSchedule portPairSchedule : portPairScheduleList) {
+            String scacCode = portPairSchedule.getScacCode();
+            if (portPairSchedulesByScacCode.get(scacCode) == null) {
+                portPairSchedulesByScacCode.put(scacCode, new ArrayList<>());
+            }
+            portPairSchedulesByScacCode.get(scacCode).add(portPairSchedule);
+        }
+        return portPairSchedulesByScacCode;
     }
 }
