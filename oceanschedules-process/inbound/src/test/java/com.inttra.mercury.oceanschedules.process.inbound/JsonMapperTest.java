@@ -363,55 +363,6 @@ public class JsonMapperTest {
     }
 
     @Test
-    public void testGetCanonicalObjectServiceNameFailure() throws IOException {
-        System.out.println("testGetCanonicalObjectServiceNameFailure");
-        String responseString = "{\n" +
-                "\"schedule\": [{\n" +
-                "\"interchangeTimestamp\": \"1801040255\",\n" +
-                "\"actionType\": \"18\",\n" +
-                "\"documentDate\": {\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"137\",\n" +
-                "\"dateValue\": \"201801040255\"\n" +
-                "},\n" +
-                "\"scacCode\": \"CMDU\",\n" +
-                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
-                "\"vesselOwner\": \"CMDU\",\n" +
-                "\"lloydsNumber\": \"9235103\",\n" +
-                "\"vesselName\": \"ANL WAHROONGA\",\n" +
-                "\"voyageNumbers\": [{\n" +
-                "\"voyageType\": \"VON\",\n" +
-                "\"voyageValue\": \"129AJS\"\n" +
-                "}],\n" +
-                "\"serviceName\": [\"\"],\n" +
-                "\"ports\": [{\n" +
-                "\"portType\": \"9\",\n" +
-                "\"unLocCode\": \"CNNGB\",\n" +
-                "\"name\": \"LAUNCESTON\",\n" +
-                "\"dates\": [{\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"20180106200000\"\n" +
-                "}]\n" +
-                "},\n" +
-                "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"AULST\",\n" +
-                "\"name\": \"LAUNCESTON\",\n" +
-                "\"dates\": [{\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"20180207000000\"\n" +
-                "}]\n" +
-                "}]\n" +
-                "}]\n" +
-                "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
-        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
-        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
-    }
-
-    @Test
     public void testGetCanonicalObjectOriginDeparturePortFailure() throws IOException {
         System.out.println("testGetCanonicalObjectOriginDeparturePortFailure");
         String responseString = "{\n" +

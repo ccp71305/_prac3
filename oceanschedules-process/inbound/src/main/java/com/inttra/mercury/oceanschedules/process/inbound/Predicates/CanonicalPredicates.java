@@ -27,7 +27,6 @@ public class CanonicalPredicates {
         predicateList.add(isCarrierIdPresent());
         predicateList.add(isConveyanceReferenceNumberPresent());
         predicateList.add(isVoyageNumberPresent());
-        predicateList.add(isServiceNamePresent());
         predicateList.add(isOriginDeparturePortPresent());
         return predicateList.stream().reduce(Predicate::and).orElse(p -> false);
     }
@@ -62,10 +61,6 @@ public class CanonicalPredicates {
 
     private static Predicate<CanonicalSchedule> isVoyageNumberPresent() {
         return p -> !Strings.isNullOrEmpty(p.getVoyageNumber()) || !Strings.isNullOrEmpty(p.getAlternateVoyageNumber());
-    }
-
-    private static Predicate<CanonicalSchedule> isServiceNamePresent() {
-        return p -> !Strings.isNullOrEmpty(p.getServiceName());
     }
 
     private static Predicate<CanonicalSchedule> isOriginDeparturePortPresent() {
