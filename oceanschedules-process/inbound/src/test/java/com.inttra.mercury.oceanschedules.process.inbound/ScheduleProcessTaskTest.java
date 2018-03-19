@@ -40,70 +40,40 @@ public class ScheduleProcessTaskTest {
             String getContent(String bucket, String fileName) {
                 String responseString = "{\n" +
                         "\"schedule\": [{\n" +
-                        "\"interchangeTimestamp\": \"1801110614\",\n" +
+                        "\"interchangeTimestamp\": \"1801040255\",\n" +
                         "\"actionType\": \"18\",\n" +
                         "\"documentDate\": {\n" +
                         "\"dateFormatId\": \"203\",\n" +
-                        "\"dateValue\": \"201801110612\"\n" +
+                        "\"dateType\": \"137\",\n" +
+                        "\"dateValue\": \"201801040255\"\n" +
                         "},\n" +
-                        "\"documentTimestamp\": \"\",\n" +
-                        "\"scacCode\": \"SUDU\",\n" +
-                        "\"networkParticipantId\": \"1\",\n" +
-                        "\"carrierId\": \"1\",\n" +
-                        "\"conveyanceReferenceNumber\": \"AEGIA748E\",\n" +
-                        "\"vesselOwner\": \"SUDU\",\n" +
-                        "\"lloydsNumber\": \"9260902\",\n" +
-                        "\"vesselName\": \"AEGIALI\",\n" +
+                        "\"scacCode\": \"CMDU\",\n" +
+                        "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                        "\"vesselOwner\": \"CMDU\",\n" +
+                        "\"lloydsNumber\": \"9235103\",\n" +
+                        "\"vesselName\": \"ANL WAHROONGA\",\n" +
                         "\"voyageNumbers\": [{\n" +
                         "\"voyageType\": \"VON\",\n" +
-                        "\"voyageValue\": \"748E\"\n" +
+                        "\"voyageValue\": \"129AJS\"\n" +
                         "}],\n" +
-                        "\"voyageNumber\": \"\",\n" +
-                        "\"alternateVoyageNumber\": \"\",\n" +
-                        "\"serviceName\": \"MMGX\",\n" +
+                        "\"serviceName\": [\"A3CANL\"],\n" +
                         "\"ports\": [{\n" +
-                        "\"portType\": \"88\",\n" +
-                        "\"unLocCode\": \"USSEA\",\n" +
-                        "\"locationId\": \"1\",\n" +
-                        "\"name\": \"SEATTLE WA US\",\n" +
-                        "\"departureDate\": \"\",\n" +
-                        "\"actualDepartureIndicator\": \"\",\n" +
-                        "\"arrivalDate\": \"\",\n" +
-                        "\"actualArrivalIndicator\": \"\",\n" +
+                        "\"portType\": \"9\",\n" +
+                        "\"unLocCode\": \"CNNGB\",\n" +
+                        "\"name\": \"LAUNCESTON\",\n" +
                         "\"dates\": [{\n" +
                         "\"dateFormatId\": \"203\",\n" +
-                        "\"dateType\": \"132\",\n" +
-                        "\"dateValue\": \"201712140000\"\n" +
-                        "},\n" +
-                        "{\"dateFormatId\": \"203\",\n" +
                         "\"dateType\": \"133\",\n" +
-                        "\"dateValue\": \"201712140000\"\n" +
-                        "},\n" +
-                        "{\"dateFormatId\": \"203\",\n" +
-                        "\"dateType\": \"180\",\n" +
-                        "\"dateValue\": \"201712140000\"\n" +
+                        "\"dateValue\": \"20180106200000\"\n" +
                         "}]\n" +
                         "},\n" +
                         "{\"portType\": \"11\",\n" +
-                        "\"unLocCode\": \"USDEN\",\n" +
-                        "\"locationId\": \"1\",\n" +
-                        "\"name\": \"DENVER CO US\",\n" +
-                        "\"departureDate\": \"\",\n" +
-                        "\"actualDepartureIndicator\": \"\",\n" +
-                        "\"arrivalDate\": \"\",\n" +
-                        "\"actualArrivalIndicator\": \"\",\n" +
+                        "\"unLocCode\": \"AULST\",\n" +
+                        "\"name\": \"LAUNCESTON\",\n" +
                         "\"dates\": [{\n" +
                         "\"dateFormatId\": \"203\",\n" +
                         "\"dateType\": \"132\",\n" +
-                        "\"dateValue\": \"201712150000\"\n" +
-                        "},\n" +
-                        "{\"dateFormatId\": \"203\",\n" +
-                        "\"dateType\": \"133\",\n" +
-                        "\"dateValue\": \"201712150000\"\n" +
-                        "},\n" +
-                        "{\"dateFormatId\": \"203\",\n" +
-                        "\"dateType\": \"180\",\n" +
-                        "\"dateValue\": \"201712150000\"\n" +
+                        "\"dateValue\": \"20180207000000\"\n" +
                         "}]\n" +
                         "}]\n" +
                         "}]\n" +
