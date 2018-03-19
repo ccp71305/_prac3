@@ -42,10 +42,12 @@ public class JsonMapper {
             if (MessageType.EDIFACT.getAttribute().equalsIgnoreCase(envelopeCode)) {
                 canonicalSchedules = edifactMapper.getCanonicalObject(responseString);
             }
-            canonicalSchedules.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
-            canonicalSchedules = filterCanonicalSchedules(canonicalSchedules, canonicalSchedulePredicate, portPredicate);
-            canonicalSchedules.forEach(enrichCanonicalSchedule());
-            return canonicalSchedules;
+            if (canonicalSchedules != null) {
+                canonicalSchedules.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
+                canonicalSchedules = filterCanonicalSchedules(canonicalSchedules, canonicalSchedulePredicate, portPredicate);
+                canonicalSchedules.forEach(enrichCanonicalSchedule());
+                return canonicalSchedules;
+            }
         }
         return null;
     }
