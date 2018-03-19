@@ -577,6 +577,8 @@ public class BookingServiceTest {
         Mockito.when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input)))
                 .thenReturn(booking);
 
+
+
         SimpleParty booker  = new SimpleParty(Booker,bookerId,"Booker");
         SimpleParty carrier  = new SimpleParty(Carrier,carrierId,"carrier");
         SimpleParty requestor = new SimpleParty(Requestor,requestorId.toString(),"Requestor");
@@ -606,6 +608,9 @@ public class BookingServiceTest {
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
         if(expectedState == BookingState.DECLINE){
+            Mockito.when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input)))
+                    .thenReturn(booking);
+
             ValidationContext context = validationService.buildDeclineValidationContext(actor, (DeclineMessage)input, Channel.EDI);
             ValidationPlan plan = validationPlanFactory.declineValidationPlan((DeclineMessage)input, context);
         }
@@ -658,8 +663,14 @@ public class BookingServiceTest {
         Assert.assertTrue(
                 res.getBookingDetails().stream().allMatch(x -> x.getExpiresOn().equals(bExpiresOn)));
 
-        Mockito.verify(bookingLocator,Mockito.times(2))
-                .getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input));
+        if(expectedState == BookingState.DECLINE){
+            Mockito.verify(bookingLocator, Mockito.times(2))
+                    .getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input));
+        }
+        else {
+            Mockito.verify(bookingLocator, Mockito.times(2))
+                    .getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input));
+        }
         Mockito.verify(bookingDetailDao)
                 .save(Mockito.eq(res.getBookingDetails().get(res.getBookingDetails().size() - 1)));
         Mockito.verify(bookingEventRelay)
