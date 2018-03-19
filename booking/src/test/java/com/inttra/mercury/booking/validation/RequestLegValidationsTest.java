@@ -89,26 +89,6 @@ public class RequestLegValidationsTest {
   }
 
   @Test
-  public void isInValidDateFormat_CCYYMMDDHHMMSS() {
-        LocationDate locationDate = new LocationDate();
-        locationDate.setType(LocationDateType.EstimatedArrivalDate);
-        locationDate.setDateFormat(DateFormat.CCYYMMDDHHMMSS);
-        locationDate.setDateValue("20180308230201");
-        TransportLocation transportLocation = new TransportLocation();
-        transportLocation.setLocationDate(locationDate);
-        BRLeg brLeg = new BRLeg();
-        brLeg.setStartLocation(transportLocation);
-        List<BRLeg> brLegs = new ArrayList<>();
-        brLegs.add(brLeg);
-        bookingRequestContract.setTransportLegs(brLegs);
-        List<ValidationError> errors =
-                validations.executeRequestLegRules(bookingRequestContract,validationContext);
-        Assert.assertNotNull(errors);
-        errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215052)).collect(Collectors.toList());
-        Assert.assertEquals(errors.size(), 1);
-    }
-
-  @Test
   public void isValidDateFormat_CCYYMMDD() {
         LocationDate locationDate = new LocationDate();
         locationDate.setType(LocationDateType.EstimatedArrivalDate);
@@ -133,7 +113,7 @@ public class RequestLegValidationsTest {
       LocationDate locationDate = new LocationDate();
       locationDate.setType(LocationDateType.EstimatedArrivalDate);
       locationDate.setDateFormat(DateFormat.CCYYMMDDHHMM);
-      locationDate.setDateValue("20180308230200");
+      locationDate.setDateValue("2018030823");
       TransportLocation transportLocation = new TransportLocation();
       transportLocation.setLocationDate(locationDate);
       BRLeg brLeg = new BRLeg();

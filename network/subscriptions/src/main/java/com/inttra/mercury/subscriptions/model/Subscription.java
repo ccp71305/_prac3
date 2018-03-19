@@ -2,7 +2,6 @@ package com.inttra.mercury.subscriptions.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -12,7 +11,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
@@ -32,7 +30,7 @@ public class Subscription implements DynamoHashKey<String> {
 
     @NotNull
     @DynamoDBAttribute
-    private Integer inttraCompnayId; // part of hashKey
+    private Integer inttraCompanyId; // part of hashKey
 
     @NotNull
     @DynamoDBTypeConvertedEnum
@@ -58,7 +56,7 @@ public class Subscription implements DynamoHashKey<String> {
     @DynamoDBHashKey(attributeName = "hashKey")
     @Override
     public String getHashKey() {
-        return Stream.of(inttraCompnayId, moduleType, contextCode)
+        return Stream.of(inttraCompanyId, moduleType, contextCode)
             .map(s -> s == null ? "" : s.toString())
             .collect(joining(KEY_SPLITTER));
     }
@@ -66,7 +64,7 @@ public class Subscription implements DynamoHashKey<String> {
     @Override
     public void setHashKey(String hashKey) {
         final String[] keys = hashKey.split("\\" + KEY_SPLITTER);
-        this.setInttraCompnayId(Integer.valueOf(keys[0]));
+        this.setInttraCompanyId(Integer.valueOf(keys[0]));
         this.setModuleType(ModuleType.valueOf(keys[1]));
         this.setContextCode(ContextCode.valueOf(keys[2]));
     }

@@ -11,8 +11,8 @@ public interface ExcelErrorMessages {
     String EFFECTIVE_UNTIL_INVALID = "Invalid Effective Until date format: %s";
     String NO_TERMS = "At least one contract term is required.";
     String NO_ACCOUNT_ALIAS = "Account Alias is required for an NAC contract term.";
-    String CUSTOMER_NAME_BLANK = "Company Name cannot be blank.";
-    String CUSTOMER_NAME_TOO_LONG = "Company Name cannot exceed %d characters.";
+    String CUSTOMER_NAME_BLANK = "cfast.error.customer.import.name.blank";
+    String CUSTOMER_NAME_TOO_LONG = "cfast.error.customer.import.name.sizemax";
     String CUSTOMER_ALIAS_BLANK = "cfast.error.customer.import.alias.blank";
     String CUSTOMER_ALIAS_TOO_LONG = "cfast.error.customer.import.alias.sizemax";
     String ADDRESS_STREET1_BLANK = "Street Address cannot be blank.";

@@ -430,7 +430,7 @@
     "startLocation": {
       "locationDate": {
         "dateValue": "20180104",
-        "dateFormat": "CCYYMMDDHHMMSS",
+        "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedDepartureDate"
       },
       "identifierType": "UNLOC",
@@ -447,7 +447,7 @@
     "endLocation": {
       "locationDate": {
         "dateValue": "20180104",
-        "dateFormat": "CCYYMMDDHHMMSS",
+        "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedDepartureDate"
       },
       "identifierType": "UNLOC",
@@ -496,7 +496,7 @@
     "endLocation": {
       "locationDate": {
         "dateValue": "20180104",
-        "dateFormat": "CCYYMMDDHHMMSS",
+        "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedDepartureDate"
       },
       "identifierType": "UNLOC",
@@ -532,7 +532,7 @@
         },
         "goodsReferences": [{
           "type": "ExportLicenseNumber",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "value": "VALUE_aY2lPWm",
           "issueDate": "ISSUEDATE_HGPYwM5Z",
           "expiryDate": "EXPIRYDATE_1t4ELmUR"
@@ -611,7 +611,7 @@
           "expiryDate": "EXPIRYDATE_aqMIqOkP3"
         }, {
           "type": "VehicleIdentificationNumber",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "value": "VALUE_PHcOt",
           "issueDate": "ISSUEDATE_jjGF9",
           "expiryDate": "EXPIRYDATE_mBa5Mr"
@@ -756,11 +756,11 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "RequestedEmptyPickUpDate"
         }, {
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "EmptyPositioningDate"
         }
         ]
@@ -805,11 +805,11 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "RequestedPositionDateAtStopOff"
         }, {
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "EmptyPositioningDate"
         }
         ]
@@ -961,7 +961,7 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "EmptyPositioningDate"
         }, {
           "dateValue": "20180104",
