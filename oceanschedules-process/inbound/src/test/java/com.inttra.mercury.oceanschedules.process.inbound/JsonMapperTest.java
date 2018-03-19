@@ -2,10 +2,12 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
+import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
@@ -13,6 +15,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -51,6 +55,16 @@ public class JsonMapperTest {
             }
         }
         return canonicalScheduleList;
+    }
+
+    private LocalDateTime setInterchangeTimestamp(String input) {
+        LocalDateTime interchangeTimestamp;
+        if (!Strings.isNullOrEmpty(input)) {
+            interchangeTimestamp = LocalDateTime.parse(input, DateTimeFormatter.ofPattern(DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute()));
+        } else {
+            interchangeTimestamp = null;
+        }
+        return interchangeTimestamp;
     }
 
     @Test
@@ -817,7 +831,7 @@ public class JsonMapperTest {
         List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
         for (EdifactSchedule edifactSchedule : edifactSchedules) {
             CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
-            canonicalSchedule.setInterchangeTimestamp(edifactSchedule.getInterchangeTimestamp());
+            canonicalSchedule.setInterchangeTimestamp(setInterchangeTimestamp(edifactSchedule.getInterchangeTimestamp()));
             canonicalSchedules.add(canonicalSchedule);
         }
         Assert.assertEquals("Expected Interchange Timestamp to be 2018-01-04T02:55", "2018-01-04T02:55", canonicalSchedules.get(0).getInterchangeTimestamp().toString());
