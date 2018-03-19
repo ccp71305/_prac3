@@ -140,7 +140,9 @@ public class RequestLegValidations {
 
 
                 if (locationType != null && locationDateType != null && locationDateType.equals(LocationDateType.EstimatedArrivalDate)
-                                && !locationType.equals(LocationType.PlaceOfDischarge)) {
+                        && (!locationType.equals(LocationType.PlaceOfDischarge)
+                        || (locationType.equals(LocationType.PlaceOfDischarge) && locationIdentifierValue == null)
+                        || locationType == null)) {
                     errors.add(ValidationError.builder(messages, ERROR_200117)
                             .datevalue(locationDateValue == null ? "" : locationDateValue)
                             .transportstage(stageType == null ? "" : stageType.getDescription())
@@ -148,7 +150,9 @@ public class RequestLegValidations {
                 }
 
                 if (locationType != null && locationDateType != null && locationDateType.equals(LocationDateType.EstimatedDepartureDate)
-                        && !locationType.equals(LocationType.PlaceOfLoad)) {
+                        && (!locationType.equals(LocationType.PlaceOfLoad)
+                        || (locationType.equals(LocationType.PlaceOfLoad) && locationIdentifierValue == null)
+                        || locationType == null)) {
                     errors.add(ValidationError.builder(messages, ERROR_200767)
                             .datevalue(locationDateValue == null ? "" : locationDateValue)
                             .transportstage(stageType == null ? "" : stageType.getDescription())
