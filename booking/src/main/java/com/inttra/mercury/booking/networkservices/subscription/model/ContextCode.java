@@ -7,20 +7,11 @@ import lombok.Getter;
 
 @AllArgsConstructor
 public enum ContextCode {
-    BK_REQUEST(BookingState.REQUEST),
-    BK_AMEND(BookingState.AMEND),
-    BK_CONFIRM(BookingState.CONFIRM),
-    BK_CANCEL(BookingState.CANCEL),
-    BK_DECLINE(BookingState.DECLINE),
-    BK_PENDING(BookingState.PENDING);
-
-    @Getter
-    private BookingState bookingState;
-
-
-    public static ContextCode getContextCodeFromBookingState(BookingState bookingState){
-        return Arrays.stream(ContextCode.values()).filter(contextCode -> contextCode.getBookingState().equals(bookingState)).findFirst().orElse(null);
-    }
-
+    BK_REQUEST,
+    BK_AMEND,
+    BK_CONFIRM,
+    BK_CANCEL,
+    BK_DECLINE,
+    BK_PENDING;
 }
 
