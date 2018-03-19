@@ -43,24 +43,12 @@ public class EdifactMapper {
     }
 
     private void setCanonicalScheduleValues(EdifactSchedule edifactSchedule, CanonicalSchedule canonicalSchedule) {
-        if (edifactSchedule.getInterchangeTimestamp() != null) {
-            canonicalSchedule.setInterchangeTimestamp(edifactSchedule.getInterchangeTimestamp());
-        }
-        if (edifactSchedule.getScacCode() != null) {
-            canonicalSchedule.setScacCode(edifactSchedule.getScacCode());
-        }
-        if (edifactSchedule.getConveyanceReferenceNumber() != null) {
-            canonicalSchedule.setConveyanceReferenceNumber(edifactSchedule.getConveyanceReferenceNumber());
-        }
-        if (edifactSchedule.getVesselOwner() != null) {
-            canonicalSchedule.setVesselOwner(edifactSchedule.getVesselOwner());
-        }
-        if (edifactSchedule.getLloydsNumber() != null) {
-            canonicalSchedule.setLloydsNumber(edifactSchedule.getLloydsNumber());
-        }
-        if (edifactSchedule.getVesselName() != null) {
-            canonicalSchedule.setVesselName(edifactSchedule.getVesselName());
-        }
+        canonicalSchedule.setInterchangeTimestamp(edifactSchedule.getInterchangeTimestamp());
+        canonicalSchedule.setScacCode(edifactSchedule.getScacCode());
+        canonicalSchedule.setConveyanceReferenceNumber(edifactSchedule.getConveyanceReferenceNumber());
+        canonicalSchedule.setVesselOwner(edifactSchedule.getVesselOwner());
+        canonicalSchedule.setLloydsNumber(edifactSchedule.getLloydsNumber());
+        canonicalSchedule.setVesselName(edifactSchedule.getVesselName());
         if (edifactSchedule.getPorts() != null) {
             List<Port> ports = new ArrayList<>();
             for (EdifactPort edifactPort : edifactSchedule.getPorts()) {
