@@ -26,8 +26,6 @@ import static com.inttra.mercury.oceanschedules.process.inbound.PortPairValidati
 @Singleton
 public class PortPairGenerator {
 
-    private final PortPairSchedule portPairSchedule = new PortPairSchedule();
-
     public Map<String, List<PortPairSchedule>> createPortPairByScacCode(List<CanonicalSchedule> canonicalSchedules) throws IllegalAccessException, InvocationTargetException{
         Map<String, Set<PortPairSchedule>> portPairSchedules = new HashMap<>();
         portPairSchedules = createPortPairMap(portPairSchedules, canonicalSchedules);
@@ -39,6 +37,8 @@ public class PortPairGenerator {
     }
 
     private Set<PortPairSchedule> getPortPairs(CanonicalSchedule canonicalSchedule) throws IllegalAccessException, InvocationTargetException {
+        PortPairSchedule portPairSchedule = new PortPairSchedule();
+        //Copies all properties with same name from Canonical Schedule to Port Pair Schedule
         BeanUtils.copyProperties(portPairSchedule, canonicalSchedule);
         Set<PortPairSchedule> portPairSchedules = new HashSet<>();
         Multimap<Port, Port> originDeparturePermutations = HashMultimap.create();
