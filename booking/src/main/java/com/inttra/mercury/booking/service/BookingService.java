@@ -116,8 +116,8 @@ public class BookingService {
 
         detail.setCarrierId(context.getCarrier().getPartyId());
         detail.setCarrierName(context.getCarrier().getPartyName());
-        detail.setBookerId(context.getBooker().getPartyId());
-        detail.setBookerName(context.getBooker().getPartyName());
+        detail.setBookerId(context.getBooker() == null ? null : context.getBooker().getPartyId());
+        detail.setBookerName(context.getBooker() == null ? null : context.getBooker().getPartyName());
         detail.setCarrierReferenceNumber(contract.getCarrierReferenceNumber());
         detail.setShipmentId(contract.getShipmentId());
 
