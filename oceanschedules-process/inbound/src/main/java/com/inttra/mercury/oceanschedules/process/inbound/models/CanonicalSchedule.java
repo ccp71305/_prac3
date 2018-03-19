@@ -2,8 +2,9 @@ package com.inttra.mercury.oceanschedules.process.inbound.models;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -13,7 +14,8 @@ import java.util.List;
 /**
  * Holds a Canonical Schedule Object POJO
  */
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 public class CanonicalSchedule implements Serializable {
     private LocalDateTime interchangeTimestamp;

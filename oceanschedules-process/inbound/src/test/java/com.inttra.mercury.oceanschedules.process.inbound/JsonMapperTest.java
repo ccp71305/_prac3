@@ -2,8 +2,6 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
@@ -13,7 +11,6 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -31,9 +28,6 @@ public class JsonMapperTest {
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
 
-    private EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver;
-
-    private CanonicalScheduleResolver canonicalScheduleResolver;
     private EdifactMapper edifactMapper;
 
     private Predicate<CanonicalSchedule> canonicalSchedulePredicate;
@@ -42,7 +36,6 @@ public class JsonMapperTest {
 
     @Before
     public void setUp() {
-        canonicalScheduleResolver = new CanonicalScheduleResolver(Mockito.mock(NetworkParticipantServiceImpl.class), Mockito.mock(GeographyService.class));
         edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver());
         canonicalSchedulePredicate = buildCanonicalScheduleValidator();
         portPredicate = buildPortValidator();
