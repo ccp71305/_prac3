@@ -65,10 +65,12 @@ public class CanonicalScheduleResolver {
 
     private Consumer<Port> resolveUnLocCodes() {
         return (port) -> {
-            Optional<Geography> geographyOptional = geographyService.getByLocationCode(port.getUnLocCode());
-            geographyOptional.ifPresent((Geography geography) -> {
-                port.setLocationId(geography.getLocationId());
-            });
+            if (port.getUnLocCode() != null) {
+                Optional<Geography> geographyOptional = geographyService.getByLocationCode(port.getUnLocCode());
+                geographyOptional.ifPresent((Geography geography) -> {
+                    port.setLocationId(geography.getLocationId());
+                });
+            }
         };
     }
 }
