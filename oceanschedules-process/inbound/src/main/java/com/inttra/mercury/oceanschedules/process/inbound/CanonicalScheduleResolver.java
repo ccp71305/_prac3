@@ -40,22 +40,26 @@ public class CanonicalScheduleResolver {
 
     private Consumer<CanonicalSchedule> resolveScacCode() {
         return (canonicalSchedule) -> {
-            Optional<NetworkParticipant> networkParticipantOptional = networkParticipantServiceImpl.getByScacCode(canonicalSchedule.getScacCode());
-            networkParticipantOptional.ifPresent((NetworkParticipant networkParticipant) -> {
-                canonicalSchedule.setNetworkParticipantId(networkParticipant.getId());
-                networkParticipant.getIdentifier().forEach((Identifier identifier) -> {
-                    if (identifier.getType().equalsIgnoreCase(CARRIER_ID)) {
-                        canonicalSchedule.setCarrierId(Integer.parseInt(identifier.getValue()));
-                    }
+            if (canonicalSchedule.getScacCode() != null) {
+                Optional<NetworkParticipant> networkParticipantOptional = networkParticipantServiceImpl.getByScacCode(canonicalSchedule.getScacCode());
+                networkParticipantOptional.ifPresent((NetworkParticipant networkParticipant) -> {
+                    canonicalSchedule.setNetworkParticipantId(networkParticipant.getId());
+                    networkParticipant.getIdentifier().forEach((Identifier identifier) -> {
+                        if (identifier.getType().equalsIgnoreCase(CARRIER_ID)) {
+                            canonicalSchedule.setCarrierId(Integer.parseInt(identifier.getValue()));
+                        }
+                    });
                 });
-            });
+            }
         };
     }
 
     private Consumer<CanonicalSchedule> resolvePortsObject() {
         return (canonicalSchedule) -> {
-            List<Port> ports = canonicalSchedule.getPorts();
-            ports.forEach(resolveUnLocCodes());
+            if (canonicalSchedule.getPorts() != null) {
+                List<Port> ports = canonicalSchedule.getPorts();
+                ports.forEach(resolveUnLocCodes());
+            }
         };
     }
 
