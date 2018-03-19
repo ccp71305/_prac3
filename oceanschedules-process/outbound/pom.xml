@@ -31,7 +31,7 @@
         <sonar.jacoco.reportPaths>target/test-reports/jacoco.exec</sonar.jacoco.reportPaths>
         <jacoco.instruction.percentage>0.95</jacoco.instruction.percentage>
         <jacoco.branch.percentage>0.95</jacoco.branch.percentage>
-        <jacoco.complexity.max>10</jacoco.complexity.max>
+        <jacoco.complexity.max>5</jacoco.complexity.max>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
     </properties>
