@@ -139,11 +139,8 @@ public class ConfigurationService {
             .carrierId(carrierId)
             .ruleId(ruleId)
             .build();
-        CarrierRule carrierRule = carrierRuleDao.findOne(id)
-            .orElseThrow(() -> new IllegalArgumentException(String.format("No rule %s configued for carrier %s", ruleId, carrierId)));
-
-        carrierRuleDao.delete(carrierRule);
-        logger.info("Deleted rule {} for carrier {} and rule Id {}", carrierRule.getRuleName(), carrierId, carrierRule.getRuleId());
+        carrierRuleDao.deleteById(id);
+        logger.info("Deleted carrier {} and rule Id {}", carrierId, ruleId);
     }
 
     private boolean eq(Supplier<Object> f1, Supplier<Object> f2) {
