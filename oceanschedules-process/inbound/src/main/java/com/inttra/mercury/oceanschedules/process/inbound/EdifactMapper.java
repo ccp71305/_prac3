@@ -43,19 +43,33 @@ public class EdifactMapper {
     }
 
     private void setCanonicalScheduleValues(EdifactSchedule edifactSchedule, CanonicalSchedule canonicalSchedule) {
-        canonicalSchedule.setInterchangeTimestamp(edifactSchedule.getInterchangeTimestamp());
-        canonicalSchedule.setScacCode(edifactSchedule.getScacCode());
-        canonicalSchedule.setConveyanceReferenceNumber(edifactSchedule.getConveyanceReferenceNumber());
-        canonicalSchedule.setVesselOwner(edifactSchedule.getVesselOwner());
-        canonicalSchedule.setLloydsNumber(edifactSchedule.getLloydsNumber());
-        canonicalSchedule.setVesselName(edifactSchedule.getVesselName());
-        List<Port> ports = new ArrayList<>();
-        for (EdifactPort edifactPort : edifactSchedule.getPorts()) {
-            Port port = new Port();
-            port.setUnLocCode(edifactPort.getUnLocCode());
-            port.setName(edifactPort.getName());
-            ports.add(port);
+        if (edifactSchedule.getInterchangeTimestamp() != null) {
+            canonicalSchedule.setInterchangeTimestamp(edifactSchedule.getInterchangeTimestamp());
         }
-        canonicalSchedule.setPorts(ports);
+        if (edifactSchedule.getScacCode() != null) {
+            canonicalSchedule.setScacCode(edifactSchedule.getScacCode());
+        }
+        if (edifactSchedule.getConveyanceReferenceNumber() != null) {
+            canonicalSchedule.setConveyanceReferenceNumber(edifactSchedule.getConveyanceReferenceNumber());
+        }
+        if (edifactSchedule.getVesselOwner() != null) {
+            canonicalSchedule.setVesselOwner(edifactSchedule.getVesselOwner());
+        }
+        if (edifactSchedule.getLloydsNumber() != null) {
+            canonicalSchedule.setLloydsNumber(edifactSchedule.getLloydsNumber());
+        }
+        if (edifactSchedule.getVesselName() != null) {
+            canonicalSchedule.setVesselName(edifactSchedule.getVesselName());
+        }
+        if (edifactSchedule.getPorts() != null) {
+            List<Port> ports = new ArrayList<>();
+            for (EdifactPort edifactPort : edifactSchedule.getPorts()) {
+                Port port = new Port();
+                port.setUnLocCode(edifactPort.getUnLocCode());
+                port.setName(edifactPort.getName());
+                ports.add(port);
+            }
+            canonicalSchedule.setPorts(ports);
+        }
     }
 }
