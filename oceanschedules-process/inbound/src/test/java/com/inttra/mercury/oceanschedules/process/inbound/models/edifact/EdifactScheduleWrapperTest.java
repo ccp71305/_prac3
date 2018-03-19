@@ -17,7 +17,7 @@ public class EdifactScheduleWrapperTest {
         List<EdifactSchedule> es = new ArrayList<>();
         es.add(new EdifactSchedule());
 
-        edifactScheduleWrapper.setSchedules(es);
+        edifactScheduleWrapper.setSchedule(es);
     }
 
     @Test
@@ -25,12 +25,12 @@ public class EdifactScheduleWrapperTest {
         List<EdifactSchedule> es = new ArrayList<>();
         es.add(new EdifactSchedule());
         es.add(new EdifactSchedule());
-        edifactScheduleWrapper.setSchedules(es);
-        assertEquals(edifactScheduleWrapper.getSchedules().size(), 2);
+        edifactScheduleWrapper.setSchedule(es);
+        assertEquals(edifactScheduleWrapper.getSchedule().size(), 2);
     }
 
     @Test
     public void getSchedules() {
-        assertEquals(edifactScheduleWrapper.getSchedules().size(), 1);
+        assertEquals(edifactScheduleWrapper.getSchedule().size(), 1);
     }
 }

@@ -19,14 +19,14 @@ public class EdifactPortTest {
         edifactPort.setDates(dates);
 
         edifactPort.setName("A");
-        edifactPort.setPortTypeId("B");
+        edifactPort.setPortType("B");
         edifactPort.setUnLocCode("C");
     }
 
     @Test
     public void setPortTypeId() {
-        edifactPort.setPortTypeId("1");
-        assertEquals(edifactPort.getPortTypeId(), "1");
+        edifactPort.setPortType("1");
+        assertEquals(edifactPort.getPortType(), "1");
     }
 
     @Test
@@ -52,7 +52,7 @@ public class EdifactPortTest {
 
     @Test
     public void getPortTypeId() {
-        assertEquals(edifactPort.getPortTypeId(), "B");
+        assertEquals(edifactPort.getPortType(), "B");
     }
 
     @Test

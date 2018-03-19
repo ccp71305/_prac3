@@ -5,7 +5,6 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * Holds a Port Object POJO
@@ -21,7 +20,6 @@ public class Port implements Serializable{
     private Boolean actualDepartureIndicator;
     private LocalDateTime arrivalDate;
     private Boolean actualArrivalIndicator;
-    private List<Dates> dates;
 }
 
 

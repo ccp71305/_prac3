@@ -21,9 +21,9 @@ logging:
       level: INFO
 
 securityResources:
-  oauthTokenValidationUri: https://api-alpha.inttra.com/network/auth/validate
-  userInfoUri: https://api-alpha.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://api-alpha.inttra.com/network/auth/principal
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
 jerseyClient:
   minThreads: 32
