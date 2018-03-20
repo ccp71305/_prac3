@@ -72,6 +72,8 @@ public class CustomerRecordProcessor implements IRecordProcessor {
     private void removeFromElasticSearch(IRecordProcessorCheckpointer checkpointer, Record record, RecordAdapter recordAdapter) {
         String customerKey = recordAdapter.getInternalObject().getDynamodb().getKeys().get(CUSTOMER_KEY).getS();
 
+        log.debug("Customer remove: {}", customerKey);
+
         try {
             elasticSearchRepository.delete(ElasticSearchIndex.CUSTOMER.getIndexName(),
                     ElasticSearchIndex.CUSTOMER.getIndexType(), customerKey);

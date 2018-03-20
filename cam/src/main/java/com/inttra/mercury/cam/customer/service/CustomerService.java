@@ -15,13 +15,13 @@ import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
-import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
 import com.inttra.mercury.cam.customer.CustomerNotFoundException;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.model.CustomerAssociations;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import com.inttra.mercury.cam.customer.persistence.CustomerReferenceDao;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
@@ -32,6 +32,7 @@ import static com.inttra.mercury.cam.core.service.external.NetworkParticipantSer
 import static org.apache.commons.lang3.ObjectUtils.notEqual;
 
 @Singleton
+@Slf4j
 public class CustomerService {
     private final CustomerDao customerDao;
     private final CustomerReferenceDao customerReferenceDao;
@@ -41,7 +42,6 @@ public class CustomerService {
     private final InttraSecurityContext userContext;
     private final CachingCompanyToParticipantResolver companyToParticipantResolver;
     private final GeographyClient geographyClient;
-    private final ErrorMessagesService errorMessagesService;
 
     @Inject
     public CustomerService(CustomerDao customerDao,
@@ -51,7 +51,7 @@ public class CustomerService {
                            InttraSecurityContext userContext,
                            ElasticSearchRepository elasticSearchRepository,
                            CachingCompanyToParticipantResolver companyToParticipantResolver,
-                           GeographyClient geographyClient, ErrorMessagesService errorMessagesService) {
+                           GeographyClient geographyClient) {
         this.customerDao = customerDao;
         this.customerReferenceDao = customerReferenceDao;
         this.participantServiceClient = participantServiceClient;
@@ -60,7 +60,6 @@ public class CustomerService {
         this.elasticSearchRepository = elasticSearchRepository;
         this.companyToParticipantResolver = companyToParticipantResolver;
         this.geographyClient = geographyClient;
-        this.errorMessagesService = errorMessagesService;
     }
 
     public Customer addCustomer(Customer customer) {
@@ -174,6 +173,11 @@ public class CustomerService {
     public void deleteCustomer(String customerKey) {
         if (isDeletable(customerKey)) {
             customerDao.delete(customerKey);
+
+            log.debug("Customer remove: {}", customerKey);
+
+            elasticSearchRepository.delete(ElasticSearchIndex.CUSTOMER.getIndexName(),
+                    ElasticSearchIndex.CUSTOMER.getIndexType(), customerKey);
         }
     }
 
