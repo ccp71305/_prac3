@@ -183,6 +183,8 @@ public class BookingApplication {
         InttraServer<BookingConfig> server = newServer();
         server.run(args);
 
-        startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
+        logger.info("InjectorDetails"+server.getInjector());
+        //test build issue without startListener
+        //startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
     }
 }
