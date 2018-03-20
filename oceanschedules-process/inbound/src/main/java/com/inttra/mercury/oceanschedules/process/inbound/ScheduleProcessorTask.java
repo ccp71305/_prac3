@@ -77,7 +77,7 @@ public class ScheduleProcessorTask {
         List<String> fileNameList = new ArrayList<>();
         try {
             LocalDate localDate = LocalDate.now();
-            String destinationPrefix = "os/staging/";
+            String destinationPrefix = "os/staging";
             portPairSchedulesByScacCode.entrySet().
                     parallelStream().
                     forEach(entry -> {
