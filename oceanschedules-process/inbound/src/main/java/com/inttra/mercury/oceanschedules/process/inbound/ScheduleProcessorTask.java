@@ -15,7 +15,11 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
+import java.util.Map;
+import java.util.ArrayList;
+import java.util.UUID;
 
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
