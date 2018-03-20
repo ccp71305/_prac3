@@ -10,16 +10,28 @@ import com.amazonaws.services.kinesis.clientlibrary.interfaces.IRecordProcessor;
 import com.amazonaws.services.kinesis.clientlibrary.interfaces.IRecordProcessorCheckpointer;
 import com.amazonaws.services.kinesis.clientlibrary.lib.worker.ShutdownReason;
 import com.amazonaws.services.kinesis.model.Record;
+import com.github.rholder.retry.RetryException;
+import com.github.rholder.retry.Retryer;
+import com.github.rholder.retry.RetryerBuilder;
+import com.github.rholder.retry.StopStrategies;
+import com.github.rholder.retry.WaitStrategies;
 import com.inttra.mercury.cfast.dashboards.framework.Subscriber;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 public class RecordProcessor implements IRecordProcessor {
 
     private final Subscriber<Map<String, AttributeValue>> subscriber;
+
+    private final Retryer<Void> retryer = RetryerBuilder.<Void>newBuilder()
+            .withWaitStrategy(WaitStrategies.exponentialWait(100, 30, TimeUnit.SECONDS))
+            .withStopStrategy(StopStrategies.neverStop())
+            .build();
 
     public RecordProcessor(Subscriber<Map<String, AttributeValue>> subscriber) {
         this.subscriber = subscriber;
@@ -41,21 +53,34 @@ public class RecordProcessor implements IRecordProcessor {
             String eventName = recordAdapter.getInternalObject().getEventName();
             StreamRecord streamRecord = recordAdapter.getInternalObject().getDynamodb();
 
-            try {
-                if (OperationType.INSERT.toString().equals(eventName)) {
-                    subscriber.onAdd(streamRecord.getNewImage());
-                    checkpointer.checkpoint(record);
-                } else if (OperationType.MODIFY.toString().equals(eventName)) {
-                    subscriber.onUpdate(streamRecord.getOldImage(), streamRecord.getNewImage());
-                    checkpointer.checkpoint(record);
-                } else if (OperationType.REMOVE.toString().equals(eventName)) {
-                    subscriber.onRemove(streamRecord.getOldImage());
-                    checkpointer.checkpoint(record);
+            tryUntilSucceed(() -> {
+                try {
+                    if (OperationType.INSERT.toString().equals(eventName)) {
+                        subscriber.onAdd(streamRecord.getNewImage());
+                        checkpointer.checkpoint(record);
+                    } else if (OperationType.MODIFY.toString().equals(eventName)) {
+                        subscriber.onUpdate(streamRecord.getOldImage(), streamRecord.getNewImage());
+                        checkpointer.checkpoint(record);
+                    } else if (OperationType.REMOVE.toString().equals(eventName)) {
+                        subscriber.onRemove(streamRecord.getOldImage());
+                        checkpointer.checkpoint(record);
+                    }
+                } catch (InvalidStateException | ShutdownException e) {
+                    log.error("Unable to checkpoint", e);
                 }
-            } catch (InvalidStateException | ShutdownException e) {
-                log.error("Unable to checkpoint", e);
-            }
+            }, record);
         });
+    }
+
+    private void tryUntilSucceed(Runnable process, Record record) {
+        try {
+            retryer.call(() -> {
+                process.run();
+                return null;
+            });
+        } catch (ExecutionException | RetryException e) {
+            log.error("Unable to process record {}", record);
+        }
     }
 
     @Override

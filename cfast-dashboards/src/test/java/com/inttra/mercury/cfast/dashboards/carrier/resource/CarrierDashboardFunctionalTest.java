@@ -18,10 +18,8 @@ import com.amazonaws.services.dynamodbv2.model.StreamStatus;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
 import com.amazonaws.services.dynamodbv2.streamsadapter.AmazonDynamoDBStreamsAdapterClient;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.google.inject.name.Names;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.config.CfastDashboardsConfig;
@@ -51,14 +49,11 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 import static com.inttra.mercury.cfast.dashboards.carrier.resource.TestUtil.executeRequest;
 import static com.inttra.mercury.cfast.dashboards.carrier.resource.TestUtil.fromJson;
-import static com.inttra.mercury.cfast.dashboards.config.StreamWorkersModule.STREAM_PROCESSING_EXECUTOR;
 import static com.jayway.awaitility.Awaitility.await;
 import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -169,8 +164,6 @@ public class CarrierDashboardFunctionalTest {
     private Injector createDependencyInjector() {
         MockitoAnnotations.initMocks(this);
 
-        ExecutorService executorService = Executors.newCachedThreadPool();
-
         CfastDashboardsConfig cfastDashboardsConfig = new CfastDashboardsConfig();
         cfastDashboardsConfig.setReactorQueueSize(10);
 
@@ -210,14 +203,7 @@ public class CarrierDashboardFunctionalTest {
             }
         };
 
-        AbstractModule abstractModule = new AbstractModule() {
-            @Override
-            protected void configure() {
-                bind(ExecutorService.class).annotatedWith(Names.named(STREAM_PROCESSING_EXECUTOR)).toInstance(executorService);
-            }
-        };
-
-        return Guice.createInjector(dynamoDbModule, abstractModule, new CarrierDashboardStoreModule(), new StreamWorkersModule(environmentMock));
+        return Guice.createInjector(dynamoDbModule, new CarrierDashboardStoreModule(), new StreamWorkersModule(environmentMock));
     }
 
     private void createTable(Class clz) {
