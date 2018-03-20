@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.dao;
+package com.inttra.mercury.booking.dynamodb;
 
 import com.amazonaws.client.builder.AwsClientBuilder;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;

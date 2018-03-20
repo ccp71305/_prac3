@@ -18,7 +18,7 @@ import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.SQSListener;
 import com.inttra.mercury.booking.common.messaging.MessageSender;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
-import com.inttra.mercury.booking.dao.DynamoSupport;
+import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
