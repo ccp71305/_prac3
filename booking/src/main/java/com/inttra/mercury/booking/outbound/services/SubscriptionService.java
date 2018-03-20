@@ -1,24 +1,51 @@
 package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
-import java.util.Arrays;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.List;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class SubscriptionService {
 
-    private SubscriptionServiceImpl networkSubscriptionService;
+    private com.inttra.mercury.booking.networkservices.subscription.SubscriptionService networkSubscriptionService;
 
     @Inject
-    public SubscriptionService(){
-        //this.networkSubscriptionService = networkSubscriptionService;
+    public SubscriptionService(
+        com.inttra.mercury.booking.networkservices.subscription.SubscriptionService networkSubscriptionService){
+        this.networkSubscriptionService = networkSubscriptionService;
     }
 
-    public List<Subscription> getSubscriptions(Contract contract){
+    public List<Subscription> getSubscriptions(Contract contract,EnrichedAttributes resolvedAttributes) throws  Exception{
+
+        List<Integer> inttraCompanyIdList =
+            getInttraCompanyIdsForSubscription(contract,resolvedAttributes);
+
+        return networkSubscriptionService
+            .getSubscriptions(inttraCompanyIdList,contract.getBookingStateValue());
 
 
     }
+
+
+    private List<Integer> getInttraCompanyIdsForSubscription(Contract contract,EnrichedAttributes resolvedAttributes){
+
+        return
+        contract
+            .getTransactionParties()
+            .stream()
+            .map(transactionParty -> ServiceHelper.getResolvedParty(resolvedAttributes,transactionParty))
+            .filter(resolvedParty -> resolvedParty.isPresent())
+            .map(resolvedParty -> resolvedParty.get())
+            .map(resolvedParty -> Integer.getInteger(resolvedParty.getPartyId()))
+            .distinct()
+            .collect(Collectors.toList());
+    }
+
+
+
 }

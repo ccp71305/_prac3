@@ -15,7 +15,9 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateTy
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
 import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
@@ -37,7 +39,7 @@ public class OutboundServiceTest {
     NetworkParticipant carrierNetworkParticipant;
     int carrierNetworkId = 88888;
     int locationId = 88999;
-    List<SubscriptionAction> tranformerActions = new ArrayList<>();
+    List<Action> tranformerActions = new ArrayList<>();
     BookingConfig bookingConfig;
     TransformerService transformerService;
     EnrichmentService enrichmentService;
@@ -45,13 +47,15 @@ public class OutboundServiceTest {
     SQSClient sqsClient;
     S3WorkspaceService s3Service;
     private BookingRequestContract bookingRequestContract;
+    private NetworkParticipantService networkParticipantService;
 
     @BeforeTest
-    private void setUp() {
+    private void setUp() throws  Exception {
 
         setUpBookingRequest();
         setUpEnrichedAttributes();
         setUpEnrichmentService();
+        setUpNetworkParticipantService();
         setUpSubscriptionService();
         setUpTransformerRouterService();
     }
@@ -113,11 +117,15 @@ public class OutboundServiceTest {
         enrichmentService = new EnrichmentService(locationEnrichment, partyEnrichment);
     }
 
-    private void setUpSubscriptionService() {
+    private void setUpSubscriptionService() throws Exception {
         subscriptionService = Mockito.mock(SubscriptionService.class);
         List<Subscription> subscriptionList = OutboundSupport.getStubbedSubscription();
-        Mockito.when(subscriptionService.getSubscriptions(bookingRequestContract))
+        Mockito.when(subscriptionService.getSubscriptions(bookingRequestContract,enrichedAttributes))
             .thenReturn(subscriptionList);
+    }
+
+    private void setUpNetworkParticipantService(){
+        networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
     }
 
     private void setUpTransformerRouterService() {
@@ -145,7 +153,7 @@ public class OutboundServiceTest {
     public void testProcessBookingOutbound() throws Exception {
 
         OutboundService outboundService =
-            new OutboundService(enrichmentService, subscriptionService, transformerService);
+            new OutboundService(enrichmentService, subscriptionService, transformerService,networkParticipantService);
         outboundService.process(bookingRequestContract, enrichedAttributes);
 
         Assert.assertNotNull(bookingRequestContract);

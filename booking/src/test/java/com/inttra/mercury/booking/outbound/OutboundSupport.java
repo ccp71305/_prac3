@@ -9,6 +9,9 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
+import com.inttra.mercury.booking.networkservices.subscription.model.ContextCode;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import java.util.Arrays;
 import java.util.List;
@@ -58,18 +61,16 @@ public class OutboundSupport {
 
     public static List<Subscription> getStubbedSubscription(){
 
-        SubscriptionAction action =  SubscriptionAction.builder()
-            .actionId(1)
-            .subscriptionId(1)
-            .targetId(2)
-            .targetType("IntegrationProfileFormat")
-            .build();
+        Action action = Action.builder()
+                        .actionType(ActionType.EDI)
+                        .refId("10")
+                        .build();
 
         return Arrays.asList(Subscription.builder()
-            .subscriptionId(1)
-            .participantId(10)
-            .contextCode("BookingApplication")
+            .contextCode(ContextCode.BK_REQUEST)
             .actions(Arrays.asList(action))
+            .inttraCompnayId(999999)
+            .moduleType("Booking")
             .build());
 
     }

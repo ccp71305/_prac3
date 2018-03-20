@@ -36,7 +36,7 @@ public class SubscriptionService{
     @ExternalCall
     public Optional<Subscription> getSubscription(Integer inttraCompanyId, BookingState bookingState) throws  Exception {
 
-        ContextCode contextCode = getContextCodeFromBookingState(bookingState);
+        ContextCode contextCode = SubscriptionHelper.getContextCodeFromBookingState(bookingState);
         final MultivaluedHashMap<String, ContextCode> params = new MultivaluedHashMap<>();
         params.add("contextCode",contextCode);
 
@@ -50,7 +50,7 @@ public class SubscriptionService{
     @ExternalCall
     public List<Subscription> getSubscriptions(List<Integer> inttraCompanyIds, BookingState bookingState) throws Exception {
 
-        ContextCode contextCode = getContextCodeFromBookingState(bookingState);
+        ContextCode contextCode = SubscriptionHelper.getContextCodeFromBookingState(bookingState);
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
         inttraCompanyIds.forEach(inttraCompanyId -> params.add("inttraCompanyIds",inttraCompanyId));
 
@@ -61,8 +61,6 @@ public class SubscriptionService{
 
 
     }
-
-
 
     private ContextCode getContextCodeFromBookingState(BookingState bookingState) throws  Exception{
         switch (bookingState){
@@ -90,6 +88,5 @@ public class SubscriptionService{
 
         }
     }
-
 
 }

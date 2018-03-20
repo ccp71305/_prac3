@@ -9,6 +9,8 @@ import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
 import java.util.Collection;
@@ -27,12 +29,12 @@ public class TransformerServiceTest {
       bookingRequestContract.setInttraReference(TestSupport.genRandomString("INTTRA_REFERENCE_"));
 
       List<Subscription> subscriptionList = OutboundSupport.getStubbedSubscription();
-      List<SubscriptionAction> tranformerActions =
+      List<Action> tranformerActions =
           subscriptionList
               .stream()
               .map(Subscription::getActions)
               .flatMap(Collection::stream)
-              .filter(action -> action.getTargetType().equalsIgnoreCase("IntegrationProfileFormat"))
+              .filter(action -> action.getActionType().equals(ActionType.EDI))
               .collect(Collectors.toList());
 
       BookingConfig bookingConfig = Mockito.mock(BookingConfig.class);

@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.subscription.SubscriptionHelper;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.List;
@@ -55,7 +56,7 @@ public class OutboundService {
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
 
         // get subscriptions
-        List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inputContract);
+        List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inputContract, enrichedAttributes);
         log.info("Subscriptions fetched. ");
 
         Contract copyOfContract;
@@ -68,7 +69,10 @@ public class OutboundService {
             log.info("enrichment completed for participantId : " + String.valueOf(ownerNetworkParticipantId));
 
             // send to transformer
-            transformerService.sendToTransformer(copyOfContract,subscription.getEDIActions(),subscription.getContextCode());
+            String contextCode = String.valueOf(
+                SubscriptionHelper.
+                    getContextCodeFromBookingState(copyOfContract.getBookingStateValue()));
+            transformerService.sendToTransformer(copyOfContract,subscription.getEDIActions(),contextCode);
             log.info("Send to transformer (if any).");
 
             // send to email.
