@@ -13,4 +13,5 @@ public class OceanSchedulesInboundProcessorConfiguration extends ApplicationConf
     private int maxNumberOfMessages;
 
     private String s3WorkspaceBucket;
+    private String s3PortPairDestinationPrefix;
 }

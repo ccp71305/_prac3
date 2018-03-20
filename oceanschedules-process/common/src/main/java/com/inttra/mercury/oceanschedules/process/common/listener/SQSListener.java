@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /**
@@ -19,9 +20,10 @@ public class SQSListener implements Listener {
     private static final Logger logger = LoggerFactory.getLogger(SQSListener.class);
     private final SQSClient sqs;
     private final int waitTimeSeconds;
-    private final Function<List<Message>, Boolean> taskProcessor;
+    private final BiFunction<List<Message>, String, Boolean> taskProcessor;
     private final String queueUrl;
     private final int maxNumberOfMessages;
+    private final String destinationPrefix;
     private volatile boolean interrupted = false;
     private boolean processed = false;
 
@@ -38,11 +40,12 @@ public class SQSListener implements Listener {
      *                                  empty or null
      */
     public SQSListener(SQSClient sqs, int waitTimeSeconds, int maxNumberOfMessages,
-                       String queueUrl, Function<List<Message>, Boolean> taskProcessor) {
+                       String queueUrl, String destinationPrefix, BiFunction<List<Message>, String, Boolean> taskProcessor) {
         this.sqs = sqs;
         this.waitTimeSeconds = waitTimeSeconds;
         this.taskProcessor = taskProcessor;
         this.maxNumberOfMessages = maxNumberOfMessages;
+        this.destinationPrefix = destinationPrefix;
 
         if (Strings.isNullOrEmpty(queueUrl)) {
             throw new IllegalArgumentException("Queue URL cannot be null or empty.");
@@ -66,11 +69,12 @@ public class SQSListener implements Listener {
 
     /**
      * List of messages will be a single message as per the Yaml
+     *
      * @param messages
      */
     private void submitMessage(List<Message> messages) {
         if (!messages.isEmpty()) {
-            processed = taskProcessor.apply(messages);
+            processed = taskProcessor.apply(messages, this.destinationPrefix);
             if (processed) {
                 sqs.deleteMessage(this.queueUrl, messages.get(0).getReceiptHandle());
             }

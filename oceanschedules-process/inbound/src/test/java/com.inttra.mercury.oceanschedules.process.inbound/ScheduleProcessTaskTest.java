@@ -110,7 +110,7 @@ public class ScheduleProcessTaskTest {
     @Test
     public void testProcessSuccess() {
         System.out.println("testProcessSuccess");
-        boolean processed = scheduleProcessorTask.process(Lists.newArrayList(message));
+        boolean processed = scheduleProcessorTask.process(Lists.newArrayList(message), "os/staging");
         Assert.assertTrue(processed);
     }
 
@@ -118,7 +118,7 @@ public class ScheduleProcessTaskTest {
     public void testProcessFailure() {
         System.out.println("testProcessFailure");
         message.setBody("");
-        boolean processed = scheduleProcessorTask.process(Lists.newArrayList(message));
+        boolean processed = scheduleProcessorTask.process(Lists.newArrayList(message), "os/staging");
         Assert.assertFalse(processed);
     }
 }

@@ -66,6 +66,7 @@ public class OceanSchedulesInboundProcessInjector extends AbstractModule {
                 configuration.getWaitTimeSeconds(),
                 configuration.getMaxNumberOfMessages(),
                 configuration.getInQueueUrl(),
+                configuration.getS3PortPairDestinationPrefix(),
                 processorTask::process
         );
     }

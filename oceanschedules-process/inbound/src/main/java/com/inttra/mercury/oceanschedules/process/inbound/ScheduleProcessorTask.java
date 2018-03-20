@@ -44,7 +44,7 @@ public class ScheduleProcessorTask {
         this.formatServiceImpl = formatServiceImpl;
     }
 
-    public boolean process(List<Message> messages) {
+    public boolean process(List<Message> messages, String destinationPrefix) {
         if (!messages.isEmpty()) {
             Message message = messages.get(0);
             try {
@@ -55,7 +55,7 @@ public class ScheduleProcessorTask {
                 String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                 List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString, envelopeCode);
                 Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
-                boolean writeSuccessful = savePortPairByScacCode(portPairSchedulesByScacCode, bucketName);
+                boolean writeSuccessful = savePortPairByScacCode(portPairSchedulesByScacCode, bucketName, destinationPrefix);
                 return writeSuccessful;
             } catch (Exception e) {
                 //TODO Log Errors
@@ -73,11 +73,10 @@ public class ScheduleProcessorTask {
         return envelopeCode;
     }
 
-    private boolean savePortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode, String bucketName) {
+    private boolean savePortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode, String bucketName, String destinationPrefix) {
         List<String> fileNameList = new ArrayList<>();
         try {
             LocalDate localDate = LocalDate.now();
-            String destinationPrefix = "os/staging";
             portPairSchedulesByScacCode.entrySet().
                     parallelStream().
                     forEach(entry -> {
