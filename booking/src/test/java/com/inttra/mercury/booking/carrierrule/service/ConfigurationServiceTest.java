@@ -113,7 +113,6 @@ public class ConfigurationServiceTest {
 			.carrierId(carrierId)
 			.ruleId(ruleId)
 			.build();
-		Mockito.when(carrierRuleDao.findOne(id)).thenReturn(Optional.of(configured));
 
 		ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
 
@@ -123,8 +122,7 @@ public class ConfigurationServiceTest {
 
 		configurationService.deleteCarrierRule(actor, carrierId, ruleId);
 
-		Mockito.verify(carrierRuleDao).findOne(Mockito.eq(id));
-		Mockito.verify(carrierRuleDao).delete(Mockito.eq(configured));
+		Mockito.verify(carrierRuleDao).deleteById(Mockito.eq(id));
 
 		Mockito.verifyNoMoreInteractions(carrierRuleDao);
 
