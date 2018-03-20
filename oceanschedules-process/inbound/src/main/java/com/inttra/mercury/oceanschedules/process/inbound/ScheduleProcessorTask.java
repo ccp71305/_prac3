@@ -84,7 +84,7 @@ public class ScheduleProcessorTask {
                         try {
                             String key = entry.getKey();
                             String content = OBJECT_MAPPER.writeValueAsString(entry.getValue());
-                            String destinationFileName = destinationPrefix + "/" + key + "/" + localDate + "/" + UUID.randomUUID() + ".txt";
+                            String destinationFileName = destinationPrefix + "/" + key + "/" + localDate + "/" + UUID.randomUUID() + ".json";
                             s3WorkspaceService.putObject(bucketName, destinationFileName, content);
                             fileNameList.add(destinationFileName);
                         } catch (JsonProcessingException jsonProcessingException) {
@@ -92,17 +92,22 @@ public class ScheduleProcessorTask {
                         }
                     });
             if (fileNameList.size() != portPairSchedulesByScacCode.keySet().size()) {
+                deleteFiles(fileNameList, bucketName);
                 return false;
             }
             return true;
         } catch (Exception e) {
-            fileNameList.stream()
-                    .parallel()
-                    .forEach(fileName -> {
-                        s3WorkspaceService.deleteObject(bucketName, fileName);
-                    });
+            deleteFiles(fileNameList, bucketName);
             return false;
             //TODO Log Errors
         }
+    }
+
+    private void deleteFiles(List<String> fileNameList, String bucketName) {
+        fileNameList.stream()
+                .parallel()
+                .forEach(fileName -> {
+                    s3WorkspaceService.deleteObject(bucketName, fileName);
+                });
     }
 }
