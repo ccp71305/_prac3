@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.excel.forecast.mapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
@@ -11,6 +12,7 @@ import com.inttra.mercury.cam.forecast.validator.AllocationPreferenceValidator;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CARRIER_AND_CONTRACT_REQUIRED_FOR_NAC;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.NAC_AFTER_FAK_NOT_ALLOWED;
 import static java.util.Arrays.asList;
@@ -47,7 +49,7 @@ public class AllocationPreferenceListMapper implements ExcelRowMapper<List<Alloc
                 .map(Result::get)
                 .collect(toList());
 
-        List<String> errors = validate(preferences);
+        List<ErrorString> errors = validate(preferences);
 
         if (errors.isEmpty()) {
             return Result.success(preferences);
@@ -56,10 +58,10 @@ public class AllocationPreferenceListMapper implements ExcelRowMapper<List<Alloc
         return Result.failure(errors);
     }
 
-    private List<String> validate(List<AllocationPreference> preferences) {
-        List<String> errors = new ArrayList<>();
+    private List<ErrorString> validate(List<AllocationPreference> preferences) {
+        List<ErrorString> errors = new ArrayList<>();
         if (!allocationPreferencesValidator.isFAKWithoutCarrierTheLastOne(preferences)) {
-            errors.add(NAC_AFTER_FAK_NOT_ALLOWED);
+            errors.add(wrap(NAC_AFTER_FAK_NOT_ALLOWED));
         }
 
         boolean validNACPreferences = preferences.stream()
@@ -67,7 +69,7 @@ public class AllocationPreferenceListMapper implements ExcelRowMapper<List<Alloc
                 .allMatch(allocationPreferencesValidator::hasCarrierAndContract);
 
         if (!validNACPreferences) {
-            errors.add(CARRIER_AND_CONTRACT_REQUIRED_FOR_NAC);
+            errors.add(wrap(CARRIER_AND_CONTRACT_REQUIRED_FOR_NAC));
         }
 
         return errors;

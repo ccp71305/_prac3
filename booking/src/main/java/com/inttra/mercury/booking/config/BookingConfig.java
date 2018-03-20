@@ -22,4 +22,8 @@ public class BookingConfig extends ApplicationConfiguration {
 	
 	private boolean enableSwaggerUI = false;
 
+	@Valid
+    @NotNull
+    private AppianWayConfig appianWayConfig;
+
 }

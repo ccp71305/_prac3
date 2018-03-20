@@ -4,6 +4,7 @@ package com.inttra.mercury.booking.service;
 
 import java.util.List;
 
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -681,7 +682,30 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test(groups = {"integration"})
     public void testRequestDecline() throws Exception {
-        testRequestResponse("request.json","decline.json");
+        User booker = Mockito.mock(User.class);
+        Mockito.when(booker.getCompanyId()).thenReturn(999999);
+
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+
+        BookingService bookingService = newBookingService();
+        BookingResult res = bookingService.request(booker, request);
+        verifyRequested(bookingService, booker, request, res);
+
+        Assert.assertNotNull(res.getBooking());
+        Assert.assertNotNull(res.getBooking().getBookingId());
+        Assert.assertNotNull(res.getBooking().getBookerId());
+        Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
+        Assert.assertNotNull(res.getBooking().getCarrierId());
+        Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
+
+        DeclineMessage declineMessage = TestSupport.getJsonResource("decline.json", DeclineMessage.class);
+        declineMessage.setInttraReference(res.getBooking().getBookingId());
+
+        BookingResult declineResult = bookingService.decline(booker, declineMessage);
+
+        Assert.assertNotNull(declineResult.getBooking());
+        Assert.assertNotNull(declineResult.getBooking().getCarrierId());
+        Assert.assertEquals(declineResult.getBooking().getCarrierId(), request.getCarrierId());
     }
 
 

@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
+import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionType;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
@@ -18,12 +19,15 @@ import org.mockito.junit.MockitoJUnitRunner;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
+import java.util.Collections;
 
 import static com.inttra.mercury.connections.model.ConnectionType.CUSTOMER;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -47,12 +51,23 @@ public class ConnectionsResourceTest {
                 .willThrow(new ClientNotFoundException(12345));
 
         // when/then
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement,null, false))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement.getCode(),null, false))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client");
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement,null, false))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement.getCode(),null, false))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client: 12345");
+    }
+
+    @Test
+    public void shouldDefaultToCFastWithoutModuleType() throws Exception {
+        // given
+        given(connectionSearchService.search(any(ConnectionType.class), eq(ModuleType.ContainerAllocationManagement), any(), anyInt(), anyBoolean()))
+                .willReturn(Collections.singletonList(new Connection()));
+
+        // when/then
+        assertThat(resource.searchConnections(securityContext, CUSTOMER, null,null, false))
+                .isNotNull();
     }
 
     @Test

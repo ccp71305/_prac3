@@ -19,6 +19,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 import java.util.List;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CANT_FIND_POD_BY_UNLOCODE;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CANT_FIND_POL_BY_UNLOCODE;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CUSTOMER_ALIAS_IS_INVALID;
@@ -97,7 +98,8 @@ public class ForecastDetailsMapperTest {
     @Test
     public void shouldReturnErrorsForFailedAllocationsMapping() {
         //given
-        given(allocationPreferenceListMapperMock.map(any(), any(), eq(userMock))).willReturn(Result.failure("failed to map allocations"));
+        given(allocationPreferenceListMapperMock.map(any(), any(), eq(userMock)))
+                .willReturn(Result.failure(wrap("failed to map allocations")));
 
         ExcelRow row = createRow("some name", "alias1", "USNYC", "CNNGB", "my comments", "22P1 - 20 Flat Rack");
 
@@ -106,7 +108,7 @@ public class ForecastDetailsMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains("failed to map allocations");
+        assertThat(actual.getErrors()).contains(wrap("failed to map allocations"));
     }
 
     @Test
@@ -119,7 +121,7 @@ public class ForecastDetailsMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(POL_IS_REQUIRED);
+        assertThat(actual.getErrors()).contains(wrap(POL_IS_REQUIRED));
     }
 
     @Test
@@ -132,7 +134,7 @@ public class ForecastDetailsMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(POD_IS_REQUIRED);
+        assertThat(actual.getErrors()).contains(wrap(POD_IS_REQUIRED));
     }
 
     @Test
@@ -146,7 +148,7 @@ public class ForecastDetailsMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(String.format(CANT_FIND_POL_BY_UNLOCODE, "USNYC"));
+        assertThat(actual.getErrors()).contains(wrap(CANT_FIND_POL_BY_UNLOCODE, "USNYC"));
     }
 
     @Test
@@ -160,7 +162,7 @@ public class ForecastDetailsMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(String.format(CANT_FIND_POD_BY_UNLOCODE, "CNNGB"));
+        assertThat(actual.getErrors()).contains(wrap(CANT_FIND_POD_BY_UNLOCODE, "CNNGB"));
     }
 
     @Test
@@ -174,7 +176,7 @@ public class ForecastDetailsMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(POL_IS_NOT_SEAPORT);
+        assertThat(actual.getErrors()).contains(wrap(POL_IS_NOT_SEAPORT));
     }
 
     @Test
@@ -188,7 +190,7 @@ public class ForecastDetailsMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(POD_IS_NOT_SEAPORT);
+        assertThat(actual.getErrors()).contains(wrap(POD_IS_NOT_SEAPORT));
     }
 
     @Test
@@ -202,7 +204,7 @@ public class ForecastDetailsMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(String.format(INVALID_CONTAINER_TYPE, containerType));
+        assertThat(actual.getErrors()).contains(wrap(INVALID_CONTAINER_TYPE, containerType));
     }
 
     @Test
@@ -215,7 +217,7 @@ public class ForecastDetailsMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(CUSTOMER_ALIAS_IS_REQUIRED);
+        assertThat(actual.getErrors()).contains(wrap(CUSTOMER_ALIAS_IS_REQUIRED));
     }
 
     @Test
@@ -228,7 +230,7 @@ public class ForecastDetailsMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(String.format(CUSTOMER_ALIAS_IS_INVALID, "unknown_alias"));
+        assertThat(actual.getErrors()).contains(wrap(CUSTOMER_ALIAS_IS_INVALID, "unknown_alias"));
     }
 
     private ExcelRow createRow(String customerName, String customerAlias, String pOL, String pOD, String comments, String containerType) {

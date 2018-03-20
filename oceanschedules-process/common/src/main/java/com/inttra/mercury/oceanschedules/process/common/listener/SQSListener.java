@@ -8,7 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Listener Implementation - fetches AWS SQS messages.
@@ -19,10 +19,11 @@ public class SQSListener implements Listener {
     private static final Logger logger = LoggerFactory.getLogger(SQSListener.class);
     private final SQSClient sqs;
     private final int waitTimeSeconds;
-    private final Consumer<List<Message>> taskProcessor;
+    private final Function<List<Message>, Boolean> taskProcessor;
     private final String queueUrl;
     private final int maxNumberOfMessages;
     private volatile boolean interrupted = false;
+    private boolean processed = false;
 
     /**
      * Constructs an SQS Listener
@@ -32,12 +33,12 @@ public class SQSListener implements Listener {
      *                            when 0-short polling, 1-20 long polling
      * @param maxNumberOfMessages maximum number of messages to return
      * @param queueUrl            SQS queue Url
-     * @param dispatcher          process the message
+     * @param taskProcessor       process the message
      * @throws IllegalArgumentException if the specified queueUrl is
      *                                  empty or null
      */
     public SQSListener(SQSClient sqs, int waitTimeSeconds, int maxNumberOfMessages,
-                       String queueUrl, Consumer<List<Message>> taskProcessor) {
+                       String queueUrl, Function<List<Message>, Boolean> taskProcessor) {
         this.sqs = sqs;
         this.waitTimeSeconds = waitTimeSeconds;
         this.taskProcessor = taskProcessor;
@@ -63,9 +64,16 @@ public class SQSListener implements Listener {
         return Thread.currentThread().isInterrupted() || interrupted;
     }
 
+    /**
+     * List of messages will be a single message as per the Yaml
+     * @param messages
+     */
     private void submitMessage(List<Message> messages) {
         if (!messages.isEmpty()) {
-            taskProcessor.accept(messages);
+            processed = taskProcessor.apply(messages);
+            if (processed) {
+                sqs.deleteMessage(this.queueUrl, messages.get(0).getReceiptHandle());
+            }
         }
     }
 
@@ -105,5 +113,4 @@ public class SQSListener implements Listener {
         }
         logger.info("Listener " + getClass().getName() + " has been shut down.");
     }
-
 }

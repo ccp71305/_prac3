@@ -11,9 +11,9 @@ public interface ErrorMessages {
     String CARRIER_SERVICE_INVALID = "Invalid service for carrier.";
     String INTERNAL_ERROR = "Internal error. Contact Service.";
     String CONTAINER_QUANTITY_INVALID = "MQC must be a positive whole non-zero number, and no larger than 4 digits.";
-    String CUSTOMER_ALIAS_IS_REQUIRED = "Customer alias is required.";
+    String CUSTOMER_ALIAS_IS_REQUIRED = "cfast.error.forecast.import.customer.alias.required";
     String CUSTOMER_ALIAS_IS_INVALID = "Account Alias '%s' is invalid.";
-    String CUSTOMER_ALIAS_IN_USE = "Customer Alias is already in use.";
+    String CUSTOMER_ALIAS_IN_USE = "cfast.error.customer.import.alias.inuse";
     String POL_IS_REQUIRED = "Port of Load is required.";
     String POD_IS_REQUIRED = "Port of Discharge is required.";
     String CANT_FIND_POL_BY_UNLOCODE = "Cannot find Port of Load for given location: '%s'";
@@ -31,7 +31,7 @@ public interface ErrorMessages {
     String INVALID_CONTAINER_TYPE = "Invalid container type: %s";
     String CONTRACT_ALREADY_EXISTS = "Contract already exists.";
     String DUPLICATE_CONTRACTS = "Duplicate contracts found on row(s) %s";
-    String DUPLICATE_CUSTOMERS = " Customer Alias must be unique. Duplicate values found on rows %s.";
+    String DUPLICATE_CUSTOMERS = "cfast.error.customer.import.alias.duplicate";
     String CONTROLLING_BRANCH_ALIAS_INVALID = "Controlling Branch Alias is invalid.";
     String PARENT_CUSTOMER_ALIAS_INVALID = "Global Parent Alias is invalid.";
     String INCORRECT_WORKSHEET = "Invalid template.";

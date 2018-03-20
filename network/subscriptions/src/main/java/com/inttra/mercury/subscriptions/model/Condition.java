@@ -1,0 +1,42 @@
+package com.inttra.mercury.subscriptions.model;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.NotEmpty;
+
+import javax.validation.constraints.NotNull;
+import java.util.List;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@DynamoDBDocument
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class Condition {
+
+    @NotNull
+    @DynamoDBTypeConvertedEnum
+    @DynamoDBAttribute
+    private TargetType targetType;
+
+    @NotNull
+    @DynamoDBTypeConvertedEnum
+    @DynamoDBAttribute
+    private Operator operator;
+
+    @NotNull
+    @DynamoDBTypeConvertedEnum
+    @DynamoDBAttribute
+    private ValueType valueType;
+
+
+    @NotEmpty
+    @DynamoDBAttribute(attributeName = "values")
+    private List<String> values;
+
+}

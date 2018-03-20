@@ -16,6 +16,7 @@ import static com.inttra.mercury.cam.CarrierServiceResourceStubs.CMA_PARTICIPANT
 import static com.inttra.mercury.cam.CarrierServiceResourceStubs.MAERSK_PARTICIPANT_ID;
 import static com.inttra.mercury.cam.TestUtil.toJson;
 import static java.util.Arrays.asList;
+import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static java.util.Collections.singletonMap;
 
@@ -33,10 +34,10 @@ public class NetworkParticipantResourceStubs {
 
     public List<StubMapping> getStubMappings() {
 
-        NetworkParticipant inttraParticipant = new NetworkParticipant(INTTRA_ID, CUSTOMER_1_NAME, null, "companyid", GLOBAL_PARTICIPANT_ID);
-        NetworkParticipant jasParticipant = new NetworkParticipant(PARTICIPANT_2_ID, "JAZ", JAS_INTTRA_ID, null, GLOBAL_PARTICIPANT_ID);
-        NetworkParticipant maerskParticipant = new NetworkParticipant(MAERSK_PARTICIPANT_ID, "MAERSK LINE", MAERSK_PARTICIPANT_ID, MAERSK_SCAC, GLOBAL_PARTICIPANT_ID);
-        NetworkParticipant cmaParticipant = new NetworkParticipant(CMA_PARTICIPANT_ID, "CMA CGM", null, null, null);
+        NetworkParticipant inttraParticipant = new NetworkParticipant(INTTRA_ID, CUSTOMER_1_NAME, null, "companyid", GLOBAL_PARTICIPANT_ID, emptyList());
+        NetworkParticipant jasParticipant = new NetworkParticipant(PARTICIPANT_2_ID, "JAZ", JAS_INTTRA_ID, null, GLOBAL_PARTICIPANT_ID, emptyList());
+        NetworkParticipant maerskParticipant = new NetworkParticipant(MAERSK_PARTICIPANT_ID, "MAERSK LINE", MAERSK_PARTICIPANT_ID, MAERSK_SCAC, GLOBAL_PARTICIPANT_ID, emptyList());
+        NetworkParticipant cmaParticipant = new NetworkParticipant(CMA_PARTICIPANT_ID, "CMA CGM", null, null, null, emptyList());
 
         NetworkParticipant globalNetworkParticipant = new NetworkParticipant();
         globalNetworkParticipant.setId(GLOBAL_PARTICIPANT_ID);

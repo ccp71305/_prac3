@@ -70,7 +70,34 @@ public class ValidationError {
   private Integer placeOfDelivery;
 
   @JsonIgnore
+  private String placeOfDischarge;
+
+  @JsonIgnore
+  private String placeOfLoad;
+
+  @JsonIgnore
   private String locationType;
+
+  @JsonIgnore
+  private String locationDateType;
+
+  @JsonIgnore
+  private String datevalue;
+
+  @JsonIgnore
+  private String datevalue1;
+
+  @JsonIgnore
+  private String datevalue2;
+
+  @JsonIgnore
+  private String systemdate;
+
+  @JsonIgnore
+  private String transportsequenceNo;
+
+  @JsonIgnore
+  private String transportstage;
 
   @JsonIgnore
   private String identifierValue;
@@ -169,8 +196,26 @@ public class ValidationError {
                 placeOfReceipt,
                 "PlaceOfDelivery",
                 placeOfDelivery,
+                "placeOfDischarge",
+                placeOfDischarge,
+                "placeOfLoad",
+                placeOfLoad,
                 "rule",
-                rule),
+                rule,
+                "locationDateType",
+                locationDateType,
+                "datevalue",
+                datevalue,
+                "datevalue1",
+                datevalue1,
+                "datevalue2",
+                datevalue2,
+                "systemdate",
+                systemdate,
+                "transportsequenceNo",
+                transportsequenceNo,
+                "transportstage",
+                transportstage),
             context.getLocale());
   }
 }

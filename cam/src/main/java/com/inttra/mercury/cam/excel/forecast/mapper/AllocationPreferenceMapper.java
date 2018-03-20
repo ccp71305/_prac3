@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.excel.ContractNumber;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
@@ -18,6 +19,7 @@ import com.inttra.mercury.cam.forecast.validator.ContractValidator;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_NOT_ACTIVE;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_NUMBER_IS_INVALID;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_RATE_TYPE_PREFERENCE;
@@ -67,7 +69,7 @@ public class AllocationPreferenceMapper {
         List<Result<?>> mappingResults = asList(rateTypeResult, contractNumberResult, carrierParticipantResult, carrierServiceResult);
 
         if (mappingResults.stream().anyMatch(Result::isFailure)) {
-            List<String> errors = mappingResults.stream()
+            List<ErrorString> errors = mappingResults.stream()
                     .flatMap(result -> result.getErrors().stream())
                     .collect(toList());
             return Result.failure(errors);
@@ -95,7 +97,7 @@ public class AllocationPreferenceMapper {
         }
 
         if (!RateType.FAK.name().equals(rateTypeStr) && !RateType.NAC.name().equals(rateTypeStr)) {
-            return Result.failure(String.format(INVALID_RATE_TYPE_PREFERENCE, rateTypeStr));
+            return Result.failure(wrap(INVALID_RATE_TYPE_PREFERENCE, rateTypeStr));
         } else {
             return Result.success(RateType.valueOf(rateTypeStr));
         }
@@ -105,7 +107,7 @@ public class AllocationPreferenceMapper {
         List<CarrierService> services = carrierServiceClient.findServicesBy(carrierParticipant.getId(), null, null, null, serviceStr);
 
         if (services.isEmpty()) {
-            return Result.failure(String.format(SERVICE_DOESNT_BELONG_TO_CARRIER, serviceStr, carrierParticipant.getScacCode()));
+            return Result.failure(wrap(SERVICE_DOESNT_BELONG_TO_CARRIER, serviceStr, carrierParticipant.getScacCode()));
         }
         return Result.success(services.get(0));
     }
@@ -124,18 +126,18 @@ public class AllocationPreferenceMapper {
         try {
             contractNumber = parseContract(contractStr);
         } catch (RuntimeException e) {
-            return Result.failure(String.format(CONTRACT_NUMBER_INVALID, contractStr));
+            return Result.failure(wrap(CONTRACT_NUMBER_INVALID, contractStr));
         }
 
         boolean exists = contractValidator.exists(contractNumber.getNumber(), contractNumber.getEffectiveFrom(), contractNumber.getEffectiveUntil(), user);
         boolean active = contractValidator.isActive(contractNumber.getNumber(), contractNumber.getEffectiveFrom(), contractNumber.getEffectiveUntil(), user);
 
-        List<String> errors = new ArrayList<>();
+        List<ErrorString> errors = new ArrayList<>();
 
         if (!exists) {
-             errors.add(String.format(CONTRACT_NUMBER_IS_INVALID, contractNumber.getNumber()));
+             errors.add(wrap(CONTRACT_NUMBER_IS_INVALID, contractNumber.getNumber()));
         } else if (!active) {
-            errors.add(String.format(CONTRACT_NOT_ACTIVE, contractNumber.getNumber()));
+            errors.add(wrap(CONTRACT_NOT_ACTIVE, contractNumber.getNumber()));
         }
 
         if (errors.isEmpty()) {

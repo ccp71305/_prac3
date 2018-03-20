@@ -2,6 +2,8 @@ package com.inttra.mercury.cam.customer.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
+import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
@@ -24,6 +26,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.excel.ExcelRow.fromWorksheet;
 import static java.util.Collections.singletonList;
 import static java.util.Collections.singletonMap;
@@ -41,11 +44,13 @@ public class CustomerImportService {
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
     private final CustomerRecordMapper customerRecordMapper;
     private final CustomerService customerService;
+    private final ErrorMessagesService errorMessagesService;
 
     @Inject
-    public CustomerImportService(CustomerRecordMapper customerRecordMapper, CustomerService customerService) {
+    public CustomerImportService(CustomerRecordMapper customerRecordMapper, CustomerService customerService, ErrorMessagesService errorMessagesService) {
         this.customerRecordMapper = customerRecordMapper;
         this.customerService = customerService;
+        this.errorMessagesService = errorMessagesService;
     }
 
     public ImportResult importContracts(ExcelWorkbook workbook) {
@@ -144,7 +149,7 @@ public class CustomerImportService {
         customerProcessedRecords.forEach(record -> {
             final String alias = record.getBean().getAlias();
             customerService.getByAlias(alias).ifPresent(existingAlias ->
-                    record.getErrors().add(ErrorMessages.CUSTOMER_ALIAS_IN_USE));
+                    record.getErrors().add(wrap(ErrorMessages.CUSTOMER_ALIAS_IN_USE)));
         });
     }
 
@@ -158,7 +163,7 @@ public class CustomerImportService {
                                 .map(ProcessedRecord::getRowIndex)
                                 .map(Object::toString)
                                 .collect(Collectors.joining(", "));
-                        records.get(0).getErrors().add(String.format(ErrorMessages.DUPLICATE_CUSTOMERS, duplicateRows));
+                        records.get(0).getErrors().add(wrap(ErrorMessages.DUPLICATE_CUSTOMERS, duplicateRows));
                     }
                 });
     }
@@ -168,8 +173,8 @@ public class CustomerImportService {
             Set<ConstraintViolation<Customer>> violations = validator.validate(record.getBean());
             if (violations.isEmpty()) continue;
 
-            List<String> errors = violations.stream()
-                    .map(v -> String.format("%s: %s", v.getPropertyPath().toString(), v.getMessage()))
+            List<ErrorString> errors = violations.stream()
+                    .map(v -> wrap("%s: %s", v.getPropertyPath().toString(), v.getMessage()))
                     .collect(Collectors.toList());
             record.getErrors().addAll(errors);
         }
@@ -184,6 +189,8 @@ public class CustomerImportService {
     private <T> Map<Integer, List<String>> collectRowErrors(List<ProcessedRecord<T>> parsedRecordsList) {
         return parsedRecordsList.stream()
                 .filter(record -> !record.isValid())
-                .collect(toMap(ProcessedRecord::getRowIndex, ProcessedRecord::getErrors));
+                .collect(toMap(ProcessedRecord::getRowIndex, (ProcessedRecord<?> record) -> record.getErrors().stream()
+                        .map(errorMessagesService::formatError)
+                        .collect(toList())));
     }
 }

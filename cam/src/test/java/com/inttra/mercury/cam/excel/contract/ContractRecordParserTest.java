@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.excel.contract;
 
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelDataParseUtil;
@@ -16,6 +17,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ContractRecordParserTest {
@@ -67,7 +69,7 @@ public class ContractRecordParserTest {
         ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
-        assertFailure(processedRecord, String.format(ExcelErrorMessages.CARRIER_SCAC_INVALID, ""));
+        assertFailure(processedRecord, wrap(ExcelErrorMessages.CARRIER_SCAC_INVALID, ""));
     }
 
     @Test
@@ -83,7 +85,7 @@ public class ContractRecordParserTest {
         ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
-        assertFailure(processedRecord, String.format(ExcelErrorMessages.CARRIER_SCAC_INVALID, invalidScacDescription));
+        assertFailure(processedRecord, wrap(ExcelErrorMessages.CARRIER_SCAC_INVALID, invalidScacDescription));
     }
 
     @Test
@@ -98,7 +100,7 @@ public class ContractRecordParserTest {
         ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
-        assertFailure(processedRecord, String.format(ExcelErrorMessages.CONTRACT_NUMBER_INVALID, ""));
+        assertFailure(processedRecord, wrap(ExcelErrorMessages.CONTRACT_NUMBER_INVALID, ""));
     }
 
     @Test
@@ -116,8 +118,8 @@ public class ContractRecordParserTest {
 
         //then
         assertFailure(processedRecord,
-                String.format(ExcelErrorMessages.CARRIER_SCAC_INVALID, ""),
-                String.format(ExcelErrorMessages.CONTRACT_NUMBER_INVALID, contractNumber));
+                wrap(ExcelErrorMessages.CARRIER_SCAC_INVALID, ""),
+                wrap(ExcelErrorMessages.CONTRACT_NUMBER_INVALID, contractNumber));
     }
 
     @Test
@@ -130,7 +132,7 @@ public class ContractRecordParserTest {
         ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
-        assertFailure(processedRecord, ExcelErrorMessages.NO_TERMS);
+        assertFailure(processedRecord, wrap(ExcelErrorMessages.NO_TERMS));
     }
 
     @Test
@@ -149,8 +151,8 @@ public class ContractRecordParserTest {
 
         //then
         assertFailure(processedRecord,
-                String.format(ExcelErrorMessages.EFFECTIVE_FROM_INVALID, effectiveFrom),
-                String.format(ExcelErrorMessages.EFFECTIVE_UNTIL_INVALID, effectiveUntil));
+                wrap(ExcelErrorMessages.EFFECTIVE_FROM_INVALID, effectiveFrom),
+                wrap(ExcelErrorMessages.EFFECTIVE_UNTIL_INVALID, effectiveUntil));
     }
 
     @Test
@@ -189,7 +191,7 @@ public class ContractRecordParserTest {
         ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
-        assertFailure(processedRecord, ExcelErrorMessages.NO_ACCOUNT_ALIAS);
+        assertFailure(processedRecord, wrap(ExcelErrorMessages.NO_ACCOUNT_ALIAS));
     }
 
     @Test
@@ -203,7 +205,7 @@ public class ContractRecordParserTest {
         ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
-        assertFailure(processedRecord, ErrorMessages.CONTAINER_QUANTITY_INVALID);
+        assertFailure(processedRecord, wrap(ErrorMessages.CONTAINER_QUANTITY_INVALID));
     }
 
     @Test
@@ -217,7 +219,7 @@ public class ContractRecordParserTest {
         ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 
         //then
-        assertFailure(processedRecord, ErrorMessages.CONTAINER_QUANTITY_INVALID);
+        assertFailure(processedRecord, wrap(ErrorMessages.CONTAINER_QUANTITY_INVALID));
     }
 
     @Test
@@ -263,7 +265,7 @@ public class ContractRecordParserTest {
         return Arrays.asList(rateType, mqc, accountAlias);
     }
 
-    private void assertFailure(ProcessedRecord<ContractExcelRecord> processedRecord, String... expectedErrors) {
+    private void assertFailure(ProcessedRecord<ContractExcelRecord> processedRecord, ErrorString... expectedErrors) {
         assertThat(processedRecord.getRowIndex()).isEqualTo(rowIndex);
         assertThat(processedRecord.getErrors()).containsExactly(expectedErrors);
     }

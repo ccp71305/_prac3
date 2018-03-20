@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.List;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CANT_FIND_POD_BY_UNLOCODE;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CANT_FIND_POL_BY_UNLOCODE;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CUSTOMER_ALIAS_IS_INVALID;
@@ -78,7 +79,7 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         details.setComments(row.getColumnValue(ExcelColumn.COMMENTS));
 
         if (portOfDischargeResult.get().getLocationId() == portOfLoadResult.get().getLocationId()) {
-            return Result.failure(SAME_POL_AND_POD);
+            return Result.failure(wrap(SAME_POL_AND_POD));
         }
 
         return Result.success(details);
@@ -88,7 +89,7 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         String unlocCode = row.getColumnValue(ExcelColumn.PORT_OF_LOAD);
 
         if (isBlank(unlocCode)) {
-            return Result.failure(ErrorMessages.POL_IS_REQUIRED);
+            return Result.failure(wrap(ErrorMessages.POL_IS_REQUIRED));
         }
 
         Optional<Geography> portLocation = geographyClient.getByUnlocCode(unlocCode);
@@ -98,13 +99,13 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         if (portLocation.isPresent()) {
             boolean seaPort = portValidator.isSeaPort(portLocation.get());
             if (!seaPort) {
-                result = Result.failure(POL_IS_NOT_SEAPORT);
+                result = Result.failure(wrap(POL_IS_NOT_SEAPORT));
             } else {
                 result = Result.success(new Seaport(portLocation.get().getLocationId()));
             }
 
         } else {
-            result = Result.failure(String.format(CANT_FIND_POL_BY_UNLOCODE, unlocCode));
+            result = Result.failure(wrap(CANT_FIND_POL_BY_UNLOCODE, unlocCode));
         }
 
         return result;
@@ -114,7 +115,7 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         String unlocCode = row.getColumnValue(ExcelColumn.PORT_OF_DISCHARGE);
 
         if (isBlank(unlocCode)) {
-            return Result.failure(ErrorMessages.POD_IS_REQUIRED);
+            return Result.failure(wrap(ErrorMessages.POD_IS_REQUIRED));
         }
 
         Optional<Geography> portLocation = geographyClient.getByUnlocCode(unlocCode);
@@ -124,13 +125,13 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         if (portLocation.isPresent()) {
             boolean seaPort = portValidator.isSeaPort(portLocation.get());
             if (!seaPort) {
-                result = Result.failure(POD_IS_NOT_SEAPORT);
+                result = Result.failure(wrap(POD_IS_NOT_SEAPORT));
             } else {
                 result = Result.success(new Seaport(portLocation.get().getLocationId()));
             }
 
         } else {
-            result = Result.failure(String.format(CANT_FIND_POD_BY_UNLOCODE, unlocCode));
+            result = Result.failure(wrap(CANT_FIND_POD_BY_UNLOCODE, unlocCode));
         }
 
         return result;
@@ -139,7 +140,7 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
     private Result<String> getCustomerParticipantKey(ExcelRow row, User user) {
         String customerAlias = row.getColumnValue(ExcelColumn.CUSTOMER_ALIAS);
         if (isBlank(customerAlias)) {
-            return Result.failure(ErrorMessages.CUSTOMER_ALIAS_IS_REQUIRED);
+            return Result.failure(wrap(ErrorMessages.CUSTOMER_ALIAS_IS_REQUIRED));
         }
 
         try {
@@ -151,7 +152,7 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         } catch (Exception e) {
             log.error(e.getMessage(), e);
         }
-        return Result.failure(String.format(CUSTOMER_ALIAS_IS_INVALID, customerAlias));
+        return Result.failure(wrap(CUSTOMER_ALIAS_IS_INVALID, customerAlias));
     }
 
     private Result<String> getContainerType(ExcelRow row) {
@@ -159,7 +160,7 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         try {
             return Result.success(ExcelDataParseUtil.parseContainerTypeCode(containerTypeRawStr));
         } catch (RuntimeException e) {
-            return Result.failure(String.format(INVALID_CONTAINER_TYPE, containerTypeRawStr == null ? "" : containerTypeRawStr));
+            return Result.failure(wrap(INVALID_CONTAINER_TYPE, containerTypeRawStr == null ? "" : containerTypeRawStr));
         }
     }
 }

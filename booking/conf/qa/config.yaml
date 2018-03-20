@@ -37,7 +37,7 @@ jerseyClient:
 
 serviceDefinitions:
   - name: auth
-    uri: https://api-beta.inttra.com
+    uri: https://api-beta.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: booking_app
     clientSecret: ${awsps:/inttra2/qa/booking/mercuryservices/authclientsecret}
@@ -106,3 +106,8 @@ elasticsearchConfig:
 
 # uncomment to enable the Swagger UI for this environment
 #enableSwaggerUI: true
+
+appianWayConfig:
+  s3WorkSpaceLocation: inttra2-qa-workspace
+  transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_transformer_inbound
+

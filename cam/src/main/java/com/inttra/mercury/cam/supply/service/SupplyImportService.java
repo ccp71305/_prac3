@@ -3,6 +3,8 @@ package com.inttra.mercury.cam.supply.service;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
+import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
@@ -17,6 +19,7 @@ import com.inttra.mercury.cam.supply.model.MultiSupply;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.cam.excel.ExcelRow.fromWorksheet;
 import static java.util.stream.Collectors.toList;
@@ -28,11 +31,13 @@ public class SupplyImportService {
     private final SupplyRecordParser supplyRecordParser = new SupplyRecordParser();
     private final ExcelRowToSupplyMapper rowToSupplyMapper;
     private final SupplyService supplyService;
+    private final ErrorMessagesService errorMessagesService;
 
     @Inject
-    public SupplyImportService(ExcelRowToSupplyMapper rowToSupplyMapper, SupplyService supplyService) {
+    public SupplyImportService(ExcelRowToSupplyMapper rowToSupplyMapper, SupplyService supplyService, ErrorMessagesService errorMessagesService) {
         this.rowToSupplyMapper = rowToSupplyMapper;
         this.supplyService = supplyService;
+        this.errorMessagesService = errorMessagesService;
     }
 
     public ImportResult importSupplies(ExcelWorkbook workbook, User user) {
@@ -81,7 +86,9 @@ public class SupplyImportService {
             try {
                 supplyService.save(record.getBean());
             } catch (ValidationException v) {
-                record.getErrors().addAll(v.getErrors());
+                record.getErrors().addAll(v.getErrors().stream()
+                        .map(ErrorString::wrap)
+                        .collect(Collectors.toList()));
             }
         });
         rowErrors = collectRowErrors(convertedMultiSupplies);
@@ -91,6 +98,8 @@ public class SupplyImportService {
     private <T> Map<Integer, List<String>> collectRowErrors(List<ProcessedRecord<T>> parsedRecordsList) {
         return parsedRecordsList.stream()
                 .filter(record -> !record.isValid())
-                .collect(toMap(ProcessedRecord::getRowIndex, ProcessedRecord::getErrors));
+                .collect(toMap(ProcessedRecord::getRowIndex, (ProcessedRecord<?> record) -> record.getErrors().stream()
+                        .map(errorMessagesService::formatError)
+                        .collect(toList())));
     }
 }

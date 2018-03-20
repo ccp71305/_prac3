@@ -17,6 +17,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 import java.util.Collections;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
@@ -108,8 +109,8 @@ public class CustomerRecordMapperTest {
         //then
         assertThat(customerProcessedRecord.getRowIndex()).isOne();
         assertThat(customerProcessedRecord.getErrors()).containsOnly(
-                "Controlling Branch Alias is invalid.",
-                "Global Parent Alias is invalid."
+                wrap("Controlling Branch Alias is invalid."),
+                wrap("Global Parent Alias is invalid.")
         );
     }
 

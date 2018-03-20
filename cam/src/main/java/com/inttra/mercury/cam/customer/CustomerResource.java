@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.core.exceptions.NoInttraPrincipalInContextExceptio
 import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.Bucket;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
+import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.model.CustomerAssociations;
 import com.inttra.mercury.cam.customer.model.CustomerGrouping;
@@ -58,12 +59,14 @@ public class CustomerResource {
     private final CustomerService customerService;
     private final CustomerSearchService customerSearchService;
     private final CustomerImportService customerImportService;
+    private final ErrorMessagesService errorMessagesService;
 
     @Inject
-    public CustomerResource(CustomerService customerService, CustomerSearchService customerSearchService, CustomerImportService customerImportService) {
+    public CustomerResource(CustomerService customerService, CustomerSearchService customerSearchService, CustomerImportService customerImportService, ErrorMessagesService errorMessagesService) {
         this.customerService = customerService;
         this.customerSearchService = customerSearchService;
         this.customerImportService = customerImportService;
+        this.errorMessagesService = errorMessagesService;
     }
 
     @POST

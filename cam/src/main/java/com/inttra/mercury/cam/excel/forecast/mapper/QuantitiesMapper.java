@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.excel.forecast.mapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.excel.forecast.ExcelColumn;
@@ -14,6 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTAINER_QUANTITY_INVALID;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.NO_CONTAINERS_SCHEDULED;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED;
@@ -33,7 +35,7 @@ public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
 
     @Override
     public Result<List<WeeklyQuantity>> map(ExcelRow row, ExcelRow headers, User user) {
-        Set<String> errors = new HashSet<>();
+        Set<ErrorString> errors = new HashSet<>();
         List<WeeklyQuantity> weeklyQuantities = new ArrayList<>();
 
         for (int i = ExcelColumn.WEEK_YEAR_QUANTITY; i < row.getCells().size(); i++) {
@@ -52,7 +54,7 @@ public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
                     weeklyQuantities.add(new WeeklyQuantity(yearAndWeek.toInt(), quantityResult.get()));
                 }
             } catch (RuntimeException e) {
-                errors.add(String.format(WEEK_YEAR_HEADER_INVALID, weekYearStr));
+                errors.add(wrap(WEEK_YEAR_HEADER_INVALID, weekYearStr));
             }
         }
 
@@ -67,15 +69,15 @@ public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
         boolean noQuantitiesPresent = weeklyQuantities.isEmpty();
 
         if (outOfRangeQuanity) {
-            errors.add(CONTAINER_QUANTITY_INVALID);
+            errors.add(wrap(CONTAINER_QUANTITY_INVALID));
         }
 
         if (noQuantitiesPresent) {
-            errors.add(NO_CONTAINERS_SCHEDULED);
+            errors.add(wrap(NO_CONTAINERS_SCHEDULED));
         }
 
         if (invalidPreiods) {
-            errors.add(QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED);
+            errors.add(wrap(QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED));
         }
 
         if (errors.isEmpty()) {
@@ -94,7 +96,7 @@ public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
         try {
             quantity = Integer.valueOf(quantityStr);
         } catch (NumberFormatException e) {
-            return Result.failure(CONTAINER_QUANTITY_INVALID);
+            return Result.failure(wrap(CONTAINER_QUANTITY_INVALID));
         }
         return Result.success(quantity);
     }

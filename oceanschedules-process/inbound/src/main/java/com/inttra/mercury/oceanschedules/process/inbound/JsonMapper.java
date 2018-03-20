@@ -1,20 +1,19 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
-import com.google.inject.Injector;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
+import com.inttra.mercury.oceanschedules.process.inbound.util.MessageType;
+
 import static com.inttra.mercury.oceanschedules.process.inbound.CanonicalScheduleEnricher.enrichCanonicalSchedule;
-import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.EdifactCanonicalPredicates.buildCanonicalScheduleValidator;
-import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.EdifactPortPredicates.buildPortValidator;
-import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.filterSchedules.filterCanonicalSchedules;
+import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.CanonicalPredicates.buildCanonicalScheduleValidator;
+import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.PortPredicates.buildPortValidator;
+import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.FilterSchedules.filterCanonicalSchedules;
 
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -26,27 +25,29 @@ import java.util.function.Predicate;
 @Singleton
 public class JsonMapper {
 
-    protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-            .configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
-
-    private final EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver;
+    private final CanonicalScheduleResolver canonicalScheduleResolver;
+    private final EdifactMapper edifactMapper;
+    private final Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalScheduleValidator();
+    private final Predicate<Port> portPredicate = buildPortValidator();
 
     @Inject
-    public JsonMapper(EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver) {
-        this.edifactCanonicalScheduleResolver = edifactCanonicalScheduleResolver;
+    public JsonMapper(CanonicalScheduleResolver canonicalScheduleResolver, EdifactMapper edifactMapper) {
+        this.canonicalScheduleResolver = canonicalScheduleResolver;
+        this.edifactMapper = edifactMapper;
     }
 
-    public List<CanonicalSchedule> getCanonicalObject(String responseString) throws IOException {
+    public List<CanonicalSchedule> getCanonicalObject(String responseString, String envelopeCode) throws IOException, IllegalAccessException, InvocationTargetException {
         if (responseString != null) {
-            CanonicalScheduleWrapper canonicalScheduleWrapper = OBJECT_MAPPER.readValue(responseString, CanonicalScheduleWrapper.class);
-            Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalScheduleValidator();
-            Predicate<Port> portPredicate = buildPortValidator();
-            List<CanonicalSchedule> canonicalSchedules = canonicalScheduleWrapper.getSchedule();
-            canonicalSchedules.forEach(edifactCanonicalScheduleResolver.resolveCanonicalSchedule());
-            canonicalSchedules = filterCanonicalSchedules(canonicalSchedules, canonicalSchedulePredicate, portPredicate);
-            canonicalSchedules.forEach(enrichCanonicalSchedule());
-            return canonicalSchedules;
+            List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
+            if (MessageType.EDIFACT.getAttribute().equalsIgnoreCase(envelopeCode)) {
+                canonicalSchedules = edifactMapper.getCanonicalObject(responseString);
+            }
+            if (canonicalSchedules != null) {
+                canonicalSchedules.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
+                canonicalSchedules = filterCanonicalSchedules(canonicalSchedules, canonicalSchedulePredicate, portPredicate);
+                canonicalSchedules.forEach(enrichCanonicalSchedule());
+                return canonicalSchedules;
+            }
         }
         return null;
     }

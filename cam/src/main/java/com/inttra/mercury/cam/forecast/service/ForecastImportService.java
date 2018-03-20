@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.forecast.service;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
@@ -32,14 +33,16 @@ public class ForecastImportService {
     private final MultiForecastMapper multiForecastMapper;
     private final NetworkParticipantServiceClient networkParticipantClient;
     private final ForecastPersistenceHelper persistenceHelper;
+    private final ErrorMessagesService errorMessagesService;
 
     @Inject
     public ForecastImportService(ForecastPersistenceHelper persistenceHelper,
                                  MultiForecastMapper multiForecastMapper,
-                                 NetworkParticipantServiceClient networkParticipantClient) {
+                                 NetworkParticipantServiceClient networkParticipantClient, ErrorMessagesService errorMessagesService) {
         this.multiForecastMapper = multiForecastMapper;
         this.networkParticipantClient = networkParticipantClient;
         this.persistenceHelper = persistenceHelper;
+        this.errorMessagesService = errorMessagesService;
     }
 
     public ImportResult importForecasts(ExcelWorkbook workbook, User user) {
@@ -86,7 +89,9 @@ public class ForecastImportService {
     private Map<Integer, List<String>> collectProcessingErrors(List<ProcessedRecord<MultiForecast>> processedMultiforecasts) {
         return processedMultiforecasts.stream()
                 .filter(it -> !it.isValid())
-                .collect(toMap(ProcessedRecord::getRowIndex, ProcessedRecord::getErrors));
+                .collect(toMap(ProcessedRecord::getRowIndex, (ProcessedRecord<?> record) -> record.getErrors().stream()
+                .map(errorMessagesService::formatError)
+                .collect(toList())));
     }
 
 

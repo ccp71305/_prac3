@@ -31,7 +31,7 @@ public class ContainerTypeDaoTest {
 
     @Test
     public void getAllContainerTypes() throws Exception {
-        Assert.assertEquals(3010, persistenceLayer.getContainerTypes(null, null, null, null, false, null).size());
+        Assert.assertEquals(3010, persistenceLayer.getContainerTypes(null, null, null, null, false).size());
     }
 
 }

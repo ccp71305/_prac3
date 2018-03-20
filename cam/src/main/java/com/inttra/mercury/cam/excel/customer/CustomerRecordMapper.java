@@ -6,6 +6,7 @@ import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.model.Alias;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -16,6 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 
 @Singleton
 public class CustomerRecordMapper {
@@ -33,7 +36,7 @@ public class CustomerRecordMapper {
     }
 
     public ProcessedRecord<Customer> mapRecord(ProcessedRecord<CustomerExcelRow> customerRecord, Set<String> parentCustomerAliases) {
-        List<String> errors = new ArrayList<>();
+        List<ErrorString> errors = new ArrayList<>();
         CustomerExcelRow customerExcelRow = customerRecord.getBean();
         Address address = Address.builder()
                 .city(customerExcelRow.getCity())
@@ -65,24 +68,24 @@ public class CustomerRecordMapper {
                     String parentCustomerKey = parentCustomer.getCustomerKey();
                     customer.setParentCustomerKey(parentCustomerKey);
                 } else {
-                    errors.add(ErrorMessages.PARENT_CUSTOMER_ALIAS_INVALID);
+                    errors.add(wrap(ErrorMessages.PARENT_CUSTOMER_ALIAS_INVALID));
                 }
             } else if (!parentCustomerAliases.contains(parentAlias)) {
-                errors.add(ErrorMessages.PARENT_CUSTOMER_ALIAS_INVALID);
+                errors.add(wrap(ErrorMessages.PARENT_CUSTOMER_ALIAS_INVALID));
             }
         }
 
         return new ProcessedRecord<>(customerRecord.getRowIndex(), customer, errors);
     }
 
-    private Optional<Integer> resolveControllingBranchAlias(String controllingBranchAlias, List<String> errors) {
+    private Optional<Integer> resolveControllingBranchAlias(String controllingBranchAlias, List<ErrorString> errors) {
         final int globalParticipantId = companyToParticipantResolver.getGlobalParticipantId(inttraSecurityContext.getCompanyId());
         Optional<Alias> aliasOptional = participantServiceClient.findAlias(controllingBranchAlias, globalParticipantId);
         if (aliasOptional.isPresent()) {
             Alias alias = aliasOptional.get();
             return Optional.of(alias.getRefId());
         } else {
-            errors.add(ErrorMessages.CONTROLLING_BRANCH_ALIAS_INVALID);
+            errors.add(wrap(ErrorMessages.CONTROLLING_BRANCH_ALIAS_INVALID));
             return Optional.empty();
         }
     }

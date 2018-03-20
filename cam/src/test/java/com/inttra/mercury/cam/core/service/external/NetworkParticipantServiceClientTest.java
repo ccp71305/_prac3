@@ -19,6 +19,7 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MediaType;
+import java.util.Collections;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -136,7 +137,7 @@ public class NetworkParticipantServiceClientTest {
     }
 
     private NetworkParticipant createNetworkParticipant(final int id) {
-        return new NetworkParticipant(id, "NP" + id, id, null, 0);
+        return new NetworkParticipant(id, "NP" + id, id, null, 0, Collections.emptyList());
     }
 
     private void initJerseyMocks() {

@@ -1,17 +1,13 @@
 package com.inttra.mercury.booking.outbound.services;
 
-import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
-import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
 import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
@@ -20,9 +16,7 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.Optional;
 import org.junit.Assert;
 import org.mockito.Mockito;
-import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
-import static org.testng.Assert.*;
 
 public class EnrichmentServiceTest {
 
@@ -82,7 +76,7 @@ public class EnrichmentServiceTest {
       LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
 
       EnrichmentService enrichmentService = new EnrichmentService(locationEnrichment,partyEnrichment);
-      enrichmentService.contractEnrichment(contract, enrichedAttributes);
+      enrichmentService.contractEnrichment(contract, enrichedAttributes,Integer.valueOf(carrierID));
 
       Assert.assertNotNull(contract);
       Assert.assertNotNull(contract.getTransactionLocations());

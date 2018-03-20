@@ -21,6 +21,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static java.util.Arrays.asList;
+import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static java.util.Collections.singletonMap;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -111,7 +112,7 @@ public class BookingNoticeMapperTest {
     }
 
     private void initNetworkParticipantClientMock() {
-        NetworkParticipant maerskParticipant = new NetworkParticipant(1, "Maersk", CARRIER_COMPANY_ID, MAERSK_SCAC, 1);
+        NetworkParticipant maerskParticipant = new NetworkParticipant(1, "Maersk", CARRIER_COMPANY_ID, MAERSK_SCAC, 1, emptyList());
         given(networkParticipantClientMock.getNetworkParticipantByInttraCompanyId(eq(CARRIER_COMPANY_ID))).willReturn(Optional.of(maerskParticipant));
     }
 
@@ -136,6 +137,6 @@ public class BookingNoticeMapperTest {
     }
 
     private NetworkParticipant createParticipant(int id, int parentId, int inttraId) {
-        return new NetworkParticipant(id, "", inttraId, "", parentId);
+        return new NetworkParticipant(id, "", inttraId, "", parentId, emptyList());
     }
 }

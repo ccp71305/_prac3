@@ -381,11 +381,12 @@
     "startLocation": {
       "locationDate": {
         "dateValue": "20180104",
-        "dateFormat": "CCYYMMDDHHMMSS",
+        "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedDepartureDate"
       },
       "identifierType": "UNLOC",
       "identifierValue": "IDENTIFIERVALUE_i5mq4Y2ZL",
+      "locationType": "PlaceOfLoad",
       "city": "CITY_W3dMJ80m0",
       "subdivision": "SUBDIVISION_7O5z9p",
       "country": {
@@ -398,11 +399,12 @@
     "endLocation": {
       "locationDate": {
         "dateValue": "20180104",
-        "dateFormat": "CCYYMMDDHHMMSS",
+        "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedDepartureDate"
       },
       "identifierType": "UNLOC",
       "identifierValue": "IDENTIFIERVALUE_DFDpXp5L",
+      "locationType": "PlaceOfDischarge",
       "city": "CITY_VvkVb",
       "subdivision": "SUBDIVISION_ZVtrn",
       "country": {
@@ -435,6 +437,7 @@
       },
       "identifierType": "UNLOC",
       "identifierValue": "IDENTIFIERVALUE_vvYEelD2",
+      "locationType": "PlaceOfLoad",
       "city": "CITY_7SLyH1S2U",
       "subdivision": "SUBDIVISION_LoMMJz",
       "country": {
@@ -447,11 +450,12 @@
     "endLocation": {
       "locationDate": {
         "dateValue": "20180104",
-        "dateFormat": "CCYYMMDDHHMMSS",
+        "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedDepartureDate"
       },
       "identifierType": "UNLOC",
       "identifierValue": "IDENTIFIERVALUE_eKMhUR",
+      "locationType": "PlaceOfDischarge",
       "city": "CITY_yOUGOJC",
       "subdivision": "SUBDIVISION_7hzMH4",
       "country": {
@@ -483,7 +487,7 @@
         },
         "goodsReferences": [{
           "type": "ExportLicenseNumber",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "value": "VALUE_aY2lPWm",
           "issueDate": "ISSUEDATE_HGPYwM5Z",
           "expiryDate": "EXPIRYDATE_1t4ELmUR"
@@ -562,7 +566,7 @@
           "expiryDate": "EXPIRYDATE_aqMIqOkP3"
         }, {
           "type": "VehicleIdentificationNumber",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "value": "VALUE_PHcOt",
           "issueDate": "ISSUEDATE_jjGF9",
           "expiryDate": "EXPIRYDATE_mBa5Mr"
@@ -707,11 +711,11 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "RequestedEmptyPickUpDate"
         }, {
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "EmptyPositioningDate"
         }
         ]
@@ -756,11 +760,11 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "RequestedPositionDateAtStopOff"
         }, {
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "EmptyPositioningDate"
         }
         ]
@@ -912,7 +916,7 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMMSS",
+          "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "EmptyPositioningDate"
         }, {
           "dateValue": "20180104",

@@ -383,6 +383,10 @@ public class Booking {
 		}
 		return null;
 	}
+
+	public String calcLegSequenceNumber() {
+		return calcMainCarriageTransportLeg().map(TransportLeg::getConveyanceNumber).orElse(null);
+        }
 	
 	public String calcContractNumber() {
 		return calcLastReferenceValue(x -> BCReferenceType.ContractNumber.toString().equals(x.calcReferenceType()) || 

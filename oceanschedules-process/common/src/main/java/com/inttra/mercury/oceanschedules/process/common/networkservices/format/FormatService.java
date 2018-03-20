@@ -3,8 +3,8 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices.format;
 
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 
-public interface FormatService {
-    String PATH_KEY = "formatServicePath";
+import java.util.Optional;
 
-    Format findFormat(String id);
+public interface FormatService {
+    Optional<Format> findFormat(String id);
 }

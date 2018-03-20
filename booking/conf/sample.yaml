@@ -39,7 +39,7 @@ jerseyClient:
 
 serviceDefinitions:
   - name: auth
-    uri: http://localhost:8095
+    uri: http://localhost:8095/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: booking_app
     clientSecret: UltraSecretKey
@@ -89,3 +89,13 @@ elasticsearchConfig:
 
 # uncomment to enable the Swagger UI for this environment
 #enableSwaggerUI: true
+
+appianWayConfig:
+  # set workspace bucket
+  s3WorkSpaceLocation: #inttra-int-workspace
+  # set transformer lookup sqs
+  #transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_transformer_inbound
+  # set inbound edi sqs
+  #inQueueUrl: #https://
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 1

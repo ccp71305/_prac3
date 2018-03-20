@@ -30,6 +30,8 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @JsonProperty("txTrackingElasticSearch")
     private TxTrackingESConfiguration txTrackingElasticSearch;
 
+    private String dynamoDBPrefix;
+
     @JsonProperty("txTrackingElasticSearch")
     public TxTrackingESConfiguration getTxTrackingElasticSearch() {
         return txTrackingElasticSearch;
@@ -57,6 +59,14 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     
     public String getPassword() {
     	return getTxTrackingElasticSearch().getPassword();
+    }
+
+    public String getDynamoDBPrefix() {
+        return dynamoDBPrefix;
+    }
+
+    public void setDynamoDBPrefix(String dynamoDBPrefix) {
+        this.dynamoDBPrefix = dynamoDBPrefix;
     }
 
 }

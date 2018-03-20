@@ -152,22 +152,24 @@
 <div id = "chatBotContainer" />
 <script src = "https://cs91.force.com/lightning/lightning.out.js"> </script>
 <script type = "text/javascript">
-$Lightning.use("nfchat:Chat",
-    function() {
-        $Lightning.createComponent(
-            "nfchat:ChatBot", {
-                "bot": "INTTRA",
-                "botName": "Mira - INTTRA Virtual Assistant",
-                "enableProactive": false
-            },
-            "chatBotContainer",
-            function(cmp) {
-                console.log('chat uploaded');
-            }
-        );
-    },
-    'https://halfdata-inttrachatbotdev.cs91.force.com/ChatBotDev'
-); </script>
+    $Lightning.use("nfchat:Chat",
+        function() {
+            $Lightning.createComponent(
+                "nfchat:ChatBot", {
+                    "bot": "INTTRA",
+                    "botName":"Mira - INTTRA Virtual Assistant",
+                    "botImagePath": "https://halfdata-inttrachatbotdev.cs91.force.com/ChatBotDev/resource/chatbot_avatar",
+                    "liveAgentImagePath": "https://halfdata-inttrachatbotdev.cs91.force.com/ChatBotDev/resource/chatbot_avatar_live_agent",
+                    "enableProactive": false,
+                    "LightningOutStaticResource":"https://halfdata-inttrachatbotdev.cs91.force.com/ChatBotDev/resource/chatbot_css?rnd="+Date.now(),
+                },
+                "chatBotContainer",
+                function(cmp) {console.log('chat uploaded');}
+            );
+        },
+        'https://halfdata-inttrachatbotdev.cs91.force.com/ChatBotDev'
+    );
+</script>
 
 
 <div style="text-align:center; width:400px; margin:0 auto; font-size:11px">

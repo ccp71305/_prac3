@@ -21,9 +21,9 @@ logging:
       level: INFO
 
 securityResources:
-  oauthTokenValidationUri: https://api-alpha.inttra.com/network/auth/validate
-  userInfoUri: https://api-alpha.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://api-alpha.inttra.com/network/auth/principal
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
 jerseyClient:
   minThreads: 32
@@ -52,6 +52,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com
   - name: country
     uri: https://api-alpha.inttra.com/network/reference/country
+  - name: format
+    uri: https://api-alpha.inttra.com/network/message/format
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
@@ -72,7 +74,7 @@ metrics:
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
 
-inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/pritesh_dev_sqs_ce_inbound_pu
+inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate
 waitTimeSeconds: 20
 maxNumberOfMessages: 1
 

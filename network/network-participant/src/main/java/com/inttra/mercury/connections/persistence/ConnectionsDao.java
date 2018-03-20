@@ -27,7 +27,7 @@ public class ConnectionsDao {
                 criteria.getConnectionType().name().toLowerCase(),
                 criteria.getModuleType().name(),
                 namePattern,
-                criteria.isOnlyGlobalCustomers());
+                criteria.isOnlyGlobalCompanies());
     }
 
     public void insert(ConnectionDetails connectionDetails) {

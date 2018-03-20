@@ -16,11 +16,13 @@ import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
-import com.inttra.mercury.booking.dao.CarrierRuleDao;
+
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.model.CarrierRule;
+import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 
@@ -41,6 +43,8 @@ public class ValidationPlanFactory {
 
 	private static final ConcurrentMap<String, ValidationRule> optionalValidationRuleCache = new ConcurrentHashMap<String, ValidationRule>();
 
+	private RequestLegValidations requestLegValidations;
+
 	@Inject
 	public ValidationPlanFactory(
 			CarrierValidations carrierValidations,
@@ -48,13 +52,15 @@ public class ValidationPlanFactory {
 			PartyValidations partyValidations,
 			HeaderLocationValidations headerLocationValidations,
 			OptionalValidations optionalValidations,
-			CarrierRuleDao carrierRuleDao) {
+			CarrierRuleDao carrierRuleDao,
+			RequestLegValidations requestLegValidations) {
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
 		this.partyValidations = partyValidations;
 		this.headerLocationValidations = headerLocationValidations;
 		this.optionalValidations = optionalValidations;
 		this.carrierRuleDao = carrierRuleDao;
+		this.requestLegValidations = requestLegValidations;
 	}
 
 	public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -76,6 +82,7 @@ public class ValidationPlanFactory {
 			rules.add(partyValidations::checkShipperFreightForwarderExists);
 			rules.add(partyValidations::checkShipperFreightForwarderPartyId);
 			rules.add(partyValidations::checkParties);
+			rules.add(requestLegValidations::executeRequestLegRules);
 
 		}
 
@@ -98,7 +105,16 @@ public class ValidationPlanFactory {
 
 		return new ValidationPlan(rules);
 	}
-	
+
+    //added separate validation plan for decline
+	public ValidationPlan declineValidationPlan(DeclineMessage declineMessage, ValidationContext validationContext)	{
+		List<ValidationRule> rules = new ArrayList<>();
+		rules.add(ValidationSupport::mustBeJsr303Valid);
+
+		//TODO Business Rules
+		return new ValidationPlan(rules);
+	}
+
 	void addCarrierRules(List<ValidationRule> rules, ValidationContext context) {
 		Party carrier = context.getCarrier();
 		if (carrier.getPartyId()!=null) {

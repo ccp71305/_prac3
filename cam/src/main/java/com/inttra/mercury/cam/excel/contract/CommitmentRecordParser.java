@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.excel.contract;
 
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.excel.ExcelDataParseUtil;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.excel.ExcelRow;
@@ -12,10 +13,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
+
 public class CommitmentRecordParser {
     private static final String ACCOUNT_ALIASES_DELIMITER = "\\s*~\\s*";
 
-    public List<CommitmentExcelRecord> parseCommitments(ExcelRow excelRow, List<String> errors) {
+    public List<CommitmentExcelRecord> parseCommitments(ExcelRow excelRow, List<ErrorString> errors) {
         List<CommitmentExcelRecord> commitments = new ArrayList<>();
         for (int i = ContractExcelRecord.Column.CONTRACT_MQC + 1; i < excelRow.getCells().size(); i = i + 3) {
             String rateTypeRaw = excelRow.getColumnValue(i + CommitmentExcelRecord.Column.RATE_TYPE);
@@ -27,16 +30,16 @@ public class CommitmentRecordParser {
                 commitments.add(commitment);
             }
         }
-        if (commitments.isEmpty()) errors.add(ExcelErrorMessages.NO_TERMS);
+        if (commitments.isEmpty()) errors.add(wrap(ExcelErrorMessages.NO_TERMS));
         return commitments;
     }
 
-    private CommitmentExcelRecord parseCommitment(String rateTypeRaw, String mqcRaw, String accountAliasesRaw, List<String> errors) {
+    private CommitmentExcelRecord parseCommitment(String rateTypeRaw, String mqcRaw, String accountAliasesRaw, List<ErrorString> errors) {
         CommitmentExcelRecord term = new CommitmentExcelRecord();
 
         Optional<RateType> rateType = ExcelDataParseUtil.getRateType(rateTypeRaw);
         if (!rateType.isPresent()) {
-            errors.add(ExcelErrorMessages.RATE_TYPE_INVALID);
+            errors.add(wrap(ExcelErrorMessages.RATE_TYPE_INVALID));
         }
         rateType.ifPresent(term::setRateType);
 
@@ -45,7 +48,7 @@ public class CommitmentRecordParser {
 
         term.setAccountAliases(parseAliases(accountAliasesRaw));
         if (term.getAccountAliases().isEmpty() && rateType.orElse(RateType.FAK) == RateType.NAC) {
-            errors.add(ExcelErrorMessages.NO_ACCOUNT_ALIAS);
+            errors.add(wrap(ExcelErrorMessages.NO_ACCOUNT_ALIAS));
         }
 
         return term;

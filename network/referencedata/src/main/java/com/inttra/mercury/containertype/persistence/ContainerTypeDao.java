@@ -12,7 +12,7 @@ public class ContainerTypeDao {
     @Inject
     private ContainerTypeMapper mapper;
 
-    public List<ContainerType> getContainerTypes(String typeCode, String groupCode, String typeCategory, String description, boolean displayFlag, Status statusCode) {
-        return mapper.selectContainerTypes(ContainerType.builder().typeCode(typeCode).typeCategory(typeCategory).groupCode(groupCode).description(description).displayFlag(displayFlag).statusCode(statusCode).build());
+    public List<ContainerType> getContainerTypes(String typeCode, String groupCode, String typeCategory, String description, boolean displayFlag) {
+        return mapper.selectContainerTypes(ContainerType.builder().typeCode(typeCode).typeCategory(typeCategory).groupCode(groupCode).description(description).displayFlag(displayFlag).statusCode(Status.active).build());
     }
 }

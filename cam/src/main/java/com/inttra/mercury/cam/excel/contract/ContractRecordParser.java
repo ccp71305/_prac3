@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.excel.contract;
 
+import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelDataParseUtil;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
@@ -12,12 +13,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
+
 public class ContractRecordParser {
     private CommitmentRecordParser commitmentRecordParser = new CommitmentRecordParser();
 
     public ProcessedRecord<ContractExcelRecord> parse(ExcelRow excelRow) {
         final ContractExcelRecord contractExcelRecord = new ContractExcelRecord();
-        List<String> errors = new ArrayList<>();
+        List<ErrorString> errors = new ArrayList<>();
 
         String scacWithDescription = excelRow.getColumnValue(ContractExcelRecord.Column.CARRIER_SCAC);
         ExcelDataParseUtil.getCarrierScac(scacWithDescription, errors).ifPresent(contractExcelRecord::setCarrierScac);
@@ -43,9 +46,9 @@ public class ContractRecordParser {
         return new ProcessedRecord<>(excelRow.getRowIndex(), contractExcelRecord, errors);
     }
 
-    private Optional<String> getContractNumber(String contractNumber, List<String> errors) {
+    private Optional<String> getContractNumber(String contractNumber, List<ErrorString> errors) {
         if (StringUtils.isBlank(contractNumber) || !ExcelRegexp.CONTRACT_NUMBER_NO_DATES_REGEX.matcher(contractNumber).matches()) {
-            errors.add(String.format(ExcelErrorMessages.CONTRACT_NUMBER_INVALID, contractNumber));
+            errors.add(wrap(ExcelErrorMessages.CONTRACT_NUMBER_INVALID, contractNumber));
             return Optional.empty();
         }
         return Optional.of(contractNumber);

@@ -1,0 +1,47 @@
+server:
+  type: default
+  rootPath: /cam/dashboards
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8088
+  adminConnectors:
+    - type: http
+      port: 8082
+  detailedJsonProcessingExceptionMapper: true
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: http://mercury-api.local.inttra.com
+    clientId: CAM_APP
+    clientSecret: UltraSecretKey
+  - name: network-participant
+    uri: http://mercury-api.local.inttra.com
+
+dynamoDBPrefix: [your_id_here]_cfast_
+reactorQueueSize: 10
+
+
+securityResources:
+  ptuiAuthenticationUri: http://www1.alpha.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: http://mercury-api.local.inttra.com:8095/network/auth/validate
+  userInfoUri: http://mercury-api.alpha.local.com:8095/network/auth/validate-user
+  userPrincipalUri: http://mercury-api.local.inttra.com:8095/network/auth/principal

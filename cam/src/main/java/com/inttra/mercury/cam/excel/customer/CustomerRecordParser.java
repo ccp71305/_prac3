@@ -1,5 +1,7 @@
 package com.inttra.mercury.cam.excel.customer;
 
+import com.google.inject.Singleton;
+import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
@@ -10,15 +12,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static org.apache.commons.lang3.StringUtils.trimToNull;
 
+@Singleton
 public class CustomerRecordParser {
     public static final String YES = "Y";
     public static final String NO = "N";
 
     public ProcessedRecord<CustomerExcelRow> parse(ExcelRow valueRow) {
         final CustomerExcelRow row = new CustomerExcelRow();
-        List<String> errors = new ArrayList<>();
+        List<ErrorString> errors = new ArrayList<>();
         getTrimmed(valueRow, CustomerExcelRow.Column.COMPANY_NAME)
                 .ifPresent(row::setName);
 
@@ -48,7 +52,7 @@ public class CustomerRecordParser {
         return new ProcessedRecord<>(valueRow.getRowIndex(), row, errors);
     }
 
-    private void validateAddress(CustomerExcelRow row, List<String> errors) {
+    private void validateAddress(CustomerExcelRow row, List<ErrorString> errors) {
         validateField(errors, row.getStreet1(), ExcelErrorMessages.ADDRESS_STREET1_BLANK,
                 Address.STREET1_MAX, ExcelErrorMessages.ADDRESS_STREET1_TOO_LONG);
         validateField(errors, row.getStreet2(), null,
@@ -63,7 +67,7 @@ public class CustomerRecordParser {
                 Address.COUNTRY_MAX, ExcelErrorMessages.ADDRESS_COUNTRY_TOO_LONG);
     }
 
-    private void validateHeadquartersFlag(ExcelRow valueRow, CustomerExcelRow row, List<String> errors) {
+    private void validateHeadquartersFlag(ExcelRow valueRow, CustomerExcelRow row, List<ErrorString> errors) {
         Optional<String> headquartersOpt = getTrimmed(valueRow, CustomerExcelRow.Column.HEADQUARTERS);
         if (headquartersOpt.isPresent()) {
             String headquarters = headquartersOpt.get();
@@ -72,18 +76,18 @@ public class CustomerRecordParser {
             } else if (headquarters.equalsIgnoreCase(NO)) {
                 row.setHeadquarters(false);
             } else {
-                errors.add(ExcelErrorMessages.HEADQUARTERS_INVALID);
+                errors.add(wrap(ExcelErrorMessages.HEADQUARTERS_INVALID));
             }
         } else {
             row.setHeadquarters(false);
         }
     }
 
-    private void validateField(List<String> errors, String field, String fieldBlankError, int fieldMaxLength, String lengthExceededError) {
+    private void validateField(List<ErrorString> errors, String field, String fieldBlankError, int fieldMaxLength, String lengthExceededError) {
         if (field == null && fieldBlankError != null) {
-            errors.add(fieldBlankError);
+            errors.add(wrap(fieldBlankError));
         } else if (field != null && field.length() > fieldMaxLength) {
-            errors.add(lengthExceededError);
+            errors.add(wrap(lengthExceededError, fieldMaxLength));
         }
     }
 
@@ -107,10 +111,10 @@ public class CustomerRecordParser {
                 .ifPresent(row::setPostalCode);
     }
 
-    private void validateChildIsNotHeadquarter(CustomerExcelRow row, List<String> errors) {
+    private void validateChildIsNotHeadquarter(CustomerExcelRow row, List<ErrorString> errors) {
         final boolean isHeadquarter = row.getHeadquarters() != null && row.getHeadquarters();
         if (isHeadquarter && row.getParentAlias() != null) {
-            errors.add(ExcelErrorMessages.INVALID_CHILD_HEADQUARTER);
+            errors.add(wrap(ExcelErrorMessages.INVALID_CHILD_HEADQUARTER));
         }
     }
 

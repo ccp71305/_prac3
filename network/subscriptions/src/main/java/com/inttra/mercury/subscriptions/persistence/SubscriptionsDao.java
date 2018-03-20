@@ -1,21 +1,23 @@
 package com.inttra.mercury.subscriptions.persistence;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.Inject;
+import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
+import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.subscriptions.model.Subscription;
-import com.inttra.mercury.subscriptions.model.SubscriptionQuery;
-import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
 
-import java.util.List;
+public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, DynamoHashKey<String>> {
 
-public class SubscriptionsDao {
     @Inject
-    private SubscriptionsMapper mapper;
-
-    public List<Subscription> find(SubscriptionQuery query) {
-        return mapper.querySubscriptions(query);
-    }
-
-    public Subscription getSubscriptionById(int subscriptionId) {
-        return mapper.getSubscriptionById(subscriptionId);
+    public SubscriptionsDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
+        super(dynamoDBMapper,
+            dynamoDBMapperConfig,
+            DynamoRepositoryConfig
+                .builder()
+                .domainType(Subscription.class)
+                .build()
+        );
     }
 }

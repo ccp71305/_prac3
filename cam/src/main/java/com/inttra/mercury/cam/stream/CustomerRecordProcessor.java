@@ -43,11 +43,13 @@ public class CustomerRecordProcessor implements IRecordProcessor {
 
     @Override
     public void initialize(String shardId) {
+        log.debug("Received initialize with shardId: {}", shardId);
         //do nothing
     }
 
     @Override
     public void processRecords(List<Record> records, IRecordProcessorCheckpointer checkpointer) {
+        log.debug("Received {} records", records.size());
         records.forEach(record -> {
 
             RecordAdapter recordAdapter = (RecordAdapter) record;
@@ -70,6 +72,8 @@ public class CustomerRecordProcessor implements IRecordProcessor {
     private void removeFromElasticSearch(IRecordProcessorCheckpointer checkpointer, Record record, RecordAdapter recordAdapter) {
         String customerKey = recordAdapter.getInternalObject().getDynamodb().getKeys().get(CUSTOMER_KEY).getS();
 
+        log.debug("Customer remove: {}", customerKey);
+
         try {
             elasticSearchRepository.delete(ElasticSearchIndex.CUSTOMER.getIndexName(),
                     ElasticSearchIndex.CUSTOMER.getIndexType(), customerKey);
@@ -85,7 +89,15 @@ public class CustomerRecordProcessor implements IRecordProcessor {
 
     @Override
     public void shutdown(IRecordProcessorCheckpointer checkpointer, ShutdownReason reason) {
-        //do nothing
+        log.debug("Received shutdown with reason: {}", reason.name());
+
+        if (reason == ShutdownReason.TERMINATE) {
+            try {
+                checkpointer.checkpoint();
+            } catch (InvalidStateException | ShutdownException e) {
+                throw new UnableToCheckpointException("Unable to checkpoint stream. Some records will be reprocessed again", e);
+            }
+        }
     }
 
     private void checkPoint(IRecordProcessorCheckpointer checkpointer, Record record) {

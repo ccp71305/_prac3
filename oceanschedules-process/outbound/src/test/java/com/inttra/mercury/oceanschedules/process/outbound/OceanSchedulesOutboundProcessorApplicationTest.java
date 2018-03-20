@@ -24,6 +24,22 @@ public class OceanSchedulesOutboundProcessorApplicationTest {
     }
 
     /**
+     * Test of OceanSchedulesOutboundProcessorApplication, of class OceanSchedulesOutboundProcessorApplication
+     *
+     */
+    @Test
+    public void testOceanSchedulesOutboundProcessorApplicationTest() {
+        System.out.println("testOceanSchedulesOutboundProcessorApplicationTest");
+        new Expectations() {
+            {
+                new OceanSchedulesOutboundProcessorApplication();
+                times = 1;
+            }
+        };
+        OceanSchedulesOutboundProcessorApplication oceanSchedulesOutboundProcessorApplication = new OceanSchedulesOutboundProcessorApplication();
+    }
+
+    /**
      * Test of main method, of class OceanSchedulesOutboundProcessorApplication.
      *
      * @param inttraServer
