@@ -188,6 +188,24 @@ public class ForecastServiceTest {
     }
 
     @Test
+    public void save_shouldNotSaveForecast_ifContractHasExpired() {
+        //given
+        willThrow(new ValidationException(ImmutableList.of())).given(forecastExternalDataValidator).validateOnExpiration(any(), any());
+
+        final ForecastExternalData externalData = ForecastExternalData.builder().build();
+        given(forecastExternalDataReceiver.getForecastExternalData(any(), any()))
+                .willReturn(externalData);
+
+        //when
+        Throwable throwable = catchThrowable(() -> forecastService.save(user, singletonList(createForecast())));
+
+        //then
+        assertThat(throwable).isInstanceOf(ValidationException.class);
+        verifyZeroInteractions(forecastDao);
+        verify(forecastExternalDataValidator).validateOnExpiration(any(), any());
+    }
+
+    @Test
     public void shouldNotDeleteUnauthorizedException() {
         final String hash = "hash";
         final Forecast f1 = createForecast();

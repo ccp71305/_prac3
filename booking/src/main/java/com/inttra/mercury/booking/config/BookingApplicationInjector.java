@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.config;
 import com.amazonaws.ClientConfiguration;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sns.AmazonSNS;
@@ -17,12 +18,14 @@ import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.SQSListener;
 import com.inttra.mercury.booking.common.messaging.MessageSender;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
-import com.inttra.mercury.booking.dao.DynamoSupport;
+import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
 
 import io.dropwizard.setup.Environment;
+
+import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
 public class BookingApplicationInjector extends AbstractModule {
 
@@ -41,11 +44,11 @@ public class BookingApplicationInjector extends AbstractModule {
     public SQSListener sqsListener( final SQSClient sqsClient, final BookingProcessorTask processorTask) {
         AppianWayConfig awConfig = bookingConfig.getAppianWayConfig();
         return new SQSListener(
-                sqsClient,
-                awConfig.getWaitTimeSeconds(),
-                awConfig.getMaxNumberOfMessages(),
-                awConfig.getInQueueUrl(),
-                processorTask::process
+            sqsClient,
+            awConfig.getWaitTimeSeconds(),
+            awConfig.getMaxNumberOfMessages(),
+            awConfig.getInQueueUrl(),
+            processorTask::process
         );
     }
 
@@ -58,13 +61,21 @@ public class BookingApplicationInjector extends AbstractModule {
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
         bind(DynamoDBMapper.class).toInstance(mapper);
 
+        String prefix = (bookingConfig.getDynamoDbConfig().getEnvironment() != null)
+            ? bookingConfig.getDynamoDbConfig().getEnvironment() : "";
+        DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
+            .withTableNameOverride(withTableNamePrefix(prefix))
+            .build();
+        bind(DynamoDBMapperConfig.class).toInstance(dynamoDBMapperConfig);
+
+
         if (bookingConfig.getServiceDefinitions() != null) {
             bookingConfig.getServiceDefinitions()
-                    .forEach(sd -> bind(ServiceDefinition.class)
-                            .annotatedWith(Names.named(sd.getName()))
-                            .toInstance(sd));
+                .forEach(sd -> bind(ServiceDefinition.class)
+                    .annotatedWith(Names.named(sd.getName()))
+                    .toInstance(sd));
         }
-        
+
         install(new JestModule(bookingConfig.getElasticsearchConfig()));
 
         ClientConfiguration noRetriesConfig = new ClientConfiguration().withMaxErrorRetry(0);

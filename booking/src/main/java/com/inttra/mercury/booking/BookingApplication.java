@@ -22,8 +22,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
-import com.inttra.mercury.booking.dao.CreateTables;
-import com.inttra.mercury.booking.dao.DeleteTables;
+import com.inttra.mercury.booking.dynamodb.CreateTables;
+import com.inttra.mercury.booking.dynamodb.DeleteTables;
 import com.inttra.mercury.booking.elasticsearch.CreateIndex;
 import com.inttra.mercury.booking.elasticsearch.DeleteIndex;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
@@ -187,6 +187,8 @@ public class BookingApplication {
         InttraServer<BookingConfig> server = newServer();
         server.run(args);
 
-        startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
+        logger.info("InjectorDetails"+server.getInjector());
+        //test build issue without startListener
+        //startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
     }
 }

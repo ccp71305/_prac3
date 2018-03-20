@@ -44,18 +44,21 @@ public class ContractService {
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractTrackerService contractTrackerService;
     private final CustomerService customerService;
-    private final ContractsSortComparator sortingComparator = new ContractsSortComparator();
+    private final ContractsSortComparator sortingComparator;
 
     @Inject
     public ContractService(final ContractDao contractDao,
                            final AuditService auditService,
                            final NetworkParticipantServiceClient networkParticipantServiceClient,
-                           final ContractTrackerService contractTrackerService, CustomerService customerService) {
+                           final ContractTrackerService contractTrackerService,
+                           final CustomerService customerService,
+                           final ContractsSortComparator sortingComparator) {
         this.contractDao = contractDao;
         this.auditService = auditService;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.contractTrackerService = contractTrackerService;
         this.customerService = customerService;
+        this.sortingComparator = sortingComparator;
     }
 
     public Contract saveContract(final Contract contract,

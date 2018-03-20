@@ -8,7 +8,9 @@ import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.forecast.validator.ContractValidator;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
 import com.inttra.mercury.cam.supply.model.RatedWeeklyQuantity;
@@ -35,13 +37,15 @@ public class SupplyExternalDataValidator {
     public static final String NO_PORT = "Port id = %d is not found";
     public static final String PORT_NOT_OF_CARRIER_SERVICE = "Port %d does not belong to carrier service";
     public static final String CARRIER_SERVICE_NO_PORTS = "Invalid Carrier service: no ports in the service";
-    public static final String CONTRACT_NOT_ACTIVE = "Contract with id=%s is not active";
 
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
+    private final ContractValidator contractValidator;
 
     @Inject
-    public SupplyExternalDataValidator(NetworkParticipantServiceClient networkParticipantServiceClient) {
+    public SupplyExternalDataValidator(NetworkParticipantServiceClient networkParticipantServiceClient,
+                                       ContractValidator contractValidator) {
         this.networkParticipantServiceClient = networkParticipantServiceClient;
+        this.contractValidator = contractValidator;
     }
 
     public void validate(MultiSupply multiSupply, MultiSupplyExternalData data) throws ValidationException {
@@ -116,8 +120,8 @@ public class SupplyExternalDataValidator {
     private void validateContract(Contract contract, NetworkParticipant carrier, Integer globalParticipantId, List<String> errors) {
         if (!Objects.equals(contract.getCarrierParticipantId(), carrier.getId())) {
             errors.add(CONTRACT_NOT_FOR_CARRIER);
-        } else if (!contract.isActive()) {
-            errors.add(String.format(CONTRACT_NOT_ACTIVE, contract.getUniqueId()));
+        } else if (contractValidator.hasExpired(contract)) {
+            errors.add(String.format(ErrorMessages.CONTRACT_EXPIRED, contract.getUniqueId()));
         }
     }
 

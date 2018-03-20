@@ -20,6 +20,7 @@ import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 import com.inttra.mercury.cam.forecast.validator.ForecastValidator;
 
+import javax.annotation.Nonnull;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.NotAuthorizedException;
@@ -89,9 +90,16 @@ public class ForecastService {
         return forecast;
     }
 
-    public List<Forecast> save(final User user,
-                               final List<Forecast> forecasts) throws NetworkParticipantNotFoundException, ValidationException {
-        final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(forecasts, user.getCompanyId());
+    public List<Forecast> save(@Nonnull final User user,
+                               @Nonnull final List<Forecast> forecasts) throws NetworkParticipantNotFoundException, ValidationException {
+        Preconditions.checkArgument(!forecasts.isEmpty(), "forecasts");
+        validateWeekYear(forecasts);
+
+        ForecastDetails forecastDetails = forecasts.get(0).getDetails();
+        final ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(forecastDetails, user.getCompanyId());
+        forecastExternalDataValidator.validate(forecastDetails, externalData);
+        forecastExternalDataValidator.validateOnExpiration(forecastDetails.getAllocationPreferences(), externalData.getContracts());
+
         forecasts.forEach(forecast -> {
             forecastEnricher.enrichWithExternalData(forecast, externalData);
             auditService.fillAuditInfo(forecast);
@@ -104,23 +112,16 @@ public class ForecastService {
         return savedForecasts;
     }
 
-    @Deprecated
-    public Forecast save(final InttraPrincipal inttraPrincipal, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
-        final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(singletonList(forecast), inttraPrincipal.getCompanyId());
-        forecastEnricher.enrichWithExternalData(forecast, externalData);
-        auditService.fillAuditInfo(forecast);
-        Forecast forecastSaved = forecastDao.save(forecast);
-        contractTrackerService.updateForecastTrackers(forecast);
-        forecastOutboundEnricher.enrich(forecastSaved);
-        return forecastSaved;
-    }
+    public Forecast update(@Nonnull final InttraPrincipal inttraPrincipal, @Nonnull final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
+        validateWeekYear(singletonList(forecast));
 
-    public Forecast update(final InttraPrincipal inttraPrincipal, final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
         Optional<Forecast> existingForecastOptional = forecastDao.findOne(forecast.getUniqueId());
-
         Forecast existingForecast = existingForecastOptional.orElseThrow(CannotEditForecastException::new);
 
-        final ForecastExternalData externalData = getForecastExternalDataAndValidateIt(singletonList(forecast), inttraPrincipal.getCompanyId());
+        ForecastDetails forecastDetails = forecast.getDetails();
+        final ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(forecastDetails, inttraPrincipal.getCompanyId());
+        forecastExternalDataValidator.validate(forecastDetails, externalData);
+
         forecastEnricher.enrichWithExternalData(forecast, externalData);
 
         forecast.setAudit(auditService.generateAudit(existingForecast));
@@ -148,20 +149,6 @@ public class ForecastService {
 
         forecastDao.delete(forecast.getUniqueId());
         contractTrackerService.deleteByForecastId(forecast.getUniqueId());
-    }
-
-    private ForecastExternalData getForecastExternalDataAndValidateIt(final List<Forecast> forecasts,
-                                                                      final int inttraCompanyId) throws ValidationException, NetworkParticipantNotFoundException {
-        Preconditions.checkArgument(!forecasts.isEmpty());
-
-        validateWeekYear(forecasts);
-
-        final ForecastDetails forecastDetails = forecasts.get(0).getDetails();
-        final ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(
-                forecastDetails,
-                inttraCompanyId);
-        forecastExternalDataValidator.validate(forecastDetails, externalData);
-        return externalData;
     }
 
     private void validateWeekYear(List<Forecast> forecasts) {

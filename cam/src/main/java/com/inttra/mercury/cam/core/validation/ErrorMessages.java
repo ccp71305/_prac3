@@ -22,6 +22,7 @@ public interface ErrorMessages {
     String INVALID_RATE_TYPE_PREFERENCE = "Invalid rate type '%s', only FAK or NAC are allowed";
     String CARRIER_UNCONFIGURED = "C-FAST is not configured to use carrier '%s'.";
     String CONTRACT_NOT_ACTIVE = "Contract '%s' is inactive.";
+    String CONTRACT_EXPIRED = "Contract '%s' has expired.";
     String QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED = "Quantities for the past period are not allowed.";
     String NAC_AFTER_FAK_NOT_ALLOWED = "Allocation preference with only FAK rate type invalidates subsequent preferences.";
     String CARRIER_AND_CONTRACT_REQUIRED_FOR_NAC = "When Rate Type is NAC, Carrier and Contract are required.";

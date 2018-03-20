@@ -69,6 +69,7 @@ public class ElasticSearchNodeRule implements TestRule {
 
         JestClientFactory jestClientFactory = new JestClientFactory();
         HttpClientConfig clientConfig = new HttpClientConfig.Builder("http://127.0.0.1:" + getHttpPort())
+                .readTimeout(10000)
                 .build();
         jestClientFactory.setHttpClientConfig(clientConfig);
         jestClient = jestClientFactory.getObject();

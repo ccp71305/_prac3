@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.dao;
+package com.inttra.mercury.booking.dynamodb;
 
 import java.util.List;
 
@@ -12,7 +12,6 @@ import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
 import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.inttra.mercury.booking.config.BookingConfig;
-import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.util.CollectionSupport;

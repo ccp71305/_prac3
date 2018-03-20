@@ -57,6 +57,8 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com
   - name: country
     uri: https://api-beta.inttra.com/network/reference/country
+  - name: subscription
+    uri: https://api-beta.inttra.com/network/subscription
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

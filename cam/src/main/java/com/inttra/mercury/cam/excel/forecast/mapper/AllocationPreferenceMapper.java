@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.excel.forecast.mapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
@@ -18,9 +19,10 @@ import com.inttra.mercury.cam.forecast.validator.ContractValidator;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
-import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_NOT_ACTIVE;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_EXPIRED;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_NUMBER_IS_INVALID;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_RATE_TYPE_PREFERENCE;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.SERVICE_DOESNT_BELONG_TO_CARRIER;
@@ -36,16 +38,19 @@ public class AllocationPreferenceMapper {
     private final CarrierServiceServiceClient carrierServiceClient;
     private final CarrierMapper carrierMapper;
     private final ContractValidator contractValidator;
+    private final ContractService contractService;
 
     @Inject
     public AllocationPreferenceMapper(final NetworkParticipantServiceClient networkParticipantClient,
                                       final CarrierServiceServiceClient carrierServiceClient,
                                       final CarrierMapper carrierMapper,
-                                      final ContractValidator contractValidator) {
+                                      final ContractValidator contractValidator,
+                                      final ContractService contractService) {
         this.networkParticipantClient = networkParticipantClient;
         this.carrierServiceClient = carrierServiceClient;
         this.carrierMapper = carrierMapper;
         this.contractValidator = contractValidator;
+        this.contractService = contractService;
     }
 
     public Result<AllocationPreference> map(int preferenceIndex, ExcelRow valuesRow, User user) {
@@ -129,15 +134,18 @@ public class AllocationPreferenceMapper {
             return Result.failure(wrap(CONTRACT_NUMBER_INVALID, contractStr));
         }
 
-        boolean exists = contractValidator.exists(contractNumber.getNumber(), contractNumber.getEffectiveFrom(), contractNumber.getEffectiveUntil(), user);
-        boolean active = contractValidator.isActive(contractNumber.getNumber(), contractNumber.getEffectiveFrom(), contractNumber.getEffectiveUntil(), user);
+        Optional<Contract> contract = contractService
+                .getContractById(contractNumber.getNumber(), contractNumber.getEffectiveFrom(), contractNumber.getEffectiveUntil(), user.getCompanyId());
+
+        boolean exists = contract.isPresent();
+        boolean hasExpired = contract.map(contractValidator::hasExpired).orElse(false);
 
         List<ErrorString> errors = new ArrayList<>();
 
         if (!exists) {
              errors.add(wrap(CONTRACT_NUMBER_IS_INVALID, contractNumber.getNumber()));
-        } else if (!active) {
-            errors.add(wrap(CONTRACT_NOT_ACTIVE, contractNumber.getNumber()));
+        } else if (hasExpired) {
+            errors.add(wrap(CONTRACT_EXPIRED, contractNumber.getNumber()));
         }
 
         if (errors.isEmpty()) {

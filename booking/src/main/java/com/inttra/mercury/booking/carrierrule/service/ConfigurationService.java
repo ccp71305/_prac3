@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -134,16 +135,12 @@ public class ConfigurationService {
     }
 
     public void deleteCarrierRule(InttraPrincipal actor, String carrierId, String ruleId) {
-
-        CarrierRule configured = carrierRuleDao.findByCarrierIdAndRuleId(carrierId, ruleId);
-        if (configured == null) {
-            throw new IllegalArgumentException(String.format("No rule %s configued for carrier %s", ruleId, carrierId));
-        }
-
-        carrierRuleDao.delete(configured);
-
-        logger.info(String.format("Deleted rule %s for carrier %s", configured.getRuleName(), carrierId, configured.getRuleId()));
-
+        DynamoHashAndSortKey<String, String> id = CarrierRule.builder()
+            .carrierId(carrierId)
+            .ruleId(ruleId)
+            .build();
+        carrierRuleDao.deleteById(id);
+        logger.info("Deleted carrier {} and rule Id {}", carrierId, ruleId);
     }
 
     private boolean eq(Supplier<Object> f1, Supplier<Object> f2) {

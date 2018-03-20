@@ -10,7 +10,9 @@ import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.forecast.validator.ContractValidator;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
 import com.inttra.mercury.cam.supply.model.RatedWeeklyQuantity;
@@ -19,11 +21,13 @@ import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 
@@ -34,14 +38,16 @@ import static org.mockito.BDDMockito.given;
 
 @RunWith(MockitoJUnitRunner.class)
 public class SupplyExternalDataValidatorTest {
+    private static final LocalDateTime currentDateTime = LocalDateTime.of(2018, 2, 27, 12, 12);
+    private static final LocalDate currentDate = currentDateTime.toLocalDate();
+
     @Mock
     private NetworkParticipantServiceClient networkParticipantServiceClient;
 
-    @InjectMocks
     private SupplyExternalDataValidator validator;
-
     private MultiSupply multiSupply;
     private MultiSupplyExternalData supplyExternalData;
+    private final ContractValidator contractValidator = new ContractValidator(Clock.fixed(currentDateTime.toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
 
     @Before
     public void setUp() {
@@ -52,6 +58,7 @@ public class SupplyExternalDataValidatorTest {
                         SupplyExternalDataValidator.CONNECTION_TYPE_CARRIER,
                         Collections.singletonList(1)))
                 .willReturn(ImmutableMap.of(1, true));
+        validator = new SupplyExternalDataValidator(networkParticipantServiceClient, contractValidator);
     }
 
     @Test
@@ -119,17 +126,17 @@ public class SupplyExternalDataValidatorTest {
     }
 
     @Test
-    public void shouldValidateContractIsActive() {
+    public void shouldValidateContractHasExpired() {
         //given
         Contract contract = supplyExternalData.getContract();
-        contract.setEffectiveFrom(LocalDate.now().minus(2, ChronoUnit.YEARS));
-        contract.setEffectiveUntil(LocalDate.now().minus(1, ChronoUnit.YEARS));
+        contract.setEffectiveFrom(currentDate.minus(2, ChronoUnit.YEARS));
+        contract.setEffectiveUntil(currentDate.minus(1, ChronoUnit.YEARS));
 
         //when/then
-        assertThat(contract.isActive()).isFalse();
+        assertThat(contractValidator.isActive(contract)).isFalse();
         assertThatThrownBy(() -> validator.validate(multiSupply, supplyExternalData))
                 .isInstanceOf(ValidationException.class)
-                .hasMessageContaining(String.format(SupplyExternalDataValidator.CONTRACT_NOT_ACTIVE, "Contract #1"));
+                .hasMessageContaining(String.format(ErrorMessages.CONTRACT_EXPIRED, "Contract #1"));
     }
 
     @Test

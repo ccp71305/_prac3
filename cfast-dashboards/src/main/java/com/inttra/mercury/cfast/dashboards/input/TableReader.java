@@ -56,7 +56,7 @@ public class TableReader implements Runnable {
 
             exclusiveStartKey = scanResult.getLastEvaluatedKey();
 
-            double consumedCapacity = scanResult.getConsumedCapacity().getCapacityUnits();
+            double consumedCapacity = getCapacityUnits(scanResult);
 
             permitsToConsume = (int) consumedCapacity;
             log.info(String.format("Consumed %s read units with a rate of %s qps.", consumedCapacity, rateLimiter.getRate()));
@@ -80,6 +80,14 @@ public class TableReader implements Runnable {
 
     public int getProvisionedRCU() {
         return provisionedRCU;
+    }
+
+    private Double getCapacityUnits(ScanResult scanResult) {
+        if (scanResult.getConsumedCapacity() != null) {
+            return scanResult.getConsumedCapacity().getCapacityUnits();
+        } else {
+            return 0d;
+        }
     }
 
     RateLimiter createRateLimiter(int provisionedRCU) {

@@ -1,112 +1,142 @@
 package com.inttra.mercury.cam.forecast.service.validator;
 
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.forecast.validator.ContractValidator;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.time.Clock;
 import java.time.LocalDate;
-import java.util.Optional;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
+import static java.time.temporal.ChronoUnit.DAYS;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ContractValidatorTest {
-    private static final int COMPANY_ID = 1000;
+    private static final LocalDateTime currentDateTime = LocalDateTime.of(2018, 2, 27, 12, 12);
+    private static final LocalDate currentDate = currentDateTime.toLocalDate();
 
-    @Mock
-    private ContractService contractServiceMock;
-    @Mock
-    private User userMock;
-    @Mock
-    private Contract contractMock;
+    private ContractValidator validator = new ContractValidator(Clock.fixed(currentDateTime.toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
 
-    @InjectMocks
-    private ContractValidator validator;
+    private Contract contract = Contract.builder()
+            .effectiveFrom(currentDate.minus(1, DAYS))
+            .effectiveUntil(currentDate.plus(1, DAYS))
+            .build();
 
+    @Test
+    public void isActive_shouldBeTrue_whenInTheMiddleOfRange() {
+        // when
+        final boolean result = validator.isActive(contract);
 
-    @Before
-    public void setUp() {
-        given(userMock.getCompanyId()).willReturn(COMPANY_ID);
+        // then
+        assertThat(result).isTrue();
     }
 
     @Test
-    public void shouldReturnTrueIfContractExists() {
-        //given
-        String contractNumber = "1584657";
-        LocalDate validFrom = LocalDate.of(2017, 12, 30);
-        LocalDate validUntil = LocalDate.of(2017, 12, 31);
+    public void isActive_shouldBeTrue_whenEffectiveFromAndTodayAreEqual() {
+        // given
+        contract.setEffectiveFrom(currentDate);
 
-        given(contractServiceMock.getContractById(contractNumber, validFrom, validUntil, COMPANY_ID))
-                .willReturn(Optional.of(new Contract()));
+        // when
+        final boolean result = validator.isActive(contract);
 
-        //when
-        boolean actual = validator.exists(contractNumber, validFrom, validUntil, userMock);
-
-        //then
-        assertThat(actual).isTrue();
+        // then
+        assertThat(result).isTrue();
     }
 
     @Test
-    public void shouldReturnFalseIfNoContractFound() {
-        //given
-        String contractNumber = "1584657";
-        LocalDate validFrom = LocalDate.of(2017, 12, 30);
-        LocalDate validUntil = LocalDate.of(2017, 12, 31);
+    public void isActive_shouldBeTrue_whenEffectiveUntilAndTodayAreEqual() {
+        // given
+        contract.setEffectiveUntil(currentDate);
 
-        given(contractServiceMock.getContractById(contractNumber, validFrom, validUntil, COMPANY_ID))
-                .willReturn(Optional.empty());
+        // when
+        final boolean result = validator.isActive(contract);
 
-        //when
-        boolean actual = validator.exists(contractNumber, validFrom, validUntil, userMock);
-
-        //then
-        assertThat(actual).isFalse();
+        // then
+        assertThat(result).isTrue();
     }
 
     @Test
-    public void shouldReturnTrueIfContractIsActive() {
-        //given
-        given(contractMock.isActive()).willReturn(true);
+    public void isActive_shouldBeFalse_whenTodayBeforeRange() {
+        // given
+        contract.setEffectiveFrom(currentDate.plus(1, DAYS));
 
-        String contractNumber = "1584657";
-        LocalDate validFrom = LocalDate.of(2017, 12, 30);
-        LocalDate validUntil = LocalDate.of(2017, 12, 31);
+        // when
+        final boolean result = validator.isActive(contract);
 
-        given(contractServiceMock.getContractById(contractNumber, validFrom, validUntil, COMPANY_ID))
-                .willReturn(Optional.of(contractMock));
-
-        //when
-        boolean actual = validator.isActive(contractNumber, validFrom, validUntil, userMock);
-
-        //then
-        assertThat(actual).isTrue();
+        // then
+        assertThat(result).isFalse();
     }
 
     @Test
-    public void shouldReturnFalseIfContractIsInactive() {
-        //given
-        given(contractMock.isActive()).willReturn(false);
+    public void isActive_shouldBeFalse_whenTodayAfterRange() {
+        // given
+        contract.setEffectiveUntil(currentDate.minus(1, DAYS));
 
-        String contractNumber = "1584657";
-        LocalDate validFrom = LocalDate.of(2017, 12, 30);
-        LocalDate validUntil = LocalDate.of(2017, 12, 31);
+        // when
+        final boolean result = validator.isActive(contract);
 
-        given(contractServiceMock.getContractById(contractNumber, validFrom, validUntil, COMPANY_ID))
-                .willReturn(Optional.of(contractMock));
-
-        //when
-        boolean actual = validator.isActive(contractNumber, validFrom, validUntil, userMock);
-
-        //then
-        assertThat(actual).isFalse();
+        // then
+        assertThat(result).isFalse();
     }
 
+    @Test
+    public void hasExpired_shouldBeFalse_whenInTheMiddleOfRange() {
+        // when
+        final boolean result = validator.hasExpired(contract);
+
+        // then
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    public void hasExpired_shouldBeFalse_whenEffectiveFromAndTodayAreEqual() {
+        // given
+        contract.setEffectiveFrom(currentDate);
+
+        // when
+        final boolean result = validator.hasExpired(contract);
+
+        // then
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    public void hasExpired_shouldBeFalse_whenEffectiveUntilAndTodayAreEqual() {
+        // given
+        contract.setEffectiveUntil(currentDate);
+
+        // when
+        final boolean result = validator.hasExpired(contract);
+
+        // then
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    public void hasExpired_shouldBeFalse_whenTodayBeforeRange() {
+        // given
+        contract.setEffectiveFrom(currentDate.plus(1, DAYS));
+
+        // when
+        final boolean result = validator.hasExpired(contract);
+
+        // then
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    public void hasExpired_shouldBeTrue_whenTodayAfterRange() {
+        // given
+        contract.setEffectiveUntil(currentDate.minus(1, DAYS));
+
+        // when
+        final boolean result = validator.hasExpired(contract);
+
+        // then
+        assertThat(result).isTrue();
+    }
 }
