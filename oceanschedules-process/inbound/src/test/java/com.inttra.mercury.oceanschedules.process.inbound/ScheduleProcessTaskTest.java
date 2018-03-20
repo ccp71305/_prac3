@@ -33,6 +33,9 @@ public class ScheduleProcessTaskTest {
     @Mocked
     private FormatServiceImpl formatServiceImpl;
 
+    @Mocked
+    private PortPairPersister portPairPersister;
+
     @Before
     public void setUp() throws IOException {
         s3WorkspaceService = (new MockUp<S3WorkspaceService>() {
@@ -81,7 +84,7 @@ public class ScheduleProcessTaskTest {
                 return responseString;
             }
         }).getMockInstance();
-        scheduleProcessorTask = new ScheduleProcessorTask(s3WorkspaceService, jsonMapper, portPairGenerator, formatServiceImpl);
+        scheduleProcessorTask = new ScheduleProcessorTask(s3WorkspaceService, jsonMapper, portPairGenerator, formatServiceImpl, portPairPersister);
         message = new Message();
         message.setBody("{  \n" +
                 "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
@@ -110,7 +113,7 @@ public class ScheduleProcessTaskTest {
     @Test
     public void testProcessSuccess() {
         System.out.println("testProcessSuccess");
-        boolean processed = scheduleProcessorTask.process(Lists.newArrayList(message), "os/staging");
+        boolean processed = scheduleProcessorTask.process(Lists.newArrayList(message));
         Assert.assertTrue(processed);
     }
 
@@ -118,7 +121,7 @@ public class ScheduleProcessTaskTest {
     public void testProcessFailure() {
         System.out.println("testProcessFailure");
         message.setBody("");
-        boolean processed = scheduleProcessorTask.process(Lists.newArrayList(message), "os/staging");
+        boolean processed = scheduleProcessorTask.process(Lists.newArrayList(message));
         Assert.assertFalse(processed);
     }
 }

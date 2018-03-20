@@ -35,16 +35,20 @@ public class ScheduleProcessorTask {
     private final JsonMapper jsonMapper;
     private final PortPairGenerator portPairGenerator;
     private final FormatServiceImpl formatServiceImpl;
+    private final PortPairPersister portPairPersister;
 
     @Inject
-    public ScheduleProcessorTask(S3WorkspaceService s3WorkspaceService, JsonMapper jsonMapper, PortPairGenerator portPairGenerator, FormatServiceImpl formatServiceImpl) {
+    public ScheduleProcessorTask(S3WorkspaceService s3WorkspaceService, JsonMapper jsonMapper,
+                                 PortPairGenerator portPairGenerator, FormatServiceImpl formatServiceImpl,
+                                 PortPairPersister portPairPersister) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.jsonMapper = jsonMapper;
         this.portPairGenerator = portPairGenerator;
         this.formatServiceImpl = formatServiceImpl;
+        this.portPairPersister = portPairPersister;
     }
 
-    public boolean process(List<Message> messages, String destinationPrefix) {
+    public boolean process(List<Message> messages) {
         if (!messages.isEmpty()) {
             Message message = messages.get(0);
             try {
@@ -55,7 +59,7 @@ public class ScheduleProcessorTask {
                 String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                 List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString, envelopeCode);
                 Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
-                boolean writeSuccessful = savePortPairByScacCode(portPairSchedulesByScacCode, bucketName, destinationPrefix);
+                boolean writeSuccessful = portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
                 return writeSuccessful;
             } catch (Exception e) {
                 //TODO Log Errors
@@ -71,42 +75,5 @@ public class ScheduleProcessorTask {
             envelopeCode = formatOptional.get().getEnvelopeCode();
         }
         return envelopeCode;
-    }
-
-    private boolean savePortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode, String bucketName, String destinationPrefix) {
-        List<String> fileNameList = new ArrayList<>();
-        try {
-            LocalDate localDate = LocalDate.now();
-            portPairSchedulesByScacCode.entrySet().
-                    parallelStream().
-                    forEach(entry -> {
-                        try {
-                            String key = entry.getKey();
-                            String content = OBJECT_MAPPER.writeValueAsString(entry.getValue());
-                            String destinationFileName = destinationPrefix + "/" + key + "/" + localDate + "/" + UUID.randomUUID() + ".json";
-                            s3WorkspaceService.putObject(bucketName, destinationFileName, content);
-                            fileNameList.add(destinationFileName);
-                        } catch (JsonProcessingException jsonProcessingException) {
-                            //TODO Log Errors
-                        }
-                    });
-            if (fileNameList.size() != portPairSchedulesByScacCode.keySet().size()) {
-                deleteFiles(fileNameList, bucketName);
-                return false;
-            }
-            return true;
-        } catch (Exception e) {
-            deleteFiles(fileNameList, bucketName);
-            return false;
-            //TODO Log Errors
-        }
-    }
-
-    private void deleteFiles(List<String> fileNameList, String bucketName) {
-        fileNameList.stream()
-                .parallel()
-                .forEach(fileName -> {
-                    s3WorkspaceService.deleteObject(bucketName, fileName);
-                });
     }
 }
