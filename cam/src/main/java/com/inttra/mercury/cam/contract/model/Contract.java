@@ -161,13 +161,6 @@ public class Contract implements Versioned, Auditable {
         return Optional.empty();
     }
 
-    @DynamoDBIgnore
-    public boolean isActive() {
-        final LocalDate now = LocalDate.now();
-        return (effectiveFrom == null && effectiveUntil == null)
-                || !(now.isBefore(effectiveFrom) || now.isAfter(effectiveUntil));
-    }
-
     @ValidationMethod(message = "Effective Until cannot occur sooner than Effective From.")
     @JsonIgnore
     @DynamoDBIgnore

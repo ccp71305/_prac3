@@ -1,6 +1,8 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
@@ -24,10 +26,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static com.inttra.mercury.cam.core.model.RateType.NAC;
 import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
-import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_NOT_ACTIVE;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_EXPIRED;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_NUMBER_IS_INVALID;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_RATE_TYPE_PREFERENCE;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.SERVICE_DOESNT_BELONG_TO_CARRIER;
@@ -52,6 +55,10 @@ public class AllocationPreferenceMapperTest {
     private static final int SECOND_PREFERENCE = 1;
     private static final int THIRD_PREFERENCE = 2;
 
+    private static final Contract CONTRACT = Contract.builder().build();
+
+    @Mock
+    private ContractService contractServiceMock;
     @Mock
     private NetworkParticipantServiceClient networkParticipantClientMock;
     @Mock
@@ -72,6 +79,7 @@ public class AllocationPreferenceMapperTest {
         initCarrierMapperMock();
         initContractValidatorMock();
         initCarrierServiceMock();
+        initContractServiceMock();
     }
 
     @Test
@@ -147,8 +155,8 @@ public class AllocationPreferenceMapperTest {
     @Test
     public void shouldReturnFailureForNonExistingContract() {
         //given
-        given(contractValidatorMock.exists(eq(CONTRACT_NUMBER), eq(LocalDate.of(2017, 12, 18)), eq(LocalDate.of(2017, 12, 19)), eq(userMock)))
-                .willReturn(false);
+        given(contractServiceMock.getContractById(eq(CONTRACT_NUMBER), eq(LocalDate.of(2017, 12, 18)), eq(LocalDate.of(2017, 12, 19)), eq(USER_COMPANY_ID)))
+                .willReturn(Optional.empty());
 
         ExcelRow row = fillPreference(createEmptyRow(), FIRST_PREFERENCE,
                 NAC.name(), "MAEU - Maersk", CONTRACT_NUMBER + " (18-Dec-2017-19-Dec-2017)", CARRIER_SERVICE_NAME);
@@ -162,11 +170,9 @@ public class AllocationPreferenceMapperTest {
     }
 
     @Test
-    public void shouldReturnFailureForNonActiveContract() {
+    public void shouldReturnFailureForExpiredContract() {
         //given
-        given(contractValidatorMock.isActive(eq(CONTRACT_NUMBER), eq(LocalDate.of(2017, 12, 18)), eq(LocalDate.of(2017, 12, 19)), eq(userMock)))
-                .willReturn(false);
-
+        given(contractValidatorMock.hasExpired(eq(CONTRACT))).willReturn(true);
         ExcelRow row = fillPreference(createEmptyRow(), FIRST_PREFERENCE,
                 NAC.name(), "MAEU - Maersk", CONTRACT_NUMBER + " (18-Dec-2017-19-Dec-2017)", CARRIER_SERVICE_NAME);
 
@@ -175,7 +181,7 @@ public class AllocationPreferenceMapperTest {
 
         //then
         assertThat(actual.isFailure()).isTrue();
-        assertThat(actual.getErrors()).contains(wrap(CONTRACT_NOT_ACTIVE, CONTRACT_NUMBER));
+        assertThat(actual.getErrors()).contains(wrap(CONTRACT_EXPIRED, CONTRACT_NUMBER));
     }
 
     @Test
@@ -277,8 +283,7 @@ public class AllocationPreferenceMapperTest {
     }
 
     private void initContractValidatorMock() {
-        given(contractValidatorMock.exists(eq(CONTRACT_NUMBER), eq(LocalDate.of(2017, 12, 18)), eq(LocalDate.of(2017, 12, 19)), eq(userMock))).willReturn(true);
-        given(contractValidatorMock.isActive(eq(CONTRACT_NUMBER), eq(LocalDate.of(2017, 12, 18)), eq(LocalDate.of(2017, 12, 19)), eq(userMock))).willReturn(true);
+        given(contractValidatorMock.hasExpired(eq(CONTRACT))).willReturn(false);
     }
 
     private void initCarrierServiceMock() {
@@ -292,5 +297,10 @@ public class AllocationPreferenceMapperTest {
     private void initUser() {
         given(userMock.getCompanyId()).willReturn(USER_COMPANY_ID);
         given(networkParticipantClientMock.getGlobalParticipantId(USER_COMPANY_ID)).willReturn(GLOBAL_PARTICIPANT_ID);
+    }
+
+    private void initContractServiceMock() {
+        given(contractServiceMock.getContractById(eq(CONTRACT_NUMBER), eq(LocalDate.of(2017, 12, 18)), eq(LocalDate.of(2017, 12, 19)), eq(USER_COMPANY_ID)))
+                .willReturn(Optional.of(CONTRACT));
     }
 }

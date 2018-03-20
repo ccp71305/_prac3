@@ -1,30 +1,32 @@
 package com.inttra.mercury.cam.forecast.validator;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.service.ContractService;
 
+import java.time.Clock;
 import java.time.LocalDate;
-import java.util.Optional;
 
 public class ContractValidator {
-
-    private final ContractService contractService;
+    private final Clock clock;
 
     @Inject
-    public ContractValidator(ContractService contractService) {
-        this.contractService = contractService;
+    public ContractValidator(Clock clock) {
+        this.clock = clock;
     }
 
-    public boolean exists(String contractNumber, LocalDate effectiveFrom, LocalDate effectiveUntil, User user) {
-        return contractService
-                .getContractById(contractNumber, effectiveFrom, effectiveUntil, user.getCompanyId()).isPresent();
+    public boolean isActive(Contract contract) {
+        LocalDate now = getCurrentDate();
+        return (contract.getEffectiveFrom() == null && contract.getEffectiveUntil() == null)
+                || !(now.isBefore(contract.getEffectiveFrom()) || now.isAfter(contract.getEffectiveUntil()));
     }
 
-    public boolean isActive(String contractNumber, LocalDate effectiveFrom, LocalDate effectiveUntil, User user) {
-        Optional<Contract> contract = contractService
-                .getContractById(contractNumber, effectiveFrom, effectiveUntil, user.getCompanyId());
-        return contract.map(Contract::isActive).orElse(false);
+    public boolean hasExpired(Contract contract) {
+        LocalDate now = getCurrentDate();
+        return contract.getEffectiveFrom() != null && contract.getEffectiveUntil() != null
+                && now.isAfter(contract.getEffectiveUntil());
+    }
+
+    private LocalDate getCurrentDate() {
+        return LocalDate.now(clock);
     }
 }

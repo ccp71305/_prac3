@@ -7,11 +7,13 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
+import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
+import com.inttra.mercury.cam.forecast.validator.ContractValidator;
 import com.inttra.mercury.cam.forecast.validator.PortValidator;
 
 import java.util.ArrayList;
@@ -41,11 +43,15 @@ public class ForecastExternalDataValidator {
 
     private final CarrierServiceServiceClient carrierServiceServiceClient;
     private final PortValidator portValidator;
+    private final ContractValidator contractValidator;
 
     @Inject
-    public ForecastExternalDataValidator(CarrierServiceServiceClient carrierServiceServiceClient, PortValidator portValidator) {
+    public ForecastExternalDataValidator(CarrierServiceServiceClient carrierServiceServiceClient,
+                                         PortValidator portValidator,
+                                         ContractValidator contractValidator) {
         this.carrierServiceServiceClient = carrierServiceServiceClient;
         this.portValidator = portValidator;
+        this.contractValidator = contractValidator;
     }
 
     public void validate(final ForecastDetails forecastDetails,
@@ -56,6 +62,24 @@ public class ForecastExternalDataValidator {
         errors.addAll(validateWaterPorts(forecastExternalData));
         errors.addAll(validateAllocationPreferences(forecastDetails, forecastExternalData));
         errors.addAll(validateContainerType(forecastDetails, forecastExternalData));
+
+        if (!errors.isEmpty()) {
+            throw new ValidationException(errors);
+        }
+    }
+
+    public void validateOnExpiration(List<AllocationPreference> allocationPreferences, Map<String, Contract> contracts) {
+        List<String> errors = new ArrayList<>();
+
+        allocationPreferences.forEach(allocationPreference -> {
+            String contractId = allocationPreference.getContractId();
+            if (contractId != null) {
+                Contract contract = contracts.get(contractId);
+                if (contract != null && contractValidator.hasExpired(contract)) {
+                    errors.add(String.format(ErrorMessages.CONTRACT_EXPIRED, contractId));
+                }
+            }
+        });
 
         if (!errors.isEmpty()) {
             throw new ValidationException(errors);
@@ -131,9 +155,6 @@ public class ForecastExternalDataValidator {
             } else {
                 if (contractCarrierId != null && !contractCarrierId.equals(contract.getCarrierParticipantId())) {
                     errors.add(String.format(NOT_CARRIER_CONTRACT, contractId, contractCarrierId));
-                }
-                if (!contract.isActive()) {
-                    errors.add(String.format(CONTRACT_NOT_ACTIVE, contractId));
                 }
             }
         }

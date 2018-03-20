@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.allocation;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.TestDataContext;
@@ -70,9 +71,9 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
         Forecast forecast1 = createNewForecast();
         Forecast forecast2 = createNewForecast();
         Forecast forecast3 = createNewForecast();
-        forecastService.save(user, forecast1);
-        forecastService.save(user, forecast2);
-        forecastService.save(user, forecast3);
+        forecastService.save(user, ImmutableList.of(forecast1));
+        forecastService.save(user, ImmutableList.of(forecast2));
+        forecastService.save(user, ImmutableList.of(forecast3));
 
         Supply supply1 = createNewSupply();
         Supply supply2 = createNewSupply();
@@ -127,7 +128,7 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
     public void shouldUpdateAllocation() throws Exception {
         //given
         Forecast forecast1 = createNewForecast();
-        forecastService.save(user, forecast1);
+        forecastService.save(user, ImmutableList.of(forecast1));
 
         Supply supply1 = createNewSupply();
         supplyService.save(supply1);
@@ -171,7 +172,7 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
     public void shouldDeleteAllocation() throws Exception {
         //given
         Forecast forecast1 = createNewForecast();
-        forecastService.save(user, forecast1);
+        forecastService.save(user, ImmutableList.of(forecast1));
 
         Supply supply1 = createNewSupply();
         supplyService.save(supply1);
