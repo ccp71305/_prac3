@@ -1,0 +1,1 @@
+Insert INTO Network.ParticipantPartnerships Values (null, 1, 2, null, NULL);
