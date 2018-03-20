@@ -61,18 +61,23 @@ public class OutboundSupport {
 
     public static List<Subscription> getStubbedSubscription(){
 
-        Action action = Action.builder()
+        return  Arrays.asList(getStubbedSubscription("10",999999));
+
+    }
+
+
+    public static Subscription getStubbedSubscription(String refId, Integer inttraCompanyId){
+        Action action =  Action.builder()
+                        .refId(refId)
                         .actionType(ActionType.EDI)
-                        .refId("10")
                         .build();
 
-        return Arrays.asList(Subscription.builder()
-            .contextCode(ContextCode.BK_REQUEST)
-            .actions(Arrays.asList(action))
-            .inttraCompnayId(999999)
+        return  Subscription.builder()
+                .actions(Arrays.asList(action))
+                .contextCode(ContextCode.BK_REQUEST)
+                .inttraCompnayId(inttraCompanyId)
             .moduleType("Booking")
-            .build());
-
+            .build();
     }
 
 }

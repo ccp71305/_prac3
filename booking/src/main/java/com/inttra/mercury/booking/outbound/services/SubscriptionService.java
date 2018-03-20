@@ -4,6 +4,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
@@ -34,8 +35,10 @@ public class SubscriptionService {
 
     private List<Integer> getInttraCompanyIdsForSubscription(Contract contract,EnrichedAttributes resolvedAttributes){
 
-        return
-        contract
+        List<Integer> inttraCompanyIdList = new ArrayList<>();
+
+        // Add TransactionPartyId
+        inttraCompanyIdList.addAll(contract
             .getTransactionParties()
             .stream()
             .map(transactionParty -> ServiceHelper.getResolvedParty(resolvedAttributes,transactionParty))
@@ -43,7 +46,12 @@ public class SubscriptionService {
             .map(resolvedParty -> resolvedParty.get())
             .map(resolvedParty -> Integer.getInteger(resolvedParty.getPartyId()))
             .distinct()
-            .collect(Collectors.toList());
+            .collect(Collectors.toList()));
+
+        // Todo: Add other non-transactional partyIds
+
+        return inttraCompanyIdList;
+
     }
 
 
