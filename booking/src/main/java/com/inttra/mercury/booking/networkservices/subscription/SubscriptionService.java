@@ -76,14 +76,14 @@ public class SubscriptionService{
                 return ContextCode.BK_CANCEL;
 
             case CONFIRM:
-                return ContextCode.BK_AMEND;
+                return ContextCode.BK_CONFIRM;
 
             case PENDING:
             case REPLACE:
-                return ContextCode.BK_AMEND;
+                return ContextCode.BK_PENDING;
 
             case DECLINE:
-                return ContextCode.BK_AMEND;
+                return ContextCode.BK_DECLINE;
 
             default:
                 throw new Exception("Invalid Booking State");
