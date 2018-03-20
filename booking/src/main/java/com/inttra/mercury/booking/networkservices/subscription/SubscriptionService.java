@@ -57,9 +57,9 @@ public class SubscriptionService{
         params.add("contextCode",contextCode);
 
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE;
-        List<Subscription> subscriptionList = client.get(serviceUri,params,new GenericType<List<Subscription>>() {});
+        return client.get(serviceUri,params,new GenericType<List<Subscription>>() {});
 
-        return Optional.ofNullable(subscriptionList).orElse(Collections.emptyList());
+
     }
 
 

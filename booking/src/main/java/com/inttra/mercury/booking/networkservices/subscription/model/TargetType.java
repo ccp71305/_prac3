@@ -7,8 +7,10 @@ import lombok.Getter;
 public enum TargetType {
 
     CARGO_TYPE("CargoType"),
-    PLACE_OF_RECEIPT("Place_of_Receipt"),
-    PLACE_OF_DELIVERY("Place_of_Delivery"),
+    PLACE_OF_RECEIPT("Place_Of_Receipt"),
+    PORT_OF_LOAD("Port_Of_Load"),
+    BOOKING_OFFICE("Booking_Office"),
+    BOOKERS_LOCATION("Bookers_Location"),
     SHIPPER("Shipper"),
     BOOKER("Booker"),
     NOTIFIY_PARTY("Notify_Party");
