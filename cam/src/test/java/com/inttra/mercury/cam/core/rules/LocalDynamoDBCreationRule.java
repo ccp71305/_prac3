@@ -35,7 +35,7 @@ public class LocalDynamoDBCreationRule extends ExternalResource {
     }
 
     @Override
-    protected void before() throws Throwable {
+    protected void before() {
         try {
             amazonDynamoDBLocal = DynamoDBEmbedded.create();
         } catch (Exception e) {
