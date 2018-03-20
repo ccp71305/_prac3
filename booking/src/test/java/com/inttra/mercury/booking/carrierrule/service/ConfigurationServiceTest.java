@@ -128,29 +128,6 @@ public class ConfigurationServiceTest {
 
 	}
 
-	@Test(expectedExceptions = IllegalArgumentException.class)
-	public void testDeleteCarrierRuleNonexistent() {
-
-		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
-
-		GeographyService geographyService = Mockito.mock(GeographyService.class);
-
-		String carrierId = TestSupport.genRandomString("CARRIER_");
-		String ruleId = TestSupport.genRandomString("RULE_");
-
-		CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
-
-		ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
-
-		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
-
-		configurationService.deleteCarrierRule(actor, carrierId, ruleId);
-
-
-	}
-
 	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Duplicate of rule.*")
 	public void testCreateCarrierRuleDuplicate() {
 
