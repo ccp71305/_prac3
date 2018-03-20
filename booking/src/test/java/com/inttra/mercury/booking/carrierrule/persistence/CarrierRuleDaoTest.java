@@ -119,7 +119,7 @@ public class CarrierRuleDaoTest extends AbstractIntegrationTest {
 
 		dao.delete(saved.get());
 
-		Assert.assertTrue(dao.findOne(id).isPresent());
+		Assert.assertFalse(dao.findOne(id).isPresent());
 
 	}
 
