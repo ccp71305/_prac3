@@ -35,7 +35,6 @@ public class SQSListener implements Listener {
      * @param queueUrl            SQS queue Url
      * @param taskProcessor       process the message
      * @throws IllegalArgumentException if the specified queueUrl is
-     *                                  empty or null
      */
     public SQSListener(SQSClient sqs, int waitTimeSeconds, int maxNumberOfMessages,
                        String queueUrl, Function<List<Message>, Boolean> taskProcessor) {
