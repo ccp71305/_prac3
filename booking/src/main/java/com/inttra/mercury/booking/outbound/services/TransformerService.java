@@ -4,6 +4,7 @@ import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.networkservices.subscription.SubscriptionHelper;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ContextCode;
 import com.inttra.mercury.booking.util.Json;
@@ -71,6 +72,8 @@ public class TransformerService {
                            Action subscriptionAction){
 
         try {
+
+            String targetType = SubscriptionHelper.getFormatFromActionType(subscriptionAction.getActionType());
             MetaData.Builder builder = new MetaData.Builder(rootWorkflowId,
                 rootWorkflowId,
                 rootWorkflowId,
@@ -80,7 +83,7 @@ public class TransformerService {
                 LocalDateTime.now(Clock.systemUTC()))
                 .addProjections(MetaData.Projection.CONTEXT_CODE, contextCode)
                 .addProjections(MetaData.Projection.TARGET_ID, String.valueOf(subscriptionAction.getRefId()))
-                .addProjections(MetaData.Projection.TARGET_TYPE, subscriptionAction.getActionType().getNetworkServiceFormatType());
+                .addProjections(MetaData.Projection.TARGET_TYPE, targetType);
 
             MetaData metaData = builder.build();
             String metadataStr = metaData.toJsonString();
