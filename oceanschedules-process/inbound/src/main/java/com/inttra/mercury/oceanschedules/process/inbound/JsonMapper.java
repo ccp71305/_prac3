@@ -45,8 +45,10 @@ public class JsonMapper {
             if (canonicalSchedules != null) {
                 canonicalSchedules.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
                 canonicalSchedules = filterCanonicalSchedules(canonicalSchedules, canonicalSchedulePredicate, portPredicate);
-                canonicalSchedules.forEach(enrichCanonicalSchedule());
-                return canonicalSchedules;
+                if (!canonicalSchedules.isEmpty()) {
+                    canonicalSchedules.forEach(enrichCanonicalSchedule());
+                    return canonicalSchedules;
+                }
             }
         }
         return null;

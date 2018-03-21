@@ -59,7 +59,7 @@ public class ScheduleProcessorTask {
                 String envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
                 String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                 List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString, envelopeCode);
-                if (canonicalSchedules != null && !canonicalSchedules.isEmpty()) {
+                if (canonicalSchedules != null) {
                     Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
                     writeSuccessful = portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
                     return writeSuccessful;

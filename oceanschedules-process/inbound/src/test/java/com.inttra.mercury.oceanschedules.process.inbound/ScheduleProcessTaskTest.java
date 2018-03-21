@@ -3,7 +3,9 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
@@ -14,6 +16,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @RunWith(JMockit.class)
 public class ScheduleProcessTaskTest {
@@ -36,8 +41,18 @@ public class ScheduleProcessTaskTest {
     @Mocked
     private PortPairPersister portPairPersister;
 
+    private Format format = new Format();
+
     @Before
     public void setUp() throws IOException {
+
+        portPairPersister = (new MockUp<PortPairPersister>(){
+            @Mock
+            public boolean savePortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode){
+                return true;
+            }
+        }).getMockInstance();
+
         s3WorkspaceService = (new MockUp<S3WorkspaceService>() {
             @Mock
             String getContent(String bucket, String fileName) {
@@ -84,6 +99,14 @@ public class ScheduleProcessTaskTest {
                 return responseString;
             }
         }).getMockInstance();
+
+        formatServiceImpl = (new MockUp<FormatServiceImpl>() {
+            @Mock
+            public Optional<Format> findFormat(String id) {
+                return Optional.of(format);
+            }
+        }).getMockInstance();
+
         scheduleProcessorTask = new ScheduleProcessorTask(s3WorkspaceService, jsonMapper, portPairGenerator, formatServiceImpl, portPairPersister);
         message = new Message();
         message.setBody("{  \n" +
@@ -113,6 +136,7 @@ public class ScheduleProcessTaskTest {
     @Test
     public void testProcessSuccess() {
         System.out.println("testProcessSuccess");
+        format.setEnvelopeCode("EDIFACT");
         boolean processed = scheduleProcessorTask.process(Lists.newArrayList(message));
         Assert.assertTrue(processed);
     }
