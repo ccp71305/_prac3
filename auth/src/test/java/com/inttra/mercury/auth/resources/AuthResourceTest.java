@@ -1,7 +1,9 @@
 package com.inttra.mercury.auth.resources;
 
 import com.inttra.mercury.auth.model.*;
-import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.auth.persistence.RolesDao;
+import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
+import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.ClientDao;
 import com.inttra.mercury.entitlements.model.Entitlement;
@@ -71,10 +73,11 @@ public class AuthResourceTest {
 
     private static EntitlementsService entitlementsService;
     private static EntitlementsDao entitlementsDao;
+    private static RolesDao rolesDao;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class),
+            Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class, RolesMapper.class),
             Collections.emptyList(),
             ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
     );
@@ -91,6 +94,7 @@ public class AuthResourceTest {
         clientService = databaseRule.getInstance(ClientService.class);
         userService = databaseRule.getInstance(UserService.class);
 
+        rolesDao = databaseRule.getInstance(RolesDao.class);
         entitlementsDao = mock(EntitlementsDao.class);
         entitlementsService = new EntitlementsService(entitlementsDao);
 
@@ -109,11 +113,11 @@ public class AuthResourceTest {
         jerseyClient = ClientBuilder.newClient();
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
 
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService, rolesDao);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
-        clientResource.addClientRole(client.getClientId(), Arrays.asList(ClientRole.builder().clientId(client.getClientId()).role("NETWORK_USER").build()));
+        clientResource.addClientRole(client.getClientId(), Arrays.asList(ClientRole.builder().clientId(client.getClientId()).role("NETWORK_USER").build(), ClientRole.builder().clientId(client.getClientId()).role("SUDO_ADMIN").build()));
     }
 
     @Test
@@ -147,7 +151,7 @@ public class AuthResourceTest {
     public void validateClientCredentialsGrantAndGetPrincipal() throws Exception {
         Token token = authenticationResource.authenticate(client.getClientId(), CLIENT_SECRET, null, null, "client_credentials", "");
         assertTrue(token != null);
-        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken());
+        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null);
         assertEquals(new Integer(119), inttraPrincipal.getNetworkParticipantId());
     }
 
@@ -186,6 +190,22 @@ public class AuthResourceTest {
             assertEquals(401, wae.getResponse().getStatus());
         }
 
+    }
+
+    @Test
+    public void testOBO() throws Exception {
+        when(entitlementsDao.getEntitlements("834286"))
+                .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(190).module("Network").rootPath("network").build()));
+
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "client_credentials", "");
+
+        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null);
+        assertEquals(new Integer(1000), inttraPrincipal.getCompanyId());
+
+        InttraPrincipal inttraPrincipalSudo = authenticationResource.getPrincipal(token.getAccessToken(), "834286", "Network");
+        assertEquals(new Integer(834286), inttraPrincipalSudo.getCompanyId());
+        assertEquals(new Integer(190), inttraPrincipalSudo.getNetworkParticipantId());
+        assertEquals(4, inttraPrincipalSudo.getRoles().size());
     }
 
     @AfterClass
