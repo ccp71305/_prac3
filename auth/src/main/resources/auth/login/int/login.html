@@ -150,7 +150,7 @@
 <!-- 2) Page parameters can be passed below, examples listed below: 'bot', 'botName', 'enableProactive', 'userName' (only used on ship.inttra.com) -->
 
 <div id = "chatBotContainer" />
-<script src = "https://cs91.force.com/lightning/lightning.out.js"> </script>
+<script src = "https://botpreqa-botqapre.cs91.force.com/Chatbot/lightning/lightning.out.js"> </script>
 <script type = "text/javascript">
     $Lightning.use("nfchat:Chat",
         function() {
@@ -158,16 +158,16 @@
                 "nfchat:ChatBot", {
                     "bot": "INTTRA",
                     "botName":"Mira - INTTRA Virtual Assistant",
-                    "botImagePath": "https://halfdata-inttrachatbotdev.cs91.force.com/ChatBotDev/resource/chatbot_avatar",
-                    "liveAgentImagePath": "https://halfdata-inttrachatbotdev.cs91.force.com/ChatBotDev/resource/chatbot_avatar_live_agent",
+                    "botImagePath": "https://botpreqa-botqapre.cs91.force.com/Chatbot/resource/chatbot_avatar",
+                    "liveAgentImagePath": "https://botpreqa-botqapre.cs91.force.com/Chatbot/resource/chatbot_avatar_live_agent",
                     "enableProactive": false,
-                    "LightningOutStaticResource":"https://halfdata-inttrachatbotdev.cs91.force.com/ChatBotDev/resource/chatbot_css?rnd="+Date.now(),
+                    "LightningOutStaticResource":"https://botpreqa-botqapre.cs91.force.com/Chatbot/resource/chatbot_css?rnd="+Date.now(),
                 },
                 "chatBotContainer",
                 function(cmp) {console.log('chat uploaded');}
             );
         },
-        'https://halfdata-inttrachatbotdev.cs91.force.com/ChatBotDev'
+        'https://botpreqa-botqapre.cs91.force.com/Chatbot'
     );
 </script>
 
