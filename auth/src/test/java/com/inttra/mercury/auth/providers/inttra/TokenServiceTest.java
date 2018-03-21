@@ -1,7 +1,9 @@
 package com.inttra.mercury.auth.providers.inttra;
 
 import com.inttra.mercury.auth.model.*;
-import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.auth.persistence.RolesDao;
+import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
+import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.ClientDao;
 import com.inttra.mercury.entitlements.model.Entitlement;
@@ -63,11 +65,12 @@ public class TokenServiceTest {
 
     private static EntitlementsService entitlementsService;
     private static EntitlementsDao entitlementsDao;
+    private static RolesDao rolesDao;
 
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class),
+            Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class, RolesMapper.class),
             Collections.emptyList(),
             ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
     );
@@ -83,6 +86,7 @@ public class TokenServiceTest {
         tokenService = databaseRule.getInstance(TokenService.class);
         clientService = databaseRule.getInstance(ClientService.class);
         userService = databaseRule.getInstance(UserService.class);
+        rolesDao = databaseRule.getInstance(RolesDao.class);
 
         entitlementsDao = mock(EntitlementsDao.class);
         entitlementsService = new EntitlementsService(entitlementsDao);
@@ -102,7 +106,7 @@ public class TokenServiceTest {
         jerseyClient = ClientBuilder.newClient();
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
 
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService, rolesDao);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
                 .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);

@@ -135,7 +135,7 @@ public class PortPairValidationTest {
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList.get(0).getPorts().get(0).setLocationId(1);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertEquals("Expect Port Pair Schedules List size to be 0", 0, portPairSchedulesByScacCode.values().size());
+        Assert.assertNull("Expect Port Pair Schedules List to be Null", portPairSchedulesByScacCode);
     }
 
     @Test
@@ -184,7 +184,7 @@ public class PortPairValidationTest {
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertEquals("Expect Port Pair Schedules List size to be 0", 0, portPairSchedulesByScacCode.values().size());
+        Assert.assertNull("Expect Port Pair Schedules List to be Null",  portPairSchedulesByScacCode);
     }
 
     @Test
@@ -233,7 +233,7 @@ public class PortPairValidationTest {
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertEquals("Expect Port Pair Schedules List size to be 0", 0, portPairSchedulesByScacCode.values().size());
+        Assert.assertNull("Expect Port Pair Schedules List to be Null", portPairSchedulesByScacCode);
     }
 
     @Test
@@ -282,7 +282,7 @@ public class PortPairValidationTest {
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertEquals("Expect Port Pair Schedules List size to be 0", 0, portPairSchedulesByScacCode.values().size());
+        Assert.assertNull("Expect Port Pair Schedules List to be Null",  portPairSchedulesByScacCode);
     }
 
     @Test

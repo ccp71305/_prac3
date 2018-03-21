@@ -82,9 +82,17 @@ public class OAuthProvider {
         }
     }
 
-    public <T extends InttraPrincipal> T getInttraPrincipal(String accessToken, Class<T> clazz) {
+    public <T extends InttraPrincipal> T getInttraPrincipal(String accessToken, Class<T> clazz, String sudoCompanyId, String sudoModule) {
         WebTarget webResource = jerseyClient.target(inttraPrincipalURL);
         Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("Authorization", accessToken);
+
+        if (!Strings.isNullOrEmpty(sudoCompanyId) && !Strings.isNullOrEmpty(sudoModule)) {
+            invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE)
+                    .header("Authorization", accessToken)
+                    .header("sudoCompanyId", sudoCompanyId)
+                    .header("sudoModule", sudoModule);
+        }
+
         Response response = invocationBuilder.get();
 
         if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {

@@ -1,6 +1,7 @@
 package com.inttra.mercury;
 
-import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
+import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
@@ -26,7 +27,8 @@ public class AuthService {
                 ClientMapper.class,
                 UserMapper.class,
                 TokenMapper.class,
-                EntitlementsMapper.class));
+                EntitlementsMapper.class,
+                RolesMapper.class));
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 ClientResource.class,

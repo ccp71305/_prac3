@@ -135,7 +135,7 @@ public class PortPairGeneratorTest {
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList.clear();
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertEquals("Expect Port Pair Schedules size to be 0", 0, portPairSchedulesByScacCode.values().size());
+        Assert.assertNull("Expect Port Pair Schedules to be Null", portPairSchedulesByScacCode);
     }
 
     @Test

@@ -9,6 +9,7 @@ import com.inttra.mercury.subscriptions.service.SubscriptionsService;
 import lombok.extern.java.Log;
 import org.hibernate.validator.constraints.NotEmpty;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -38,6 +39,7 @@ public class SubscriptionsResource {
 
     @PUT
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Subscription createOrUpdate(@Valid Subscription subscription) {
 
         return subscriptionsService.createOrUpdate(subscription);

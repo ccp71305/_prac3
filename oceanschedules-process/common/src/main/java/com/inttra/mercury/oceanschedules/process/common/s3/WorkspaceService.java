@@ -11,4 +11,6 @@ public interface WorkspaceService {
     PutObjectResult putObject(String bucket, String fileName, String content);
 
     String getContent(String bucket, String fileName) throws IOException;
+
+    void deleteObject(String bucket, String fileName);
 }
