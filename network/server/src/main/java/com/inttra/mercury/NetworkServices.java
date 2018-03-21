@@ -49,6 +49,8 @@ import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkPa
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
 import com.inttra.mercury.packagetype.resources.PackageTypeResource;
+import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
+import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -94,7 +96,8 @@ public class NetworkServices {
                 CarrierServiceMapper.class,
                 CountryToContinentMapper.class,
                 ContainerTypeMapper.class,
-                PackageTypeMapper.class));
+                PackageTypeMapper.class,
+                PartnershipMapper.class));
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
@@ -118,7 +121,8 @@ public class NetworkServices {
                 ContainerTypeResource.class,
                 TradeLaneResource.class,
                 CountryContinentResource.class,
-                PackageTypeResource.class));
+                PackageTypeResource.class,
+                PartnershipResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
