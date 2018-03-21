@@ -35,7 +35,7 @@ public class PartnershipResource {
         final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
         List<Partnership> partnerships = partnershipDao.getPartnerships(principal.getNetworkParticipantId());
 
-        if (partnerships == null || partnerships.size() ==0) {
+        if (partnerships == null || partnerships.size()==0) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
 
