@@ -110,4 +110,8 @@ elasticsearchConfig:
 appianWayConfig:
   s3WorkSpaceLocation: inttra2-qa-workspace
   transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_transformer_inbound
+  inQueueUrl: https://queue.amazonaws.com/642960533737/inttra2_qa_sqs_bk_inbound
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 1
+
 
