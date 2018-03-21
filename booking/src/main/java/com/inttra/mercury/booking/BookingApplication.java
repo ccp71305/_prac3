@@ -45,130 +45,134 @@ import io.swagger.models.Info;
 import io.swagger.models.Swagger;
 
 public class BookingApplication {
-	
-	private static final Logger logger = LoggerFactory.getLogger(BookingApplication.class);
+
+    private static final Logger logger = LoggerFactory.getLogger(BookingApplication.class);
 
     @SuppressWarnings("rawtypes")
     static List<ExceptionMapper> getExceptionMappers() {
         List<ExceptionMapper> exceptionMappers = new ArrayList<ExceptionMapper>();
         exceptionMappers.add(
-            new BookingExceptionMapper<NotFoundException>() {
-                @Override
-                public Response toResponse(NotFoundException e) {
-                    return genericToResponse(e, javax.ws.rs.core.Response.Status.NOT_FOUND);
-                }
-            });
+                new BookingExceptionMapper<NotFoundException>() {
+                    @Override
+                    public Response toResponse(NotFoundException e) {
+                        return genericToResponse(e, javax.ws.rs.core.Response.Status.NOT_FOUND);
+                    }
+                });
         exceptionMappers.add(
-            new BookingExceptionMapper<JsonProcessingException>() {
-                @Override
-                public Response toResponse(JsonProcessingException e) {
-                    return genericToResponse(e, javax.ws.rs.core.Response.Status.BAD_REQUEST);
-                }
-            });
+                new BookingExceptionMapper<JsonProcessingException>() {
+                    @Override
+                    public Response toResponse(JsonProcessingException e) {
+                        return genericToResponse(e, javax.ws.rs.core.Response.Status.BAD_REQUEST);
+                    }
+                });
         exceptionMappers.add(
-            new BookingExceptionMapper<IllegalStateException>() {
-                @Override
-                public Response toResponse(IllegalStateException e) {
-                    return genericToResponse(e, javax.ws.rs.core.Response.Status.CONFLICT);
-                }
-            });
+                new BookingExceptionMapper<IllegalStateException>() {
+                    @Override
+                    public Response toResponse(IllegalStateException e) {
+                        return genericToResponse(e, javax.ws.rs.core.Response.Status.CONFLICT);
+                    }
+                });
         exceptionMappers.add(
-            new BookingExceptionMapper<IllegalArgumentException>() {
-                @Override
-                public Response toResponse(IllegalArgumentException e) {
-                    return genericToResponse(e, javax.ws.rs.core.Response.Status.BAD_REQUEST);
-                }
-            });
+                new BookingExceptionMapper<IllegalArgumentException>() {
+                    @Override
+                    public Response toResponse(IllegalArgumentException e) {
+                        return genericToResponse(e, javax.ws.rs.core.Response.Status.BAD_REQUEST);
+                    }
+                });
         exceptionMappers.add(
-            new BookingExceptionMapper<ForbiddenException>() {
-                @Override
-                public Response toResponse(ForbiddenException e) {
-                    return genericToResponse(e, javax.ws.rs.core.Response.Status.FORBIDDEN);
-                }
-            });
+                new BookingExceptionMapper<ForbiddenException>() {
+                    @Override
+                    public Response toResponse(ForbiddenException e) {
+                        return genericToResponse(e, javax.ws.rs.core.Response.Status.FORBIDDEN);
+                    }
+                });
         exceptionMappers.add(
-            new BookingExceptionMapper<AuthorizationException>() {
-                @Override
-                public Response toResponse(AuthorizationException e) {
-                    return genericToResponse(e, javax.ws.rs.core.Response.Status.FORBIDDEN);
-                }
-            });
+                new BookingExceptionMapper<AuthorizationException>() {
+                    @Override
+                    public Response toResponse(AuthorizationException e) {
+                        return genericToResponse(e, javax.ws.rs.core.Response.Status.FORBIDDEN);
+                    }
+                });
         return exceptionMappers;
     }
 
     public static InttraServer<BookingConfig> newServer() {
         return InttraServer.<BookingConfig>builder()
-            .moduleGenerator(BookingApplicationInjector::generator)
-            .command(new CreateTables()) // Custom Commands
-            .command(new DeleteTables())
-            .command(new CreateIndex())
-            .command(new DeleteIndex())
-            // .tasks() // Custom Tasks.
-            // .bundle(Assets) // Include Asset Bundle
-    		.bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))
-    		.bundle(new RedirectBundle(new PathRedirect("/booking/swagger", "/booking/swagger/index.html?url=/booking/swagger.json")))
-    		.bundle(new MultiPartBundle()) // Include Asset Bundle
-            .exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
-            .configurationClass(BookingConfig.class) // App Config
-            .resources(CollectionSupport.list(BookingResource.class, ConfigurationResource.class)) // Jersey Resources
-            .postSetupHook(BookingApplication::configureSwagger)
-            .build();
+                .moduleGenerator(BookingApplicationInjector::generator)
+                .command(new CreateTables()) // Custom Commands
+                .command(new DeleteTables())
+                .command(new CreateIndex())
+                .command(new DeleteIndex())
+                // .tasks() // Custom Tasks.
+                // .bundle(Assets) // Include Asset Bundle
+                .bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))
+                .bundle(new RedirectBundle(new PathRedirect("/booking/swagger", "/booking/swagger/index.html?url=/booking/swagger.json")))
+                .bundle(new MultiPartBundle()) // Include Asset Bundle
+                .exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
+                .configurationClass(BookingConfig.class) // App Config
+                .resources(CollectionSupport.list(BookingResource.class, ConfigurationResource.class)) // Jersey Resources
+                .postSetupHook(BookingApplication::configureSwagger)
+                .postSetupHook(BookingApplication::startListener)
+                .build();
     }
 
-	public static final void configureSwagger(BookingConfig bookingConfig, Environment environment) {
+    public static final void configureSwagger(BookingConfig bookingConfig, Environment environment, Injector injector) {
 
-		DefaultServerFactory serverFactory = (DefaultServerFactory)bookingConfig.getServerFactory();
-		Optional<String> rootPath = serverFactory.getJerseyRootPath();
+        DefaultServerFactory serverFactory = (DefaultServerFactory) bookingConfig.getServerFactory();
+        Optional<String> rootPath = serverFactory.getJerseyRootPath();
 
-		if (bookingConfig.isEnableSwaggerUI()) {
-			
-			// compensate for swagger's broken classpath scanning behavior by configuring it directly
-			// as described at: http://danielflower.github.io/2016/04/01/Swagger-with-embedded-jetty-without-magic.html
+        if (bookingConfig.isEnableSwaggerUI()) {
 
-			ResourceConfig rc = environment.jersey().getResourceConfig();
+            // compensate for swagger's broken classpath scanning behavior by configuring it directly
+            // as described at: http://danielflower.github.io/2016/04/01/Swagger-with-embedded-jetty-without-magic.html
 
-			SwaggerContextService scs = new SwaggerContextService()
-			.withSwaggerConfig(new SwaggerConfig() {
-				public Swagger configure(Swagger swagger) {
-					Info info = new Info();
-					info.setTitle("Trireme API");
-					info.setVersion("1.0");
-					swagger.setInfo(info);
-					rootPath.ifPresent(x -> swagger.setBasePath(x));
-					return swagger;
-				}
-				public String getFilterClass() {
-					return null;
-				}
-			})
-			.withScanner(new Scanner() {
-				private boolean prettyPrint = true;
-				public Set<Class<?>> classes() {
-					return rc.getInstances().stream()
-							.map(Object::getClass)
-							.peek(x -> logger.info(String.valueOf(x)))
-							.collect(Collectors.toSet());
-				}
-				public boolean getPrettyPrint() {
-					return prettyPrint;
-				}
-				public void setPrettyPrint(boolean b) {
-					prettyPrint = b;
-				}
-			})
-			.initConfig()
-			.initScanner();
+            ResourceConfig rc = environment.jersey().getResourceConfig();
 
-			rc.register(io.swagger.jaxrs.listing.ApiListingResource.class);
+            SwaggerContextService scs = new SwaggerContextService()
+                    .withSwaggerConfig(new SwaggerConfig() {
+                        public Swagger configure(Swagger swagger) {
+                            Info info = new Info();
+                            info.setTitle("Trireme API");
+                            info.setVersion("1.0");
+                            swagger.setInfo(info);
+                            rootPath.ifPresent(x -> swagger.setBasePath(x));
+                            return swagger;
+                        }
 
-			logger.info(String.format("Enabled Swagger UI at %s", scs.getBasePath()));
+                        public String getFilterClass() {
+                            return null;
+                        }
+                    })
+                    .withScanner(new Scanner() {
+                        private boolean prettyPrint = true;
 
-		}
-		else {
-			logger.info("Not enabling Swagger UI");
-		}
+                        public Set<Class<?>> classes() {
+                            return rc.getInstances().stream()
+                                    .map(Object::getClass)
+                                    .peek(x -> logger.info(String.valueOf(x)))
+                                    .collect(Collectors.toSet());
+                        }
 
-	}
+                        public boolean getPrettyPrint() {
+                            return prettyPrint;
+                        }
+
+                        public void setPrettyPrint(boolean b) {
+                            prettyPrint = b;
+                        }
+                    })
+                    .initConfig()
+                    .initScanner();
+
+            rc.register(io.swagger.jaxrs.listing.ApiListingResource.class);
+
+            logger.info(String.format("Enabled Swagger UI at %s", scs.getBasePath()));
+
+        } else {
+            logger.info("Not enabling Swagger UI");
+        }
+
+    }
 
     private static void startListener(BookingConfig config, Environment env, Injector injector)
             throws Exception {
@@ -182,9 +186,5 @@ public class BookingApplication {
     public static void main(final String[] args) throws Exception {
         InttraServer<BookingConfig> server = newServer();
         server.run(args);
-
-        logger.info("InjectorDetails"+server.getInjector());
-        //test build issue without startListener
-        //startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
     }
 }

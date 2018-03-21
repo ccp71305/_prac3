@@ -162,7 +162,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         
         if (postSetupHooks != null) {
         	for (PostSetupHook<T> postSetupHook : postSetupHooks) {
-        		postSetupHook.apply(configuration, environment);
+        		postSetupHook.apply(configuration, environment, injector);
         	}
         }
     }
