@@ -26,14 +26,19 @@ import static com.inttra.mercury.oceanschedules.process.inbound.PortPairValidati
 @Singleton
 public class PortPairGenerator {
 
-    public Map<String, List<PortPairSchedule>> createPortPairByScacCode(List<CanonicalSchedule> canonicalSchedules) throws IllegalAccessException, InvocationTargetException{
+    public Map<String, List<PortPairSchedule>> createPortPairByScacCode(List<CanonicalSchedule> canonicalSchedules) throws IllegalAccessException, InvocationTargetException {
         Map<String, Set<PortPairSchedule>> portPairSchedules = new HashMap<>();
         portPairSchedules = createPortPairMap(portPairSchedules, canonicalSchedules);
         List<PortPairSchedule> portPairScheduleList = portPairSchedules.values().stream().flatMap(x -> x.stream()).collect(Collectors.toList());
         portPairScheduleList = validatePortPair(portPairScheduleList);
-        Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = new HashMap<>();
-        portPairSchedulesByScacCode = createPortPairByScacCode(portPairSchedulesByScacCode, portPairScheduleList);
-        return  portPairSchedulesByScacCode;
+        if (!portPairScheduleList.isEmpty()) {
+            Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = new HashMap<>();
+            portPairSchedulesByScacCode = createPortPairByScacCode(portPairSchedulesByScacCode, portPairScheduleList);
+            if (!portPairSchedulesByScacCode.isEmpty()) {
+                return portPairSchedulesByScacCode;
+            }
+        }
+        return null;
     }
 
     private Set<PortPairSchedule> getPortPairs(CanonicalSchedule canonicalSchedule) throws IllegalAccessException, InvocationTargetException {

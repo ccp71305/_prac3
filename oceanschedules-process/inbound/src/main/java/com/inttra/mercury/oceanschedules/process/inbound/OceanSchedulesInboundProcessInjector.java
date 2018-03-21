@@ -14,11 +14,8 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
-import com.inttra.mercury.oceanschedules.process.common.listener.support.ListenerManager;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import io.dropwizard.setup.Environment;
 
 /**

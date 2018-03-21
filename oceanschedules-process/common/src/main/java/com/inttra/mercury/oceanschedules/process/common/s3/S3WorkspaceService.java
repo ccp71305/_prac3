@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.common.s3;
 
 import com.amazonaws.SdkClientException;
 import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.model.DeleteObjectRequest;
 import com.amazonaws.services.s3.model.GetObjectRequest;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.s3.model.S3Object;
@@ -109,6 +110,19 @@ public class S3WorkspaceService implements WorkspaceService {
             return buffer.lines().collect(Collectors.joining("\n"));
         } catch (IOException e) {
             throw new UnableToReadS3Object("Unable to read S3 object due too unexpected I/O error", e);
+        }
+    }
+
+    @Override
+    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
+    public void deleteObject(String bucket, String fileName) {
+        try {
+            s3Client.deleteObject(new DeleteObjectRequest(bucket, fileName));
+        } catch (SdkClientException e) {
+            if (!AWSUtil.isRetryable(e)) {
+                throw new UnrecoverableAWSException(String.format("Unable to delete object: %s/%s", bucket, fileName), e);
+            }
+            throw e;
         }
     }
 
