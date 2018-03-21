@@ -52,14 +52,18 @@ public class ScheduleProcessorTask {
         if (!messages.isEmpty()) {
             Message message = messages.get(0);
             try {
+                boolean writeSuccessful = false;
                 MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
                 String bucketName = metaData.getBucket();
                 String fileName = metaData.getFileName();
                 String envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
                 String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                 List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString, envelopeCode);
-                Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
-                boolean writeSuccessful = portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
+                if (canonicalSchedules != null && !canonicalSchedules.isEmpty()) {
+                    Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
+                    writeSuccessful = portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
+                    return writeSuccessful;
+                }
                 return writeSuccessful;
             } catch (Exception e) {
                 //TODO Log Errors

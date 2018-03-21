@@ -22,7 +22,7 @@ public class PortPairPersister {
     private final OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration;
 
     @Inject
-    public PortPairPersister(S3WorkspaceService s3WorkspaceService, OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration){
+    public PortPairPersister(S3WorkspaceService s3WorkspaceService, OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.oceanSchedulesInboundProcessorConfiguration = oceanSchedulesInboundProcessorConfiguration;
     }
@@ -32,34 +32,37 @@ public class PortPairPersister {
             .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 
     public boolean savePortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode) {
-        String bucketName = oceanSchedulesInboundProcessorConfiguration.getS3WorkspaceBucket();
-        String destinationPrefix = oceanSchedulesInboundProcessorConfiguration.getS3PortPairDestinationPrefix();
-        List<String> fileNameList = new ArrayList<>();
-        try {
-            LocalDate localDate = LocalDate.now();
-            portPairSchedulesByScacCode.entrySet().
-                    parallelStream().
-                    forEach(entry -> {
-                        try {
-                            String key = entry.getKey();
-                            String content = OBJECT_MAPPER.writeValueAsString(entry.getValue());
-                            String destinationFileName = destinationPrefix + "/" + key + "/" + localDate + "/" + UUID.randomUUID() + ".json";
-                            s3WorkspaceService.putObject(bucketName, destinationFileName, content);
-                            fileNameList.add(destinationFileName);
-                        } catch (JsonProcessingException jsonProcessingException) {
-                            //TODO Log Errors
-                        }
-                    });
-            if (fileNameList.size() != portPairSchedulesByScacCode.keySet().size()) {
+        if (portPairSchedulesByScacCode != null) {
+            String bucketName = oceanSchedulesInboundProcessorConfiguration.getS3WorkspaceBucket();
+            String destinationPrefix = oceanSchedulesInboundProcessorConfiguration.getS3PortPairDestinationPrefix();
+            List<String> fileNameList = new ArrayList<>();
+            try {
+                LocalDate localDate = LocalDate.now();
+                portPairSchedulesByScacCode.entrySet().
+                        parallelStream().
+                        forEach(entry -> {
+                            try {
+                                String key = entry.getKey();
+                                String content = OBJECT_MAPPER.writeValueAsString(entry.getValue());
+                                String destinationFileName = destinationPrefix + "/" + key + "/" + localDate + "/" + UUID.randomUUID() + ".json";
+                                s3WorkspaceService.putObject(bucketName, destinationFileName, content);
+                                fileNameList.add(destinationFileName);
+                            } catch (JsonProcessingException jsonProcessingException) {
+                                //TODO Log Errors
+                            }
+                        });
+                if (fileNameList.size() != portPairSchedulesByScacCode.keySet().size()) {
+                    deleteFiles(fileNameList, bucketName);
+                    return false;
+                }
+                return true;
+            } catch (Exception e) {
                 deleteFiles(fileNameList, bucketName);
                 return false;
+                //TODO Log Errors
             }
-            return true;
-        } catch (Exception e) {
-            deleteFiles(fileNameList, bucketName);
-            return false;
-            //TODO Log Errors
         }
+        return false;
     }
 
     private void deleteFiles(List<String> fileNameList, String bucketName) {
