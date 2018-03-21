@@ -31,10 +31,12 @@ public class PortPairGenerator {
         portPairSchedules = createPortPairMap(portPairSchedules, canonicalSchedules);
         List<PortPairSchedule> portPairScheduleList = portPairSchedules.values().stream().flatMap(x -> x.stream()).collect(Collectors.toList());
         portPairScheduleList = validatePortPair(portPairScheduleList);
-        Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = new HashMap<>();
-        portPairSchedulesByScacCode = createPortPairByScacCode(portPairSchedulesByScacCode, portPairScheduleList);
-        if (!portPairSchedulesByScacCode.isEmpty()) {
-            return portPairSchedulesByScacCode;
+        if (!portPairScheduleList.isEmpty()) {
+            Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = new HashMap<>();
+            portPairSchedulesByScacCode = createPortPairByScacCode(portPairSchedulesByScacCode, portPairScheduleList);
+            if (!portPairSchedulesByScacCode.isEmpty()) {
+                return portPairSchedulesByScacCode;
+            }
         }
         return null;
     }
