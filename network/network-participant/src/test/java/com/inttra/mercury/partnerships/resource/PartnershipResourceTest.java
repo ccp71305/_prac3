@@ -38,7 +38,7 @@ public class PartnershipResourceTest {
 
     @Test
     public void getPartnerships() {
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().networkParticipantId(1).build());
-        assertEquals(new Integer(2), instance.getPartnerships(securityContext).get(0).getTargetNetworkParticipantId());
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().networkParticipantId(119).build());
+        assertEquals(190, instance.getPartnerships(securityContext).get(0).getId());
     }
 }
