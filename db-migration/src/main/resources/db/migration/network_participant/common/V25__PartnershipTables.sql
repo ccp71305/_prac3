@@ -11,12 +11,10 @@
 DROP TABLE IF EXISTS `Partnerships`;
 
 CREATE TABLE `ParticipantPartnerships` (
-  `Id` int(11) NOT NULL AUTO_INCREMENT,
   `sourceParticipantId` int(11) NOT NULL,
   `targetParticipantId` int(11) NOT NULL,
   `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
-  `lastModifiedBy` varchar(35)  DEFAULT NULL,
-  PRIMARY KEY (`Id`)
+  `lastModifiedBy` varchar(35)  DEFAULT NULL
 ) ENGINE=InnoDB;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

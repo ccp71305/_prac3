@@ -1,19 +1,19 @@
 package com.inttra.mercury.partnerships.persistence.mapper;
 
-import com.inttra.mercury.partnerships.model.ParticipantPartnership;
+import com.inttra.mercury.partnerships.model.Partnership;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
-public interface ParticipantPartnershipMapper {
+public interface PartnershipMapper {
 
-    @Results(id = "ParticipantPartnershipResult", value = {
+    @Results(id = "PartnershipResult", value = {
             @Result(property = "sourceNetworkParticipantId", column = "sourceParticipantId"),
             @Result(property = "targetNetworkParticipantId", column = "targetParticipantId")
     })
     @Select("select pp.sourceParticipantId, pp.targetParticipantId from Network.ParticipantPartnerships pp " +
             "WHERE sourceParticipantId = #{sourceParticipantId}")
-    List<ParticipantPartnership> select(Integer sourceParticipantId);
+    List<Partnership> select(Integer sourceParticipantId);
 }

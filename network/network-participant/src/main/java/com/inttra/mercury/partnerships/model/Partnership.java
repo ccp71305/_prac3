@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ParticipantPartnership {
+public class Partnership {
     Integer sourceNetworkParticipantId;
     Integer targetNetworkParticipantId;
 }
