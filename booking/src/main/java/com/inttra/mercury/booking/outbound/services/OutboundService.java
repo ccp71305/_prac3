@@ -1,11 +1,9 @@
 package com.inttra.mercury.booking.outbound.services;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionHelper;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
@@ -23,7 +21,7 @@ public class OutboundService {
     private EnrichmentService enrichmentService;
     private SubscriptionService subscriptionService;
     private TransformerService transformerService;
-    private NetworkParticipantService networkParticipantService;
+    private NetworkParticipantServiceImpl networkParticipantService;
 
 
     @Inject
@@ -31,7 +29,7 @@ public class OutboundService {
         EnrichmentService enrichmentService,
         SubscriptionService subscriptionService,
         TransformerService transformerService,
-        NetworkParticipantService networkParticipantService) {
+        NetworkParticipantServiceImpl networkParticipantService) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;

@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
@@ -10,6 +9,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.subscription.SubscriptionProvider;
 import java.util.ArrayList;
 import java.util.List;
 import org.mockito.Mockito;
@@ -35,7 +35,9 @@ public class SubscriptionServiceTest {
               ,Mockito.eq(contract.getBookingStateValue())))
           .thenReturn(subscriptionList);
 
-        SubscriptionService subscriptionService = new SubscriptionService(networkSubscriptionService);
+      SubscriptionProvider subscriptionProvider = new SubscriptionProvider(networkSubscriptionService);
+
+        SubscriptionService subscriptionService = new SubscriptionService(subscriptionProvider);
         List<Subscription> resultSubcriptionList = subscriptionService.getSubscriptions(contract,enrichedAttributes);
 
       Assert.assertNotNull(resultSubcriptionList);

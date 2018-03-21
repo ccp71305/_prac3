@@ -44,7 +44,7 @@ public class PartyEnrichment {
         TransactionParty party,
         EnrichedAttributes enrichedAttributes,
         Integer ownerNetworkParticipantId) {
-        Optional<Party> resolvedParty = ServiceHelper.getResolvedParty(enrichedAttributes, party);
+        Optional<Party> resolvedParty = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, party.getPartyRole());
 
         if (!resolvedParty.isPresent()) {
             // Todo: Need review on error message.

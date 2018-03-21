@@ -15,7 +15,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateTy
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
@@ -34,8 +33,8 @@ import org.testng.annotations.Test;
 public class OutboundServiceTest {
 
     EnrichedAttributes enrichedAttributes;
-    String bookerID = "99999";
-    String carrierID = "88888";
+    String bookerID = "88888";
+    String carrierID = "999999";
     NetworkParticipant carrierNetworkParticipant;
     int carrierNetworkId = 88888;
     int locationId = 88999;
@@ -47,7 +46,7 @@ public class OutboundServiceTest {
     SQSClient sqsClient;
     S3WorkspaceService s3Service;
     private BookingRequestContract bookingRequestContract;
-    private NetworkParticipantService networkParticipantService;
+    private NetworkParticipantServiceImpl networkParticipantService;
 
     @BeforeTest
     private void setUp() throws  Exception {
@@ -125,7 +124,12 @@ public class OutboundServiceTest {
     }
 
     private void setUpNetworkParticipantService(){
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+            .inttraCompanyId(carrierID)
+            .id(10)
+            .build();
         networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+        Mockito.when(networkParticipantService.getByInttraCompanyId(carrierID)).thenReturn(Optional.of(networkParticipant));
     }
 
     private void setUpTransformerRouterService() {
