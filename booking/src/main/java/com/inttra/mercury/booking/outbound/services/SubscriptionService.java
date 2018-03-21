@@ -37,7 +37,7 @@ public class SubscriptionService {
         if(subscriptionList.size() == 0){
 
             Action action =  Action.builder()
-                .refId("10")
+                .refId("8")
                 .actionType(ActionType.EDI)
                 .build();
             subscriptionList.add(Subscription.builder()
