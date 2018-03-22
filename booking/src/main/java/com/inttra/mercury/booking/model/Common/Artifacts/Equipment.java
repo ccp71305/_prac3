@@ -11,9 +11,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 @Data
 @NoArgsConstructor
@@ -37,9 +35,9 @@ public class Equipment {
 
     private Volume netVolume;
 
-    private List<EquipmentReference> references = new ArrayList<EquipmentReference>();
+    private List<EquipmentReference> references = new ArrayList<>();
 
-    private List<String> comments = new ArrayList<String>();
+    private List<String> comments = new ArrayList<>();
 
     private SpecialServices specialServices;
 
