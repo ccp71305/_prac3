@@ -217,6 +217,7 @@ public class RequestLegValidations {
 
     private long getLocationDateTypeCount(List<TransportLocation> transportLocationsPerLeg, LocationDateType locationDateType) {
         return transportLocationsPerLeg.stream()
-                .filter(p -> p.getLocationDate().getType().equals(locationDateType)).count();
+                .filter(p -> p.getLocationDate() != null && p.getLocationDate().getType() != null
+                        && p.getLocationDate().getType().equals(locationDateType)).count();
     }
 }

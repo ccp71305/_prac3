@@ -46,7 +46,7 @@ public class TradeLaneResource {
     @Path("/matching/{serviceId}")
     public Optional<TradeLane> getTradeLane(@PathParam("serviceId") Integer serviceId,
                                             @QueryParam("pol") Integer portLocationId) {
-        CarrierService service = carrierServiceDao.getServiceById(serviceId);
+        CarrierService service = carrierServiceDao.getCarrierServiceById(serviceId);
         if (service != null) {
             CarrierServiceTradeLaneFinder carrierServiceTradeLaneFinder = new CarrierServiceTradeLaneFinder(service.getPorts());
             if (portLocationId != null) {

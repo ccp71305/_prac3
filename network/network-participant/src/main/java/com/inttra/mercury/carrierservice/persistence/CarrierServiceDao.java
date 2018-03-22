@@ -24,12 +24,15 @@ public class CarrierServiceDao {
         return carrierServiceMapper.getCarrierServiceByName(carrierParticipantId, serviceName);
     }
 
-    public CarrierService getServiceById(int id) {
-        return carrierServiceMapper.getServiceById(id);
+    public CarrierService getCarrierServiceById(int id) {
+        return carrierServiceMapper.getCarrierServiceById(id);
     }
 
     public List<CarrierService> getCarrierServicesByTradeLane(int carrierParticipantId, Continent from, Continent to) {
-        return carrierServiceMapper.getServicesByTradeLane(carrierParticipantId, from, to);
+        return carrierServiceMapper.getCarrierServicesByTradeLane(carrierParticipantId, from, to);
     }
 
+    public List<CarrierService> getCarrierServicesByPorts(int loadLocationId, int dischargeLocationId, Integer carrierParticipantId) {
+        return carrierServiceMapper.getCarrierServicesByPorts(loadLocationId, dischargeLocationId, carrierParticipantId);
+    }
 }

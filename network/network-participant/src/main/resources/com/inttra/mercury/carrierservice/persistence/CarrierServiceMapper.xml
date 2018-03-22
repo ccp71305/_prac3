@@ -38,14 +38,14 @@
         WHERE carrierParticipantId = #{carrierParticipantId} AND name = #{serviceName}
     </select>
 
-    <select id="getServiceById" parameterType="int" resultMap="carrierServiceMapFull" resultType="object">
+    <select id="getCarrierServiceById" parameterType="int" resultMap="carrierServiceMapFull" resultType="object">
         SELECT cs.id, cs.name, cs.carrierParticipantId, p.serviceId, p.countryId, p.locationId, p.direction, p.portOrder, p.transitTime, cc.continentCode FROM CarrierService cs
             LEFT JOIN CarrierServicePort p ON cs.id = p.serviceId
             LEFT JOIN CountryContinents cc ON cc.countryId = p.countryId
         WHERE cs.id = #{id}
     </select>
 
-    <select id="getServicesByTradeLane" resultMap="carrierServiceMapLight" resultType="list">
+    <select id="getCarrierServicesByTradeLane" resultMap="carrierServiceMapLight" resultType="list">
         SELECT cs.id, cs.name, cs.carrierParticipantId,
             (SELECT MIN(portOrder) FROM CarrierServicePort p1 JOIN CountryContinents cc1 ON cc1.countryId = p1.countryId WHERE p1.serviceId = cs.id AND cc1.continentCode = #{from}) as minPort,
             (SELECT MAX(portOrder) FROM CarrierServicePort p2 JOIN CountryContinents cc2 ON cc2.countryId = p2.countryId WHERE p2.serviceId = cs.id AND cc2.continentCode = #{to}) as maxPort
@@ -53,5 +53,26 @@
             WHERE cs.carrierParticipantId = #{carrierParticipantId}
             GROUP BY cs.id HAVING minPort &lt; maxPort
         ORDER BY cs.name ASC
+    </select>
+
+    <select id="getCarrierServicesByPorts" resultMap="carrierServiceMapLight" resultType="list">
+        SELECT DISTINCT
+          cs.id, cs.name, cs.carrierParticipantId
+        FROM
+          CarrierServicePort AS csp1
+        INNER JOIN
+          CarrierServicePort AS csp2
+        ON
+          csp1.serviceId = csp2.serviceId
+          AND csp1.locationId = #{loadLocationId}
+          AND csp2.locationId = #{dischargeLocationId}
+          AND csp1.portOrder &lt; csp2.portOrder
+        INNER JOIN
+          CarrierService cs
+        ON
+          cs.id = csp1.serviceId
+          <if test="carrierParticipantId != null">
+            AND cs.carrierParticipantId = #{carrierParticipantId}
+          </if>
     </select>
 </mapper>

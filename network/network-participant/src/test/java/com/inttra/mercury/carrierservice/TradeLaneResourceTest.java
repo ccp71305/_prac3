@@ -52,7 +52,7 @@ public class TradeLaneResourceTest {
         ports.add(new ServicePort(10, 1000, 200, Direction.X, 2, 1, Continent.AF));
         ports.add(new ServicePort(10, 1000, 300, Direction.X, 3, 33, Continent.AS));
         CarrierService service = new CarrierService(10, "Name", 1, ports);
-        given(carrierServiceDao.getServiceById(10)).willReturn(service);
+        given(carrierServiceDao.getCarrierServiceById(10)).willReturn(service);
 
         //when
         Optional<TradeLane> tradeLane = tradeLaneResource.getTradeLane(10, 100);
@@ -69,7 +69,7 @@ public class TradeLaneResourceTest {
         ports.add(new ServicePort(10, 1000, 100, Direction.X, 1, 1, Continent.EU));
         ports.add(new ServicePort(10, 1000, 300, Direction.X, 3, 33, Continent.NA));
         CarrierService service = new CarrierService(10, "Name", 1, ports);
-        given(carrierServiceDao.getServiceById(10)).willReturn(service);
+        given(carrierServiceDao.getCarrierServiceById(10)).willReturn(service);
 
         //when
         Optional<TradeLane> tradeLane = tradeLaneResource.getTradeLane(10, null);

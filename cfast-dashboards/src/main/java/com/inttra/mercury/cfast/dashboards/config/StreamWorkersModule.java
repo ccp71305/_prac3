@@ -8,7 +8,7 @@ import com.amazonaws.services.dynamodbv2.streamsadapter.AmazonDynamoDBStreamsAda
 import com.amazonaws.services.kinesis.clientlibrary.lib.worker.InitialPositionInStream;
 import com.amazonaws.services.kinesis.clientlibrary.lib.worker.KinesisClientLibConfiguration;
 import com.amazonaws.services.kinesis.clientlibrary.lib.worker.Worker;
-import com.amazonaws.services.kinesis.metrics.impl.CWMetricsFactory;
+import com.amazonaws.services.kinesis.metrics.interfaces.IMetricsFactory;
 import com.codahale.metrics.MetricRegistry;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
@@ -41,10 +41,6 @@ import java.util.concurrent.Executors;
 import static org.apache.commons.lang.StringUtils.isBlank;
 
 public class StreamWorkersModule extends AbstractModule {
-
-    private static final String CW_METRICS_NAMESPACE = "cfast-dashboards";
-    private static final int METRICS_BUFFER_TIME_MS = 10000;
-    private static final int METRICS_QUEUE_SIZE = 1000;
 
     public static final String STREAM_PROCESSING_POOL = "event-handler-%d";
     public static final String STREAM_PROCESSING_EXECUTOR = "streamProcessingExecutor";
@@ -129,7 +125,8 @@ public class StreamWorkersModule extends AbstractModule {
     Worker contractStreamWorker(AmazonDynamoDB dynamoDbClient, DynamoDBMapperConfig dynamoDBMapperConfig,
                                 @Named("contractRecordProcessorFactory") RecordProcessorFactory recordProcessorFactory,
                                 @Named(STREAM_PROCESSING_EXECUTOR) ExecutorService executorService,
-                                AmazonDynamoDBStreamsAdapterClient streamsAdapterClient) {
+                                AmazonDynamoDBStreamsAdapterClient streamsAdapterClient,
+                                IMetricsFactory metricsFactory) {
 
         final String tableName = DynamoDBMapperConfig.DefaultTableNameResolver.INSTANCE.getTableName(Contract.class, dynamoDBMapperConfig);
 
@@ -143,7 +140,7 @@ public class StreamWorkersModule extends AbstractModule {
         KinesisClientLibConfiguration kinesisClientConfig = createKinesisClientLibConfig(latestStreamArn, tableName, Contract.TABLE_NAME);
 
         return new Worker(recordProcessorFactory, kinesisClientConfig, streamsAdapterClient, dynamoDbClient,
-                getMetricsFactory(), executorService);
+                metricsFactory, executorService);
     }
 
     @Provides
@@ -152,7 +149,8 @@ public class StreamWorkersModule extends AbstractModule {
     Worker supplyStreamWorker(AmazonDynamoDB dynamoDbClient, DynamoDBMapperConfig dynamoDBMapperConfig,
                               @Named("supplyRecordProcessorProvider") RecordProcessorFactory recordProcessorFactory,
                               @Named(STREAM_PROCESSING_EXECUTOR) ExecutorService executorService,
-                              AmazonDynamoDBStreamsAdapterClient streamsAdapterClient) {
+                              AmazonDynamoDBStreamsAdapterClient streamsAdapterClient,
+                              IMetricsFactory metricsFactory) {
 
         final String tableName = DynamoDBMapperConfig.DefaultTableNameResolver.INSTANCE.getTableName(Supply.class, dynamoDBMapperConfig);
 
@@ -166,7 +164,7 @@ public class StreamWorkersModule extends AbstractModule {
         KinesisClientLibConfiguration kinesisClientConfig = createKinesisClientLibConfig(latestStreamArn, tableName, Supply.TABLE_NAME);
 
         return new Worker(recordProcessorFactory, kinesisClientConfig, streamsAdapterClient, dynamoDbClient,
-                getMetricsFactory(), executorService);
+                metricsFactory, executorService);
     }
 
     @Provides
@@ -175,7 +173,8 @@ public class StreamWorkersModule extends AbstractModule {
     Worker typedEntityStreamWorker(AmazonDynamoDB dynamoDbClient, DynamoDBMapperConfig dynamoDBMapperConfig,
                                    @Named("typedEntityRecordProcessorProvider") RecordProcessorFactory recordProcessorFactory,
                                    @Named(STREAM_PROCESSING_EXECUTOR) ExecutorService executorService,
-                                   AmazonDynamoDBStreamsAdapterClient streamsAdapterClient) {
+                                   AmazonDynamoDBStreamsAdapterClient streamsAdapterClient,
+                                   IMetricsFactory metricsFactory) {
 
         final String tableName = DynamoDBMapperConfig.DefaultTableNameResolver.INSTANCE.getTableName(Forecast.class, dynamoDBMapperConfig);
 
@@ -189,7 +188,7 @@ public class StreamWorkersModule extends AbstractModule {
         KinesisClientLibConfiguration kinesisClientConfig = createKinesisClientLibConfig(latestStreamArn, tableName, Forecast.TABLE_NAME);
 
         return new Worker(recordProcessorFactory, kinesisClientConfig, streamsAdapterClient, dynamoDbClient,
-                getMetricsFactory(), executorService);
+                metricsFactory, executorService);
     }
 
     @Provides
@@ -219,10 +218,6 @@ public class StreamWorkersModule extends AbstractModule {
                 .withMaxRecords(MAX_RECORDS)
                 .withIdleTimeBetweenReadsInMillis(IDLE_TIME_BETWEEN_READS_IN_MILLIS)
                 .withInitialPositionInStream(InitialPositionInStream.TRIM_HORIZON);
-    }
-
-    private CWMetricsFactory getMetricsFactory() {
-        return new CWMetricsFactory(new DefaultAWSCredentialsProviderChain(), CW_METRICS_NAMESPACE, METRICS_BUFFER_TIME_MS, METRICS_QUEUE_SIZE);
     }
 
 }
