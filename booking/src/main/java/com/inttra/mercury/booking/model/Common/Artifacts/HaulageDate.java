@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model.Common.Artifacts;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Types.DateType;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -13,6 +14,7 @@ import java.util.Arrays;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @DynamoDBDocument
+@Builder
 public class HaulageDate extends Date {
 
   private String haulageDateType;
