@@ -32,6 +32,11 @@ public class RequestLegValidations {
     static final String ERROR_215051 = "215051";
     static final String ERROR_215052 = "215052";
     static final String ERROR_215329 = "215329";
+    static final String ERROR_200097 = "200097";
+    static final String ERROR_221028 = "221028";
+    static final String ERROR_215043 = "215043";
+    static final String ERROR_215047 = "215047";
+    static final String ERROR_215050 = "215050";
 
     private static final MessageSupport messages = new MessageSupport("RequestLegValidations");
 
@@ -220,4 +225,5 @@ public class RequestLegValidations {
                 .filter(p -> p.getLocationDate() != null && p.getLocationDate().getType() != null
                         && p.getLocationDate().getType().equals(locationDateType)).count();
     }
+
 }
