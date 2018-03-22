@@ -6,24 +6,20 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.Valid;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import javax.validation.Valid;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @DynamoDBDocument
 @Data
@@ -52,7 +48,7 @@ public class DeclineMessage implements Contract {
 
     @JsonProperty
     @Valid
-    private List<TransactionParty> parties = new ArrayList<TransactionParty>();
+    private List<TransactionParty> parties = new ArrayList<>();
 
     @JsonProperty
     private String carrierReferenceNumber;
@@ -63,7 +59,7 @@ public class DeclineMessage implements Contract {
 
     @JsonProperty
     @Valid
-    private List<String> carrierComments = new ArrayList<String>();
+    private List<String> carrierComments = new ArrayList<>();
 
     @JsonProperty
     private Boolean splitIndicator;
