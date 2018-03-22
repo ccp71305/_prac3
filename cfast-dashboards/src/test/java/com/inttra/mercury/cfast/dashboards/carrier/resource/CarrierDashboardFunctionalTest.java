@@ -17,7 +17,10 @@ import com.amazonaws.services.dynamodbv2.model.StreamSpecification;
 import com.amazonaws.services.dynamodbv2.model.StreamStatus;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
 import com.amazonaws.services.dynamodbv2.streamsadapter.AmazonDynamoDBStreamsAdapterClient;
+import com.amazonaws.services.kinesis.metrics.impl.NullMetricsFactory;
+import com.amazonaws.services.kinesis.metrics.interfaces.IMetricsFactory;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.auth.model.User;
@@ -185,6 +188,13 @@ public class CarrierDashboardFunctionalTest {
 
         given(environmentMock.lifecycle()).willReturn(lifecycleEnvironmentMock);
 
+        AbstractModule abstractModule = new AbstractModule() {
+            @Override
+            protected void configure() {
+                bind(IMetricsFactory.class).toInstance(new NullMetricsFactory());
+            }
+        };
+
         DynamoDbModule dynamoDbModule = new DynamoDbModule(null, environmentMock) {
             @Override
             protected void configure() {
@@ -203,7 +213,7 @@ public class CarrierDashboardFunctionalTest {
             }
         };
 
-        return Guice.createInjector(dynamoDbModule, new CarrierDashboardStoreModule(), new StreamWorkersModule(environmentMock));
+        return Guice.createInjector(abstractModule, dynamoDbModule, new CarrierDashboardStoreModule(), new StreamWorkersModule(environmentMock));
     }
 
     private void createTable(Class clz) {

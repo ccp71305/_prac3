@@ -26,6 +26,7 @@ public class CfastDashboardsApplicationModule extends AbstractModule {
         install(new DynamoDbModule(config, environment));
         install(new CarrierDashboardStoreModule());
         install(new StreamWorkersModule(environment));
+        install(new CloudWatchMetricsModule());
 
         bind(Clock.class).toInstance(Clock.systemUTC());
     }
