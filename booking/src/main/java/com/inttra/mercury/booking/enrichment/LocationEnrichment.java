@@ -51,13 +51,12 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
         List<TransportLeg> transportLegs = contract.calcTrasnportLegs();
         if(transportLegs != null) {
             //collect all locations for all legs
-            for (TransportLeg transportLeg :transportLegs){
-                transportLocations.add(Optional.of(transportLeg).map(TransportLeg::getStartLocation).orElse(null));
-                transportLocations.add(Optional.of(transportLeg).map(TransportLeg::getEndLocation).orElse(null));
+            for (TransportLeg transportLeg : transportLegs){
+                transportLocations.add(transportLeg.getStartLocation());
+                transportLocations.add(transportLeg.getEndLocation());
             }
         }
         transportLocations.stream().filter(Objects::nonNull).collect(Collectors.toList());
-
         return enrichTransactionLocation(transportLocations,ownerId);
     }
 
