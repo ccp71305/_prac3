@@ -11,13 +11,13 @@ import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 
 public enum BookingState {
-    REQUEST(true, false,"BK_REQUEST"),
-    PENDING(true, true,"BK_PENDING"),
-    CONFIRM(true, true,"BK_CONFIRM"),
-    AMEND(true, false,"BK_AMEND"),
-    DECLINE(false, true,"BK_DECLINE"),
-    CANCEL(false, false,"BK_CANCEL"),
-    REPLACE(false, true,"BK_PENDING");
+    REQUEST(true, false,"requestBooking"),
+    PENDING(true, true,"confirmBooking"),
+    CONFIRM(true, true,"confirmBooking"),
+    AMEND(true, false,"requestBooking"),
+    DECLINE(false, true,"confirmBooking"),
+    CANCEL(false, false,"requestBooking"),
+    REPLACE(false, true,"confirmBooking");
 
     public static final Set<BookingState> ACTIVE =
         Arrays.stream(values()).filter(x -> x.isActive()).collect(Collectors.toSet());
