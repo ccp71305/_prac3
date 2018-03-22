@@ -10,7 +10,6 @@ import com.inttra.mercury.carrierservice.model.TradeLane;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
@@ -45,25 +44,24 @@ public class CarrierServiceResource {
      */
     @GET
     @Timed
-    public List<CarrierService> getServices(@QueryParam("load") int loadLocationId,
-                                            @QueryParam("discharge") int dischargeLocationId,
+    public List<CarrierService> getServices(@QueryParam("load") Integer loadLocationId,
+                                            @QueryParam("discharge") Integer dischargeLocationId,
                                             @NotNull @QueryParam("participantid") Integer carrierParticipantId,
                                             @Pattern(regexp = TradeLane.TRADELANE_OR_EMPTY,
                                                     message = TradeLane.VALIDATION_MESSAGE)
                                             @QueryParam("tradelane") String tradeLane,
                                             @QueryParam("name") String serviceName) {
-
         List<CarrierService> result;
 
-        if (StringUtils.isBlank(tradeLane)) {
-            if (serviceName == null) {
-                result = carrierServiceDao.getCarrierServices(carrierParticipantId);
-            } else {
-                result = carrierServiceDao.getCarrierServicesByName(carrierParticipantId, serviceName);
-            }
-        } else {
+        if (StringUtils.isNotBlank(tradeLane)) {
             result = carrierServiceDao.getCarrierServicesByTradeLane(carrierParticipantId,
                     TradeLane.getOrigin(tradeLane), TradeLane.getDestination(tradeLane));
+        } else if (StringUtils.isNotBlank(serviceName)) {
+            result = carrierServiceDao.getCarrierServicesByName(carrierParticipantId, serviceName);
+        } else if (loadLocationId != null && dischargeLocationId != null) {
+            result = carrierServiceDao.getCarrierServicesByPorts(loadLocationId, dischargeLocationId, carrierParticipantId);
+        } else {
+            result = carrierServiceDao.getCarrierServices(carrierParticipantId);
         }
 
         return result;
@@ -77,7 +75,7 @@ public class CarrierServiceResource {
     @Timed
     @Path("/{serviceId}")
     public Optional<CarrierService> getServiceById(@PathParam("serviceId") int serviceId) {
-        return Optional.ofNullable(carrierServiceDao.getServiceById(serviceId));
+        return Optional.ofNullable(carrierServiceDao.getCarrierServiceById(serviceId));
     }
 
     /**
@@ -92,7 +90,7 @@ public class CarrierServiceResource {
                                              @Pattern(regexp = TradeLane.TRADELANE_OR_EMPTY,
                                                      message = TradeLane.VALIDATION_MESSAGE)
                                              @QueryParam("polByTradeLane") String portsOfLoadByTradeLane) {
-        Optional<CarrierService> serviceById = Optional.ofNullable(carrierServiceDao.getServiceById(serviceId));
+        Optional<CarrierService> serviceById = Optional.ofNullable(carrierServiceDao.getCarrierServiceById(serviceId));
 
         if (serviceById.isPresent()) {
             final CarrierService service = serviceById.get();

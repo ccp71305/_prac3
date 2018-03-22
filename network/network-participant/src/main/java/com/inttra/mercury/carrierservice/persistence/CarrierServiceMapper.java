@@ -10,11 +10,15 @@ public interface CarrierServiceMapper {
 
     List<CarrierService> getCarrierServices(@Param("carrierParticipantId") int carrierParticipantId);
 
-    CarrierService getServiceById(@Param("id") int id);
+    CarrierService getCarrierServiceById(@Param("id") int id);
 
-    List<CarrierService> getServicesByTradeLane(@Param("carrierParticipantId") int carrierParticipantId,
-                                                @Param("from") Continent from, @Param("to") Continent to);
+    List<CarrierService> getCarrierServicesByTradeLane(@Param("carrierParticipantId") int carrierParticipantId,
+                                                       @Param("from") Continent from, @Param("to") Continent to);
 
     List<CarrierService> getCarrierServiceByName(@Param("carrierParticipantId") Integer carrierParticipantId,
                                            @Param("serviceName") String serviceName);
+
+    List<CarrierService> getCarrierServicesByPorts(@Param("loadLocationId") int loadLocationId,
+                                                   @Param("dischargeLocationId") int dischargeLocationId,
+                                                   @Param("carrierParticipantId") Integer carrierParticipantId);
 }
