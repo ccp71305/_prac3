@@ -19,7 +19,7 @@ import java.util.List;
 public class Subscription {
     private Integer inttraCompnayId;
     private String moduleType;
-    private ContextCode contextCode;
+    private String contextCode;
     private List<Condition> conditions;
     private List<Action> actions;
 

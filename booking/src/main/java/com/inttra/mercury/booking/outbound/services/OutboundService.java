@@ -67,10 +67,7 @@ public class OutboundService {
             log.info("enrichment completed for participantId : {} " , ownerNetworkParticipantId);
 
             // send to transformer
-            String contextCode = String.valueOf(
-                SubscriptionHelper.
-                    getContextCodeFromBookingState(copyOfContract.getBookingStateValue()));
-            transformerService.sendToTransformer(copyOfContract,subscription.getEDIActions(),contextCode);
+            transformerService.sendToTransformer(copyOfContract,subscription.getEDIActions(),copyOfContract.getBookingStateValue().getContextCode());
             log.info("Send to transformer (if any).");
 
             // send to email.

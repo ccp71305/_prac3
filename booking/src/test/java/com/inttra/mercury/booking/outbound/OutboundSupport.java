@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.outbound;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -11,7 +12,6 @@ import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
-import com.inttra.mercury.booking.networkservices.subscription.model.ContextCode;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import java.util.Arrays;
 import java.util.List;
@@ -72,7 +72,7 @@ public class OutboundSupport {
 
         return Subscription.builder()
                 .actions(Arrays.asList(action))
-                .contextCode(ContextCode.BK_REQUEST)
+                .contextCode(BookingState.REQUEST.getContextCode())
                 .inttraCompnayId(inttraCompanyId)
             .moduleType("Booking")
             .build();

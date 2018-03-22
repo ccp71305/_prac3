@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
@@ -16,7 +17,7 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-public class SubscriptionServiceTest {
+public class SubscriptionServiceImplTest {
 
     Contract contract;
     EnrichedAttributes enrichedAttributes;
@@ -24,10 +25,8 @@ public class SubscriptionServiceTest {
   @Test
   public void testGetSubscriptions1() throws Exception {
       setUp();
-      com.inttra.mercury.booking.networkservices.subscription.SubscriptionService
-          networkSubscriptionService =
-          Mockito.mock(
-              com.inttra.mercury.booking.networkservices.subscription.SubscriptionService.class);
+      SubscriptionServiceImpl networkSubscriptionService =
+          Mockito.mock(SubscriptionServiceImpl.class);
 
       Mockito.when(networkSubscriptionService
           .getSubscriptions(Mockito.anyList()

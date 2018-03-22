@@ -1,19 +1,14 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
-import com.inttra.mercury.booking.networkservices.subscription.model.ContextCode;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.outbound.services.ServiceHelper;
 import com.inttra.mercury.booking.outbound.subscription.SubscriptionProvider;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 
@@ -42,7 +37,7 @@ public class SubscriptionService {
                 .build();
             subscriptionList.add(Subscription.builder()
                 .actions(Arrays.asList(action))
-                .contextCode(ContextCode.BK_REQUEST)
+                .contextCode(BookingState.REQUEST.getContextCode())
                 .inttraCompnayId(802435)
                 .moduleType("Booking")
                 .build());
