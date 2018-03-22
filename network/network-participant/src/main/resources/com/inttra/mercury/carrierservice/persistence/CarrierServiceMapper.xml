@@ -59,16 +59,16 @@
         SELECT DISTINCT
           cs.id, cs.name, cs.carrierParticipantId
         FROM
-          carrierserviceport AS csp1
+          CarrierServicePort AS csp1
         INNER JOIN
-          carrierserviceport AS csp2
+          CarrierServicePort AS csp2
         ON
           csp1.serviceId = csp2.serviceId
           AND csp1.locationId = #{loadLocationId}
           AND csp2.locationId = #{dischargeLocationId}
           AND csp1.portOrder &lt; csp2.portOrder
         INNER JOIN
-          carrierservice cs
+          CarrierService cs
         ON
           cs.id = csp1.serviceId
           <if test="carrierParticipantId != null">
