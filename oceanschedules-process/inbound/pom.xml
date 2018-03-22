@@ -6,7 +6,7 @@
 
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.inttra.mercury</groupId>
-    <artifactId>os-inbound-procesor</artifactId>
+    <artifactId>os-inbound-processor</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
 
