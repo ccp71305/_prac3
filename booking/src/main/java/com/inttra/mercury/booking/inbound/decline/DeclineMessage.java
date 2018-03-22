@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
@@ -190,10 +191,19 @@ public class DeclineMessage implements Contract {
     return Collections.emptyList();
   }
 
+
   @Override
   @JsonIgnore
   @DynamoDBIgnore
   public List<CargoLine> getCargoLines() {
     return Collections.emptyList();
   }
+
+  @DynamoDBIgnore
+  @JsonIgnore
+  @Override
+  public List<Equipment> getEquipments(){
+        return Collections.emptyList();
+    }
+
 }

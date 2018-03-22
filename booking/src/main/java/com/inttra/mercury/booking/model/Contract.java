@@ -13,7 +13,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
 
-interface Contract {
+public interface Contract {
 
 	@JsonIgnore
     public String getCarrierId();
