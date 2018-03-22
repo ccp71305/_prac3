@@ -23,29 +23,26 @@ public class SubscriptionServiceTest {
     List<Subscription> subscriptionList;
   @Test
   public void testGetSubscriptions1() throws Exception {
-
-        setUp();
-
+      setUp();
       com.inttra.mercury.booking.networkservices.subscription.SubscriptionService
           networkSubscriptionService =
-          Mockito.mock(com.inttra.mercury.booking.networkservices.subscription.SubscriptionService.class);
+          Mockito.mock(
+              com.inttra.mercury.booking.networkservices.subscription.SubscriptionService.class);
 
       Mockito.when(networkSubscriptionService
           .getSubscriptions(Mockito.anyList()
               ,Mockito.eq(contract.getBookingStateValue())))
           .thenReturn(subscriptionList);
 
-      SubscriptionProvider subscriptionProvider = new SubscriptionProvider(networkSubscriptionService);
+      SubscriptionProvider subscriptionProvider =
+          new SubscriptionProvider(networkSubscriptionService);
 
-        SubscriptionService subscriptionService = new SubscriptionService(subscriptionProvider);
-        List<Subscription> resultSubcriptionList = subscriptionService.getSubscriptions(contract,enrichedAttributes);
+      SubscriptionService subscriptionService = new SubscriptionService(subscriptionProvider);
+      List<Subscription> resultSubcriptionList =
+          subscriptionService.getSubscriptions(contract, enrichedAttributes);
 
       Assert.assertNotNull(resultSubcriptionList);
-      Assert.assertEquals(subscriptionList.size(),resultSubcriptionList.size());
-
-
-
-
+      Assert.assertEquals(subscriptionList.size(), resultSubcriptionList.size());
   }
 
 
@@ -57,50 +54,38 @@ public class SubscriptionServiceTest {
       enrichedAttributes = new EnrichedAttributes();
       subscriptionList = new ArrayList<>();
 
-      TransactionParty party = OutboundSupport.getTransactionParty(
-          TestSupport.getRandomNumber().toString(),PartyRole.Booker);
-      bookingRequestContract
-          .getTransactionParties()
-          .add(party);
+      TransactionParty party =
+          OutboundSupport.getTransactionParty(TestSupport.getRandomNumber().toString(), PartyRole.Booker);
+      bookingRequestContract.getTransactionParties().add(party);
       enrichedAttributes.addTransactionParty(party);
-      subscriptionList.add(OutboundSupport.
-          getStubbedSubscription(party.getPartyINTTRACompanyId()
-              ,Integer.getInteger(party.getPartyINTTRACompanyId())));
+      subscriptionList.add(OutboundSupport.getStubbedSubscription(party.getPartyINTTRACompanyId()
+          ,Integer.valueOf(party.getPartyINTTRACompanyId())));
 
-
-      party = OutboundSupport.getTransactionParty(
-          TestSupport.getRandomNumber().toString(),
+      party = OutboundSupport.getTransactionParty(TestSupport.getRandomNumber().toString(),
           PartyRole.Carrier);
-      bookingRequestContract
-          .getTransactionParties()
-          .add(party);
+
+      bookingRequestContract.getTransactionParties().add(party);
       enrichedAttributes.addTransactionParty(party);
       subscriptionList.add(OutboundSupport.
           getStubbedSubscription(party.getPartyINTTRACompanyId(),
-              Integer.getInteger(party.getPartyINTTRACompanyId())));
+              Integer.valueOf(party.getPartyINTTRACompanyId())));
 
-        party = OutboundSupport.getTransactionParty(
-            TestSupport.getRandomNumber().toString(),
+        party = OutboundSupport.getTransactionParty(TestSupport.getRandomNumber().toString(),
             PartyRole.FirstAdditionalNotifyParty);
-      bookingRequestContract
-          .getTransactionParties()
-          .add(party);
+
+      bookingRequestContract.getTransactionParties().add(party);
       enrichedAttributes.addTransactionParty(party);
-      subscriptionList.add(OutboundSupport.
-          getStubbedSubscription(party.getPartyINTTRACompanyId(),
-              Integer.getInteger(party.getPartyINTTRACompanyId())));
+      subscriptionList.add(OutboundSupport.getStubbedSubscription(party.getPartyINTTRACompanyId(),
+              Integer.valueOf(party.getPartyINTTRACompanyId())));
 
 
-      party = OutboundSupport.getTransactionParty(
-          TestSupport.getRandomNumber().toString(),
-          PartyRole.Consignee);
-      bookingRequestContract
-          .getTransactionParties()
-          .add(party);
+      party = OutboundSupport.getTransactionParty(TestSupport.getRandomNumber().toString(),
+                PartyRole.Consignee);
+
+      bookingRequestContract.getTransactionParties().add(party);
       enrichedAttributes.addTransactionParty(party);
-      subscriptionList.add(OutboundSupport.
-          getStubbedSubscription(party.getPartyINTTRACompanyId(),
-              Integer.getInteger(party.getPartyINTTRACompanyId())));
+      subscriptionList.add(OutboundSupport.getStubbedSubscription(party.getPartyINTTRACompanyId(),
+              Integer.valueOf(party.getPartyINTTRACompanyId())));
 
 
       contract = bookingRequestContract;

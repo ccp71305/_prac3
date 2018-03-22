@@ -5,8 +5,8 @@ import com.amazonaws.services.sqs.model.SendMessageResult;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
-import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.AppianWayConfig;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -119,11 +119,11 @@ public class OutboundServiceTest {
     private void setUpSubscriptionService() throws Exception {
         subscriptionService = Mockito.mock(SubscriptionService.class);
         List<Subscription> subscriptionList = OutboundSupport.getStubbedSubscription();
-        Mockito.when(subscriptionService.getSubscriptions(bookingRequestContract,enrichedAttributes))
-            .thenReturn(subscriptionList);
+        Mockito.when(subscriptionService.getSubscriptions(bookingRequestContract, enrichedAttributes))
+        .thenReturn(subscriptionList);
     }
 
-    private void setUpNetworkParticipantService(){
+    private void setUpNetworkParticipantService() {
         NetworkParticipant networkParticipant = NetworkParticipant.builder()
             .inttraCompanyId(carrierID)
             .id(10)
@@ -157,7 +157,7 @@ public class OutboundServiceTest {
     public void testProcessBookingOutbound() throws Exception {
 
         OutboundService outboundService =
-            new OutboundService(enrichmentService, subscriptionService, transformerService,networkParticipantService);
+            new OutboundService(enrichmentService, subscriptionService, transformerService, networkParticipantService);
         outboundService.process(bookingRequestContract, enrichedAttributes);
 
         Assert.assertNotNull(bookingRequestContract);

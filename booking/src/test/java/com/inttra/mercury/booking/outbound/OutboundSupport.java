@@ -18,7 +18,7 @@ import java.util.List;
 
 public class OutboundSupport {
 
-    public static TransactionParty getTransactionParty(String partyID, PartyRole role){
+    public static TransactionParty getTransactionParty(String partyID, PartyRole role) {
         TransactionParty party = new TransactionParty();
         party.setPartyRole(role.toString());
         party.setPartyINTTRACompanyId(partyID);
@@ -27,7 +27,7 @@ public class OutboundSupport {
         return party;
     }
 
-    public static NetworkParticipant getNetworkParticipant(String partyID){
+    public static NetworkParticipant getNetworkParticipant(String partyID) {
         NetworkParticipant participant = new NetworkParticipant();
         participant.setInttraCompanyId(partyID);
         participant.setId(TestSupport.getRandomNumber());
@@ -35,14 +35,14 @@ public class OutboundSupport {
         return participant;
     }
 
-    public static Location getLocation(int locationIdentifierValue, LocationType locationType){
+    public static Location getLocation(int locationIdentifierValue, LocationType locationType) {
         Location location = new Location();
         location.setLocationType(locationType);
         location.setIdentifierValue(String.valueOf(locationIdentifierValue));
         return location;
     }
 
-    public static LocationAdditionalInfo getLocationAdditionalInfo(int locationId,LocationType locationType){
+    public static LocationAdditionalInfo getLocationAdditionalInfo(int locationId,LocationType locationType) {
         LocationAdditionalInfo locationAdditionalInfo = new LocationAdditionalInfo();
         locationAdditionalInfo.setIdentifierValue(String.valueOf(locationId));
         locationAdditionalInfo.setLocationType(locationType);
@@ -53,26 +53,24 @@ public class OutboundSupport {
         return  locationAdditionalInfo;
     }
 
-    public static Alias getTestAlias(){
+    public static Alias getTestAlias() {
         Alias alias = new Alias();
         alias.setAlias(TestSupport.genRandomString("TEST_ALIAS_"));
         return alias;
     }
 
-    public static List<Subscription> getStubbedSubscription(){
-
-        return  Arrays.asList(getStubbedSubscription("10",999999));
-
+    public static List<Subscription> getStubbedSubscription() {
+        return Arrays.asList(getStubbedSubscription("10",999999));
     }
 
 
-    public static Subscription getStubbedSubscription(String refId, Integer inttraCompanyId){
+    public static Subscription getStubbedSubscription(String refId, Integer inttraCompanyId) {
         Action action =  Action.builder()
                         .refId(refId)
                         .actionType(ActionType.EDI)
                         .build();
 
-        return  Subscription.builder()
+        return Subscription.builder()
                 .actions(Arrays.asList(action))
                 .contextCode(ContextCode.BK_REQUEST)
                 .inttraCompnayId(inttraCompanyId)

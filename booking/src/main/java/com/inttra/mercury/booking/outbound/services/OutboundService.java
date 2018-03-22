@@ -64,7 +64,7 @@ public class OutboundService {
             Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompnayId());
             // enrichment for party
             enrichmentService.contractEnrichment(copyOfContract,enrichedAttributes,ownerNetworkParticipantId);
-            log.info("enrichment completed for participantId : " + String.valueOf(ownerNetworkParticipantId));
+            log.info("enrichment completed for participantId : {} " , ownerNetworkParticipantId);
 
             // send to transformer
             String contextCode = String.valueOf(

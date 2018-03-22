@@ -50,11 +50,4 @@ public class SubscriptionService {
 
         return subscriptionList;
     }
-
-
-
-
-
-
-
 }

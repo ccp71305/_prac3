@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.subscription;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.ServiceHelper;
@@ -11,10 +12,10 @@ import java.util.stream.Collectors;
 
 public class SubscriptionProvider {
 
-    private com.inttra.mercury.booking.networkservices.subscription.SubscriptionService networkSubscriptionService;
+    private SubscriptionService networkSubscriptionService;
 
     @Inject
-    public SubscriptionProvider(com.inttra.mercury.booking.networkservices.subscription.SubscriptionService networkSubscriptionService){
+    public SubscriptionProvider(SubscriptionService networkSubscriptionService){
         this.networkSubscriptionService = networkSubscriptionService;
     }
 
@@ -22,7 +23,8 @@ public class SubscriptionProvider {
         List<Integer> inttraCompanyIdList =
             getInttraCompanyIdsForSubscription(contract,resolvedAttributes);
 
-        List<Subscription> networkSubscriptionList = networkSubscriptionService.getSubscriptions(inttraCompanyIdList,contract.getBookingStateValue());
+        List<Subscription> networkSubscriptionList =
+            networkSubscriptionService.getSubscriptions(inttraCompanyIdList,contract.getBookingStateValue());
 
         return networkSubscriptionList;
 

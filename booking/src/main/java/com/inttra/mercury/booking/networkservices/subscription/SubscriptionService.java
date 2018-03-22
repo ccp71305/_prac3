@@ -53,40 +53,8 @@ public class SubscriptionService{
         ContextCode contextCode = SubscriptionHelper.getContextCodeFromBookingState(bookingState);
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
         inttraCompanyIds.forEach(inttraCompanyId -> params.add("inttraCompanyIds",inttraCompanyId));
-
         params.add("contextCode",contextCode);
-
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE;
         return client.get(serviceUri,params,new GenericType<List<Subscription>>() {});
-
-
     }
-
-    private ContextCode getContextCodeFromBookingState(BookingState bookingState) throws  Exception{
-        switch (bookingState){
-            case REQUEST:
-                return ContextCode.BK_REQUEST;
-
-            case AMEND:
-                return ContextCode.BK_AMEND;
-
-            case CANCEL:
-                return ContextCode.BK_CANCEL;
-
-            case CONFIRM:
-                return ContextCode.BK_CONFIRM;
-
-            case PENDING:
-            case REPLACE:
-                return ContextCode.BK_PENDING;
-
-            case DECLINE:
-                return ContextCode.BK_DECLINE;
-
-            default:
-                throw new Exception("Invalid Booking State");
-
-        }
-    }
-
 }
