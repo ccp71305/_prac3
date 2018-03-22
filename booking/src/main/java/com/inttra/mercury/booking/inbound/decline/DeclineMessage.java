@@ -191,19 +191,14 @@ public class DeclineMessage implements Contract {
     return Collections.emptyList();
   }
 
-
   @Override
   @JsonIgnore
   @DynamoDBIgnore
-  public List<CargoLine> getCargoLines() {
-    return Collections.emptyList();
-  }
+  public List<CargoLine> getCargoLines() { return Collections.emptyList(); }
 
   @DynamoDBIgnore
   @JsonIgnore
   @Override
-  public List<Equipment> getEquipments(){
-        return Collections.emptyList();
-    }
+  public List<Equipment> getEquipments(){ return Collections.emptyList(); }
 
 }
