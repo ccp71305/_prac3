@@ -71,3 +71,5 @@ test-output/
 booking/native-libs
 
 /oceanschedules-process/outbound/nbactions.xml
+/oceanschedules - Copy/nbproject/
+/shipment/nbproject/
