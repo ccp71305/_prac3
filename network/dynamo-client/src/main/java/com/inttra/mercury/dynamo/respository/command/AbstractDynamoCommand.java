@@ -1,4 +1,4 @@
-package com.inttra.mercury.dynamodb;
+package com.inttra.mercury.dynamo.respository.command;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
@@ -7,25 +7,25 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
-import com.inttra.mercury.NetworkServicesConfig;
+import com.amazonaws.util.StringUtils;
+import io.dropwizard.Configuration;
 import io.dropwizard.cli.ConfiguredCommand;
 import lombok.extern.slf4j.Slf4j;
-
-import java.util.List;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
 @Slf4j
-public abstract class AbstractDynamoCommand extends ConfiguredCommand<NetworkServicesConfig> {
+public abstract class AbstractDynamoCommand<T extends Configuration> extends ConfiguredCommand<T> {
 
     public AbstractDynamoCommand() {
         super("dynamo-create", "Create dynamo network-services tables.");
     }
 
-    protected void execute(Command command, NetworkServicesConfig config) throws InterruptedException {
-        final AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
-            .build();
-        final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
+    protected void execute(Command command, String prefix) throws InterruptedException {
+        if (StringUtils.isNullOrEmpty(prefix)) {
+            throw new IllegalArgumentException("Prefix can not be empty");
+        }
+        final AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard().build();
         final DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
             .withTableNameOverride(withTableNamePrefix(prefix))
             .build();
