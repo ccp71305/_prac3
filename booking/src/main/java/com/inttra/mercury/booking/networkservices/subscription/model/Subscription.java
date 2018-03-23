@@ -17,7 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Subscription {
-    private Integer inttraCompnayId;
+    private Integer inttraCompanyId;
     private String moduleType;
     private String contextCode;
     private List<Condition> conditions;

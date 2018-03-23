@@ -55,13 +55,13 @@ public class OutboundService {
 
         // get subscriptions
         List<Subscription> subscriptionList = subscriptionProvider.getSubscriptions(inputContract, enrichedAttributes);
-        log.info("Subscriptions fetched. ");
+        log.info("Subscriptions received count {} ", Optional.ofNullable(subscriptionList).map(List::size).orElse(0));
 
         Contract copyOfContract;
         for (Subscription subscription : subscriptionList) {
             copyOfContract = inputContract;
 
-            Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompnayId());
+            Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
             // enrichment for party
             enrichmentService.contractEnrichment(copyOfContract,enrichedAttributes,ownerNetworkParticipantId);
             log.info("enrichment completed for participantId : {} " , ownerNetworkParticipantId);
@@ -72,10 +72,6 @@ public class OutboundService {
 
             // send to email.
         }
-
-
-        // send to Transformer
-        log.info("send to transformer");
 
 
     }
