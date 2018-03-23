@@ -3,12 +3,12 @@ package com.inttra.mercury.booking.outbound.enrichment;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 
+import com.inttra.mercury.booking.outbound.services.ServiceHelper;
 import javax.inject.Inject;
 import java.util.Optional;
 
@@ -44,14 +44,14 @@ public class PartyEnrichment {
         TransactionParty party,
         EnrichedAttributes enrichedAttributes,
         Integer ownerNetworkParticipantId) {
-        Party resolvedParty = getSingleParty(enrichedAttributes, party);
+        Optional<Party> resolvedParty = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, party.getPartyRole());
 
-        if (resolvedParty == null) {
+        if (!resolvedParty.isPresent()) {
             // Todo: Need review on error message.
             throw new IllegalArgumentException("Not able to resolve " + party.getPartyRole());
         }
 
-        party.setPartyResolvedAlias(getPartyAlias(party.getPartyId(), ownerNetworkParticipantId));
+        party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get().getPartyId(), ownerNetworkParticipantId));
 
         return party;
     }
@@ -66,15 +66,4 @@ public class PartyEnrichment {
         return null;
     }
 
-    private Party getSingleParty(EnrichedAttributes resolvedAttributes, Party party) {
-        return resolvedAttributes
-            .getTransactionPartyList()
-            .stream()
-            .filter(
-                resolvedParty ->
-                    resolvedParty.getPartyRole() == party.getPartyRole()
-                        && resolvedParty.getPartyId().equalsIgnoreCase(party.getPartyId()))
-            .findFirst()
-            .orElse(null);
-    }
 }

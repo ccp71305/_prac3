@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.outbound;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -9,14 +10,15 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
-import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionAction;
 import java.util.Arrays;
 import java.util.List;
 
 public class OutboundSupport {
 
-    public static TransactionParty getTransactionParty(String partyID, PartyRole role){
+    public static TransactionParty getTransactionParty(String partyID, PartyRole role) {
         TransactionParty party = new TransactionParty();
         party.setPartyRole(role.toString());
         party.setPartyINTTRACompanyId(partyID);
@@ -25,7 +27,7 @@ public class OutboundSupport {
         return party;
     }
 
-    public static NetworkParticipant getNetworkParticipant(String partyID){
+    public static NetworkParticipant getNetworkParticipant(String partyID) {
         NetworkParticipant participant = new NetworkParticipant();
         participant.setInttraCompanyId(partyID);
         participant.setId(TestSupport.getRandomNumber());
@@ -33,14 +35,14 @@ public class OutboundSupport {
         return participant;
     }
 
-    public static Location getLocation(int locationIdentifierValue, LocationType locationType){
+    public static Location getLocation(int locationIdentifierValue, LocationType locationType) {
         Location location = new Location();
         location.setLocationType(locationType);
         location.setIdentifierValue(String.valueOf(locationIdentifierValue));
         return location;
     }
 
-    public static LocationAdditionalInfo getLocationAdditionalInfo(int locationId,LocationType locationType){
+    public static LocationAdditionalInfo getLocationAdditionalInfo(int locationId,LocationType locationType) {
         LocationAdditionalInfo locationAdditionalInfo = new LocationAdditionalInfo();
         locationAdditionalInfo.setIdentifierValue(String.valueOf(locationId));
         locationAdditionalInfo.setLocationType(locationType);
@@ -51,28 +53,29 @@ public class OutboundSupport {
         return  locationAdditionalInfo;
     }
 
-    public static Alias getTestAlias(){
+    public static Alias getTestAlias() {
         Alias alias = new Alias();
         alias.setAlias(TestSupport.genRandomString("TEST_ALIAS_"));
         return alias;
     }
 
-    public static List<Subscription> getStubbedSubscription(){
+    public static List<Subscription> getStubbedSubscription() {
+        return Arrays.asList(getStubbedSubscription("10",999999));
+    }
 
-        SubscriptionAction action =  SubscriptionAction.builder()
-            .actionId(1)
-            .subscriptionId(1)
-            .targetId(2)
-            .targetType("IntegrationProfileFormat")
+
+    public static Subscription getStubbedSubscription(String refId, Integer inttraCompanyId) {
+        Action action =  Action.builder()
+                        .refId(refId)
+                        .actionType(ActionType.EDI)
+                        .build();
+
+        return Subscription.builder()
+                .actions(Arrays.asList(action))
+                .contextCode(BookingState.REQUEST.getContextCode())
+                .inttraCompanyId(inttraCompanyId)
+            .moduleType("Booking")
             .build();
-
-        return Arrays.asList(Subscription.builder()
-            .subscriptionId(1)
-            .participantId(10)
-            .contextCode("BookingApplication")
-            .actions(Arrays.asList(action))
-            .build());
-
     }
 
 }

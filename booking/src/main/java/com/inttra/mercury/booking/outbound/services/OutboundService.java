@@ -1,19 +1,15 @@
 package com.inttra.mercury.booking.outbound.services;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
-import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionAction;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import java.util.Collection;
+import com.inttra.mercury.booking.outbound.subscription.SubscriptionProvider;
 import java.util.List;
-import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
@@ -23,15 +19,22 @@ import lombok.extern.slf4j.Slf4j;
 public class OutboundService {
 
     private EnrichmentService enrichmentService;
-    private SubscriptionService subscriptionService;
+    private SubscriptionProvider subscriptionProvider;
     private TransformerService transformerService;
+    private NetworkParticipantServiceImpl networkParticipantService;
 
 
     @Inject
-    public OutboundService(EnrichmentService enrichmentService, SubscriptionService subscriptionService, TransformerService transformerService) {
+    public OutboundService(
+        EnrichmentService enrichmentService,
+        SubscriptionProvider subscriptionProvider,
+        TransformerService transformerService,
+        NetworkParticipantServiceImpl networkParticipantService) {
+
         this.enrichmentService = enrichmentService;
-        this.subscriptionService = subscriptionService;
+        this.subscriptionProvider = subscriptionProvider;
         this.transformerService = transformerService;
+        this.networkParticipantService = networkParticipantService;
     }
 
     public void processBookingOutbound(
@@ -51,36 +54,34 @@ public class OutboundService {
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
 
         // get subscriptions
-        List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inputContract);
-        log.info("Subscriptions fetched. ");
+        List<Subscription> subscriptionList = subscriptionProvider.getSubscriptions(inputContract, enrichedAttributes);
+        log.info("Subscriptions received count {} ", Optional.ofNullable(subscriptionList).map(List::size).orElse(0));
 
         Contract copyOfContract;
         for (Subscription subscription : subscriptionList) {
             copyOfContract = inputContract;
 
+            Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
             // enrichment for party
-            enrichmentService.contractEnrichment(copyOfContract,enrichedAttributes,subscription.getParticipantId());
-            log.info("enrichment completed for participantId : " + String.valueOf(subscription.getParticipantId()));
+            enrichmentService.contractEnrichment(copyOfContract,enrichedAttributes,ownerNetworkParticipantId);
+            log.info("enrichment completed for participantId : {} " , ownerNetworkParticipantId);
 
-            // ContextCode
-            String contextCode = getContextCodeForTransformer(inputContract);
             // send to transformer
-            transformerService.sendToTransformer(copyOfContract,subscription.getEDIActions(),contextCode);
+            transformerService.sendToTransformer(copyOfContract,subscription.getEDIActions(),copyOfContract.getBookingStateValue().getContextCode());
             log.info("Send to transformer (if any).");
 
             // send to email.
         }
 
 
-        // send to Transformer
-        log.info("send to transformer");
-
-
     }
 
+    private Integer getNetworkParticipant(Integer inttraCompanyId) throws Exception{
+        Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByInttraCompanyId(inttraCompanyId.toString());
+        if(!networkParticipant.isPresent())
+            throw new Exception("Network participant not found for InttraCompanyId:" + inttraCompanyId.toString());
 
-    private String getContextCodeForTransformer(Contract contract){
-        return (contract instanceof BookingRequestContract || contract instanceof CancelMessage) ? "requestBooking" : "confirmBooking" ;
+        return  networkParticipant.get().getId();
     }
 
 
