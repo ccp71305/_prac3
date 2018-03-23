@@ -55,20 +55,6 @@ public class AllocationMatchingServiceTest {
     }
 
     @Test
-    public void shouldMatchFreightForwarderRefWithAllocations() throws UnableToMatchAllocationException {
-        //given
-        Allocation allocation = createAllocation(ALLOCATION_ID1, 100);
-        given(allocationService.findAllocations(any(InttraPrincipal.class), any()))
-                .willReturn(Optional.of(allocation));
-
-        //when
-        Allocation matchedAllocation = allocationMatchingService.matchAllocation(inttraPrincipal, FFREF);
-
-        //then
-        assertThat(matchedAllocation.getAllocationId()).isEqualTo(ALLOCATION_ID1);
-    }
-
-    @Test
     public void shouldMatchWithEqualTeu() throws UnableToMatchAllocationException {
         //given
         Allocation allocation = createAllocation(ALLOCATION_ID1, 1000);
@@ -123,7 +109,7 @@ public class AllocationMatchingServiceTest {
     @Test
     public void shouldMatchWithMinimalOverbooking() throws UnableToMatchAllocationException {
         //given
-        Allocation allocation1 = createAllocation(ALLOCATION_ID2, 700);
+        Allocation allocation1 = createAllocation(ALLOCATION_ID1, 700);
         Allocation allocation2 = createAllocation(ALLOCATION_ID2, 500);
         given(allocationSearchCriteria.getTeuQuantity()).willReturn(1000);
         given(allocationService.findAllocations(eq(FFREF), eq(allocationSearchCriteria)))

@@ -12,10 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toList;
 
@@ -32,11 +30,6 @@ public class AllocationMatchingService {
         this.allocationService = allocationService;
         this.allocationMatchingHelper = allocationCriteriaBuilder;
         this.forecastService = forecastService;
-    }
-
-    public Allocation matchAllocation(final InttraPrincipal inttraPrincipal, String bkIdentifiers) throws UnableToMatchAllocationException {
-        return allocationService.findAllocations(inttraPrincipal, bkIdentifiers)
-                .orElseThrow(() -> new UnableToMatchAllocationException("Unable to find allocation for given booking notice"));
     }
 
     public Allocation matchAllocation(BookingNotice bookingNotice) throws UnableToMatchAllocationException {
@@ -100,17 +93,6 @@ public class AllocationMatchingService {
         return allocation;
     }
 
-    public Map<String, Allocation> matchAllocationsByIdentifier(
-            InttraPrincipal inttraPrincipal, List<String> bkIdentifiers) {
-
-        return bkIdentifiers
-                .stream()
-                .map(bkIdentifier -> matchAllocationAndUpdateIdentifers(inttraPrincipal, bkIdentifier))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toMap(Allocation::getFFReferenceNumber,
-                        allocation -> allocation));
-    }
-
     Allocation matchAllocationsWithBookingNoticeRequest(BookingNotice requestNotice) {
         Allocation allocation = null;
         try {
@@ -125,16 +107,6 @@ public class AllocationMatchingService {
         return allocation;
     }
 
-    private Allocation matchAllocationAndUpdateIdentifers(InttraPrincipal inttraPrincipal, String bkIdentifiers) {
-        Allocation allocation = null;
-        try {
-            allocation = matchAllocation(inttraPrincipal, bkIdentifiers);
-        } catch (UnableToMatchAllocationException e) {
-            log.warn("Could not match booking request with allocation");
-        }
-        return allocation;
-    }
-
     public Optional<Allocation> getAllocation(InttraPrincipal inttraPrincipal, String forecastId, String allocationId) {
         Optional<Forecast> optionalForecast = forecastService.findOne(inttraPrincipal.getCompanyId(), forecastId);
         if (optionalForecast.isPresent() && optionalForecast.get().getAllocations() != null) {
@@ -143,6 +115,4 @@ public class AllocationMatchingService {
         }
         return Optional.empty();
     }
-
-
 }

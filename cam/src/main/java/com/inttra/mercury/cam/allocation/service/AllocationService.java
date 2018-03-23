@@ -151,17 +151,6 @@ public class AllocationService {
 
     }
 
-    public Optional<Allocation> findAllocations(final InttraPrincipal inttraPrincipal, final String identifier) {
-        List<Forecast> forecasts = forecastService.findAllocated(inttraPrincipal.getCompanyId(), YearAndWeek.MIN, YearAndWeek.MAX);
-        return forecasts.stream()
-                .flatMap(forecast -> forecast.getAllocations().stream())
-                .filter(allocation ->
-                        (identifier != null && identifier.equals(allocation.getFFReferenceNumber())) ||
-                                (identifier != null && identifier.equals(allocation.getInttraReferenceNumber()))
-                )
-                .findFirst();
-    }
-
     public List<AllocationDetails> getAllocationDetails(InttraPrincipal user, YearAndWeek yearAndWeekFrom, YearAndWeek yearAndWeekTo) {
         List<Forecast> forecasts = forecastService.findAllocated(user.getCompanyId(), yearAndWeekFrom, yearAndWeekTo);
 
