@@ -2,7 +2,7 @@
 #  hardNofileLimit: 1000
 server:
   type: default
-  rootPath: /oceanschedules
+  rootPath: /shipment
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
@@ -29,9 +29,8 @@ jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: false
-  gzipEnabledForRequests: false
-  chunkedEncodingEnabled: false
+  gzipEnabled: true
+  gzipEnabledForRequests: true
   timeout: 10s
   connectionTimeout: 5s
   retries: 1
