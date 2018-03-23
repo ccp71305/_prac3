@@ -1,0 +1,65 @@
+#  softNofileLimit: 1000
+#  hardNofileLimit: 1000
+server:
+  type: default
+  rootPath: /shipment
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - ocean-schedules-gamma            # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
+      prefix: inttra.gamma.oceanschedules   # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: true
+  timeout: 10s
+  connectionTimeout: 5s
+  retries: 1
+
+securityResources:
+  ptuiAuthenticationUri: https://www.gamma.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://api-gamma.inttra.com/auth/validate
+  userInfoUri: https://api-gamma.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-gamma.inttra.com/auth/principal
