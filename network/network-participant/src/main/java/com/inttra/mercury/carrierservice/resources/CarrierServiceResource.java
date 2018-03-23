@@ -19,7 +19,9 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -51,20 +53,40 @@ public class CarrierServiceResource {
                                                     message = TradeLane.VALIDATION_MESSAGE)
                                             @QueryParam("tradelane") String tradeLane,
                                             @QueryParam("name") String serviceName) {
-        List<CarrierService> result;
+        validateGetServicesParameters(loadLocationId, dischargeLocationId, tradeLane, serviceName);
 
         if (StringUtils.isNotBlank(tradeLane)) {
-            result = carrierServiceDao.getCarrierServicesByTradeLane(carrierParticipantId,
+            return carrierServiceDao.getCarrierServicesByTradeLane(carrierParticipantId,
                     TradeLane.getOrigin(tradeLane), TradeLane.getDestination(tradeLane));
         } else if (StringUtils.isNotBlank(serviceName)) {
-            result = carrierServiceDao.getCarrierServicesByName(carrierParticipantId, serviceName);
+            return carrierServiceDao.getCarrierServicesByName(carrierParticipantId, serviceName);
         } else if (loadLocationId != null && dischargeLocationId != null) {
-            result = carrierServiceDao.getCarrierServicesByPorts(loadLocationId, dischargeLocationId, carrierParticipantId);
+            return carrierServiceDao.getCarrierServicesByPorts(loadLocationId, dischargeLocationId, carrierParticipantId);
         } else {
-            result = carrierServiceDao.getCarrierServices(carrierParticipantId);
+            return carrierServiceDao.getCarrierServices(carrierParticipantId);
+        }
+    }
+
+    private void validateGetServicesParameters(Integer loadLocationId, Integer dischargeLocationId, String tradeLane, String serviceName) {
+        if (StringUtils.isNotBlank(tradeLane) && !(StringUtils.isBlank(serviceName) && loadLocationId == null && dischargeLocationId == null)) {
+            throw new WebApplicationException("tradelane cannot be used with name, load, discharge", Response.Status.BAD_REQUEST);
         }
 
-        return result;
+        if (StringUtils.isNotBlank(serviceName) && !(StringUtils.isBlank(tradeLane) && loadLocationId == null && dischargeLocationId == null)) {
+            throw new WebApplicationException("name cannot be used with tradelane, load, discharge", Response.Status.BAD_REQUEST);
+        }
+
+        if ((loadLocationId != null || dischargeLocationId != null) && !(StringUtils.isBlank(serviceName) && StringUtils.isBlank(tradeLane))) {
+            throw new WebApplicationException("load, discharge cannot be used with tradelane, name", Response.Status.BAD_REQUEST);
+        }
+
+        if (loadLocationId != null && dischargeLocationId == null) {
+            throw new WebApplicationException("load cannot be used without discharge", Response.Status.BAD_REQUEST);
+        }
+
+        if (loadLocationId == null && dischargeLocationId != null) {
+            throw new WebApplicationException("discharge cannot be used without load", Response.Status.BAD_REQUEST);
+        }
     }
 
     /**

@@ -75,11 +75,105 @@ public class CarrierServiceResourceTest {
         Response response = request.get();
 
         //then
-        // then
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(readResponseBody(response)).contains("[]");
     }
 
+    @Test
+    public void shouldReturnServicesByName() throws IOException {
+        //given
+        final Invocation.Builder request = resources
+                .client()
+                .target("/carrier/service?participantid=120&name=RANDOM")
+                .request();
+
+        //when
+        Response response = request.get();
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(readResponseBody(response)).contains("[]");
+    }
+
+    @Test
+    public void shouldReturnServicesByPorts() throws IOException {
+        //given
+        final Invocation.Builder request = resources
+                .client()
+                .target("/carrier/service?participantid=120&load=24522&discharge=22339")
+                .request();
+
+        //when
+        Response response = request.get();
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(readResponseBody(response)).contains("[]");
+    }
+
+    @Test
+    public void shouldFailOnTradelaneParameterWithExtras() throws IOException {
+        //given
+        final Invocation.Builder request = resources
+                .client()
+                .target("/carrier/service?participantid=120&tradelane=AS-AS&load=2555")
+                .request();
+
+        //when
+        Response response = request.get();
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(400);
+        assertThat(readResponseBody(response)).contains("tradelane cannot be used with name, load, discharge");
+    }
+
+    @Test
+    public void shouldFailOnNameParameterWithExtras() throws IOException {
+        //given
+        final Invocation.Builder request = resources
+                .client()
+                .target("/carrier/service?participantid=120&name=AS-AS&load=2555")
+                .request();
+
+        //when
+        Response response = request.get();
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(400);
+        assertThat(readResponseBody(response)).contains("name cannot be used with tradelane, load, discharge");
+    }
+
+    @Test
+    public void shouldFailOnLoadParameterWithoutDischarge() throws IOException {
+        //given
+        final Invocation.Builder request = resources
+                .client()
+                .target("/carrier/service?participantid=120&load=14525")
+                .request();
+
+        //when
+        Response response = request.get();
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(400);
+        assertThat(readResponseBody(response)).contains("load cannot be used without discharge");
+    }
+
+    @Test
+    public void shouldFailOnDischargeParameterWithoutLoad() throws IOException {
+        //given
+        final Invocation.Builder request = resources
+                .client()
+                .target("/carrier/service?participantid=120&discharge=14525")
+                .request();
+
+        //when
+        Response response = request.get();
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(400);
+        assertThat(readResponseBody(response)).contains("discharge cannot be used without load");
+    }
 
     private String readResponseBody(Response response) throws IOException {
         return IOUtils.readLines((InputStream) response.getEntity()).stream().collect(Collectors.joining());
