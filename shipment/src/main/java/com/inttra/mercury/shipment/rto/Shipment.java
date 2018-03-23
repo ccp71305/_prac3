@@ -1,0 +1,103 @@
+package com.inttra.mercury.shipment.rto;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.io.Serializable;
+import java.math.BigDecimal;
+
+/**
+ * Shipment
+ */
+public class Shipment implements Serializable {
+
+    @JsonProperty("id")
+    private String id;
+
+    @JsonProperty("billOfLadenNumber")
+    private BigDecimal billOfLadenNumber;
+
+    @JsonProperty("source")
+    private String source;
+
+    @JsonProperty("scac")
+    private String scac;
+
+    @JsonProperty("carrierName")
+    private String carrierName;
+
+    @JsonProperty("moveType")
+    private String moveType;
+
+    @JsonProperty("booking")
+    private Booking booking;
+
+    @JsonProperty("si")
+    private Si si;
+
+    public Shipment() {
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public BigDecimal getBillOfLadenNumber() {
+        return billOfLadenNumber;
+    }
+
+    public void setBillOfLadenNumber(BigDecimal billOfLadenNumber) {
+        this.billOfLadenNumber = billOfLadenNumber;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public String getScac() {
+        return scac;
+    }
+
+    public void setScac(String scac) {
+        this.scac = scac;
+    }
+
+    public String getCarrierName() {
+        return carrierName;
+    }
+
+    public void setCarrierName(String carrierName) {
+        this.carrierName = carrierName;
+    }
+
+    public String getMoveType() {
+        return moveType;
+    }
+
+    public void setMoveType(String moveType) {
+        this.moveType = moveType;
+    }
+
+    public Booking getBooking() {
+        return booking;
+    }
+
+    public void setBooking(Booking booking) {
+        this.booking = booking;
+    }
+
+    public Si getSi() {
+        return si;
+    }
+
+    public void setSi(Si si) {
+        this.si = si;
+    }
+
+}

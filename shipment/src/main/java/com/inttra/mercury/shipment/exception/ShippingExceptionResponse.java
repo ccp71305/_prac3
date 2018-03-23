@@ -7,9 +7,9 @@ import java.util.Set;
  *
  *
  */
-public class OSExceptionResponse extends ExceptionResponse {
+public class ShippingExceptionResponse extends ExceptionResponse {
 
-    public OSExceptionResponse(String uuid, int errorCode, Set<String> errorMessage) {
+    public ShippingExceptionResponse(String uuid, int errorCode, Set<String> errorMessage) {
         super(uuid, errorCode, errorMessage);
     }
 
