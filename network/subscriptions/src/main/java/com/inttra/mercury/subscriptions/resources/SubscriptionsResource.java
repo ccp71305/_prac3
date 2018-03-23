@@ -61,6 +61,7 @@ public class SubscriptionsResource {
     @DELETE
     @Timed
     @Path("/{moduleType}/{inttraCompanyId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteSubscription(
         @PathParam("moduleType") @NotNull ModuleType moduleType,
         @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
