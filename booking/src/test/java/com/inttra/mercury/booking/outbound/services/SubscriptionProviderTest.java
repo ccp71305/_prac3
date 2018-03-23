@@ -17,7 +17,7 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-public class SubscriptionServiceImplTest {
+public class SubscriptionProviderTest {
 
     Contract contract;
     EnrichedAttributes enrichedAttributes;
@@ -36,9 +36,8 @@ public class SubscriptionServiceImplTest {
       SubscriptionProvider subscriptionProvider =
           new SubscriptionProvider(networkSubscriptionService);
 
-      SubscriptionService subscriptionService = new SubscriptionService(subscriptionProvider);
       List<Subscription> resultSubcriptionList =
-          subscriptionService.getSubscriptions(contract, enrichedAttributes);
+          subscriptionProvider.getSubscriptions(contract, enrichedAttributes);
 
       Assert.assertNotNull(resultSubcriptionList);
       Assert.assertEquals(subscriptionList.size(), resultSubcriptionList.size());

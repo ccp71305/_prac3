@@ -4,9 +4,9 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
-import com.inttra.mercury.booking.networkservices.subscription.SubscriptionHelper;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.subscription.SubscriptionProvider;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -19,7 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 public class OutboundService {
 
     private EnrichmentService enrichmentService;
-    private SubscriptionService subscriptionService;
+    private SubscriptionProvider subscriptionProvider;
     private TransformerService transformerService;
     private NetworkParticipantServiceImpl networkParticipantService;
 
@@ -27,12 +27,12 @@ public class OutboundService {
     @Inject
     public OutboundService(
         EnrichmentService enrichmentService,
-        SubscriptionService subscriptionService,
+        SubscriptionProvider subscriptionProvider,
         TransformerService transformerService,
         NetworkParticipantServiceImpl networkParticipantService) {
 
         this.enrichmentService = enrichmentService;
-        this.subscriptionService = subscriptionService;
+        this.subscriptionProvider = subscriptionProvider;
         this.transformerService = transformerService;
         this.networkParticipantService = networkParticipantService;
     }
@@ -54,7 +54,7 @@ public class OutboundService {
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
 
         // get subscriptions
-        List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inputContract, enrichedAttributes);
+        List<Subscription> subscriptionList = subscriptionProvider.getSubscriptions(inputContract, enrichedAttributes);
         log.info("Subscriptions fetched. ");
 
         Contract copyOfContract;

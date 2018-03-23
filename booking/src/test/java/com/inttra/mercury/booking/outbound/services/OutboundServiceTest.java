@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.outbound.OutboundSupport;
 import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.subscription.SubscriptionProvider;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -42,7 +43,7 @@ public class OutboundServiceTest {
     BookingConfig bookingConfig;
     TransformerService transformerService;
     EnrichmentService enrichmentService;
-    SubscriptionService subscriptionService;
+    SubscriptionProvider subscriptionProvider;
     SQSClient sqsClient;
     S3WorkspaceService s3Service;
     private BookingRequestContract bookingRequestContract;
@@ -117,9 +118,9 @@ public class OutboundServiceTest {
     }
 
     private void setUpSubscriptionService() throws Exception {
-        subscriptionService = Mockito.mock(SubscriptionService.class);
+        subscriptionProvider = Mockito.mock(SubscriptionProvider.class);
         List<Subscription> subscriptionList = OutboundSupport.getStubbedSubscription();
-        Mockito.when(subscriptionService.getSubscriptions(bookingRequestContract, enrichedAttributes))
+        Mockito.when(subscriptionProvider.getSubscriptions(bookingRequestContract, enrichedAttributes))
         .thenReturn(subscriptionList);
     }
 
@@ -157,7 +158,7 @@ public class OutboundServiceTest {
     public void testProcessBookingOutbound() throws Exception {
 
         OutboundService outboundService =
-            new OutboundService(enrichmentService, subscriptionService, transformerService, networkParticipantService);
+            new OutboundService(enrichmentService, subscriptionProvider, transformerService, networkParticipantService);
         outboundService.process(bookingRequestContract, enrichedAttributes);
 
         Assert.assertNotNull(bookingRequestContract);
