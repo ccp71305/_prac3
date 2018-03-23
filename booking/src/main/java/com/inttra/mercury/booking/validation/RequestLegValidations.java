@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.NoArgsConstructor;
 import java.time.DateTimeException;
@@ -208,6 +209,22 @@ public class RequestLegValidations {
                                 .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
                                 .build());
                     }
+
+                    // Location code or Name must be provided
+                    if (locationAdditionalInfo != null) {
+                        String locationName = Optional.of(locationAdditionalInfo.get())
+                                .map(LocationAdditionalInfo::getGeography).map(Geography::getLocationName).orElse(null);
+                        String locationCode = Optional.of(locationAdditionalInfo.get())
+                                .map(LocationAdditionalInfo::getGeography).map(Geography::getUnLocode).orElse(null);
+                        if (locationName == null && locationCode == null) {
+                            errors.add(ValidationError.builder(messages, ERROR_200097)
+                                    .locationType(location.getLocationType() == null ? "" :location.getLocationType().getDescription())
+                                    .transportstage(stageType == null ? "" : stageType.getDescription())
+                                    .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
+                                    .build());
+                        }
+                    }
+
                 }
                 if (location.isResolvedCountry(location,context)) {
                     errors.add(ValidationError.builder(messages,ERROR_215050)
@@ -218,13 +235,15 @@ public class RequestLegValidations {
                             .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
                             .build());
                 }
-
-/*                if (locationType.equals(LocationType.PlaceOfLoad) || locationType.equals(LocationType.PlaceOfDischarge)
-                        && location.getLocationTypeCount(transportLocationsPerLeg, locationType) > 1) {
-                    errors.add(ValidationError.builder(messages, ERROR_221020)
-                            .locationType(locationType.getDescription())
+                // max occurence count for each Location Type
+                if (locationType.equals(LocationType.PlaceOfLoad) || locationType.equals(LocationType.PlaceOfDischarge)
+                        && getLocationTypeCount(transportLocationsPerLeg, locationType) > 1) {
+                    errors.add(ValidationError.builder(messages, ERROR_215043)
+                            .locationType(location.getLocationType() == null ? "" :location.getLocationType().getDescription())
+                            .transportstage(stageType == null ? "" : stageType.getDescription())
+                            .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
                             .build());
-                }*/
+                }
             }
 
             if (getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedArrivalDate) == 1
@@ -262,5 +281,9 @@ public class RequestLegValidations {
         return transportLocationsPerLeg.stream()
                 .filter(p -> p.getLocationDate() != null && p.getLocationDate().getType() != null
                         && p.getLocationDate().getType().equals(locationDateType)).count();
+    }
+
+    private long getLocationTypeCount(List<TransportLocation> locationList, LocationType locationType) {
+        return locationList.stream().filter(p -> locationType.equals(p.getLocationType())).count();
     }
 }
