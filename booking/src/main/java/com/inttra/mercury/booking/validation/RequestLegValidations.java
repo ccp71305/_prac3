@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
@@ -46,11 +47,11 @@ public class RequestLegValidations {
         if (contract == null || contract.calcTrasnportLegs() == null || contract.calcTrasnportLegs().isEmpty()) {
             return errors;
         }
-        executeAllRulesPerLeg(contract,errors);
+        executeAllRulesPerLeg(contract,context,errors);
         return errors;
     }
 
-    private void executeAllRulesPerLeg(Contract contract, List<ValidationError> errors) {
+    private void executeAllRulesPerLeg(Contract contract, ValidationContext context,List<ValidationError> errors) {
 
         List<TransportLocation> transportLocationsPerLeg;
         for (TransportLeg transportLeg : contract.calcTrasnportLegs()) {
@@ -64,7 +65,7 @@ public class RequestLegValidations {
 
             checkDateTypeCountPerLeg(transportLocationsPerLeg,errors);
             checkTimeComponent(transportLocationsPerLeg,transportLeg.getStage(),transportLeg.getSequenceNumber(),errors);
-            checkDateAndPortRules(transportLocationsPerLeg,transportLeg.getStage(),errors);
+            executeLocationRules(context,transportLocationsPerLeg,transportLeg.getStage(),transportLeg.getSequenceNumber(),errors);
         }
     }
 
@@ -129,7 +130,7 @@ public class RequestLegValidations {
         return parsedValue != null;
     }
 
-    private void checkDateAndPortRules(List<TransportLocation> transportLocationsPerLeg,TransportStageType stageType, List<ValidationError> errors) {
+    private void executeLocationRules(ValidationContext context,List<TransportLocation> transportLocationsPerLeg,TransportStageType stageType, String sequenceNumber,List<ValidationError> errors) {
 
             LocationType locationType = null;
             LocationDateType locationDateType = null;
@@ -142,7 +143,8 @@ public class RequestLegValidations {
                 locationDateType = Optional.of(location).map(TransportLocation::getLocationDate).map(LocationDate::getType).orElse(null);
                 locationDateValue = Optional.of(location).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
                 locationIdentifierValue = Optional.of(location).map(TransportLocation::getIdentifierValue).orElse(null);
-                
+
+                // Date and Port Rules
                 if (locationDateType != null && locationDateType.equals(LocationDateType.EstimatedArrivalDate)
                         && (locationType == null
                         ||!locationType.equals(LocationType.PlaceOfDischarge)
@@ -187,6 +189,42 @@ public class RequestLegValidations {
                         }
                     }
                 }
+
+                // Location specific rules
+                if(location.getIdentifierValue() != null) {
+                    Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
+                            .filter(locaAddInfo -> locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
+                            .findFirst();
+                    // If LocationAdditionalInfo is not found Or not resolved.
+                    if ((!locationAdditionalInfo.isPresent()) ||
+                            (locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolved())) {
+
+                        String errorKey = location.getIdentifierType() == LocationIdentifierType.UNLOC ? ERROR_215047 : ERROR_221028;
+
+                        errors.add(ValidationError.builder(messages, errorKey)
+                                .locationType(location.getLocationType() == null ? "" :location.getLocationType().getDescription())
+                                .identifierValue(location.getIdentifierValue())
+                                .transportstage(stageType == null ? "" : stageType.getDescription())
+                                .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
+                                .build());
+                    }
+                }
+                if (location.isResolvedCountry(location,context)) {
+                    errors.add(ValidationError.builder(messages,ERROR_215050)
+                            .locationType(location.getLocationType() == null ? "" :location.getLocationType().getDescription())
+                            .identifierValue((location.getCountry() == null
+                                    || location.getCountry().getCountryCodeValue() == null) ? "" : location.getCountry().getCountryCodeValue())
+                            .transportstage(stageType == null ? "" : stageType.getDescription())
+                            .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
+                            .build());
+                }
+
+/*                if (locationType.equals(LocationType.PlaceOfLoad) || locationType.equals(LocationType.PlaceOfDischarge)
+                        && location.getLocationTypeCount(transportLocationsPerLeg, locationType) > 1) {
+                    errors.add(ValidationError.builder(messages, ERROR_221020)
+                            .locationType(locationType.getDescription())
+                            .build());
+                }*/
             }
 
             if (getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedArrivalDate) == 1
@@ -225,5 +263,4 @@ public class RequestLegValidations {
                 .filter(p -> p.getLocationDate() != null && p.getLocationDate().getType() != null
                         && p.getLocationDate().getType().equals(locationDateType)).count();
     }
-
 }

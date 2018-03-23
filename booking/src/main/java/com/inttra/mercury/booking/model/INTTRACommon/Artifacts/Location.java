@@ -72,17 +72,6 @@ public class Location {
                 .collect(Collectors.toList());
     }
 
-    public List<LocationAdditionalInfo> getSpecificLocationInfoList(ValidationContext context, LocationType locationType) {
-        return context.getTransactionLocationAddInfoList()
-                .stream()
-                .filter(locationAdditionalInfo -> locationAdditionalInfo != null
-                        && locationAdditionalInfo.getLocationType() != null
-                        && locationAdditionalInfo.getGeography() != null)
-                .filter(locationAdditionalInfo -> (locationAdditionalInfo.getLocationType() == locationType))
-                .filter(locationAdditionalInfo -> (locationAdditionalInfo.getGeography().getLocationId() != null))
-                .collect(Collectors.toList());
-    }
-
     public boolean isResolvedCountry(Location location, ValidationContext context) {
         return ((Optional.of(location)
                 .map(Location::getCountry)
