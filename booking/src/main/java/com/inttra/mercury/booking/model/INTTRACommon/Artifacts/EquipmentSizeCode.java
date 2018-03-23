@@ -23,7 +23,6 @@ public class EquipmentSizeCode {
 
     private String sizeCodeDescription;
 
-    @JsonIgnore
     public EquipmentSizeCodeType getSizeCodeType() {
         return Arrays.stream(EquipmentSizeCodeType.values())
                 .filter(value -> value.toString().equalsIgnoreCase(this.sizeCodeType))
