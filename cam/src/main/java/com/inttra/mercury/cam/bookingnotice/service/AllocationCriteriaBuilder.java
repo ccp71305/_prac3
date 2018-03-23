@@ -56,7 +56,7 @@ public class AllocationCriteriaBuilder {
             List<String> portOfDischargeLocationCodes = getRelatedLocationCodes(bookingNotice.getLastMainCarriage().getPortOfDischargeUNLoc());
             Integer teuQuantity = getTeuQuantity(bookingNotice).intValue();
             String contractNumber = BookingNoticeUtil.getReference(bookingNotice, ReferenceType.CarrierContractNumber).orElse(null);
-            Integer parentBookerNetworkParticipantId = Integer.valueOf(bookingNotice.getBookerParticipantId());
+            Integer parentBookerNetworkParticipantId = bookingNotice.getBookerParticipantId();
             String consignorCustomerKey = BookingNoticeUtil.getParty(bookingNotice, Shipper)
                     .flatMap(party -> getCustomerParticipantKey(party.getPartnerAlias(), parentBookerNetworkParticipantId))
                     .orElse(null);

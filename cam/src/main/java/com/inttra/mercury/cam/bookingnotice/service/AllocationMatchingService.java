@@ -81,8 +81,17 @@ public class AllocationMatchingService {
             return Optional.of(reducedAllocations.get(0));
         }
 
-        return allocations.stream().filter(allocation -> allocation.getQuantity() > teuQuantity)
+        Optional<Allocation> closestTeuBelowLimit = allocations.stream()
+                .filter(allocation -> allocation.getQuantity() > teuQuantity)
+                .min(Comparator.comparingInt(Allocation::getQuantity));
+        if (closestTeuBelowLimit.isPresent()) {
+            return closestTeuBelowLimit;
+        }
+
+        Optional<Allocation> closestTeuAboveLimit = allocations.stream()
+                .filter(allocation -> allocation.getQuantity() < teuQuantity)
                 .max(Comparator.comparingInt(Allocation::getQuantity));
+        return closestTeuAboveLimit;
     }
 
 
