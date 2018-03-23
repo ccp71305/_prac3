@@ -19,28 +19,34 @@ public final class DynamoSupport {
     private static final Logger logger = LoggerFactory.getLogger(DynamoSupport.class);
 
     public static final DynamoDBMapper newMapper(AmazonDynamoDB client,
-                                                 BookingConfig bookingConfig) {
-        return newMapper(client, bookingConfig.getDynamoDbConfig().getEnvironment());
+                                                 BookingConfig bookingConfig,
+                                                 DynamoDBMapperConfig dynamoDBMapperConfig) {
+        return newMapper(client, bookingConfig.getDynamoDbConfig().getEnvironment(), dynamoDBMapperConfig);
     }
 
-    public static final DynamoDBMapper newMapper(AmazonDynamoDB client, String environment) {
+    public static final DynamoDBMapper newMapper(AmazonDynamoDB client, BookingConfig bookingConfig) {
+        DynamoDBMapperConfig dynamoDBMapperConfig = newDynamoDBMapperConfig(bookingConfig);
+        return newMapper(client, bookingConfig.getDynamoDbConfig().getEnvironment(), dynamoDBMapperConfig);
+    }
+
+    public static final DynamoDBMapper newMapper(AmazonDynamoDB client, String environment, DynamoDBMapperConfig dynamoDBMapperConfig) {
         DynamoDBMapper ddm;
         if (environment != null && !"".equals(environment.trim())) {
-            ddm = new DynamoDBMapper(client,
-                    DynamoDBMapperConfig.builder()
-                            .withTableNameOverride(TableNameOverride.withTableNamePrefix(String.format("%s_", environment)))
-                            .withTableNameResolver(new TableNameResolver() {
-                                @Override
-                                public String getTableName(Class<?> arg0, DynamoDBMapperConfig arg1) {
-                                    return String.format("%s_%s", environment, arg0.getSimpleName());
-                                }
-                            })
-                            .build());
+            ddm = new DynamoDBMapper(client, dynamoDBMapperConfig);
             logger.info(String.format("Created mapper with environment prefix '%s_'", environment));
         } else {
             ddm = new DynamoDBMapper(client);
         }
         return ddm;
+    }
+
+    public static DynamoDBMapperConfig newDynamoDBMapperConfig(BookingConfig bookingConfig) {
+        String prefix = (bookingConfig.getDynamoDbConfig().getEnvironment() != null)
+            ? bookingConfig.getDynamoDbConfig().getEnvironment() : "";
+        return DynamoDBMapperConfig.builder()
+            .withTableNameOverride(DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix(String.format("%s_", prefix)))
+            .withTableNameResolver((Class<?> arg0, DynamoDBMapperConfig arg1) -> String.format("%s_%s", prefix, arg0.getSimpleName()))
+            .build();
     }
 
     public static final AmazonDynamoDB newClient(BookingConfig bookingConfig) {

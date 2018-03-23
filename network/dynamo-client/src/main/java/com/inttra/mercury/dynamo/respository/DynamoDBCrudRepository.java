@@ -14,6 +14,7 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +57,9 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         }
     }
 
+    /**
+     * Batch load does not return items in any particular order
+     */
     @Override
     public List<T> findAll(Iterable<ID> ids) {
         Map<Class<?>, List<KeyPair>> keyPairsMap = new HashMap<>();
@@ -71,9 +75,13 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
                 keyPairs.add(new KeyPair().withHashKey(hashKeyId.getHashKey()));
             }
         }
-        keyPairsMap.put(domainType, keyPairs);
-        return (List<T>) dynamoDBMapper.batchLoad(keyPairsMap)
-            .get(getOverriddenTableName());
+
+        if (keyPairs.isEmpty()) {
+            return Collections.EMPTY_LIST;
+        } else {
+            keyPairsMap.put(domainType, keyPairs);
+            return (List<T>) dynamoDBMapper.batchLoad(keyPairsMap).get(getOverriddenTableName());
+        }
     }
 
     @Override
