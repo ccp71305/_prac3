@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -11,6 +12,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -20,6 +22,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.util.CollectionSupport;
 
 import lombok.Data;
@@ -48,7 +51,9 @@ public class Booking {
 				new SimpleParty(PartyRole.Shipper, getShipperId(), getShipperName()),
 				new SimpleParty(PartyRole.Forwarder, getForwarderId(), getForwarderName()),
 				new SimpleParty(PartyRole.Booker, getBookerId(), getBookerName()),
-				new SimpleParty(PartyRole.Carrier, getCarrierId(), getCarrierName()))
+				new SimpleParty(PartyRole.Carrier, getCarrierId(), getCarrierName()),
+				new SimpleParty(PartyRole.Consignee, getConsigneeId(), getConsigneeName()),
+				new SimpleParty(PartyRole.ContractParty, getContractPartyId(), getContractPartyName()))
 				.stream()
 				.filter(x -> x.getPartyId() != null)
 				.collect(Collectors.toSet());
@@ -125,10 +130,18 @@ public class Booking {
 		return CollectionSupport.firstOrNull(details, BookingDetail::getShipperName);
 	}
 
+	public String getConsigneeId() {
+		return CollectionSupport.lastOrNull(details, BookingDetail::getConsigneeId);
+	}
+
 	public String getConsigneeName() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getConsigneeName);
 	}
 
+	public String getContractPartyId() {
+		return CollectionSupport.lastOrNull(details, BookingDetail::getContractPartyId);
+	}
+	
 	public String getContractPartyName() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getContractPartyName);
 	}
@@ -373,5 +386,61 @@ public class Booking {
 
 	public String calcLegSequenceNumber() {
 		return calcMainCarriageTransportLeg().map(TransportLeg::getConveyanceNumber).orElse(null);
+        }
+	
+	public String calcContractNumber() {
+		return calcLastReferenceValue(x -> BCReferenceType.ContractNumber.toString().equals(x.calcReferenceType()) || 
+				BRReferenceType.ContractNumber.toString().equals(x.calcReferenceType())); 
+	}
+	
+	public List<String> calcShipperReferenceNumbers() {
+		return calcReferenceValues(x -> BCReferenceType.ShipperReferenceNumber.toString().equals(x.calcReferenceType()) || 
+				BRReferenceType.ShipperReferenceNumber.toString().equals(x.calcReferenceType())); 
+	}
+	
+	public List<String> calcForwarderReferenceNumbers() {
+		return calcReferenceValues(x -> BCReferenceType.FreightForwarderRefNumber.toString().equals(x.calcReferenceType()) || 
+				BRReferenceType.FreightForwarderRefNumber.toString().equals(x.calcReferenceType())); 
+	}
+	
+	public List<String> calcPurchaseOrderNumbers() {
+		return calcReferenceValues(x -> BCReferenceType.PurchaseOrderNumber.toString().equals(x.calcReferenceType()) || 
+				BRReferenceType.PurchaseOrderNumber.toString().equals(x.calcReferenceType()));
+	}
+	
+	public List<String> calcBillOfLadingNumbers() {
+		return calcReferenceValues(x -> BCReferenceType.BillOfLadingNumber.toString().equals(x.calcReferenceType()) || 
+				BRReferenceType.BillOfLadingNumber.toString().equals(x.calcReferenceType()));
+	}
+	
+	public String calcTariffNumber() {
+		return calcLastReferenceValue(x -> BCReferenceType.FreightTariffNumber.toString().equals(x.calcReferenceType()) || 
+				BRReferenceType.FreightTariffNumber.toString().equals(x.calcReferenceType()));
+	}
+	
+	public List<String> calcContractPartyReferenceNumbers() {
+		return calcReferenceValues(x -> BCReferenceType.ContractPartyReferenceNumber.toString().equals(x.calcReferenceType()) || 
+				BRReferenceType.ContractPartyReferenceNumber.toString().equals(x.calcReferenceType()));
+	}
+	
+	public List<String> calcConsigneeReferenceNumbers() {
+		return calcReferenceValues(x -> BCReferenceType.ConsigneeReferenceNumber.toString().equals(x.calcReferenceType()) || 
+				BRReferenceType.ConsigneeReferenceNumber.toString().equals(x.calcReferenceType()));
+	}
+	
+	public LocalDateTime calcVgmCutoffDate() {
+		return null; // XXX
+	}
+	
+	public LocalDateTime calcDocumentationDueDate() {
+		return null; // XXX
+	}
+	
+	public String getParentBookingId() {
+		return null; // XXX
+	} 
+	
+	public boolean isInttraOriginated() {
+		return true; // XXX
 	}
 }

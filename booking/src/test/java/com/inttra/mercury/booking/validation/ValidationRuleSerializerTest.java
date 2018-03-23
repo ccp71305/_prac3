@@ -10,7 +10,7 @@ public class ValidationRuleSerializerTest {
     @Test
     public void testSerialize() throws Exception {
     	ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
-    	String serialized = JsonSupport.newObjectMapper().writeValueAsString(rule);
+    	String serialized = JsonSupport.OBJECT_MAPPER.writeValueAsString(rule);
     	Assert.assertNotNull(serialized);
     	Assert.assertTrue(serialized.contains("mustBeJsr303Valid"));
     }

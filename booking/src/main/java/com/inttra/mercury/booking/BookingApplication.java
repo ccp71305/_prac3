@@ -30,6 +30,7 @@ import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingResource;
 import com.inttra.mercury.booking.carrierrule.resource.ConfigurationResource;
+import com.inttra.mercury.booking.resources.SearchResource;
 import com.inttra.mercury.util.CollectionSupport;
 
 import io.dropwizard.assets.AssetsBundle;
@@ -98,22 +99,25 @@ public class BookingApplication {
 
     public static InttraServer<BookingConfig> newServer() {
         return InttraServer.<BookingConfig>builder()
-                .moduleGenerator(BookingApplicationInjector::generator)
-                .command(new CreateTables()) // Custom Commands
-                .command(new DeleteTables())
-                .command(new CreateIndex())
-                .command(new DeleteIndex())
-                // .tasks() // Custom Tasks.
-                // .bundle(Assets) // Include Asset Bundle
-                .bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))
-                .bundle(new RedirectBundle(new PathRedirect("/booking/swagger", "/booking/swagger/index.html?url=/booking/swagger.json")))
-                .bundle(new MultiPartBundle()) // Include Asset Bundle
-                .exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
-                .configurationClass(BookingConfig.class) // App Config
-                .resources(CollectionSupport.list(BookingResource.class, ConfigurationResource.class)) // Jersey Resources
-                .postSetupHook(BookingApplication::configureSwagger)
+            .moduleGenerator(BookingApplicationInjector::generator)
+            .command(new CreateTables()) // Custom Commands
+            .command(new DeleteTables())
+            .command(new CreateIndex())
+            .command(new DeleteIndex())
+            // .tasks() // Custom Tasks.
+            // .bundle(Assets) // Include Asset Bundle
+    		.bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))
+    		.bundle(new RedirectBundle(new PathRedirect("/booking/swagger", "/booking/swagger/index.html?url=/booking/swagger.json")))
+    		.bundle(new MultiPartBundle()) // Include Asset Bundle
+            .exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
+            .configurationClass(BookingConfig.class) // App Config
+            .resources(CollectionSupport.list(
+            		BookingResource.class, 
+            		ConfigurationResource.class,
+            		SearchResource.class)) // Jersey Resources
+            .postSetupHook(BookingApplication::configureSwagger)
                 .postSetupHook(BookingApplication::startListener)
-                .build();
+            .build();
     }
 
     public static final void configureSwagger(BookingConfig bookingConfig, Environment environment, Injector injector) {
@@ -176,10 +180,10 @@ public class BookingApplication {
 
     private static void startListener(BookingConfig config, Environment env, Injector injector)
             throws Exception {
-        final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class));
-        env.lifecycle().manage(listenerManager);
+    		final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class));
+    		env.lifecycle().manage(listenerManager);
 
-        listenerManager.start();
+    		listenerManager.start();
 
     }
 

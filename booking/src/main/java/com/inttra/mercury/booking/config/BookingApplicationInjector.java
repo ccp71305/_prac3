@@ -86,6 +86,9 @@ public class BookingApplicationInjector extends AbstractModule {
 
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
+        
+        bind(ElasticsearchConfig.class).toInstance(bookingConfig.getElasticsearchConfig());
+        
     }
 
 

@@ -209,7 +209,7 @@
     "endLocation": {
       "locationDate": {
         "dateValue": "20180126000000",
-        "dateFormat": "CCYYMMDDHHMM",
+        "dateFormat": "CCYYMMDDHHMMSS",
         "type": "EstimatedArrivalDate"
       },
       "identifierType": "UNLOC",
@@ -241,7 +241,7 @@
     "startLocation": {
       "locationDate": {
         "dateValue": "20180126000000",
-        "dateFormat": "CCYYMMDDHHMM",
+        "dateFormat": "CCYYMMDDHHMMSS",
         "type": "EstimatedDepartureDate"
       },
       "identifierType": "PartnerAlias",
@@ -688,11 +688,11 @@
         },
         "dates": [{
           "dateValue": "20180126000000",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDDHHMMSS",
           "haulageDateType": "EmptyPositioningDate"
         }, {
           "dateValue": "20180126000000",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDDHHMMSS",
           "haulageDateType": "EmptyPickupDate"
         }
         ]
@@ -737,7 +737,7 @@
         },
         "dates": [{
           "dateValue": "20180126000000",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDDHHMMSS",
           "haulageDateType": "EmptyPositioningDate"
         }, {
           "dateValue": "20180126",

@@ -1,17 +1,5 @@
 package com.inttra.mercury.booking;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
-import com.inttra.mercury.booking.model.Common.Artifacts.HumidityPercentage;
-import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
-import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
-import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
-import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
-import com.inttra.mercury.booking.model.Common.Types.VolumeType;
-import com.inttra.mercury.booking.model.Common.Types.WeightType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.HumidityPercentageType;
-import com.inttra.mercury.util.JsonSupport;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -26,13 +14,27 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
+import com.inttra.mercury.booking.model.Common.Artifacts.HumidityPercentage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
+import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
+import com.inttra.mercury.booking.model.Common.Types.VolumeType;
+import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.HumidityPercentageType;
+import com.inttra.mercury.util.JsonSupport;
 
 public final class TestSupport {
 
     public static final String ALPHABET =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final Random random = new Random();
-    private static final ObjectMapper om = JsonSupport.newObjectMapper();
 
     public static final String genRandomString(String prefix) {
         return genRandomString(prefix, 5 + random.nextInt(5));
@@ -60,13 +62,17 @@ public final class TestSupport {
         }
         return sb.toString();
     }
+    
+    public static final int genRandomInt(int min, int max) {
+    	return random.nextInt((max - min) + 1) + min;
+    }
 
     public static final InputStream getResource(String resource) throws Exception {
         return TestSupport.class.getClassLoader().getResourceAsStream(resource);
     }
 
     public static final <E> E getJsonResource(String resource, Class<E> clazz) throws Exception {
-        return om.readValue(getResource(resource), clazz);
+        return JsonSupport.OBJECT_MAPPER.readValue(getResource(resource), clazz);
     }
 
     public static <E> E getRandomEnumValue(Class<E> enumObj) {
@@ -227,4 +233,8 @@ public final class TestSupport {
             + fieldName.substring(0, 1).toUpperCase()
             + fieldName.substring(1, fieldName.length());
     }
+
+	public static final List<String> genRandomStrings(String prefix, int num) {
+		return IntStream.range(0, num).mapToObj(x -> genRandomString(prefix)).collect(Collectors.toList());
+	}
 }

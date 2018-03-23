@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
+import java.time.LocalDateTime;
+
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
@@ -16,9 +18,17 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 @AllArgsConstructor
 public class LocationDate extends Date {
-    private LocationDateType type;
-    public LocationDate(LocationDateType type, String dateValue, DateFormat dateFormat) {
+
+	private LocationDateType type;
+
+	public LocationDate(LocationDateType type, String dateValue, DateFormat dateFormat) {
     	super(dateValue, dateFormat);
     	this.type = type;
     }
+
+    public LocationDate(LocationDateType type, LocalDateTime localDateTime) {
+    	super(DateFormat.CCYYMMDDHHMMSS.toString(localDateTime), DateFormat.CCYYMMDDHHMMSS);
+    	this.type = type;
+    }
+    
 }

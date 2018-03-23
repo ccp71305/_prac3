@@ -2,6 +2,7 @@ package com.inttra.mercury.booking;
 
 import java.io.File;
 import java.net.ServerSocket;
+import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +20,8 @@ import com.inttra.mercury.booking.config.BookingConfig;
 
 import io.dropwizard.jetty.HttpConnectorFactory;
 import io.dropwizard.server.DefaultServerFactory;
+import pl.allegro.tech.embeddedelasticsearch.EmbeddedElastic;
+import pl.allegro.tech.embeddedelasticsearch.PopularProperties;
 
 /**
  * Base class for tests that initializes DynamoDB and Mercury clients via Guice and a Dropwizard
@@ -32,8 +35,22 @@ public class AbstractIntegrationTest {
     
     private static InttraServer<BookingConfig> bookingServer;
     
+    private static EmbeddedElastic elasticsearchServer;
+    
     protected static <T> T getInstance(Class<T> clazz) {
         return bookingServer.getInjector().getInstance(clazz);
+    }
+    
+    static void startElasticsearchServer(int httpPort, int transportPort) throws Exception {
+    	elasticsearchServer = EmbeddedElastic.builder()
+                .withElasticVersion("6.0.1")
+                .withSetting(PopularProperties.HTTP_PORT, httpPort)
+                .withSetting(PopularProperties.TRANSPORT_TCP_PORT, transportPort)
+                .withSetting(PopularProperties.CLUSTER_NAME, "AbstractIntegrationTest")
+                .withEsJavaOpts("-Xms128m -Xmx512m")
+                .withStartTimeout(1, TimeUnit.MINUTES)
+                .build()
+                .start();
     }
     
     static void startDynamoServer(int dynamoServerPort) throws Exception {
@@ -43,7 +60,7 @@ public class AbstractIntegrationTest {
     	dynamoServer.start();
     }
     
-    static File getBookingServerConfigFile(int dynamoServerPort) throws Exception {
+    static File getBookingServerConfigFile(int dynamoServerPort, int elasticsearchHttpPort) throws Exception {
 
     	// tweak the supplied DropWizard config to point at the in-memory
     	// server that we started here
@@ -73,6 +90,9 @@ public class AbstractIntegrationTest {
         config.getDynamoDbConfig().setSigningRegion("us-west-2");
         config.getDynamoDbConfig().setEnvironment("AbstractIntegrationTest");
         
+        config.getElasticsearchConfig().setEndpointUrl(String.format("http://localhost:%d", elasticsearchHttpPort));
+        config.getElasticsearchConfig().setIndexingEnabled(true);
+        
         File tmp = File.createTempFile("config", ".yaml");
         tmp.deleteOnExit();
         om.writeValue(tmp, config);
@@ -96,30 +116,45 @@ public class AbstractIntegrationTest {
         bookingServer = BookingApplication.newServer();
         bookingServer.run("server", config.getAbsolutePath());
         bookingServer.run("create-tables", config.getAbsolutePath());
+        bookingServer.run("create-index", config.getAbsolutePath());
     }
     
     @BeforeGroups(groups = {"integration"})
     public static void initClient() throws Exception {
-    	int dynamoServerPort = getAvailablePort();
+		int elasticsearchHttpPort = getAvailablePort();
+		int elasticsearchTransportPort = getAvailablePort();
+		int dynamoServerPort = getAvailablePort();
     	try {
-    		startDynamoServer(dynamoServerPort);
+    		startElasticsearchServer(elasticsearchHttpPort, elasticsearchTransportPort);
     	}
     	finally {
-    		File config = getBookingServerConfigFile(dynamoServerPort);
-    		startBookingServer(config);
+    		try {
+    			startDynamoServer(dynamoServerPort);
+    		}
+    		finally {
+    			File config = getBookingServerConfigFile(dynamoServerPort, elasticsearchHttpPort);
+    			startBookingServer(config);
+    		}
     	}
     }
 
     @AfterGroups(groups = {"integration"})
     public static void destroyClient() throws Exception {
     	try {
-    		if (bookingServer != null) {
-    			bookingServer.getEnvironment().getApplicationContext().stop();
+    		try {
+    			if (bookingServer != null) {
+    				bookingServer.getEnvironment().getApplicationContext().stop();
+    			}
+    		}
+    		finally {
+    			if (dynamoServer != null) {
+    				dynamoServer.stop();
+    			}
     		}
     	}
     	finally {
-    		if (dynamoServer != null) {
-    			dynamoServer.stop();
+    		if (elasticsearchServer != null) {
+    			elasticsearchServer.stop();
     		}
     	}
     }

@@ -28,4 +28,6 @@ public class ElasticsearchConfig implements ElasticSearchServiceConfig {
 	
 	private Integer numberOfReplicas = 1;
 	
+	private boolean indexingEnabled = false;
+	
 }
