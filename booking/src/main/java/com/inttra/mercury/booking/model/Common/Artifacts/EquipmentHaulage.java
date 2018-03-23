@@ -15,7 +15,6 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
-@Builder
 public class EquipmentHaulage {
 
     @JsonProperty

@@ -8,16 +8,16 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSupplierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
-@Builder
 public class Equipment {
     private Integer count;
 
