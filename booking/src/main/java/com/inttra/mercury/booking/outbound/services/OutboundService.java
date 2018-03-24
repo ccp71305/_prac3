@@ -1,17 +1,22 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
 import com.google.common.base.Strings;
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.config.AppianWayConfig;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.subscription.SubscriptionProvider;
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import javax.inject.Inject;
-import javax.inject.Singleton;
+
 import lombok.extern.slf4j.Slf4j;
 
 @Singleton
@@ -22,19 +27,21 @@ public class OutboundService {
     private SubscriptionProvider subscriptionProvider;
     private TransformerService transformerService;
     private NetworkParticipantServiceImpl networkParticipantService;
-
+    private BookingConfig bookingConfig;
 
     @Inject
     public OutboundService(
         EnrichmentService enrichmentService,
         SubscriptionProvider subscriptionProvider,
         TransformerService transformerService,
-        NetworkParticipantServiceImpl networkParticipantService) {
+        NetworkParticipantServiceImpl networkParticipantService,
+        BookingConfig bookingConfig) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionProvider = subscriptionProvider;
         this.transformerService = transformerService;
         this.networkParticipantService = networkParticipantService;
+        this.bookingConfig = bookingConfig;
     }
 
     public void processBookingOutbound(
@@ -51,28 +58,37 @@ public class OutboundService {
     public void process(
         Contract inputContract, EnrichedAttributes enrichedAttributes) throws Exception {
 
-        log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
+        AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
 
-        // get subscriptions
-        List<Subscription> subscriptionList = subscriptionProvider.getSubscriptions(inputContract, enrichedAttributes);
-        log.info("Subscriptions received count {} ", Optional.ofNullable(subscriptionList).map(List::size).orElse(0));
+        if (appianWayConfig.isOutboundEnabled()) {
 
-        Contract copyOfContract;
-        for (Subscription subscription : subscriptionList) {
-            copyOfContract = inputContract;
+        	log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
 
-            Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
-            // enrichment for party
-            enrichmentService.contractEnrichment(copyOfContract,enrichedAttributes,ownerNetworkParticipantId);
-            log.info("enrichment completed for participantId : {} " , ownerNetworkParticipantId);
+        	// get subscriptions
+        	List<Subscription> subscriptionList = subscriptionProvider.getSubscriptions(inputContract, enrichedAttributes);
+        	log.info("Subscriptions received count {} ", Optional.ofNullable(subscriptionList).map(List::size).orElse(0));
 
-            // send to transformer
-            transformerService.sendToTransformer(copyOfContract,subscription.getEDIActions(),copyOfContract.getBookingStateValue().getContextCode());
-            log.info("Send to transformer (if any).");
+        	Contract copyOfContract;
+        	for (Subscription subscription : subscriptionList) {
+        		copyOfContract = inputContract;
 
-            // send to email.
+        		Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
+        		// enrichment for party
+        		enrichmentService.contractEnrichment(copyOfContract,enrichedAttributes,ownerNetworkParticipantId);
+        		log.info("enrichment completed for participantId : {} " , ownerNetworkParticipantId);
+
+        		// send to transformer
+        		transformerService.sendToTransformer(copyOfContract,subscription.getEDIActions(),copyOfContract.getBookingStateValue().getContextCode());
+        		log.info("Send to transformer (if any).");
+
+        		// send to email.
+
+        	}
+
         }
-
+        else {
+        	log.info("Outbound processing not enabled, skipping");
+        }
 
     }
 

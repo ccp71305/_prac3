@@ -55,6 +55,8 @@ public class BookingApplicationInjector extends AbstractModule {
     @Override
     public void configure() {
 
+    	bind(BookingConfig.class).toInstance(bookingConfig);
+    	
         AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
         bind(AmazonDynamoDB.class).toInstance(client);
 
