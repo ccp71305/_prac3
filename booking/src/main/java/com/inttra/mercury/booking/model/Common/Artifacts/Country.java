@@ -20,6 +20,6 @@ public class Country {
 
     private String countryCodeValue;
 
-    @Size(min = 1, max = 70, message = ERROR_200035)
+    @Size(max = 70, message = ERROR_200035)
     private String countryName;
 }

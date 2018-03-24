@@ -42,10 +42,10 @@ public class Location {
     @Size(min = 1)
     private String identifierValue;
 
-    @Size(min = 1, max = 256, message = ERROR_200033)
+    @Size(max = 256, message = ERROR_200033)
     private String city;
 
-    @Size(min = 1, max = 70, message = ERROR_200036)
+    @Size(max = 70, message = ERROR_200036)
     private String subdivision;
 
     @Valid
