@@ -1,10 +1,13 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
 import com.inttra.mercury.booking.service.BookingServiceTest;
@@ -23,7 +26,6 @@ public class RequestLegValidationsTest {
   private BookingRequestContract bookingRequestContract;
   private ValidationContext validationContext;
   private BookingServiceTest bookingServiceTest;
-  private ValidationService validationService;
 
   @BeforeTest
   public void setUp(){
@@ -238,5 +240,38 @@ public class RequestLegValidationsTest {
       errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_200108)).collect(Collectors.toList());
       Assert.assertEquals(errors.size(), 1);
       Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_200108);
+  }
+
+  @Test
+  public void checkLocationTypeCount() throws Exception{
+      LocationDate locationDate1 = new LocationDate();
+      locationDate1.setType(LocationDateType.EstimatedDepartureDate);
+      locationDate1.setDateValue("20180401");
+      locationDate1.setDateFormat(DateFormat.CCYYMMDD);
+      TransportLocation transportLocation1 = new TransportLocation();
+      transportLocation1.setLocationDate(locationDate1);
+      transportLocation1.setLocationType(LocationType.PlaceOfDischarge);
+      LocationDate locationDate2 = new LocationDate();
+      locationDate2.setType(LocationDateType.EstimatedArrivalDate);
+      locationDate2.setDateValue("20180301");
+      locationDate2.setDateFormat(DateFormat.CCYYMMDD);
+      TransportLocation transportLocation2 = new TransportLocation();
+      transportLocation2.setLocationDate(locationDate2);
+      transportLocation2.setLocationType(LocationType.PlaceOfDischarge);
+      BRLeg brLeg = new BRLeg();
+      brLeg.setStartLocation(transportLocation1);
+      brLeg.setEndLocation(transportLocation2);
+      List<BRLeg> brLegs = new ArrayList<>();
+      brLegs.add(brLeg);
+      bookingRequestContract.setTransportLegs(brLegs);
+      List<ValidationError> errors =
+              validations.executeRequestLegRules(bookingRequestContract, validationContext);
+      Assert.assertNotNull(errors);
+      errors = errors.stream()
+              .filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215043))
+              .collect(Collectors.toList());
+      Assert.assertEquals(errors.size(), 1);
+      System.out.println(errors.iterator().next().getMessage());
+
   }
 }

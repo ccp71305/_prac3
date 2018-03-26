@@ -236,15 +236,6 @@ public class RequestLegValidations {
                             .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
                             .build());
                 }
-                // max occurence count for each Location Type
-                if (locationType != null && (locationType.equals(LocationType.PlaceOfLoad) || locationType.equals(LocationType.PlaceOfDischarge))
-                        && getLocationTypeCount(transportLocationsPerLeg, locationType) > 1) {
-                    errors.add(ValidationError.builder(messages, ERROR_215043)
-                            .locationType(location.getLocationType() == null ? "" :location.getLocationType().getDescription())
-                            .transportstage(stageType == null ? "" : stageType.getDescription())
-                            .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
-                            .build());
-                }
             }
             // if departure date is after arrival date throw error
             if (getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedArrivalDate) == 1
@@ -276,6 +267,22 @@ public class RequestLegValidations {
                             .build());
                 }
             }
+
+        // max occurence count for each Location Type
+        if (getLocationTypeCount(transportLocationsPerLeg, LocationType.PlaceOfLoad) > 1) {
+            errors.add(ValidationError.builder(messages, ERROR_215043)
+                    .locationType(LocationType.PlaceOfLoad.getDescription())
+                    .transportstage(stageType == null ? "" : stageType.getDescription())
+                    .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
+                    .build());
+        }
+        if (getLocationTypeCount(transportLocationsPerLeg, LocationType.PlaceOfDischarge) > 1) {
+            errors.add(ValidationError.builder(messages, ERROR_215043)
+                    .locationType(LocationType.PlaceOfDischarge.getDescription())
+                    .transportstage(stageType == null ? "" : stageType.getDescription())
+                    .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
+                    .build());
+        }
     }
 
     private long getLocationDateTypeCount(List<TransportLocation> transportLocationsPerLeg, LocationDateType locationDateType) {
