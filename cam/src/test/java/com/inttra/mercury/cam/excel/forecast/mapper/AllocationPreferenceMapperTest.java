@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
+import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
@@ -217,6 +218,23 @@ public class AllocationPreferenceMapperTest {
         assertThat(actual.isFailure()).isTrue();
         assertThat(actual.getErrors()).contains(wrap(SERVICE_DOESNT_BELONG_TO_CARRIER, CARRIER_SERVICE_NAME, "MAEU"));
     }
+
+    @Test
+    public void shouldReturnNoServiceIfServiceBlank() {
+        //given
+        ExcelRow row = createEmptyRow();
+        row = fillPreference(row, FIRST_PREFERENCE,
+                NAC.name(), "MAEU - Maersk", null, " ");
+
+        //when
+        Result<AllocationPreference> actual = mapper.map(FIRST_PREFERENCE, row, userMock);
+
+        //then
+        assertThat(actual.isPresent()).isTrue();
+        assertThat(actual.get().getServiceId()).isNull();
+        assertThat(actual.get().getServiceName()).isNull();
+    }
+
 
     @Test
     public void shouldNonMapCarrierServiceIfCarrierNotFound() {

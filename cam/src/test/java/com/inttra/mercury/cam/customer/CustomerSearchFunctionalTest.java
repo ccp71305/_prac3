@@ -35,7 +35,6 @@ import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static com.inttra.mercury.cam.TestUtil.readFile;
 import static com.inttra.mercury.cam.TestUtil.toJson;
-import static com.jayway.awaitility.Awaitility.await;
 import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -78,7 +77,6 @@ public class CustomerSearchFunctionalTest extends CustomerTestFixture {
         HttpResponse submitResponse = executeRequest(() -> resources.target("/customers").request()
                 .header("Authorization", "Bearer TOKEN")
                 .post(Entity.json(newCustomerJson)));
-        NODE_RULE.refresh();
 
         //then
         assertThat(submitResponse.getStatus()).isEqualTo(200);
@@ -98,25 +96,18 @@ public class CustomerSearchFunctionalTest extends CustomerTestFixture {
         Customer customer = customerService.addCustomer(createCustomer("Elite Inc", "EliteIncAlias"));
 
         //when
-        NODE_RULE.refresh();
-
         resources.target("/customers").path("/" + customer.getCustomerKey()).request()
                 .header("Authorization", "Bearer TOKEN")
                 .delete();
-
-        NODE_RULE.refresh();
 
         //then
         Optional<Customer> optionalCustomer = customerService.getByKey(customer.getCustomerKey());
         assertThat(optionalCustomer).isNotPresent();
 
-        await("Customers removed from index").atMost(25, TimeUnit.SECONDS).until(() -> {
-            NODE_RULE.refresh();
-            List<Customer> indexedCustomers = customerSearchService
-                    .findCustomers("Elite", null, false, 0, 50)
-                    .getItems();
-            return indexedCustomers.isEmpty();
-        });
+        List<Customer> indexedCustomers = customerSearchService
+                .findCustomers("Elite", null, false, 0, 50)
+                .getItems();
+        assertThat(indexedCustomers).isEmpty();
     }
 
     @Test
@@ -126,7 +117,6 @@ public class CustomerSearchFunctionalTest extends CustomerTestFixture {
         List<Customer> customers = objectMapper.readValue(customersJson, new TypeReference<List<Customer>>() {
         });
         customers.forEach(customerService::addCustomer);
-        NODE_RULE.refresh();
 
         //when
         HttpResponse searchResponse = executeRequest(() ->
@@ -150,7 +140,6 @@ public class CustomerSearchFunctionalTest extends CustomerTestFixture {
         List<Customer> customers = objectMapper.readValue(customersJson, new TypeReference<List<Customer>>() {
         });
         customers.forEach(customerService::addCustomer);
-        NODE_RULE.refresh();
 
         //when
         final String inputQuery = "maldonado";
@@ -177,7 +166,6 @@ public class CustomerSearchFunctionalTest extends CustomerTestFixture {
         customerService.addCustomer(createCustomer("Y Testing Company", "A B C1"));
         customerService.addCustomer(createCustomer("Test Company", "A B C2"));
         customerService.addCustomer(createCustomer("Company For Testing", "A B C3"));
-        NODE_RULE.refresh();
 
         //when
         PaginatedResult<Customer> suggestTest = customerSearchService.findCustomers("test", null, false, 0, 50);
@@ -233,7 +221,6 @@ public class CustomerSearchFunctionalTest extends CustomerTestFixture {
         customerService.addCustomer(createCustomer("Question starts with q", "2"));
         customerService.addCustomer(createCustomer("$omething $pecial", "3"));
         customerService.addCustomer(createCustomer(" Space in front", "4"));
-        NODE_RULE.refresh();
 
         //when
         PaginatedResult<Customer> startsWithQ = customerSearchService.findCustomers(null, "q", false, 0, 50);
@@ -270,7 +257,6 @@ public class CustomerSearchFunctionalTest extends CustomerTestFixture {
         customerService.addCustomer(createCustomer("Cian", "3"));
         customerService.addCustomer(createCustomer("Daft", "4"));
         customerService.addCustomer(createCustomer("Andalusia", "5"));
-        NODE_RULE.refresh();
 
         //when
         List<Bucket> buckets = customerSearchService.aggregateByNameFirstLetter(StringUtils.EMPTY);
@@ -292,7 +278,6 @@ public class CustomerSearchFunctionalTest extends CustomerTestFixture {
         customerService.addCustomer(createCustomer("Cian Co", "3"));
         customerService.addCustomer(createCustomer("Daft Co", "4"));
         customerService.addCustomer(createCustomer("Andalusia", "5"));
-        NODE_RULE.refresh();
 
         //when
         List<Bucket> buckets = customerSearchService.aggregateByNameFirstLetter("co");
