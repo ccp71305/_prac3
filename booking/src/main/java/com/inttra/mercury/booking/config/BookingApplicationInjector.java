@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.config;
 
+import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
+
 import com.amazonaws.ClientConfiguration;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
@@ -20,12 +22,13 @@ import com.inttra.mercury.booking.common.messaging.MessageSender;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
+import com.inttra.mercury.booking.outbound.services.DummyOutboundService;
+import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
 
 import io.dropwizard.setup.Environment;
-
-import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
 public class BookingApplicationInjector extends AbstractModule {
 
@@ -55,8 +58,6 @@ public class BookingApplicationInjector extends AbstractModule {
     @Override
     public void configure() {
 
-    	bind(BookingConfig.class).toInstance(bookingConfig);
-    	
         AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
         bind(AmazonDynamoDB.class).toInstance(client);
 
@@ -90,6 +91,14 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(Listener.class).to(SQSListener.class);
         
         bind(ElasticsearchConfig.class).toInstance(bookingConfig.getElasticsearchConfig());
+        
+        AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
+        if (appianWayConfig.isOutboundEnabled()) {
+        	bind(OutboundService.class).to(OutboundServiceImpl.class);
+        }
+        else {
+        	bind(OutboundService.class).to(DummyOutboundService.class);
+        }
         
     }
 
