@@ -66,6 +66,7 @@ public class RequestLegValidationsTest {
       errors.clear();
       errors = validations.executeRequestLegRules(bookingRequestContract,validationContext);
       Assert.assertNotNull(errors);
+      errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215329)).collect(Collectors.toList());
       Assert.assertEquals(errors.size(), 0);
   }
 

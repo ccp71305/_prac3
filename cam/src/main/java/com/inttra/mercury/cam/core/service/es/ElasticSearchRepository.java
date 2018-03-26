@@ -35,6 +35,7 @@ import static java.util.stream.Collectors.toList;
 
 @Slf4j
 public class ElasticSearchRepository {
+    public static final boolean WAIT_UNTIL_COMPLETION = true;
     private final JestClient jestClient;
     private final ObjectMapper objectMapper;
 
@@ -59,6 +60,7 @@ public class ElasticSearchRepository {
                     .index(indexName)
                     .type(indexType)
                     .id(Index.getIdFromSource(object))
+                    .refresh(WAIT_UNTIL_COMPLETION)
                     .build();
 
             DocumentResult result = (DocumentResult) retryer.call(() -> jestClient.execute(index));
@@ -147,6 +149,7 @@ public class ElasticSearchRepository {
             Delete index = new Delete.Builder(documentId)
                     .index(indexName)
                     .type(indexType)
+                    .refresh(WAIT_UNTIL_COMPLETION)
                     .build();
 
             DocumentResult result = (DocumentResult) retryer.call(() -> jestClient.execute(index));

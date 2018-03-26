@@ -74,7 +74,7 @@ public class TerminatingStateBookingAllocationRuleTest {
         Optional<BookingAllocation> bookingAllocation = terminatingStateBookingAllocationRule.getBookingAllocation(bookingNotices);
 
         //then
-        assertThat(bookingAllocation.isPresent() == false);
+        assertThat(bookingAllocation).isNotPresent();
     }
 }
 

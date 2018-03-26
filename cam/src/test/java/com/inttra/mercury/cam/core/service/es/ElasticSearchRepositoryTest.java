@@ -25,7 +25,7 @@ public class ElasticSearchRepositoryTest {
     private ElasticSearchRepository repository;
 
     @Before
-    public void setUp() throws IOException, InterruptedException {
+    public void setUp() {
         repository = new ElasticSearchRepository(NODE_RULE.client(), Jackson.newObjectMapper());
     }
 
@@ -37,8 +37,6 @@ public class ElasticSearchRepositoryTest {
 
         //when
         repository.submit(INDEX_NAME, INDEX_TYPE, customer);
-
-        NODE_RULE.refresh();
 
         PaginatedResult<Customer> customers = repository.search(INDEX_NAME, INDEX_TYPE,
                 getAllQuery().toString(), Customer.class);
@@ -58,12 +56,10 @@ public class ElasticSearchRepositoryTest {
 
         //when
         repository.submit(INDEX_NAME, INDEX_TYPE, customer);
-        NODE_RULE.refresh();
         PaginatedResult<Customer> customersBeforeDeletion = repository.search(INDEX_NAME, INDEX_TYPE,
                 getAllQuery().toString(), Customer.class);
 
         repository.delete(INDEX_NAME, INDEX_TYPE, deletionKey);
-        NODE_RULE.refresh();
 
         PaginatedResult<Customer> customerAfterDeletion = repository.search(INDEX_NAME, INDEX_TYPE,
                 getAllQuery().toString(), Customer.class);
