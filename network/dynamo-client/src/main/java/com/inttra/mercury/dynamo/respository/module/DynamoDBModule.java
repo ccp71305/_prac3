@@ -12,13 +12,13 @@ import io.dropwizard.setup.Environment;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
-public class DynamoDBModule<T extends ApplicationConfiguration> extends AbstractModule {
+public class DynamoDBModule extends AbstractModule {
 
-    private final T config;
+    private final ApplicationConfiguration config;
     private final Environment environment;
     private final String dynamoDBPrefix;
 
-    public DynamoDBModule(T config, Environment environment, String dynamoDBPrefix) {
+    public DynamoDBModule(ApplicationConfiguration config, Environment environment, String dynamoDBPrefix) {
         this.config = config;
         this.environment = environment;
 
