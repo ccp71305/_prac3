@@ -193,54 +193,43 @@ public class RequestLegValidations {
                 }
 
                 // Location specific rules
-                if(location.getIdentifierValue() != null) {
-                    Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
-                            .filter(locaAddInfo -> locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
-                            .findFirst();
-                    // If LocationAdditionalInfo is not found Or not resolved.
-                    if ((!locationAdditionalInfo.isPresent()) ||
-                            (locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolved())) {
+                Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
+                        .filter(locaAddInfo -> locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
+                        .findFirst();
+                // If LocationAdditionalInfo is not found Or not resolved.
+                if ((!locationAdditionalInfo.isPresent()) ||
+                        (locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolved())) {
 
-                        String errorKey = location.getIdentifierType() == LocationIdentifierType.UNLOC ? ERROR_215047 : ERROR_221028;
+                    String errorKey = location.getIdentifierType() == LocationIdentifierType.UNLOC ? ERROR_215047 : ERROR_221028;
 
-                        errors.add(ValidationError.builder(messages, errorKey)
-                                .locationType(location.getLocationType() == null ? "" :location.getLocationType().getDescription())
-                                .identifierValue(location.getIdentifierValue())
+                    errors.add(ValidationError.builder(messages, errorKey)
+                            .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
+                            .identifierValue(location.getIdentifierValue())
+                            .transportstage(stageType == null ? "" : stageType.getDescription())
+                            .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
+                            .build());
+                }
+
+                // Location code or Name must be provided
+                if (locationAdditionalInfo.isPresent()) {
+                    String locationName = Optional.of(locationAdditionalInfo.get())
+                            .map(LocationAdditionalInfo::getGeography).map(Geography::getLocationName).orElse(null);
+                    String locationCode = Optional.of(locationAdditionalInfo.get())
+                            .map(LocationAdditionalInfo::getGeography).map(Geography::getUnLocode).orElse(null);
+                    if (locationName == null && locationCode == null) {
+                        errors.add(ValidationError.builder(messages, ERROR_200097)
+                                .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
                                 .transportstage(stageType == null ? "" : stageType.getDescription())
                                 .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
                                 .build());
                     }
-
-                    // Location code or Name must be provided
-                    if (locationAdditionalInfo.isPresent()) {
-                        String locationName = Optional.of(locationAdditionalInfo.get())
-                                .map(LocationAdditionalInfo::getGeography).map(Geography::getLocationName).orElse(null);
-                        String locationCode = Optional.of(locationAdditionalInfo.get())
-                                .map(LocationAdditionalInfo::getGeography).map(Geography::getUnLocode).orElse(null);
-                        if (locationName == null && locationCode == null) {
-                            errors.add(ValidationError.builder(messages, ERROR_200097)
-                                    .locationType(location.getLocationType() == null ? "" :location.getLocationType().getDescription())
-                                    .transportstage(stageType == null ? "" : stageType.getDescription())
-                                    .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
-                                    .build());
-                        }
-                    }
-
                 }
+
                 if (location.isResolvedCountry(location,context)) {
                     errors.add(ValidationError.builder(messages,ERROR_215050)
                             .locationType(location.getLocationType() == null ? "" :location.getLocationType().getDescription())
                             .identifierValue((location.getCountry() == null
                                     || location.getCountry().getCountryCodeValue() == null) ? "" : location.getCountry().getCountryCodeValue())
-                            .transportstage(stageType == null ? "" : stageType.getDescription())
-                            .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
-                            .build());
-                }
-                // max occurence count for each Location Type
-                if (locationType != null && (locationType.equals(LocationType.PlaceOfLoad) || locationType.equals(LocationType.PlaceOfDischarge))
-                        && getLocationTypeCount(transportLocationsPerLeg, locationType) > 1) {
-                    errors.add(ValidationError.builder(messages, ERROR_215043)
-                            .locationType(location.getLocationType() == null ? "" :location.getLocationType().getDescription())
                             .transportstage(stageType == null ? "" : stageType.getDescription())
                             .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
                             .build());
@@ -276,6 +265,22 @@ public class RequestLegValidations {
                             .build());
                 }
             }
+
+        // max occurence count for each Location Type
+        if (getLocationTypeCount(transportLocationsPerLeg, LocationType.PlaceOfLoad) > 1) {
+            errors.add(ValidationError.builder(messages, ERROR_215043)
+                    .locationType(LocationType.PlaceOfLoad.getDescription())
+                    .transportstage(stageType == null ? "" : stageType.getDescription())
+                    .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
+                    .build());
+        }
+        if (getLocationTypeCount(transportLocationsPerLeg, LocationType.PlaceOfDischarge) > 1) {
+            errors.add(ValidationError.builder(messages, ERROR_215043)
+                    .locationType(LocationType.PlaceOfDischarge.getDescription())
+                    .transportstage(stageType == null ? "" : stageType.getDescription())
+                    .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
+                    .build());
+        }
     }
 
     private long getLocationDateTypeCount(List<TransportLocation> transportLocationsPerLeg, LocationDateType locationDateType) {
