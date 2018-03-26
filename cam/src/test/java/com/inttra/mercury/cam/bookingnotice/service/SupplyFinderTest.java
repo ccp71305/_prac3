@@ -1,0 +1,195 @@
+package com.inttra.mercury.cam.bookingnotice.service;
+
+import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.Carrier;
+import com.inttra.mercury.cam.bookingnotice.model.FirstMainCarriage;
+import com.inttra.mercury.cam.bookingnotice.model.LastMainCarriage;
+import com.inttra.mercury.cam.bookingnotice.model.Reference;
+import com.inttra.mercury.cam.core.model.CarrierService;
+import com.inttra.mercury.cam.core.model.Geography;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
+import com.inttra.mercury.cam.core.service.external.GeographyClient;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.redshift.model.ReferenceType;
+import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyDetails;
+import com.inttra.mercury.cam.supply.service.SupplyService;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import static java.util.Collections.singletonList;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+
+@RunWith(MockitoJUnitRunner.class)
+public class SupplyFinderTest {
+
+    public static final int INTTRA_COMPANY_ID = 1;
+
+    public static final String PORT_OF_LOAD_UNLOC = "SIKOP";
+    public static final String PORT_OF_DISCHARGE_UNLOC = "SLFNA";
+    public static final int PORT_OF_LOAD_ID = 11;
+    public static final int PORT_OF_DISCHARGE_ID = 22;
+
+    public static final String MAERSK_SCAC = "MAEU";
+    public static final int MAERSK_PARTICIPANT_ID = 5;
+    public static final int MAERSK_SERVICE_ID = 15;
+    public static final String MAERSK_CONTRACT_NUMBER = "1234567";
+
+    public static final LocalDateTime DEPARTURE_DATE_TIME_UTC = LocalDateTime.parse("2018-03-23T10:15:30");
+    public static final YearAndWeek YEAR_AND_WEEK = new YearAndWeek(DEPARTURE_DATE_TIME_UTC);
+
+    @Mock
+    private CarrierServiceServiceClient carrierServiceClientMock;
+    @Mock
+    private SupplyService supplyServiceMock;
+    @Mock
+    private GeographyClient geographyClientMock;
+    @Mock
+    private NetworkParticipantServiceClient networkParticipantServiceClientMock;
+
+    @InjectMocks
+    private SupplyFinder supplyFinder;
+
+    @Before
+    public void setUp() {
+        initGeographyClientMock();
+        initNetworkParticipantClientMock();
+        initCarrierServiceClientMock();
+    }
+
+    @Test
+    public void shouldReturnSupplyMatch() {
+        //given
+        Supply supply = createSupply(MAERSK_SERVICE_ID, MAERSK_PARTICIPANT_ID, MAERSK_CONTRACT_NUMBER);
+
+        given(supplyServiceMock.find(INTTRA_COMPANY_ID, YEAR_AND_WEEK)).willReturn(singletonList(supply));
+
+        BookingNotice bookingNotice = createBookingNotice(
+                MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
+
+        //when
+        List<SupplyMatch> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
+
+        //then
+        assertThat(supplyMatches).isNotEmpty();
+        assertThat(supplyMatches.get(0).getContractNumber()).isEqualTo(MAERSK_CONTRACT_NUMBER);
+        assertThat(supplyMatches.get(0).getService().getId()).isEqualTo(MAERSK_SERVICE_ID);
+        assertThat(supplyMatches.get(0).getSupply()).isSameAs(supply);
+    }
+
+    @Test
+    public void shouldFilterSuppliesByService() {
+        //given
+        int nonMatchingServiceId = 58;
+
+        Supply supply = createSupply(nonMatchingServiceId, MAERSK_PARTICIPANT_ID, MAERSK_CONTRACT_NUMBER);
+
+        given(supplyServiceMock.find(INTTRA_COMPANY_ID, YEAR_AND_WEEK)).willReturn(singletonList(supply));
+
+        BookingNotice bookingNotice = createBookingNotice(
+                MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
+
+        //when
+        List<SupplyMatch> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
+
+        //then
+        assertThat(supplyMatches).isEmpty();
+    }
+
+    @Test
+    public void shouldFilterSuppliesByContractNumber() {
+        //given
+        String nonMatchingContractNumber = "4362327";
+
+        Supply supply = createSupply(MAERSK_SERVICE_ID, MAERSK_PARTICIPANT_ID, nonMatchingContractNumber);
+
+        given(supplyServiceMock.find(INTTRA_COMPANY_ID, YEAR_AND_WEEK)).willReturn(singletonList(supply));
+
+        BookingNotice bookingNotice = createBookingNotice(
+                MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
+
+        //when
+        List<SupplyMatch> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
+
+        //then
+        assertThat(supplyMatches).isEmpty();
+    }
+
+    @Test
+    public void shouldFilterSuppliesByCarrier() {
+        //given
+        int nonMatchingCarrierId = 98;
+
+        Supply supply = createSupply(MAERSK_SERVICE_ID, nonMatchingCarrierId, MAERSK_CONTRACT_NUMBER);
+
+        given(supplyServiceMock.find(INTTRA_COMPANY_ID, YEAR_AND_WEEK)).willReturn(singletonList(supply));
+
+        BookingNotice bookingNotice = createBookingNotice(
+                MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
+
+        //when
+        List<SupplyMatch> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
+
+        //then
+        assertThat(supplyMatches).isEmpty();
+    }
+
+    private Supply createSupply(int serviceId, int carrierParticipantId, String contractNumber) {
+        Supply supply = new Supply();
+        SupplyDetails details = new SupplyDetails();
+        supply.setDetails(details);
+        supply.getDetails().setServiceId(serviceId);
+        supply.getDetails().setCarrierParticipantId(carrierParticipantId);
+        supply.getDetails().setContractNumber(contractNumber);
+        return supply;
+    }
+
+    private BookingNotice createBookingNotice(String carrierScac, LocalDateTime departureDateTimeUtc, String portOfLoadUnloc,
+                                              String portOfDischargeUnloc, String contractNumber) {
+        BookingNotice bookingNotice = new BookingNotice();
+        bookingNotice.setCarrier(new Carrier());
+        bookingNotice.setFirstMainCarriage(new FirstMainCarriage());
+        bookingNotice.setLastMainCarriage(new LastMainCarriage());
+        bookingNotice.setReferences(singletonList(new Reference(ReferenceType.CarrierContractNumber.getCode(), contractNumber)));
+
+        bookingNotice.getCarrier().setScac(carrierScac);
+        bookingNotice.getFirstMainCarriage().setEstimatedDepartureDateTimeUTC(departureDateTimeUtc);
+        bookingNotice.getFirstMainCarriage().setPortOfLoadUNLoc(portOfLoadUnloc);
+        bookingNotice.getLastMainCarriage().setPortOfDischargeUNLoc(portOfDischargeUnloc);
+        return bookingNotice;
+    }
+
+
+    private void initGeographyClientMock() {
+        given(geographyClientMock.getByUnlocCode(PORT_OF_LOAD_UNLOC))
+                .willReturn(Optional.of(Geography.builder().locationId(PORT_OF_LOAD_ID).build()));
+        given(geographyClientMock.getByUnlocCode(PORT_OF_DISCHARGE_UNLOC))
+                .willReturn(Optional.of(Geography.builder().locationId(PORT_OF_DISCHARGE_ID).build()));
+    }
+
+    private void initNetworkParticipantClientMock() {
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setId(MAERSK_PARTICIPANT_ID);
+
+        given(networkParticipantServiceClientMock.findNetworkParticipantByScac(MAERSK_SCAC))
+                .willReturn(Optional.of(networkParticipant));
+    }
+
+    private void initCarrierServiceClientMock() {
+        CarrierService carrierService = new CarrierService();
+        carrierService.setId(MAERSK_SERVICE_ID);
+        given(carrierServiceClientMock.findServicesBy(MAERSK_PARTICIPANT_ID, PORT_OF_LOAD_ID, PORT_OF_DISCHARGE_ID))
+                .willReturn(singletonList(carrierService));
+    }
+}

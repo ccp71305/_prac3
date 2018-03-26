@@ -1,0 +1,121 @@
+package com.inttra.mercury.cam.bookingnotice.service;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.Reference;
+import com.inttra.mercury.cam.core.model.CarrierService;
+import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
+import com.inttra.mercury.cam.core.service.external.GeographyClient;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.redshift.model.ReferenceType;
+import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyDetails;
+import com.inttra.mercury.cam.supply.service.SupplyService;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.CANT_FIND_POD_BY_UNLOCODE;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.CANT_FIND_POL_BY_UNLOCODE;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.CARRIER_SCAC_IS_INVALID;
+import static java.util.function.Function.identity;
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
+
+public class SupplyFinder {
+
+    private final CarrierServiceServiceClient carrierServiceClient;
+    private final SupplyService supplyService;
+    private final GeographyClient geographyClient;
+    private final NetworkParticipantServiceClient networkParticipantServiceClient;
+
+    @Inject
+    public SupplyFinder(CarrierServiceServiceClient carrierServiceClient,
+                        SupplyService supplyService,
+                        GeographyClient geographyClient,
+                        NetworkParticipantServiceClient networkParticipantServiceClient) {
+
+        this.carrierServiceClient = carrierServiceClient;
+        this.supplyService = supplyService;
+        this.geographyClient = geographyClient;
+        this.networkParticipantServiceClient = networkParticipantServiceClient;
+    }
+
+    public List<SupplyMatch> findSupplies(Integer inttraCompanyId, BookingNotice bookingNotice) {
+        String portOfLoadUNLoc = bookingNotice.getFirstMainCarriage().getPortOfLoadUNLoc();
+        String portOfDischargeUNLoc = bookingNotice.getLastMainCarriage().getPortOfDischargeUNLoc();
+
+        Integer carrierParticipantId = getCarrierId(bookingNotice);
+        int portOfLoadLocationId = getPortOfLoadLocationId(portOfLoadUNLoc);
+        int portOfDischargeLocationId = getPortOfDischargeLocationId(portOfDischargeUNLoc);
+        String contractNumber = getContractNumber(bookingNotice);
+
+        Map<Integer, CarrierService> availableServices = getCarrierServices(carrierParticipantId, portOfLoadLocationId, portOfDischargeLocationId);
+
+        YearAndWeek yearAndWeek = new YearAndWeek(bookingNotice.getFirstMainCarriage().getEstimatedDepartureDateTimeUTC());
+
+        List<Supply> weekSupplies = supplyService.find(inttraCompanyId, yearAndWeek);
+        List<Supply> matchedSupplies = filterSupplies(weekSupplies, carrierParticipantId, contractNumber, availableServices.keySet());
+
+        return matchedSupplies.stream().map(supply -> {
+            Integer serviceId = supply.getDetails().getServiceId();
+            CarrierService service = availableServices.get(serviceId);
+
+            return new SupplyMatch(supply, service, contractNumber);
+        }).collect(toList());
+    }
+
+    private Map<Integer, CarrierService> getCarrierServices(Integer bookingCarrierId, int portOfLoadLocationId, int portOfDischargeLocationId) {
+        return carrierServiceClient
+                .findServicesBy(bookingCarrierId, portOfLoadLocationId, portOfDischargeLocationId).stream()
+                .collect(toMap(CarrierService::getId, identity()));
+    }
+
+    private String getContractNumber(BookingNotice bookingNotice) {
+        Reference reference = bookingNotice.getReferences().stream()
+                .filter(ref -> ReferenceType.CarrierContractNumber.getCode().equals(ref.getType()))
+                .findAny()
+                .orElseThrow(() -> new UnableToMatchSupplyException(String.format("Reference '%s' is required",
+                        ReferenceType.CarrierContractNumber.getCode())));
+
+        return reference.getValue();
+    }
+
+    private List<Supply> filterSupplies(List<Supply> supplies, Integer bookingCarrierId, String contractNumber, Set<Integer> serviceIds) {
+        return supplies.stream().filter(supply -> {
+            SupplyDetails details = supply.getDetails();
+            Integer supplyServiceId = details.getServiceId();
+            Integer supplyCarrierId = details.getCarrierParticipantId();
+
+            return serviceIds.contains(supplyServiceId) &&
+                    bookingCarrierId.equals(supplyCarrierId) &&
+                    contractNumber.equals(details.getContractNumber());
+        }).collect(toList());
+    }
+
+    private int getPortOfDischargeLocationId(String portOfDischargeUNLoc) {
+        return geographyClient
+                .getByUnlocCode(portOfDischargeUNLoc)
+                .orElseThrow(() -> new UnableToMatchSupplyException(String.format(CANT_FIND_POD_BY_UNLOCODE, portOfDischargeUNLoc)))
+                .getLocationId();
+    }
+
+    private int getPortOfLoadLocationId(String portOfLoadUNLoc) {
+        return geographyClient
+                .getByUnlocCode(portOfLoadUNLoc)
+                .orElseThrow(() -> new UnableToMatchSupplyException(String.format(CANT_FIND_POL_BY_UNLOCODE, portOfLoadUNLoc)))
+                .getLocationId();
+    }
+
+    private Integer getCarrierId(BookingNotice bookingNotice) {
+        String carrierScac = bookingNotice.getCarrier().getScac();
+
+        return networkParticipantServiceClient
+                .findNetworkParticipantByScac(carrierScac)
+                .orElseThrow(() -> new UnableToMatchSupplyException(String.format(CARRIER_SCAC_IS_INVALID, carrierScac)))
+                .getId();
+    }
+
+}
