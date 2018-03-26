@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
@@ -211,7 +212,7 @@ public class RequestLegValidations {
                     }
 
                     // Location code or Name must be provided
-                    if (locationAdditionalInfo != null) {
+                    if (locationAdditionalInfo.isPresent()) {
                         String locationName = Optional.of(locationAdditionalInfo.get())
                                 .map(LocationAdditionalInfo::getGeography).map(Geography::getLocationName).orElse(null);
                         String locationCode = Optional.of(locationAdditionalInfo.get())
@@ -236,7 +237,7 @@ public class RequestLegValidations {
                             .build());
                 }
                 // max occurence count for each Location Type
-                if (locationType.equals(LocationType.PlaceOfLoad) || locationType.equals(LocationType.PlaceOfDischarge)
+                if (locationType != null && (locationType.equals(LocationType.PlaceOfLoad) || locationType.equals(LocationType.PlaceOfDischarge))
                         && getLocationTypeCount(transportLocationsPerLeg, locationType) > 1) {
                     errors.add(ValidationError.builder(messages, ERROR_215043)
                             .locationType(location.getLocationType() == null ? "" :location.getLocationType().getDescription())
@@ -245,7 +246,7 @@ public class RequestLegValidations {
                             .build());
                 }
             }
-
+            // if departure date is after arrival date throw error
             if (getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedArrivalDate) == 1
                     && getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedDepartureDate) == 1) {
                 LocalDate arrivalDate = null;

@@ -62,16 +62,6 @@ public class Location {
 
     private String locationResolvedAlias;
 
-    public long getLocationTypeCount(List<Location> locationList, LocationType locationType) {
-        return locationList.stream().filter(p -> locationType.equals(p.getLocationType())).count();
-    }
-
-    public List<Location> getSpecificLocationType(List<Location> locationList, LocationType locationType) {
-        return locationList.stream()
-                .filter(p -> locationType.equals(p.getLocationType()))
-                .collect(Collectors.toList());
-    }
-
     public boolean isResolvedCountry(Location location, ValidationContext context) {
         return ((Optional.of(location)
                 .map(Location::getCountry)
