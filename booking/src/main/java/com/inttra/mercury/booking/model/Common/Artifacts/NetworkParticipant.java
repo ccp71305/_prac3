@@ -2,7 +2,9 @@ package com.inttra.mercury.booking.model.Common.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
+import com.inttra.mercury.booking.networkservices.participant.model.Address;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -24,4 +26,13 @@ public class NetworkParticipant {
 
     private Integer globalParentId;
 
+    private List<Address> address;
+
+    public NetworkParticipant(int id, String name, String inttraCompanyId, Integer globalParentId) {
+        this.id = id;
+        this.name = name;
+        this.inttraCompanyId = inttraCompanyId;
+        this.globalParentId = globalParentId;
+        this.address = new ArrayList<>();
+    }
 }

@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
@@ -32,6 +33,17 @@ public class OutboundSupport {
         participant.setInttraCompanyId(partyID);
         participant.setId(TestSupport.getRandomNumber());
         participant.setName(TestSupport.genRandomString("TEST_PARTY_"));
+        participant.setAddress(Arrays.asList(Address.builder()
+            .city(TestSupport.genRandomString("CITY_"))
+            .country(TestSupport.genRandomString("COUNTRY_"))
+            .geoLocationId(TestSupport.genRandomString("geoLocationID_"))
+            .id(10)
+            .postalCode(TestSupport.genRandomString("POSTALCODE_"))
+            .street1(TestSupport.genRandomString("STREET1_"))
+            .street2(TestSupport.genRandomString("STREET2_"))
+            .street3(TestSupport.genRandomString("STREET3_"))
+            .subdivision(TestSupport.genRandomString("SUBDIVISON_"))
+            .build()));
         return participant;
     }
 
