@@ -5,6 +5,7 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,8 +23,8 @@ public class INTTRAConfirmBookingAllocationRule extends AbstractActivatingStateB
         return bookingNotices.stream()
                 .filter(this::isINTTRASource)
                 .filter(this::isConfirm)
-                .max((x1, x2) -> x1.getCreatedDateTimeUTC().compareTo(x2.getCreatedDateTimeUTC()))
-                .flatMap(bookingNotice -> createBookingAllocation(bookingNotice));
+                .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC))
+                .flatMap(this::createBookingAllocation);
     }
 
     public Optional<BookingAllocation> createBookingAllocation(BookingNotice bookingNotice) {

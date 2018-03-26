@@ -79,13 +79,11 @@ public class SupplyFinderTest {
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
         //when
-        List<SupplyMatch> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
+        List<Supply> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
 
         //then
         assertThat(supplyMatches).isNotEmpty();
-        assertThat(supplyMatches.get(0).getContractNumber()).isEqualTo(MAERSK_CONTRACT_NUMBER);
-        assertThat(supplyMatches.get(0).getService().getId()).isEqualTo(MAERSK_SERVICE_ID);
-        assertThat(supplyMatches.get(0).getSupply()).isSameAs(supply);
+        assertThat(supplyMatches.get(0)).isSameAs(supply);
     }
 
     @Test
@@ -101,7 +99,7 @@ public class SupplyFinderTest {
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
         //when
-        List<SupplyMatch> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
+        List<Supply> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
 
         //then
         assertThat(supplyMatches).isEmpty();
@@ -120,7 +118,7 @@ public class SupplyFinderTest {
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
         //when
-        List<SupplyMatch> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
+        List<Supply> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
 
         //then
         assertThat(supplyMatches).isEmpty();
@@ -139,7 +137,7 @@ public class SupplyFinderTest {
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
         //when
-        List<SupplyMatch> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
+        List<Supply> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
 
         //then
         assertThat(supplyMatches).isEmpty();

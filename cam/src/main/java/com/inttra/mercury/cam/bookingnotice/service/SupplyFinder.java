@@ -43,7 +43,7 @@ public class SupplyFinder {
         this.networkParticipantServiceClient = networkParticipantServiceClient;
     }
 
-    public List<SupplyMatch> findSupplies(Integer inttraCompanyId, BookingNotice bookingNotice) {
+    public List<Supply> findSupplies(Integer inttraCompanyId, BookingNotice bookingNotice) {
         String portOfLoadUNLoc = bookingNotice.getFirstMainCarriage().getPortOfLoadUNLoc();
         String portOfDischargeUNLoc = bookingNotice.getLastMainCarriage().getPortOfDischargeUNLoc();
 
@@ -57,14 +57,7 @@ public class SupplyFinder {
         YearAndWeek yearAndWeek = new YearAndWeek(bookingNotice.getFirstMainCarriage().getEstimatedDepartureDateTimeUTC());
 
         List<Supply> weekSupplies = supplyService.find(inttraCompanyId, yearAndWeek);
-        List<Supply> matchedSupplies = filterSupplies(weekSupplies, carrierParticipantId, contractNumber, availableServices.keySet());
-
-        return matchedSupplies.stream().map(supply -> {
-            Integer serviceId = supply.getDetails().getServiceId();
-            CarrierService service = availableServices.get(serviceId);
-
-            return new SupplyMatch(supply, service, contractNumber);
-        }).collect(toList());
+        return filterSupplies(weekSupplies, carrierParticipantId, contractNumber, availableServices.keySet());
     }
 
     private Map<Integer, CarrierService> getCarrierServices(Integer bookingCarrierId, int portOfLoadLocationId, int portOfDischargeLocationId) {
