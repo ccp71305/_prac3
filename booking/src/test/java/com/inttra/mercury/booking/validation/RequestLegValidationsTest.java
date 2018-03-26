@@ -2,10 +2,12 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -274,4 +276,95 @@ public class RequestLegValidationsTest {
       System.out.println(errors.iterator().next().getMessage());
 
   }
+
+  @Test
+  public void invalidUNLOC() throws Exception {
+      TransportLocation transportLocation1 = new TransportLocation();
+      transportLocation1.setIdentifierType(LocationIdentifierType.UNLOC);
+      transportLocation1.setIdentifierValue("666666");
+      BRLeg brLeg = new BRLeg();
+      brLeg.setStartLocation(transportLocation1);
+      List<BRLeg> brLegs = new ArrayList<>();
+      brLegs.add(brLeg);
+      bookingRequestContract.setTransportLegs(brLegs);
+      validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,null,"666666",null);
+      List<ValidationError> errors =
+              validations.executeRequestLegRules(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        errors = errors.stream()
+                .filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215047))
+                .collect(Collectors.toList());
+        Assert.assertEquals(errors.size(), 1);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,802441,"666666",null);
+        errors =
+                validations.executeRequestLegRules(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215047)).collect(Collectors.toList());
+        Assert.assertEquals(errors.size(), 0);
+    }
+
+
+  @Test
+  public void invalidAlias() throws Exception {
+      TransportLocation transportLocation1 = new TransportLocation();
+      transportLocation1.setIdentifierType(LocationIdentifierType.PartnerAlias);
+      transportLocation1.setIdentifierValue("666666");
+      BRLeg brLeg = new BRLeg();
+      brLeg.setStartLocation(transportLocation1);
+      List<BRLeg> brLegs = new ArrayList<>();
+      brLegs.add(brLeg);
+      bookingRequestContract.setTransportLegs(brLegs);
+      validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,null,"666666",null);
+      List<ValidationError> errors =
+              validations.executeRequestLegRules(bookingRequestContract,validationContext);
+      Assert.assertNotNull(errors);
+      errors = errors.stream()
+              .filter(p -> p.getCode().equals(RequestLegValidations.ERROR_221028))
+              .collect(Collectors.toList());
+      Assert.assertEquals(errors.size(), 1);
+      validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,802441,"666666",null);
+      errors =
+              validations.executeRequestLegRules(bookingRequestContract,validationContext);
+      Assert.assertNotNull(errors);
+      errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_221028)).collect(Collectors.toList());
+      Assert.assertEquals(errors.size(), 0);
+  }
+
+  @Test
+  public void invalidCountry() throws Exception {
+      Country country = new Country();
+      country.setCountryCodeType("ISO");
+      country.setCountryCodeValue("ADO");
+      TransportLocation transportLocation1 = new TransportLocation();
+      transportLocation1.setIdentifierType(LocationIdentifierType.PartnerAlias);
+      transportLocation1.setIdentifierValue("666666");
+      transportLocation1.setCountry(country);
+      BRLeg brLeg = new BRLeg();
+      brLeg.setStartLocation(transportLocation1);
+      List<BRLeg> brLegs = new ArrayList<>();
+      brLegs.add(brLeg);
+        bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+        bookingRequestContract.setTransportLegs(brLegs);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null,"666666",null);
+        List<ValidationError> errors =
+                validations.executeRequestLegRules(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        List<ValidationError> errors2;
+        errors2 = errors.stream()
+                .filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215050))
+                .collect(Collectors.toList());
+        Assert.assertEquals(errors2.size(), 1);
+        errors2 = errors = errors.stream()
+                .filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215050))
+                .collect(Collectors.toList());
+        Assert.assertEquals(errors2.size(), 1);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,"666666",18);
+        errors =
+                validations.executeRequestLegRules(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        errors2 = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215050)).collect(Collectors.toList());
+        Assert.assertEquals(errors2.size(), 0);
+        errors2 = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215050)).collect(Collectors.toList());
+        Assert.assertEquals(errors2.size(), 0);
+    }
 }
