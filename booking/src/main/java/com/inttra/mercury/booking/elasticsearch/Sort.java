@@ -24,6 +24,10 @@ public class Sort {
 	public Sort(FieldSortSpec... sortSpecs) {
 		this.fieldSortSpecs = CollectionSupport.list(sortSpecs);
 	}
+	
+	public Sort(List<FieldSortSpec> fieldSortSpecs) {
+		this.fieldSortSpecs = fieldSortSpecs;
+	}
 
 	public List<FieldSortSpec> getFieldSortSpecs() {
 		return fieldSortSpecs;
