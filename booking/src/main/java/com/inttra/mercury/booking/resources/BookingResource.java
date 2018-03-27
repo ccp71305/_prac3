@@ -54,9 +54,8 @@ public class BookingResource {
     @Path("/{inttraReferenceId}")
     @ApiOperation("Retreive a booking given its INTTRA reference ID")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-    public BookingResponse<BookingView> getBooking(
-        @Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference)
-        throws Exception {
+    public BookingResponse<BookingView> getBooking(@Context SecurityContext sc,
+                                                   @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference) {
         BookingView bookingView =
             bookingService.getBooking((InttraPrincipal) sc.getUserPrincipal(), inttraReference);
         if (bookingView != null) {
@@ -74,10 +73,7 @@ public class BookingResource {
     @Path("/request")
     @ApiOperation("Submit a new booking request")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-    public BookingResult request(
-        @Context SecurityContext sc,
-        BookingRequestContract contract)
-        throws Exception {
+    public BookingResult request(@Context SecurityContext sc, BookingRequestContract contract) {
         return bookingService.request((InttraPrincipal) sc.getUserPrincipal(), contract);
     }
     

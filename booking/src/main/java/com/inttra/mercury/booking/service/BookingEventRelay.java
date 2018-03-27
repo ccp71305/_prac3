@@ -25,7 +25,7 @@ public class BookingEventRelay {
     	}
     }
 
-    public void bookingWasCreated(Booking booking) throws Exception {
+    public void bookingWasCreated(Booking booking) {
     	if (elasticsearchConfig.isIndexingEnabled()) {
     		// XXX first-pass at writing to index; will move to DynamoDB trigger
     		indexer.index(booking);

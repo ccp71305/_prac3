@@ -37,16 +37,15 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
         return query(bookingId, "bookingId = :hashKeyValue");
     }
 
-    public List<BookingDetail> findByCarrierIdAndCarrierReferenceNumber(
-        String carrierId, String carrierReferenceNumber) throws Exception {
+    public List<BookingDetail> findByCarrierIdAndCarrierReferenceNumber(String carrierId,
+                                                                        String carrierReferenceNumber) {
 
         List<BookingDetail> details = query(BookingDetail.CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX, carrierId,
             carrierReferenceNumber, "carrierId = :hashKeyValue and carrierReferenceNumber = :sortKeyValue");
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
 
-    public List<BookingDetail> findBySubmitterIdAndShipmentId(
-        String bookerId, String shipmentId) throws Exception {
+    public List<BookingDetail> findBySubmitterIdAndShipmentId(String bookerId, String shipmentId) {
 
         List<BookingDetail> details = query(BookingDetail.BOOKER_ID_SHIPMENT_ID_INDEX, bookerId,
             shipmentId, "bookerId = :hashKeyValue and shipmentId = :sortKeyValue");
