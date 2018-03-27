@@ -20,6 +20,7 @@ import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dynamodb.CreateTables;
@@ -179,11 +180,19 @@ public class BookingApplication {
     }
 
     private static void startListener(BookingConfig config, Environment env, Injector injector)
-            throws Exception {
+    		throws Exception {
+
+    	AppianWayConfig appianWayConfig = config.getAppianWayConfig();
+
+    	if (appianWayConfig.isListenerEnabled()) {
     		final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class));
     		env.lifecycle().manage(listenerManager);
 
     		listenerManager.start();
+    	}
+    	else {
+    		logger.info("Not starting Appian Way listener");
+    	}
 
     }
 
