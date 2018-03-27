@@ -64,17 +64,11 @@ public class LocationEnrichment {
         return location;
     }
 
-    private Country getCountryFromLocationAdditionalInfo(
-        LocationAdditionalInfo locationAdditionalInfo) {
+    private Country getCountryFromLocationAdditionalInfo( LocationAdditionalInfo locationAdditionalInfo) {
         if (locationAdditionalInfo.isResolvedCountry()) {
-            Optional<CountryIdentifier> countryIdentifier =
-                locationAdditionalInfo
-                    .getCountry()
-                    .getIdentifiers()
-                    .stream()
-                    .filter(
-                        countryIdentifier1 ->
-                            CountryIdentifierType.ISOAlpha2.equals(countryIdentifier1.getType()))
+            Optional<CountryIdentifier> countryIdentifier = locationAdditionalInfo
+                    .getCountry().getIdentifiers().stream()
+                    .filter(countryIdentifier1 -> CountryIdentifierType.ISOAlpha2.equals(countryIdentifier1.getType()))
                     .findFirst();
             if (countryIdentifier.isPresent()) {
                 return Country.builder()
