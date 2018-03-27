@@ -1,11 +1,13 @@
 package com.inttra.mercury.booking.resources;
 
+import java.util.List;
+
 import javax.validation.constraints.NotNull;
 
 import org.hibernate.validator.constraints.NotEmpty;
 
 import com.inttra.mercury.booking.elasticsearch.ElasticsearchSupport;
-import com.inttra.mercury.booking.elasticsearch.Sort;
+import com.inttra.mercury.booking.elasticsearch.FieldSortSpec;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -26,7 +28,7 @@ public class SimpleSearchRequest {
 	private long size = ElasticsearchSupport.DEFAULT_SIZE;
 	
 	@ApiModelProperty(value = "Sort specifications for results", required = false)
-	private Sort sort;
+	private List<FieldSortSpec> sort;
 	
 	@NotNull
 	@NotEmpty

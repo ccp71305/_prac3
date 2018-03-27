@@ -11,15 +11,16 @@ import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 
-import com.google.inject.Injector;
-import com.inttra.mercury.booking.common.listener.Listener;
-import com.inttra.mercury.booking.common.listener.support.ListenerManager;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.booking.carrierrule.resource.ConfigurationResource;
+import com.inttra.mercury.booking.common.listener.Listener;
+import com.inttra.mercury.booking.common.listener.support.ListenerManager;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
@@ -29,8 +30,8 @@ import com.inttra.mercury.booking.elasticsearch.CreateIndex;
 import com.inttra.mercury.booking.elasticsearch.DeleteIndex;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
+import com.inttra.mercury.booking.resources.BookingModelConverter;
 import com.inttra.mercury.booking.resources.BookingResource;
-import com.inttra.mercury.booking.carrierrule.resource.ConfigurationResource;
 import com.inttra.mercury.booking.resources.SearchResource;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -42,6 +43,7 @@ import io.dropwizard.server.DefaultServerFactory;
 import io.dropwizard.setup.Environment;
 import io.swagger.config.Scanner;
 import io.swagger.config.SwaggerConfig;
+import io.swagger.converter.ModelConverters;
 import io.swagger.jaxrs.config.SwaggerContextService;
 import io.swagger.models.Info;
 import io.swagger.models.Swagger;
@@ -120,7 +122,7 @@ public class BookingApplication {
                 .postSetupHook(BookingApplication::startListener)
             .build();
     }
-
+    
     public static final void configureSwagger(BookingConfig bookingConfig, Environment environment, Injector injector) {
 
         DefaultServerFactory serverFactory = (DefaultServerFactory) bookingConfig.getServerFactory();
@@ -132,6 +134,8 @@ public class BookingApplication {
             // as described at: http://danielflower.github.io/2016/04/01/Swagger-with-embedded-jetty-without-magic.html
 
             ResourceConfig rc = environment.jersey().getResourceConfig();
+
+        	ModelConverters.getInstance().addConverter(new BookingModelConverter());
 
             SwaggerContextService scs = new SwaggerContextService()
                     .withSwaggerConfig(new SwaggerConfig() {
