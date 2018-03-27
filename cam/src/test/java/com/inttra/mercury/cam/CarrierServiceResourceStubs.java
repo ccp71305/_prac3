@@ -26,6 +26,8 @@ public class CarrierServiceResourceStubs {
     public static final String CMA_SERVICE_NAME = "AAX ANL";
     public static final Integer CMA_PARTICIPANT_ID = 124;
     public static final String MAERSK_TRADE_LANE = "AS-OC";
+    public static final Integer PORT_OF_LOAD = 1;
+    public static final Integer PORT_OF_DISCHARGE = 2;
 
     public List<StubMapping> getStubMappings() {
         CarrierService maerskService = new CarrierService();
@@ -65,6 +67,14 @@ public class CarrierServiceResourceStubs {
                 get(urlPathEqualTo("/network/carrier/service/"))
                         .withQueryParam("participantid", equalTo(MAERSK_PARTICIPANT_ID.toString()))
                         .withQueryParam("name", equalTo(MAERSK_SERVICE_NAME))
+                        .willReturn(aResponse()
+                                .withBody(toJson(singletonList(maerskService)))
+                                .withHeader("Content-Type", MediaType.APPLICATION_JSON)).build(),
+
+                get(urlPathEqualTo("/network/carrier/service/"))
+                        .withQueryParam("participantid", equalTo(MAERSK_PARTICIPANT_ID.toString()))
+                        .withQueryParam("load", equalTo(PORT_OF_LOAD.toString()))
+                        .withQueryParam("discharge", equalTo(PORT_OF_DISCHARGE.toString()))
                         .willReturn(aResponse()
                                 .withBody(toJson(singletonList(maerskService)))
                                 .withHeader("Content-Type", MediaType.APPLICATION_JSON)).build(),

@@ -93,7 +93,7 @@ public class AllocationMatchingService {
         return allocation;
     }
 
-    Allocation matchAllocationsWithBookingNoticeRequest(BookingNotice requestNotice) {
+    Optional<Allocation> matchAllocationsWithBookingNoticeRequest(BookingNotice requestNotice) {
         Allocation allocation = null;
         try {
             allocation = matchAllocation(requestNotice);
@@ -104,7 +104,7 @@ public class AllocationMatchingService {
         } catch (UnableToMatchAllocationException e) {
             log.warn("Booking Notice Request could not Match Allocation -> FFRef : {}", requestNotice.getFreightForwarderReference());
         }
-        return allocation;
+        return Optional.ofNullable(allocation);
     }
 
     public Optional<Allocation> getAllocation(InttraPrincipal inttraPrincipal, String forecastId, String allocationId) {

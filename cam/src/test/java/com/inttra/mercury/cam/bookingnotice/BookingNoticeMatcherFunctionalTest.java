@@ -133,7 +133,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         List<BookingNotice> bks = buildBookingNotices("functional/external_request.json");
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
+        bookingNoticeMatcher.match(inttraPrincipal, bks);
 
         //then
         verifyUpdateToBookingNotice();
@@ -151,7 +151,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
+        bookingNoticeMatcher.match(inttraPrincipal, confirms);
 
         //then
         verify(bookingNoticeDaoMock, never()).save(bookingNoticeCaptor.capture());
@@ -169,7 +169,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, declines);
+        bookingNoticeMatcher.match(inttraPrincipal, declines);
 
         //then
         verifyUpdateToAllocation(null, null, 0, 1);
@@ -187,7 +187,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
+        bookingNoticeMatcher.match(inttraPrincipal, bks);
 
         //then
         verifyUpdateToAllocation("C701031169", null, 50, 2);
@@ -206,7 +206,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
+        bookingNoticeMatcher.match(inttraPrincipal, bks);
 
         //then
         verifyUpdateToAllocation(null, null, 0, 2);
@@ -229,7 +229,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
+        bookingNoticeMatcher.match(inttraPrincipal, confirms);
 
         //then
         verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65, 1);
@@ -250,7 +250,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
+        bookingNoticeMatcher.match(inttraPrincipal, confirms);
 
         //then
         verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65, 1);
@@ -267,7 +267,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
+        bookingNoticeMatcher.match(inttraPrincipal, bks);
 
         //then
         verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65, 2);
@@ -287,7 +287,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
+        bookingNoticeMatcher.match(inttraPrincipal, bks);
 
         //then
         verifyUpdateToBookingNotice();
@@ -304,7 +304,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         bks.get(0).getFirstMainCarriage().setEstimatedDepartureDateTimeUTC(LocalDateTime.of(ld, LocalDateTime.now().toLocalTime()));
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
+        bookingNoticeMatcher.match(inttraPrincipal, bks);
 
         //then
         verify(bookingNoticeDaoMock, never()).save(bookingNoticeCaptor.capture());
@@ -322,7 +322,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
+        bookingNoticeMatcher.match(inttraPrincipal, confirms);
 
         //then
         verify(bookingNoticeDaoMock, never()).save(bookingNoticeCaptor.capture());
@@ -362,7 +362,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
+        bookingNoticeMatcher.match(inttraPrincipal, confirms);
 
         //then
         verify(allocationDaoMock, times(4)).updateBookingFields(allocationCaptor.capture());

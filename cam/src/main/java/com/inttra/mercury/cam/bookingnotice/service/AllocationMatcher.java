@@ -18,11 +18,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 
 @Slf4j
-public class BookingNoticeMatcherHelper {
+public class AllocationMatcher {
     private final AllocationMatchingService allocationMatchingService;
     private final BookingNoticeDao bookingNoticeDao;
     private final SupplyService supplyService;
@@ -30,9 +31,9 @@ public class BookingNoticeMatcherHelper {
     private final NetworkParticipantServiceClient networkParticipantClient;
 
     @Inject
-    public BookingNoticeMatcherHelper(AllocationMatchingService allocationMatchingService, BookingNoticeDao bookingNoticeDao,
-                                      SupplyService supplyService, ContractService contractService,
-                                      NetworkParticipantServiceClient networkParticipantClient) {
+    public AllocationMatcher(AllocationMatchingService allocationMatchingService, BookingNoticeDao bookingNoticeDao,
+                             SupplyService supplyService, ContractService contractService,
+                             NetworkParticipantServiceClient networkParticipantClient) {
         this.allocationMatchingService = allocationMatchingService;
         this.bookingNoticeDao = bookingNoticeDao;
         this.supplyService = supplyService;
@@ -40,20 +41,21 @@ public class BookingNoticeMatcherHelper {
         this.networkParticipantClient = networkParticipantClient;
     }
 
-    Map<String, Allocation> matchAllocations(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNoticesWithRequestState) {
-        return bookingNoticesWithRequestState
+    Map<String, Optional<Allocation>> matchAllocations(List<BookingNotice> bookingNoticesWithRequestState) {
+        List<BookingNotice> bookingNoticeStream = bookingNoticesWithRequestState
                 .stream()
                 .filter(this::freightForwarderRefNotAllocated)
-                .map(allocationMatchingService::matchAllocationsWithBookingNoticeRequest)
-                .filter(Objects::nonNull)
-                .map(allocation -> allocationMatchingService.persist(inttraPrincipal, allocation))
-                .collect(Collectors.toMap(Allocation::getFFReferenceNumber, Function.identity()));
+                .collect(toList());
+        return bookingNoticeStream.stream()
+                .collect(toMap(
+                        BookingNotice::getFreightForwarderReference,
+                        allocationMatchingService::matchAllocationsWithBookingNoticeRequest));
     }
 
     private boolean freightForwarderRefNotAllocated(BookingNotice bookingNotice) {
-        return !getBookingNoticesByFFRef(bookingNotice.getFreightForwarderReference())
+        return getBookingNoticesByFFRef(bookingNotice.getFreightForwarderReference())
                 .stream()
-                .anyMatch(bkNotice -> Objects.nonNull(bkNotice.getAllocationId()));
+                .noneMatch(bkNotice -> Objects.nonNull(bkNotice.getAllocationId()));
     }
 
     String findInttraRefFromCarrierBookingNumber(List<BookingNotice> bkNotices) {

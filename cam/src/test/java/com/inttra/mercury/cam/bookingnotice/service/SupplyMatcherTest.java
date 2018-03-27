@@ -29,10 +29,12 @@ import java.util.Optional;
 
 import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.BDDMockito.given;
 
 @RunWith(MockitoJUnitRunner.class)
-public class SupplyFinderTest {
+public class SupplyMatcherTest {
 
     public static final int INTTRA_COMPANY_ID = 1;
 
@@ -57,15 +59,25 @@ public class SupplyFinderTest {
     private GeographyClient geographyClientMock;
     @Mock
     private NetworkParticipantServiceClient networkParticipantServiceClientMock;
+    @Mock
+    private SupplyMatchPrioritizer supplyMatchPrioritizerMock;
 
     @InjectMocks
-    private SupplyFinder supplyFinder;
+    private SupplyMatcher supplyFinder;
 
     @Before
     public void setUp() {
         initGeographyClientMock();
         initNetworkParticipantClientMock();
         initCarrierServiceClientMock();
+
+        given(supplyMatchPrioritizerMock.getBestMatch(anyList(), any(BookingNotice.class))).willAnswer(invocation -> {
+            List<Supply> supplyMatches = invocation.getArgument(0);
+            if (supplyMatches.isEmpty()) {
+                return Optional.empty();
+            }
+            return Optional.of(supplyMatches.get(0));
+        });
     }
 
     @Test
@@ -79,11 +91,11 @@ public class SupplyFinderTest {
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
         //when
-        List<Supply> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
+        Optional<Supply> matchedSupply = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice);
 
         //then
-        assertThat(supplyMatches).isNotEmpty();
-        assertThat(supplyMatches.get(0)).isSameAs(supply);
+        assertThat(matchedSupply).isPresent();
+        assertThat(matchedSupply.get()).isSameAs(supply);
     }
 
     @Test
@@ -99,10 +111,10 @@ public class SupplyFinderTest {
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
         //when
-        List<Supply> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
+        Optional<Supply> matchedSupply = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice);
 
         //then
-        assertThat(supplyMatches).isEmpty();
+        assertThat(matchedSupply).isNotPresent();
     }
 
     @Test
@@ -118,10 +130,10 @@ public class SupplyFinderTest {
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
         //when
-        List<Supply> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
+        Optional<Supply> supplyMatches = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice);
 
         //then
-        assertThat(supplyMatches).isEmpty();
+        assertThat(supplyMatches).isNotPresent();
     }
 
     @Test
@@ -137,10 +149,10 @@ public class SupplyFinderTest {
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
         //when
-        List<Supply> supplyMatches = supplyFinder.findSupplies(INTTRA_COMPANY_ID, bookingNotice);
+        Optional<Supply> supplyMatches = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice);
 
         //then
-        assertThat(supplyMatches).isEmpty();
+        assertThat(supplyMatches).isNotPresent();
     }
 
     private Supply createSupply(int serviceId, int carrierParticipantId, String contractNumber) {

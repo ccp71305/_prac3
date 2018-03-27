@@ -15,6 +15,7 @@ import com.inttra.mercury.cam.supply.service.SupplyService;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CANT_FIND_POD_BY_UNLOCODE;
@@ -24,26 +25,29 @@ import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
-public class SupplyFinder {
+public class SupplyMatcher {
 
     private final CarrierServiceServiceClient carrierServiceClient;
     private final SupplyService supplyService;
     private final GeographyClient geographyClient;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
+    private final SupplyMatchPrioritizer supplyMatchPrioritizer;
 
     @Inject
-    public SupplyFinder(CarrierServiceServiceClient carrierServiceClient,
-                        SupplyService supplyService,
-                        GeographyClient geographyClient,
-                        NetworkParticipantServiceClient networkParticipantServiceClient) {
+    public SupplyMatcher(CarrierServiceServiceClient carrierServiceClient,
+                         SupplyService supplyService,
+                         GeographyClient geographyClient,
+                         NetworkParticipantServiceClient networkParticipantServiceClient,
+                         SupplyMatchPrioritizer supplyMatchPrioritizer) {
 
         this.carrierServiceClient = carrierServiceClient;
         this.supplyService = supplyService;
         this.geographyClient = geographyClient;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
+        this.supplyMatchPrioritizer = supplyMatchPrioritizer;
     }
 
-    public List<Supply> findSupplies(Integer inttraCompanyId, BookingNotice bookingNotice) {
+    public Optional<Supply> findSupply(Integer inttraCompanyId, BookingNotice bookingNotice) {
         String portOfLoadUNLoc = bookingNotice.getFirstMainCarriage().getPortOfLoadUNLoc();
         String portOfDischargeUNLoc = bookingNotice.getLastMainCarriage().getPortOfDischargeUNLoc();
 
@@ -57,7 +61,8 @@ public class SupplyFinder {
         YearAndWeek yearAndWeek = new YearAndWeek(bookingNotice.getFirstMainCarriage().getEstimatedDepartureDateTimeUTC());
 
         List<Supply> weekSupplies = supplyService.find(inttraCompanyId, yearAndWeek);
-        return filterSupplies(weekSupplies, carrierParticipantId, contractNumber, availableServices.keySet());
+        List<Supply> supplies = filterSupplies(weekSupplies, carrierParticipantId, contractNumber, availableServices.keySet());
+        return supplyMatchPrioritizer.getBestMatch(supplies, bookingNotice);
     }
 
     private Map<Integer, CarrierService> getCarrierServices(Integer bookingCarrierId, int portOfLoadLocationId, int portOfDischargeLocationId) {

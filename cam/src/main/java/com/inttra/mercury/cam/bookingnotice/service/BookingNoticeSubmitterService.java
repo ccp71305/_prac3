@@ -57,7 +57,7 @@ public class BookingNoticeSubmitterService {
 
     public String submitBookingNoticesSync(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
         String trackingId = persist(bookingNotices, inttraPrincipal);
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bookingNotices);
+        bookingNoticeMatcher.match(inttraPrincipal, bookingNotices);
         return trackingId;
     }
 
@@ -66,7 +66,7 @@ public class BookingNoticeSubmitterService {
         asyncExecutor.execute(() -> {
             try {
                 retryer.call(() -> {
-                    bookingNoticeMatcher.matchAllocations(inttraPrincipal, bookingNotices);
+                    bookingNoticeMatcher.match(inttraPrincipal, bookingNotices);
                     return true;
                 });
             } catch (ExecutionException | RetryException e) {
