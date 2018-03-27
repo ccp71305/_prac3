@@ -56,8 +56,12 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
                 transportLocations.add(transportLeg.getEndLocation());
             }
         }
-        transportLocations.stream().filter(Objects::nonNull).collect(Collectors.toList());
-        return enrichTransactionLocation(transportLocations,ownerId);
+        return enrichTransactionLocation(
+            transportLocations.stream()
+                    .filter(Objects::nonNull)
+                    .filter(location -> location.getIdentifierValue() != null)
+                    .collect(Collectors.toList()),
+            ownerId);
     }
 
     List<LocationAdditionalInfo> enrichTransactionLocation(List<Location> locs, Integer ownerId) {
