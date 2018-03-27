@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
+import org.apache.commons.lang3.StringUtils;
 
 public class BookerValidations {
 
@@ -56,7 +57,7 @@ public class BookerValidations {
 
         List<ValidationError> errors = new ArrayList<ValidationError>();
 
-        if (contract.getCarrierReferenceNumber() != null) {
+        if (StringUtils.isNotEmpty(contract.getCarrierReferenceNumber())) {
             List<Booking> bookings =
                 bookingLocator.findByCarrierIdAndCarrierReferenceNumber(
                     context.getCarrier().getPartyId(), contract.getCarrierReferenceNumber());
