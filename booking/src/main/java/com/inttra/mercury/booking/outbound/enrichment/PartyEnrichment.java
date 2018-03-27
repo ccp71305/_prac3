@@ -80,12 +80,8 @@ public class PartyEnrichment {
     private Optional<Address> getNetworkAddress(NetworkParticipant participant) {
 
         List<Address> addressList = new ArrayList<>();
-        participant
-            .getAddress()
-            .forEach(
-                address ->
-                    addressList.add(
-                        Address.builder()
+        participant.getAddress().forEach(address ->
+                    addressList.add(Address.builder()
                             .city(address.getCity())
                             .postalCode(address.getPostalCode())
                             .state(address.getSubdivision())
@@ -114,34 +110,40 @@ public class PartyEnrichment {
         if (Strings.isNullOrEmpty(party.getPartyName()) &&
             Strings.isNullOrEmpty(party.getDunsNumber()) &&
             Strings.isNullOrEmpty(party.getPassThroughCode()) &&
-            isAddressEmpty(Optional.of(party).map(TransactionParty::getAddress))) {
+            isAddressEmpty(party.getAddress())) {
             return  true;
         }
 
         return false;
     }
 
-    private Boolean isAddressEmpty(Optional<Address> address) {
+    private Boolean isAddressEmpty(Address address) {
 
-        if (!address.isPresent()) {
+        if (address == null) {
             return true;
         }
 
-        if (Strings.isNullOrEmpty(address.map(Address::getCity).orElse(STR_EMPTY))
-            && Strings.isNullOrEmpty(address.map(Address::getPostalCode).orElse(STR_EMPTY))
-            && Strings.isNullOrEmpty(address.map(Address::getState).orElse(STR_EMPTY))
-            && Strings.isNullOrEmpty(address.map(Address::getStreet01).orElse(STR_EMPTY))
-            && Strings.isNullOrEmpty(address.map(Address::getStreet02).orElse(STR_EMPTY))
-            && Strings.isNullOrEmpty(address.map(Address::getUnstructuredAddress01).orElse(STR_EMPTY))
-            && Strings.isNullOrEmpty(address.map(Address::getUnstructuredAddress02).orElse(STR_EMPTY))
-            && Strings.isNullOrEmpty(address.map(Address::getUnstructuredAddress03).orElse(STR_EMPTY))
-            && Strings.isNullOrEmpty(address.map(Address::getUnstructuredAddress04).orElse(STR_EMPTY))
-            && Strings.isNullOrEmpty(
-            address.map(Address::getCountry).map(Country::getCountryCodeValue).orElse(STR_EMPTY))
-            && Strings.isNullOrEmpty(
-            address.map(Address::getCountry).map(Country::getCountryCodeType).orElse(STR_EMPTY))
-            && Strings.isNullOrEmpty(
-            address.map(Address::getCountry).map(Country::getCountryName).orElse(STR_EMPTY))) {
+        if (Strings.isNullOrEmpty(address.getCity())
+            && Strings.isNullOrEmpty(address.getPostalCode())
+            && Strings.isNullOrEmpty(address.getState())
+            && Strings.isNullOrEmpty(address.getStreet01())
+            && Strings.isNullOrEmpty(address.getStreet02())
+            && Strings.isNullOrEmpty(address.getUnstructuredAddress01())
+            && Strings.isNullOrEmpty(address.getUnstructuredAddress02())
+            && Strings.isNullOrEmpty(address.getUnstructuredAddress03())
+            && Strings.isNullOrEmpty(address.getUnstructuredAddress04())
+            && Strings.isNullOrEmpty(Optional.of(address)
+                                .map(Address::getCountry)
+                                .map(Country::getCountryCodeValue)
+                                .orElse(STR_EMPTY))
+            && Strings.isNullOrEmpty(Optional.of(address)
+                                .map(Address::getCountry)
+                                .map(Country::getCountryCodeType)
+                                .orElse(STR_EMPTY))
+            && Strings.isNullOrEmpty(Optional.of(address)
+                                .map(Address::getCountry)
+                                .map(Country::getCountryName)
+                                .orElse(STR_EMPTY))) {
             return true;
         }
 
