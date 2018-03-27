@@ -84,11 +84,11 @@ public class MessageSupport {
 
     /** Get a String from the ResourceBundle wrapped by this class. */
     public String getString(String key, Locale locale, String ifMissing) {
-        ResourceBundle rb =
+        ResourceBundle resourceBundle =
             messages.computeIfAbsent(locale, x -> ResourceBundle.getBundle(bundleName, x));
-        if (rb != null) {
+        if (resourceBundle != null) {
             try {
-                return rb.getString(key);
+                return resourceBundle.getString(key);
             } catch (MissingResourceException e) {
                 return ifMissing;
             }

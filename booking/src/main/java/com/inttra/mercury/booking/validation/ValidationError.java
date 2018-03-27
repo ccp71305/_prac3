@@ -22,7 +22,7 @@ import lombok.ToString;
 @ToString
 public class ValidationError {
 	
-	private static final MessageSupport friendlyNames = new MessageSupport("FriendlyNames");
+	private static final MessageSupport friendlyNames = new MessageSupport("friendlyNames");
 
 	@NonNull
 	@JsonIgnore
