@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.http.MethodNotSupportedException;
 
 import javax.validation.Valid;
 import java.util.ArrayList;
@@ -195,6 +196,7 @@ public class DeclineMessage implements Contract {
   @DynamoDBIgnore
   @JsonIgnore
   @Override
-  public List<Equipment> getEquipments(){ return Collections.emptyList(); }
-
+  public List<Equipment> getEquipments() throws MethodNotSupportedException {
+       throw new MethodNotSupportedException("Equipment Not Supported");
+  }
 }

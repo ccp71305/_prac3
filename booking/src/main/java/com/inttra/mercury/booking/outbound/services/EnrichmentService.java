@@ -6,6 +6,8 @@ import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import org.apache.http.MethodNotSupportedException;
+
 
 import javax.inject.Inject;
 
@@ -23,7 +25,8 @@ public class EnrichmentService {
         this.packageEnrichment = packageEnrichment;
     }
 
-    public void contractEnrichment(Contract contract, EnrichedAttributes enrichedAttributes,Integer ownerNetworkParticipantId) {
+
+    public void contractEnrichment(Contract contract, EnrichedAttributes enrichedAttributes,Integer ownerNetworkParticipantId)throws MethodNotSupportedException {
 
         // transaction party enrichment
         partyEnrichment.enrichTransactionParties(contract,enrichedAttributes,ownerNetworkParticipantId);

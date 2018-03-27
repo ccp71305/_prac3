@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import org.apache.http.MethodNotSupportedException;
 
 
 public interface Contract {
@@ -70,6 +71,5 @@ public interface Contract {
     public List<CargoLine> getCargoLines();
 
     @JsonIgnore
-    List<Equipment> getEquipments();
-
+    List<Equipment> getEquipments() throws MethodNotSupportedException;
 }

@@ -24,6 +24,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.http.MethodNotSupportedException;
 
 @Data
 @DynamoDBDocument
@@ -215,5 +216,7 @@ public class CancelMessage implements Contract {
     @DynamoDBIgnore
     @JsonIgnore
     @Override
-    public List<Equipment> getEquipments(){ return Collections.emptyList(); }
+    public List<Equipment> getEquipments() throws MethodNotSupportedException {
+        throw new MethodNotSupportedException("Equipment Not Supported");
+    }
 }
