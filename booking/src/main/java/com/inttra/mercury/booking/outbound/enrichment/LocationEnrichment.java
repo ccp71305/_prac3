@@ -1,11 +1,16 @@
 package com.inttra.mercury.booking.outbound.enrichment;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.Optional;
 import javax.inject.Inject;
@@ -13,6 +18,7 @@ import javax.inject.Inject;
 public class LocationEnrichment {
 
     private GeographyService geographyService;
+    private final String STR_EMPTY = "";
 
     @Inject
     public LocationEnrichment(GeographyService geographyService) {
@@ -41,22 +47,55 @@ public class LocationEnrichment {
     }
 
     private Location enrichLocation(
-        Location location,
-        EnrichedAttributes enrichedAttributes,
-        Integer ownerNetworkParticipantId) {
+        Location location, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId) {
 
-        String locationAlias =
-            getLocationAlias(location, enrichedAttributes, ownerNetworkParticipantId);
-        location.setLocationResolvedAlias(locationAlias);
+        LocationAdditionalInfo locationAdditionalInfo =
+            getSingleLocationAdditionalInfo(location, enrichedAttributes);
+        if (locationAdditionalInfo != null) {
+            if (isLocationDetailsEmpty(location) && locationAdditionalInfo.isResolved()) {
+                location.setCity(locationAdditionalInfo.getGeography().getLocationName());
+                location.setSubdivision(locationAdditionalInfo.getGeography().getSubdivisionName());
+                location.setCountry(getCountryFromLocationAdditionalInfo(locationAdditionalInfo));
+            }
+            String locationAlias = getLocationAlias(locationAdditionalInfo, ownerNetworkParticipantId);
+            location.setLocationResolvedAlias(locationAlias);
+        }
+
         return location;
     }
 
+    private Country getCountryFromLocationAdditionalInfo( LocationAdditionalInfo locationAdditionalInfo) {
+        if (locationAdditionalInfo.isResolvedCountry()) {
+            Optional<CountryIdentifier> countryIdentifier = locationAdditionalInfo
+                    .getCountry().getIdentifiers().stream()
+                    .filter(countryIdentifier1 -> CountryIdentifierType.ISOAlpha2.equals(countryIdentifier1.getType()))
+                    .findFirst();
+            if (countryIdentifier.isPresent()) {
+                return Country.builder()
+                        .countryCodeType(CountryCodeType.ISO.toString())
+                        .countryCodeValue(countryIdentifier.get().getValue())
+                        .countryName(locationAdditionalInfo.getCountry().getStandardName())
+                        .build();
+            }
+        }
+
+    return null;
+  }
+
+    private Boolean isLocationDetailsEmpty(Location location) {
+        Optional<Country> country = Optional.of(location).map(Location::getCountry);
+        if (Strings.isNullOrEmpty(location.getCity())
+            && Strings.isNullOrEmpty(location.getSubdivision())
+            && Strings.isNullOrEmpty(country.map(Country::getCountryCodeValue).orElse(STR_EMPTY))
+            && Strings.isNullOrEmpty(country.map(Country::getCountryName).orElse(STR_EMPTY))) {
+            return true;
+        }
+        return false;
+    }
+
     private String getLocationAlias(
-        Location location,
-        EnrichedAttributes enrichedAttributes,
+        LocationAdditionalInfo locationAdditionalInfo,
         Integer ownerNetworkParticipantId) {
-        LocationAdditionalInfo locationAdditionalInfo =
-            getSingleLocationAdditionalInfo(location, enrichedAttributes);
         Optional<Alias> alias =
             geographyService.findAlias(
                 locationAdditionalInfo.getGeography().getLocationId(), ownerNetworkParticipantId);
