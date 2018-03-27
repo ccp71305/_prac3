@@ -27,7 +27,10 @@ database:
   minSize: 5
   maxSize: 35
 
-dynamoDBPrefix: inttra2_stress_network_service_
+dynamoDbConfig:
+  readCapacityUnits: 25
+  writeCapacityUnits: 25
+  environment: inttra2_stress_network_service
 
 logging:
   level: INFO

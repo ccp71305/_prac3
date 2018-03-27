@@ -26,7 +26,7 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
                 createTableAndWaitUntilActive(client, dynamoDBMapper, Subscription.class);
 
             },
-            config.getDynamoDBPrefix()
+            config.getDynamoDbConfig()
         );
     }
 

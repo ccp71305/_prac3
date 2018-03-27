@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.config;
+package com.inttra.mercury.dynamo.respository.module;
 
 import javax.validation.constraints.NotNull;
 

@@ -27,7 +27,10 @@ database:
   minSize: 5
   maxSize: 35
 
-dynamoDBPrefix: inttra2_qa_network_service_
+dynamoDbConfig:
+  readCapacityUnits: 15
+  writeCapacityUnits: 15
+  environment: inttra2_qa_network_service
 
 logging:
   level: INFO

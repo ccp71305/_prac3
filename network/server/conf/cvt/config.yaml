@@ -27,7 +27,10 @@ database:
   minSize: 5
   maxSize: 35
 
-dynamoDBPrefix: inttra2_cvt_network_service_
+dynamoDbConfig:
+  readCapacityUnits: 5
+  writeCapacityUnits: 5
+  environment: inttra2_cvt_network_service
 
 logging:
   level: INFO

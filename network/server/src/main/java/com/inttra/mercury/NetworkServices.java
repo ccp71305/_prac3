@@ -136,7 +136,7 @@ public class NetworkServices {
                 .tasks(taskList)
                 .moduleGenerator(JestModule::generator)
                 .moduleGenerator((c, e) -> new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
-                .moduleGenerator((c, e) -> new DynamoDBModule(c, e, c.getDynamoDBPrefix()))
+                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .bundle(new AssetsBundle("/auth/login", "/login", "login.html"))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
                 .build();
