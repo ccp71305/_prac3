@@ -1,7 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -13,12 +15,14 @@ public class PortCombinationFilterPreference implements
         ExportPreference<SchedulePortPair, ScheduleExportSummary> {
 
     private static final String EXPORT_PREFERENCE_NAME = PortCombinationFilterPreference.class.getSimpleName();
-    private final ScheduleExportSummary scheduleExportSummary;
+    private final ScheduleExportRequest scheduleExportRequest;
+    private final List<String> messageLog;
     private final Set<PortCombination> portCombinations;
 
     public PortCombinationFilterPreference(ScheduleExportSummary scheduleExportSummary) {
-        this.scheduleExportSummary = scheduleExportSummary;
-        this.portCombinations = scheduleExportSummary.getIncludePortCombinations();
+        this.scheduleExportRequest = scheduleExportSummary.getScheduleExportRequest();
+        this.messageLog = scheduleExportSummary.getMessageLog();
+        this.portCombinations = scheduleExportRequest.getIncludePortCombinations();
     }
 
     @Override
@@ -39,7 +43,7 @@ public class PortCombinationFilterPreference implements
                 return true;
             }
         }
-        reportFilteredSchedulePortPair(scheduleExportSummary, EXPORT_PREFERENCE_NAME, schedulePortPair.getId());
+        reportFilteredSchedulePortPair(messageLog, EXPORT_PREFERENCE_NAME, schedulePortPair.getId());
         return false;
     }
 

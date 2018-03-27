@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
 import junit.framework.Assert;
 import org.junit.Test;
@@ -31,7 +32,9 @@ public class SingleVoyageNumberOnlyPreferenceTest {
     @Test(expected = NullPointerException.class)
     public void testGetExportPreferenceFilterNullAcceptNullPortPair() {
         System.out.println("testGetExportPreferenceFilterNullAcceptNullPortPair");
-        SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(new ScheduleExportSummary());
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(new ScheduleExportSummary(
+                scheduleExportRequest));
         singleVoyageNumberOnlyPreference.getExportPreferenceFilter().test(null);
     }
 
@@ -42,7 +45,9 @@ public class SingleVoyageNumberOnlyPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterNullAccept() {
         System.out.println("testGetExportPreferenceFilterNullAccept");
-        SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(new ScheduleExportSummary());
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(new ScheduleExportSummary(
+                scheduleExportRequest));
         boolean result = singleVoyageNumberOnlyPreference.getExportPreferenceFilter().test(new SchedulePortPair());
         Assert.assertFalse(result);
     }
@@ -54,9 +59,11 @@ public class SingleVoyageNumberOnlyPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterAcceptNullSingleVoyageNumber() {
         System.out.println("testGetExportPreferenceFilterAcceptTrueSingleVoyageNumber");
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setVoyageNumber("myVoyageNumber");
-        SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(new ScheduleExportSummary());
+        SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(new ScheduleExportSummary(
+                scheduleExportRequest));
         boolean result = singleVoyageNumberOnlyPreference.getExportPreferenceFilter().test(schedulePortPair);
         Assert.assertTrue(result);
     }
@@ -68,8 +75,9 @@ public class SingleVoyageNumberOnlyPreferenceTest {
     @Test(expected = NullPointerException.class)
     public void testGetExportPreferenceFilterAcceptTrueNullPortPair() {
         System.out.println("testGetExportPreferenceFilterAcceptTrueNullPortPair");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptSingleVoyageNumber(true);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptSingleVoyageNumber(true);
         SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(scheduleExportSummary);
         boolean result = singleVoyageNumberOnlyPreference.getExportPreferenceFilter().test(null);
         Assert.assertFalse(result);
@@ -82,8 +90,9 @@ public class SingleVoyageNumberOnlyPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterAcceptTrueNullVoyageNumber() {
         System.out.println("testGetExportPreferenceFilterAcceptTrueNullVoyageNumber");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptSingleVoyageNumber(true);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptSingleVoyageNumber(true);
         SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(scheduleExportSummary);
         boolean result = singleVoyageNumberOnlyPreference.getExportPreferenceFilter().test(new SchedulePortPair());
         Assert.assertFalse(result);
@@ -96,8 +105,9 @@ public class SingleVoyageNumberOnlyPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterAcceptTrueSingleVoyageNumber() {
         System.out.println("testGetExportPreferenceFilterAcceptTrueSingleVoyageNumber");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptSingleVoyageNumber(true);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptSingleVoyageNumber(true);
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setVoyageNumber("myVoyageNumber");
         SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(scheduleExportSummary);
@@ -112,8 +122,9 @@ public class SingleVoyageNumberOnlyPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterAcceptTrueMultipleVoyageNumber() {
         System.out.println("testGetExportPreferenceFilterAcceptTrueMultipleVoyageNumber");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptSingleVoyageNumber(true);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptSingleVoyageNumber(true);
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setVoyageNumber("myVoyageNumber1,myVoyageNumber2");
         SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(scheduleExportSummary);
@@ -128,8 +139,9 @@ public class SingleVoyageNumberOnlyPreferenceTest {
     @Test(expected = NullPointerException.class)
     public void testGetExportPreferenceFilterAcceptFalseNullPortPair() {
         System.out.println("testGetExportPreferenceFilterAcceptFalseNullPortPair");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptSingleVoyageNumber(false);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptSingleVoyageNumber(false);
         SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(scheduleExportSummary);
         boolean result = singleVoyageNumberOnlyPreference.getExportPreferenceFilter().test(null);
         Assert.assertFalse(result);
@@ -142,8 +154,9 @@ public class SingleVoyageNumberOnlyPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterAcceptFalseNullVoyageNumber() {
         System.out.println("testGetExportPreferenceFilterAcceptFalseNullVoyageNumber");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptSingleVoyageNumber(false);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptSingleVoyageNumber(false);
         SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(scheduleExportSummary);
         boolean result = singleVoyageNumberOnlyPreference.getExportPreferenceFilter().test(new SchedulePortPair());
         Assert.assertFalse(result);
@@ -156,10 +169,11 @@ public class SingleVoyageNumberOnlyPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterAcceptFalseSingleVoyageNumber() {
         System.out.println("testGetExportPreferenceFilterAcceptFalseSingleVoyageNumber");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setVoyageNumber("myVoyageNumber");
-        scheduleExportSummary.setAcceptSingleVoyageNumber(false);
+        scheduleExportRequest.setAcceptSingleVoyageNumber(false);
         SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(scheduleExportSummary);
         boolean result = singleVoyageNumberOnlyPreference.getExportPreferenceFilter().test(schedulePortPair);
         Assert.assertFalse(result);

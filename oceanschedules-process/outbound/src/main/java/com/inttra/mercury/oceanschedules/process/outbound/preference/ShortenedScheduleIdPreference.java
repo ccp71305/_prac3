@@ -1,7 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
+import java.util.List;
 import java.util.function.Predicate;
 import org.apache.commons.lang.StringUtils;
 
@@ -14,12 +16,14 @@ public class ShortenedScheduleIdPreference implements ExportPreference<ScheduleP
 
     private static final String EXPORT_PREFERENCE_NAME = ShortenedScheduleIdPreference.class.getSimpleName();
     private static final int SHORTENED_SCHEDULE_ID_LENGTH = 17;
-    private final ScheduleExportSummary scheduleExportSummary;
+    private final ScheduleExportRequest scheduleExportRequest;
+    private final List<String> messageLog;
     private final Boolean acceptOnlyShortenedScheduleIds;
 
     public ShortenedScheduleIdPreference(ScheduleExportSummary scheduleExportSummary) {
-        this.scheduleExportSummary = scheduleExportSummary;
-        acceptOnlyShortenedScheduleIds = scheduleExportSummary.getAcceptOnlyShortenedScheduleIds();
+        this.scheduleExportRequest = scheduleExportSummary.getScheduleExportRequest();
+        this.messageLog = scheduleExportSummary.getMessageLog();
+        acceptOnlyShortenedScheduleIds = scheduleExportRequest.getAcceptOnlyShortenedScheduleIds();
     }
 
     @Override
@@ -34,7 +38,7 @@ public class ShortenedScheduleIdPreference implements ExportPreference<ScheduleP
         } else if (!StringUtils.isBlank(shortenedScheduleId) && shortenedScheduleId.length() <= SHORTENED_SCHEDULE_ID_LENGTH) {
             return true;
         } else {
-            reportFilteredSchedulePortPair(scheduleExportSummary, EXPORT_PREFERENCE_NAME, schedulePortPair.getId());
+            reportFilteredSchedulePortPair(messageLog, EXPORT_PREFERENCE_NAME, schedulePortPair.getId());
             return false;
         }
     }

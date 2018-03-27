@@ -4,11 +4,10 @@ import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
+import java.util.List;
+import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.List;
-import java.util.function.Function;
 
 /**
  * Listener Implementation - fetches AWS SQS messages.
@@ -16,10 +15,11 @@ import java.util.function.Function;
  * messages in batches. The max is 10 messages in a poll.
  */
 public class SQSListener implements Listener {
+
     private static final Logger logger = LoggerFactory.getLogger(SQSListener.class);
     private final SQSClient sqs;
     private final int waitTimeSeconds;
-    private final Function<List<Message>, Boolean> taskProcessor;
+    private final Consumer<List<Message>> taskProcessor;
     private final String queueUrl;
     private final int maxNumberOfMessages;
     private volatile boolean interrupted = false;
@@ -28,16 +28,16 @@ public class SQSListener implements Listener {
     /**
      * Constructs an SQS Listener
      *
-     * @param sqs                 amazon SQS client
-     * @param waitTimeSeconds     no of seconds to wait in polling
-     *                            when 0-short polling, 1-20 long polling
+     * @param sqs amazon SQS client
+     * @param waitTimeSeconds no of seconds to wait in polling
+     * when 0-short polling, 1-20 long polling
      * @param maxNumberOfMessages maximum number of messages to return
-     * @param queueUrl            SQS queue Url
-     * @param taskProcessor       process the message
+     * @param queueUrl SQS queue Url
+     * @param taskProcessor process the message
      * @throws IllegalArgumentException if the specified queueUrl is
      */
     public SQSListener(SQSClient sqs, int waitTimeSeconds, int maxNumberOfMessages,
-                       String queueUrl, Function<List<Message>, Boolean> taskProcessor) {
+            String queueUrl, Consumer<List<Message>> taskProcessor) {
         this.sqs = sqs;
         this.waitTimeSeconds = waitTimeSeconds;
         this.taskProcessor = taskProcessor;
@@ -70,10 +70,8 @@ public class SQSListener implements Listener {
      */
     private void submitMessage(List<Message> messages) {
         if (!messages.isEmpty()) {
-            processed = taskProcessor.apply(messages);
-            if (processed) {
-                sqs.deleteMessage(this.queueUrl, messages.get(0).getReceiptHandle());
-            }
+            taskProcessor.accept(messages);
+            sqs.deleteMessage(this.queueUrl, messages.get(0).getReceiptHandle());
         }
     }
 
