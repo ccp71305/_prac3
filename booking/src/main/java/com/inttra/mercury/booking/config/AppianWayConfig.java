@@ -2,9 +2,9 @@ package com.inttra.mercury.booking.config;
 
 import javax.validation.constraints.NotNull;
 
-import lombok.Builder;
-import lombok.Data;
 import org.hibernate.validator.constraints.NotEmpty;
+
+import lombok.Data;
 
 @Data
 public class AppianWayConfig {
@@ -23,4 +23,8 @@ public class AppianWayConfig {
 
     private int waitTimeSeconds;
     private int maxNumberOfMessages;
+    
+    private boolean listenerEnabled = true;
+    
+    private boolean outboundEnabled = true;
 }

@@ -16,6 +16,7 @@ import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.excel.forecast.ExcelColumn;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.validator.ContractValidator;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -109,6 +110,9 @@ public class AllocationPreferenceMapper {
     }
 
     private Result<CarrierService> getCarrierService(NetworkParticipant carrierParticipant, String serviceStr) {
+        if (StringUtils.isBlank(serviceStr)) {
+            return Result.success();
+        }
         List<CarrierService> services = carrierServiceClient.findServicesBy(carrierParticipant.getId(), null, null, null, serviceStr);
 
         if (services.isEmpty()) {

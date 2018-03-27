@@ -184,7 +184,7 @@ public class ForecastFunctionalTest extends TestDataContext {
     }
 
     @Test
-    public void shouldNotImportForecastsIfValidationFalied() throws Exception {
+    public void shouldNotImportForecastsIfValidationFailed() throws Exception {
         String request = readFile("import/import_invalid_forecasts.json", getClass());
         String expectedResponse = readFile("import/import_forecasts_validation_failed_response.json", getClass());
 

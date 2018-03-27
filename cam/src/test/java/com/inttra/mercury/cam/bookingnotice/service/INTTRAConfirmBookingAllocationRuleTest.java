@@ -84,7 +84,7 @@ public class INTTRAConfirmBookingAllocationRuleTest {
         Optional<BookingAllocation> bookingAllocation = inttraConfirmBookingAllocationRule.getBookingAllocation(bookingNotices);
 
         //then
-        assertThat(bookingAllocation.isPresent() == false);
+        assertThat(bookingAllocation).isNotPresent();
     }
 
     @Test
@@ -96,7 +96,7 @@ public class INTTRAConfirmBookingAllocationRuleTest {
         Optional<BookingAllocation> bookingAllocation = inttraConfirmBookingAllocationRule.getBookingAllocation(bookingNotices);
 
         //then
-        assertThat(bookingAllocation.isPresent() == false);
+        assertThat(bookingAllocation).isNotPresent();
     }
 
 }

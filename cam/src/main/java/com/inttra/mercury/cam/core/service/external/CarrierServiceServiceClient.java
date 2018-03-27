@@ -59,6 +59,10 @@ public class CarrierServiceServiceClient {
         }
     }
 
+    public List<CarrierService> findServicesBy(Integer carrierParticipantId, Integer loadLocationId, Integer dischargeLocationId) {
+        return findServicesBy(carrierParticipantId, loadLocationId, dischargeLocationId, null, null);
+    }
+
     public List<CarrierService> findServicesBy(Integer carrierParticipantId, Integer loadLocationId, Integer dischargeLocationId,
                                                String tradeLane, String serviceName) {
         final Token token = authClient.getToken();

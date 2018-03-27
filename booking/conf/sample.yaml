@@ -101,3 +101,7 @@ appianWayConfig:
   #inQueueUrl: #https://
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
+
+  # uncomment these to disable Appian Way integration
+  #listenerEnabled: false
+  #outboundEnabled: false
