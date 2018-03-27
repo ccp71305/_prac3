@@ -77,22 +77,26 @@ public class MessageSupport {
     public String getString(String key) {
         return getString(key, Locale.getDefault());
     }
+    
+    public String getString(String key, Locale locale) {
+    	return getString(key, locale, String.format("Undefined key %s in locale %s", key, locale));
+    }
 
     /** Get a String from the ResourceBundle wrapped by this class. */
-    public String getString(String key, Locale locale) {
-        ResourceBundle rb =
+    public String getString(String key, Locale locale, String ifMissing) {
+        ResourceBundle resourceBundle =
             messages.computeIfAbsent(locale, x -> ResourceBundle.getBundle(bundleName, x));
-        if (rb != null) {
+        if (resourceBundle != null) {
             try {
-                return rb.getString(key);
+                return resourceBundle.getString(key);
             } catch (MissingResourceException e) {
-                return String.format(String.format("Undefined key %s in locale %s", key, locale));
+                return ifMissing;
             }
         } else {
             return String.format("No bundle available for %s in locale %s", bundleName, locale);
         }
     }
-
+    
     public String resolveMessage(String key, ELContext context) {
         return resolveMessage(key, context, Locale.getDefault());
     }
