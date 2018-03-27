@@ -198,11 +198,9 @@ public class RequestLegValidations {
                         .findFirst();
                 // If LocationAdditionalInfo is not found Or not resolved.
                 if (location.getIdentifierValue() != null
-                        && (
-                                (!locationAdditionalInfo.isPresent())
+                        && ((!locationAdditionalInfo.isPresent())
                                 ||(locationAdditionalInfo.isPresent()
-                                && !locationAdditionalInfo.get().isResolved())
-                            )
+                                && !locationAdditionalInfo.get().isResolved()))
                         ) {
                     String errorKey = location.getIdentifierType() == LocationIdentifierType.UNLOC ? ERROR_215047 : ERROR_221028;
 
