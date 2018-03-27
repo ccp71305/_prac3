@@ -1,0 +1,146 @@
+package com.inttra.mercury.booking.inbound;
+
+import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.service.PartyLocator;
+import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MetaData;
+import lombok.extern.slf4j.Slf4j;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.Mockito;
+import org.testng.collections.Maps;
+import sun.jvm.hotspot.oops.Metadata;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.testng.Assert.fail;
+
+/**
+ *
+ */
+@Slf4j
+public class BookingProcesorTaskTest {
+
+    private S3WorkspaceService s3WorkspaceService;
+    private BookingService bookingService;
+    private PartyLocator partyLocator;
+    private BookingProcessorTask processor;
+
+
+    @Before
+    public void setup() {
+        s3WorkspaceService = mock(S3WorkspaceService.class);
+        bookingService = mock(BookingService.class);
+        partyLocator = mock(PartyLocator.class);
+
+        processor = new BookingProcessorTask(s3WorkspaceService, bookingService, partyLocator);
+    }
+
+    @Test
+    public void testValidRequest() {
+
+        //Given
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
+
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        contract.setBookingState(BookingRequestStateType.BookingRequest);
+
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        log.error(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        processor.process(Collections.singletonList(message));
+
+        //Then
+        try {
+            verify(bookingService).request(any(), eq(contract), eq(Channel.EDI));
+        } catch (Exception e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+    @Test
+    public void testValidConfirm() {
+        //Given
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+
+        ConfirmPendingMessage contract = new ConfirmPendingMessage();
+        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        contract.setBookingState(BookingConfirmationStateType.BookingConfirm);
+
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        log.error(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        processor.process(Collections.singletonList(message));
+
+        //Then
+        try {
+            verify(bookingService).confirm(any(), eq(contract), eq(Channel.EDI));
+        } catch (Exception e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+    @Test
+    public void testValidPending() {
+        //Given
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+
+        ConfirmPendingMessage contract = new ConfirmPendingMessage();
+        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        contract.setBookingState(BookingConfirmationStateType.BookingPending);
+
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        log.error(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        processor.process(Collections.singletonList(message));
+
+        //Then
+        try {
+            verify(bookingService).pending(any(), eq(contract), eq(Channel.EDI));
+        } catch (Exception e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+}

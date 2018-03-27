@@ -84,7 +84,8 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param bucket
      * @param fileName
      * @return
-     * @throws Exception
+     * @throws UnrecoverableAWSException
+     * @throws SdkClientException
      */
     @Override
     @ExternalCall(maxAttempts = 3, retryableException = {SdkClientException.class, UnableToReadS3Object.class})
