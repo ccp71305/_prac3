@@ -5,9 +5,7 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameResolver;
-import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.DynamoDbConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,14 +17,14 @@ public final class DynamoSupport {
     private static final Logger logger = LoggerFactory.getLogger(DynamoSupport.class);
 
     public static final DynamoDBMapper newMapper(AmazonDynamoDB client,
-                                                 BookingConfig bookingConfig,
+                                                 DynamoDbConfig dynamoDbConfig,
                                                  DynamoDBMapperConfig dynamoDBMapperConfig) {
-        return newMapper(client, bookingConfig.getDynamoDbConfig().getEnvironment(), dynamoDBMapperConfig);
+        return newMapper(client, dynamoDbConfig.getEnvironment(), dynamoDBMapperConfig);
     }
 
-    public static final DynamoDBMapper newMapper(AmazonDynamoDB client, BookingConfig bookingConfig) {
-        DynamoDBMapperConfig dynamoDBMapperConfig = newDynamoDBMapperConfig(bookingConfig);
-        return newMapper(client, bookingConfig.getDynamoDbConfig().getEnvironment(), dynamoDBMapperConfig);
+    public static final DynamoDBMapper newMapper(AmazonDynamoDB client, DynamoDbConfig dynamoDbConfig) {
+        DynamoDBMapperConfig dynamoDBMapperConfig = newDynamoDBMapperConfig(dynamoDbConfig);
+        return newMapper(client, dynamoDbConfig.getEnvironment(), dynamoDBMapperConfig);
     }
 
     public static final DynamoDBMapper newMapper(AmazonDynamoDB client, String environment, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -40,17 +38,17 @@ public final class DynamoSupport {
         return ddm;
     }
 
-    public static DynamoDBMapperConfig newDynamoDBMapperConfig(BookingConfig bookingConfig) {
-        String prefix = (bookingConfig.getDynamoDbConfig().getEnvironment() != null)
-            ? bookingConfig.getDynamoDbConfig().getEnvironment() : "";
+    public static DynamoDBMapperConfig newDynamoDBMapperConfig(DynamoDbConfig dynamoDbConfig) {
+        String prefix = (dynamoDbConfig.getEnvironment() != null)
+            ? dynamoDbConfig.getEnvironment() : "";
         return DynamoDBMapperConfig.builder()
             .withTableNameOverride(DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix(String.format("%s_", prefix)))
             .withTableNameResolver((Class<?> arg0, DynamoDBMapperConfig arg1) -> String.format("%s_%s", prefix, arg0.getSimpleName()))
             .build();
     }
 
-    public static final AmazonDynamoDB newClient(BookingConfig bookingConfig) {
-        return newClient(bookingConfig.getDynamoDbConfig().getRegionEndpoint(), bookingConfig.getDynamoDbConfig().getSigningRegion());
+    public static final AmazonDynamoDB newClient(DynamoDbConfig dynamoDbConfig) {
+        return newClient(dynamoDbConfig.getRegionEndpoint(), dynamoDbConfig.getSigningRegion());
     }
 
     public static final AmazonDynamoDB newClient() {

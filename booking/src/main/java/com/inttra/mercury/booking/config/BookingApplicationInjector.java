@@ -52,13 +52,13 @@ public class BookingApplicationInjector extends AbstractModule {
     @Override
     public void configure() {
 
-        AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
+        AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);
 
-        DynamoDBMapperConfig dynamoDBMapperConfig = DynamoSupport.newDynamoDBMapperConfig(bookingConfig);
+        DynamoDBMapperConfig dynamoDBMapperConfig = DynamoSupport.newDynamoDBMapperConfig(bookingConfig.getDynamoDbConfig());
         bind(DynamoDBMapperConfig.class).toInstance(dynamoDBMapperConfig);
 
-        DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig, dynamoDBMapperConfig);
+        DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig.getDynamoDbConfig(), dynamoDBMapperConfig);
         bind(DynamoDBMapper.class).toInstance(mapper);
 
         if (bookingConfig.getServiceDefinitions() != null) {

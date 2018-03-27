@@ -32,9 +32,9 @@ public class DeleteTables extends ConfiguredCommand<BookingConfig> {
     protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
                        BookingConfig bookingConfig) throws Exception {
 
-        AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
+        AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig.getDynamoDbConfig());
 
-        DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
+        DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig.getDynamoDbConfig());
 
         List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class);
 
