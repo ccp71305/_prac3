@@ -27,7 +27,6 @@ import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
-
 import io.dropwizard.setup.Environment;
 
 public class BookingApplicationInjector extends AbstractModule {
@@ -58,19 +57,14 @@ public class BookingApplicationInjector extends AbstractModule {
     @Override
     public void configure() {
 
-        AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
+        AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);
 
-        DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
-        bind(DynamoDBMapper.class).toInstance(mapper);
-
-        String prefix = (bookingConfig.getDynamoDbConfig().getEnvironment() != null)
-            ? bookingConfig.getDynamoDbConfig().getEnvironment() : "";
-        DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
-            .withTableNameOverride(withTableNamePrefix(prefix))
-            .build();
+        DynamoDBMapperConfig dynamoDBMapperConfig = DynamoSupport.newDynamoDBMapperConfig(bookingConfig.getDynamoDbConfig());
         bind(DynamoDBMapperConfig.class).toInstance(dynamoDBMapperConfig);
 
+        DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig.getDynamoDbConfig(), dynamoDBMapperConfig);
+        bind(DynamoDBMapper.class).toInstance(mapper);
 
         if (bookingConfig.getServiceDefinitions() != null) {
             bookingConfig.getServiceDefinitions()
