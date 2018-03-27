@@ -18,7 +18,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 import org.testng.collections.Maps;
-import sun.jvm.hotspot.oops.Metadata;
 
 import java.util.Collections;
 import java.util.HashMap;
