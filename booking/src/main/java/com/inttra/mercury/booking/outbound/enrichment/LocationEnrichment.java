@@ -52,14 +52,10 @@ public class LocationEnrichment {
         LocationAdditionalInfo locationAdditionalInfo =
             getSingleLocationAdditionalInfo(location, enrichedAttributes);
         if (locationAdditionalInfo != null) {
-
-            if (isLocationDetailsEmpty(location)) {
-                Optional<Geography> geography =
-                    Optional.of(locationAdditionalInfo).map(LocationAdditionalInfo::getGeography);
-                location.setCity(geography.map(Geography::getLocationName).orElse(STR_EMPTY));
-                location.setSubdivision(geography.map(Geography::getSubdivisionName).orElse(STR_EMPTY));
-                location.setCountry(
-                    getCountryFromLocationAdditionalInfo(locationAdditionalInfo).orElse(null));
+            if (isLocationDetailsEmpty(location) && locationAdditionalInfo.isResolved()) {
+                location.setCity(locationAdditionalInfo.getGeography().getLocationName());
+                location.setSubdivision(locationAdditionalInfo.getGeography().getSubdivisionName());
+                location.setCountry(getCountryFromLocationAdditionalInfo(locationAdditionalInfo));
             }
             String locationAlias = getLocationAlias(locationAdditionalInfo, ownerNetworkParticipantId);
             location.setLocationResolvedAlias(locationAlias);
@@ -68,7 +64,7 @@ public class LocationEnrichment {
         return location;
     }
 
-    private Optional<Country> getCountryFromLocationAdditionalInfo(
+    private Country getCountryFromLocationAdditionalInfo(
         LocationAdditionalInfo locationAdditionalInfo) {
         if (locationAdditionalInfo.isResolvedCountry()) {
             Optional<CountryIdentifier> countryIdentifier =
@@ -81,16 +77,15 @@ public class LocationEnrichment {
                             CountryIdentifierType.ISOAlpha2.equals(countryIdentifier1.getType()))
                     .findFirst();
             if (countryIdentifier.isPresent()) {
-                return Optional.of(
-                    Country.builder()
+                return Country.builder()
                         .countryCodeType(CountryCodeType.ISO.toString())
                         .countryCodeValue(countryIdentifier.get().getValue())
                         .countryName(locationAdditionalInfo.getCountry().getStandardName())
-                        .build());
+                        .build();
             }
         }
 
-    return Optional.empty();
+    return null;
   }
 
     private Boolean isLocationDetailsEmpty(Location location) {
