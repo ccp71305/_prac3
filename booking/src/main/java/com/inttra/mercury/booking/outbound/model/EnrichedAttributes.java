@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.model;
 
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -18,6 +19,8 @@ public class EnrichedAttributes {
     private List<LocationAdditionalInfo> transactionLocationInfoList = new ArrayList<LocationAdditionalInfo>();
     private List<Party> transactionPartyList = new ArrayList<Party>();
     private String inttraReference;
+    private List<PackageType> packageTypeList = new ArrayList<PackageType>();
+
 
     public void addTransactionLocationInfo(LocationAdditionalInfo locationAdditionalInfo){
         if(this.transactionLocationInfoList == null){
@@ -33,5 +36,13 @@ public class EnrichedAttributes {
         }
         this.transactionPartyList.add(party);
     }
+
+    public void addPackageType(PackageType packageType){
+        if(this.packageTypeList == null){
+            this.packageTypeList =  new ArrayList<PackageType>();
+        }
+        this.packageTypeList.add(packageType);
+    }
+
 
 }

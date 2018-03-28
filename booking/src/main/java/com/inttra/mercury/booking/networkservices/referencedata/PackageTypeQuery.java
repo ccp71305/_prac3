@@ -8,7 +8,6 @@ import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 
 @Builder
 @Getter
@@ -22,8 +21,6 @@ public class PackageTypeQuery {
     private static final String EDIFACT_CODE = "edifactCode";
     private static final String X12_CODE = "x12Code";
     private static final String XML_CODE = "xmlCode";
-    private static final String STATUS_CODE = "statusCode";
-    private static final String ACTIVE = "active";
 
     private PackageTypeCodeType packageTypeCodetype;
     private String packageTypeCodeValue;
@@ -56,7 +53,6 @@ public class PackageTypeQuery {
                 break;
         }
 
-        mapBuilder.put(STATUS_CODE, ACTIVE);
         return mapBuilder.build();
     }
 }
