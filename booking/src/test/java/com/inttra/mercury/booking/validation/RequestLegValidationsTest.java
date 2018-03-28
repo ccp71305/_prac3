@@ -40,10 +40,10 @@ public class RequestLegValidationsTest {
   @Test
   public void countBRLegDateType() {
       //single Leg, repeated same LocationDateType
-      //LocationDate locationDate1 = new LocationDate();
-      //locationDate1.setType(LocationDateType.EstimatedArrivalDate);
+      LocationDate locationDate1 = new LocationDate();
+      locationDate1.setType(LocationDateType.EstimatedArrivalDate);
       TransportLocation transportLocation1 = new TransportLocation();
-      //transportLocation1.setLocationDate(locationDate1);
+      transportLocation1.setLocationDate(locationDate1);
       transportLocation1.setLocationType(LocationType.PlaceOfDischarge);
       transportLocation1.setIdentifierValue("999999");
       BRLeg brLeg1 = new BRLeg();
