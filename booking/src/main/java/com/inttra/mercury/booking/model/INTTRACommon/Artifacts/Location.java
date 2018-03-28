@@ -76,6 +76,7 @@ public class Location {
                                 locationAdditionalInfo1
                                         .getIdentifierValue()
                                         .equalsIgnoreCase(location.getIdentifierValue())
+                                        && locationAdditionalInfo1.getLocationType().equals(location.getLocationType())
                                         && !locationAdditionalInfo1.isResolvedCountry())
                 .findFirst()
                 .isPresent()));

@@ -333,18 +333,19 @@ public class RequestLegValidationsTest {
   public void invalidCountry() throws Exception {
       Country country = new Country();
       country.setCountryCodeType("ISO");
-      country.setCountryCodeValue("ADO");
+      country.setCountryCodeValue("IN");
       TransportLocation transportLocation1 = new TransportLocation();
-      transportLocation1.setIdentifierType(LocationIdentifierType.PartnerAlias);
+      transportLocation1.setIdentifierType(LocationIdentifierType.UNLOC);
       transportLocation1.setIdentifierValue("666666");
       transportLocation1.setCountry(country);
+      transportLocation1.setLocationType(LocationType.PlaceOfLoad);
       BRLeg brLeg = new BRLeg();
       brLeg.setStartLocation(transportLocation1);
       List<BRLeg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
         bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
         bookingRequestContract.setTransportLegs(brLegs);
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null,"666666",null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfLoad,null,"666666",null);
         List<ValidationError> errors =
                 validations.executeRequestLegRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
