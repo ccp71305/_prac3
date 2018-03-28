@@ -6,20 +6,23 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Artifacts.*;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import javax.validation.Valid;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @DynamoDBDocument
 @Data
@@ -184,6 +187,13 @@ public class DeclineMessage implements Contract {
   @JsonIgnore
   @DynamoDBIgnore
   public List<TransportLeg> calcTrasnportLegs() {
+    return Collections.emptyList();
+  }
+
+  @Override
+  @JsonIgnore
+  @DynamoDBIgnore
+  public List<CargoLine> getCargoLines() {
     return Collections.emptyList();
   }
 }

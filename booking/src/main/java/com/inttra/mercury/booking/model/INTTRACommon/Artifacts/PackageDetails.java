@@ -19,6 +19,8 @@ public class PackageDetails {
     private String typeCode;
     private String typeValue;
 
+    private String typeDescription;
+
     private String goodsDescription;
 
     private GoodsClassificationType goodsClassificationType;

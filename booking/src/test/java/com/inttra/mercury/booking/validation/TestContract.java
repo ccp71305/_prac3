@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.validation;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import java.util.Collections;
 import java.util.List;
 
@@ -65,5 +68,11 @@ public class TestContract implements Contract {
     @Override
     public List<TransportLeg> calcTrasnportLegs() {
     	return Collections.emptyList();
+    }
+
+    @Override
+    @JsonIgnore
+    public List<CargoLine> getCargoLines() {
+        return Collections.emptyList();
     }
 }

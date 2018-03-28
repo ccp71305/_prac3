@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model;
 
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -202,5 +203,12 @@ public class CancelMessage implements Contract {
     @DynamoDBIgnore
     public List<TransportLeg> calcTrasnportLegs() {
     	return Collections.emptyList();
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<CargoLine> getCargoLines() {
+        return Collections.emptyList();
     }
 }

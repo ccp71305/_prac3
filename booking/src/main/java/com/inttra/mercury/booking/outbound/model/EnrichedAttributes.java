@@ -21,7 +21,6 @@ public class EnrichedAttributes {
     private String inttraReference;
     private List<PackageType> packageTypeList = new ArrayList<PackageType>();
 
-
     public void addTransactionLocationInfo(LocationAdditionalInfo locationAdditionalInfo){
         if(this.transactionLocationInfoList == null){
             this.transactionLocationInfoList = new ArrayList<LocationAdditionalInfo>();
