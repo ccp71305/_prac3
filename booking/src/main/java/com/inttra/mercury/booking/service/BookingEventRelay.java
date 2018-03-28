@@ -18,7 +18,7 @@ public class BookingEventRelay {
 		this.elasticsearchConfig = elasticsearchConfig;
 	}
 
-    public void bookingWasUpdated(Booking booking) throws Exception {
+    public void bookingWasUpdated(Booking booking) {
     	if (elasticsearchConfig.isIndexingEnabled()) {
     		// XXX first-pass at writing to index; will move to DynamoDB trigger
     		indexer.index(booking);
