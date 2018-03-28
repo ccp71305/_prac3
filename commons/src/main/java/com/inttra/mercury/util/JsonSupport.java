@@ -1,11 +1,14 @@
 package com.inttra.mercury.util;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+
+import java.io.IOException;
 
 public final class JsonSupport {
 
@@ -23,20 +26,28 @@ public final class JsonSupport {
 		om.setSerializationInclusion(Include.NON_NULL);
 	}
 	
-	public static final String toJson(Object o) throws Exception {
+	public static final String toJson(Object o) {
 		return toJson(OBJECT_MAPPER, o);
 	}
 	
-	public static final String toJson(ObjectMapper om, Object o) throws Exception {
-		return om.writeValueAsString(o);
+	public static final String toJson(ObjectMapper om, Object o) {
+		try {
+			return om.writeValueAsString(o);
+		} catch (JsonProcessingException e) {
+			throw new RuntimeException(e);
+		}
 	}
 	
-	public static final <E> E fromJson(String s, Class<E> clazz) throws Exception {
+	public static final <E> E fromJson(String s, Class<E> clazz) {
 		return fromJson(OBJECT_MAPPER, s, clazz);
 	}
 
-	public static final <E> E fromJson(ObjectMapper om, String s, Class<E> clazz) throws Exception {
-		return om.readValue(s, clazz);
+	public static final <E> E fromJson(ObjectMapper om, String s, Class<E> clazz) {
+		try {
+			return om.readValue(s, clazz);
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		}
 	}
 
 }
