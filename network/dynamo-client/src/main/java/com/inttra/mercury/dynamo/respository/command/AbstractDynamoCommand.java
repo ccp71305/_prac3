@@ -27,10 +27,9 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
             throw new IllegalArgumentException("Prefix can not be empty");
         }
         final AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard().build();
-        final String env = (dynamoDbConfig.getEnvironment() != null) ? dynamoDbConfig.getEnvironment() : "";
+        final String prefix = dynamoDbConfig.getEnvironment() + "_";
         final DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
-            .withTableNameOverride(DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix(String.format("%s_", env)))
-            .withTableNameResolver((Class<?> clazz, DynamoDBMapperConfig arg1) -> String.format("%s_%s", env, clazz.getSimpleName()))
+            .withTableNameOverride(withTableNamePrefix(prefix))
             .build();
         final DynamoDBMapper dynamoDBMapper = new DynamoDBMapper(client, dynamoDBMapperConfig);
 
