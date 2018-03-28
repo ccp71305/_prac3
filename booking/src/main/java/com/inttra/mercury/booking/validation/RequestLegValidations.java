@@ -141,10 +141,10 @@ public class RequestLegValidations {
 
             for (TransportLocation location : transportLocationsPerLeg) {
 
-                locationType = Optional.of(location).map(TransportLocation::getLocationType).orElse(null);
+                locationType = location.getLocationType();
                 locationDateType = Optional.of(location).map(TransportLocation::getLocationDate).map(LocationDate::getType).orElse(null);
                 locationDateValue = Optional.of(location).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
-                locationIdentifierValue = Optional.of(location).map(TransportLocation::getIdentifierValue).orElse(null);
+                locationIdentifierValue = location.getIdentifierValue();
 
                 // Date and Port Rules
                 if (locationDateType != null && locationDateType.equals(LocationDateType.EstimatedArrivalDate)
@@ -242,6 +242,8 @@ public class RequestLegValidations {
                     && getLocationDateTypeCount(transportLocationsPerLeg,LocationDateType.EstimatedDepartureDate) == 1) {
                 LocalDate arrivalDate = null;
                 LocalDate departureDate = null;
+                String arrivalDateString = null;
+                String departureDateString = null;
                 TransportLocation arrivalLocation = Optional.of(transportLocationsPerLeg.stream()
                         .filter(p -> p.getLocationDate().getType().equals(LocationDateType.EstimatedArrivalDate))
                         .collect(Collectors.toList())
@@ -250,13 +252,17 @@ public class RequestLegValidations {
                         .filter(p -> p.getLocationDate().getType().equals(LocationDateType.EstimatedDepartureDate))
                         .collect(Collectors.toList())
                         .get(0)).orElse(null);
-                String arrivalDateString = Optional.of(arrivalLocation).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
-                if (arrivalDateString != null) {
-                    arrivalDate = DateFormat.CCYYMMDD.toLocalDateTime(arrivalDateString.length() > 8 ? arrivalDateString.substring(0, 8) : arrivalDateString).toLocalDate();
+                if (arrivalLocation != null) {
+                    arrivalDateString = Optional.of(arrivalLocation).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
+                    if (arrivalDateString != null) {
+                        arrivalDate = DateFormat.CCYYMMDD.toLocalDateTime(arrivalDateString.length() > 8 ? arrivalDateString.substring(0, 8) : arrivalDateString).toLocalDate();
+                    }
                 }
-                String departureDateString = Optional.of(departureLocation).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
-                if (departureDateString != null) {
-                    departureDate =  DateFormat.CCYYMMDD.toLocalDateTime(departureDateString.length() > 8 ? departureDateString.substring(0, 8) : departureDateString).toLocalDate();
+                if (departureLocation != null) {
+                    departureDateString = Optional.of(departureLocation).map(TransportLocation::getLocationDate).map(LocationDate::getDateValue).orElse(null);
+                    if (departureDateString != null) {
+                        departureDate = DateFormat.CCYYMMDD.toLocalDateTime(departureDateString.length() > 8 ? departureDateString.substring(0, 8) : departureDateString).toLocalDate();
+                    }
                 }
                 if ( arrivalDate != null && departureDate != null && ChronoUnit.DAYS.between(departureDate,arrivalDate) < 0) {
                     errors.add(ValidationError.builder(messages,ERROR_200108)
