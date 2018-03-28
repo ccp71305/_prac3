@@ -19,7 +19,7 @@ public class SubdivisionSQLBuilder {
 
         return new SQL(){{
             SELECT ("Id, countryReferenceId, standardName, latitude, longitude, statusCode, statusDate, statusBy, " +
-                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("Network.Subdivision s");
+                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("Subdivision s");
 
             if (subdivision.getId() != 0) {
                 WHERE("s.Id = #{id}");

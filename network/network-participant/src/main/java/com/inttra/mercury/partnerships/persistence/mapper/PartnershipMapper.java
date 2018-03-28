@@ -13,7 +13,7 @@ public interface PartnershipMapper {
             @Result(property = "sourceNetworkParticipantId", column = "sourceParticipantId"),
             @Result(property = "targetNetworkParticipantId", column = "targetParticipantId")
     })
-    @Select("select pp.sourceParticipantId, pp.targetParticipantId from Network.ParticipantPartnerships pp " +
+    @Select("select pp.sourceParticipantId, pp.targetParticipantId from ParticipantPartnerships pp " +
             "WHERE sourceParticipantId = #{sourceParticipantId}")
     List<Partnership> select(Integer sourceParticipantId);
 }

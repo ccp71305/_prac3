@@ -10,7 +10,7 @@ public class PackageTypeSQLBuilder {
 
         return new SQL(){{
             SELECT("`Id`, `standardName`, `shortName`, `description`, `edifactCode`, `x12Code`, `xmlCode`, `statusCode`, `lastModifiedDate`, `lastModifiedBy`" )
-                    .FROM ("Network.PackageType pt");
+                    .FROM ("PackageType pt");
 
             if (!Strings.isNullOrEmpty(packageType.getStandardName())) {
                 WHERE("pt.standardName = #{standardName}");

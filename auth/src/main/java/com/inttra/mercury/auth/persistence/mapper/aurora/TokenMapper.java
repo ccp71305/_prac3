@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.*;
  */
 public interface TokenMapper {
 
-    @Select("SELECT `accessToken`, `clientId`, `userId`, `grantType`, `tokenExpiryType`, `tokenTTL`, `tokenGeneratedUtc`, `tokenLastAccessUtc`, `userDetails` FROM `Network`.`Token` WHERE `clientId` = #{clientId}")
+    @Select("SELECT `accessToken`, `clientId`, `userId`, `grantType`, `tokenExpiryType`, `tokenTTL`, `tokenGeneratedUtc`, `tokenLastAccessUtc`, `userDetails` FROM `Token` WHERE `clientId` = #{clientId}")
     @Results(id="AuthResult", value = {
           @Result(column = "accessToken", property = "accessToken", id = true),
           @Result(column = "clientId", property = "clientId"),
@@ -22,21 +22,21 @@ public interface TokenMapper {
     })
     Token getTokenbyClientId(String clientId);
 
-    @Select("SELECT `accessToken`, `clientId`, `userId`, `grantType`, `tokenExpiryType`, `tokenTTL`, `tokenGeneratedUtc`, `tokenLastAccessUtc`, `userDetails` FROM `Network`.`Token` WHERE `accessToken` = #{accessToken}")
+    @Select("SELECT `accessToken`, `clientId`, `userId`, `grantType`, `tokenExpiryType`, `tokenTTL`, `tokenGeneratedUtc`, `tokenLastAccessUtc`, `userDetails` FROM `Token` WHERE `accessToken` = #{accessToken}")
     @ResultMap("AuthResult")
     Token getToken(String accessToken);
 
-    @Insert("INSERT INTO `Network`.`Token` (`accessToken`, `clientId`, `userId`, `grantType`, `tokenExpiryType`, `tokenTTL`, `tokenGeneratedUtc`, `tokenLastAccessUtc`, `userDetails`) " +
+    @Insert("INSERT INTO `Token` (`accessToken`, `clientId`, `userId`, `grantType`, `tokenExpiryType`, `tokenTTL`, `tokenGeneratedUtc`, `tokenLastAccessUtc`, `userDetails`) " +
           "VALUES (#{accessToken}, #{clientId}, #{userId}, #{grantType}, #{tokenExpiryType}, #{tokenTtl}, #{tokenGeneratedUtc}, #{tokenLastAccessUtc}, #{userDetails})")
     int insert(Token token);
 
-    @Update("UPDATE `Network`.`Token` SET `accessToken` = #{accessToken}, `clientId` = #{clientId}, `userId` = #{userId}, " +
+    @Update("UPDATE `Token` SET `accessToken` = #{accessToken}, `clientId` = #{clientId}, `userId` = #{userId}, " +
           "`grantType` = #{grantType}, `tokenExpiryType` = #{tokenExpiryType}, `tokenTTL` = #{tokenTtl}, " +
           "`tokenGeneratedUtc` = #{tokenGeneratedUtc}, `tokenLastAccessUtc` = #{tokenLastAccessUtc}, `userDetails` = #{userDetails} " +
           "WHERE `accessToken` = #{accessToken}")
     int update(Token token);
 
-    @Delete("DELETE FROM `Network`.`Token` WHERE `clientId` = #{clientId}")
+    @Delete("DELETE FROM `Token` WHERE `clientId` = #{clientId}")
     int delete(String clientId);
 
 }

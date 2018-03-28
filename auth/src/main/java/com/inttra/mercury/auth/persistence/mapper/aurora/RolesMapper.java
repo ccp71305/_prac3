@@ -6,6 +6,6 @@ import java.util.Set;
 
 public interface RolesMapper {
 
-    @Select("Select role from Network.`Role` where Module=#{module}")
+    @Select("Select role from `Role` where Module=#{module}")
     Set<String> getRolesForModule(String module);
 }

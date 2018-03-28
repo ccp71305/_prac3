@@ -35,32 +35,32 @@ public interface ClientMapper {
 
     @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.emailAddress, c.tokenExpiryType, c.tokenTTL, " +
             "c.networkParticipantId, c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
-            "from Network.Client c where c.networkParticipantId in (select networkParticipantId from Identifier i where i.type='inttraCompanyId' and i.value=#{companyId})")
+            "from Client c where c.networkParticipantId in (select networkParticipantId from Identifier i where i.type='inttraCompanyId' and i.value=#{companyId})")
     @ResultMap("ClientResult")
     List<Client> selectByCompanyId(int companyId);
 
-    @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `emailAddress`, `tokenExpiryType`, " +
+    @Insert("INSERT INTO `Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `emailAddress`, `tokenExpiryType`, " +
             "`tokenTTL`, `status`, `networkParticipantId`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
           "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{emailAddress}, #{tokenExpiryType}, #{tokenTtl}, #{status}, " +
             "#{networkParticipantId}, #{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy});")
     int insert(Client client);
 
-    @Insert("INSERT INTO `Network`.`Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `emailAddress`, `tokenExpiryType`, " +
+    @Insert("INSERT INTO `Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `emailAddress`, `tokenExpiryType`, " +
             "`tokenTTL`, `status`, `networkParticipantId`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`) " +
             "VALUES (#{clientId}, #{clientSecret}, #{clientName}, #{clientType}, #{emailAddress}, #{tokenExpiryType}, #{tokenTtl}, #{status}, " +
             "(Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId}), #{createdDateUtc}, #{createdBy}, #{lastModifiedByDateUtc}, #{lastModifiedBy});")
     int insertWithCompanyId(Client client);
 
-    @Update("UPDATE `Network`.`Client` SET `clientId` = #{clientId}, `clientSecret` = #{clientSecret}, `clientName` = #{clientName}, `clientType` = #{clientType}, " +
+    @Update("UPDATE `Client` SET `clientId` = #{clientId}, `clientSecret` = #{clientSecret}, `clientName` = #{clientName}, `clientType` = #{clientType}, " +
           "`emailAddress` = #{emailAddress}, `tokenExpiryType` = #{tokenExpiryType}, `tokenTTL` = #{tokenTtl}, `status` = #{status}, `networkParticipantId` = #{networkParticipantId}, " +
             "`createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, " +
           "`lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy} WHERE `clientId` = #{clientId}")
      int update(Client client);
 
-    @Delete("DELETE FROM `Network`.`Client` WHERE `clientId` = #{id}")
+    @Delete("DELETE FROM `Client` WHERE `clientId` = #{id}")
     int delete(String id);
 
-    @Insert("INSERT INTO Network.ClientRole " +
+    @Insert("INSERT INTO ClientRole " +
             "(clientId, `role`, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt) " +
             "VALUES(#{clientId}, #{role}, #{effectiveStartDateUtc}, #{effectiveEndDateUtc}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
     void addClientRole(ClientRole clientRole);
@@ -69,7 +69,7 @@ public interface ClientMapper {
     void deleteClientRoles(String clientId);
 
     @Select("SELECT cr.clientId, cr.role, cr.effectiveStartDt, cr.effectiveEndDt, " +
-            "cr.lastModifiedBy, cr.lastModifiedDt FROM Network.ClientRole cr where cr.clientId = #{clientId} and cr.role=#{role}")
+            "cr.lastModifiedBy, cr.lastModifiedDt FROM ClientRole cr where cr.clientId = #{clientId} and cr.role=#{role}")
     @Results(id="ClientRoleResult", value = {
             @Result(column = "clientId", property = "clientId"),
             @Result(column = "role", property = "role"),
@@ -81,7 +81,7 @@ public interface ClientMapper {
     ClientRole getClientRole(String clientId, String role);
 
     @Select("SELECT cr.clientId, cr.role, cr.effectiveStartDt, cr.effectiveEndDt, " +
-            "cr.lastModifiedBy, cr.lastModifiedDt FROM Network.ClientRole cr where cr.clientId = #{clientId}")
+            "cr.lastModifiedBy, cr.lastModifiedDt FROM ClientRole cr where cr.clientId = #{clientId}")
     @ResultMap("ClientRoleResult")
     List<ClientRole> getClientRoles(String clientId);
 

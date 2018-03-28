@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface UIConfigurationMapper {
 
-    @Select("SELECT `name`, `value` FROM `Network`.`UIConfiguration`")
+    @Select("SELECT `name`, `value` FROM `UIConfiguration`")
     @Results({
         @Result(property = "name", column = "name"),
         @Result(property = "value", column = "value")

@@ -19,7 +19,7 @@ public class LocationSQLBuilder {
 
         return new SQL(){{
             SELECT ("Id, countryReferenceId, subdivisionReferenceId, standardName, latitude, longitude, statusCode, statusDate, statusBy, " +
-                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("Network.Location s");
+                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("Location s");
 
             if (location.getId() != 0) {
                 WHERE("s.Id = #{id}");

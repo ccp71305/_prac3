@@ -16,7 +16,7 @@ public class IntegrationProfileSQLBuilder {
 
         return new SQL(){{
             SELECT ("Id, networkParticipantId, name, integrationProtocolCode, status, " +
-                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("Network.IntegrationProfile ip");
+                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("IntegrationProfile ip");
 
             if (integrationProfile.getIntegrationProfileId() != 0) {
                 WHERE("ip.Id = #{integrationProfileId}");
