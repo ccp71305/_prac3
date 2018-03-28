@@ -1,7 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -13,10 +12,9 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.format.m
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
-
 import java.util.List;
-import java.util.Optional;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
@@ -36,8 +34,8 @@ public class ScheduleProcessorTask {
 
     @Inject
     public ScheduleProcessorTask(S3WorkspaceService s3WorkspaceService, JsonMapper jsonMapper,
-                                 PortPairGenerator portPairGenerator, FormatServiceImpl formatServiceImpl,
-                                 PortPairPersister portPairPersister) {
+            PortPairGenerator portPairGenerator, FormatServiceImpl formatServiceImpl,
+            PortPairPersister portPairPersister) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.jsonMapper = jsonMapper;
         this.portPairGenerator = portPairGenerator;
@@ -45,28 +43,20 @@ public class ScheduleProcessorTask {
         this.portPairPersister = portPairPersister;
     }
 
-    public boolean process(List<Message> messages) {
+    public void process(List<Message> messages) throws Exception {
         if (!messages.isEmpty()) {
             Message message = messages.get(0);
-            try {
-                boolean writeSuccessful = false;
-                MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
-                String bucketName = metaData.getBucket();
-                String fileName = metaData.getFileName();
-                String envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
-                String responseString = s3WorkspaceService.getContent(bucketName, fileName);
-                List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString, envelopeCode);
-                if (canonicalSchedules != null) {
-                    Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
-                    writeSuccessful = portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
-                    return writeSuccessful;
-                }
-                return writeSuccessful;
-            } catch (Exception e) {
-                //TODO Log Errors
+            MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
+            String bucketName = metaData.getBucket();
+            String fileName = metaData.getFileName();
+            String envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
+            String responseString = s3WorkspaceService.getContent(bucketName, fileName);
+            List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString, envelopeCode);
+            if (canonicalSchedules != null) {
+                Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
+                portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
             }
         }
-        return false;
     }
 
     private String getEnvelopeCode(String formatId) {

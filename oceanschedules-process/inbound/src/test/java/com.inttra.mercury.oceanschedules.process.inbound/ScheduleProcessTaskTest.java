@@ -6,19 +6,17 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.format.F
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
-import mockit.Mock;
-import mockit.MockUp;
-import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import mockit.Mock;
+import mockit.MockUp;
+import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 
 @RunWith(JMockit.class)
 public class ScheduleProcessTaskTest {
@@ -46,9 +44,9 @@ public class ScheduleProcessTaskTest {
     @Before
     public void setUp() throws IOException {
 
-        portPairPersister = (new MockUp<PortPairPersister>(){
+        portPairPersister = (new MockUp<PortPairPersister>() {
             @Mock
-            public boolean savePortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode){
+            public boolean savePortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode) {
                 return true;
             }
         }).getMockInstance();
@@ -134,18 +132,16 @@ public class ScheduleProcessTaskTest {
     }
 
     @Test
-    public void testProcessSuccess() {
+    public void testProcessSuccess() throws Exception {
         System.out.println("testProcessSuccess");
         format.setEnvelopeCode("EDIFACT");
-        boolean processed = scheduleProcessorTask.process(Lists.newArrayList(message));
-        Assert.assertTrue(processed);
+        scheduleProcessorTask.process(Lists.newArrayList(message));
     }
 
-    @Test
-    public void testProcessFailure() {
+    @Test(expected = Exception.class)
+    public void testProcessFailure() throws Exception {
         System.out.println("testProcessFailure");
         message.setBody("");
-        boolean processed = scheduleProcessorTask.process(Lists.newArrayList(message));
-        Assert.assertFalse(processed);
+        scheduleProcessorTask.process(Lists.newArrayList(message));
     }
 }

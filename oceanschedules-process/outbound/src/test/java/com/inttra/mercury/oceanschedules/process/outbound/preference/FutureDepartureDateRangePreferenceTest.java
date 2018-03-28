@@ -59,7 +59,7 @@ public class FutureDepartureDateRangePreferenceTest {
      * Test of FutureDepartureDateRangePreference method, of class FutureDepartureDateRangePreference.
      * weeks out not set, future departure date
      */
-    @Test()
+    @Test(expected = NullPointerException.class)
     public void testFutureDepartureDateRangePreferenceWeeksOutNotSetFutureDepartureDate() {
         System.out.println("testFutureDepartureDateRangePreferenceWeeksOutNotSetFutureDepartureDate");
         LocalDateTime currentTime = LocalDateTime.now();

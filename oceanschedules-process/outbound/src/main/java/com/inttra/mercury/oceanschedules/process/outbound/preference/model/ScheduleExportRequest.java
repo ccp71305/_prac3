@@ -10,14 +10,14 @@ import java.util.Set;
  */
 public class ScheduleExportRequest {
 
-    protected LocalDateTime scheduleProcessingStartTime;
-    protected Set<String> includeCarrierScacs;
-    protected Set<PortCombination> includePortCombinations;
-    protected Boolean acceptFutureDepartureDate;
-    protected int futureDepartureDateWeeksOut;
-    protected Boolean acceptFutureArrivalDate;
-    protected Boolean acceptSingleVoyageNumber;
-    protected Boolean acceptOnlyShortenedScheduleIds;
+    private LocalDateTime scheduleProcessingStartTime;
+    private Set<String> includeCarrierScacs;
+    private Set<PortCombination> includePortCombinations;
+    private Boolean acceptFutureDepartureDate;
+    private Integer futureDepartureDateWeeksOut;
+    private Boolean acceptFutureArrivalDate;
+    private Boolean acceptSingleVoyageNumber;
+    private Boolean acceptOnlyShortenedScheduleIds;
 
     public ScheduleExportRequest() {
     }
