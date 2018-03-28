@@ -31,7 +31,8 @@
       "lastModifiedBy": "Somename Somelastname",
       "lastModifiedDateUtc": "2017-10-09T10:15:30"
     },
-    "version": 1
+    "version": 1,
+    "teuBooked" : 0.0
   },
   {
     "uniqueId": "$IGNORED$",
@@ -65,7 +66,8 @@
       "lastModifiedBy": "Somename Somelastname",
       "lastModifiedDateUtc": "2017-10-09T10:15:30"
     },
-    "version": 1
+    "version": 1,
+    "teuBooked" : 0.0
   },
   {
     "uniqueId": "$IGNORED$",
@@ -97,6 +99,7 @@
       "lastModifiedBy": "Somename Somelastname",
       "lastModifiedDateUtc": "2017-10-09T10:15:30"
     },
-    "version": 1
+    "version": 1,
+    "teuBooked" : 0.0
   }
 ]

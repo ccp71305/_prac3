@@ -9,6 +9,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
+import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.core.model.Audit;
@@ -22,7 +23,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.Valid;
 import java.util.List;
 
 @Data
@@ -84,8 +84,14 @@ public class Supply implements Versioned, Auditable {
     @DynamoDBIgnore
     private List<Integer> portsOfLoad;
 
-    @Valid
     @DynamoDBAttribute(attributeName = "bookings")
     private List<SupplyBooking> bookings;
 
+    @DynamoDBIgnore
+    public double getTeuBooked() {
+        if (this.bookings == null) {
+            return 0d;
+        }
+        return bookings.stream().mapToDouble(SupplyBooking::getBookedTeu).sum();
+    }
 }
