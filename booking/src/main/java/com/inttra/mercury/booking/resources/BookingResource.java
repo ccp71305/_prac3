@@ -2,10 +2,12 @@ package com.inttra.mercury.booking.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.ValidationService;
@@ -30,6 +32,7 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.security.Principal;
 
 @Path("/")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -40,7 +43,7 @@ public class BookingResource {
     private static final MessageSupport messages = new MessageSupport("BookingResource");
 
     private BookingService bookingService;
-    
+
     private ValidationService validationService;
 
     @Inject
@@ -74,9 +77,10 @@ public class BookingResource {
     @ApiOperation("Submit a new booking request")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public BookingResult request(@Context SecurityContext sc, BookingRequestContract contract) {
-        return bookingService.request((InttraPrincipal) sc.getUserPrincipal(), contract);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return bookingService.request((InttraPrincipal) actor, contract, calcDefaultChannel(actor));
     }
-    
+
     @Timed
     @POST
     @Path("/request/validate")
@@ -84,9 +88,10 @@ public class BookingResource {
     @ApiOperation(value = "Validate a new booking message, but make no changes to the system", notes = "BOOKING_ADMIN role is required")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public ValidationContext validateRequest(@Context SecurityContext sc, BookingRequestContract contract) {
-            return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract);
-        }
-    
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return validationService.validate((InttraPrincipal) actor, contract, calcDefaultChannel(actor));
+    }
+
 
     @Timed
     @POST
@@ -97,7 +102,8 @@ public class BookingResource {
                                  @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                  ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
-        return bookingService.confirm((InttraPrincipal) sc.getUserPrincipal(), contract);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return bookingService.confirm((InttraPrincipal) actor, contract, calcDefaultChannel(actor));
     }
 
     @Timed
@@ -110,9 +116,10 @@ public class BookingResource {
                                              @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                              ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
-        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract, calcDefaultChannel(actor));
     }
-    
+
     @Timed
     @POST
     @Path("{inttraReferenceId}/amend")
@@ -122,7 +129,8 @@ public class BookingResource {
                                @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                BookingRequestContract contract) {
         contract.setInttraReference(inttraReference);
-        return bookingService.amend((InttraPrincipal) sc.getUserPrincipal(), contract);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return bookingService.amend((InttraPrincipal) actor, contract, calcDefaultChannel(actor));
     }
 
     @Timed
@@ -135,7 +143,8 @@ public class BookingResource {
                                            @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                            BookingRequestContract contract) {
         contract.setInttraReference(inttraReference);
-        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract, calcDefaultChannel(actor));
     }
 
     @Timed
@@ -147,7 +156,8 @@ public class BookingResource {
                                 @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                 CancelMessage contract) {
         contract.setInttraReference(inttraReference);
-        return bookingService.cancel((InttraPrincipal) sc.getUserPrincipal(), contract);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return bookingService.cancel(actor, contract, calcDefaultChannel(actor));
     }
 
     @Timed
@@ -160,7 +170,8 @@ public class BookingResource {
                                             @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                             CancelMessage contract) {
         contract.setInttraReference(inttraReference);
-        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return validationService.validate(actor, contract, calcDefaultChannel(actor));
     }
 
     @Timed
@@ -168,13 +179,12 @@ public class BookingResource {
     @Path("{inttraReferenceId}/decline")
     @ApiOperation(value = "Decline a submitted booking", notes = "Carrier operation")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-    public BookingResult decline(
-        @Context SecurityContext sc,
-        @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
-        DeclineMessage contract)
-        throws Exception {
+    public BookingResult decline(@Context SecurityContext sc,
+                                 @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
+                                 DeclineMessage contract) {
         contract.setInttraReference(inttraReference);
-        return bookingService.decline((InttraPrincipal) sc.getUserPrincipal(), contract);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return bookingService.decline(actor, contract, calcDefaultChannel(actor));
     }
 
     @Timed
@@ -187,7 +197,8 @@ public class BookingResource {
                                              @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                              ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
-        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return validationService.validate(actor, contract, calcDefaultChannel(actor));
     }
 
     @Timed
@@ -199,7 +210,8 @@ public class BookingResource {
                                  @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                  ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
-        return bookingService.replace((InttraPrincipal) sc.getUserPrincipal(), contract);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return bookingService.replace(actor, contract, calcDefaultChannel(actor));
     }
 
     @Timed
@@ -212,7 +224,8 @@ public class BookingResource {
                                              @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                              ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
-        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return validationService.validate(actor, contract, calcDefaultChannel(actor));
     }
 
     @Timed
@@ -224,9 +237,10 @@ public class BookingResource {
                                      @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                      ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
-        return bookingService.pending((InttraPrincipal) sc.getUserPrincipal(), contract);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return bookingService.pending(actor, contract, calcDefaultChannel(actor));
     }
-	
+
     @Timed
     @POST
     @Path("{inttraReferenceId}/acknowledge/validate")
@@ -237,7 +251,21 @@ public class BookingResource {
                                                  @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                                  ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
-        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return validationService.validate(actor, contract, calcDefaultChannel(actor));
+    }
+
+
+    /**
+     * Calculate the default channel for a given actor. Assumes users are coming in
+     * through the web, clients through API.
+     *
+     * EDI will be managed / submitted through BookingProcessorTask
+     * Email will be handled by a email receiver service.
+     *
+     */
+    public static final Channel calcDefaultChannel(InttraPrincipal actor) {
+        return actor instanceof User ? Channel.WEB : Channel.API;
     }
 
 }
