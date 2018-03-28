@@ -65,7 +65,7 @@ public class ValidationService {
     this.validationPlanFactory = validationPlanFactory;
   }
 
-  public ValidationContext validate(InttraPrincipal actor, Contract contract) throws Exception {
+  public ValidationContext validate(InttraPrincipal actor, Contract contract) {
     return validate(actor, contract, BookingService.calcDefaultChannel(actor));
   }
 

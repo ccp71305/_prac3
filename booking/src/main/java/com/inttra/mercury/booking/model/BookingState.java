@@ -161,7 +161,7 @@ public enum BookingState {
     }
 
     public static final Optional<BookingState> calcTransition(
-        BookingState fromState, PartyRole pr, BookingState toState) throws Exception {
+        BookingState fromState, PartyRole pr, BookingState toState) {
         return calcTransition(Optional.of(fromState), pr, toState);
     };
 

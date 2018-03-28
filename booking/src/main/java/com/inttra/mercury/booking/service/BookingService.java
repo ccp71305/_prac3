@@ -158,8 +158,7 @@ public class BookingService {
         return new BookingResult(booking, detail);
     }
 
-    BookingResult update(Contract contract, ValidationContext context, BookingState to, Channel channel)
-            throws Exception {
+    BookingResult update(Contract contract, ValidationContext context, BookingState to, Channel channel) {
 
         OffsetDateTime now = OffsetDateTime.now();
 
@@ -189,12 +188,11 @@ public class BookingService {
         }
     }
 
-    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract) throws Exception {
+    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract) {
     	return confirm(actor, contract, calcDefaultChannel(actor));
     }
     
-    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel)
-            throws Exception {
+    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         if (context.hasValidationError()) {
@@ -212,13 +210,11 @@ public class BookingService {
         }
     }
 
-    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract)
-            throws Exception {
+    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract) {
     	return pending(actor, contract, calcDefaultChannel(actor));
     }
     
-    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel)
-            throws Exception {
+    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         if (context.hasValidationError()) {
@@ -266,13 +262,11 @@ public class BookingService {
         }
     }
     
-    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract)
-            throws Exception {
+    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract) {
     	return amend(actor, contract, calcDefaultChannel(actor));
     }
 
-    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel)
-            throws Exception {
+    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel) {
         ValidationContext context = validationService.validate(actor, contract, channel);
 
         if (context.hasValidationError()) {
@@ -288,13 +282,11 @@ public class BookingService {
         return bookingResult;
     }
 
-    public BookingResult cancel(InttraPrincipal actor, CancelMessage contract)
-            throws Exception {
+    public BookingResult cancel(InttraPrincipal actor, CancelMessage contract) {
     	return cancel(actor, contract, calcDefaultChannel(actor));
     }
 
-    public BookingResult cancel(InttraPrincipal actor, CancelMessage contract, Channel channel)
-            throws Exception {
+    public BookingResult cancel(InttraPrincipal actor, CancelMessage contract, Channel channel) {
         ValidationContext context = validationService.validate(actor, contract, channel);
 
         if (context.hasValidationError()) {
@@ -317,13 +309,11 @@ public class BookingService {
         }
     }
     
-    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract)
-            throws Exception {
+    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract) {
     	return replace(actor, contract, calcDefaultChannel(actor));
     }
 
-    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel)
-            throws Exception {
+    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         if (context.hasValidationError()) {
