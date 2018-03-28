@@ -273,7 +273,6 @@ public class RequestLegValidationsTest {
               .filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215043))
               .collect(Collectors.toList());
       Assert.assertEquals(errors.size(), 1);
-      System.out.println(errors.iterator().next().getMessage());
 
   }
 

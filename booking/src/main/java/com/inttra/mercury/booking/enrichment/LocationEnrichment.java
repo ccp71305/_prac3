@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.service.PlatformService;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -59,7 +60,7 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
         return enrichTransactionLocation(
             transportLocations.stream()
                     .filter(Objects::nonNull)
-                    .filter(location -> location.getIdentifierValue() != null)
+                    .filter(loc -> StringUtils.isNotEmpty(loc.getIdentifierValue()))
                     .collect(Collectors.toList()),
             ownerId);
     }
