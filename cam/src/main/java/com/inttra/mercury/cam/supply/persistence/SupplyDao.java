@@ -53,13 +53,12 @@ public class SupplyDao extends AbstractDynamoDBRepository<Supply, String> {
 
     private List<Supply> enrichSupplyWithAllocations(final List<Supply> supplies,
                                                      final List<Allocation> allocations) {
-        final Map<String, List<Allocation>> groupedAllocations = this.groupBySupplyId(allocations);
+        final Map<String, List<Allocation>> groupedAllocations = groupBySupplyId(allocations);
         return supplies.stream()
-                .map(supply -> {
+                .peek(supply -> {
                     if (groupedAllocations.containsKey(supply.getUniqueId())) {
                         supply.setAllocations(groupedAllocations.get(supply.getUniqueId()));
                     }
-                    return supply;
                 }).collect(Collectors.toList());
     }
 

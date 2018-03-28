@@ -13,7 +13,6 @@ import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 import com.inttra.mercury.cam.forecast.service.ForecastEnricher;
 import com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator;
 import com.inttra.mercury.cam.guice.ElasticSearchStubModule;
-import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
 import io.dropwizard.testing.junit.ResourceTestRule;
@@ -43,7 +42,6 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
         return asList(new ElasticSearchStubModule(), new AbstractModule() {
             @Override
             protected void configure() {
-                SupplyDao supplyDaoMock = mock(SupplyDao.class);
                 ForecastDao forecastDaoMock = mock(ForecastDao.class);
                 ContractDao contractDaoMock = mock(ContractDao.class);
                 AllocationDao allocationDaoMock = mock(AllocationDao.class);
@@ -51,7 +49,6 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
                 ForecastExternalDataValidator forecastDataValidatorMock = mock(ForecastExternalDataValidator.class);
                 ForecastEnricher forecastEnricherMock = mock(ForecastEnricher.class);
 
-                bind(SupplyDao.class).toInstance(supplyDaoMock);
                 bind(ContractDao.class).toInstance(contractDaoMock);
                 bind(ForecastDao.class).toInstance(forecastDaoMock);
                 bind(AllocationDao.class).toInstance(allocationDaoMock);

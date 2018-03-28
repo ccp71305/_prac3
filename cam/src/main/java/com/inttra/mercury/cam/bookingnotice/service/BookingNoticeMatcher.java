@@ -11,6 +11,7 @@ import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
 import com.inttra.mercury.cam.redshift.model.BookingState;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBooking;
+import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import lombok.extern.slf4j.Slf4j;
 import org.mockito.internal.util.collections.Sets;
 
@@ -38,6 +39,7 @@ public class BookingNoticeMatcher {
     private final AllocationMatcher allocationMatcher;
     private final SupplyMatcher supplyMatcher;
     private final CachingContainerTypeService containerTypeService;
+    private final SupplyDao supplyDao;
 
     @Inject
     public BookingNoticeMatcher(AllocationMatchingService allocationMatchingService,
@@ -45,13 +47,15 @@ public class BookingNoticeMatcher {
                                 BookingAllocationService bookingAllocationService,
                                 AllocationMatcher match,
                                 SupplyMatcher supplyMatcher,
-                                CachingContainerTypeService containerTypeService) {
+                                CachingContainerTypeService containerTypeService,
+                                SupplyDao supplyDao) {
         this.allocationMatchingService = allocationMatchingService;
         this.bookingNoticeDao = bookingNoticeDao;
         this.bookingAllocationService = bookingAllocationService;
         this.allocationMatcher = match;
         this.supplyMatcher = supplyMatcher;
         this.containerTypeService = containerTypeService;
+        this.supplyDao = supplyDao;
     }
 
     public void match(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
@@ -75,7 +79,6 @@ public class BookingNoticeMatcher {
 
         Map<String, List<BookingNotice>> ffRefToBookingNoticesMap = groupBookingNoticesByFreightForwarderRef(bookingNotices);
         Map<String, List<BookingNotice>> inttraRefToBookingNoticesMap = groupBookingNoticesByInttraRef(bookingNotices);
-
 
         Map<String, AllocationBookingIdentifiers> ffRefToAllocationBookingIdentifiersMap = matchAllocationsWithIdentifiers(inttraPrincipal, ffRefToBookingNoticesMap, inttraRefToBookingNoticesMap, matchedRefs);
 
@@ -116,6 +119,7 @@ public class BookingNoticeMatcher {
                 .build();
 
         supply.getBookings().add(supplyBooking);
+        supplyDao.save(supply);
     }
 
     private void updateBookingNotice(BookingNotice bookingNotice, Supply supply) {
