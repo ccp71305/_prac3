@@ -14,6 +14,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
+
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -242,20 +244,32 @@ public class RequestLegValidations {
                 }
 
                 // Location code or Name must be provided
-                if (locationAdditionalInfo.isPresent()) {
-                    String locationName;
-                    String locationCode;
-                    if (locationAdditionalInfo.get().getGeography() != null) {
-                        locationName = locationAdditionalInfo.get().getGeography().getLocationName();
-                        locationCode = locationAdditionalInfo.get().getGeography().getUnLocode();
+                if (StringUtils.isEmpty(location.getIdentifierValue())) {
+                    Boolean isError = false;
 
-                        if (locationName == null && locationCode == null) {
-                            errors.add(ValidationError.builder(messages, ERROR_200097)
-                                    .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
-                                    .transportstage(stageType == null ? "" : stageType.getDescription())
-                                    .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
-                                    .build());
+                    // can not resolve Name or Unloc code unless identifiervalue is provided
+                    if (location.getIdentifierValue() == null) {
+                        isError = true;
+                    }
+
+                    if (locationAdditionalInfo.isPresent()) {
+                        String locationName;
+                        String locationCode;
+                        if (locationAdditionalInfo.get().getGeography() != null) {
+                            locationName = locationAdditionalInfo.get().getGeography().getLocationName();
+                            locationCode = locationAdditionalInfo.get().getGeography().getUnLocode();
+
+                            if (!isError && locationName == null && locationCode == null) {
+                                isError = true;
+                            }
                         }
+                    }
+                    if (isError) {
+                        errors.add(ValidationError.builder(messages, ERROR_200097)
+                                .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
+                                .transportstage(stageType == null ? "" : stageType.getDescription())
+                                .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
+                                .build());
                     }
                 }
 
