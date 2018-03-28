@@ -1,7 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.outbound;
 
 import java.util.ArrayList;
-import junit.framework.Assert;
 import mockit.integration.junit4.JMockit;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -20,11 +19,11 @@ public class ScheduleProcessorTaskTest {
      * Test of process method, of class ScheduleProcessorTask.
      * null list
      */
-    @Test
+    @Test(expected = NullPointerException.class)
     public void testProcessNullList() {
-        System.out.println("testProcessNullList");
-        ScheduleProcessorTask scheduleProcesorTask = new ScheduleProcessorTask();
-        Assert.assertTrue(scheduleProcesorTask.process(null));
+        System.out.println("testProcessNullMessageList");
+        ScheduleProcessorTask scheduleProcesorTask = new ScheduleProcessorTask(null);
+        scheduleProcesorTask.process(null);
     }
 
     /**
@@ -34,7 +33,7 @@ public class ScheduleProcessorTaskTest {
     @Test
     public void testProcessEmptyList() {
         System.out.println("testProcessEmptyList");
-        ScheduleProcessorTask scheduleProcesorTask = new ScheduleProcessorTask();
-        Assert.assertTrue(scheduleProcesorTask.process(new ArrayList<>()));
+        ScheduleProcessorTask scheduleProcesorTask = new ScheduleProcessorTask(null);
+        scheduleProcesorTask.process(new ArrayList<>());
     }
 }

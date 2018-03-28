@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import java.util.function.Predicate;
 import static junit.framework.Assert.fail;
 import mockit.integration.junit4.JMockit;
@@ -51,9 +52,9 @@ public class ExportPreferenceTest {
                 return null;
             }
         };
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        exportPreferenceInstance.reportFilteredSchedulePortPair(scheduleExportSummary, null, null);
-        String message = scheduleExportSummary.getMessages().get(0);
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(new ScheduleExportRequest());
+        exportPreferenceInstance.reportFilteredSchedulePortPair(scheduleExportSummary.getMessageLog(), null, null);
+        String message = scheduleExportSummary.getMessageLog().get(0);
         String expectedMessage = ExportPreference.class.getSimpleName() + " - ScheduleId unknown filtered.";
         Assert.assertEquals("Message matches", expectedMessage, message);
     }
@@ -71,9 +72,9 @@ public class ExportPreferenceTest {
                 return null;
             }
         };
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        exportPreferenceInstance.reportFilteredSchedulePortPair(scheduleExportSummary, null, "1");
-        String message = scheduleExportSummary.getMessages().get(0);
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(new ScheduleExportRequest());
+        exportPreferenceInstance.reportFilteredSchedulePortPair(scheduleExportSummary.getMessageLog(), null, "1");
+        String message = scheduleExportSummary.getMessageLog().get(0);
         String expectedMessage = ExportPreference.class.getSimpleName() + " - ScheduleId 1 filtered.";
         Assert.assertEquals("Message matches", expectedMessage, message);
     }
@@ -91,10 +92,10 @@ public class ExportPreferenceTest {
                 return null;
             }
         };
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(new ScheduleExportRequest());
         String preferenceName = "MyPreference";
-        exportPreferenceInstance.reportFilteredSchedulePortPair(scheduleExportSummary, preferenceName, null);
-        String message = scheduleExportSummary.getMessages().get(0);
+        exportPreferenceInstance.reportFilteredSchedulePortPair(scheduleExportSummary.getMessageLog(), preferenceName, null);
+        String message = scheduleExportSummary.getMessageLog().get(0);
         String expectedMessage = preferenceName + " - ScheduleId unknown filtered.";
         Assert.assertEquals("Message matches", expectedMessage, message);
     }

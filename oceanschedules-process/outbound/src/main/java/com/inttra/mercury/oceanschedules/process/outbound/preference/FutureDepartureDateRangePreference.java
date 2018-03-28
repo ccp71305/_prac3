@@ -1,8 +1,10 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.function.Predicate;
 
 /**
@@ -13,13 +15,15 @@ public class FutureDepartureDateRangePreference implements
         ExportPreference<SchedulePortPair, ScheduleExportSummary> {
 
     private static final String EXPORT_PREFERENCE_NAME = FutureDepartureDateRangePreference.class.getSimpleName();
-    private final ScheduleExportSummary scheduleExportSummary;
+    private final ScheduleExportRequest scheduleExportRequest;
+    private final List<String> messageLog;
     private final LocalDateTime latestFutureDepartureDate;
 
     public FutureDepartureDateRangePreference(ScheduleExportSummary scheduleExportSummary) {
-        this.scheduleExportSummary = scheduleExportSummary;
-        latestFutureDepartureDate = scheduleExportSummary.getScheduleProcessingStartTime()
-                .plusWeeks(scheduleExportSummary.getFutureDepartureDateWeeksOut());
+        this.scheduleExportRequest = scheduleExportSummary.getScheduleExportRequest();
+        this.messageLog = scheduleExportSummary.getMessageLog();
+        latestFutureDepartureDate = scheduleExportRequest.getScheduleProcessingStartTime()
+                .plusWeeks(scheduleExportRequest.getFutureDepartureDateWeeksOut());
     }
 
     @Override
@@ -31,7 +35,7 @@ public class FutureDepartureDateRangePreference implements
         if (schedulePortPair.getDepartureDate().isBefore(latestFutureDepartureDate)) {
             return true;
         }
-        reportFilteredSchedulePortPair(scheduleExportSummary, EXPORT_PREFERENCE_NAME, schedulePortPair.getId());
+        reportFilteredSchedulePortPair(messageLog, EXPORT_PREFERENCE_NAME, schedulePortPair.getId());
         return false;
     }
 

@@ -41,7 +41,6 @@ public class OceanSchedulesOutboundProcessInjector extends AbstractModule {
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(
                 noRetriesConfig).build());
 
-        bind(ScheduleProcessorTask.class).toInstance(new ScheduleProcessorTask());
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
     }
@@ -55,7 +54,6 @@ public class OceanSchedulesOutboundProcessInjector extends AbstractModule {
                 configuration.getWaitTimeSeconds(),
                 configuration.getMaxNumberOfMessages(),
                 configuration.getInQueueUrl(),
-                processorTask::process
-        );
+                processorTask::process);
     }
 }
