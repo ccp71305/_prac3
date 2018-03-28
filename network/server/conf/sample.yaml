@@ -29,8 +29,6 @@ database:
   maxSize: 35
 
 dynamoDbConfig:
-  readCapacityUnits: 5
-  writeCapacityUnits: 5
   environment: [your_network_id_here]_inttra_dev_network_service
 dynamoDBPrefix:
 

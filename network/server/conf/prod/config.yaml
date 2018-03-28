@@ -28,8 +28,6 @@ database:
   maxSize: 35
 
 dynamoDbConfig:
-  readCapacityUnits: 25
-  writeCapacityUnits: 25
   environment: inttra2_prod_network_service
 
 logging:

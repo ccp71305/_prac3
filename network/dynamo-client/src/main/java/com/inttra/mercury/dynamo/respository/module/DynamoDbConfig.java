@@ -1,10 +1,7 @@
 package com.inttra.mercury.dynamo.respository.module;
 
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.validator.constraints.NotEmpty;
-
 import lombok.Data;
+import org.hibernate.validator.constraints.NotEmpty;
 
 @Data
 public class DynamoDbConfig {
@@ -13,8 +10,7 @@ public class DynamoDbConfig {
 
     private String signingRegion;
 
-	@NotNull
-	@NotEmpty
+	@NotEmpty(message = "dynamo environment prefix should not be empty")
     private String environment;
 
     private Long readCapacityUnits = 25L;

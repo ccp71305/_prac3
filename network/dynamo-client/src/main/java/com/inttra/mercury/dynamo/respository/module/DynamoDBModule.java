@@ -19,10 +19,6 @@ public class DynamoDBModule extends AbstractModule {
     public DynamoDBModule(DynamoDbConfig config, Environment environment) {
         this.config = config;
         this.environment = environment;
-
-        if (StringUtils.isNullOrEmpty(config.getEnvironment())) {
-            throw new IllegalArgumentException("Dynamo prefix can not be null or empty");
-        }
     }
 
     @Override
