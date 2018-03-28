@@ -60,6 +60,11 @@ public class PortPairPersisterTest {
             public String getS3PortPairDestinationPrefix() {
                 return "os/staging";
             }
+
+            @Mock
+            public int getPortPairSchedulesPerFileLimit() {
+                return 500000;
+            }
         }).getMockInstance();
 
         portPairPersister = new PortPairPersister(s3WorkspaceService, oceanSchedulesInboundProcessorConfiguration);

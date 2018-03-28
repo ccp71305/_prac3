@@ -38,8 +38,8 @@ serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    clientId: oceanschedules
-    clientSecret: ${awsps:/inttra/int/os/mercuryservices/authclientsecret}
+    clientId: booking_app
+    clientSecret: ${awsps:/inttra/int/cam/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://api-alpha.inttra.com
   - name: network-participants
@@ -80,3 +80,5 @@ maxNumberOfMessages: 1
 
 s3WorkspaceBucket: inttra-int-workspace
 s3PortPairDestinationPrefix: os/staging
+
+portPairSchedulesPerFileLimit: 500000
