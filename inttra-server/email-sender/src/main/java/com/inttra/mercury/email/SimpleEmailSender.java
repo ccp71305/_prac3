@@ -1,0 +1,66 @@
+package com.inttra.mercury.email;
+
+import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClient;
+import com.amazonaws.services.simpleemail.model.Body;
+import com.amazonaws.services.simpleemail.model.Content;
+import com.amazonaws.services.simpleemail.model.Destination;
+import com.amazonaws.services.simpleemail.model.Message;
+import com.amazonaws.services.simpleemail.model.SendEmailRequest;
+import com.google.inject.Inject;
+import com.inttra.mercury.email.model.EmailContent;
+import com.inttra.mercury.email.model.EmailSendResult;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.mail.internet.InternetAddress;
+import java.io.UncheckedIOException;
+import java.io.UnsupportedEncodingException;
+
+@Slf4j
+public class SimpleEmailSender {
+
+    private final AmazonSimpleEmailServiceClient client;
+
+    @Inject
+    public SimpleEmailSender(AmazonSimpleEmailServiceClient client) {
+        this.client = client;
+    }
+
+    public EmailSendResult sendEmail(EmailContent<String> content) {
+
+        Body body = new Body();
+        if (content.getContentHtml() != null) {
+            body.withHtml(new Content().withData(content.getContentHtml()));
+        }
+        if (content.getContentText() != null) {
+            body.withText(new Content().withData(content.getContentText()));
+        }
+        SendEmailRequest request = new SendEmailRequest()
+            .withSource(toAddress(content.getFromEmail(), content.getFromName()))
+            .withDestination(new Destination()
+                .withToAddresses(new String[]{toAddress(content.getToEmail(), content.getToName())}))
+            .withMessage(new Message()
+                .withSubject(new Content().withData(content.getSubject()))
+                .withBody(body));
+
+        try {
+            String messageId = client.sendEmail(request).getMessageId();
+            log.info("Sent email to {} with id {}", content.getToEmail(), messageId);
+            return EmailSendResult.builder().messageId(messageId).build();
+        } catch (RuntimeException e) {
+            log.error("Unable to send email: ", e);
+            throw e;
+        }
+    }
+
+    private String toAddress(String toEmail, String toName) {
+        if (toName == null) {
+            return toEmail;
+        } else {
+            try {
+                return new InternetAddress(toEmail, toName).toString();
+            } catch (UnsupportedEncodingException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+    }
+}
