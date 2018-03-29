@@ -1,5 +1,7 @@
 package com.inttra.mercury.dynamo.respository;
 
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +21,7 @@ public interface CrudRepository<T, ID> {
 
     long count();
 
-    void deleteById(ID id);
+    void deleteById(ID id) throws DBRecordNotFoundException;
 
     void delete(T entity);
 

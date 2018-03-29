@@ -2,6 +2,7 @@ package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
@@ -16,6 +17,7 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -67,7 +69,11 @@ public class SubscriptionsResource {
         @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
         @QueryParam("contextCode") @NotNull ContextCode contextCode) {
 
-        subscriptionsService.deleteSubscriptionById(inttraCompanyId, moduleType, contextCode);
+        try {
+            subscriptionsService.deleteSubscriptionById(inttraCompanyId, moduleType, contextCode);
+        } catch (DBRecordNotFoundException e) {
+            throw new NotFoundException(e);
+        }
     }
 
     @GET
