@@ -6,12 +6,16 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
+@AllArgsConstructor
 @DynamoDBDocument
+@Builder
 public class PackageDetails {
 
     private Integer count;

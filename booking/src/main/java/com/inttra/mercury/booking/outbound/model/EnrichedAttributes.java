@@ -6,12 +6,14 @@ import com.inttra.mercury.booking.networkservices.referencedata.model.PackageTyp
 import java.util.ArrayList;
 import java.util.List;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 // This class contains list(s) of attributes/enriched resolved during inbound.
 // Will be used during outbound enrichment
 public class EnrichedAttributes {

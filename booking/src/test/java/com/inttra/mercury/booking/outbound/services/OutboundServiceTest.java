@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
 import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.subscription.SubscriptionProvider;
@@ -113,8 +114,9 @@ public class OutboundServiceTest {
 
         PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService);
         LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
+        PackageEnrichment packageEnrichment = new PackageEnrichment();
 
-        enrichmentService = new EnrichmentService(locationEnrichment, partyEnrichment);
+        enrichmentService = new EnrichmentService(locationEnrichment, partyEnrichment,packageEnrichment);
     }
 
     private void setUpSubscriptionService() throws Exception {
