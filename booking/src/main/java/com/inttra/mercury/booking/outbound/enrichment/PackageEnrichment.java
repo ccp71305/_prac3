@@ -4,7 +4,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
@@ -16,55 +15,43 @@ import java.util.stream.Stream;
 public class PackageEnrichment {
 
     @Inject
-    public PackageEnrichment(){
-
-    }
+    public PackageEnrichment(){}
 
     public void enrichCargoLineOuterPackage(Contract contract,EnrichedAttributes enrichedAttributes,
         PackageTypeCodeType packageTypeCodeType) {
-        try {
-
-            int cargoLinesCount = Optional.of(contract).map(Contract::getCargoLines).map(List::size).orElse(0);
-            for (int index = 0; index < cargoLinesCount; index++) {
-                CargoLine enrichedCargoLine =
-                    enrichCargoLineOuterPackage(contract.getCargoLines().get(index),
-                        enrichedAttributes.getPackageTypeList(),packageTypeCodeType);
-                contract.getCargoLines().set(index, enrichedCargoLine);
-            }
-        } catch (Exception ex) {
-            throw ex;
+        if(contract.getCargoLines() != null) {
+            contract.getCargoLines().forEach(cargoLine ->
+                enrichCargoLineOuterPackage(cargoLine,
+                    enrichedAttributes.getPackageTypeList(),
+                    packageTypeCodeType));
         }
     }
 
-    private CargoLine enrichCargoLineOuterPackage(CargoLine cargoLine,List<PackageType> packageTypeList,
-        PackageTypeCodeType packageTypeCodeType) {
 
-        if (Optional.of(cargoLine).map(CargoLine::getOuterPackage).map(OuterPackage::getPackageDetails).isPresent()) {
+    private void enrichCargoLineOuterPackage(CargoLine cargoLine,List<PackageType> packageTypeList,
+        PackageTypeCodeType packageTypeCodeType) {
+        if(cargoLine.getOuterPackage() != null &&
+            cargoLine.getOuterPackage().getPackageDetails() != null) {
             PackageDetails packageDetails = ResolvePackageDetails(cargoLine.getOuterPackage().getPackageDetails()
                 ,packageTypeList,packageTypeCodeType);
             cargoLine.getOuterPackage().setPackageDetails(packageDetails);
         }
-        return cargoLine;
     }
 
     private PackageDetails ResolvePackageDetails(PackageDetails packageDetails,
         List<PackageType> packageTypeList,PackageTypeCodeType packageTypeCodeType) {
-
         // resolve only if Both Typecode and TypeValue is present and Type code is not EDI.
         // Outbound is always assumed to be EDI
         if (!Strings.isNullOrEmpty(packageDetails.getTypeCode())
             && !Strings.isNullOrEmpty(packageDetails.getTypeValue())
             && !packageTypeCodeType.toString().equalsIgnoreCase(packageDetails.getTypeCode())) {
-
             Optional<PackageType> packageType = getPackageType(packageTypeList.stream()
                 ,PackageTypeCodeType.valueOf(packageDetails.getTypeCode()),packageDetails.getTypeValue());
-
-            if (packageType.isPresent()) {
-                packageDetails.setTypeCode(packageTypeCodeType.toString());
-                packageDetails.setTypeValue(packageType.get().getEdifactCode());
-            }
+            packageType.ifPresent(packageType1 -> {
+                    packageDetails.setTypeCode(packageTypeCodeType.toString());
+                    packageDetails.setTypeValue(packageType1.getEdifactCode());
+                });
         }
-
         return packageDetails;
     }
 
