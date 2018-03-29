@@ -32,19 +32,19 @@ public class TransactionParty implements Party{
     @JsonProperty
     private String partyINTTRACompanyId;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35)
     @JsonProperty
     private String partyAlias;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35)
     @JsonProperty
     private String partyName;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35)
     @JsonProperty
     private String dunsNumber;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35)
     @JsonProperty
     private String passThroughCode;
 

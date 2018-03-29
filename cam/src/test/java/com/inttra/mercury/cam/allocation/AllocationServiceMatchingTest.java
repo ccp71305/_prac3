@@ -70,15 +70,10 @@ public class AllocationServiceMatchingTest {
 
     @Before
     public void setUp() {
-        try {
-            String forecastJson = TestUtil.readFile("forecast.json", getClass());
-            forecast = TestUtil.fromJson(forecastJson, Forecast.class);
-            String supplyJson = TestUtil.readFile("supply.json", getClass());
-            supply = TestUtil.fromJson(supplyJson, Supply.class);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        String forecastJson = TestUtil.readFile("forecast.json", getClass());
+        forecast = TestUtil.fromJson(forecastJson, Forecast.class);
+        String supplyJson = TestUtil.readFile("supply.json", getClass());
+        supply = TestUtil.fromJson(supplyJson, Supply.class);
         given(forecastService.findAllocated(any(Integer.class), any(YearAndWeek.class), any(YearAndWeek.class)))
                 .willReturn(Arrays.asList(forecast));
 

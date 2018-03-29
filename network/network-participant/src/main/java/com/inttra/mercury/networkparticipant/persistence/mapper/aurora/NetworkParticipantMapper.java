@@ -115,7 +115,7 @@ public interface NetworkParticipantMapper {
             "lastModifiedBy = #{lastModifiedBy}"})
     int upsertIdentifier(Identifier<NetworkParticipantIdentifierType> identifier);
 
-    @Insert({"INSERT INTO Network.NetworkFunction (networkParticipantId, functionCode, lastModifiedBy)",
+    @Insert({"INSERT INTO NetworkFunction (networkParticipantId, functionCode, lastModifiedBy)",
           "VALUES (#{networkParticipantId}, #{functionCode, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{lastModifiedBy})"})
     int insertNetworkFunction(NetworkFunction networkFunction);
 

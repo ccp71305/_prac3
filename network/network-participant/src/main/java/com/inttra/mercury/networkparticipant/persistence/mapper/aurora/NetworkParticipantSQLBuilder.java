@@ -26,7 +26,7 @@ public class NetworkParticipantSQLBuilder {
         return new SQL() {
             {
                 SELECT("Id, globalId, name, name1, name2, registered,  headquarter, globalParentId, status, " +
-                        "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM("Network.NetworkParticipant n");
+                        "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM("NetworkParticipant n");
 
                 if (!Strings.isNullOrEmpty(globalId)) {
                     WHERE("n.globalId = #{globalId}");

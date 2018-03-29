@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Map.Entry;
 
 @Singleton
 public class PortPairPersister {
@@ -21,7 +22,12 @@ public class PortPairPersister {
     private final S3WorkspaceService s3WorkspaceService;
     private final OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration;
 
+    private String destinationPrefix;
+    private String bucketName;
+    private int schedulesPerFileLimit;
+
     @Inject
+
     public PortPairPersister(S3WorkspaceService s3WorkspaceService, OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.oceanSchedulesInboundProcessorConfiguration = oceanSchedulesInboundProcessorConfiguration;
@@ -33,25 +39,35 @@ public class PortPairPersister {
 
     public boolean savePortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode) {
         if (portPairSchedulesByScacCode != null) {
-            String bucketName = oceanSchedulesInboundProcessorConfiguration.getS3WorkspaceBucket();
-            String destinationPrefix = oceanSchedulesInboundProcessorConfiguration.getS3PortPairDestinationPrefix();
+            bucketName = oceanSchedulesInboundProcessorConfiguration.getS3WorkspaceBucket();
+            destinationPrefix = oceanSchedulesInboundProcessorConfiguration.getS3PortPairDestinationPrefix();
+            schedulesPerFileLimit = oceanSchedulesInboundProcessorConfiguration.getPortPairSchedulesPerFileLimit();
             List<String> fileNameList = new ArrayList<>();
             try {
                 LocalDate localDate = LocalDate.now();
                 portPairSchedulesByScacCode.entrySet().
                         parallelStream().
                         forEach(entry -> {
-                            try {
-                                String key = entry.getKey();
-                                String content = OBJECT_MAPPER.writeValueAsString(entry.getValue());
-                                String destinationFileName = destinationPrefix + "/" + key + "/" + localDate + "/" + UUID.randomUUID() + ".json";
-                                s3WorkspaceService.putObject(bucketName, destinationFileName, content);
-                                fileNameList.add(destinationFileName);
-                            } catch (JsonProcessingException jsonProcessingException) {
-                                //TODO Log Errors
+                            String key = entry.getKey();
+                            List<PortPairSchedule> portPairSchedules = entry.getValue();
+                            int count = 0;
+                            List<PortPairSchedule> portPairSchedulesPartList = new ArrayList<>();
+                            while (count < portPairSchedules.size()) {
+                                if (count % schedulesPerFileLimit == 0) {
+                                    if (portPairSchedulesPartList.size() > 0) {
+                                        writeToS3(portPairSchedulesPartList, key, localDate, fileNameList);
+                                    }
+                                    portPairSchedulesPartList = new ArrayList<>();
+                                }
+                                portPairSchedulesPartList.add(portPairSchedules.get(count));
+                                count++;
+                            }
+                            if (portPairSchedulesPartList.size() != 0) {
+                                writeToS3(portPairSchedulesPartList, key, localDate, fileNameList);
                             }
                         });
-                if (fileNameList.size() != portPairSchedulesByScacCode.keySet().size()) {
+                int expectedFileCount = calculateExpectedFileCount(portPairSchedulesByScacCode);
+                if (fileNameList.size() != expectedFileCount) {
                     deleteFiles(fileNameList, bucketName);
                     return false;
                 }
@@ -71,5 +87,26 @@ public class PortPairPersister {
                 .forEach(fileName -> {
                     s3WorkspaceService.deleteObject(bucketName, fileName);
                 });
+    }
+
+    private void writeToS3(List<PortPairSchedule> portPairSchedulesPartList, String key, LocalDate localDate, List<String> fileNameList) {
+        try {
+            String content = OBJECT_MAPPER.writeValueAsString(portPairSchedulesPartList);
+            String destinationFileName = destinationPrefix + "/" + key + "/" + localDate + "/" + UUID.randomUUID() + ".json";
+            s3WorkspaceService.putObject(bucketName, destinationFileName, content);
+            fileNameList.add(destinationFileName);
+        } catch (JsonProcessingException jsonProcessingException) {
+            //TODO Log Errors
+        }
+    }
+
+    private int calculateExpectedFileCount(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode) {
+        int expectedFileCount = 0;
+        for (Entry entry : portPairSchedulesByScacCode.entrySet()) {
+            int size = ((List) entry.getValue()).size();
+            int fileCount = (int) Math.ceil((double)size / schedulesPerFileLimit);
+            expectedFileCount += fileCount;
+        }
+        return expectedFileCount;
     }
 }

@@ -34,6 +34,15 @@ public class SubscriptionsService {
         return subscriptionsDao.findOne(id);
     }
 
+    public void deleteSubscriptionById(Integer inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
+        final Subscription subscription = Subscription.builder()
+            .inttraCompanyId(inttraCompanyId)
+            .moduleType(moduleType)
+            .contextCode(contextCode)
+            .build();
+        subscriptionsDao.delete(subscription);
+    }
+
     public List<Subscription> findAllSubscriptions(List<Integer> inttraCompanyIds, ModuleType moduleType, ContextCode contextCode) {
         List<DynamoHashKey<String>> subscriptionIds = inttraCompanyIds
             .stream()

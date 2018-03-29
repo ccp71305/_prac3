@@ -63,7 +63,8 @@ public class ValidationSupportTest {
         Assert.assertEquals(errorsTooShort.size(), 1);
         Assert.assertEquals(
             errorsTooShort.get(0).getKey(), "javax.validation.constraints.Size");
-        Assert.assertTrue(errorsTooShort.get(0).getMessage().contains("between 5 and 10"));
+        Assert.assertEquals(errorsTooShort.get(0).getCode(), "999990");
+        Assert.assertTrue(errorsTooShort.get(0).getMessage().contains("cannot exceed 10"));
 
         TestSize contractTooLong = new TestSize();
         contractTooLong.setSize("abcdefghijk");
@@ -74,7 +75,8 @@ public class ValidationSupportTest {
         Assert.assertNotNull(errorsTooLong);
         Assert.assertEquals(errorsTooLong.size(), 1);
         Assert.assertEquals(errorsTooLong.get(0).getKey(), "javax.validation.constraints.Size");
-        Assert.assertTrue(errorsTooLong.get(0).getMessage().contains("between 5 and 10"));
+        Assert.assertEquals(errorsTooShort.get(0).getCode(), "999990");
+        Assert.assertTrue(errorsTooLong.get(0).getMessage().contains("cannot exceed 10"));
     }
 
     @Test
@@ -131,11 +133,13 @@ public class ValidationSupportTest {
         for (int i = 0, len = errorsInvalid.size(); i < len; i++) {
         	if (errorsInvalid.get(i).getMessage().contains("country")) {
                 Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size");
-                Assert.assertTrue(errorsInvalid.get(i).getMessage().contains("must be between 1 and 70"));
+                Assert.assertEquals(errorsInvalid.get(i).getCode(), "200035"); // country overrides default size code
+                Assert.assertTrue(errorsInvalid.get(i).getMessage().contains("Country Name cannot exceed 70"));
         	}
         	else if (errorsInvalid.get(i).getMessage().contains("city")) {
                 Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size");
-                Assert.assertTrue(errorsInvalid.get(i).getMessage().contains("must be between 1 and 35"));
+                Assert.assertEquals(errorsInvalid.get(i).getCode(), "999990");
+                Assert.assertTrue(errorsInvalid.get(i).getMessage().contains("City cannot exceed 35"));
         	}
         	else {
         		Assert.fail(String.format("Unexpected ValidationError: %s", errorsInvalid.get(i)));
@@ -181,7 +185,7 @@ public class ValidationSupportTest {
         Assert.assertTrue(errorsInvalid.get(0).getMessage().contains("must be no more than 10"));
 
     }
-
+    
     @Data
     @EqualsAndHashCode(callSuper = true)
     private static final class TestNotNull extends TestContract {

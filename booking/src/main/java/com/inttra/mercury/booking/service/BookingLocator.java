@@ -38,8 +38,8 @@ public class BookingLocator {
         	return null;
         }
     }
-    
-    public List<Booking> findByBookerIdAndShipmentId(String submitterId, String shipmentId) throws Exception {
+
+    public List<Booking> findByBookerIdAndShipmentId(String submitterId, String shipmentId) {
 
     	List<Booking> bookings = bookingDetailDao.findBySubmitterIdAndShipmentId(submitterId, shipmentId)
     			.stream()
@@ -53,7 +53,7 @@ public class BookingLocator {
 
     }
 
-    public List<Booking> findByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber) throws Exception {
+    public List<Booking> findByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber) {
 
     	List<Booking> bookings = bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber)
     			.stream()
@@ -62,7 +62,7 @@ public class BookingLocator {
         		.stream()
         		.map(details -> new Booking(details))
         		.collect(Collectors.toList());
-    	
+
     	return bookings;
 
     }
@@ -71,7 +71,7 @@ public class BookingLocator {
      * Gets the booking referenced by the supplied input and resolved carrier/submitter IDs, if
      * present.
      */
-    public Booking getBooking(String carrierId, String bookerId, Contract input) throws Exception {
+    public Booking getBooking(String carrierId, String bookerId, Contract input) {
 
         String inttraReference = input.getInttraReference();
 

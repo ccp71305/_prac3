@@ -9,7 +9,7 @@ public interface ContainerTypeMapper {
 
     @Select("SELECT `Id`, `typeCode`, `groupCode`, `typeCategory`, `description`, `shortDescription`, `oogFlag`, `listHeight`, `height`, " +
             "`listLength`, `length`, `listWidth`, `width`, `spareIndicator`, `nonStandardType`, `displayFlag`, `displayCategory`, `statusCode`, " +
-            "`lastModifiedDate`, `lastModifiedBy` FROM `Network`.`ContainerType`")
+            "`lastModifiedDate`, `lastModifiedBy` FROM `ContainerType`")
     @Results(id="containerTypeResult", value = {
             @Result(column = "Id", property = "id", id = true),
             @Result(column = "typeCode", property = "typeCode"),

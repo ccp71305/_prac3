@@ -10,7 +10,9 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
@@ -73,19 +75,25 @@ public class TransformerService {
         try {
 
             String targetType = SubscriptionHelper.getFormatFromActionType(subscriptionAction.getActionType());
-            MetaData.Builder builder = new MetaData.Builder(rootWorkflowId,
-                rootWorkflowId,
-                rootWorkflowId,
-                s3BucketName,
-                workspaceFileName,
-                componentName,
-                LocalDateTime.now(Clock.systemUTC()))
-                .addProjections(MetaData.Projection.CONTEXT_CODE, contextCode)
-                .addProjections(MetaData.Projection.TARGET_ID, String.valueOf(subscriptionAction.getRefId()))
-                .addProjections(MetaData.Projection.TARGET_TYPE, targetType);
 
-            MetaData metaData = builder.build();
-            String metadataStr = metaData.toJsonString();
+            Map projections = new HashMap<String, String>();
+            projections.put(MetaData.Projection.CONTEXT_CODE, contextCode);
+            projections.put(MetaData.Projection.TARGET_ID, String.valueOf(subscriptionAction.getRefId()));
+            projections.put(MetaData.Projection.TARGET_TYPE, targetType);
+
+
+            MetaData metadata = MetaData.builder()
+                    .messageId(rootWorkflowId)
+                    .rootWorkflowId(rootWorkflowId)
+                    .parentWorkflowId(rootWorkflowId)
+                    .bucket(s3BucketName)
+                    .fileName(workspaceFileName)
+                    .component(componentName)
+                    .timestamp(LocalDateTime.now(Clock.systemUTC()))
+                    .projections(projections)
+                    .build();
+
+            String metadataStr = Json.toJsonString(metadata);
             log.info("Send metadata to SQS.");
             log.info("metadata:" + metadataStr);
             sqsClient.sendMessage(sqsUrl, metadataStr);

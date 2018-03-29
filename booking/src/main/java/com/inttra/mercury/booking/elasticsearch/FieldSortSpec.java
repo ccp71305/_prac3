@@ -1,6 +1,14 @@
 package com.inttra.mercury.booking.elasticsearch;
 
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+
+import io.swagger.converter.ModelConverterContext;
+import io.swagger.models.Model;
+import io.swagger.models.ModelImpl;
+import io.swagger.models.properties.StringProperty;
 
 @JsonSerialize(using = FieldSortSpecSerializer.class)
 public class FieldSortSpec {
@@ -48,5 +56,25 @@ public class FieldSortSpec {
 	public void setSortMode(SortMode sortMode) {
 		this.sortMode = sortMode;
 	}
+	
+	public static final Model getModel(ModelConverterContext context) {
+
+		ModelImpl model = new ModelImpl();
+		model.setName("FieldSortSpec");
+		
+		StringProperty field = new StringProperty();
+		field.setDescription("Name of the field to sort on");
+		model.addProperty("field", field);
+
+		StringProperty sortOrder = new StringProperty();
+		sortOrder.setDescription("Direction of sort");
+		sortOrder.setEnum(Arrays.stream(SortOrder.values()).map(String::valueOf).collect(Collectors.toList()));
+		model.addProperty("sortOrder", sortOrder);
+		
+		return model;
+
+	}
+	
+
 
 }

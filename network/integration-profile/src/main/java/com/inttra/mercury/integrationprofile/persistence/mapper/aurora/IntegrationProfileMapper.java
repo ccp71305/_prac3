@@ -13,7 +13,7 @@ public interface IntegrationProfileMapper {
 
     @Select("SELECT Id, networkParticipantId, name, integrationProtocolCode, status, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
-          "FROM Network.IntegrationProfile WHERE id = #{id}")
+          "FROM IntegrationProfile WHERE id = #{id}")
     @Results(id = "IntegrationProfileResult", value = {
           @Result(property = "integrationProfileId", column = "Id", id = true),
           @Result(property = "networkParticipantId", column = "networkParticipantId"),
@@ -31,7 +31,7 @@ public interface IntegrationProfileMapper {
 
     @Select("SELECT Id, networkParticipantId, name, integrationProtocolCode, status, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
-          "FROM Network.IntegrationProfile")
+          "FROM IntegrationProfile")
     @ResultMap("IntegrationProfileResult")
     List<IntegrationProfile> selectAll();
 
@@ -41,7 +41,7 @@ public interface IntegrationProfileMapper {
 
     @Select("SELECT Id, integrationProfileId, integrationProfileAttrTypeCode, value, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
-          "FROM Network.IntegrationProfileAttribute WHERE integrationProfileId = #{id}")
+          "FROM IntegrationProfileAttribute WHERE integrationProfileId = #{id}")
     @Results(value = {
           @Result(property = "integrationProfileAttributeId", column = "Id", id = true),
           @Result(property = "integrationProfileId", column = "integrationProfileId"),
@@ -54,36 +54,36 @@ public interface IntegrationProfileMapper {
     })
     List<IntegrationProfileAttribute> getIntegrationProfileAttributes(int id);
 
-    @Insert("INSERT INTO `Network`.`IntegrationProfile` " +
+    @Insert("INSERT INTO `IntegrationProfile` " +
           "(`Id`, `networkParticipantId`, `name`, `integrationProtocolCode`, `status`, `createdBy`, `lastModifiedBy`) " +
           "VALUES (null, #{networkParticipantId}, #{name}, #{integrationProtocolCode}, #{status}, " +
           "#{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "integrationProfileId")
     int insert(IntegrationProfile integrationProfile);
 
-    @Insert("INSERT INTO `Network`.`IntegrationProfileAttribute` " +
+    @Insert("INSERT INTO `IntegrationProfileAttribute` " +
           "(`Id`, `integrationProfileId`, `integrationProfileAttrTypeCode`, `value`, `createdBy`, `lastModifiedBy`) " +
           "VALUES (null, #{integrationProfileId}, #{code}, #{value}, #{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "integrationProfileAttributeId")
     int insertIntegrationProfileAttribute(IntegrationProfileAttribute integrationProfileAttribute);
 
-    @Update("UPDATE `Network`.`IntegrationProfile` " +
+    @Update("UPDATE `IntegrationProfile` " +
           "SET `networkParticipantId` = #{networkParticipantId}, `name` = #{name}, `integrationProtocolCode` = #{integrationProtocolCode}, " +
           "`status` = #{status}, `lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy}  " +
           "WHERE `Id` = #{integrationProfileId}")
     int update(IntegrationProfile integrationProfile);
 
-    @Update("UPDATE `Network`.`IntegrationProfileAttribute` " +
+    @Update("UPDATE `IntegrationProfileAttribute` " +
           "SET `integrationProfileId` = #{integrationProfileId}, `integrationProfileAttrTypeCode` = #{code}, " +
           "`value` = #{value}, `lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy}  " +
           "WHERE `Id` = #{integrationProfileAttributeId}")
     int updateIntegrationProfileAttribute(IntegrationProfileAttribute integrationProfileAttribute);
 
-    @Delete("DELETE FROM `Network`.`IntegrationProfile` " +
+    @Delete("DELETE FROM `IntegrationProfile` " +
           "WHERE Id = #{id}")
     int delete(int id);
 
-    @Delete("DELETE FROM `Network`.`IntegrationProfileAttribute` " +
+    @Delete("DELETE FROM `IntegrationProfileAttribute` " +
           "WHERE integrationProfileId = #{id}")
     int deleteIntegrationProfileAttribute(int integrationProfileId);
 

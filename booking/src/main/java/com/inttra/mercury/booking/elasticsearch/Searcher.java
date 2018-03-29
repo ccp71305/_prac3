@@ -61,7 +61,7 @@ public class Searcher {
 		return result;
 	}
 	
-	public SearchResult simpleSearch(InttraPrincipal actor, long from, long size, Optional<Sort> sort, String query) throws Exception {
+	public SearchResult simpleSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort, String query) throws Exception {
 		
 		Optional<CompositeQuery> companyIds = buildCompanyIdQuery(actor);
 		
@@ -80,7 +80,7 @@ public class Searcher {
 					new SimpleQueryString(query, ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
 		}
 
-		sort.ifPresent(x -> q.setSort(x));
+		sort.ifPresent(x -> q.setSort(new Sort(x)));
 		
 		String request = JsonSupport.toJson(q);
 

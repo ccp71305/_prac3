@@ -1,8 +1,10 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.function.Predicate;
 
 /**
@@ -14,13 +16,15 @@ public class FutureDepartureDatePreference implements
 
     private static final String EXPORT_PREFERENCE_NAME = FutureDepartureDatePreference.class.getSimpleName();
     private final Boolean acceptFutureDepartureDate;
-    private final ScheduleExportSummary scheduleExportSummary;
+    private final ScheduleExportRequest scheduleExportRequest;
+    private final List<String> messageLog;
     private final LocalDateTime scheduleProcessingStartTime;
 
     public FutureDepartureDatePreference(ScheduleExportSummary scheduleExportSummary) {
-        this.scheduleExportSummary = scheduleExportSummary;
-        this.acceptFutureDepartureDate = scheduleExportSummary.getAcceptFutureDepartureDate();
-        this.scheduleProcessingStartTime = this.scheduleExportSummary.getScheduleProcessingStartTime();
+        this.scheduleExportRequest = scheduleExportSummary.getScheduleExportRequest();
+        this.messageLog = scheduleExportSummary.getMessageLog();
+        this.acceptFutureDepartureDate = scheduleExportRequest.getAcceptFutureDepartureDate();
+        this.scheduleProcessingStartTime = scheduleExportRequest.getScheduleProcessingStartTime();
     }
 
     @Override
@@ -34,7 +38,7 @@ public class FutureDepartureDatePreference implements
         } else if (scheduleProcessingStartTime != null && scheduleProcessingStartTime.isAfter(schedulePortPair.getDepartureDate())) {
             return true;
         } else {
-            reportFilteredSchedulePortPair(scheduleExportSummary, EXPORT_PREFERENCE_NAME, schedulePortPair.getId());
+            reportFilteredSchedulePortPair(messageLog, EXPORT_PREFERENCE_NAME, schedulePortPair.getId());
             return false;
         }
     }

@@ -19,7 +19,8 @@ import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 import com.inttra.mercury.cam.supply.model.Supply;
-import com.inttra.mercury.cam.supply.persistence.SupplyDao;
+import com.inttra.mercury.cam.supply.model.SupplyBy;
+import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
@@ -29,7 +30,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,8 +37,13 @@ import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.matching;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.inttra.mercury.cam.CarrierServiceResourceStubs.MAERSK_PARTICIPANT_ID;
+import static com.inttra.mercury.cam.CarrierServiceResourceStubs.MAERSK_SERVICE_ID;
+import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.GLOBAL_PARTICIPANT_ID;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static com.inttra.mercury.cam.TestUtil.readFile;
+import static java.util.Arrays.asList;
+import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
@@ -58,14 +63,13 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
     private CustomerService customerService = injector.getInstance(CustomerService.class);
     private ForecastDao forecastDaoMock = injector.getInstance(ForecastDao.class);
     private AllocationDao allocationDaoMock = injector.getInstance(AllocationDao.class);
-    private SupplyDao supplyDaoMock = injector.getInstance(SupplyDao.class);
     private ContractDao contractDaoMock = injector.getInstance(ContractDao.class);
     private BookingNoticeDao bookingNoticeDaoMock = injector.getInstance(BookingNoticeDao.class);
     private BookingNoticeMatcher bookingNoticeMatcher = injector.getInstance(BookingNoticeMatcher.class);
     private WireMockServer networkServicesServer = injector.getInstance(WireMockServer.class);
 
 
-    private List<BookingNotice> buildBookingNotices(String fileName) throws Exception {
+    private List<BookingNotice> buildBookingNotices(String fileName) {
         String request = readFile(fileName, getClass());
         return fromJson(request, new TypeReference<List<BookingNotice>>() {
         });
@@ -74,45 +78,38 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
     private InttraPrincipal buildInttraPrincipal() {
         InttraPrincipal inttraPrincipal = new InttraPrincipal();
         inttraPrincipal.setCompanyId(834286);
-        inttraPrincipal.setNetworkParticipantId(190);
+        inttraPrincipal.setNetworkParticipantId(GLOBAL_PARTICIPANT_ID);
         return inttraPrincipal;
     }
 
     private void setupNetworkParticipants() {
         customerService.addCustomer(Customer.builder()
                 .customerKey("216")
-                .globalManagingParticipantId(190)
+                .globalManagingParticipantId(GLOBAL_PARTICIPANT_ID)
                 .name("RWMC")
                 .alias("RWMC")
                 .address(Address.builder().build())
                 .build());
     }
 
-    private void buildForecast() throws Exception {
+    private void buildForecast() {
         String forecastJson = TestUtil.readFile("functional/forecast.json", getClass());
         List<Forecast> forecastList = new ArrayList<>();
         Forecast forecast = TestUtil.fromJson(forecastJson, Forecast.class);
         forecastList.add(forecast);
         given(forecastDaoMock.findOne("660eac2a-7bc2-4a36-805b-c6cd30bb1d04")).willReturn(Optional.of(forecast));
-        given(forecastDaoMock.findAllocatedForecasts(190, new YearAndWeek(2017, 48), new YearAndWeek(2017, 48))).willReturn(forecastList);
+        given(forecastDaoMock.findAllocatedForecasts(GLOBAL_PARTICIPANT_ID, new YearAndWeek(2017, 48), new YearAndWeek(2017, 48))).willReturn(forecastList);
 
         Allocation allocation = forecast.getAllocations().get(0);
-        allocation.setGlobalParticipantId(190);
+        allocation.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
         given(allocationDaoMock.findOne("660eac2a-7bc2-4a36-805b-c6cd30bb1d04", "A_3f88ee51-ce7a-495d-9eea-182c015b3fcd"))
             .willReturn(Optional.of(forecast.getAllocations().get(0)));
     }
 
-    private void buildSupply() throws Exception {
-        String supplyJson = TestUtil.readFile("functional/supply.json", getClass());
-        Supply supply = TestUtil.fromJson(supplyJson, Supply.class);
-        given(supplyDaoMock.findOne("3f88ee51-ce7a-495d-9eea-182c015b3fcd"))
-                .willReturn(Optional.of(supply));
-    }
-
-    private void buildContract() throws Exception {
+    private void buildContract() {
         String contractJson = TestUtil.readFile("functional/contract.json", getClass());
         Contract contract = TestUtil.fromJson(contractJson, Contract.class);
-        given(contractDaoMock.findByIds(any())).willReturn(Arrays.asList(contract));
+        given(contractDaoMock.findByIds(any())).willReturn(asList(contract));
     }
 
     @Before
@@ -124,16 +121,16 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
                         .withHeader("Content-Type", MediaType.APPLICATION_JSON)).build());
         setupNetworkParticipants();
         buildForecast();
-        buildSupply();
+        supplyDao.save(fromJson(readFile("functional/supply.json", getClass()), Supply.class));
     }
 
     @Test
-    public void shouldMatch_ExtRequest() throws Exception {
+    public void shouldMatch_ExtRequest() {
         //given
         List<BookingNotice> bks = buildBookingNotices("functional/external_request.json");
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
+        bookingNoticeMatcher.match(inttraPrincipal, bks);
 
         //then
         verifyUpdateToBookingNotice();
@@ -151,7 +148,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
+        bookingNoticeMatcher.match(inttraPrincipal, confirms);
 
         //then
         verify(bookingNoticeDaoMock, never()).save(bookingNoticeCaptor.capture());
@@ -169,7 +166,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, declines);
+        bookingNoticeMatcher.match(inttraPrincipal, declines);
 
         //then
         verifyUpdateToAllocation(null, null, 0, 1);
@@ -187,7 +184,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
+        bookingNoticeMatcher.match(inttraPrincipal, bks);
 
         //then
         verifyUpdateToAllocation("C701031169", null, 50, 2);
@@ -206,7 +203,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
+        bookingNoticeMatcher.match(inttraPrincipal, bks);
 
         //then
         verifyUpdateToAllocation(null, null, 0, 2);
@@ -229,7 +226,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
+        bookingNoticeMatcher.match(inttraPrincipal, confirms);
 
         //then
         verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65, 1);
@@ -250,7 +247,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
+        bookingNoticeMatcher.match(inttraPrincipal, confirms);
 
         //then
         verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65, 1);
@@ -267,7 +264,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
+        bookingNoticeMatcher.match(inttraPrincipal, bks);
 
         //then
         verifyUpdateToAllocation("C701031169", "INTTRA_REF", 65, 2);
@@ -287,7 +284,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
+        bookingNoticeMatcher.match(inttraPrincipal, bks);
 
         //then
         verifyUpdateToBookingNotice();
@@ -304,7 +301,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         bks.get(0).getFirstMainCarriage().setEstimatedDepartureDateTimeUTC(LocalDateTime.of(ld, LocalDateTime.now().toLocalTime()));
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, bks);
+        bookingNoticeMatcher.match(inttraPrincipal, bks);
 
         //then
         verify(bookingNoticeDaoMock, never()).save(bookingNoticeCaptor.capture());
@@ -322,7 +319,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
+        bookingNoticeMatcher.match(inttraPrincipal, confirms);
 
         //then
         verify(bookingNoticeDaoMock, never()).save(bookingNoticeCaptor.capture());
@@ -331,7 +328,38 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
     }
 
     @Test
-    public void shouldMatch_BatchofBookingNotices() throws Exception {
+    public void shouldMatchRequestBookingNoticeToSupply() {
+        //given
+        String supplyId = storeMaerskSupply(201748, "SomeContractNumber123", 50)
+                .getUniqueId();
+
+        BookingNotice bookingNotice = fromJson(readFile("functional/booking_notice_matching_supply.json", getClass()), BookingNotice.class);
+
+        //when
+        bookingNoticeMatcher.match(inttraPrincipal, singletonList(bookingNotice));
+
+        //then
+        verify(bookingNoticeDaoMock).save(bookingNoticeCaptor.capture());
+
+        Optional<Supply> actualSupplyOptional = supplyDao.findOne(supplyId);
+        assertThat(actualSupplyOptional).isPresent();
+
+        BookingNotice savedBookingNotice = bookingNoticeCaptor.getValue();
+        Supply savedSupply = actualSupplyOptional.get();
+
+        assertThat(savedBookingNotice.getSupplyId()).isNotNull();
+        assertThat(savedBookingNotice.isMatched()).isEqualTo(true);
+
+        assertThat(savedSupply.getBookings()).hasSize(1);
+        assertThat(savedSupply.getBookings().get(0).getInttraReferenceNumber()).isEqualTo("INTTRA_REF_123");
+        assertThat(savedSupply.getBookings().get(0).getFFReferenceNumber()).isEqualTo("C701031169");
+        assertThat(savedSupply.getBookings().get(0).getBookedTeu()).isEqualTo(50);
+
+        assertThat(savedSupply.getUniqueId()).isEqualTo(bookingNotice.getSupplyId());
+    }
+
+    @Test
+    public void shouldMatch_BatchofBookingNotices() {
         //given
         List<BookingNotice> confirms = buildBookingNotices("functional/batch/external_batch.json");
         //Booking 1
@@ -362,7 +390,7 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         buildContract();
 
         //when
-        bookingNoticeMatcher.matchAllocations(inttraPrincipal, confirms);
+        bookingNoticeMatcher.match(inttraPrincipal, confirms);
 
         //then
         verify(allocationDaoMock, times(4)).updateBookingFields(allocationCaptor.capture());
@@ -391,5 +419,22 @@ public class BookingNoticeMatcherFunctionalTest extends BookingNoticeTestFixture
         verify(bookingNoticeDaoMock, times(1)).save(bookingNoticeCaptor.capture());
         assertThat(bookingNoticeCaptor.getValue().isMatched()).isTrue();
         assertThat(bookingNoticeCaptor.getValue().getAllocationId()).isEqualTo("660eac2a-7bc2-4a36-805b-c6cd30bb1d04|96decaee-316f-4ea8-bf70-ca99290b0d72");
+    }
+
+
+    private Supply storeMaerskSupply(int yearAndWeek, String contractNumber, int teuQuantity) {
+        Supply supply = new Supply();
+        SupplyDetails supplyDetails = SupplyDetails.builder()
+                .supplyBy(SupplyBy.PORT)
+                .contractNumber(contractNumber)
+                .serviceId(MAERSK_SERVICE_ID)
+                .carrierParticipantId(MAERSK_PARTICIPANT_ID)
+                .build();
+
+        supply.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
+        supply.setYearAndWeek(yearAndWeek);
+        supply.setDetails(supplyDetails);
+        supply.setTeuQuantity(teuQuantity);
+        return supplyDao.save(supply);
     }
 }

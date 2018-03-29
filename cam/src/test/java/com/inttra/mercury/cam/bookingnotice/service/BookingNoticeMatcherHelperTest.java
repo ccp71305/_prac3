@@ -36,7 +36,7 @@ public class BookingNoticeMatcherHelperTest {
     private BookingNoticeDao bookingNoticeDao;
 
     @InjectMocks
-    private BookingNoticeMatcherHelper bookingNoticeMatcherHelper;
+    private AllocationMatcher bookingNoticeMatcherHelper;
 
     @Mock
     private InttraPrincipal inttraPrincipal;
@@ -90,7 +90,7 @@ public class BookingNoticeMatcherHelperTest {
 
 
     @Test
-    public void shouldMatchCarrierBookingNumberAndFindINTTRARef() throws UnableToMatchAllocationException {
+    public void shouldMatchCarrierBookingNumberAndFindINTTRARef() {
         //given
         given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
 
@@ -128,7 +128,7 @@ public class BookingNoticeMatcherHelperTest {
     }
 
     @Test
-    public void shouldGetInttraRefUsingCarrierBookingNumberMapping() throws UnableToMatchAllocationException {
+    public void shouldGetInttraRefUsingCarrierBookingNumberMapping() {
         //given
         given(bookingNoticeDao.getBookingNoticesByFreightForwarderRef(any())).willReturn(Arrays.asList(externalConfirmWithCarrierBN));
         given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
@@ -141,7 +141,7 @@ public class BookingNoticeMatcherHelperTest {
     }
 
     @Test
-    public void shouldNotGetInttraRefUsingCarrierBookingNumberMapping() throws UnableToMatchAllocationException {
+    public void shouldNotGetInttraRefUsingCarrierBookingNumberMapping() {
         //given
         given(bookingNoticeDao.getBookingNoticesByFreightForwarderRef(any())).willReturn(Arrays.asList(externalConfirmWithCarrierBN));
         //given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
@@ -154,7 +154,7 @@ public class BookingNoticeMatcherHelperTest {
     }
 
     @Test
-    public void shouldGetFFRefUsingCarrierBookingNumberMapping() throws UnableToMatchAllocationException {
+    public void shouldGetFFRefUsingCarrierBookingNumberMapping() {
         //given
         given(bookingNoticeDao.getBookingNoticesByINTTRARef(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
         given(bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(any())).willReturn(Arrays.asList(externalConfirmWithCarrierBN));
@@ -167,7 +167,7 @@ public class BookingNoticeMatcherHelperTest {
     }
 
     @Test
-    public void shouldNotGetFFRefUsingCarrierBookingNumberMapping() throws UnableToMatchAllocationException {
+    public void shouldNotGetFFRefUsingCarrierBookingNumberMapping() {
         //given
         given(bookingNoticeDao.getBookingNoticesByINTTRARef(any())).willReturn(Arrays.asList(inttraConfirmWithCarrierBN));
 
@@ -180,14 +180,14 @@ public class BookingNoticeMatcherHelperTest {
 
 
     @Test
-    public void shouldNotMatchRequestParamsWithAllocations() throws UnableToMatchAllocationException {
-
+    public void shouldNotMatchRequestParamsWithAllocations() {
         //when
-        Map<String, Allocation> map = bookingNoticeMatcherHelper
-                .matchAllocations(inttraPrincipal, Arrays.asList(externalRequestBookingNotice));
+        Map<String, Optional<Allocation>> map = bookingNoticeMatcherHelper
+                .matchAllocations(Arrays.asList(externalRequestBookingNotice));
 
         //then
-        assertThat(map.size()).isEqualTo(0);
+        assertThat(map.size()).isEqualTo(1);
+        assertThat(map.get(externalRequestBookingNotice.getFreightForwarderReference())).isNotPresent();
     }
 
     @Test
@@ -198,7 +198,7 @@ public class BookingNoticeMatcherHelperTest {
         given(bookingNoticeDao.getBookingNoticesByFreightForwarderRef(any())).willReturn(Arrays.asList(bookingNotice));
 
         //when
-        Map<String, Allocation> map = bookingNoticeMatcherHelper.matchAllocations(inttraPrincipal, Arrays.asList(externalRequestBookingNotice));
+        Map<String, Optional<Allocation>> map = bookingNoticeMatcherHelper.matchAllocations(Arrays.asList(externalRequestBookingNotice));
 
         //then
         assertThat(map.keySet().size()).isEqualTo(0);
@@ -207,14 +207,13 @@ public class BookingNoticeMatcherHelperTest {
     @Test
     public void shouldMatchRequestWithAllocation() {
         //given
-        given(allocationMatchingService.matchAllocationsWithBookingNoticeRequest(any())).willReturn(allocation);
-        given(allocationMatchingService.persist(any(), any())).willReturn(allocation);
+        given(allocationMatchingService.matchAllocationsWithBookingNoticeRequest(any())).willReturn(Optional.of(allocation));
         BookingNotice bookingNotice = new BookingNotice();
         bookingNotice.setAllocationId(null);
         given(bookingNoticeDao.getBookingNoticesByFreightForwarderRef(any())).willReturn(Arrays.asList(bookingNotice));
 
         //when
-        Map<String, Allocation> map = bookingNoticeMatcherHelper.matchAllocations(inttraPrincipal, Arrays.asList(externalRequestBookingNotice));
+        Map<String, Optional<Allocation>> map = bookingNoticeMatcherHelper.matchAllocations(Arrays.asList(externalRequestBookingNotice));
 
         //then
         assertThat(map.keySet().size()).isEqualTo(1);

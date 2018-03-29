@@ -12,7 +12,7 @@ public class ContainerTypeSQLBuilder {
         return new SQL(){{
             SELECT("`Id`, `typeCode`, `groupCode`, `typeCategory`, `description`, `shortDescription`, `oogFlag`, `listHeight`, `height`, " +
                     "`listLength`, `length`, `listWidth`, `width`, `spareIndicator`, `nonStandardType`, `displayFlag`, `displayCategory`, `statusCode`, " +
-                    "`lastModifiedDate`, `lastModifiedBy`" ).FROM ("Network.ContainerType ct");
+                    "`lastModifiedDate`, `lastModifiedBy`" ).FROM ("ContainerType ct");
 
             if (!Strings.isNullOrEmpty(containerType.getTypeCode())) {
                 WHERE("ct.typeCode = #{typeCode}");

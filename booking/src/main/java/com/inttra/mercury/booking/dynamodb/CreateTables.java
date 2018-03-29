@@ -35,12 +35,12 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
     protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
                        BookingConfig bookingConfig) throws Exception {
 
-        AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig);
+        AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig.getDynamoDbConfig());
 
         ProvisionedThroughput pt = new ProvisionedThroughput(bookingConfig.getDynamoDbConfig().getReadCapacityUnits(),
                 bookingConfig.getDynamoDbConfig().getWriteCapacityUnits());
 
-        DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig);
+        DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig.getDynamoDbConfig());
 
         List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class);
 

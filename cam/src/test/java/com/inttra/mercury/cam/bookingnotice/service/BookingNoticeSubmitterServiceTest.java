@@ -75,7 +75,7 @@ public class BookingNoticeSubmitterServiceTest {
         String response = bookingNoticeService.submitBookingNoticesAsync(inttraPrincipal, bookingNotices);
 
         //then
-        verify(bookingNoticeMatcher).matchAllocations(any(), any());
+        verify(bookingNoticeMatcher).match(any(), any());
     }
 
 
@@ -108,13 +108,13 @@ public class BookingNoticeSubmitterServiceTest {
     @Test
     public void shouldRetryOnException() {
         //given
-        willThrow(new RuntimeException()).given(bookingNoticeMatcher).matchAllocations(any(), any());
+        willThrow(new RuntimeException()).given(bookingNoticeMatcher).match(any(), any());
 
         //when
         bookingNoticeService.submitBookingNoticesAsync(null, Collections.emptyList());
 
         //then
-        verify(bookingNoticeMatcher, times(3)).matchAllocations(any(), any());
+        verify(bookingNoticeMatcher, times(3)).match(any(), any());
     }
 
     @Test

@@ -158,7 +158,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(12345, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
 						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12345")));
+						"12345",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertTrue(context1.isActivated(condition));
 
 		ValidationContext context2 = newValidationContextWithMocks(
@@ -166,7 +167,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(12349, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
 						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12349")));
+						"12349",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context2.isActivated(condition));
 
 		ValidationContext context3 = newValidationContextWithMocks();
@@ -184,7 +186,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(12345, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
 						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12345")));
+						"12345",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context1.isActivated(condition));
 
 		ValidationContext context2 = newValidationContextWithMocks(
@@ -192,7 +195,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(12349, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
 						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12349")));
+						"12349",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertTrue(context2.isActivated(condition));
 		
 		ValidationContext context3 = newValidationContextWithMocks();
@@ -210,7 +214,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(12345, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
 						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12345")));
+						"12345",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertTrue(context1.isActivated(condition));
 
 		ValidationContext context2 = newValidationContextWithMocks(
@@ -218,7 +223,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(12349, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
 						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12349")));
+						"12349",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertTrue(context2.isActivated(condition));
 
 		ValidationContext context3 = newValidationContextWithMocks(
@@ -226,7 +232,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(12340, TestSupport.genRandomString("GEO_"), null, 45677, null, null), 
 						new Country(45677, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12340")));
+						"12340",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context3.isActivated(condition));
 
 		ValidationContext context4 = newValidationContextWithMocks();
@@ -288,7 +295,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(12345, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
 						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12345")));
+						"12345",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context1.isActivated(condition));
 
 		ValidationContext context2 = newValidationContextWithMocks(
@@ -296,7 +304,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(12349, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
 						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12349")));
+						"12349",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context2.isActivated(condition));
 
 		ValidationContext context3 = newValidationContextWithMocks(
@@ -304,7 +313,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(12340, TestSupport.genRandomString("GEO_"), null, 45677, null, null), 
 						new Country(45677, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12340")));
+						"12340",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertTrue(context3.isActivated(condition));
 
 		ValidationContext context4 = newValidationContextWithMocks();
@@ -324,7 +334,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
 						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"304030")));
+						"304030",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertTrue(context1.isActivated(conditions));
 
 		ValidationContext context2 = newValidationContextWithMocks(
@@ -332,7 +343,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null), 
 						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"222349")));
+						"222349",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context2.isActivated(conditions));
 
 		ValidationContext context3 = newValidationContextWithMocks(
@@ -340,7 +352,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
 						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"304030")));
+						"304030",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context3.isActivated(conditions));
 
 		ValidationContext context4 = newValidationContextWithMocks(
@@ -348,7 +361,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null), 
 						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"222349")));
+						"222349",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context4.isActivated(conditions));
 
 	}
@@ -365,7 +379,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(222347, TestSupport.genRandomString("GEO_"), null, 1890, null, null), 
 						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"222347")));
+						"222347",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertTrue(context1.isActivated(conditions));
 
 		ValidationContext context2 = newValidationContextWithMocks(
@@ -373,7 +388,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null), 
 						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"222349")));
+						"222349",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context2.isActivated(conditions));
 
 		ValidationContext context3 = newValidationContextWithMocks(
@@ -381,7 +397,8 @@ public class ValidationContextTest {
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
 						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"304030")));
+						"304030",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context3.isActivated(conditions));
 
 	}

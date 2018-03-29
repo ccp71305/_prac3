@@ -14,6 +14,7 @@ import javax.inject.Singleton;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
@@ -55,6 +56,18 @@ public class SubscriptionsResource {
 
         return subscriptionsService.findSubscriptionById(inttraCompanyId, moduleType, contextCode)
             .orElse(null);
+    }
+
+    @DELETE
+    @Timed
+    @Path("/{moduleType}/{inttraCompanyId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void deleteSubscription(
+        @PathParam("moduleType") @NotNull ModuleType moduleType,
+        @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
+        @QueryParam("contextCode") @NotNull ContextCode contextCode) {
+
+        subscriptionsService.deleteSubscriptionById(inttraCompanyId, moduleType, contextCode);
     }
 
     @GET

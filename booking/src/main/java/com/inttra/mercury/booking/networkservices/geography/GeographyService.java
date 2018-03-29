@@ -81,8 +81,9 @@ public class GeographyService {
         // temp hack as the current uri cannot used directly for this method.
         ///network/geography/aliases  --> /network/geography/[locationId]/aliases
         String geoFindAliasUri = geoAliasDefinition.getUri().replace("aliases","");
+        geoFindAliasUri = geoFindAliasUri.endsWith("/") ? geoFindAliasUri : geoFindAliasUri + "/";
         try {
-            final Alias al = client.get(geoFindAliasUri + "/" + String.valueOf(locationId) + "/aliases", params, Alias.class);
+            final Alias al = client.get(geoFindAliasUri + String.valueOf(locationId) + "/aliases", params, Alias.class);
             return Optional.ofNullable(al);
         }
         catch (NotFoundException ex){

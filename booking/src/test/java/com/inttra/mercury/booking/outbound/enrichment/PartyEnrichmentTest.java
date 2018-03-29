@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.enrichment;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -34,8 +35,18 @@ public class PartyEnrichmentTest {
       enrichedAttributes.addTransactionParty(new SimpleParty(PartyRole.Booker,bookerId,null,null));
 
 
-      contract.getTransactionParties().add(OutboundSupport.getTransactionParty(bookerId,PartyRole.Booker));
-      contract.getTransactionParties().add(OutboundSupport.getTransactionParty(carrierId,PartyRole.Carrier));
+      TransactionParty bookerPartyWithOnlyIdentifier = TransactionParty.builder()
+          .partyRole(PartyRole.Booker.toString())
+          .partyINTTRACompanyId(bookerId).build();
+
+      TransactionParty carrierPartyWithMorethanIdentifier = TransactionParty.builder()
+          .partyRole(PartyRole.Carrier.toString())
+          .partyINTTRACompanyId(carrierId)
+          .partyName(TestSupport.genRandomString("PARTYNAME_")).build();
+
+
+      contract.getTransactionParties().add(bookerPartyWithOnlyIdentifier);
+      contract.getTransactionParties().add(carrierPartyWithMorethanIdentifier);
 
       NetworkParticipant carrier = OutboundSupport.getNetworkParticipant(carrierId);
       NetworkParticipant booker = OutboundSupport.getNetworkParticipant(bookerId);
@@ -62,7 +73,15 @@ public class PartyEnrichmentTest {
       Assert.assertEquals(contract.getTransactionParties().size(),2);
       Assert.assertNotNull(contract.getTransactionParties().get(0).getPartyResolvedAlias());
       Assert.assertNotNull(contract.getTransactionParties().get(1).getPartyResolvedAlias());
-
+      Assert.assertNotNull(contract.getTransactionParties().get(0).getPartyName());
+      Assert.assertNotNull(contract.getTransactionParties().get(0).getAddress().getCity());
+      Assert.assertNotNull(contract.getTransactionParties().get(0).getAddress().getCountry());
+      Assert.assertNotNull(contract.getTransactionParties().get(0).getAddress().getPostalCode());
+      Assert.assertNotNull(contract.getTransactionParties().get(0).getAddress().getState());
+      Assert.assertNotNull(contract.getTransactionParties().get(0).getAddress().getStreet01());
+      Assert.assertNotNull(contract.getTransactionParties().get(0).getAddress().getStreet02());
+      Assert.assertNotNull(contract.getTransactionParties().get(0).getAddress().getCountry().getCountryName());
+      Assert.assertNull(contract.getTransactionParties().get(1).getAddress());
 
   }
 }

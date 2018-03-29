@@ -9,7 +9,7 @@ import java.util.List;
 public interface PackageTypeMapper {
 
     @Select("SELECT `Id`, `standardName`, `shortName`, `description`, `edifactCode`, `x12Code`, `xmlCode`, `statusCode`, " +
-            "`lastModifiedDate`, `lastModifiedBy` FROM `Network`.`PackageType`")
+            "`lastModifiedDate`, `lastModifiedBy` FROM `PackageType`")
     @Results(id="PackageTypeResult", value = {
             @Result(column = "Id", property = "id", id = true),
             @Result(column = "standardName", property = "standardName"),

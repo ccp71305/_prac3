@@ -17,7 +17,8 @@
         "teuQuantity": 0,
         "teuAllocated": 0,
         "teuRemaining": 0,
-        "version": 1
+        "version": 1,
+        "teuBooked" : 0.0
       }
     ],
     [
@@ -34,7 +35,8 @@
         "teuQuantity": 0,
         "teuAllocated": 0,
         "teuRemaining": 0,
-        "version": 1
+        "version": 1,
+        "teuBooked" : 0.0
       }
     ]
   ]

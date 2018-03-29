@@ -10,8 +10,12 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateTy
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import java.util.Arrays;
 import java.util.Optional;
 import org.junit.Assert;
 import org.mockito.Mockito;
@@ -24,15 +28,22 @@ public class LocationEnrichmentTest {
   public void testEnrichTransactionLocations() throws Exception {
 
       String locationIdentifierValue = TestSupport.genRandomString("LOCATIONIDENTIFIER_");
+      String locationIdentifierWithOutDetails = TestSupport.genRandomString("LOCATIONIDENTIFIER_");
       BookingRequestContract contract = new BookingRequestContract();
       contract.setBookingState(BookingRequestStateType.BookingRequest);
 
-      Location location = new Location();
-      location.setIdentifierValue(locationIdentifierValue);
-      location.setLocationType(LocationType.PlaceOfDelivery);
+      Location locationWithDetails = new Location();
+      locationWithDetails.setIdentifierValue(locationIdentifierValue);
+      locationWithDetails.setLocationType(LocationType.PlaceOfDelivery);
+      locationWithDetails.setCity(TestSupport.genRandomString("CITY_"));
+
+      Location locationWithOutDetails = Location.builder()
+          .identifierValue(locationIdentifierWithOutDetails)
+          .locationType(LocationType.BookingOffice)
+          .build();
 
 
-      contract.getTransactionLocations().add(location);
+      contract.getTransactionLocations().addAll(Arrays.asList(locationWithDetails,locationWithOutDetails));
 
       int ownerId = 88888;
       NetworkParticipant carrierParticipant = Mockito.mock(NetworkParticipant.class);
@@ -46,12 +57,38 @@ public class LocationEnrichmentTest {
       locationAdditionalInfo.setIdentifierValue(locationIdentifierValue);
       locationAdditionalInfo.setLocationType(LocationType.PlaceOfDelivery);
 
+      Geography geography1 = Geography.builder()
+          .locationId(locationId)
+          .countryId(TestSupport.getRandomNumber())
+          .countryName(TestSupport.genRandomString("COUNTRYNAME_"))
+          .locationName(TestSupport.genRandomString("LOCATION_NAME_"))
+          .subdivisionName(TestSupport.genRandomString("SUBDIVISION_"))
+          .build();
+
+      Country country = Country.builder()
+          .id(TestSupport.getRandomNumber())
+          .identifiers(
+              Arrays.asList(
+                  CountryIdentifier.builder()
+                      .id(TestSupport.getRandomNumber())
+                      .type(CountryIdentifierType.ISOAlpha2)
+                      .value(TestSupport.genRandomString("ISOVALUE_"))
+                      .build()))
+          .build();
+      LocationAdditionalInfo locationAdditionalInfo1 = LocationAdditionalInfo.builder()
+          .locationType(LocationType.BookingOffice)
+          .geography(geography1)
+          .country(country)
+          .identifierValue(locationIdentifierWithOutDetails)
+          .build();
+
       Alias alias =  new Alias();
       alias.setAlias("TestAlias");
       alias.setId(locationId);
       alias.setOwnerId(ownerId);
       EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
       enrichedAttributes.addTransactionLocationInfo(locationAdditionalInfo);
+      enrichedAttributes.addTransactionLocationInfo(locationAdditionalInfo1);
 
       GeographyService geographyService = Mockito.mock(GeographyService.class);
       Mockito.when(geographyService.findAlias(Mockito.eq(locationId),Mockito.eq(ownerId))).thenReturn(Optional.ofNullable(alias));
@@ -59,7 +96,30 @@ public class LocationEnrichmentTest {
       locationEnrichment.enrichTransactionLocations(contract,enrichedAttributes,ownerId);
 
       Assert.assertNotNull(contract.getTransactionLocations());
-      Assert.assertEquals(contract.getTransactionLocations().size(),1);
+      Assert.assertEquals(contract.getTransactionLocations().size(),2);
+
+      // test for LocationResolvedAlias
       Assert.assertNotNull(contract.getTransactionLocations().get(0).getLocationResolvedAlias());
+      Assert.assertNotNull(contract.getTransactionLocations().get(1).getLocationResolvedAlias());
+
+      // Test for Literal Supplementation for header parties.
+      Location locationWithNoSupplementation = contract.getTransactionLocations()
+          .stream()
+          .filter(location ->
+              LocationType.PlaceOfDelivery.equals(location.getLocationType()))
+          .findFirst()
+          .get();
+
+      Location locationWithSupplementation = contract.getTransactionLocations()
+          .stream()
+          .filter(location ->
+              LocationType.BookingOffice.equals(location.getLocationType()))
+          .findFirst()
+          .get();
+
+      Assert.assertNull(locationWithNoSupplementation.getSubdivision());
+      Assert.assertNull(locationWithNoSupplementation.getCountry());
+      Assert.assertNotNull(locationWithSupplementation.getSubdivision());
+      Assert.assertNotNull(locationWithSupplementation.getCountry());
   }
 }

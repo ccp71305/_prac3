@@ -34,16 +34,16 @@ public abstract class BaseParty {
     @Size(min = 1, max = 35)
     private String partyINTTRACompanyId;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35)
     private String partyAlias;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35)
     private String partyName;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35)
     private String dunsNumber;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35)
     private String passThroughCode;
 
     @Valid

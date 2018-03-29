@@ -17,18 +17,18 @@ public interface UserMapper {
 
     @Select("SELECT u.userId, u.login as loginName, u.networkParticipantId, npi.value as companyId, u.firstName, u.surName, " +
             "u.companyName, u.emailAddress, u.primaryPhone, u.lastModifiedDate, u.lastModifiedBy " +
-            "FROM Network.`User` u LEFT OUTER JOIN Identifier npi on npi.networkParticipantId = u.networkParticipantId " +
+            "FROM `User` u LEFT OUTER JOIN Identifier npi on npi.networkParticipantId = u.networkParticipantId " +
             "and npi.type = 'inttraCompanyId' where u.userId = #{userId}")
     User getUserById(int userId);
 
     @Select("SELECT u.userId, u.login as loginName, u.networkParticipantId, npi.value as companyId, u.firstName, u.surName, " +
             "u.companyName, u.emailAddress, u.primaryPhone, u.lastModifiedDate, u.lastModifiedBy " +
-            "FROM Network.`User` u LEFT OUTER JOIN Identifier npi on npi.networkParticipantId = u.networkParticipantId " +
+            "FROM `User` u LEFT OUTER JOIN Identifier npi on npi.networkParticipantId = u.networkParticipantId " +
             "and npi.type = 'inttraCompanyId' where u.login = #{loginName}")
     User getUserByLogin(String loginName);
 
     @Select("SELECT userId, role, effectiveStartDt as effectiveStartDateUtc, effectiveEndDt as effectiveEndDateUtc, lastModifiedBy, lastModifiedDt as lastModifiedDateUtc " +
-            "FROM Network.UserRole where userId = #{userId} and role = #{role}")
+            "FROM UserRole where userId = #{userId} and role = #{role}")
     @Results(id="UserRoleResult", value = {
             @Result(column = "userId", property = "userId"),
             @Result(column = "role", property = "role"),
@@ -40,22 +40,22 @@ public interface UserMapper {
     UserRole getUserRole(int userId, String role);
 
     @Select("SELECT userId, role, effectiveStartDt as effectiveStartDateUtc, effectiveEndDt as effectiveEndDateUtc, lastModifiedBy, lastModifiedDt as lastModifiedDateUtc " +
-            "FROM Network.UserRole where userId = #{userId}")
+            "FROM UserRole where userId = #{userId}")
     @ResultMap("UserRoleResult")
     List<UserRole> getUserRoles(int userId);
 
-    @Insert("INSERT INTO Network.`User` " +
+    @Insert("INSERT INTO `User` " +
             "(userId, login, networkParticipantId, firstName, surName, companyName, emailAddress, primaryPhone) " +
             "VALUES(null, #{loginName}, (Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId}), #{firstName}, #{surName}, #{companyName}, #{emailAddress}, #{primaryPhone})")
     @Options(useGeneratedKeys = true, keyProperty = "userId")
     int addUser(User user);
 
-    @Insert("INSERT INTO Network.UserRole " +
+    @Insert("INSERT INTO UserRole " +
             "(userId, `role`, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt) " +
             "VALUES(#{userId}, #{role}, #{effectiveStartDateUtc}, #{effectiveEndDateUtc}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
     void addUserRole(UserRole userRole);
 
-    @Update("UPDATE Network.`User` " +
+    @Update("UPDATE `User` " +
             "SET login=#{loginName}, networkParticipantId=#{networkParticipantId}, firstName=#{firstName}, surName=#{surName}, " +
             "companyName=#{companyName}, emailAddress=#{emailAddress}, primaryPhone=#{primaryPhone}, lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{lastModifiedBy}" +
             "WHERE userId=#{userId}")

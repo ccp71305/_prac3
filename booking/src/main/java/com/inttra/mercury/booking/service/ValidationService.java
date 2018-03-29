@@ -65,13 +65,12 @@ public class ValidationService {
     this.validationPlanFactory = validationPlanFactory;
   }
 
-  public ValidationContext validate(InttraPrincipal actor, Contract contract) throws Exception {
+  public ValidationContext validate(InttraPrincipal actor, Contract contract) {
     return validate(actor, contract, BookingService.calcDefaultChannel(actor));
   }
 
   // TODO break this up so there isn't one path for all request types.
-  public ValidationContext validate(InttraPrincipal actor, Contract contract, Channel channel)
-      throws Exception {
+  public ValidationContext validate(InttraPrincipal actor, Contract contract, Channel channel) {
     log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
     ValidationContext context = buildValidationContext(actor, contract, channel);
 
@@ -90,8 +89,7 @@ public class ValidationService {
   }
 
   public ValidationContext buildValidationContext(
-      final InttraPrincipal actor, final Contract contract, final Channel channel)
-      throws Exception {
+      final InttraPrincipal actor, final Contract contract, final Channel channel) {
     // Party P would like to take action A on booking B with input I
     final BookingState action = contract.getBookingStateValue();
     if (action == null) {

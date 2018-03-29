@@ -18,6 +18,7 @@ import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.RatedWeeklyQuantity;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
@@ -115,7 +116,11 @@ public class ExcelRowToSupplyMapper {
     }
 
     private void setCarrierService(SupplyDetails details, Integer portLocationId, SupplyExcelRow supplyExcelRow, List<ErrorString> errors) {
-        List<CarrierService> carrierServices = carrierServiceServiceClient.findServicesBy(details.getCarrierParticipantId(), null, null, null, supplyExcelRow.getCarrierServiceName());
+        String carrierServiceName = supplyExcelRow.getCarrierServiceName();
+        if (StringUtils.isBlank(carrierServiceName)) {
+            errors.add(wrap(INVALID_CARRIER_SERVICE, supplyExcelRow.getCarrierScac()));
+        }
+        List<CarrierService> carrierServices = carrierServiceServiceClient.findServicesBy(details.getCarrierParticipantId(), null, null, null, carrierServiceName);
         if (!carrierServices.isEmpty()) {
             CarrierService service = carrierServices.get(0);
             details.setServiceId(service.getId());

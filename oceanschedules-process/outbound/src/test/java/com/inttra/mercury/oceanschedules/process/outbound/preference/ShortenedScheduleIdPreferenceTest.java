@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
 import junit.framework.Assert;
 import org.junit.Test;
@@ -30,7 +31,8 @@ public class ShortenedScheduleIdPreferenceTest {
     @Test(expected = NullPointerException.class)
     public void testGetExportPreferenceFilterNullAcceptNullPortPair() {
         System.out.println("testGetExportPreferenceFilterNullAcceptNullPortPair");
-        ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(new ScheduleExportSummary());
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(new ScheduleExportSummary(scheduleExportRequest));
         boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(null);
         Assert.assertTrue(result);
     }
@@ -42,7 +44,8 @@ public class ShortenedScheduleIdPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterNullAcceptShortenedScheduleId() {
         System.out.println("testGetExportPreferenceFilterNullAcceptShortenedScheduleId");
-        ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(new ScheduleExportSummary());
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(new ScheduleExportSummary(scheduleExportRequest));
         boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(new SchedulePortPair());
         Assert.assertTrue(result);
     }
@@ -54,8 +57,9 @@ public class ShortenedScheduleIdPreferenceTest {
     @Test(expected = NullPointerException.class)
     public void testGetExportPreferenceFilterAcceptFalseNullPortPair() {
         System.out.println("testGetExportPreferenceFilterAcceptFalseNullPortPair");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptOnlyShortenedScheduleIds(false);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(false);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
         boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(null);
         Assert.assertTrue(result);
@@ -68,8 +72,9 @@ public class ShortenedScheduleIdPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterAcceptFalseShortenedScheduleId() {
         System.out.println("testGetExportPreferenceFilterAcceptFalseShortenedScheduleId");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptOnlyShortenedScheduleIds(false);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(false);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setShortenedId("abcd1234");
@@ -84,8 +89,9 @@ public class ShortenedScheduleIdPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterAcceptFalseNullShortenedScheduleId() {
         System.out.println("testGetExportPreferenceFilterAcceptFalseNullShortenedScheduleId");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptOnlyShortenedScheduleIds(false);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(false);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setShortenedId("abcd1234");
@@ -100,8 +106,9 @@ public class ShortenedScheduleIdPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterAcceptTrueShortenedScheduleId() {
         System.out.println("testGetExportPreferenceFilterAcceptTrueShortenedScheduleId");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptOnlyShortenedScheduleIds(true);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(true);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setShortenedId("abcd1234");
@@ -116,8 +123,9 @@ public class ShortenedScheduleIdPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterAcceptTrueNullShortenedScheduleId() {
         System.out.println("testGetExportPreferenceFilterAcceptTrueNullShortenedScheduleId");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptOnlyShortenedScheduleIds(true);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(true);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
         boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(new SchedulePortPair());
         Assert.assertFalse(result);
@@ -130,8 +138,9 @@ public class ShortenedScheduleIdPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterAcceptTrueShortenedScheduleIdGreater17Char() {
         System.out.println("testGetExportPreferenceFilterAcceptTrueNullShortenedScheduleIdGreater17Char");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptOnlyShortenedScheduleIds(true);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(true);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setShortenedId("abcd1234abcd123456");
@@ -146,8 +155,9 @@ public class ShortenedScheduleIdPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterAcceptTrueShortenedScheduleIdEquals17Char() {
         System.out.println("testGetExportPreferenceFilterAcceptTrueNullShortenedScheduleIdEquals17Char");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptOnlyShortenedScheduleIds(true);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(true);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setShortenedId("abcd1234abcd12345");
@@ -162,8 +172,9 @@ public class ShortenedScheduleIdPreferenceTest {
     @Test()
     public void testGetExportPreferenceFilterAcceptTrueShortenedScheduleIdLessThan17Char() {
         System.out.println("testGetExportPreferenceFilterAcceptTrueNullShortenedScheduleIdLessThan17Char");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptOnlyShortenedScheduleIds(true);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(true);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setShortenedId("abcd1234abcd12345");

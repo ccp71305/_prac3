@@ -67,7 +67,7 @@
                 var tokenUrl = '';
                 // if hostname is cam.alpha.inttra.com
                 if (window.location.hostname.indexOf('-') == -1) {
-                    var tokenFullUrl = "{0}//mercury-api.{1}/auth/token" + "?sessionToken=" + res.session.token;
+                    var tokenFullUrl = "{0}//api.{1}/auth/token" + "?sessionToken=" + res.session.token;
                     var hostArr = window.location.hostname.split('.');
                     hostArr.shift();
                     var domainUrl = hostArr.join('.');

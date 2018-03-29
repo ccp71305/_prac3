@@ -31,7 +31,8 @@ public class TestUtil {
         JSON_MAPPER.setSerializationInclusion(JsonInclude.Include.NON_NULL);
     }
 
-    public static String readFile(String fileName, Class clz) throws IOException {
+    @SneakyThrows(IOException.class)
+    public static String readFile(String fileName, Class clz) {
         return prettify(Resources.toString(clz.getResource(fileName), Charsets.UTF_8));
     }
 

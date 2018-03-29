@@ -85,7 +85,7 @@ public class BookingService {
         return a;
     }
 
-    public BookingView getBooking(InttraPrincipal actor, String inttraReference) throws Exception {
+    public BookingView getBooking(InttraPrincipal actor, String inttraReference) {
         Booking booking = bookingLocator.findByBookingId(inttraReference);
         if (booking != null) {
             return new BookingView(booking, bookingDetailDao.findByBookingId(inttraReference));
@@ -94,15 +94,8 @@ public class BookingService {
         }
     }
 
-    BookingDetail newBookingDetail(
-            Contract contract,
-            ValidationContext context,
-            BookingState to,
-            String bookingId,
-            Date expiresOn,
-            Audit a,
-            Channel channel)
-            throws Exception {
+    BookingDetail newBookingDetail(Contract contract, ValidationContext context, BookingState to, String bookingId,
+                                   Date expiresOn, Audit a, Channel channel) {
 
     	if (channel == null) {
     		throw new IllegalArgumentException("Must specify channel when adding booking detail");
@@ -146,8 +139,7 @@ public class BookingService {
         return detail;
     }
 
-    BookingResult create(Contract contract, ValidationContext context, BookingState to, Channel channel)
-            throws Exception {
+    BookingResult create(Contract contract, ValidationContext context, BookingState to, Channel channel) {
     	
     	log.debug("Creating booking in state {}", to);
         
@@ -155,8 +147,7 @@ public class BookingService {
 
         Audit a = newAudit(context.getActor(), now);
 
-        BookingDetail detail =
-                newBookingDetail(contract, context, to, calcBookingId(), calcExpiresOn(now), a, channel);
+        BookingDetail detail = newBookingDetail(contract, context, to, calcBookingId(), calcExpiresOn(now), a, channel);
 
         Booking booking = new Booking(detail);
 
@@ -167,8 +158,7 @@ public class BookingService {
         return new BookingResult(booking, detail);
     }
 
-    BookingResult update(Contract contract, ValidationContext context, BookingState to, Channel channel)
-            throws Exception {
+    BookingResult update(Contract contract, ValidationContext context, BookingState to, Channel channel) {
 
         OffsetDateTime now = OffsetDateTime.now();
 
@@ -198,12 +188,11 @@ public class BookingService {
         }
     }
 
-    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract) throws Exception {
+    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract) {
     	return confirm(actor, contract, calcDefaultChannel(actor));
     }
     
-    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel)
-            throws Exception {
+    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         if (context.hasValidationError()) {
@@ -221,13 +210,11 @@ public class BookingService {
         }
     }
 
-    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract)
-            throws Exception {
+    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract) {
     	return pending(actor, contract, calcDefaultChannel(actor));
     }
     
-    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel)
-            throws Exception {
+    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         if (context.hasValidationError()) {
@@ -275,13 +262,11 @@ public class BookingService {
         }
     }
     
-    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract)
-            throws Exception {
+    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract) {
     	return amend(actor, contract, calcDefaultChannel(actor));
     }
 
-    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel)
-            throws Exception {
+    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel) {
         ValidationContext context = validationService.validate(actor, contract, channel);
 
         if (context.hasValidationError()) {
@@ -296,14 +281,12 @@ public class BookingService {
         initiateOutbound(contract,context,bookingResult);
         return bookingResult;
     }
-    
-    public BookingResult cancel(InttraPrincipal actor, CancelMessage contract)
-            throws Exception {
+
+    public BookingResult cancel(InttraPrincipal actor, CancelMessage contract) {
     	return cancel(actor, contract, calcDefaultChannel(actor));
     }
 
-    public BookingResult cancel(InttraPrincipal actor, CancelMessage contract, Channel channel)
-            throws Exception {
+    public BookingResult cancel(InttraPrincipal actor, CancelMessage contract, Channel channel) {
         ValidationContext context = validationService.validate(actor, contract, channel);
 
         if (context.hasValidationError()) {
@@ -326,13 +309,11 @@ public class BookingService {
         }
     }
     
-    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract)
-            throws Exception {
+    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract) {
     	return replace(actor, contract, calcDefaultChannel(actor));
     }
 
-    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel)
-            throws Exception {
+    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         if (context.hasValidationError()) {
@@ -350,12 +331,11 @@ public class BookingService {
         }
     }
     
-    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract) throws Exception {
+    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract) {
     	return request(actor, contract, calcDefaultChannel(actor));
     }
     
-    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel)
-            throws Exception {
+    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel) {
         final ValidationContext context = validationService.validate(actor, contract, channel);
 
         if (context.hasValidationError()) {

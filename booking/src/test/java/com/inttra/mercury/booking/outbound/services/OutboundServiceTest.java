@@ -158,7 +158,7 @@ public class OutboundServiceTest {
     public void testProcessBookingOutbound() throws Exception {
 
         OutboundService outboundService =
-            new OutboundService(enrichmentService, subscriptionProvider, transformerService, networkParticipantService, bookingConfig);
+            new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService);
         outboundService.process(bookingRequestContract, enrichedAttributes);
 
         Assert.assertNotNull(bookingRequestContract);

@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
 import java.time.LocalDateTime;
 import mockit.integration.junit4.JMockit;
@@ -35,8 +36,9 @@ public class FutureDepartureDatePreferenceTest {
     @Test
     public void testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptNull() {
         System.out.println("testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptNull");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptFutureDepartureDate(null);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptFutureDepartureDate(null);
         FutureDepartureDatePreference futureDepartureDatePreference =
                 new FutureDepartureDatePreference(scheduleExportSummary);
         boolean result = futureDepartureDatePreference.getExportPreferenceFilter().test(null);
@@ -50,8 +52,9 @@ public class FutureDepartureDatePreferenceTest {
     @Test
     public void testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptTrue() {
         System.out.println("testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptTrue");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptFutureDepartureDate(true);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptFutureDepartureDate(true);
         FutureDepartureDatePreference futureDepartureDatePreference =
                 new FutureDepartureDatePreference(scheduleExportSummary);
         boolean result = futureDepartureDatePreference.getExportPreferenceFilter().test(null);
@@ -65,8 +68,9 @@ public class FutureDepartureDatePreferenceTest {
     @Test(expected = NullPointerException.class)
     public void testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptFalse() {
         System.out.println("testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptFalse");
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptFutureDepartureDate(false);
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptFutureDepartureDate(false);
         FutureDepartureDatePreference futureDepartureDatePreference =
                 new FutureDepartureDatePreference(scheduleExportSummary);
         futureDepartureDatePreference.getExportPreferenceFilter().test(null);
@@ -79,10 +83,11 @@ public class FutureDepartureDatePreferenceTest {
     @Test
     public void testGetExportPreferenceFilterAcceptTruePastDepartureDate() {
         System.out.println("testGetExportPreferenceFilterAcceptTruePastDepartureDate");
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptFutureDepartureDate(true);
-        scheduleExportSummary.setScheduleProcessingStartTime(currentTime);
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptFutureDepartureDate(true);
+        scheduleExportRequest.setScheduleProcessingStartTime(currentTime);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setDepartureDate(currentTime.minusHours(1));
@@ -100,10 +105,11 @@ public class FutureDepartureDatePreferenceTest {
     @Test
     public void testGetExportPreferenceFilterAcceptFalsePastDepartureDate() {
         System.out.println("testGetExportPreferenceFilterAcceptFalsePastDepartureDate");
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptFutureDepartureDate(false);
-        scheduleExportSummary.setScheduleProcessingStartTime(currentTime);
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptFutureDepartureDate(false);
+        scheduleExportRequest.setScheduleProcessingStartTime(currentTime);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setDepartureDate(currentTime.minusHours(1));
@@ -121,10 +127,11 @@ public class FutureDepartureDatePreferenceTest {
     @Test
     public void testGetExportPreferenceFilterAcceptTrueFutureDepartureDate() {
         System.out.println("testGetExportPreferenceFilterAcceptTruePastDepartureDate");
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptFutureDepartureDate(true);
-        scheduleExportSummary.setScheduleProcessingStartTime(currentTime);
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptFutureDepartureDate(true);
+        scheduleExportRequest.setScheduleProcessingStartTime(currentTime);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setDepartureDate(currentTime.plusHours(1));
@@ -142,10 +149,11 @@ public class FutureDepartureDatePreferenceTest {
     @Test
     public void testGetExportPreferenceFilterAcceptFalseFutureDepartureDate() {
         System.out.println("testGetExportPreferenceFilterAcceptFalsePastDepartureDate");
+        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         LocalDateTime currentTime = LocalDateTime.now();
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary();
-        scheduleExportSummary.setAcceptFutureDepartureDate(false);
-        scheduleExportSummary.setScheduleProcessingStartTime(currentTime);
+        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        scheduleExportRequest.setAcceptFutureDepartureDate(false);
+        scheduleExportRequest.setScheduleProcessingStartTime(currentTime);
 
         SchedulePortPair schedulePortPair = new SchedulePortPair();
         schedulePortPair.setDepartureDate(currentTime.plusHours(1));

@@ -10,8 +10,8 @@ import java.util.List;
 
 public interface EntitlementsMapper {
 
-    @Select("select e.networkParticipantId, e.module, m.rootPath, e.effectiveStartDt, e.effectiveEndDt from Network.Entitlement e " +
-            "LEFT JOIN Network.Module m ON m.code = e.module " +
+    @Select("select e.networkParticipantId, e.module, m.rootPath, e.effectiveStartDt, e.effectiveEndDt from Entitlement e " +
+            "LEFT JOIN Module m ON m.code = e.module " +
             "WHERE networkParticipantId in (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) as id from NetworkParticipant n where Id=#{id})")
     @Results(id="EntitlementResult", value = {
             @Result(column = "networkParticipantId", property = "networkParticipantId"),
@@ -22,8 +22,8 @@ public interface EntitlementsMapper {
     })
     List<Entitlement> getEntitlements(int networkParticipantId);
 
-    @Select("select e.networkParticipantId, e.module, m.rootPath, e.effectiveStartDt, e.effectiveEndDt from Network.Entitlement e " +
-            "LEFT JOIN Network.Module m ON m.code = e.module " +
+    @Select("select e.networkParticipantId, e.module, m.rootPath, e.effectiveStartDt, e.effectiveEndDt from Entitlement e " +
+            "LEFT JOIN Module m ON m.code = e.module " +
             "WHERE networkParticipantId in (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) as id from NetworkParticipant n " +
             "where Id in (select networkParticipantId from Identifier where value =  #{inttraCompanyId}))")
     @ResultMap("EntitlementResult")

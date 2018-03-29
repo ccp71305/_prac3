@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import com.inttra.mercury.booking.util.Json;
+import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
@@ -16,12 +17,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-@JsonDeserialize(builder = MetaData.Builder.class)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Getter
 @EqualsAndHashCode
 @ToString
+@Builder
 public final class MetaData implements WorkflowAware {
 
     public static final String EXIT_STATUS_SUCCESS = "success";
@@ -38,27 +39,6 @@ public final class MetaData implements WorkflowAware {
     @JsonFormat(pattern = Json.DEFAULT_DATE_TIME_PATTERN)
     private final LocalDateTime timestamp;
     private Map<String, String> projections = new HashMap<>();
-
-    private MetaData(Builder builder) {
-        messageId = builder.messageId;
-        workflowId = builder.workflowId;
-        rootWorkflowId = builder.rootWorkflowId;
-        parentWorkflowId = builder.parentWorkflowId;
-        bucket = builder.bucket;
-        fileName = builder.fileName;
-        component = builder.component;
-        exitStatus = builder.exitStatus;
-        timestamp = builder.timestamp;
-        projections = builder.projections;
-    }
-
-    public static MetaData parseJson(String jsonString) {
-        return Json.fromJsonString(jsonString, MetaData.class);
-    }
-
-    public String toJsonString() {
-        return Json.toJsonString(this);
-    }
 
     @JsonIgnore
     public String getTimestampAsString() {
@@ -89,111 +69,6 @@ public final class MetaData implements WorkflowAware {
         public static final String DISPATCHER_RECEIVED_TIME = "dispatcherStartRunTime";
         public static final String S3_EVENT_CREATED_TIME = "s3EventCreationTime";
 
-    }
-
-    @JsonPOJOBuilder(buildMethodName = "build", withPrefix = "set")
-    public final static class Builder {
-
-        private String messageId;
-        private String workflowId;
-        private String parentWorkflowId;
-        private String rootWorkflowId;
-        private String bucket;
-        private String fileName;
-        private String component;
-        private LocalDateTime timestamp;
-        private String exitStatus;
-        private Map<String, String> projections = new HashMap<>();
-
-        protected Builder() {
-
-        }
-
-        public Builder(String workflowId, String parentWorkflowId,
-                       String rootWorkflowId, String bucket,
-                       String fileName, String component, LocalDateTime timestamp) {
-            messageId = UUID.randomUUID().toString();
-
-            this.workflowId = workflowId;
-            this.parentWorkflowId = parentWorkflowId;
-            this.rootWorkflowId = rootWorkflowId;
-            this.bucket = bucket;
-            this.fileName = fileName;
-            this.component = component;
-            this.timestamp = timestamp;
-        }
-
-        public Builder(MetaData metaData) {
-            this.messageId = metaData.getMessageId();
-            this.workflowId = metaData.getWorkflowId();
-            this.parentWorkflowId = metaData.getParentWorkflowId();
-            this.rootWorkflowId = metaData.getRootWorkflowId();
-            this.bucket = metaData.getBucket();
-            this.fileName = metaData.getFileName();
-            this.component = metaData.getComponent();
-            this.exitStatus = metaData.getExitStatus();
-            this.timestamp = metaData.getTimestamp();
-            this.projections = metaData.getProjections();
-        }
-
-        public Builder setMessageId(String messageId) {
-            this.messageId = messageId;
-            return this;
-        }
-
-        public Builder setWorkflowId(String workflowId) {
-            this.workflowId = workflowId;
-            return this;
-        }
-
-        public Builder setParentWorkflowId(String parentWorkflowId) {
-            this.parentWorkflowId = parentWorkflowId;
-            return this;
-        }
-
-        public Builder setRootWorkflowId(String rootWorkflowId) {
-            this.rootWorkflowId = rootWorkflowId;
-            return this;
-        }
-
-        public Builder setBucket(String bucket) {
-            this.bucket = bucket;
-            return this;
-        }
-
-        public Builder setFileName(String fileName) {
-            this.fileName = fileName;
-            return this;
-        }
-
-        public Builder setComponent(String component) {
-            this.component = component;
-            return this;
-        }
-
-        public Builder setTimestamp(LocalDateTime timestamp) {
-            this.timestamp = timestamp;
-            return this;
-        }
-
-        public Builder setExitStatus(String val) {
-            this.exitStatus = val;
-            return this;
-        }
-
-        public Builder setProjections(Map<String, String> map) {
-            this.projections.putAll(map);
-            return this;
-        }
-
-        public Builder addProjections(String key, String value) {
-            this.projections.put(key, value);
-            return this;
-        }
-
-        public MetaData build() {
-            return new MetaData(this);
-        }
     }
 }
 
