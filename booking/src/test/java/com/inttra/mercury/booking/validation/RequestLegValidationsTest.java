@@ -286,7 +286,7 @@ public class RequestLegValidationsTest {
       List<BRLeg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
       bookingRequestContract.setTransportLegs(brLegs);
-      validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,null,"666666",null);
+      validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,null,"666666",null,"IN");
       List<ValidationError> errors =
               validations.executeRequestLegRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -294,7 +294,7 @@ public class RequestLegValidationsTest {
                 .filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215047))
                 .collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,802441,"666666",null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,802441,"666666",null,"IN");
         errors =
                 validations.executeRequestLegRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -313,7 +313,7 @@ public class RequestLegValidationsTest {
       List<BRLeg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
       bookingRequestContract.setTransportLegs(brLegs);
-      validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,null,"666666",null);
+      validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,null,"666666",null,"IN");
       List<ValidationError> errors =
               validations.executeRequestLegRules(bookingRequestContract,validationContext);
       Assert.assertNotNull(errors);
@@ -321,7 +321,7 @@ public class RequestLegValidationsTest {
               .filter(p -> p.getCode().equals(RequestLegValidations.ERROR_221028))
               .collect(Collectors.toList());
       Assert.assertEquals(errors.size(), 1);
-      validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,802441,"666666",null);
+      validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,802441,"666666",null,"IN");
       errors =
               validations.executeRequestLegRules(bookingRequestContract,validationContext);
       Assert.assertNotNull(errors);
@@ -345,7 +345,7 @@ public class RequestLegValidationsTest {
       brLegs.add(brLeg);
         bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
         bookingRequestContract.setTransportLegs(brLegs);
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfLoad,null,"666666",null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfLoad,null,"666666",null,"IN");
         List<ValidationError> errors =
                 validations.executeRequestLegRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -358,7 +358,7 @@ public class RequestLegValidationsTest {
                 .filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215050))
                 .collect(Collectors.toList());
         Assert.assertEquals(errors2.size(), 1);
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,"666666",18);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,"666666",18,"IN");
         errors =
                 validations.executeRequestLegRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);

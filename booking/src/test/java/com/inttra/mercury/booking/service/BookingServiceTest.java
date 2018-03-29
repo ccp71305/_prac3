@@ -678,7 +678,7 @@ public class BookingServiceTest {
         Mockito.verifyNoMoreInteractions(bookingDetailDao, bookingEventRelay);
     }
 
-    public ValidationContext getContext(BookingState expectedState,LocationType locationType,Integer locationId,String locationIdentifier,Integer countryId) throws Exception {
+    public ValidationContext getContext(BookingState expectedState,LocationType locationType,Integer locationId,String locationIdentifier,Integer countryId, String countryIdentifier) throws Exception {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
@@ -740,8 +740,8 @@ public class BookingServiceTest {
         Country country = new Country();
         country.setIdentifiers(new ArrayList<>());
         country.setId(countryId);
-        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(locationType, geography,country,locationIdentifier,TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
-        LocationAdditionalInfo tranLocation2 = new LocationAdditionalInfo(LocationType.PlaceOfReceipt, geography,country,locationIdentifier,TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(locationType, geography,country,locationIdentifier,countryIdentifier);
+        LocationAdditionalInfo tranLocation2 = new LocationAdditionalInfo(LocationType.PlaceOfReceipt, geography,country,locationIdentifier,countryIdentifier);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1,tranLocation2));
         return validationService.buildValidationContext(actor, input);
     }

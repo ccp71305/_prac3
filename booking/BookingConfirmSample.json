@@ -1,0 +1,516 @@
+{
+  "bookingState" : "BookingPending",
+  "senderID" : "SENDERID_u87cder",
+  "payloadID" : "PAYLOADID_cBUfR02O",
+  "messageDate" : {
+    "dateValue" : "20180328",
+    "dateFormat" : "CCYYMMDD"
+  },
+  "creationDate" : {
+    "dateValue" : "20180328",
+    "dateFormat" : "CCYYMMDDHHMM"
+  },
+  "inttraReference" : "INTTRAREFERENCE_GE2ubSL4",
+  "bookingResponseType" : "Accepted",
+  "carrierReferenceNumber" : "CARRIERREFERENCENUMBER_8Xt9he6si",
+  "shipmentId" : "SHIPMENTID_gWyGDIi5",
+  "siDueDate" : {
+    "dateValue" : "20180328",
+    "dateFormat" : "CCYYMMDD"
+  },
+  "transactionContact" : {
+    "name" : "NAME_c2h0P",
+    "contactType" : "AlternateContact",
+    "phones" : [ "_l8wxb", "_EdIPp" ],
+    "faxes" : [ "_iz9rvfj", "_670Cu9I" ],
+    "emails" : [ "_6xTMZBoU7", "_sspsadBA" ]
+  },
+  "cargoHazardousIndicator" : null,
+  "cargoControlledEnvironmentIndicator" : null,
+  "cargoEnvironmentalPollutantIndicator" : null,
+  "cargoOutofGaugeIndicator" : null,
+  "moveType" : "DoorToDoor",
+  "pendingReason" : "HazardousCommodityVerification",
+  "pendingDescription" : "PENDINGDESCRIPTION_aPPZ68",
+  "complianceDetails" : {
+    "filer" : "Carrier",
+    "filerID" : "FILERID_TbzAl8W"
+  },
+  "generalComments" : [ "_0regk0l", "_5uXwvFJ" ],
+  "carrierCommoditySummary" : [ "_BVV9d0Y", "_Bpir0txMq" ],
+  "carrierHazardousSummary" : [ "_rVHKUPphf", "_71hK6O" ],
+  "vesselRateOfExchange" : [ "_9Ej7qTto0", "_9TiipwJxC" ],
+  "carrierTermsAndConditions" : [ "_ZZmbphE", "_jI0kFG9Sb" ],
+  "carrierReasonForChange" : [ "_6bCPKVu", "_bA5q5uW65" ],
+  "transactionLocations" : [ {
+    "locationType" : null,
+    "locationDate" : null,
+    "identifierType" : null,
+    "identifierValue" : null,
+    "city" : null,
+    "subdivision" : null,
+    "country" : null,
+    "locationSystemLiteral" : null,
+    "locationResolvedAlias" : null
+  }, {
+    "locationType" : null,
+    "locationDate" : null,
+    "identifierType" : null,
+    "identifierValue" : null,
+    "city" : null,
+    "subdivision" : null,
+    "country" : null,
+    "locationSystemLiteral" : null,
+    "locationResolvedAlias" : null
+  } ],
+  "acknowledgedCharges" : [ {
+    "chargeType" : "AllCharges",
+    "chargeNote" : "CHARGENOTE_R9SsN"
+  }, {
+    "chargeType" : "OriginTerminalHandling",
+    "chargeNote" : "CHARGENOTE_4lQGSA"
+  } ],
+  "references" : [ {
+    "referenceType" : "REFERENCETYPE_R25vw1rk",
+    "referenceValue" : "REFERENCEVALUE_9e3dJ",
+    "dateFormat" : "CCYYMMDDHHMM",
+    "issueDate" : "ISSUEDATE_SZe0e0i",
+    "expiryDate" : "EXPIRYDATE_VAxtK1"
+  }, {
+    "referenceType" : "REFERENCETYPE_oG2bRcDH",
+    "referenceValue" : "REFERENCEVALUE_BsNoyQnVF",
+    "dateFormat" : "CCYYMMDD",
+    "issueDate" : "ISSUEDATE_PMnz6Xv4",
+    "expiryDate" : "EXPIRYDATE_RMIRMXYLT"
+  } ],
+  "parties" : [ {
+    "partyRole" : "PARTYROLE_fHo57XTg",
+    "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_s84lwJ",
+    "partyAlias" : "PARTYALIAS_MFrhXnin5",
+    "partyName" : "PARTYNAME_FXj1i",
+    "dunsNumber" : "DUNSNUMBER_q4Yix2Yk",
+    "passThroughCode" : "PASSTHROUGHCODE_0cmcFeWc",
+    "address" : {
+      "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_EShC65",
+      "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_mdeiYudcp",
+      "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_8CF4dIU",
+      "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_NkYJTEJ9l",
+      "street01" : "STREET01_FNHdt",
+      "street02" : "STREET02_ePle9",
+      "city" : "CITY_XZttEI3kA",
+      "state" : "STATE_tAxRVgH",
+      "postalCode" : "POSTALCODE_cSnZz35",
+      "country" : {
+        "countryCodeType" : null,
+        "countryCodeValue" : null,
+        "countryName" : null
+      }
+    },
+    "contacts" : [ {
+      "name" : "NAME_veD5IX",
+      "contactType" : "NotificationContact",
+      "phones" : [ "_xvEENc", "_sCdNQ" ],
+      "faxes" : [ "_8fo2nTDf", "_o4se0K14" ],
+      "emails" : [ "_26sV0Ap", "_rnuFL9m" ]
+    }, {
+      "name" : "NAME_4fwll",
+      "contactType" : "AlternateContact",
+      "phones" : [ "_EQeYC5e3D", "_Iw8NQH" ],
+      "faxes" : [ "_zWKnIWH", "_xQ2G9EYX" ],
+      "emails" : [ "_MSPhboULY", "_nKDhWAU" ]
+    } ],
+    "requestedDocuments" : [ {
+      "blType" : "BillOfLadingCopy",
+      "blStatusType" : "NotFreighted",
+      "quantity" : null,
+      "houseBillNumber" : "HOUSEBILLNUMBER_ZMl2fldyQ"
+    }, {
+      "blType" : "BillOfLadingOriginal",
+      "blStatusType" : "Freighted",
+      "quantity" : null,
+      "houseBillNumber" : "HOUSEBILLNUMBER_Spj3SQ"
+    } ],
+    "partyResolvedAlias" : "PARTYRESOLVEDALIAS_O4VQ36UJ"
+  }, {
+    "partyRole" : "PARTYROLE_TPPOGwHnv",
+    "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_1re94SHi",
+    "partyAlias" : "PARTYALIAS_Urmsx",
+    "partyName" : "PARTYNAME_Z0jpQUE",
+    "dunsNumber" : "DUNSNUMBER_Uao55hgO",
+    "passThroughCode" : "PASSTHROUGHCODE_5jEiqUPR5",
+    "address" : {
+      "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_fp3If",
+      "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_ejlJrIa",
+      "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_czcRl0DJ",
+      "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_eYKdzVZ",
+      "street01" : "STREET01_BVzP3",
+      "street02" : "STREET02_NInFK",
+      "city" : "CITY_c3gO3eM",
+      "state" : "STATE_Zhc3d",
+      "postalCode" : "POSTALCODE_XtPTV7",
+      "country" : {
+        "countryCodeType" : null,
+        "countryCodeValue" : null,
+        "countryName" : null
+      }
+    },
+    "contacts" : [ {
+      "name" : "NAME_N2ivZu",
+      "contactType" : "InformationContact",
+      "phones" : [ "_kK2hjV2", "_VaEP3" ],
+      "faxes" : [ "_tXyN1S", "_eNAxGA" ],
+      "emails" : [ "_WcvM1TZ3", "_OK4S9" ]
+    }, {
+      "name" : "NAME_JeDLZc",
+      "contactType" : "ConfirmedWith",
+      "phones" : [ "_bwoIeHz", "_bw2NZ8AO" ],
+      "faxes" : [ "_S88Gh", "_gDPqpeTId" ],
+      "emails" : [ "_fFHrv", "_pdvIWpvIf" ]
+    } ],
+    "requestedDocuments" : [ {
+      "blType" : "BillOfLadingOriginal",
+      "blStatusType" : "NotFreighted",
+      "quantity" : null,
+      "houseBillNumber" : "HOUSEBILLNUMBER_W7JHumj"
+    }, {
+      "blType" : "HouseBill",
+      "blStatusType" : "NotFreighted",
+      "quantity" : null,
+      "houseBillNumber" : "HOUSEBILLNUMBER_S2iHh7q8"
+    } ],
+    "partyResolvedAlias" : "PARTYRESOLVEDALIAS_keTet32Re"
+  } ],
+  "transportLegs" : [ {
+    "sequenceNumber" : "SEQUENCENUMBER_j5O5tnqt",
+    "stage" : "OnCarriage",
+    "carrierScac" : "CARRIERSCAC_LVBRQm",
+    "mode" : "Rail_RoadTransport",
+    "means" : "ContainerShip",
+    "vesselName" : "VESSELNAME_vtEVWA",
+    "lloydsCode" : "LLOYDSCODE_ZlSEIX",
+    "vesselFlagCountry" : {
+      "countryCodeType" : null,
+      "countryCodeValue" : null,
+      "countryName" : null
+    },
+    "conveyanceNumber" : "CONVEYANCENUMBER_e6EJzp",
+    "startLocation" : {
+      "locationDate" : null,
+      "locationType" : null,
+      "identifierType" : null,
+      "identifierValue" : null,
+      "city" : null,
+      "subdivision" : null,
+      "country" : null,
+      "locationSystemLiteral" : null,
+      "locationResolvedAlias" : null
+    },
+    "endLocation" : {
+      "locationDate" : null,
+      "locationType" : null,
+      "identifierType" : null,
+      "identifierValue" : null,
+      "city" : null,
+      "subdivision" : null,
+      "country" : null,
+      "locationSystemLiteral" : null,
+      "locationResolvedAlias" : null
+    }
+  }, {
+    "sequenceNumber" : "SEQUENCENUMBER_hRy1v",
+    "stage" : "PreCarriage",
+    "carrierScac" : "CARRIERSCAC_sAheFQljh",
+    "mode" : "MaritimeTransport",
+    "means" : "OceanVessel",
+    "vesselName" : "VESSELNAME_chFcwNPAF",
+    "lloydsCode" : "LLOYDSCODE_tb07caGk",
+    "vesselFlagCountry" : {
+      "countryCodeType" : null,
+      "countryCodeValue" : null,
+      "countryName" : null
+    },
+    "conveyanceNumber" : "CONVEYANCENUMBER_vRyZBiv",
+    "startLocation" : {
+      "locationDate" : null,
+      "locationType" : null,
+      "identifierType" : null,
+      "identifierValue" : null,
+      "city" : null,
+      "subdivision" : null,
+      "country" : null,
+      "locationSystemLiteral" : null,
+      "locationResolvedAlias" : null
+    },
+    "endLocation" : {
+      "locationDate" : null,
+      "locationType" : null,
+      "identifierType" : null,
+      "identifierValue" : null,
+      "city" : null,
+      "subdivision" : null,
+      "country" : null,
+      "locationSystemLiteral" : null,
+      "locationResolvedAlias" : null
+    }
+  } ],
+  "cargoLines" : [ {
+    "lineNumber" : 9418,
+    "outerPackage" : {
+      "packageDetails" : {
+        "count" : null,
+        "typeCode" : "TYPECODE_N0mEjf18j",
+        "typeValue" : "TYPEVALUE_5PPHj",
+        "goodsDescription" : "GOODSDESCRIPTION_jOpN4lkP8",
+        "goodsClassificationType" : "SchedB",
+        "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_1KuuBs",
+        "goodsGrossWeight" : {
+          "weightType" : "KGM",
+          "weightValue" : 98.86816718703706
+        },
+        "goodsGrossVolume" : {
+          "volumeType" : "FTQ",
+          "volumeValue" : 972.7588882084136
+        },
+        "goodsReferences" : [ {
+          "type" : "StockKeepingUnit",
+          "dateFormat" : "CCYYMMDD",
+          "value" : "VALUE_2uh1ZjyM",
+          "issueDate" : "ISSUEDATE_2FNbMp",
+          "expiryDate" : "EXPIRYDATE_LO4cwxNtp"
+        }, {
+          "type" : "UniqueConsignmentNumber",
+          "dateFormat" : "CCYYMMDDHHMM",
+          "value" : "VALUE_Ox9AqTce",
+          "issueDate" : "ISSUEDATE_8ECNe9vg",
+          "expiryDate" : "EXPIRYDATE_4COQoWzS"
+        } ],
+        "marks" : [ "_T7Wazgb9", "_JXTBpk5G4" ],
+        "outOfGaugeDetails" : {
+          "length" : {
+            "type" : "Meter",
+            "value" : 899.4544807628549
+          },
+          "width" : {
+            "type" : "Meter",
+            "value" : 678.0575796738779
+          },
+          "height" : {
+            "type" : "Meter",
+            "value" : 563.1903610505348
+          }
+        },
+        "splitGoodsDetailsList" : [ {
+          "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_iJLNXiTes",
+          "packageCount" : null,
+          "grossWeight" : {
+            "weightType" : "LBR",
+            "weightValue" : 758.0774338796285
+          },
+          "grossVolume" : {
+            "volumeType" : "FTQ",
+            "volumeValue" : 626.2850649851559
+          }
+        }, {
+          "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_F2hjJSJ",
+          "packageCount" : null,
+          "grossWeight" : {
+            "weightType" : "KGM",
+            "weightValue" : 234.9731613283381
+          },
+          "grossVolume" : {
+            "volumeType" : "MTQ",
+            "volumeValue" : 970.2606391643678
+          }
+        } ]
+      }
+    }
+  }, {
+    "lineNumber" : 3564,
+    "outerPackage" : {
+      "packageDetails" : {
+        "count" : null,
+        "typeCode" : "TYPECODE_FCl8Xj",
+        "typeValue" : "TYPEVALUE_K0h06",
+        "goodsDescription" : "GOODSDESCRIPTION_4MCAe",
+        "goodsClassificationType" : "WCO",
+        "goodsClassificationValue" : "GOODSCLASSIFICATIONVALUE_50AV3h",
+        "goodsGrossWeight" : {
+          "weightType" : "KGM",
+          "weightValue" : 260.0557596028873
+        },
+        "goodsGrossVolume" : {
+          "volumeType" : "MTQ",
+          "volumeValue" : 933.9937176962563
+        },
+        "goodsReferences" : [ {
+          "type" : "VehicleIdentificationNumber",
+          "dateFormat" : "CCYYMMDD",
+          "value" : "VALUE_CDCUsFk4",
+          "issueDate" : "ISSUEDATE_jzroh9Lz",
+          "expiryDate" : "EXPIRYDATE_fXDpk4B"
+        }, {
+          "type" : "UniqueConsignmentNumber",
+          "dateFormat" : "CCYYMMDD",
+          "value" : "VALUE_h3822keh",
+          "issueDate" : "ISSUEDATE_Lu2wr",
+          "expiryDate" : "EXPIRYDATE_jMkb2"
+        } ],
+        "marks" : [ "_g5obnEp5E", "_1PMUtKto" ],
+        "outOfGaugeDetails" : {
+          "length" : {
+            "type" : "Feet",
+            "value" : 44.90403392814357
+          },
+          "width" : {
+            "type" : "Meter",
+            "value" : 415.0021677310226
+          },
+          "height" : {
+            "type" : "Feet",
+            "value" : 358.16373327218776
+          }
+        },
+        "splitGoodsDetailsList" : [ {
+          "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_OUMsonuAM",
+          "packageCount" : null,
+          "grossWeight" : {
+            "weightType" : "LBR",
+            "weightValue" : 734.8489285586026
+          },
+          "grossVolume" : {
+            "volumeType" : "MTQ",
+            "volumeValue" : 838.0547743422948
+          }
+        }, {
+          "equipmentIdentifier" : "EQUIPMENTIDENTIFIER_toH9D",
+          "packageCount" : null,
+          "grossWeight" : {
+            "weightType" : "KGM",
+            "weightValue" : 843.2253125638108
+          },
+          "grossVolume" : {
+            "volumeType" : "MTQ",
+            "volumeValue" : 448.5951251523625
+          }
+        } ]
+      }
+    }
+  } ],
+  "equipments" : [ {
+    "count" : null,
+    "equipmentIdentifiers" : [ {
+      "isActual" : null,
+      "value" : "VALUE_haiUMa0"
+    }, {
+      "isActual" : null,
+      "value" : "VALUE_GoXmoHZG"
+    } ],
+    "equipmentSizeCode" : {
+      "sizeCodeType" : "ISO",
+      "sizeCodeValue" : "SIZECODEVALUE_HUC7JV",
+      "sizeCodeDescription" : "SIZECODEDESCRIPTION_a7oxkE"
+    },
+    "supplierType" : "CarrierSupplied",
+    "serviceType" : "FCLFCL",
+    "fullIndicator" : null,
+    "netWeight" : {
+      "weightType" : "LBR",
+      "weightValue" : 606.6082843890433
+    },
+    "netVolume" : {
+      "volumeType" : "FTQ",
+      "volumeValue" : 494.98798832717216
+    },
+    "references" : [ {
+      "equipmentReferenceType" : "ContainerReleaseNumber",
+      "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_eqv3p9fEV"
+    }, {
+      "equipmentReferenceType" : "CanadianCargoControlNumber",
+      "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_bng17"
+    } ],
+    "commments" : "COMMMENTS_loZ22KRES",
+    "specialServices" : {
+      "stowage" : "BelowDeck",
+      "foodGradeEquipmentRequested" : null,
+      "fumigationRequested" : null,
+      "garmentOnHangersRequested" : null,
+      "heavyWeightTestedRequested" : null,
+      "sweptEquipmentRequested" : null,
+      "cleanEquipmentRequested" : null,
+      "equipmentSubstituted" : null
+    },
+    "equipmentOutOfGaugeDetails" : {
+      "length" : {
+        "type" : "Feet",
+        "value" : 961.461111968072
+      },
+      "width" : {
+        "type" : "Feet",
+        "value" : 887.7600599127467
+      },
+      "height" : {
+        "type" : "Feet",
+        "value" : 565.5076154947504
+      }
+    },
+    "haulage" : null
+  }, {
+    "count" : null,
+    "equipmentIdentifiers" : [ {
+      "isActual" : null,
+      "value" : "VALUE_7BxrjXp"
+    }, {
+      "isActual" : null,
+      "value" : "VALUE_RKNTqXDDW"
+    } ],
+    "equipmentSizeCode" : {
+      "sizeCodeType" : "ISO",
+      "sizeCodeValue" : "SIZECODEVALUE_3AS6G",
+      "sizeCodeDescription" : "SIZECODEDESCRIPTION_Hnf0fVImm"
+    },
+    "supplierType" : "ShipperSupplied",
+    "serviceType" : "FCLFCL",
+    "fullIndicator" : null,
+    "netWeight" : {
+      "weightType" : "KGM",
+      "weightValue" : 830.6211865315908
+    },
+    "netVolume" : {
+      "volumeType" : "MTQ",
+      "volumeValue" : 582.231215252779
+    },
+    "references" : [ {
+      "equipmentReferenceType" : "CustomerLoadReference",
+      "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_qPu7L"
+    }, {
+      "equipmentReferenceType" : "VehicleIdentificationNumber",
+      "equipmentReferenceValue" : "EQUIPMENTREFERENCEVALUE_y1ySPCj"
+    } ],
+    "commments" : "COMMMENTS_ym31v9",
+    "specialServices" : {
+      "stowage" : "BelowDeck",
+      "foodGradeEquipmentRequested" : null,
+      "fumigationRequested" : null,
+      "garmentOnHangersRequested" : null,
+      "heavyWeightTestedRequested" : null,
+      "sweptEquipmentRequested" : null,
+      "cleanEquipmentRequested" : null,
+      "equipmentSubstituted" : null
+    },
+    "equipmentOutOfGaugeDetails" : {
+      "length" : {
+        "type" : "Meter",
+        "value" : 41.98707670962543
+      },
+      "width" : {
+        "type" : "Feet",
+        "value" : 661.833551300554
+      },
+      "height" : {
+        "type" : "Feet",
+        "value" : 758.2714549553032
+      }
+    },
+    "haulage" : null
+  } ]
+}

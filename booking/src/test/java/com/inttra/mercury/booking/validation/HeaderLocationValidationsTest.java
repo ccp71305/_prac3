@@ -49,7 +49,7 @@ public class HeaderLocationValidationsTest {
         brTransactionLocations.add(brTransactionLocation2);
         bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441,identifierValue,null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441,identifierValue,null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -77,7 +77,7 @@ public class HeaderLocationValidationsTest {
         brTransactionLocations.add(brTransactionLocation3);
 
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441,"9999",null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441,"9999",null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -98,7 +98,7 @@ public class HeaderLocationValidationsTest {
         List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441,"9999",null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441,"9999",null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -119,7 +119,7 @@ public class HeaderLocationValidationsTest {
         brTransactionLocations.add(brTransactionLocation);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
         bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441,"9999",null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441,"9999",null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -143,7 +143,7 @@ public class HeaderLocationValidationsTest {
         brTransactionLocations.add(brTransactionLocation);
         bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null,locationIdentifier,null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null,locationIdentifier,null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -153,7 +153,7 @@ public class HeaderLocationValidationsTest {
         		.collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
         System.out.println(errors.get(0).getMessage());
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,locationIdentifier,null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,locationIdentifier,null,null);
         errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -173,7 +173,7 @@ public class HeaderLocationValidationsTest {
         brTransactionLocations.add(brTransactionLocation);
         bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null,locationIdentifier,null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null,locationIdentifier,null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -183,7 +183,7 @@ public class HeaderLocationValidationsTest {
         		.collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
         System.out.println(errors.get(0).getMessage());
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,locationIdentifier,null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,locationIdentifier,null,null);
         errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -206,7 +206,7 @@ public class HeaderLocationValidationsTest {
         brTransactionLocations.add(brTransactionLocation);
         bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null,locationIdentifier,null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null,locationIdentifier,null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -223,7 +223,7 @@ public class HeaderLocationValidationsTest {
                 .collect(Collectors.toList());
         Assert.assertEquals(errors2.size(), 1);
         System.out.println(errors2.get(0).getMessage());
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,locationIdentifier,18);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,locationIdentifier,18,null);
         errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
