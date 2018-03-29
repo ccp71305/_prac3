@@ -83,7 +83,7 @@ public class BookingAuthorizerTest {
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
         
-        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country, TestSupport.genRandomString("LOCATIONIDENTIFIER_"));
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country, TestSupport.genRandomString("LOCATIONIDENTIFIER_"),null);
 
         BookingService bookingService = Mockito.mock(BookingService.class);
 

@@ -20,6 +20,7 @@ public class LocationAdditionalInfo {
     private Geography geography;
     private Country country;
     private String identifierValue;
+    private String countryIdentifierValue;
 
 
     public boolean isResolved(){

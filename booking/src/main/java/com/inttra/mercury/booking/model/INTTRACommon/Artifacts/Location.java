@@ -67,18 +67,13 @@ public class Location {
                         country ->
                                 CountryCodeType.ISO.toString().equalsIgnoreCase(country.getCountryCodeType()))
                 .filter(country -> !Strings.isNullOrEmpty(country.getCountryCodeValue()))
-                .isPresent())
-                && (context
-                .getTransactionLocationAddInfoList()
-                .stream()
-                .filter(
-                        locationAdditionalInfo1 ->
-                                locationAdditionalInfo1
-                                        .getIdentifierValue()
-                                        .equalsIgnoreCase(location.getIdentifierValue())
-                                        && locationAdditionalInfo1.getLocationType().equals(location.getLocationType())
-                                        && !locationAdditionalInfo1.isResolvedCountry())
-                .findFirst()
-                .isPresent()));
+                .isPresent())) &&
+                context.getTransactionLocationAddInfoList()
+                   .stream()
+                   .filter(p -> p.getCountryIdentifierValue() != null && location.getCountry() != null
+                           && location.getCountry().getCountryCodeValue() != null
+                           && p.getCountryIdentifierValue()
+                           .equalsIgnoreCase(location.getCountry().getCountryCodeValue()))
+                        .anyMatch(LocationAdditionalInfo::isResolvedCountry);
     }
 }
