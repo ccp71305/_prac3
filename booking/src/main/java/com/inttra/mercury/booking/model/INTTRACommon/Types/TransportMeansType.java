@@ -10,6 +10,7 @@ public enum TransportMeansType {
     Road,
     RailOrRoad,
     Barge,
+    Truck,
     Other,
     NotSpecified
 }

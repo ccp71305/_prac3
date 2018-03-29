@@ -1,0 +1,72 @@
+package com.inttra.mercury.booking.inbound;
+
+import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.booking.AbstractIntegrationTest;
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.service.PartyLocator;
+import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MetaData;
+import lombok.extern.slf4j.Slf4j;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeGroups;
+import org.testng.annotations.Test;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.testng.Assert.fail;
+
+/**
+ *
+ */
+@Slf4j
+public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest {
+
+
+    private BookingService service;
+    private BookingProcessorTask processor;
+    private S3WorkspaceService s3WorkspaceService;
+    private PartyLocator partyLocator;
+
+    @Test(groups = {"integration"})
+    public void testConfirmBooking() {
+        try {
+            s3WorkspaceService = mock(S3WorkspaceService.class);
+            partyLocator = mock(PartyLocator.class);
+            service = getInstance(BookingService.class);
+
+            processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator);
+
+            //Given
+            Map<String, String> projections = new HashMap<>();
+            projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+
+            MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+            ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_ca2000.json", ConfirmPendingMessage.class);
+
+            //When
+            Message message = mock(Message.class);
+            when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+            log.error(Json.toJsonString(confirm));
+            when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
+            when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+            processor.process(Collections.singletonList(message));
+        } catch (Exception e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+}

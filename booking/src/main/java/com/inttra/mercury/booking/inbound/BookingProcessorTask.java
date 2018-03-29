@@ -18,6 +18,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.PartyLocator;
@@ -120,7 +121,12 @@ public class BookingProcessorTask {
                 throw new Exception("Party not found");
             }
             principal.setCompanyId(Integer.parseInt(party.getPartyId()));
-            service.accept(principal, message, Channel.EDI);
+            final BookingResult result = service.accept(principal, message, Channel.EDI);
+            if (result.getDisposition() == BookingDisposition.REJECTED) {
+                throw new RuntimeException() {
+                    private BookingResult result;
+                };
+            }
         }
     }
 
