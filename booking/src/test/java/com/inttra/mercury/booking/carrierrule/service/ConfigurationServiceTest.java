@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.ConditionTarget;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
 import org.mockito.Mockito;
@@ -97,7 +98,7 @@ public class ConfigurationServiceTest {
 	}
 
 	@Test
-	public void testDeleteCarrierRule() {
+	public void testDeleteCarrierRule() throws DBRecordNotFoundException {
 
 		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 
