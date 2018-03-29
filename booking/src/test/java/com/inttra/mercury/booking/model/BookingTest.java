@@ -166,7 +166,7 @@ public class BookingTest {
     	detail0.setState(BookingState.REQUEST);
 
     	ConfirmPendingMessage conf = new ConfirmPendingMessage();
-    	conf.setBookingState(BookingConfirmationStateType.BookingConfirm);
+    	conf.setBookingState(BookingState.CONFIRM);
     	conf.addTransportLeg(confLeg);
     			
     	BookingDetail detail1 = new BookingDetail(bookingId, conf, expiresOn);

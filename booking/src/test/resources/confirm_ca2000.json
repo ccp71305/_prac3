@@ -1,0 +1,521 @@
+{
+  "bookingState": "CONFIRM",
+  "senderID": "CA2000",
+  "messageDate": {
+    "dateValue": "2018031406",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "creationDate": {
+    "dateValue": "201209210859",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "inttraReference": "dd435012486e4b33afe5add81d8824ac",
+  "bookingResponseType": "ConditionallyAccepted",
+  "carrierReferenceNumber": "31212323",
+  "shipmentId": "SHip_ID",
+  "siDueDate": {
+    "dateValue": "201209161900",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "transactionContact": {
+    "name": "CODACK, PETER",
+    "contactType": "ConfirmedWith",
+    "phones": [
+      "0151 331 2316",
+      "0151 332 2316"
+    ],
+    "faxes": [
+      "44 151 331-2811",
+      "44 152 331-2811"
+    ],
+    "emails": [
+      "PETER.CODACK@HLAG.COM",
+      "PETER-CODACK@HLAG.COM"
+    ]
+  },
+  "cargoHazardousIndicator": true,
+  "cargoControlledEnvironmentIndicator": false,
+  "cargoEnvironmentalPollutantIndicator": false,
+  "cargoOutofGaugeIndicator": false,
+  "moveType": "DoorToPort",
+  "transactionLocations": [
+    {
+      "identifierType": "UNLOC",
+      "identifierValue": "NLRTM",
+      "locationType": "PlaceOfReceipt"
+    },
+    {
+      "identifierType": "UNLOC",
+      "identifierValue": "GBLIV",
+      "locationType": "FirstForeignPortOfAcceptance"
+    },
+    {
+      "identifierType": "UNLOC",
+      "identifierValue": "USBOS",
+      "locationType": "FirstUSPort",
+      "locationDate": {
+        "dateValue": "200704120800",
+        "dateFormat": "CCYYMMDDHHMM",
+        "type": "EstimatedArrivalDate"
+      }
+    },
+    {
+      "identifierType": "UNLOC",
+      "identifierValue": "NLRTM",
+      "locationType": "PlaceOfLoad",
+      "locationDate": {
+        "dateValue": "20070407",
+        "dateFormat": "CCYYMMDD",
+        "type": "AMSFilingDueDate"
+      }
+    }
+  ],
+  "references": [
+    {
+      "referenceType": "BookingNumber",
+      "referenceValue": "31212323"
+    },
+    {
+      "referenceType": "CarrierReferenceNumber",
+      "referenceValue": "ESE2201136"
+    },
+    {
+      "referenceType": "BillOfLadingNumber",
+      "referenceValue": "HLCULIV120914654"
+    }
+  ],
+  "parties": [
+    {
+      "partyINTTRACompanyId": "999999",
+      "partyName": "ZZZname",
+      "address": {
+        "unstructuredAddress01": "DENHOLM",
+        "unstructuredAddress02": "C/O FORD MOTOR CO UK",
+        "unstructuredAddress03": "TRAFFIC DEPT. ROOM 18/462",
+        "unstructuredAddress04": "DAVENTRY NN11 8NT"
+      },
+      "contacts": [
+        {
+          "name": "ZZZ, PETER",
+          "contactType": "InformationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        },
+        {
+          "name": "ZZZ, PETER",
+          "contactType": "NotificationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        }
+      ],
+      "role": "Booker"
+    },
+    {
+      "partyINTTRACompanyId": "888999",
+      "partyName": "CAname",
+      "address": {
+        "unstructuredAddress01": "HAPAG - LLOYD AG",
+        "unstructuredAddress02": "BALLINDAMM 25",
+        "unstructuredAddress03": "D-20095 HAMBURG"
+      },
+      "contacts": [
+        {
+          "name": "CA, PETER",
+          "contactType": "InformationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        },
+        {
+          "name": "CA, PETER",
+          "contactType": "NotificationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        }
+      ],
+      "role": "Carrier"
+    },
+    {
+      "partyAlias": "HLCU",
+      "partyName": "BOname",
+      "address": {
+        "unstructuredAddress01": "HAPAG-LLOYD (UK) LTD",
+        "unstructuredAddress02": "1ST FLOOR",
+        "unstructuredAddress03": "LIVERPOOL",
+        "unstructuredAddress04": "MERSEYSIDE L3 1BY"
+      },
+      "contacts": [
+        {
+          "name": "BO, PETER",
+          "contactType": "InformationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        },
+        {
+          "name": "BO, PETER",
+          "contactType": "NotificationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        }
+      ],
+      "role": "BookingOffice"
+    },
+    {
+      "partyName": "FCname",
+      "dunsNumber": "28061",
+      "address": {
+        "unstructuredAddress01": "FORD MOTOR CO UK",
+        "unstructuredAddress02": "ROOM 18/307 V/C AFS7A",
+        "unstructuredAddress03": "ROYAL OAK WAY SOUTH",
+        "unstructuredAddress04": "DAVENTRY NN11 8NT"
+      },
+      "contacts": [
+        {
+          "name": "FC, PETER",
+          "contactType": "InformationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        },
+        {
+          "name": "FC, PETER",
+          "contactType": "NotificationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        }
+      ],
+      "role": "ContractParty"
+    },
+    {
+      "partyName": "CZname",
+      "dunsNumber": "1546188",
+      "address": {
+        "unstructuredAddress01": "FORD MOTOR COMPANY LTD",
+        "unstructuredAddress02": "FORD CUSTOMER SERVICE DIVISION",
+        "unstructuredAddress03": "ROYAL OAK WAY SOUTH",
+        "unstructuredAddress04": "DAVENTRY, NORTHANTS., NN11 8NT GB"
+      },
+      "contacts": [
+        {
+          "name": "CZ, PETER",
+          "contactType": "InformationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        },
+        {
+          "name": "CZ, PETER",
+          "contactType": "NotificationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        }
+      ],
+      "role": "Shipper"
+    },
+    {
+      "partyName": "CNname",
+      "passThroughCode": "253996",
+      "address": {
+        "unstructuredAddress01": "FORD LIO HO MOTOR CO LTD",
+        "unstructuredAddress02": "705 CHUNG HWA ROAD",
+        "unstructuredAddress03": "SEC 1, CHUNG LI",
+        "unstructuredAddress04": "TAIWAN"
+      },
+      "contacts": [
+        {
+          "name": "CN, PETER",
+          "contactType": "InformationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        },
+        {
+          "name": "CN, PETER",
+          "contactType": "NotificationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        }
+      ],
+      "role": "Consignee"
+    },
+    {
+      "partyName": "NIname",
+      "passThroughCode": "253996",
+      "address": {
+        "unstructuredAddress01": "FORD LIO HO MOTOR CO LTD",
+        "unstructuredAddress02": "705 CHUNG HWA ROAD",
+        "unstructuredAddress03": "SEC 1, CHUNG LI",
+        "unstructuredAddress04": "TAIWAN"
+      },
+      "contacts": [
+        {
+          "name": "NI, PETER",
+          "contactType": "InformationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        },
+        {
+          "name": "NI, PETER",
+          "contactType": "NotificationContact",
+          "phones": [
+            "0151 331 2316",
+            "0151 332 2316"
+          ],
+          "faxes": [
+            "44 151 331-2811",
+            "44 152 331-2811"
+          ],
+          "emails": [
+            "PETER.CODACK@HLAG.COM",
+            "PETER-CODACK@HLAG.COM"
+          ]
+        }
+      ],
+      "role": "MainNotifyParty"
+    }
+  ],
+  "transportLegs": [
+    {
+      "stage": "PreCarriage",
+      "carrierScac": "HLCU",
+      "mode": "RoadTransport",
+      "means": "Truck",
+      "startLocation": {
+        "locationDate":
+          {
+            "dateValue": "201209160000",
+            "dateFormat": "CCYYMMDDHHMM",
+            "type": "EstimatedDepartureDate"
+          },
+        "identifierType": "UNLOC",
+        "identifierValue": "GBDVY",
+        "locationSystemLiteral": "DAVENTRY"
+      },
+      "endLocation": {
+        "locationDate":
+          {
+            "dateValue": "201209170000",
+            "dateFormat": "CCYYMMDDHHMM",
+            "type": "EstimatedArrivalDate"
+          },
+        "identifierType": "UNLOC",
+        "identifierValue": "GBSOU",
+        "locationSystemLiteral": "SOUTHAMPTON"
+      }
+    },
+    {
+      "stage": "MainCarriage",
+      "carrierScac": "HLCU",
+      "mode": "MaritimeTransport",
+      "means": "OceanVessel",
+      "vesselName": "VIENNA EXPRESS",
+      "lloydsCode": "9450416",
+      "vesselFlagCountry": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "DE",
+        "countryName": "DE"
+      },
+      "conveyanceNumber": "016E38",
+      "startLocation": {
+        "locationDate":
+          {
+            "dateValue": "201209200700",
+            "dateFormat": "CCYYMMDDHHMM",
+            "type": "EstimatedDepartureDate"
+          },
+        "identifierType": "UNLOC",
+        "identifierValue": "GBSOU",
+        "locationSystemLiteral": "SOUTHAMPTON"
+      },
+      "endLocation": {
+        "locationDate":
+          {
+            "dateValue": "201211050001",
+            "dateFormat": "CCYYMMDDHHMM",
+            "type": "EstimatedArrivalDate"
+          },
+        "identifierType": "UNLOC",
+        "identifierValue": "TWKHH",
+        "locationSystemLiteral": "KAOHSIUNG"
+      }
+    },
+    {
+      "stage": "OnCarriage",
+      "carrierScac": "HLCU",
+      "mode": "RoadTransport",
+      "means": "Truck",
+      "startLocation": {
+        "locationDate":
+          {
+            "dateValue": "201211060000",
+            "dateFormat": "CCYYMMDDHHMM",
+            "type": "EstimatedDepartureDate"
+          },
+        "identifierType": "UNLOC",
+        "identifierValue": "TWKHH",
+        "locationSystemLiteral": "KAOHSIUNG"
+      },
+      "endLocation": {
+        "locationDate":
+          {
+            "dateValue": "201211070000",
+            "dateFormat": "CCYYMMDDHHMM",
+            "type": "EstimatedArrivalDate"
+          },
+        "identifierType": "UNLOC",
+        "identifierValue": "TWTYN",
+        "locationSystemLiteral": "TAOYUAN"
+      }
+    }
+  ],
+  "cargoLines": [
+    {
+      "lineNumber": 1,
+      "outerPackage": {
+        "packageDetails": {
+          "count": 29,
+          "typeCode": "UNLOC",
+          "typeValue": "PK",
+          "goodsDescription": "MODULES"
+        }
+      }
+    },
+    {
+      "lineNumber": 2,
+      "outerPackage": {
+        "packageDetails": {
+          "count": 11,
+          "typeCode": "UNLOC",
+          "typeValue": "TK",
+          "goodsDescription": "TANKS"
+        }
+      }
+    }
+  ]
+}

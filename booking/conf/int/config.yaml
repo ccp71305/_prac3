@@ -19,6 +19,8 @@ logging:
       level: INFO
     "org.coursera.metrics.datadog.transport":
       level: INFO
+    "com.amazonaws":
+      level: INFO
 
 securityResources:
   ptuiAuthenticationUri: https://www.alpha.inttra.com/portalservices/v1/user/session

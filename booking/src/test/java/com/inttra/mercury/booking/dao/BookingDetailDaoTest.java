@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
@@ -67,7 +68,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
         confirmPendingMessage.setInttraReference(inttraReference);
-        confirmPendingMessage.setBookingState(BookingConfirmationStateType.BookingConfirm);
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
 
 
         BookingDetail detail1 = newBookingDetail(inttraReference, confirmPendingMessage, detail0.getExpiresOn());
@@ -101,7 +102,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
 
         confirmPendingMessage.setInttraReference(bookingId);
-        confirmPendingMessage.setBookingState(BookingConfirmationStateType.BookingConfirm);
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
         confirmPendingMessage.setCarrierReferenceNumber(carrierReferenceNumber);
 
 

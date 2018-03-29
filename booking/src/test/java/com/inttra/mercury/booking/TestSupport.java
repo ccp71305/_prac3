@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -67,12 +68,17 @@ public final class TestSupport {
     	return random.nextInt((max - min) + 1) + min;
     }
 
-    public static final InputStream getResource(String resource) throws Exception {
+    public static final InputStream getResource(String resource) {
         return TestSupport.class.getClassLoader().getResourceAsStream(resource);
     }
 
-    public static final <E> E getJsonResource(String resource, Class<E> clazz) throws Exception {
-        return JsonSupport.OBJECT_MAPPER.readValue(getResource(resource), clazz);
+    public static final <E> E getJsonResource(String resource, Class<E> clazz) {
+        try {
+            return JsonSupport.OBJECT_MAPPER.readValue(getResource(resource), clazz);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     public static <E> E getRandomEnumValue(Class<E> enumObj) {
