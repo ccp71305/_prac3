@@ -35,7 +35,7 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
     public Optional<Forecast> findOne(final String forecastId) {
         Forecast forecast = dynamoDBMapper.load(Forecast.class, forecastId, TypedEntity.MAIN_ENTITY_TYPE);
         Optional<Forecast> optionalForecast = Optional.ofNullable(forecast);
-        List<Allocation> allocations = this.allocationDao.findAllocationsByForecastId(forecastId);
+        List<Allocation> allocations = allocationDao.findAllocationsByForecastId(forecastId);
         optionalForecast.ifPresent(f -> f.setAllocations(allocations));
         return optionalForecast;
     }
@@ -74,7 +74,7 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
     }
 
     public List<Forecast> findAllocatedForecasts(final int globalParticipantId, final YearAndWeek from, final YearAndWeek to) {
-        final List<Allocation> allocations = this.allocationDao.findAllocations(globalParticipantId, from, to);
+        final List<Allocation> allocations = allocationDao.findAllocations(globalParticipantId, from, to);
         final Set<Forecast> forecastToLoad = allocations.stream()
                 .map(a -> {
                     Forecast forecast = new Forecast();
@@ -82,8 +82,8 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
                     return forecast;
                 })
                 .collect(Collectors.toSet());
-        final List<Forecast> forecasts = this.tableMapper.batchLoad(forecastToLoad);
-        return this.enrichForecastWithAllocations(forecasts, allocations);
+        final List<Forecast> forecasts = tableMapper.batchLoad(forecastToLoad);
+        return enrichForecastWithAllocations(forecasts, allocations);
     }
 
     private List<Forecast> enrichForecastWithAllocations(final List<Forecast> forecasts,

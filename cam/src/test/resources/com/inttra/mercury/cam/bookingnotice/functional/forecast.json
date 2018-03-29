@@ -1,12 +1,4 @@
 {
-  "allocations": [
-    {
-      "allocationId": "96decaee-316f-4ea8-bf70-ca99290b0d72",
-      "forecastId": "660eac2a-7bc2-4a36-805b-c6cd30bb1d04",
-      "quantity": 50,
-      "supplyId": "3f88ee51-ce7a-495d-9eea-182c015b3fcd"
-    }
-  ],
   "audit": {
     "createdBy": "mark@jas.com",
     "lastModifiedBy": "JAS"
@@ -47,6 +39,5 @@
   "quantity": 34,
   "teuQuantity": 34,
   "uniqueId": "660eac2a-7bc2-4a36-805b-c6cd30bb1d04",
-  "version": 61,
   "yearAndWeek": 201748
 }

@@ -83,7 +83,7 @@ public class AllocationService {
         final Allocation latestAllocation = this.generateOrGetUpdatedAllocation(forecastId, supplyId, quantity,
                 forecast.getGlobalParticipantId(), forecast.getYearAndWeek(), optionalAllocation);
 
-        return this.saveAllocation(quantity, optionalAllocation, latestAllocation, forecast.getAllocations(), supply.getAllocations());
+        return saveAllocation(quantity, optionalAllocation, latestAllocation, forecast.getAllocations(), supply.getAllocations());
     }
 
     public List<Allocation> findAllocations(final String ffRef, final AllocationSearchCriteria searchCriteria) {

@@ -4,12 +4,9 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Module;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
-import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
-import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.SocketUtils;
-import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 import com.inttra.mercury.cam.forecast.service.ForecastEnricher;
 import com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator;
 import com.inttra.mercury.cam.guice.ElasticSearchStubModule;
@@ -42,17 +39,11 @@ public abstract class BookingNoticeTestFixture extends TestDataContext {
         return asList(new ElasticSearchStubModule(), new AbstractModule() {
             @Override
             protected void configure() {
-                ForecastDao forecastDaoMock = mock(ForecastDao.class);
                 ContractDao contractDaoMock = mock(ContractDao.class);
-                AllocationDao allocationDaoMock = mock(AllocationDao.class);
-                BookingNoticeDao bookingNoticeDaoMock = mock(BookingNoticeDao.class);
                 ForecastExternalDataValidator forecastDataValidatorMock = mock(ForecastExternalDataValidator.class);
                 ForecastEnricher forecastEnricherMock = mock(ForecastEnricher.class);
 
                 bind(ContractDao.class).toInstance(contractDaoMock);
-                bind(ForecastDao.class).toInstance(forecastDaoMock);
-                bind(AllocationDao.class).toInstance(allocationDaoMock);
-                bind(BookingNoticeDao.class).toInstance(bookingNoticeDaoMock);
                 bind(ForecastExternalDataValidator.class).toInstance(forecastDataValidatorMock);
                 bind(ForecastEnricher.class).toInstance(forecastEnricherMock);
             }
