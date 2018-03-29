@@ -16,14 +16,14 @@ public class EnrichmentService {
     private PackageEnrichment packageEnrichment;
 
     @Inject
-    public EnrichmentService(LocationEnrichment locationEnrichment,PartyEnrichment partyEnrichment
-            ,PackageEnrichment packageEnrichment) {
+    public EnrichmentService(LocationEnrichment locationEnrichment,PartyEnrichment partyEnrichment,
+                             PackageEnrichment packageEnrichment) {
         this.locationEnrichment = locationEnrichment;
         this.partyEnrichment = partyEnrichment;
         this.packageEnrichment = packageEnrichment;
     }
 
-    public void contractEnrichment(Contract contract, EnrichedAttributes enrichedAttributes,Integer ownerNetworkParticipantId){
+    public void contractEnrichment(Contract contract, EnrichedAttributes enrichedAttributes,Integer ownerNetworkParticipantId) {
 
         // transaction party enrichment
         partyEnrichment.enrichTransactionParties(contract,enrichedAttributes,ownerNetworkParticipantId);

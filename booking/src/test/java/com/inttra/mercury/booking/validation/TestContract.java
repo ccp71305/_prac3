@@ -1,20 +1,17 @@
 package com.inttra.mercury.booking.validation;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
-import java.util.Collections;
-import java.util.List;
-
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-
+import com.inttra.mercury.booking.model.Party;
+import java.util.Collections;
+import java.util.List;
 import lombok.Data;
 
 @Data
