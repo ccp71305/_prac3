@@ -23,6 +23,7 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 @Path("/subscription")
@@ -49,13 +50,12 @@ public class SubscriptionsResource {
     @GET
     @Timed
     @Path("/{moduleType}/{inttraCompanyId}")
-    public Subscription getSubscription(
+    public Optional<Subscription> getSubscription(
         @PathParam("moduleType") @NotNull ModuleType moduleType,
         @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
         @QueryParam("contextCode") @NotNull ContextCode contextCode) {
 
-        return subscriptionsService.findSubscriptionById(inttraCompanyId, moduleType, contextCode)
-            .orElse(null);
+        return subscriptionsService.findSubscriptionById(inttraCompanyId, moduleType, contextCode);
     }
 
     @DELETE
