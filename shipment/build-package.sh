@@ -18,8 +18,7 @@ jar_s3_key=inttra-deployment/${app}/${ReleaseNumber}.${BuildNumber}/build/${rel_
 # create release jar.gz
 cd ${app_dir}/target
 mv ${app_dir}-1.0.jar ${rel_name}.jar
-gzip ${rel_name}.jar
-
+gzip -c ${rel_name}.jar > /app/${rel_name}.jar.gz
 
 # create deployment config in target dir
 config_name=${app}-latest
@@ -44,7 +43,7 @@ do
     /bin/cp -f ${src_dir}/${app_dir}/conf/${i}/config.yaml ${config_name}/config.yaml
 
     if [[ $i == "int" ]]; then i=dev; fi
-    tar -czf ${rel_name}-${i}.tar.gz ${config_name}
+    tar -czf /app/${rel_name}-${i}.tar.gz ${config_name}
   fi
 done
 

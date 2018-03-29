@@ -9,6 +9,6 @@ phases:
  
 artifacts:
   files:
-    - shipment/target/*.gz
+    - /app/*.gz
   discard-paths: yes
 
