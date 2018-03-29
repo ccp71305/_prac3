@@ -35,8 +35,8 @@ import java.util.List;
 public class BookingProcessorTask {
 
 
-    protected static final String RAC = "BK_REQUEST";
-    protected static final String CPD = "BK_CONFIRM";
+    protected static final String RAC = "requestBooking";
+    protected static final String CPD = "confirmBooking";
     protected static final String EDI_CLIENT = "BOOKING_ADMIN";
     private static final String INTTRA_ID = "1000";
 
@@ -62,8 +62,11 @@ public class BookingProcessorTask {
                     String fileName = metaData.getFileName();
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
 
-                    log.info("ResponseString" + responseString);
+                    log.debug("ResponseString" + responseString);
+
+                    log.debug("Metadata: " + Json.toJsonString(metaData));
                     String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
+                    log.debug("ContextCode: " + contextCode);
 
                     switch(contextCode) {
                         case RAC:
