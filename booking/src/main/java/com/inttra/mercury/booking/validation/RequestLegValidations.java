@@ -273,7 +273,7 @@ public class RequestLegValidations {
                     }
                 }
 
-                if (location.isResolvedCountry(location,context)) {
+                if (!location.isResolvedCountry(location,context)) {
                     errors.add(ValidationError.builder(messages,ERROR_215050)
                             .locationType(location.getLocationType() == null ? "" :location.getLocationType().getDescription())
                             .identifierValue((location.getCountry() == null || location.getCountry().getCountryCodeValue() == null) ? "" : location.getCountry().getCountryCodeValue())
