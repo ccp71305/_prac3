@@ -1,0 +1,14 @@
+version: 0.2
+
+phases:
+  build:
+    commands:
+      ${INIT}
+      - . ./build-package.sh
+      ${POST}
+ 
+artifacts:
+  files:
+    - shipment/target/*.gz
+  discard-paths: yes
+

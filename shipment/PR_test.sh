@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -e
+set -o pipefail
+
+# external $M2_HOME
+
+app=Shipment
+app_dir=shipment
+
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn verify -pl ${app_dir} --also-make
+
