@@ -14,10 +14,11 @@ import lombok.NoArgsConstructor;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDBDocument
 public class SupplyBooking {
+    private String supplyId;
 
     private String fFReferenceNumber;
 
     private String inttraReferenceNumber;
 
-    private double bookedTeu;
+    private int bookedTeu;
 }

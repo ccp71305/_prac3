@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.bookingnotice.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.bookingnotice.model.Reference;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.redshift.model.BookingState;
@@ -106,10 +107,10 @@ public class BookingNoticeMatcherHelperTest {
     @Test
     public void invokeUpdateAllocationForConfirmedBooking() {
         //given
-        BookingAllocation bookingAllocation = new BookingAllocation(1, BookingAllocationStateType.Confirmed);
+        BookingProjection bookingProjection = new BookingProjection(1, BookingAllocationStateType.Confirmed);
 
         //when
-        bookingNoticeMatcherHelper.updateAllocations(null, "12345", "99999", bookingAllocation, null);
+        bookingNoticeMatcherHelper.updateAllocations(null, "12345", "99999", bookingProjection, null);
 
         //then
         verify(allocationMatchingService).persist(any(), any(), any(String.class), any(String.class), anyDouble());
@@ -118,10 +119,10 @@ public class BookingNoticeMatcherHelperTest {
     @Test
     public void invokeUpdateAllocationForTerminatingBKStates() {
         //given
-        BookingAllocation bookingAllocation = new BookingAllocation(1, BookingAllocationStateType.Terminated);
+        BookingProjection bookingProjection = new BookingProjection(1, BookingAllocationStateType.Terminated);
 
         //when
-        bookingNoticeMatcherHelper.updateAllocations(null, "12345", "99999", bookingAllocation, null);
+        bookingNoticeMatcherHelper.updateAllocations(null, "12345", "99999", bookingProjection, null);
 
         //then
         verify(allocationMatchingService).persist(any(), any(), any(String.class), any(String.class), anyDouble());

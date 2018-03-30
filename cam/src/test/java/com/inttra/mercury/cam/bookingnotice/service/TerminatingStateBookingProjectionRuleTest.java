@@ -1,7 +1,9 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
+import com.inttra.mercury.cam.bookingnotice.service.rules.TerminatingStateBookingProjectionRule;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -17,7 +19,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @RunWith(MockitoJUnitRunner.class)
-public class TerminatingStateBookingAllocationRuleTest {
+public class TerminatingStateBookingProjectionRuleTest {
 
     BookingNotice INTTRAConfirmNotice = BookingNotice.builder()
             .createdDateTimeUTC(LocalDateTime.now())
@@ -38,7 +40,7 @@ public class TerminatingStateBookingAllocationRuleTest {
     @Mock
     private ContainerTypeService containerTypeService;
     @InjectMocks
-    private TerminatingStateBookingAllocationRule terminatingStateBookingAllocationRule;
+    private TerminatingStateBookingProjectionRule terminatingStateBookingAllocationRule;
 
     @Test
     public void shouldReturnTerminatingStateForINTTRA() {
@@ -46,7 +48,7 @@ public class TerminatingStateBookingAllocationRuleTest {
         List<BookingNotice> bookingNotices = Arrays.asList(INTTRAConfirmNotice, InttraCancelBookingNotice);
 
         //when
-        Optional<BookingAllocation> bookingAllocation = terminatingStateBookingAllocationRule.getBookingAllocation(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = terminatingStateBookingAllocationRule.getBookingProjection(bookingNotices);
 
         //then
         assertThat(bookingAllocation.get().getTeu()).isEqualTo(-1);
@@ -58,7 +60,7 @@ public class TerminatingStateBookingAllocationRuleTest {
         List<BookingNotice> bookingNotices = Arrays.asList(INTTRAConfirmNotice, ExternalDeclineBookingNotice);
 
         //when
-        Optional<BookingAllocation> bookingAllocation = terminatingStateBookingAllocationRule.getBookingAllocation(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = terminatingStateBookingAllocationRule.getBookingProjection(bookingNotices);
 
         //then
         assertThat(bookingAllocation.get().getTeu()).isEqualTo(-1);
@@ -71,7 +73,7 @@ public class TerminatingStateBookingAllocationRuleTest {
         List<BookingNotice> bookingNotices = Arrays.asList(INTTRAConfirmNotice);
 
         //when
-        Optional<BookingAllocation> bookingAllocation = terminatingStateBookingAllocationRule.getBookingAllocation(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = terminatingStateBookingAllocationRule.getBookingProjection(bookingNotices);
 
         //then
         assertThat(bookingAllocation).isNotPresent();

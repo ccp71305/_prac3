@@ -24,6 +24,7 @@ import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
+import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
@@ -31,8 +32,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.allocation.service.AllocationService.TERMINATING_INDICATOR;
 import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.toList;
 
@@ -170,7 +173,7 @@ public class ContractService {
                                 .orElseThrow(() -> new AccountIsNotFoundException(account.getKey()));
                         account.setName(customer.getName());
                     });
-        });
+                });
     }
 
     private void setUpCarrier(Contract contract, Integer globalParticipantId, Integer carrierParticipantId) {
@@ -211,14 +214,42 @@ public class ContractService {
         return contract.constructPrimaryKey();
     }
 
+
+    public void updateContracts(String contractId, SupplyBooking booking) {
+        List<Contract> contracts = getContractsByIds(singletonList(contractId));
+        Contract contract = contracts.get(0);
+        if (contract.getSupplyBookings() == null) {
+            contract.setSupplyBookings(new ArrayList<>());
+        }
+
+        if (booking.getBookedTeu() == TERMINATING_INDICATOR) {
+            contract.getSupplyBookings()
+                    .removeIf(supplyBooking -> Objects.equals(supplyBooking.getSupplyId(), booking.getSupplyId()));
+        } else {
+            Optional<SupplyBooking> existingBooking = contract.getSupplyBookings().stream()
+                    .filter(supplyBooking -> Objects.equals(supplyBooking.getSupplyId(), booking.getSupplyId()))
+                    .findFirst();
+            if (existingBooking.isPresent()) {
+                SupplyBooking supplyBooking = existingBooking.get();
+                supplyBooking.setFFReferenceNumber(booking.getFFReferenceNumber());
+                supplyBooking.setInttraReferenceNumber(booking.getInttraReferenceNumber());
+                supplyBooking.setBookedTeu(booking.getBookedTeu());
+            } else {
+                contract.getSupplyBookings().add(booking);
+            }
+        }
+
+        saveAll(singletonList(contract));
+    }
+
     public void updateContracts(String contractId, Booking booking) {
         List<Contract> contracts = getContractsByIds(singletonList(contractId));
         Contract contract = contracts.get(0);
 
-        if (booking.getBookedTeu() >= 0) {
-            contract.setBookings(updateBookings(contract.getBookings(), booking));
+        if (booking.getBookedTeu() == TERMINATING_INDICATOR) {
+            contract.setBookings(this.deleteBookings(contract.getBookings(), booking));
         } else {
-            contract.setBookings(deleteBookings(contract.getBookings(), booking));
+            contract.setBookings(this.updateBookings(contract.getBookings(), booking));
         }
 
         saveAll(singletonList(contract));

@@ -1,7 +1,9 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
+import com.inttra.mercury.cam.bookingnotice.service.rules.INTTRAConfirmBookingProjectionRule;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import org.junit.Test;
@@ -22,7 +24,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
 @RunWith(MockitoJUnitRunner.class)
-public class INTTRAConfirmBookingAllocationRuleTest {
+public class INTTRAConfirmBookingProjectionRuleTest {
 
     BookingNotice INTTRARequestBookingNotice = BookingNotice.builder()
             .createdDateTimeUTC(LocalDateTime.now().minus(2, ChronoUnit.MINUTES))
@@ -50,7 +52,7 @@ public class INTTRAConfirmBookingAllocationRuleTest {
     @Mock
     private ContainerTypeService containerTypeService;
     @InjectMocks
-    private INTTRAConfirmBookingAllocationRule inttraConfirmBookingAllocationRule;
+    private INTTRAConfirmBookingProjectionRule inttraConfirmBookingAllocationRule;
 
     private void execute(List<BookingNotice> bookingNotices) {
         //given
@@ -58,10 +60,10 @@ public class INTTRAConfirmBookingAllocationRuleTest {
                 8.5f, "20 Standard Dry", 1, "22G0", 2)));
 
         //when
-        Optional<BookingAllocation> bookingAllocation = inttraConfirmBookingAllocationRule.getBookingAllocation(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = inttraConfirmBookingAllocationRule.getBookingProjection(bookingNotices);
 
         //then
-        assertThat(bookingAllocation.get().getTeu()).isEqualTo(4.0);
+        assertThat(bookingAllocation.get().getTeu()).isEqualTo(4);
         assertThat(bookingAllocation.get().getState()).isEqualTo(Confirmed);
     }
 
@@ -81,7 +83,7 @@ public class INTTRAConfirmBookingAllocationRuleTest {
         List<BookingNotice> bookingNotices = Arrays.asList(INTTRARequestBookingNotice);
 
         //when
-        Optional<BookingAllocation> bookingAllocation = inttraConfirmBookingAllocationRule.getBookingAllocation(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = inttraConfirmBookingAllocationRule.getBookingProjection(bookingNotices);
 
         //then
         assertThat(bookingAllocation).isNotPresent();
@@ -93,7 +95,7 @@ public class INTTRAConfirmBookingAllocationRuleTest {
         List<BookingNotice> bookingNotices = Arrays.asList(INTTRARequestBookingNotice, EXTERNALConfirmBookingNotice);
 
         //when
-        Optional<BookingAllocation> bookingAllocation = inttraConfirmBookingAllocationRule.getBookingAllocation(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = inttraConfirmBookingAllocationRule.getBookingProjection(bookingNotices);
 
         //then
         assertThat(bookingAllocation).isNotPresent();

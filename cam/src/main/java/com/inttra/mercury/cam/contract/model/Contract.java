@@ -20,6 +20,7 @@ import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Versioned;
 import com.inttra.mercury.cam.core.validation.ContainerQuantity;
+import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import io.dropwizard.validation.ValidationMethod;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -101,9 +102,11 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBAttribute(attributeName = "commitments")
     private List<Commitment> commitments;
 
-    @Valid
     @DynamoDBAttribute(attributeName = "bookings")
     private List<Booking> bookings;
+
+    @DynamoDBAttribute(attributeName = "supplyBookings")
+    private List<SupplyBooking> supplyBookings;
 
     @DynamoDBIgnore
     @JsonGetter("totalBookedTeu")

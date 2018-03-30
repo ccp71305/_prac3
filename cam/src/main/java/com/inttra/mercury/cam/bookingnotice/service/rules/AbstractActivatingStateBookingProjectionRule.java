@@ -1,8 +1,9 @@
-package com.inttra.mercury.cam.bookingnotice.service;
+package com.inttra.mercury.cam.bookingnotice.service.rules;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSourceType;
 import com.inttra.mercury.cam.core.TeuUtil;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
@@ -17,42 +18,42 @@ import static com.inttra.mercury.cam.redshift.model.BookingState.AMEND;
 import static com.inttra.mercury.cam.redshift.model.BookingState.CONFIRM;
 import static com.inttra.mercury.cam.redshift.model.BookingState.REQUEST;
 
-public abstract class AbstractActivatingStateBookingAllocationRule implements BookingAllocationRule {
+public abstract class AbstractActivatingStateBookingProjectionRule implements BookingProjectionRule {
     protected ContainerTypeService containerTypeService;
 
     @Inject
-    public AbstractActivatingStateBookingAllocationRule(ContainerTypeService containerTypeService) {
+    public AbstractActivatingStateBookingProjectionRule(ContainerTypeService containerTypeService) {
         this.containerTypeService = containerTypeService;
     }
 
-    protected double calculateTotalTEU(List<Container> containers) {
+    int calculateTotalTEU(List<Container> containers) {
         Container container = containers.get(0);
         Optional<ContainerType> containerType = containerTypeService.getContainerType(container.getContainerISOCode());
 
         if (containerType.isPresent()) {
-            return TeuUtil.calculateTeu(containerType.get(), container.getCount());
+            return TeuUtil.calculateRoundedUpTeu(containerType.get(), container.getCount());
         } else {
             throw new RuntimeException("unknown Container type.");
         }
     }
 
-    protected boolean isExternalSource(BookingNotice bookingNotice) {
+    boolean isExternalSource(BookingNotice bookingNotice) {
         return External == BookingNoticeSourceType.valueOf(bookingNotice.getSource());
     }
 
-    protected boolean isRequest(BookingNotice bookingNotice) {
+    boolean isRequest(BookingNotice bookingNotice) {
         return REQUEST == BookingState.getByCode(bookingNotice.getState());
     }
 
-    protected boolean isConfirm(BookingNotice bookingNotice) {
+    boolean isConfirm(BookingNotice bookingNotice) {
         return CONFIRM == BookingState.getByCode(bookingNotice.getState());
     }
 
-    protected boolean isAmend(BookingNotice bookingNotice) {
+    boolean isAmend(BookingNotice bookingNotice) {
         return AMEND == BookingState.getByCode(bookingNotice.getState());
     }
 
-    protected boolean isINTTRASource(BookingNotice bookingNotice) {
+    boolean isINTTRASource(BookingNotice bookingNotice) {
         return INTTRA == BookingNoticeSourceType.valueOf(bookingNotice.getSource());
     }
 }
