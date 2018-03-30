@@ -7,6 +7,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.KeyPair;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoDBId;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
@@ -133,10 +134,10 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
     }
 
     @Override
-    public void deleteById(@NonNull ID id) {
+    public void deleteById(@NonNull ID id) throws DBRecordNotFoundException {
         Optional<T> entity = findOne(id);
         if (!entity.isPresent()) {
-            throw new RuntimeException(String.format("No %s entity with id %s exists!", domainType, id));
+            throw new DBRecordNotFoundException(String.format("No %s entity with id %s exists!", domainType, id));
         }
         dynamoDBMapper.delete(entity.get());
     }

@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -134,7 +135,7 @@ public class ConfigurationService {
         }
     }
 
-    public void deleteCarrierRule(InttraPrincipal actor, String carrierId, String ruleId) {
+    public void deleteCarrierRule(InttraPrincipal actor, String carrierId, String ruleId) throws DBRecordNotFoundException {
         DynamoHashAndSortKey<String, String> id = CarrierRule.builder()
             .carrierId(carrierId)
             .ruleId(ruleId)

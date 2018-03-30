@@ -2,6 +2,7 @@ package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
@@ -16,6 +17,7 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -23,6 +25,7 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 @Path("/subscription")
@@ -49,13 +52,12 @@ public class SubscriptionsResource {
     @GET
     @Timed
     @Path("/{moduleType}/{inttraCompanyId}")
-    public Subscription getSubscription(
+    public Optional<Subscription> getSubscription(
         @PathParam("moduleType") @NotNull ModuleType moduleType,
         @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
         @QueryParam("contextCode") @NotNull ContextCode contextCode) {
 
-        return subscriptionsService.findSubscriptionById(inttraCompanyId, moduleType, contextCode)
-            .orElse(null);
+        return subscriptionsService.findSubscriptionById(inttraCompanyId, moduleType, contextCode);
     }
 
     @DELETE
@@ -67,7 +69,11 @@ public class SubscriptionsResource {
         @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
         @QueryParam("contextCode") @NotNull ContextCode contextCode) {
 
-        subscriptionsService.deleteSubscriptionById(inttraCompanyId, moduleType, contextCode);
+        try {
+            subscriptionsService.deleteSubscriptionById(inttraCompanyId, moduleType, contextCode);
+        } catch (DBRecordNotFoundException e) {
+            throw new NotFoundException(e);
+        }
     }
 
     @GET
