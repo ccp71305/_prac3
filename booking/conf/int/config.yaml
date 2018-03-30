@@ -61,6 +61,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/reference/country
   - name: subscription
     uri: https://api-alpha.inttra.com/network/subscription
+  - name: reference-data
+    uri: https://api-alpha.inttra.com/network
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
