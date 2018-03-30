@@ -3,6 +3,8 @@ package com.inttra.mercury.email.module;
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClient;
 import com.google.inject.AbstractModule;
+import com.inttra.mercury.email.HandlebarsTemplateEmailSender;
+import com.inttra.mercury.email.TemplateEmailSender;
 import io.dropwizard.setup.Environment;
 
 public class EmailSenderModule extends AbstractModule {
@@ -21,6 +23,7 @@ public class EmailSenderModule extends AbstractModule {
         AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClient.builder()
             .build();
         bind(AmazonSimpleEmailService.class).toInstance(amazonSimpleEmailService);
+        bind(TemplateEmailSender.class).to(HandlebarsTemplateEmailSender.class);
 
     }
 }
