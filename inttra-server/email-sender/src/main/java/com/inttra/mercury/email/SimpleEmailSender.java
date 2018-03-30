@@ -1,5 +1,6 @@
 package com.inttra.mercury.email;
 
+import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClient;
 import com.amazonaws.services.simpleemail.model.Body;
 import com.amazonaws.services.simpleemail.model.Content;
@@ -18,11 +19,11 @@ import java.io.UnsupportedEncodingException;
 @Slf4j
 public class SimpleEmailSender {
 
-    private final AmazonSimpleEmailServiceClient client;
+    private final AmazonSimpleEmailService amazonSimpleEmailService;
 
     @Inject
-    public SimpleEmailSender(AmazonSimpleEmailServiceClient client) {
-        this.client = client;
+    public SimpleEmailSender(AmazonSimpleEmailService amazonSimpleEmailService) {
+        this.amazonSimpleEmailService = amazonSimpleEmailService;
     }
 
     public EmailSendResult sendEmail(EmailContent<String> content) {
@@ -43,7 +44,7 @@ public class SimpleEmailSender {
                 .withBody(body));
 
         try {
-            String messageId = client.sendEmail(request).getMessageId();
+            String messageId = amazonSimpleEmailService.sendEmail(request).getMessageId();
             log.info("Sent email to {} with id {}", content.getToEmail(), messageId);
             return EmailSendResult.builder().messageId(messageId).build();
         } catch (RuntimeException e) {
