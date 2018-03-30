@@ -88,10 +88,11 @@ public class Supply implements Versioned, Auditable {
     private List<SupplyBooking> bookings;
 
     @DynamoDBIgnore
-    public double getTeuBooked() {
+    public int getTeuBooked() {
         if (this.bookings == null) {
-            return 0d;
+            return 0;
         }
-        return bookings.stream().mapToDouble(SupplyBooking::getBookedTeu).sum();
+        double sumOfBookedTeu = bookings.stream().mapToDouble(SupplyBooking::getBookedTeu).sum();
+        return (int) Math.ceil(sumOfBookedTeu);
     }
 }

@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.model;
 
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -60,5 +62,8 @@ public interface Contract {
     public List<TransactionReference> calcTransactionReferences();
 
     public List<TransportLeg> calcTrasnportLegs();
+
+    @JsonIgnore
+    public List<CargoLine> getCargoLines();
 
 }

@@ -1,11 +1,20 @@
 package com.inttra.mercury.cam.bookingnotice;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
+import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeResponse;
+import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
+import com.inttra.mercury.cam.core.SocketUtils;
+import io.dropwizard.auth.AuthValueFactoryProvider;
+import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
+import io.dropwizard.testing.junit.ResourceTestRule;
+import org.junit.Rule;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
+import java.util.Optional;
 
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
@@ -13,7 +22,18 @@ import static com.inttra.mercury.cam.TestUtil.readFile;
 import static com.inttra.mercury.cam.TestUtil.toJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class BookingNoticeSubmitterFunctionalTest extends BookingNoticeTestFixture {
+public class BookingNoticeSubmitterFunctionalTest extends TestDataContext {
+
+    @Rule
+    public final ResourceTestRule resources = ResourceTestRule.builder()
+            .setTestContainerFactory(SocketUtils.createTestContainerFactory())
+            .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
+            .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
+                    .setAuthenticator(credentials -> Optional.of(user))
+                    .setPrefix("Bearer")
+                    .buildAuthFilter())
+            .addResource(injector.getInstance(BookingNoticeResource.class))
+            .build();
 
     @Test
     public void shouldRespondWithSuccessForSingleRequest() throws Exception {

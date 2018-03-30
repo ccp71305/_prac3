@@ -46,7 +46,7 @@ public class ConfirmPendingMessage implements Contract {
     @DynamoDBTypeConvertedEnum
     @JsonProperty
     @Valid
-    private BookingConfirmationStateType bookingState;
+    private BookingState bookingState;
 
     @JsonProperty
     private String senderID;
@@ -223,12 +223,7 @@ public class ConfirmPendingMessage implements Contract {
     @DynamoDBIgnore
     @JsonIgnore
     public BookingState getBookingStateValue() {
-    	if (bookingState != null) {
-    		return bookingState.getValue();
-    	}
-    	else {
-    		return null;
-    	}
+        return bookingState;
     }
 
     private void addEquipment(BCEquipment equipment) {

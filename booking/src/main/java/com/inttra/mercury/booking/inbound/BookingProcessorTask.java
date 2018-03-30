@@ -18,6 +18,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.PartyLocator;
@@ -35,8 +36,8 @@ import java.util.List;
 public class BookingProcessorTask {
 
 
-    protected static final String RAC = "BK_REQUEST";
-    protected static final String CPD = "BK_CONFIRM";
+    protected static final String RAC = "requestBooking";
+    protected static final String CPD = "confirmBooking";
     protected static final String EDI_CLIENT = "BOOKING_ADMIN";
     private static final String INTTRA_ID = "1000";
 
@@ -62,8 +63,11 @@ public class BookingProcessorTask {
                     String fileName = metaData.getFileName();
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
 
-                    log.info("ResponseString" + responseString);
+                    log.debug("ResponseString" + responseString);
+
+                    log.debug("Metadata: " + Json.toJsonString(metaData));
                     String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
+                    log.debug("ContextCode: " + contextCode);
 
                     switch(contextCode) {
                         case RAC:
@@ -117,7 +121,12 @@ public class BookingProcessorTask {
                 throw new Exception("Party not found");
             }
             principal.setCompanyId(Integer.parseInt(party.getPartyId()));
-            service.accept(principal, message, Channel.EDI);
+            final BookingResult result = service.accept(principal, message, Channel.EDI);
+            if (result.getDisposition() == BookingDisposition.REJECTED) {
+                throw new RuntimeException() {
+                    private BookingResult result;
+                };
+            }
         }
     }
 

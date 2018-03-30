@@ -1,17 +1,17 @@
 package com.inttra.mercury.booking.validation;
 
-import java.util.Collections;
-import java.util.List;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-
+import com.inttra.mercury.booking.model.Party;
+import java.util.Collections;
+import java.util.List;
 import lombok.Data;
 
 @Data
@@ -65,5 +65,11 @@ public class TestContract implements Contract {
     @Override
     public List<TransportLeg> calcTrasnportLegs() {
     	return Collections.emptyList();
+    }
+
+    @Override
+    @JsonIgnore
+    public List<CargoLine> getCargoLines() {
+        return Collections.emptyList();
     }
 }

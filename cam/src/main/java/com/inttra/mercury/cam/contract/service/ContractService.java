@@ -216,9 +216,9 @@ public class ContractService {
         Contract contract = contracts.get(0);
 
         if (booking.getBookedTeu() >= 0) {
-            contract.setBookings(this.updateBookings(contract.getBookings(), booking));
+            contract.setBookings(updateBookings(contract.getBookings(), booking));
         } else {
-            contract.setBookings(this.deleteBookings(contract.getBookings(), booking));
+            contract.setBookings(deleteBookings(contract.getBookings(), booking));
         }
 
         saveAll(singletonList(contract));

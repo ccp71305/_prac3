@@ -44,4 +44,30 @@ public class TeuCalculationTest {
         //then
         assertThat(teu).isEqualTo(2.7f); // 53/20 = 2.65, rounded is 2.7
     }
+
+    @Test
+    public void shouldCalculateRoundedUpTeu() {
+        //given
+        final ContainerType containerType = new ContainerType();
+        containerType.setLength(25);
+
+        //when
+        final int teu = TeuUtil.calculateRoundedUpTeu(containerType, 1);
+
+        //then
+        assertThat(teu).isEqualTo(2); // 25/20 = 1.25
+    }
+
+    @Test
+    public void shouldCalculateRoundedUpTeuForInteger() {
+        //given
+        final ContainerType containerType = new ContainerType();
+        containerType.setLength(20);
+
+        //when
+        final int teu = TeuUtil.calculateRoundedUpTeu(containerType, 1);
+
+        //then
+        assertThat(teu).isEqualTo(1); // 20/20 = 1
+    }
 }

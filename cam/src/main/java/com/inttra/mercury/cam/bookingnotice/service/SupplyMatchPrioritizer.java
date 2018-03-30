@@ -49,7 +49,7 @@ public class SupplyMatchPrioritizer {
     }
 
     private Optional<Supply> selectByTeu(List<Supply> supplies, BookingNotice bookingNotice) {
-        final int bookingNoticeTeu = getTeuFrom(bookingNotice).intValue();
+        final int bookingNoticeTeu = getTeuFrom(bookingNotice);
 
         List<Supply> exactSupplies = supplies.stream()
                 .filter(supply -> supply.getTeuQuantity() == bookingNoticeTeu)
@@ -75,11 +75,11 @@ public class SupplyMatchPrioritizer {
         return Optional.empty();
     }
 
-    private Float getTeuFrom(BookingNotice bookingNotice) {
+    private int getTeuFrom(BookingNotice bookingNotice) {
         Container container = getContainerFrom(bookingNotice);
         ContainerType containerType = cachingContainerTypeService.getContainerType(container.getContainerISOCode())
                 .orElseThrow(() -> new InvalidBookingNoticeException("Unable to find container: " + container.getContainerISOCode()));
-        return TeuUtil.calculateTeu(containerType, container.getCount());
+        return TeuUtil.calculateRoundedUpTeu(containerType, container.getCount());
     }
 
     private Container getContainerFrom(BookingNotice bookingNotice) {

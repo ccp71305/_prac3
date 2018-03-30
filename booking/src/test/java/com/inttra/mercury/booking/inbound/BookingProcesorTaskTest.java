@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.inbound;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -14,9 +15,9 @@ import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.Before;
-import org.junit.Test;
 import org.mockito.Mockito;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.Test;
 import org.testng.collections.Maps;
 
 import java.util.Collections;
@@ -43,7 +44,7 @@ public class BookingProcesorTaskTest {
     private BookingProcessorTask processor;
 
 
-    @Before
+    @BeforeClass
     public void setup() {
         s3WorkspaceService = mock(S3WorkspaceService.class);
         bookingService = mock(BookingService.class);
@@ -93,7 +94,7 @@ public class BookingProcesorTaskTest {
 
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        contract.setBookingState(BookingConfirmationStateType.BookingConfirm);
+        contract.setBookingState(BookingState.CONFIRM);
 
         //When
         Message message = mock(Message.class);
@@ -123,7 +124,7 @@ public class BookingProcesorTaskTest {
 
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        contract.setBookingState(BookingConfirmationStateType.BookingPending);
+        contract.setBookingState(BookingState.PENDING);
 
         //When
         Message message = mock(Message.class);
