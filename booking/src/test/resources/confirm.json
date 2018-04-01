@@ -1,5 +1,5 @@
 {
-  "bookingState": "BookingConfirm",
+  "bookingState": "CONFIRM",
   "senderID": "SENDERID_QzDswVXl",
   "messageDate": {
     "dateValue": "20180126",

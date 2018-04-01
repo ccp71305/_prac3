@@ -1,5 +1,5 @@
 {
-  "bookingState": "BookingPending",
+  "bookingState": "PENDING",
   "senderID": "SENDERID_QzDswVXl",
   "payloadID": "PAYLOADID_IJ8U7J1q",
   "messageDate": {
