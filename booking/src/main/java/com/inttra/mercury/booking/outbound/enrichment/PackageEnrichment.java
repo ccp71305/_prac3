@@ -46,13 +46,13 @@ public class PackageEnrichment {
             && !Strings.isNullOrEmpty(packageDetails.getTypeValue())) {
             Optional<PackageType> packageType = getPackageType(packageTypeList.stream(),
                 PackageTypeCodeType.valueOf(packageDetails.getTypeCode()),packageDetails.getTypeValue());
-            packageType.ifPresent(packageType1 -> {
+            packageType.ifPresent(pckageType -> {
                     packageDetails.setTypeCode(packageTypeCodeType.toString());
-                    packageDetails.setTypeValue(packageType1.getEdifactCode());
+                    packageDetails.setTypeValue(pckageType.getEdifactCode());
 
                     // Package Literal Supplimentation. Only if description is missing.
                     if(Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
-                        packageDetails.setTypeDescription(packageType1.getDescription());
+                        packageDetails.setTypeDescription(pckageType.getDescription());
                     }
                 });
         }
