@@ -16,16 +16,15 @@ import lombok.extern.slf4j.Slf4j;
 @Singleton
 public class ReferenceDataService {
 
-    private final String REFERENCE_DATA_SERVICE_KEY = "reference-data";
-    private final String PACKAGE_TYPPE = "packagetype";
+    private final String PACKAGETYPE_SERVICE_KEY = "reference-data-packagetype";
     private final NetworkServiceClient client;
-    private final ServiceDefinition serviceDefinition;
+    private final ServiceDefinition packageTypeDefinition;
 
     @Inject
-    public ReferenceDataService(@Named(REFERENCE_DATA_SERVICE_KEY) final ServiceDefinition serviceDefinition,
+    public ReferenceDataService(@Named(PACKAGETYPE_SERVICE_KEY) final ServiceDefinition packageTypeDefinition,
         final NetworkServiceClient client) {
         this.client = client;
-        this.serviceDefinition = serviceDefinition;
+        this.packageTypeDefinition = packageTypeDefinition;
     }
 
     @ExternalCall
@@ -36,8 +35,7 @@ public class ReferenceDataService {
             .packageTypeCodeValue(packageTypeCodeValue)
             .build();
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>(packageTypeQuery.toMap());
-        String serviceUrl = serviceDefinition.getUri() + "/" + PACKAGE_TYPPE;
-        return Optional.ofNullable(client.get(serviceUrl, params, PackageType.class));
+        return Optional.ofNullable(client.get(packageTypeDefinition.getUri(), params, PackageType.class));
     }
 
 }

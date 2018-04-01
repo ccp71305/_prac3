@@ -1,5 +1,5 @@
 {
-  "bookingState": "BookingPending",
+  "bookingState": "PENDING",
   "senderID": "SENDERID_QzDswVXl",
   "payloadID": "PAYLOADID_IJ8U7J1q",
   "messageDate": {
@@ -283,6 +283,7 @@
         "count": null,
         "typeCode": "TYPECODE_97Q48iFsJ",
         "typeValue": "TYPEVALUE_1qZavEOX",
+        "typeDescription": "TYPEVALUE_Sy12345",
         "goodsDescription": "GOODSDESCRIPTION_8ZiaCfL",
         "goodsClassificationType": "SchedB",
         "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_DVKJcnoK4",
@@ -356,6 +357,7 @@
         "count": null,
         "typeCode": "TYPECODE_KLiZN",
         "typeValue": "TYPEVALUE_rRSGD",
+        "typeDescription": "TYPEVALUE_Sy12345",
         "goodsDescription": "GOODSDESCRIPTION_w0llbu9O",
         "goodsClassificationType": "SchedB",
         "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_2Qdwm3FYs",
