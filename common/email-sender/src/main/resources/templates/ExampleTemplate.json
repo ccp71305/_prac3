@@ -1,5 +1,5 @@
 {
-  "Source": "example@alpha.inttra.com",
+  "Source": "Xin Wang <example@alpha.inttra.com>",
   "Template": {
     "TemplateName": "ExampleTemplate",
     "SubjectPart": "{{firstName}}'s Subscription Preferences",
