@@ -53,7 +53,6 @@ public class Subscription implements DynamoHashKey<String> {
     private List<Action> actions;
 
     @Valid
-    @NotEmpty
     @DynamoDBAttribute
     private Boolean convertContainerCodes;
 
