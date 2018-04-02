@@ -52,6 +52,11 @@ public class Subscription implements DynamoHashKey<String> {
     @DynamoDBAttribute(attributeName = "actions")
     private List<Action> actions;
 
+    @Valid
+    @NotEmpty
+    @DynamoDBAttribute
+    private Boolean convertContainerCodes;
+
     @JsonIgnore
     @DynamoDBHashKey(attributeName = "hashKey")
     @Override
