@@ -1,19 +1,21 @@
-package com.inttra.mercury.cam.bookingnotice.service;
+package com.inttra.mercury.cam.bookingnotice.service.rules;
 
 import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.service.BookingAllocationStateType;
+import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.redshift.model.BookingState;
 
 import java.util.List;
 import java.util.Optional;
 
-public class TerminatingStateBookingAllocationRule implements BookingAllocationRule {
+public class TerminatingStateBookingProjectionRule implements BookingProjectionRule {
     @Override
-    public Optional<BookingAllocation> getBookingAllocation(List<BookingNotice> bookingNotices) {
+    public Optional<BookingProjection> getBookingProjection(List<BookingNotice> bookingNotices) {
         return bookingNotices.stream()
                 .filter(this::isTerminatingState)
                 .findFirst()
-                .map(bNotice -> new BookingAllocation(AllocationService.TERMINATING_INDICATOR,
+                .map(bNotice -> new BookingProjection(AllocationService.TERMINATING_INDICATOR,
                         BookingAllocationStateType.Terminated));
     }
 

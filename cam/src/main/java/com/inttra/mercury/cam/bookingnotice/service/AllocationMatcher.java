@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.bookingnotice.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.contract.model.Booking;
 import com.inttra.mercury.cam.contract.service.ContractService;
@@ -19,6 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.allocation.service.AllocationService.TERMINATING_INDICATOR;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
@@ -70,16 +72,16 @@ public class AllocationMatcher {
     }
 
     void updateAllocations(InttraPrincipal inttraPrincipal, String ffReference, String inttraReference,
-                           BookingAllocation bookingAllocation,
+                           BookingProjection bookingProjection,
                            Allocation allocation) {
-        if (BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
+        if (BookingAllocationStateType.Terminated.equals(bookingProjection.getState())) {
             allocationMatchingService.persist(inttraPrincipal, allocation,
                     inttraReference,
-                    ffReference, bookingAllocation.getTeu());
-        } else if (BookingAllocationStateType.Confirmed.equals(bookingAllocation.getState())) {
+                    ffReference, bookingProjection.getTeu());
+        } else if (BookingAllocationStateType.Confirmed.equals(bookingProjection.getState())) {
             allocationMatchingService.persist(inttraPrincipal, allocation,
                     inttraReference,
-                    ffReference, bookingAllocation.getTeu());
+                    ffReference, bookingProjection.getTeu());
         }
     }
 
@@ -91,6 +93,7 @@ public class AllocationMatcher {
 
     void updateBookingNoticeForRelease(BookingNotice bookingNotice) {
         bookingNotice.setAllocationId(null);
+        bookingNotice.setSupplyId(null);
         bookingNoticeDao.save(bookingNotice);
     }
 
@@ -98,14 +101,14 @@ public class AllocationMatcher {
         return forecastId + "|" + allocationId;
     }
 
-    void updateContracts(InttraPrincipal inttraPrincipal, BookingAllocation bookingAllocation, Allocation allocation) {
+    void updateContracts(InttraPrincipal inttraPrincipal, BookingProjection bookingProjection, Allocation allocation) {
         Optional<Supply> supply = supplyService.findOne(inttraPrincipal.getCompanyId(), allocation.getSupplyId());
         String contractId = supply.get().getDetails().getContractId();
-        if (BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
+        if (BookingAllocationStateType.Terminated.equals(bookingProjection.getState())) {
             Booking booking = new Booking(allocation.getAllocationId(), allocation.getFFReferenceNumber(),
-                    allocation.getInttraReferenceNumber(), -1);
+                    allocation.getInttraReferenceNumber(), TERMINATING_INDICATOR);
             contractService.updateContracts(contractId, booking);
-        } else if (BookingAllocationStateType.Confirmed.equals(bookingAllocation.getState())) {
+        } else if (BookingAllocationStateType.Confirmed.equals(bookingProjection.getState())) {
             Booking booking = new Booking(allocation.getAllocationId(), allocation.getFFReferenceNumber(),
                     allocation.getInttraReferenceNumber(), allocation.getBookedTeu());
             contractService.updateContracts(contractId, booking);

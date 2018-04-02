@@ -3,8 +3,10 @@ package com.inttra.mercury.cam.bookingnotice.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
+import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.TeuUtil;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
@@ -27,6 +29,7 @@ import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.cam.allocation.service.AllocationService.TERMINATING_INDICATOR;
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
@@ -40,6 +43,7 @@ public class BookingNoticeMatcher {
     private final SupplyMatcher supplyMatcher;
     private final CachingContainerTypeService containerTypeService;
     private final SupplyDao supplyDao;
+    private final ContractService contractService;
 
     @Inject
     public BookingNoticeMatcher(AllocationMatchingService allocationMatchingService,
@@ -48,7 +52,7 @@ public class BookingNoticeMatcher {
                                 AllocationMatcher match,
                                 SupplyMatcher supplyMatcher,
                                 CachingContainerTypeService containerTypeService,
-                                SupplyDao supplyDao) {
+                                SupplyDao supplyDao, ContractService contractService) {
         this.allocationMatchingService = allocationMatchingService;
         this.bookingNoticeDao = bookingNoticeDao;
         this.bookingAllocationService = bookingAllocationService;
@@ -56,14 +60,15 @@ public class BookingNoticeMatcher {
         this.supplyMatcher = supplyMatcher;
         this.containerTypeService = containerTypeService;
         this.supplyDao = supplyDao;
+        this.contractService = contractService;
     }
 
     public void match(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
         List<BookingNotice> requestNotices = getRequestNotices(bookingNotices);
 
-        Map<String, Optional<AllocationBookingIdentifiers>> allocationMatchResults = matchToAllocations(inttraPrincipal, requestNotices);
+        Map<String, Optional<BookingIdentifiers>> allocationMatchResults = matchToAllocations(inttraPrincipal, requestNotices);
 
-        Map<String, AllocationBookingIdentifiers> matchedRefs = getMatchedResults(allocationMatchResults);
+        Map<String, BookingIdentifiers> matchedRefs = getMatchedResults(allocationMatchResults);
 
         List<BookingNotice> nonMatchedBookingNotices = requestNotices.stream()
                 .filter(bookingNotice -> !matchedRefs.containsKey(bookingNotice.getFreightForwarderReference()))
@@ -74,27 +79,53 @@ public class BookingNoticeMatcher {
 
         Map<BookingNotice, Supply> matchedSupplies = getMatchedResults(supplyMatchResults);
 
-        matchedSupplies.forEach(this::updateSupply);
+        matchedSupplies.forEach((bookingNotice, supply) -> {
+            matchedRefs.put(bookingNotice.getFreightForwarderReference(),
+                    new BookingIdentifiers(bookingNotice.getFreightForwarderReference(), null, null, supply.getUniqueId(), supply));
+        });
+
+        matchedSupplies.forEach((bookingNotice, supply) -> updateSupply(supply, SupplyBooking.builder()
+                .supplyId(supply.getUniqueId())
+                .fFReferenceNumber(bookingNotice.getFreightForwarderReference())
+                .inttraReferenceNumber(bookingNotice.getInttraReference())
+                .build()));
         matchedSupplies.forEach(this::updateBookingNotice);
 
         Map<String, List<BookingNotice>> ffRefToBookingNoticesMap = groupBookingNoticesByFreightForwarderRef(bookingNotices);
         Map<String, List<BookingNotice>> inttraRefToBookingNoticesMap = groupBookingNoticesByInttraRef(bookingNotices);
 
-        Map<String, AllocationBookingIdentifiers> ffRefToAllocationBookingIdentifiersMap = matchAllocationsWithIdentifiers(inttraPrincipal, ffRefToBookingNoticesMap, inttraRefToBookingNoticesMap, matchedRefs);
+        Map<String, BookingIdentifiers> ffRefToAllocationBookingIdentifiersMap = matchAllocationsWithIdentifiers(inttraPrincipal, ffRefToBookingNoticesMap, inttraRefToBookingNoticesMap, matchedRefs);
 
-        ffRefToAllocationBookingIdentifiersMap.forEach((ffRef, allocationBookingIdentifiers) -> {
-            log.info("Processing FFRef : {}, Allocation Id :{}, Forecast Id : {}",
-                    ffRef, allocationBookingIdentifiers.getAllocation().getAllocationId(),
-                    allocationBookingIdentifiers.getAllocation().getForecastId());
-            String inttraRef = allocationBookingIdentifiers.getInttraReferenceNumber();
+        ffRefToAllocationBookingIdentifiersMap.forEach((ffRef, bookingIdentifiers) -> {
+            if (bookingIdentifiers.getAllocation() != null) {
+                log.info("Processing FFRef : {}, Allocation Id :{}, Forecast Id : {}",
+                        ffRef, bookingIdentifiers.getAllocation().getAllocationId(),
+                        bookingIdentifiers.getAllocation().getForecastId());
+            } else {
+                log.info("Processing FFRef : {}, SupplyId Id :{}",
+                        ffRef, bookingIdentifiers.getSupplyId());
+            }
+            String inttraRef = bookingIdentifiers.getInttraReferenceNumber();
             List<BookingNotice> allbookingNotices = getAllBookingNotices(ffRefToBookingNoticesMap, inttraRefToBookingNoticesMap, ffRef, inttraRef);
-            BookingAllocation bookingAllocation = getBookingAllocation(allbookingNotices);
-            if (bookingAllocation != null) {
-                log.info("FFRef : {} -> Booking State - {}, teu : {}", ffRef, bookingAllocation.getState(), bookingAllocation.getTeu());
+            BookingProjection bookingProjection = getBookingAllocation(allbookingNotices);
+            if (bookingProjection != null) {
+                log.info("FFRef : {} -> Booking State - {}, teu : {}", ffRef, bookingProjection.getState(), bookingProjection.getTeu());
                 InttraPrincipal inttraPrincipalForUpdate = allocationMatcher.createInttraPrincipal(allbookingNotices.get(0).getBookerParticipantId());
-                allocationMatcher.updateAllocations(inttraPrincipalForUpdate, ffRef, inttraRef, bookingAllocation, allocationBookingIdentifiers.getAllocation());
-                allocationMatcher.updateContracts(inttraPrincipalForUpdate, bookingAllocation, allocationBookingIdentifiers.getAllocation());
-                if (ffRefToBookingNoticesMap.containsKey(ffRef) && BookingAllocationStateType.Terminated.equals(bookingAllocation.getState())) {
+                if (bookingIdentifiers.getAllocation() != null) {
+                    allocationMatcher.updateAllocations(inttraPrincipalForUpdate, ffRef, inttraRef, bookingProjection, bookingIdentifiers.getAllocation());
+                    allocationMatcher.updateContracts(inttraPrincipalForUpdate, bookingProjection, bookingIdentifiers.getAllocation());
+                } else if (bookingIdentifiers.getSupplyId() != null) {
+                    Supply supply = bookingIdentifiers.getSupply();
+                    SupplyBooking supplyBooking = SupplyBooking.builder()
+                            .supplyId(supply.getUniqueId())
+                            .fFReferenceNumber(bookingIdentifiers.getFreightForwarderReferenceNumber())
+                            .inttraReferenceNumber(bookingIdentifiers.getInttraReferenceNumber())
+                            .bookedTeu(bookingProjection.getTeu())
+                            .build();
+                    updateSupply(supply, supplyBooking);
+                    contractService.updateContracts(supply.getDetails().getContractId(), supplyBooking);
+                }
+                if (ffRefToBookingNoticesMap.containsKey(ffRef) && BookingAllocationStateType.Terminated.equals(bookingProjection.getState())) {
                     updateBookingNoticeForTermination(allbookingNotices);
                 }
             }
@@ -107,18 +138,27 @@ public class BookingNoticeMatcher {
                 .collect(toMap(Map.Entry::getKey, e -> e.getValue().get()));
     }
 
-    private void updateSupply(BookingNotice bookingNotice, Supply supply) {
+    private void updateSupply(Supply supply, SupplyBooking booking) {
         if (supply.getBookings() == null) {
             supply.setBookings(new ArrayList<>());
         }
 
-        SupplyBooking supplyBooking = SupplyBooking.builder()
-                .fFReferenceNumber(bookingNotice.getFreightForwarderReference())
-                .inttraReferenceNumber(bookingNotice.getInttraReference())
-                .bookedTeu(calculateTotalTEU(bookingNotice.getContainers()))
-                .build();
+        if (booking.getBookedTeu() == TERMINATING_INDICATOR) {
+            supply.getBookings().removeIf(bookingToRemove -> Objects.equals(booking.getSupplyId(), bookingToRemove.getSupplyId()));
+        } else {
+            Optional<SupplyBooking> existingBooking = supply.getBookings().stream()
+                    .filter(aBooking -> Objects.equals(aBooking.getSupplyId(), booking.getSupplyId()))
+                    .findFirst();
+            if (existingBooking.isPresent()) {
+                SupplyBooking supplyBooking = existingBooking.get();
+                supplyBooking.setBookedTeu(booking.getBookedTeu());
+                supplyBooking.setFFReferenceNumber(booking.getFFReferenceNumber());
+                supplyBooking.setInttraReferenceNumber(booking.getInttraReferenceNumber());
+            } else {
+                supply.getBookings().add(booking);
+            }
+        }
 
-        supply.getBookings().add(supplyBooking);
         supplyDao.save(supply);
     }
 
@@ -128,18 +168,7 @@ public class BookingNoticeMatcher {
         bookingNoticeDao.save(bookingNotice);
     }
 
-    private double calculateTotalTEU(List<Container> containers) {
-        Container container = containers.get(0);
-        Optional<ContainerType> containerType = containerTypeService.getContainerType(container.getContainerISOCode());
-
-        if (containerType.isPresent()) {
-            return TeuUtil.calculateTeu(containerType.get(), container.getCount());
-        } else {
-            throw new RuntimeException("unknown Container type.");
-        }
-    }
-
-    private Map<String, Optional<AllocationBookingIdentifiers>> matchToAllocations(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
+    private Map<String, Optional<BookingIdentifiers>> matchToAllocations(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
         Map<String, BookingNotice> refToBookingNotices = bookingNotices.stream()
                 .collect(toMap(BookingNotice::getFreightForwarderReference, identity()));
 
@@ -160,7 +189,7 @@ public class BookingNoticeMatcher {
                                 Allocation allocation = allocationOptional.get();
                                 String ffReferenceNumber = allocation.getFFReferenceNumber();
                                 String allocationId = allocation.getAllocationId();
-                                return Optional.of(new AllocationBookingIdentifiers(ffReferenceNumber, allocationId, allocation));
+                                return Optional.of(new BookingIdentifiers(ffReferenceNumber, allocationId, allocation, null, null));
                             } else {
                                 return Optional.empty();
                             }
@@ -180,11 +209,11 @@ public class BookingNoticeMatcher {
                 .collect(Collectors.groupingBy(BookingNotice::getInttraReference));
     }
 
-    private Map<String, AllocationBookingIdentifiers> matchAllocationsWithIdentifiers
+    private Map<String, BookingIdentifiers> matchAllocationsWithIdentifiers
             (InttraPrincipal inttraPrincipal,
              Map<String, List<BookingNotice>> ffRefToBookingNoticesMap,
              Map<String, List<BookingNotice>> inttraRefToBookingNoticesMap,
-             Map<String, AllocationBookingIdentifiers> identifierToAllocationMap
+             Map<String, BookingIdentifiers> identifierToAllocationMap
             ) {
         identifierToAllocationMap = matchAllocationsWithIdentifierFFRef(inttraPrincipal, ffRefToBookingNoticesMap,
                 identifierToAllocationMap);
@@ -192,25 +221,25 @@ public class BookingNoticeMatcher {
                 identifierToAllocationMap);
     }
 
-    private Map<String, AllocationBookingIdentifiers> matchAllocationsWithIdentifierFFRef
+    private Map<String, BookingIdentifiers> matchAllocationsWithIdentifierFFRef
             (InttraPrincipal inttraPrincipal,
              Map<String, List<BookingNotice>> ffRefToBookingNoticesMap,
-             Map<String, AllocationBookingIdentifiers> identifierToAllocationMap
+             Map<String, BookingIdentifiers> identifierToAllocationMap
             ) {
         identifierToAllocationMap.putAll(matchAllocationsWithFFRef(inttraPrincipal, ffRefToBookingNoticesMap.keySet()));
-        identifierToAllocationMap.forEach((ffRef, AllocationBookingIdentifiers) -> {
-            if (AllocationBookingIdentifiers.getInttraReferenceNumber() == null) {
+        identifierToAllocationMap.forEach((ffRef, BookingIdentifiers) -> {
+            if (BookingIdentifiers.getInttraReferenceNumber() == null) {
                 String inttraRef = getInttraReferenceNumber(ffRef, ffRefToBookingNoticesMap);
-                AllocationBookingIdentifiers.setInttraReferenceNumber(inttraRef);
+                BookingIdentifiers.setInttraReferenceNumber(inttraRef);
             }
         });
         return identifierToAllocationMap;
     }
 
-    private Map<String, AllocationBookingIdentifiers> matchAllocationsWithIdentifierInttraRef
+    private Map<String, BookingIdentifiers> matchAllocationsWithIdentifierInttraRef
             (InttraPrincipal inttraPrincipal,
              Map<String, List<BookingNotice>> inttraRefToBookingNoticesMap,
-             Map<String, AllocationBookingIdentifiers> identifierToAllocationMap
+             Map<String, BookingIdentifiers> identifierToAllocationMap
             ) {
         Map<String, String> ffRefToInttraRefMapReduced = inttraRefToBookingNoticesMap.keySet().stream()
                 .filter(z -> getFreightForwarderRef(z, inttraRefToBookingNoticesMap) == null)
@@ -218,11 +247,11 @@ public class BookingNoticeMatcher {
 
         ffRefToInttraRefMapReduced.forEach((inttraRef, bookingNotices) -> {
             String freightForwarderRef = getFreightForwarderReferenceNumber(inttraRef, inttraRefToBookingNoticesMap);
-            Map<String, AllocationBookingIdentifiers> allocationBkMap = matchAllocationsWithFFRef(inttraPrincipal, Sets.newSet(freightForwarderRef));
-            Map<String, AllocationBookingIdentifiers> updAllocationBkMap = allocationBkMap.entrySet()
+            Map<String, BookingIdentifiers> allocationBkMap = matchAllocationsWithFFRef(inttraPrincipal, Sets.newSet(freightForwarderRef));
+            Map<String, BookingIdentifiers> updAllocationBkMap = allocationBkMap.entrySet()
                     .stream()
                     .collect(Collectors.toMap(Map.Entry::getKey,
-                            (Map.Entry<String, AllocationBookingIdentifiers> e) -> {
+                            (Map.Entry<String, BookingIdentifiers> e) -> {
                                 e.getValue().setInttraReferenceNumber(inttraRef);
                                 return e.getValue();
                             })
@@ -279,12 +308,22 @@ public class BookingNoticeMatcher {
         return new ArrayList<>(allBookings);
     }
 
-    private BookingAllocation getBookingAllocation(List<BookingNotice> bookingNotices) {
+    private BookingProjection getBookingAllocation(List<BookingNotice> bookingNotices) {
         bookingNotices.sort(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
-        return bookingAllocationService.getBookingAllocation(bookingNotices).orElse(null);
+        return bookingAllocationService.getBookingProjection(bookingNotices).orElse(null);
+    }
+
+    private Supply getSupply(BookingNotice bookingNotice) {
+        if (bookingNotice.getSupplyId() == null) {
+            return null;
+        }
+        return supplyDao.findOne(bookingNotice.getSupplyId()).orElse(null);
     }
 
     private Allocation getAllocation(BookingNotice bookingNotice) {
+        if (bookingNotice.getAllocationId() == null) {
+            return null;
+        }
         StringTokenizer foreCastIdAllocIdTokenizer = new StringTokenizer(bookingNotice.getAllocationId(), "|");
         String forecastId = foreCastIdAllocIdTokenizer.nextToken();
         String allocationId = foreCastIdAllocIdTokenizer.nextToken();
@@ -300,14 +339,15 @@ public class BookingNoticeMatcher {
         return addBookingNoticesFromAllSources(ffRef, inttraRef, bkNotices);
     }
 
-    private Map<String, AllocationBookingIdentifiers> matchAllocationsWithFFRef(InttraPrincipal inttraPrincipal, Set<String> set) {
+    private Map<String, BookingIdentifiers> matchAllocationsWithFFRef(InttraPrincipal inttraPrincipal, Set<String> set) {
         return set.stream()
                 .filter(Objects::nonNull)
                 .map(bookingNoticeDao::getBookingNoticesByFreightForwarderRef)
                 .flatMap(Collection::stream)
                 .filter(x -> Objects.nonNull(x.getAllocationId()))
                 .collect(Collectors.toMap(BookingNotice::getFreightForwarderReference,
-                        bkn -> new AllocationBookingIdentifiers(bkn.getFreightForwarderReference(), bkn.getAllocationId(), getAllocation(bkn))
+                        bkn -> new BookingIdentifiers(bkn.getFreightForwarderReference(), bkn.getAllocationId(), getAllocation(bkn),
+                                bkn.getSupplyId(), getSupply(bkn))
                 ));
     }
 

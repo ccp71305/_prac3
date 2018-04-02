@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.carrierrule.model.CreateCarrierRuleRequest;
 import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -24,6 +25,7 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Set;
@@ -77,7 +79,11 @@ public class ConfigurationResource {
         @NotEmpty @PathParam("ruleId") String ruleId) {
 
         InttraPrincipal actor = (InttraPrincipal) secCtx.getUserPrincipal();
-        configurationService.deleteCarrierRule(actor, carrierId, ruleId);
+        try {
+            configurationService.deleteCarrierRule(actor, carrierId, ruleId);
+        } catch (DBRecordNotFoundException e) {
+            throw new NotFoundException(e);
+        }
     }
 
     @POST

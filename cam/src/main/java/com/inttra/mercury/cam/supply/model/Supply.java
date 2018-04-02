@@ -9,7 +9,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
-import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.core.model.Audit;
@@ -92,7 +91,6 @@ public class Supply implements Versioned, Auditable {
         if (this.bookings == null) {
             return 0;
         }
-        double sumOfBookedTeu = bookings.stream().mapToDouble(SupplyBooking::getBookedTeu).sum();
-        return (int) Math.ceil(sumOfBookedTeu);
+        return bookings.stream().mapToInt(SupplyBooking::getBookedTeu).sum();
     }
 }

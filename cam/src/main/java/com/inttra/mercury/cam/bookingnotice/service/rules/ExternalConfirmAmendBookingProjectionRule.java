@@ -1,7 +1,8 @@
-package com.inttra.mercury.cam.bookingnotice.service;
+package com.inttra.mercury.cam.bookingnotice.service.rules;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 
 import java.util.Comparator;
@@ -10,14 +11,14 @@ import java.util.Optional;
 
 import static com.inttra.mercury.cam.bookingnotice.service.BookingAllocationStateType.Confirmed;
 
-public class ExternalConfirmAmendBookingAllocationRule extends AbstractActivatingStateBookingAllocationRule {
+public class ExternalConfirmAmendBookingProjectionRule extends AbstractActivatingStateBookingProjectionRule {
     @Inject
-    public ExternalConfirmAmendBookingAllocationRule(ContainerTypeService containerTypeService) {
+    public ExternalConfirmAmendBookingProjectionRule(ContainerTypeService containerTypeService) {
         super(containerTypeService);
     }
 
     @Override
-    public Optional<BookingAllocation> getBookingAllocation(List<BookingNotice> bookingNotices) {
+    public Optional<BookingProjection> getBookingProjection(List<BookingNotice> bookingNotices) {
         Optional<BookingNotice> bookingNotice = bookingNotices.stream()
                 .filter(this::isExternalSource)
                 .filter(this::isConfirm)
@@ -30,7 +31,7 @@ public class ExternalConfirmAmendBookingAllocationRule extends AbstractActivatin
                     .filter(bNotice ->  (bNotice.getCreatedDateTimeUTC().isBefore(bookingNotice.get().getCreatedDateTimeUTC()) ||
                                          bNotice.getCreatedDateTimeUTC().isEqual(bookingNotice.get().getCreatedDateTimeUTC())))
                     .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC))
-                    .map(bNotice -> new BookingAllocation(super.calculateTotalTEU(bNotice.getContainers()), Confirmed));
+                    .map(bNotice -> new BookingProjection(calculateTotalTEU(bNotice.getContainers()), Confirmed));
         }
         return Optional.empty();
     }

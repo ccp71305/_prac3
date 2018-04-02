@@ -47,7 +47,7 @@ import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static com.inttra.mercury.cam.TestUtil.readFile;
 import static com.inttra.mercury.cam.customassert.AllocationAssert.assertAllocation;
 import static com.inttra.mercury.cam.customassert.BookingNoticeAssert.assertBookingNotice;
-import static java.util.Collections.singletonList;
+import static java.util.Arrays.asList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 
@@ -410,33 +410,42 @@ public class BookingNoticeMatcherFunctionalTest extends TestDataContext {
     @Test
     public void shouldMatchRequestBookingNoticeToSupply() {
         //given
-        String supplyId = storeMaerskSupply(201748, "SomeContractNumber123", 50)
+        Contract contract = fromJson(readFile("functional/contract.json", getClass()), Contract.class);
+        contract.setContractNumber("NUMBERONLY");
+        contract.setUniqueId(contract.constructPrimaryKey());
+        contractDao.save(contract);
+        String supplyId = storeMaerskSupply(201748, contract.getUniqueId(), contract.getContractNumber(), 50)
                 .getUniqueId();
 
-        BookingNotice bookingNotice = fromJson(readFile("functional/booking_notice_matching_supply.json", getClass()), BookingNotice.class);
+        BookingNotice bookingNoticeRequest = fromJson(readFile("functional/booking_notice_matching_supply.json", getClass()), BookingNotice.class);
+        BookingNotice bookingNoticeConfirm = fromJson(readFile("functional/booking_notice_supply_confirm.json", getClass()), BookingNotice.class);
+        bookingNoticeDao.saveAll(asList(bookingNoticeConfirm, bookingNoticeRequest));
 
         //when
-        bookingNoticeMatcher.match(inttraPrincipal, singletonList(bookingNotice));
+        bookingNoticeMatcher.match(inttraPrincipal, asList(bookingNoticeRequest, bookingNoticeConfirm));
 
         //then
         Optional<Supply> actualSupplyOptional = supplyDao.findOne(supplyId);
         assertThat(actualSupplyOptional).isPresent();
 
         List<BookingNotice> bookingNotices = bookingNoticeDao.findAll();
-        assertThat(bookingNotices).hasSize(1);
+        assertThat(bookingNotices).hasSize(2);
 
-        assertBookingNotice(bookingNotices.get(0))
+        Optional<BookingNotice> requestBookingNotice = bookingNotices.stream()
+                .filter(bn -> bn.getState().equals(BookingState.REQUEST.getCode()))
+                .findFirst();
+        assertThat(requestBookingNotice).isPresent();
+        assertBookingNotice(requestBookingNotice.get())
                 .isMatched()
                 .hasSupplyId(supplyId);
 
         Supply savedSupply = actualSupplyOptional.get();
 
         assertThat(savedSupply.getBookings()).hasSize(1);
-        assertThat(savedSupply.getBookings().get(0).getInttraReferenceNumber()).isEqualTo("INTTRA_REF_123");
         assertThat(savedSupply.getBookings().get(0).getFFReferenceNumber()).isEqualTo("C701031169");
-        assertThat(savedSupply.getBookings().get(0).getBookedTeu()).isEqualTo(50);
+        assertThat(savedSupply.getBookings().get(0).getBookedTeu()).isEqualTo(50); //teu
 
-        assertThat(savedSupply.getUniqueId()).isEqualTo(bookingNotice.getSupplyId());
+        assertThat(savedSupply.getUniqueId()).isEqualTo(bookingNoticeRequest.getSupplyId());
     }
 
     @Test
@@ -493,10 +502,11 @@ public class BookingNoticeMatcherFunctionalTest extends TestDataContext {
         assertThat(booking.getBookedTeu()).isEqualTo(bookedTeu);
     }
 
-    private Supply storeMaerskSupply(int yearAndWeek, String contractNumber, int teuQuantity) {
+    private Supply storeMaerskSupply(int yearAndWeek, String contractId, String contractNumber, int teuQuantity) {
         Supply supply = new Supply();
         SupplyDetails supplyDetails = SupplyDetails.builder()
                 .supplyBy(SupplyBy.PORT)
+                .contractId(contractId)
                 .contractNumber(contractNumber)
                 .serviceId(MAERSK_SERVICE_ID)
                 .carrierParticipantId(MAERSK_PARTICIPANT_ID)

@@ -1,7 +1,8 @@
-package com.inttra.mercury.cam.bookingnotice.service;
+package com.inttra.mercury.cam.bookingnotice.service.rules;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -12,14 +13,14 @@ import java.util.Optional;
 import static com.inttra.mercury.cam.bookingnotice.service.BookingAllocationStateType.Confirmed;
 
 @Slf4j
-public class INTTRAConfirmBookingAllocationRule extends AbstractActivatingStateBookingAllocationRule {
+public class INTTRAConfirmBookingProjectionRule extends AbstractActivatingStateBookingProjectionRule {
     @Inject
-    public INTTRAConfirmBookingAllocationRule(ContainerTypeService containerTypeService) {
+    public INTTRAConfirmBookingProjectionRule(ContainerTypeService containerTypeService) {
         super(containerTypeService);
     }
 
     @Override
-    public Optional<BookingAllocation> getBookingAllocation(List<BookingNotice> bookingNotices) {
+    public Optional<BookingProjection> getBookingProjection(List<BookingNotice> bookingNotices) {
         return bookingNotices.stream()
                 .filter(this::isINTTRASource)
                 .filter(this::isConfirm)
@@ -27,10 +28,10 @@ public class INTTRAConfirmBookingAllocationRule extends AbstractActivatingStateB
                 .flatMap(this::createBookingAllocation);
     }
 
-    public Optional<BookingAllocation> createBookingAllocation(BookingNotice bookingNotice) {
+    public Optional<BookingProjection> createBookingAllocation(BookingNotice bookingNotice) {
         try {
-            double teu = super.calculateTotalTEU(bookingNotice.getContainers());
-            return Optional.of(new BookingAllocation(teu, Confirmed));
+            int teu = calculateTotalTEU(bookingNotice.getContainers());
+            return Optional.of(new BookingProjection(teu, Confirmed));
         } catch (Exception ex) {
             log.error("Error in Container TEU calculation -", ex);
         }

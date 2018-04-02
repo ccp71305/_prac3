@@ -1,7 +1,8 @@
-package com.inttra.mercury.cam.bookingnotice.service;
+package com.inttra.mercury.cam.bookingnotice.service.rules;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.core.service.ContainerTypeService;
 
 import java.util.List;
@@ -10,14 +11,14 @@ import java.util.Optional;
 
 import static com.inttra.mercury.cam.bookingnotice.service.BookingAllocationStateType.Confirmed;
 
-public class ExternalConfirmRequestBookingAllocationRule extends AbstractActivatingStateBookingAllocationRule {
+public class ExternalConfirmRequestBookingProjectionRule extends AbstractActivatingStateBookingProjectionRule {
     @Inject
-    public ExternalConfirmRequestBookingAllocationRule(ContainerTypeService containerTypeService) {
+    public ExternalConfirmRequestBookingProjectionRule(ContainerTypeService containerTypeService) {
         super(containerTypeService);
     }
 
     @Override
-    public Optional<BookingAllocation> getBookingAllocation(List<BookingNotice> bookingNotices) {
+    public Optional<BookingProjection> getBookingProjection(List<BookingNotice> bookingNotices) {
         Optional<BookingNotice> bookingNotice = bookingNotices.stream()
                 .filter(this::isExternalSource)
                 .filter(this::isConfirm)
@@ -27,9 +28,9 @@ public class ExternalConfirmRequestBookingAllocationRule extends AbstractActivat
             return bookingNotices.stream()
                     .filter(this::isExternalSource)
                     .filter(this::isRequest)
-                    .filter(bkNotice -> Objects.nonNull(bkNotice.getAllocationId()))
+                    .filter(bkNotice -> Objects.nonNull(bkNotice.getAllocationId()) || Objects.nonNull(bkNotice.getSupplyId()))
                     .findFirst()
-                    .map(bNotice -> new BookingAllocation(super.calculateTotalTEU(bNotice.getContainers()), Confirmed));
+                    .map(bNotice -> new BookingProjection(super.calculateTotalTEU(bNotice.getContainers()), Confirmed));
         }
         return Optional.empty();
     }

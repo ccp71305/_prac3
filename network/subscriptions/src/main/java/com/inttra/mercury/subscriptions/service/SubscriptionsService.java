@@ -1,7 +1,7 @@
 package com.inttra.mercury.subscriptions.service;
 
 import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
@@ -34,13 +34,15 @@ public class SubscriptionsService {
         return subscriptionsDao.findOne(id);
     }
 
-    public void deleteSubscriptionById(Integer inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
+    public void deleteSubscriptionById(Integer inttraCompanyId, ModuleType moduleType, ContextCode contextCode)
+        throws DBRecordNotFoundException {
+
         final Subscription subscription = Subscription.builder()
             .inttraCompanyId(inttraCompanyId)
             .moduleType(moduleType)
             .contextCode(contextCode)
             .build();
-        subscriptionsDao.delete(subscription);
+        subscriptionsDao.deleteById(subscription);
     }
 
     public List<Subscription> findAllSubscriptions(List<Integer> inttraCompanyIds, ModuleType moduleType, ContextCode contextCode) {
