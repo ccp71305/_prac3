@@ -11,6 +11,7 @@ import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 
+import com.inttra.mercury.email.module.EmailSenderModule;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -114,6 +115,7 @@ public class BookingApplication {
     		.bundle(new MultiPartBundle()) // Include Asset Bundle
             .exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
             .configurationClass(BookingConfig.class) // App Config
+            .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
             .resources(CollectionSupport.list(
             		BookingResource.class, 
             		ConfigurationResource.class,
