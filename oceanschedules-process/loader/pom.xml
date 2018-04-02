@@ -310,11 +310,6 @@
                                 </rule>
                                 <rule>
                                     <element>METHOD</element>
-                                    <excludes>
-                                        <exclude>com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule.equals(java.lang.Object)</exclude>
-                                        <exclude>com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule.hashCode()</exclude>
-                                        <exclude>com.inttra.mercury.oceanschedules.process.inbound.models.Port.equals(java.lang.Object)</exclude>
-                                    </excludes>
                                     <limits>
                                         <limit>
                                             <counter>COMPLEXITY</counter>
