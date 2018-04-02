@@ -58,6 +58,11 @@ public class AuthResource {
     private static final String USER_RESPONSE_TYPE_SIMPLE = "simple";
     private static final String ONE_TIME_USE = "OneTimeUse";
     public static final String SUDO_ADMIN_ROLE = "SUDO_ADMIN";
+    public static final String API_CHANNEL = "API";
+    public static final String CLIENT_PRINCIPAL_TYPE = "Client";
+    public static final String WEB_CHANNEL = "WEB";
+    public static final String USER_PRINCIPAL_TYPE = "User";
+    public static final String LEGACY_USER_PRINCIPAL_TYPE = "LegacyUser";
 
     private final List<PartnerDetail> partnerDetails;
     private final ClientService clientService;
@@ -162,6 +167,9 @@ public class AuthResource {
         Token token = tokenService.validateToken(access_token);
         if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
             Client client = clientService.getClient(token.getClientId());
+            client.setId(client.getClientId());
+            client.setChannel(API_CHANNEL);
+            client.setPrincipalType(CLIENT_PRINCIPAL_TYPE);
 
             if (!Strings.isNullOrEmpty(sudoInttraCompanyId) && !Strings.isNullOrEmpty(sudoModule)) {
                 if (client.getRoles().contains(SUDO_ADMIN_ROLE)) {
@@ -169,11 +177,15 @@ public class AuthResource {
                     if (entitlementsForSUDOCompany != null && entitlementsForSUDOCompany.stream().anyMatch(entitlement -> entitlement.getModule().equals(sudoModule))) {
                         int networkParticipantId = entitlementsForSUDOCompany.get(0).getNetworkParticipantId();
                         Set<String> rolesForModule = rolesDao.getRolesForModule(sudoModule);
-                        return Client.builder().companyId(Integer.parseInt(sudoInttraCompanyId))
+                        Client sudoClient = Client.builder().companyId(Integer.parseInt(sudoInttraCompanyId))
                                 .networkParticipantId(networkParticipantId)
                                 .clientType(SUDO_CLIENT_TYPE)
                                 .roles(rolesForModule)
                                 .build();
+                        sudoClient.setId(client.getClientId());
+                        sudoClient.setChannel(API_CHANNEL);
+                        sudoClient.setPrincipalType(CLIENT_PRINCIPAL_TYPE);
+                        return sudoClient;
                     } else {
                         throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                     }
@@ -184,7 +196,11 @@ public class AuthResource {
                 return client;
             }
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
-            return userService.getUser(token.getUserId());
+            User user = userService.getUser(token.getUserId());
+            user.setId(user.getUserId().toString());
+            user.setChannel(WEB_CHANNEL);
+            user.setPrincipalType(USER_PRINCIPAL_TYPE);
+            return user;
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
@@ -263,6 +279,9 @@ public class AuthResource {
                         return getPartnerSpecificResponse(user, partnerDetail.get());
                     }
                 }
+                user.setId(user.getUserId().toString());
+                user.setChannel(WEB_CHANNEL);
+                user.setPrincipalType(LEGACY_USER_PRINCIPAL_TYPE);
                 return user;
             } else {
                 throw new WebApplicationException(Response.Status.NO_CONTENT);
