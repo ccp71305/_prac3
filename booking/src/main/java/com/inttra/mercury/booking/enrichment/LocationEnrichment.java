@@ -11,7 +11,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierTyp
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import com.inttra.mercury.booking.service.PlatformService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -25,20 +25,19 @@ import javax.inject.Inject;
 public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
 
     private GeographyService geographyService;
-    private PlatformService platformService;
+    private NetworkParticipantService networkParticipantService;
 
     @Inject
     public LocationEnrichment(
-            GeographyService geographyService, PlatformService platformService) {
+            GeographyService geographyService) {
         this.geographyService = geographyService;
-        this.platformService = platformService;
     }
 
     @Override
     public List<LocationAdditionalInfo> enrichTransactionLocation(Contract contract, String ownerInttraCompanyId) {
         // Get networkParticipantID
-        Optional<NetworkParticipant> networkParticipantOptional =
-            platformService.resolveInttraId(ownerInttraCompanyId);
+        Optional<NetworkParticipant> networkParticipantOptional = networkParticipantService
+                .getByInttraCompanyId(ownerInttraCompanyId);
         List<LocationAdditionalInfo> locationAdditionalInfos = new ArrayList<>();
         locationAdditionalInfos.addAll(networkParticipantOptional.map(networkParticipant ->
                 enrichTransactionLocation(contract.getTransactionLocations(), networkParticipantOptional.get().getId()))
