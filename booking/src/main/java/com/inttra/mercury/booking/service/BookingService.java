@@ -67,14 +67,6 @@ public class BookingService {
     public static final String calcBookingId() {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
-    
-    /**
-     * Calculate the default channel for a given actor. Assumes users are coming in
-     * through the web, clients through EDI.
-     */
-    public static final Channel calcDefaultChannel(InttraPrincipal actor) {
-    	return actor instanceof User ? Channel.WEB : Channel.EDI; // XXX how to handle desktop?
-    }
 
     Audit newAudit(InttraPrincipal actor, OffsetDateTime now) {
         Audit a = new Audit();
@@ -142,17 +134,11 @@ public class BookingService {
     BookingResult create(Contract contract, ValidationContext context, BookingState to, Channel channel) {
     	
     	log.debug("Creating booking in state {}", to);
-        
     	OffsetDateTime now = OffsetDateTime.now();
-
         Audit a = newAudit(context.getActor(), now);
-
         BookingDetail detail = newBookingDetail(contract, context, to, calcBookingId(), calcExpiresOn(now), a, channel);
-
         Booking booking = new Booking(detail);
-
         relay.bookingWasCreated(booking);
-
         log.info("Created new booking {} in state {}", booking.getBookingId(), to);
 
         return new BookingResult(booking, detail);
@@ -161,17 +147,12 @@ public class BookingService {
     BookingResult update(Contract contract, ValidationContext context, BookingState to, Channel channel) {
 
         OffsetDateTime now = OffsetDateTime.now();
-
         Audit a = newAudit(context.getActor(), now);
-
         Booking booking = context.getBooking();
-
         BookingDetail detail =
                 newBookingDetail(contract, context, to, booking.getBookingId(), booking.getExpiresOn(), a, channel);
         booking.addDetail(detail);
-
         relay.bookingWasUpdated(booking);
-
         log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
                 booking.getBookingId(), booking.calcState());
 
@@ -186,10 +167,6 @@ public class BookingService {
             log.info("Ignoring action {} on non-existent booking", state);
             return new BookingResult();
         }
-    }
-
-    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract) {
-    	return confirm(actor, contract, calcDefaultChannel(actor));
     }
     
     public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
@@ -209,10 +186,6 @@ public class BookingService {
             return create(contract, context, BookingState.CONFIRM, channel); 
         }
     }
-
-    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract) {
-    	return pending(actor, contract, calcDefaultChannel(actor));
-    }
     
     public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
 
@@ -231,14 +204,8 @@ public class BookingService {
             return ignore(BookingState.PENDING, booking);
         }
     }
-
-    public BookingResult decline(InttraPrincipal actor, DeclineMessage contract)
-            throws Exception {
-       	return decline(actor, contract, calcDefaultChannel(actor));
-    }
             
-    public BookingResult decline(InttraPrincipal actor, DeclineMessage contract, Channel channel)
-            throws Exception {
+    public BookingResult decline(InttraPrincipal actor, DeclineMessage contract, Channel channel) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         if (context.hasValidationError()) {
@@ -261,10 +228,6 @@ public class BookingService {
             return ignore(BookingState.DECLINE, booking);
         }
     }
-    
-    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract) {
-    	return amend(actor, contract, calcDefaultChannel(actor));
-    }
 
     public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel) {
         ValidationContext context = validationService.validate(actor, contract, channel);
@@ -280,10 +243,6 @@ public class BookingService {
         BookingResult bookingResult = update(contract, context, to.get(), channel);
         initiateOutbound(contract,context,bookingResult);
         return bookingResult;
-    }
-
-    public BookingResult cancel(InttraPrincipal actor, CancelMessage contract) {
-    	return cancel(actor, contract, calcDefaultChannel(actor));
     }
 
     public BookingResult cancel(InttraPrincipal actor, CancelMessage contract, Channel channel) {
@@ -308,10 +267,6 @@ public class BookingService {
             return bookingResult;
         }
     }
-    
-    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract) {
-    	return replace(actor, contract, calcDefaultChannel(actor));
-    }
 
     public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
 
@@ -329,10 +284,6 @@ public class BookingService {
         } else {
             return ignore(BookingState.REPLACE, booking);
         }
-    }
-    
-    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract) {
-    	return request(actor, contract, calcDefaultChannel(actor));
     }
     
     public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel) {
