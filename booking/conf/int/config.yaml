@@ -63,6 +63,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/subscription
   - name: reference-data-packagetype
     uri: https://api-alpha.inttra.com/network/packagetype
+  - name: reference-data-containertype
+    uri: https://api-alpha.inttra.com/network/containertype
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
