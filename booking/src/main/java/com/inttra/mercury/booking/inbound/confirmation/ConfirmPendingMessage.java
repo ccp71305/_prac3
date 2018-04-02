@@ -146,7 +146,7 @@ public class ConfirmPendingMessage implements Contract {
 
     @Valid
     @JsonProperty
-    private List<BCLeg> transportLegs = new ArrayList<BCLeg>();
+    private List<Leg> transportLegs = new ArrayList<>();
 
     @Valid
     @JsonProperty
@@ -233,9 +233,9 @@ public class ConfirmPendingMessage implements Contract {
         this.cargoLines.add(cargoLine);
     }
 
-    public void addTransportLeg(BCLeg leg) {
+    public void addTransportLeg(Leg leg) {
         if (this.transportLegs == null) {
-            this.transportLegs = new ArrayList<BCLeg>();
+            this.transportLegs = new ArrayList<>();
         }
         this.transportLegs.add(leg);
     }
