@@ -140,7 +140,7 @@ public class HeaderLocationValidations {
             if (validSet.contains(location.getLocationType()) && !Strings.isNullOrEmpty(location.getIdentifierValue())) {
 
                 Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
-                    .filter(locaAddInfo -> locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
+                    .filter(locaAddInfo -> locaAddInfo.getIdentifierValue() != null && locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
                     .findFirst();
                 // If LocationAdditionalInfo is not found Or not resolved.
                 if ((!locationAdditionalInfo.isPresent()) ||
@@ -157,34 +157,13 @@ public class HeaderLocationValidations {
         }
         for (Location location : contract.getTransactionLocations()) {
             // If LocationAdditionalInfo is not found Or not resolved.
-            if (raiseErrorForCountry(location,context)) {
+            if (!location.isResolvedCountry(location,context)) {
                 String errorKey = ERROR_215023;
                 errors.add(ValidationError.builder(messages,errorKey)
-                        .locationType(location.getLocationType().getDescription())
-                        .identifierValue(location.getCountry().getCountryCodeValue())
+                        .locationType(location.getLocationType() == null ? "" :location.getLocationType().getDescription())
+                        .identifierValue((location.getCountry() == null || location.getCountry().getCountryCodeValue() == null) ? "" : location.getCountry().getCountryCodeValue())
                         .build());
             }
         }
-    }
-
-    private boolean raiseErrorForCountry(Location location, ValidationContext context) {
-        return ((Optional.of(location)
-            .map(Location::getCountry)
-            .filter(
-                country ->
-                    CountryCodeType.ISO.toString().equalsIgnoreCase(country.getCountryCodeType()))
-            .filter(country -> !Strings.isNullOrEmpty(country.getCountryCodeValue()))
-            .isPresent())
-            && (context
-            .getTransactionLocationAddInfoList()
-            .stream()
-            .filter(
-                locationAdditionalInfo1 ->
-                    locationAdditionalInfo1
-                        .getIdentifierValue()
-                        .equalsIgnoreCase(location.getIdentifierValue())
-                        && !locationAdditionalInfo1.isResolvedCountry())
-            .findFirst()
-            .isPresent()));
     }
 }

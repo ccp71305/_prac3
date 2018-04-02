@@ -1,0 +1,121 @@
+{
+  "bookingState" : "BOOKINGSTATE_XiskG",
+  "senderID" : "SENDERID_GCYQgg",
+  "payloadID" : "PAYLOADID_ibdxCM8",
+  "messageDate" : {
+    "dateValue" : "20180329",
+    "dateFormat" : "CCYYMMDDHHMM"
+  },
+  "creationDate" : {
+    "dateValue" : "20180329",
+    "dateFormat" : "CCYYMMDDHHMM"
+  },
+  "inttraReference" : "INTTRAREFERENCE_blR1uF0",
+  "shipmentId" : "SHIPMENTID_rs3C8bU",
+  "contractVersion" : "CONTRACTVERSION_psNUtZp2",
+  "transactionContact" : {
+    "name" : "NAME_qQ2YS",
+    "contactType" : "NotificationContact",
+    "phones" : [ "_UGLhraAQ", "_jgLvdCf" ],
+    "faxes" : [ "_2gpuUrUB", "_8MFLdAI" ],
+    "emails" : [ "_Pv4ocp", "_VMF8j3" ]
+  },
+  "generalComments" : [ "_EdnMOBJ6F", "_4Tqcjh" ],
+  "parties" : [ {
+    "partyRole" : "PARTYROLE_B6pbp04",
+    "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_CvPEBohb",
+    "partyAlias" : "PARTYALIAS_fGRmlIwaj",
+    "partyName" : "PARTYNAME_504FerhXq",
+    "dunsNumber" : "DUNSNUMBER_8Uv6fy",
+    "passThroughCode" : "PASSTHROUGHCODE_BpQGjxlZm",
+    "address" : {
+      "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_p29UCb",
+      "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_UPxMBwoh",
+      "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_gaIDnd1",
+      "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_srh740",
+      "street01" : "STREET01_f5vRIMJip",
+      "street02" : "STREET02_EQ6QfYsbo",
+      "city" : "CITY_d6MzjjBI",
+      "state" : "STATE_FcfSz",
+      "postalCode" : "POSTALCODE_Gr3nkPIb9",
+      "country" : {
+        "countryCodeType" : null,
+        "countryCodeValue" : null,
+        "countryName" : null
+      }
+    },
+    "contacts" : [ {
+      "name" : "NAME_AFtLu8JIm",
+      "contactType" : "ConfirmedWith",
+      "phones" : [ "_vzmnDY", "_lDie2I" ],
+      "faxes" : [ "_kVRuuy12", "_3fzVPN5" ],
+      "emails" : [ "_xqgmPE", "_h3L7Qpmv" ]
+    }, {
+      "name" : "NAME_ILVNzWm",
+      "contactType" : "ConfirmedWith",
+      "phones" : [ "_H02jiQ", "_wQBZdC" ],
+      "faxes" : [ "_H27rcbPP", "_ar39M92GG" ],
+      "emails" : [ "_uJDl6B", "_ZMi860" ]
+    } ],
+    "requestedDocuments" : [ {
+      "blType" : "BillOfLadingCopy",
+      "blStatusType" : "Freighted",
+      "quantity" : null,
+      "houseBillNumber" : "HOUSEBILLNUMBER_LN7daa"
+    }, {
+      "blType" : "HouseBill",
+      "blStatusType" : "Freighted",
+      "quantity" : null,
+      "houseBillNumber" : "HOUSEBILLNUMBER_8SUHK4wT"
+    } ],
+    "partyResolvedAlias" : "PARTYRESOLVEDALIAS_hOOQrGKch"
+  }, {
+    "partyRole" : "PARTYROLE_pnuxSu1h",
+    "partyINTTRACompanyId" : "PARTYINTTRACOMPANYID_VjSo4kf5",
+    "partyAlias" : "PARTYALIAS_jT1LGD",
+    "partyName" : "PARTYNAME_IO2tpYRK",
+    "dunsNumber" : "DUNSNUMBER_yY7c6B6E",
+    "passThroughCode" : "PASSTHROUGHCODE_j3qYzEQ4",
+    "address" : {
+      "unstructuredAddress01" : "UNSTRUCTUREDADDRESS01_aVj2EF",
+      "unstructuredAddress02" : "UNSTRUCTUREDADDRESS02_2nZlH",
+      "unstructuredAddress03" : "UNSTRUCTUREDADDRESS03_gje2rg",
+      "unstructuredAddress04" : "UNSTRUCTUREDADDRESS04_hsVPbwJwm",
+      "street01" : "STREET01_30nA4o",
+      "street02" : "STREET02_9wgjTP",
+      "city" : "CITY_nvGsZjD",
+      "state" : "STATE_yjnUzT",
+      "postalCode" : "POSTALCODE_8bzcl",
+      "country" : {
+        "countryCodeType" : null,
+        "countryCodeValue" : null,
+        "countryName" : null
+      }
+    },
+    "contacts" : [ {
+      "name" : "NAME_jrXnEs",
+      "contactType" : "ConfirmedWith",
+      "phones" : [ "_oM0ZkV2", "_7NPOtx" ],
+      "faxes" : [ "_d22WAL", "_0eFAfhK6M" ],
+      "emails" : [ "_G7R912Jwf", "_3AKuP" ]
+    }, {
+      "name" : "NAME_FGd5IteML",
+      "contactType" : "ConfirmedWith",
+      "phones" : [ "_WR0J3qwe", "_CEcYz6g" ],
+      "faxes" : [ "_BACjkHuQV", "_8sshRALP5" ],
+      "emails" : [ "_BbcuarB", "_e6RNVH93" ]
+    } ],
+    "requestedDocuments" : [ {
+      "blType" : "BillOfLadingOriginal",
+      "blStatusType" : "NotFreighted",
+      "quantity" : null,
+      "houseBillNumber" : "HOUSEBILLNUMBER_8r469tNG"
+    }, {
+      "blType" : "BillOfLadingOriginal",
+      "blStatusType" : "NotFreighted",
+      "quantity" : null,
+      "houseBillNumber" : "HOUSEBILLNUMBER_VdyKc7zY"
+    } ],
+    "partyResolvedAlias" : "PARTYRESOLVEDALIAS_yfJtFykPV"
+  } ]
+}
