@@ -22,6 +22,7 @@ public class Subscription {
     private String contextCode;
     private List<Condition> conditions;
     private List<Action> actions;
+    private boolean convertContainerCodes;
 
 
     public List<Action> getEDIActions(){

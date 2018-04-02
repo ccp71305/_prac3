@@ -16,9 +16,12 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
+import com.inttra.mercury.booking.outbound.enrichment.EquipmentEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
@@ -49,6 +52,9 @@ public class OutboundServiceTest {
     S3WorkspaceService s3Service;
     private BookingRequestContract bookingRequestContract;
     private NetworkParticipantServiceImpl networkParticipantService;
+    ReferenceDataService referenceDataService;
+    String equipmentIdentifierValue;
+    String equipmentGroupCodeValue;
 
     @BeforeTest
     private void setUp() throws  Exception {
@@ -93,6 +99,9 @@ public class OutboundServiceTest {
         carrierNetworkParticipant.setInttraCompanyId(carrierID);
         carrierNetworkParticipant.setId(carrierNetworkId);
 
+        equipmentIdentifierValue = TestSupport.genRandomString("TYPECODE_");
+        equipmentGroupCodeValue = TestSupport.genRandomString("GROUP_CODE");
+
         GeographyService geographyService = Mockito.mock(GeographyService.class);
         NetworkParticipantServiceImpl networkParticipantService =
             Mockito.mock(NetworkParticipantServiceImpl.class);
@@ -112,11 +121,23 @@ public class OutboundServiceTest {
         Mockito.when(geographyService.findAlias(Mockito.anyInt(), Mockito.anyInt()))
             .thenReturn(Optional.ofNullable(OutboundSupport.getTestAlias()));
 
+        ContainerType containerType = ContainerType.builder()
+            .typeCode(equipmentIdentifierValue)
+            .groupCode(equipmentGroupCodeValue)
+            .build();
+        referenceDataService = Mockito.mock(ReferenceDataService.class);
+        Mockito.when(referenceDataService.getContainerGroupType(equipmentIdentifierValue))
+            .thenReturn(Optional.ofNullable(containerType));
+
         PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService);
         LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
         PackageEnrichment packageEnrichment = new PackageEnrichment();
+        EquipmentEnrichment equipmentEnrichment = new EquipmentEnrichment(referenceDataService);
 
-        enrichmentService = new EnrichmentService(locationEnrichment, partyEnrichment,packageEnrichment);
+        enrichmentService = new EnrichmentService(locationEnrichment,
+            partyEnrichment,
+            packageEnrichment,
+            equipmentEnrichment);
     }
 
     private void setUpSubscriptionService() throws Exception {

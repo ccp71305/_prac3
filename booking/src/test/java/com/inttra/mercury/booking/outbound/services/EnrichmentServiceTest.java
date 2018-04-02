@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -14,8 +15,11 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
+import com.inttra.mercury.booking.outbound.enrichment.EquipmentEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
@@ -37,6 +41,9 @@ public class EnrichmentServiceTest {
     int locationId = 88999;
     String packageCodeTypeValue = TestSupport.genRandomString("PKG_CODETYPE_VAL_");
     String packageCodeTypeValueEDI = "AE";
+    ReferenceDataService referenceDataService;
+    String equipmentIdentifierValue;
+    String equipmentGroupCodeValue;
 
 
   private void initialSetUp() {
@@ -77,10 +84,15 @@ public class EnrichmentServiceTest {
       enrichedAttributes.addPackageType(packageType);
 
 
+      // set Equipments
+      equipmentIdentifierValue = TestSupport.genRandomString("TYPECODE_");
+      equipmentGroupCodeValue = TestSupport.genRandomString("GROUP_CODE");
+      Equipment equipment = Equipment.builder().identifierValue(equipmentIdentifierValue).build();
+      contract.setEquipments(Arrays.asList(equipment));
+
       carrierNetworkParticipant = new NetworkParticipant();
       carrierNetworkParticipant.setInttraCompanyId(carrierID);
       carrierNetworkParticipant.setId(carrierNetworkId);
-
   }
 
   @Test
@@ -102,12 +114,26 @@ public class EnrichmentServiceTest {
 
       Mockito.when(geographyService.findAlias(Mockito.anyInt(),Mockito.anyInt())).thenReturn(Optional.ofNullable(OutboundSupport.getTestAlias()));
 
+      ContainerType containerType = ContainerType.builder()
+          .typeCode(equipmentIdentifierValue)
+          .groupCode(equipmentGroupCodeValue)
+          .build();
+      referenceDataService = Mockito.mock(ReferenceDataService.class);
+      Mockito.when(referenceDataService.getContainerGroupType(equipmentIdentifierValue))
+          .thenReturn(Optional.ofNullable(containerType));
+
+
+
       PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService);
       LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
       PackageEnrichment packageEnrichment = new PackageEnrichment();
+      EquipmentEnrichment equipmentEnrichment = new EquipmentEnrichment(referenceDataService);
 
-      EnrichmentService enrichmentService = new EnrichmentService(locationEnrichment,partyEnrichment,packageEnrichment);
-      enrichmentService.contractEnrichment(contract, enrichedAttributes,Integer.valueOf(carrierID));
+      EnrichmentService enrichmentService = new EnrichmentService(locationEnrichment,
+          partyEnrichment,
+          packageEnrichment,
+          equipmentEnrichment);
+      enrichmentService.contractEnrichment(contract, enrichedAttributes,Integer.valueOf(carrierID),true);
 
       PackageDetails enrichedPackageDetails = contract.getCargoLines().get(0).getOuterPackage().getPackageDetails();
       Assert.assertNotNull(contract);
@@ -123,5 +149,7 @@ public class EnrichmentServiceTest {
       Assert.assertNotNull(enrichedPackageDetails.getTypeValue());
       Assert.assertEquals(enrichedPackageDetails.getTypeCode(),PackageTypeCodeType.EDI.toString());
       Assert.assertEquals(enrichedPackageDetails.getTypeValue(),packageCodeTypeValueEDI);
+      Assert.assertEquals(1,contract.getEquipments().size());
+      Assert.assertEquals(contract.getEquipments().get(0).getIdentifierValue(),equipmentGroupCodeValue);
   }
 }
