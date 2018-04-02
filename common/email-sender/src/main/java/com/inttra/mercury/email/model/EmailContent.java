@@ -7,16 +7,13 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class EmailContent<T> {
+public class EmailContent {
 
-    // RFC822 addresses standard
     protected String toEmail;
     protected String toName;
-
-    protected T fromName;
-    protected T fromEmail;
-    protected T subject;
-    protected T contentHtml;
-    protected T contentText;
+    protected String source; // Example: Sender Name <sender@example.com>
+    protected String subject;
+    protected String contentHtml;
+    protected String contentText;
 
 }
