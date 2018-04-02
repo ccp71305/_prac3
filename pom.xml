@@ -33,6 +33,7 @@
         <module>oceanschedules-process/common</module>
         <module>oceanschedules-process/inbound</module>
         <module>oceanschedules-process/outbound</module>
+        <module>oceanschedules-process/loader</module>
         <module>network/referencedata</module>
         <module>shipment</module>
     </modules>
