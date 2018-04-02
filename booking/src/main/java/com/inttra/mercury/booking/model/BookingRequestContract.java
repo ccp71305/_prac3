@@ -5,14 +5,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
-import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
-import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
@@ -146,7 +139,7 @@ public class BookingRequestContract implements Contract {
 
     @Valid
     @JsonProperty
-    private List<BRLeg> transportLegs = new ArrayList<BRLeg>();
+    private List<Leg> transportLegs = new ArrayList<>();
 
     @Valid
     @JsonProperty
@@ -259,9 +252,9 @@ public class BookingRequestContract implements Contract {
         this.parties.add(transactionParty);
     }
 
-    public void addTransportLeg(BRLeg leg) {
+    public void addTransportLeg(Leg leg) {
         if (this.transportLegs == null) {
-            this.transportLegs = new ArrayList<BRLeg>();
+            this.transportLegs = new ArrayList<>();
         }
         this.transportLegs.add(leg);
     }
