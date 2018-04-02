@@ -89,9 +89,9 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
     }
 
     private Optional<Geography> getGeography(Location location, Integer ownerId) {
-        if (location.getIdentifierType() != null && location.getIdentifierValue() != null && location.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
+        if (location.getIdentifierType() != null && !StringUtils.isEmpty(location.getIdentifierValue()) && location.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
             return geographyService.getByLocationCode(location.getIdentifierValue());
-        } else if (location.getIdentifierType() != null && location.getIdentifierValue() != null && location.getIdentifierType().equals(LocationIdentifierType.PartnerAlias)) {
+        } else if (location.getIdentifierType() != null && !StringUtils.isEmpty(location.getIdentifierValue()) && location.getIdentifierType().equals(LocationIdentifierType.PartnerAlias)) {
             return geographyService.getByAlias(location.getIdentifierValue(), ownerId)
                     .flatMap(alias -> geographyService.getGeographyById(alias.getRefId()));
         } else {

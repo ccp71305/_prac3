@@ -34,9 +34,7 @@ import lombok.NoArgsConstructor;
     "locationSystemLiteral" })
 public class Location {
 	
-	public static final String ERROR_200033 = "200033";
-	
-	public static final String ERROR_200036 = "200036";
+	public static final String ERROR_999990 = "999990";
 
     private LocationType locationType;
 
@@ -44,13 +42,12 @@ public class Location {
 
     private LocationIdentifierType identifierType;
 
-    @Size(min = 1)
     private String identifierValue;
 
-    @Size(max = 256, message = ERROR_200033)
+    @Size(max = 256, message = ERROR_999990)
     private String city;
 
-    @Size(max = 70, message = ERROR_200036)
+    @Size(max = 70, message = ERROR_999990)
     private String subdivision;
 
     @Valid
