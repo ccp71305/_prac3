@@ -24,7 +24,8 @@ public class PartyLocator {
 
   @Inject
   public PartyLocator(NetworkParticipantService participantService, ParticipantsAliasService aliasService) {
-    this.networkParticipantService = networkParticipantService;
+    this.networkParticipantService = participantService;
+    this.aliasService = aliasService;
   }
 
   public Party resolveParty(Party party, String ownerId) {

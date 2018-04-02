@@ -28,9 +28,9 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
     private NetworkParticipantService networkParticipantService;
 
     @Inject
-    public LocationEnrichment(
-            GeographyService geographyService) {
+    public LocationEnrichment(GeographyService geographyService, NetworkParticipantService participantService) {
         this.geographyService = geographyService;
+        this.networkParticipantService = participantService;
     }
 
     @Override
