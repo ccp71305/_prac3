@@ -1,19 +1,24 @@
 package com.inttra.mercury.email.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties
 public class AwsJsonEmailTemplate {
 
+    @JsonProperty("Source")
+    private String source;
+
     @JsonProperty("Template")
-    AwsEmailTemplate template;
+    private TemplateDefinition template;
 
     @Data
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public static class AwsEmailTemplate {
+    public static class TemplateDefinition {
 
         @JsonProperty("TemplateName")
         private String templateName;
