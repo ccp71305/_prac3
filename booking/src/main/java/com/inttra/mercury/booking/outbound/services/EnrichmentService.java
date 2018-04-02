@@ -1,12 +1,14 @@
 package com.inttra.mercury.booking.outbound.services;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import org.apache.http.MethodNotSupportedException;
+
+
 import javax.inject.Inject;
 
 public class EnrichmentService {
@@ -23,7 +25,8 @@ public class EnrichmentService {
         this.packageEnrichment = packageEnrichment;
     }
 
-    public void contractEnrichment(Contract contract, EnrichedAttributes enrichedAttributes,Integer ownerNetworkParticipantId) {
+
+    public void contractEnrichment(Contract contract, EnrichedAttributes enrichedAttributes,Integer ownerNetworkParticipantId)throws MethodNotSupportedException {
 
         // transaction party enrichment
         partyEnrichment.enrichTransactionParties(contract,enrichedAttributes,ownerNetworkParticipantId);
@@ -36,6 +39,9 @@ public class EnrichmentService {
 
         // Enrich PackageTypeCode. As the Outbound Format is EDIFACT, PackageTypeCode is set to EDI.
         packageEnrichment.enrichCargoLineOuterPackage(contract,enrichedAttributes, PackageTypeCodeType.EDI);
+
+        // Haulage party enrichment
+        partyEnrichment.enrichHaulageParties(contract,enrichedAttributes,ownerNetworkParticipantId);
     }
 
 }

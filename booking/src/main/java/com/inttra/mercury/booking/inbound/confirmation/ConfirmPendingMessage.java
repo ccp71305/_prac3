@@ -20,13 +20,9 @@ import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCPendingReasonType;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCSplitReason;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
@@ -329,6 +325,13 @@ public class ConfirmPendingMessage implements Contract {
     	.orElse(Collections.emptyList())
     	.stream()
     	.collect(Collectors.toList());
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    @Override
+    public List<Equipment> getEquipments(){
+        return Collections.emptyList();
     }
     
 }
