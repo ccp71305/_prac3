@@ -221,7 +221,7 @@ public class RequestLegValidations {
 
                 // Location specific rules
                 Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
-                        .filter(locaAddInfo -> locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
+                        .filter(locaAddInfo -> locaAddInfo.getIdentifierValue() != null && locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
                         .findFirst();
                 // If LocationAdditionalInfo is not found Or not resolved.
                 if (location.getIdentifierValue() != null) {
@@ -244,33 +244,12 @@ public class RequestLegValidations {
                 }
 
                 // Location code or Name must be provided
-                if (StringUtils.isEmpty(location.getIdentifierValue())) {
-                    Boolean isError = false;
-
-                    // can not resolve Name or Unloc code unless identifiervalue is provided
-                    if (location.getIdentifierValue() == null) {
-                        isError = true;
-                    }
-
-                    if (locationAdditionalInfo.isPresent()) {
-                        String locationName;
-                        String locationCode;
-                        if (locationAdditionalInfo.get().getGeography() != null) {
-                            locationName = locationAdditionalInfo.get().getGeography().getLocationName();
-                            locationCode = locationAdditionalInfo.get().getGeography().getUnLocode();
-
-                            if (!isError && locationName == null && locationCode == null) {
-                                isError = true;
-                            }
-                        }
-                    }
-                    if (isError) {
-                        errors.add(ValidationError.builder(messages, ERROR_200097)
-                                .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
-                                .transportstage(stageType == null ? "" : stageType.getDescription())
-                                .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
-                                .build());
-                    }
+                if (StringUtils.isEmpty(location.getIdentifierValue()) && StringUtils.isEmpty(location.getCity())) {
+                    errors.add(ValidationError.builder(messages, ERROR_200097)
+                            .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
+                            .transportstage(stageType == null ? "" : stageType.getDescription())
+                            .transportsequenceNo(sequenceNumber == null ? "" : sequenceNumber)
+                            .build());
                 }
 
                 if (!location.isResolvedCountry(location,context)) {

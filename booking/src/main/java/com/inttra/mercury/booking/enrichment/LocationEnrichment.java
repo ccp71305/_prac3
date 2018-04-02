@@ -60,7 +60,6 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
         return enrichTransactionLocation(
             transportLocations.stream()
                     .filter(Objects::nonNull)
-                    .filter(loc -> StringUtils.isNotEmpty(loc.getIdentifierValue()))
                     .collect(Collectors.toList()),
             ownerId);
     }
