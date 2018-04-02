@@ -78,7 +78,7 @@ public class Location {
         Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
                 .filter(locaAddInfo -> locaAddInfo.getIdentifierValue() != null && locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
                 .findFirst();
-        // If LocationAdditionalInfo is not found Or not resolved.
+        // If LocationAdditionalInfo is found but not resolved.
         return (locationAdditionalInfo.isPresent() && locationAdditionalInfo.get().isResolved());
     }
 }
