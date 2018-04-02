@@ -12,6 +12,8 @@ server:
     - type: http
       port: 8081
 
+dynamoDBPrefix: inttra_int_shipment_service_
+
 logging:
   level: INFO
   loggers:
