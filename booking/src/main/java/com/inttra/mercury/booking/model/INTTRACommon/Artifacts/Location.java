@@ -9,8 +9,11 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import java.util.Optional;
+import java.util.Set;
 import javax.validation.Valid;
 import javax.validation.constraints.Size;
+
+import com.inttra.mercury.booking.validation.ValidationError;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -33,8 +36,8 @@ import lombok.NoArgsConstructor;
     "country",
     "locationSystemLiteral" })
 public class Location {
-	
-	public static final String ERROR_999990 = "999990";
+
+    public static final String ERROR_999990 = "999990";
 
     private LocationType locationType;
 
@@ -66,11 +69,19 @@ public class Location {
                 .filter(country -> !Strings.isNullOrEmpty(country.getCountryCodeValue()))
                 .isPresent())) &&
                 context.getTransactionLocationAddInfoList()
-                   .stream()
-                   .filter(p -> p.getCountryIdentifierValue() != null && location.getCountry() != null
-                           && location.getCountry().getCountryCodeValue() != null
-                           && p.getCountryIdentifierValue()
-                           .equalsIgnoreCase(location.getCountry().getCountryCodeValue()))
+                        .stream()
+                        .filter(p -> p.getCountryIdentifierValue() != null && location.getCountry() != null
+                                && location.getCountry().getCountryCodeValue() != null
+                                && p.getCountryIdentifierValue()
+                                .equalsIgnoreCase(location.getCountry().getCountryCodeValue()))
                         .anyMatch(LocationAdditionalInfo::isResolvedCountry);
+    }
+
+    public boolean isResolvedLocation(Location location, ValidationContext context) {
+            Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
+                    .filter(locaAddInfo -> locaAddInfo.getIdentifierValue() != null && locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
+                    .findFirst();
+            // If LocationAdditionalInfo is not found Or not resolved.
+            return (locationAdditionalInfo.isPresent() && locationAdditionalInfo.get().isResolved());
     }
 }
