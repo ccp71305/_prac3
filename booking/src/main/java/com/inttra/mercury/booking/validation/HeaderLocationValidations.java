@@ -157,7 +157,7 @@ public class HeaderLocationValidations {
         }
         for (Location location : contract.getTransactionLocations()) {
             // If LocationAdditionalInfo is not found Or not resolved.
-            if (!location.isResolvedCountry(location,context)) {
+            if (location.getCountry() != null && !location.isResolvedCountry(location,context)) {
                 String errorKey = ERROR_215023;
                 errors.add(ValidationError.builder(messages,errorKey)
                         .locationType(location.getLocationType() == null ? "" :location.getLocationType().getDescription())
