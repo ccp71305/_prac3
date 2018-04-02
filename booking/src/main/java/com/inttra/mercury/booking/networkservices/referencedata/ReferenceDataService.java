@@ -42,7 +42,8 @@ public class ReferenceDataService {
             .packageTypeCodeValue(packageTypeCodeValue)
             .build();
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>(packageTypeQuery.toMap());
-        return Optional.ofNullable(client.get(packageTypeDefinition.getUri(), params, PackageType.class));
+        List<PackageType> packageTypeList = client.get(packageTypeDefinition.getUri(), params, new GenericType<List<PackageType>>(){});
+        return packageTypeList.stream().findFirst();
     }
 
     @ExternalCall
