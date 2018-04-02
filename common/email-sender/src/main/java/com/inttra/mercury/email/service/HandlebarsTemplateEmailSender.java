@@ -46,7 +46,7 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
 
     private String evaluateTemplate(Template template, Map<String, Object> vars) {
         try {
-            return Optional.ofNullable(template.apply(vars)).orElse(null);
+            return template.apply(vars);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
