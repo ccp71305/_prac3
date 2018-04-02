@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -109,6 +110,15 @@ public class UserResource {
     @Path("/{login}/unlock")
     public void unlockUser(@PathParam("login") String loginName){
         oktaUserService.unlockUser(loginName);
+    }
+
+    @POST
+    @Timed
+    @Path("/{login}/changepassword")
+    public void changepassword(@PathParam("login") String loginName,
+                               @QueryParam("oldPassword") String oldPassword,
+                               @NotNull @QueryParam("newPassword") String newPassword){
+        oktaUserService.changePassword(loginName, oldPassword, newPassword);
     }
 
     @PUT
