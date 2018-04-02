@@ -54,7 +54,7 @@ public class Subscription implements DynamoHashKey<String> {
 
     @Valid
     @DynamoDBAttribute
-    private Boolean convertContainerCodes;
+    private boolean convertContainerCodes;
 
     @JsonIgnore
     @DynamoDBHashKey(attributeName = "hashKey")
