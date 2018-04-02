@@ -9,11 +9,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import java.util.Optional;
-import java.util.Set;
 import javax.validation.Valid;
 import javax.validation.constraints.Size;
-
-import com.inttra.mercury.booking.validation.ValidationError;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -78,10 +75,10 @@ public class Location {
     }
 
     public boolean isResolvedLocation(Location location, ValidationContext context) {
-            Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
-                    .filter(locaAddInfo -> locaAddInfo.getIdentifierValue() != null && locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
-                    .findFirst();
-            // If LocationAdditionalInfo is not found Or not resolved.
-            return (locationAdditionalInfo.isPresent() && locationAdditionalInfo.get().isResolved());
+        Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
+                .filter(locaAddInfo -> locaAddInfo.getIdentifierValue() != null && locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
+                .findFirst();
+        // If LocationAdditionalInfo is not found Or not resolved.
+        return (locationAdditionalInfo.isPresent() && locationAdditionalInfo.get().isResolved());
     }
 }
