@@ -74,6 +74,11 @@
             <version>1.0</version>
         </dependency>
         <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>email-sender</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
             <groupId>org.testng</groupId>
             <artifactId>testng</artifactId>
             <version>${testng.version}</version>
