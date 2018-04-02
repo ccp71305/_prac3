@@ -1,7 +1,6 @@
-package com.inttra.mercury.email;
+package com.inttra.mercury.email.service;
 
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClient;
 import com.amazonaws.services.simpleemail.model.Body;
 import com.amazonaws.services.simpleemail.model.Content;
 import com.amazonaws.services.simpleemail.model.Destination;
@@ -21,12 +20,14 @@ public class SimpleEmailSender {
 
     private final AmazonSimpleEmailService amazonSimpleEmailService;
 
+    // TODO : blacklist
+
     @Inject
     public SimpleEmailSender(AmazonSimpleEmailService amazonSimpleEmailService) {
         this.amazonSimpleEmailService = amazonSimpleEmailService;
     }
 
-    public EmailSendResult sendEmail(EmailContent<String> content) {
+    public EmailSendResult sendEmail(EmailContent content) {
 
         Body body = new Body();
         if (content.getContentHtml() != null) {
@@ -36,7 +37,7 @@ public class SimpleEmailSender {
             body.withText(new Content().withData(content.getContentText()));
         }
         SendEmailRequest request = new SendEmailRequest()
-            .withSource(toAddress(content.getFromEmail(), content.getFromName()))
+            .withSource(content.getSource())
             .withDestination(new Destination()
                 .withToAddresses(new String[]{toAddress(content.getToEmail(), content.getToName())}))
             .withMessage(new Message()
@@ -48,6 +49,7 @@ public class SimpleEmailSender {
             log.info("Sent email to {} with id {}", content.getToEmail(), messageId);
             return EmailSendResult.builder().messageId(messageId).build();
         } catch (RuntimeException e) {
+            // TODO : error handling
             log.error("Unable to send email: ", e);
             throw e;
         }
