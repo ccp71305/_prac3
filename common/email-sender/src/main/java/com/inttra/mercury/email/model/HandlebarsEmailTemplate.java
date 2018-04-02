@@ -8,24 +8,30 @@ import lombok.Value;
 import java.io.IOException;
 
 @Value
-public class EmailTemplate extends EmailContent<Template> {
+public class HandlebarsEmailTemplate {
 
     private final Handlebars HANDLEBARS = new Handlebars();
 
     private String templateName;
 
+    private Template source;
+    private Template subject;
+    private Template contentHtml;
+    private Template contentText;
+
     @Builder
-    public EmailTemplate(
+    public HandlebarsEmailTemplate(
         String templateName,
-        String fromName,
-        String fromEmail,
+        String source,
         String subject,
         String contentHtml,
         String contentText) throws IOException {
 
+        if (templateName == null || source == null || subject == null || contentHtml == null || contentText == null) {
+            throw new IllegalArgumentException("Aws Templates elements required");
+        }
         this.templateName = templateName;
-        this.fromName = HANDLEBARS.compileInline(fromName);
-        this.fromEmail = HANDLEBARS.compileInline(fromEmail);
+        this.source = HANDLEBARS.compileInline(source);
         this.subject = HANDLEBARS.compileInline(subject);
         this.contentHtml = HANDLEBARS.compileInline(contentHtml);
         this.contentText = HANDLEBARS.compileInline(contentText);
