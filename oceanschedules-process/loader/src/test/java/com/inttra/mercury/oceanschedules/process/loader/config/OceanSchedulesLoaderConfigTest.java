@@ -1,9 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.loader.config;
 
-import org.junit.Before;
 import org.junit.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 
 public class OceanSchedulesLoaderConfigTest {
     private OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig = new OceanSchedulesLoaderConfig();
@@ -53,7 +52,7 @@ public class OceanSchedulesLoaderConfigTest {
      */
     @Test
     public void getEsRequiresAuthorization() {
-        testEsRequiresAuthorization("A");
+        testEsRequiresAuthorization(false);
     }
 
     /**
@@ -149,7 +148,7 @@ public class OceanSchedulesLoaderConfigTest {
      */
     @Test
     public void setEsRequiresAuthorization() {
-        testEsRequiresAuthorization("B");
+        testEsRequiresAuthorization(true);
     }
 
     /**
@@ -230,7 +229,7 @@ public class OceanSchedulesLoaderConfigTest {
     }
 
 
-    private void testEsRequiresAuthorization(String value) {
+    private void testEsRequiresAuthorization(Boolean value) {
         oceanSchedulesLoaderConfig.setEsRequiresAuthorization(value);
         assertEquals(oceanSchedulesLoaderConfig.getEsRequiresAuthorization(), value);
     }

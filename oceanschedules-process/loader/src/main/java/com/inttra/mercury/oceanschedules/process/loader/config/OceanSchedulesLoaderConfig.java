@@ -11,7 +11,7 @@ public class OceanSchedulesLoaderConfig {
     private String esResource;
     private String esIndexAlias;
     private String esIndexBaseName;
-    private String esRequiresAuthorization;
+    private Boolean esRequiresAuthorization;
 
     private String s3WorkspaceBucket;
     private String s3StagingPath;
