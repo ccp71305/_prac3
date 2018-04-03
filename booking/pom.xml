@@ -24,12 +24,12 @@
         <hystrix.dropwizard.version>0.6</hystrix.dropwizard.version>
         <unitofmeasure.version>1.0.8</unitofmeasure.version>
         <guava-retrying.version>2.0.0</guava-retrying.version>
-	<dynamodb-local.version>1.11.86</dynamodb-local.version>
+        <dynamodb-local.version>1.11.86</dynamodb-local.version>
         <sqlite4java.version>1.0.392</sqlite4java.version>
-	<elasticsearch.version>5.3.3</elasticsearch.version>
-	<jest.version>5.3.3</jest.version>
-	<vc.inreach.aws.version>0.0.20</vc.inreach.aws.version>
-	<swagger.version>1.5.15</swagger.version>
+        <elasticsearch.version>5.3.3</elasticsearch.version>
+        <jest.version>5.3.3</jest.version>
+        <vc.inreach.aws.version>0.0.20</vc.inreach.aws.version>
+        <swagger.version>1.5.15</swagger.version>
     </properties>
     <dependencies>
         <dependency>
@@ -67,6 +67,11 @@
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-java-sdk</artifactId>
             <version>${aws.java.sdk.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>dynamo-client</artifactId>
+            <version>1.0</version>
         </dependency>
         <dependency>
             <groupId>org.testng</groupId>
@@ -149,11 +154,11 @@
             <artifactId>guava-retrying</artifactId>
             <version>${guava-retrying.version}</version>
         </dependency>
-	<dependency>
-	    <groupId>com.amazonaws</groupId>
-	    <artifactId>DynamoDBLocal</artifactId>
-	    <version>${dynamodb-local.version}</version>
-	    <scope>test</scope>
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>DynamoDBLocal</artifactId>
+            <version>${dynamodb-local.version}</version>
+            <scope>test</scope>
             <exclusions>
                 <exclusion>
                     <groupId>org.eclipse.jetty</groupId>
@@ -164,7 +169,7 @@
                     <artifactId>jetty-client</artifactId>
                 </exclusion>
             </exclusions>
-	</dependency>
+        </dependency>
         <dependency>
             <groupId>com.almworks.sqlite4java</groupId>
             <artifactId>sqlite4java-win32-x64</artifactId>
@@ -193,92 +198,87 @@
             <type>so</type>
             <scope>test</scope>
         </dependency>
-	<dependency>
-	    <groupId>io.searchbox</groupId>
-	    <artifactId>jest</artifactId>
-	    <version>${jest.version}</version>
-	</dependency>
+        <dependency>
+            <groupId>io.searchbox</groupId>
+            <artifactId>jest</artifactId>
+            <version>${jest.version}</version>
+        </dependency>
         <dependency>
             <groupId>vc.inreach.aws</groupId>
             <artifactId>aws-signing-request-interceptor</artifactId>
-	    <version>${vc.inreach.aws.version}</version>
-	</dependency>
-	<dependency>
-	    <groupId>commons-io</groupId>
-	    <artifactId>commons-io</artifactId>
-	    <version>2.6</version>
-	    <scope>test</scope>
-	</dependency>
-	<dependency>
-	    <groupId>io.dropwizard-bundles</groupId>
-	    <artifactId>dropwizard-redirect-bundle</artifactId>
-	    <version>1.0.5</version>
-	    <!-- XXX no version exists for dropwizard > 1.0.5 -->
-	    <exclusions>
-		<exclusion>
-		    <groupId>io.dropwizard</groupId>
-		    <artifactId>dropwizard-core</artifactId>
-		</exclusion>
-	    </exclusions>
-	</dependency>
-	<dependency>
-	    <groupId>io.dropwizard</groupId>
-	    <artifactId>dropwizard-assets</artifactId>
-	    <version>${dropwizard.version}</version>
-	</dependency>
-	    <dependency>
-		<groupId>io.dropwizard</groupId>
-		<artifactId>dropwizard-forms</artifactId>
-		<version>${dropwizard.version}</version>
-	    </dependency>
-	    <dependency>
-		<groupId>io.swagger</groupId>
-		<artifactId>swagger-annotations</artifactId>
-		<version>${swagger.version}</version>
-	    </dependency>
-	    <dependency>
-		<groupId>io.swagger</groupId>
-		<artifactId>swagger-core</artifactId>
-		<version>${swagger.version}</version>
-	    </dependency>
-	    <dependency>
-		<groupId>io.swagger</groupId>
-		<artifactId>swagger-jaxrs</artifactId>
-		<version>${swagger.version}</version>
-		<exclusions>
-		    <exclusion>
-			<groupId>javax.ws.rs</groupId>
-			<artifactId>jsr311-api</artifactId>
-		    </exclusion>
-		</exclusions>
-	    </dependency>
-	    <dependency>
-		<groupId>io.swagger</groupId>
-		<artifactId>swagger-jersey2-jaxrs</artifactId>
-		<version>${swagger.version}</version>
-	    </dependency>
-	    <dependency>
-		<groupId>io.swagger</groupId>
-		<artifactId>swagger-models</artifactId>
-		<version>${swagger.version}</version>
-	    </dependency>
-	    <dependency>
-		<groupId>org.webjars</groupId>
-		<artifactId>swagger-ui</artifactId>
-		<version>3.0.19</version>
-		<scope>runtime</scope>
-	    </dependency>
-            <dependency>
-		<groupId>pl.allegro.tech</groupId>
-		<artifactId>embedded-elasticsearch</artifactId>
-		<version>2.4.3</version>
-		<scope>test</scope>
-	    </dependency>
-	    <dependency>
-		<groupId>com.inttra.mercury</groupId>
-		<artifactId>dynamo-client</artifactId>
-		<version>1.0</version>
-            </dependency>
+            <version>${vc.inreach.aws.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+            <version>2.6</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.dropwizard-bundles</groupId>
+            <artifactId>dropwizard-redirect-bundle</artifactId>
+            <version>1.0.5</version>
+            <!-- XXX no version exists for dropwizard > 1.0.5 -->
+            <exclusions>
+                <exclusion>
+                    <groupId>io.dropwizard</groupId>
+                    <artifactId>dropwizard-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>io.dropwizard</groupId>
+            <artifactId>dropwizard-assets</artifactId>
+            <version>${dropwizard.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.dropwizard</groupId>
+            <artifactId>dropwizard-forms</artifactId>
+            <version>${dropwizard.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-annotations</artifactId>
+            <version>${swagger.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-core</artifactId>
+            <version>${swagger.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-jaxrs</artifactId>
+            <version>${swagger.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>javax.ws.rs</groupId>
+                    <artifactId>jsr311-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-jersey2-jaxrs</artifactId>
+            <version>${swagger.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-models</artifactId>
+            <version>${swagger.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.webjars</groupId>
+            <artifactId>swagger-ui</artifactId>
+            <version>3.0.19</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>pl.allegro.tech</groupId>
+            <artifactId>embedded-elasticsearch</artifactId>
+            <version>2.4.3</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
     <build>
         <finalName>booking-${project.version}</finalName>
@@ -309,10 +309,11 @@
                         <configuration>
                             <transformers>
                                 <transformer
-                                    implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                                        implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                                 <transformer
-                                    implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>com.inttra.mercury.booking.BookingApplication</mainClass>
+                                        implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>com.inttra.mercury.booking.BookingApplication
+                                    </mainClass>
                                 </transformer>
                             </transformers>
                         </configuration>
@@ -380,25 +381,25 @@
                     </execution>
                 </executions>
             </plugin>
-	    <plugin>
-		<groupId>org.apache.maven.plugins</groupId>
-		<artifactId>maven-dependency-plugin</artifactId>
-		<version>2.10</version>
-		<executions>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>2.10</version>
+                <executions>
                     <execution>
-			<id>copy</id>
-			<phase>test-compile</phase>
-			<goals>
+                        <id>copy</id>
+                        <phase>test-compile</phase>
+                        <goals>
                             <goal>copy-dependencies</goal>
-			</goals>
-			<configuration>
+                        </goals>
+                        <configuration>
                             <includeScope>test</includeScope>
                             <includeTypes>so,dll,dylib</includeTypes>
                             <outputDirectory>${project.basedir}/native-libs</outputDirectory>
-			</configuration>
+                        </configuration>
                     </execution>
-		</executions>
-	    </plugin>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>pl.project13.maven</groupId>
                 <artifactId>git-commit-id-plugin</artifactId>
@@ -415,7 +416,8 @@
                     <dotGitDirectory>${project.basedir}/.git</dotGitDirectory>
                     <dateFormat>yyyy-MM-dd'T'HH:mm:ssZ</dateFormat>
                     <generateGitPropertiesFile>true</generateGitPropertiesFile>
-                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties
+                    </generateGitPropertiesFilename>
                     <format>properties</format>
                     <failOnNoGitDirectory>false</failOnNoGitDirectory>
                     <failOnUnableToExtractRepoInfo>false</failOnUnableToExtractRepoInfo>
@@ -431,13 +433,13 @@
                     </replacementProperties>
                 </configuration>
             </plugin>
-	</plugins>
+        </plugins>
     </build>
     <repositories>
-	<repository>
-	    <id>dynamodb-local-oregon</id>
-	    <name>DynamoDB Local Release Repository</name>
-	    <url>https://s3-us-west-2.amazonaws.com/dynamodb-local/release</url>
-	</repository>
+        <repository>
+            <id>dynamodb-local-oregon</id>
+            <name>DynamoDB Local Release Repository</name>
+            <url>https://s3-us-west-2.amazonaws.com/dynamodb-local/release</url>
+        </repository>
     </repositories>
 </project>

@@ -5,7 +5,7 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.inttra.mercury.booking.config.DynamoDbConfig;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
