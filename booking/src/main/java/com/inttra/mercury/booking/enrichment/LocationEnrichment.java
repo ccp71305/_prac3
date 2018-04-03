@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
     private NetworkParticipantService networkParticipantService;
 
     @Inject
-    public LocationEnrichment(GeographyService geographyService, NetworkParticipantService participantService) {
+    public LocationEnrichment(GeographyService geographyService, NetworkParticipantServiceImpl participantService) {
         this.geographyService = geographyService;
         this.networkParticipantService = participantService;
     }
