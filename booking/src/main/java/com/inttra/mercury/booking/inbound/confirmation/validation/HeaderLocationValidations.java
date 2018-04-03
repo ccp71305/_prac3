@@ -31,8 +31,7 @@ public class HeaderLocationValidations {
         if (confirmPendingMessage == null
                 || context == null
                 || confirmPendingMessage.getTransactionLocations() == null
-                || confirmPendingMessage.getTransactionLocations().isEmpty()
-                ) {
+                || confirmPendingMessage.getTransactionLocations().isEmpty()) {
             return errors;
         }
         validateResolvedLocationIdentifiers(confirmPendingMessage, errors, context);
