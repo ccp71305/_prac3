@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.outbound.services;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -87,7 +88,9 @@ public class EnrichmentServiceTest {
       // set Equipments
       equipmentIdentifierValue = TestSupport.genRandomString("TYPECODE_");
       equipmentGroupCodeValue = TestSupport.genRandomString("GROUP_CODE");
-      Equipment equipment = Equipment.builder().identifierValue(equipmentIdentifierValue).build();
+      Equipment equipment = new Equipment();
+      equipment.setIdentifierValue(equipmentIdentifierValue);
+      equipment.setHaulage(EquipmentHaulage.builder().build());
       contract.setEquipments(Arrays.asList(equipment));
 
       carrierNetworkParticipant = new NetworkParticipant();

@@ -20,8 +20,6 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
-@AllArgsConstructor
-@Builder
 public class Equipment {
     private Integer count;
 

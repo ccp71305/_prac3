@@ -47,7 +47,7 @@ public class EquipmentEnrichment {
     }
 
     private void convertContainerCode(Equipment equipment){
-        if(Strings.isNullOrEmpty(equipment.getIdentifierValue())){
+        if(!Strings.isNullOrEmpty(equipment.getIdentifierValue())){
             Optional<ContainerType> containerType = referenceDataService.getContainerGroupType(equipment.getIdentifierValue());
             containerType.ifPresent(contnerType -> {
                 equipment.setIdentifierValue(contnerType.getGroupCode());

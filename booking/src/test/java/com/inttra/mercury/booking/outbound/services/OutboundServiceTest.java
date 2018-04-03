@@ -8,6 +8,8 @@ import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -28,6 +30,7 @@ import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.subscription.SubscriptionProvider;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import org.junit.Assert;
@@ -82,6 +85,11 @@ public class OutboundServiceTest {
         bookingRequestContract
             .getTransactionLocations()
             .add(OutboundSupport.getLocation(locationId, LocationType.PlaceOfDelivery));
+        Equipment equipment = new Equipment();
+        equipment.setIdentifierValue(equipmentIdentifierValue);
+        equipment.setHaulage(EquipmentHaulage.builder().build());
+        bookingRequestContract.setEquipments(Arrays.asList(equipment));
+
     }
 
     private void setUpEnrichedAttributes() {
