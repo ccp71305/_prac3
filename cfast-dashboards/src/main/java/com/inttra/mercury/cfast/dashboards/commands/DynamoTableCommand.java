@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.ddbmigrations;
+package com.inttra.mercury.cfast.dashboards.commands;
 
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.regions.Regions;

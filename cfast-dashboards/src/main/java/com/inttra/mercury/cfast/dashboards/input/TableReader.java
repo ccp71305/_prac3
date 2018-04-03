@@ -6,6 +6,7 @@ import com.amazonaws.services.dynamodbv2.model.ReturnConsumedCapacity;
 import com.amazonaws.services.dynamodbv2.model.ScanRequest;
 import com.amazonaws.services.dynamodbv2.model.ScanResult;
 import com.google.common.util.concurrent.RateLimiter;
+import com.inttra.mercury.cfast.dashboards.core.IRateLimiterFactory;
 import com.inttra.mercury.cfast.dashboards.framework.Subscriber;
 import lombok.extern.slf4j.Slf4j;
 
@@ -16,6 +17,7 @@ public class TableReader implements Runnable {
     private final Subscriber<Map<String, AttributeValue>> subscriber;
     private final AmazonDynamoDB dynamoDbClient;
     private final String tableName;
+    private final IRateLimiterFactory rateLimiterFactory;
 
     private int currentItemCount;
     private int currentPageLimit;
@@ -23,10 +25,12 @@ public class TableReader implements Runnable {
 
     public TableReader(AmazonDynamoDB dynamoDbClient,
                        String tableName,
-                       Subscriber<Map<String, AttributeValue>> subscriber) {
+                       Subscriber<Map<String, AttributeValue>> subscriber,
+                       IRateLimiterFactory rateLimiterFactory) {
         this.tableName = tableName;
         this.subscriber = subscriber;
         this.dynamoDbClient = dynamoDbClient;
+        this.rateLimiterFactory = rateLimiterFactory;
     }
 
     @Override
@@ -34,7 +38,7 @@ public class TableReader implements Runnable {
         log.info(String.format("Started scanning %s.", tableName));
 
         provisionedRCU = retrieveProvisionedRCU();
-        RateLimiter rateLimiter = createRateLimiter(provisionedRCU);
+        RateLimiter rateLimiter = rateLimiterFactory.createRateLimiter(provisionedRCU);
 
         currentPageLimit = 2 * provisionedRCU;
         int permitsToConsume = 1;
@@ -70,28 +74,11 @@ public class TableReader implements Runnable {
         log.info(String.format("Done scanning %s, total items: %d.", tableName, currentItemCount));
     }
 
-    public int getCurrentItemCount() {
-        return currentItemCount;
-    }
-
-    public int getCurrentPageLimit() {
-        return currentPageLimit;
-    }
-
-    public int getProvisionedRCU() {
-        return provisionedRCU;
-    }
-
-    private Double getCapacityUnits(ScanResult scanResult) {
-        if (scanResult.getConsumedCapacity() != null) {
-            return scanResult.getConsumedCapacity().getCapacityUnits();
-        } else {
+    private double getCapacityUnits(ScanResult scanResult) {
+        if (scanResult.getConsumedCapacity() == null) {
             return 0d;
         }
-    }
-
-    RateLimiter createRateLimiter(int provisionedRCU) {
-        return RateLimiter.create(provisionedRCU);
+        return scanResult.getConsumedCapacity().getCapacityUnits();
     }
 
     private int retrieveProvisionedRCU() {
@@ -102,8 +89,22 @@ public class TableReader implements Runnable {
     }
 
     private int calculatePageLimit(double consumedRCU, int provisionedRCU, int pageLimit) {
-        if (consumedRCU == 0) return pageLimit;
+        if (consumedRCU == 0) {
+            return pageLimit;
+        }
         double ratio = consumedRCU / provisionedRCU;
         return (int) (pageLimit / ratio);
+    }
+
+    public int getCurrentItemCount() {
+        return currentItemCount;
+    }
+
+    public int getCurrentPageLimit() {
+        return currentPageLimit;
+    }
+
+    public int getProvisionedRCU() {
+        return provisionedRCU;
     }
 }

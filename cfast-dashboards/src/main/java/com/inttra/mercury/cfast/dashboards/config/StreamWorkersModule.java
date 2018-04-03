@@ -26,6 +26,8 @@ import com.inttra.mercury.cfast.dashboards.core.contract.ContractEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractsToReactorStreamer;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyToReactorStreamer;
+import com.inttra.mercury.cfast.dashboards.core.IRateLimiterFactory;
+import com.inttra.mercury.cfast.dashboards.core.RateLimiterFactory;
 import com.inttra.mercury.cfast.dashboards.input.TableReader;
 import com.inttra.mercury.cfast.ddbmodel.Contract;
 import com.inttra.mercury.cfast.ddbmodel.Forecast;
@@ -62,6 +64,7 @@ public class StreamWorkersModule extends AbstractModule {
                 .manage(new ExecutorServiceManager(executorService, Duration.seconds(5), STREAM_PROCESSING_POOL));
         bind(ExecutorService.class).annotatedWith(Names.named(STREAM_PROCESSING_EXECUTOR)).toInstance(executorService);
         bind(StreamingStarter.class).asEagerSingleton();
+        bind(IRateLimiterFactory.class).toInstance(new RateLimiterFactory());
     }
 
     @Provides
@@ -83,9 +86,11 @@ public class StreamWorkersModule extends AbstractModule {
     Runnable contractTableReader(DynamoDBMapperConfig mapperConfig, AmazonDynamoDB dynamoDbClient,
                                  ContractsToReactorStreamer contractsToReactorStreamer,
                                  DynamoDBMapperTableModel<Contract> tableModel,
-                                 MetricRegistry metricRegistry) {
+                                 MetricRegistry metricRegistry,
+                                 IRateLimiterFactory rateLimiterFactory) {
         final String tableName = DynamoDBMapperConfig.DefaultTableNameResolver.INSTANCE.getTableName(Contract.class, mapperConfig);
-        TableReader tableReader = new TableReader(dynamoDbClient, tableName, new ItemConvertingConsumer<>(contractsToReactorStreamer, tableModel));
+        TableReader tableReader = new TableReader(dynamoDbClient, tableName,
+                new ItemConvertingConsumer<>(contractsToReactorStreamer, tableModel), rateLimiterFactory);
         return collectMetrics(metricRegistry, tableReader, "contractTableReader");
     }
 
@@ -95,9 +100,11 @@ public class StreamWorkersModule extends AbstractModule {
     Runnable supplyTableReader(DynamoDBMapperConfig mapperConfig, AmazonDynamoDB dynamoDbClient,
                                SupplyToReactorStreamer supplyToReactorStreamer,
                                DynamoDBMapperTableModel<Supply> tableModel,
-                               MetricRegistry metricRegistry) {
+                               MetricRegistry metricRegistry,
+                               IRateLimiterFactory rateLimiterFactory) {
         final String tableName = DynamoDBMapperConfig.DefaultTableNameResolver.INSTANCE.getTableName(Supply.class, mapperConfig);
-        TableReader tableReader = new TableReader(dynamoDbClient, tableName, new ItemConvertingConsumer<>(supplyToReactorStreamer, tableModel));
+        TableReader tableReader = new TableReader(dynamoDbClient, tableName,
+                new ItemConvertingConsumer<>(supplyToReactorStreamer, tableModel), rateLimiterFactory);
         return collectMetrics(metricRegistry, tableReader, "supplyTableReader");
     }
 
@@ -106,9 +113,10 @@ public class StreamWorkersModule extends AbstractModule {
     @Named("typedEntityTableReader")
     Runnable typedEntityTableReader(DynamoDBMapperConfig mapperConfig, AmazonDynamoDB dynamoDbClient,
                                     TypedEntityConvertingConsumer typedEntityConvertingConsumer,
-                                    MetricRegistry metricRegistry) {
+                                    MetricRegistry metricRegistry,
+                                    IRateLimiterFactory rateLimiterFactory) {
         final String tableName = DynamoDBMapperConfig.DefaultTableNameResolver.INSTANCE.getTableName(Forecast.class, mapperConfig);
-        TableReader tableReader = new TableReader(dynamoDbClient, tableName, typedEntityConvertingConsumer);
+        TableReader tableReader = new TableReader(dynamoDbClient, tableName, typedEntityConvertingConsumer, rateLimiterFactory);
         return collectMetrics(metricRegistry, tableReader, "typedEntityTableReader");
     }
 
