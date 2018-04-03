@@ -11,7 +11,7 @@
 
     <modules>
         <module>commons</module>
-        <module>common/email-sender</module>
+        <module>lib/email-sender</module>
         <module>db-migration</module>
         <module>auth</module>
         <module>integration-test-commons</module>
