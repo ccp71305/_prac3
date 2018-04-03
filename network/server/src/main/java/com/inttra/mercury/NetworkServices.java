@@ -23,7 +23,7 @@ import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeM
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.dynamodb.DynamoTableCommand;
-import com.inttra.mercury.dynamodb.DynamoDBModule;
+import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.exception.InputValidationExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
@@ -136,7 +136,7 @@ public class NetworkServices {
                 .tasks(taskList)
                 .moduleGenerator(JestModule::generator)
                 .moduleGenerator((c, e) -> new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
-                .moduleGenerator(DynamoDBModule::new)
+                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .bundle(new AssetsBundle("/auth/login", "/login", "login.html"))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
                 .build();

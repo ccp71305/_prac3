@@ -27,7 +27,8 @@ database:
   minSize: 5
   maxSize: 35
 
-dynamoDBPrefix: inttra2_prod_network_service_
+dynamoDbConfig:
+  environment: inttra2_prod_network_service
 
 logging:
   level: INFO

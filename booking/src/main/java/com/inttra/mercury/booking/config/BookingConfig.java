@@ -5,6 +5,7 @@ import javax.validation.constraints.NotNull;
 
 import com.inttra.mercury.config.ApplicationConfiguration;
 
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

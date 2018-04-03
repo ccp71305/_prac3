@@ -2,6 +2,7 @@ package com.inttra.mercury;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.*;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.txtracking.config.TxTrackingESConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 
@@ -30,7 +31,7 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @JsonProperty("txTrackingElasticSearch")
     private TxTrackingESConfiguration txTrackingElasticSearch;
 
-    private String dynamoDBPrefix;
+    private DynamoDbConfig dynamoDbConfig;
 
     @JsonProperty("txTrackingElasticSearch")
     public TxTrackingESConfiguration getTxTrackingElasticSearch() {
@@ -61,12 +62,7 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     	return getTxTrackingElasticSearch().getPassword();
     }
 
-    public String getDynamoDBPrefix() {
-        return dynamoDBPrefix;
+    public DynamoDbConfig getDynamoDbConfig() {
+        return this.dynamoDbConfig;
     }
-
-    public void setDynamoDBPrefix(String dynamoDBPrefix) {
-        this.dynamoDBPrefix = dynamoDBPrefix;
-    }
-
 }
