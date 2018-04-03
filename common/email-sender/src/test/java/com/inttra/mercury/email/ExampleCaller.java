@@ -4,7 +4,7 @@ import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClient;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
-import com.inttra.mercury.email.service.SimpleEmailSender;
+import com.inttra.mercury.email.service.PlainTextEmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 
 import java.io.IOException;
@@ -19,9 +19,9 @@ public class ExampleCaller {
 
     AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClient.builder()
         .build();
-    SimpleEmailSender simpleEmailSender = new SimpleEmailSender(amazonSimpleEmailService);
+    PlainTextEmailSender plainTextEmailSender = new PlainTextEmailSender(amazonSimpleEmailService);
     EmailTemplatesLoader emailTemplatesLoader = new EmailTemplatesLoader();
-    TemplateEmailSender templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader);
+    TemplateEmailSender templateEmailSender = new HandlebarsTemplateEmailSender(plainTextEmailSender, emailTemplatesLoader);
 
     public ExampleCaller() throws IOException {
     }

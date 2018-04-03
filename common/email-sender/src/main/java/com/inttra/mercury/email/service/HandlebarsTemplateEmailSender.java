@@ -10,18 +10,17 @@ import javax.inject.Inject;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Map;
-import java.util.Optional;
 
 @Slf4j
 public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
 
-    private SimpleEmailSender simpleEmailSender;
+    private PlainTextEmailSender plainTextEmailSender;
     private EmailTemplatesLoader emailTemplatesLoader;
 
     @Inject
-    public HandlebarsTemplateEmailSender(SimpleEmailSender simpleEmailSender,
+    public HandlebarsTemplateEmailSender(PlainTextEmailSender plainTextEmailSender,
                                          EmailTemplatesLoader emailTemplatesLoader) {
-        this.simpleEmailSender = simpleEmailSender;
+        this.plainTextEmailSender = plainTextEmailSender;
         this.emailTemplatesLoader = emailTemplatesLoader;
     }
 
@@ -33,7 +32,7 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
 
         HandlebarsEmailTemplate handlebarsEmailTemplate = emailTemplatesLoader.getTemplate(templateName);
 
-        return simpleEmailSender.sendEmail(
+        return plainTextEmailSender.sendEmail(
             new EmailContent(
                 toEmail, toName,
                 evaluateTemplate(handlebarsEmailTemplate.getSource(), vars),
