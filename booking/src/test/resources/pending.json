@@ -488,7 +488,7 @@
     "haulage": {
       "arrangement": "CarrierCarrier",
       "points": [{
-        "haulageParty": {
+        "party": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_StvXI",
           "partyAlias": "PARTYALIAS_Qxdogv",
           "partyName": "PARTYNAME_I51280",
@@ -537,7 +537,7 @@
         }
         ]
       }, {
-        "haulageParty": {
+        "party": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_1GOCsw",
           "partyAlias": "PARTYALIAS_YdON4y",
           "partyName": "PARTYNAME_lNtKO",
@@ -650,7 +650,7 @@
     "haulage": {
       "arrangement": "CarrierCarrier",
       "points": [{
-        "haulageParty": {
+        "party": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_FncSNbbK",
           "partyAlias": "PARTYALIAS_hEVD787rj",
           "partyName": "PARTYNAME_tdDrqj",
@@ -699,7 +699,7 @@
         }
         ]
       }, {
-        "haulageParty": {
+        "party": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_hynIug",
           "partyAlias": "PARTYALIAS_EzhGQASW",
           "partyName": "PARTYNAME_povhh59zR",
