@@ -8,6 +8,7 @@ import java.util.Optional;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.apache.commons.lang3.StringUtils;
 
 import com.inttra.mercury.booking.model.Party;
@@ -23,7 +24,7 @@ public class PartyLocator {
   private ParticipantsAliasService aliasService;
 
   @Inject
-  public PartyLocator(NetworkParticipantService participantService, ParticipantsAliasService aliasService) {
+  public PartyLocator(NetworkParticipantServiceImpl participantService, ParticipantsAliasService aliasService) {
     this.networkParticipantService = participantService;
     this.aliasService = aliasService;
   }

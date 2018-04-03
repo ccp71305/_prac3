@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.junit.Assert;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
@@ -31,7 +32,7 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
   @Test
   public void testEnrich() throws Exception {
       //removed booker resolution code, since booker should be resolved initially
-      NetworkParticipantService participantService = Mockito.mock(NetworkParticipantService.class);
+      NetworkParticipantServiceImpl participantService = Mockito.mock(NetworkParticipantServiceImpl.class);
       GeographyService geographyService =  Mockito.mock(GeographyService.class);
 
       String uncLocationCode = "ABC123";
@@ -107,7 +108,7 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
   @Test(groups = { "integration" })
   public void testEnrichLocationUnloc() {
 	  
-      LocationEnrichment enrichment = new LocationEnrichment(getInstance(GeographyService.class), getInstance(NetworkParticipantService.class));
+      LocationEnrichment enrichment = new LocationEnrichment(getInstance(GeographyService.class), getInstance(NetworkParticipantServiceImpl.class));
 
       Location location = new Location();
       location.setLocationType(LocationType.PlaceOfReceipt);
