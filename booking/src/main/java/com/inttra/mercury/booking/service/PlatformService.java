@@ -47,7 +47,7 @@ public class PlatformService {
     public List<NetworkParticipant> getOrganizationPath(String inttraId) {
         final List<NetworkParticipant> organizations = new ArrayList<>();
 
-        Optional<NetworkParticipant> orgOptional = resolveInttraId(inttraId);
+        Optional<NetworkParticipant> orgOptional = networkParticipantService.getByInttraCompanyId(inttraId);
         while (orgOptional.isPresent()) {
             final NetworkParticipant org = orgOptional.get();
             organizations.add(org);
@@ -69,7 +69,7 @@ public class PlatformService {
      * Given an INTTRA ID, return the organization and all children, if any.
      */
     public List<NetworkParticipant> getOrganizations(String inttraId) {
-        return resolveInttraId(inttraId)
+        return networkParticipantService.getByInttraCompanyId(inttraId)
             .map(org -> {
                 final List<NetworkParticipant> orgs = new ArrayList<NetworkParticipant>() {{
                     add(org);
@@ -78,26 +78,6 @@ public class PlatformService {
                 return orgs;
             })
             .orElse(Collections.emptyList());
-    }
-
-    /** Given an alias, resolve it to a network participant. */
-    public NetworkParticipant resolvePartyAlias(String aliasOwnerInttraId, String aliasName) {
-        return resolveInttraId(aliasOwnerInttraId)
-            .map(aliasOwner -> participantsAliasService.getByAliasName(aliasName, aliasOwner.getId())
-            .map(alias -> networkParticipantService.getByNetworkParticipantId(alias.getRefId())
-            .orElseThrow(() -> new IllegalStateException()))
-            .orElse(null))
-            .orElse(null);
-    }
-
-    /** Given a SCAC, resolve it to a network participant. */
-    public NetworkParticipant resolveScac(String scac) {
-        return networkParticipantService.getByScacCode(scac).orElse(null);
-    }
-
-    /** Given an INTTRA ID, resolve it to a network participant. */
-    public Optional<NetworkParticipant> resolveInttraId(String inttraCompanyId) {
-       return networkParticipantService.getByInttraCompanyId(inttraCompanyId);
     }
 
     /** Indicate whether a shipper or forwarder can book with the indicated carrier. */

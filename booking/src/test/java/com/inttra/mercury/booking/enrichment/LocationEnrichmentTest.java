@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import java.util.List;
 import java.util.Optional;
 
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import org.junit.Assert;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
@@ -30,7 +31,7 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
   @Test
   public void testEnrich() throws Exception {
       //removed booker resolution code, since booker should be resolved initially
-      PlatformService platformService = Mockito.mock(PlatformService.class);
+      NetworkParticipantService participantService = Mockito.mock(NetworkParticipantService.class);
       GeographyService geographyService =  Mockito.mock(GeographyService.class);
 
       String uncLocationCode = "ABC123";
@@ -78,14 +79,14 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       Alias alias = new Alias();
       alias.setRefId(networkLocationID2);
 
-      Mockito.when(platformService.resolveInttraId(Mockito.eq(partyID))).thenReturn(Optional.of(networkParticipant));
+      Mockito.when(participantService.getByInttraCompanyId(Mockito.eq(partyID))).thenReturn(Optional.of(networkParticipant));
       Mockito.when(geographyService.getByLocationCode(Mockito.eq(uncLocationCode))).thenReturn(Optional.of(geography1));
       Mockito.when(geographyService.getByAlias(Mockito.eq(partnerAlias), Mockito.eq(networkParticipant.getId()))).thenReturn(Optional.of(alias));
       Mockito.when(geographyService.getGeographyById(Mockito.eq(networkLocationID2))).thenReturn(Optional.of(geography2));
       Mockito.when(geographyService.getCountryByISOCode(Mockito.eq(countryCode1))).thenReturn(Optional.of(country1));
       Mockito.when(geographyService.getCountryByISOCode(Mockito.eq(countryCode2))).thenReturn(Optional.of(country2));
 
-      LocationEnrichment enrichment = new LocationEnrichment(geographyService,platformService);
+      LocationEnrichment enrichment = new LocationEnrichment(geographyService, participantService);
       List<LocationAdditionalInfo> resultList =  enrichment.enrichTransactionLocation(bookingRequest,partyID);
 
       Assert.assertNotNull(resultList);
@@ -93,20 +94,20 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       Assert.assertTrue(resultList.stream().allMatch(x -> x.getGeography() != null));
       Assert.assertTrue(resultList.stream().allMatch(x -> x.getCountry() != null));
       
-      Mockito.verify(platformService).resolveInttraId(Mockito.eq(partyID));
+      Mockito.verify(participantService).getByInttraCompanyId(Mockito.eq(partyID));
       Mockito.verify(geographyService).getByLocationCode(Mockito.eq(uncLocationCode));
       Mockito.verify(geographyService).getByAlias(Mockito.eq(partnerAlias), Mockito.eq(networkParticipant.getId()));
       Mockito.verify(geographyService).getGeographyById(Mockito.eq(networkLocationID2));
       Mockito.verify(geographyService).getCountryByISOCode(countryCode1);
       Mockito.verify(geographyService).getCountryByISOCode(countryCode2);
       
-      Mockito.verifyNoMoreInteractions(platformService, geographyService);
+      Mockito.verifyNoMoreInteractions(participantService, geographyService);
   }
   
   @Test(groups = { "integration" })
   public void testEnrichLocationUnloc() {
 	  
-      LocationEnrichment enrichment = new LocationEnrichment(getInstance(GeographyService.class), getInstance(PlatformService.class));
+      LocationEnrichment enrichment = new LocationEnrichment(getInstance(GeographyService.class), getInstance(NetworkParticipantService.class));
 
       Location location = new Location();
       location.setLocationType(LocationType.PlaceOfReceipt);
