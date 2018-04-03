@@ -1,32 +1,30 @@
-package com.inttra.mercury.dynamodb;
+package com.inttra.mercury.dynamo.respository.module;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
+import com.amazonaws.util.StringUtils;
 import com.google.inject.AbstractModule;
-import com.inttra.mercury.NetworkServicesConfig;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import io.dropwizard.setup.Environment;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
 public class DynamoDBModule extends AbstractModule {
 
-    private final NetworkServicesConfig config;
+    private final DynamoDbConfig config;
     private final Environment environment;
 
-    public DynamoDBModule(NetworkServicesConfig config, Environment environment) {
+    public DynamoDBModule(DynamoDbConfig config, Environment environment) {
         this.config = config;
         this.environment = environment;
     }
 
     @Override
     protected void configure() {
-
         final AmazonDynamoDB dynamoDbClient = AmazonDynamoDBClientBuilder.standard().build();
-        final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
+        final String prefix = config.getEnvironment() + "_";
         final DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
             .withTableNameOverride(withTableNamePrefix(prefix))
             .build();

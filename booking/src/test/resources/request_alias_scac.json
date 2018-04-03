@@ -370,6 +370,7 @@
         "count": 2888,
         "typeCode": "TYPECODE_sMb9uF",
         "typeValue": "TYPEVALUE_SyCd8Z",
+        "typeDescription": "TYPEVALUE_Sy12345",
         "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
         "goodsClassificationType": "SchedB",
         "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
@@ -443,6 +444,7 @@
         "count": 5690,
         "typeCode": "TYPECODE_JuPhM",
         "typeValue": "TYPEVALUE_qhi2653JM",
+        "typeDescription": "TYPEVALUE_Sy12345",
         "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",
         "goodsClassificationType": "SchedB",
         "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_B1LooD8wx",
@@ -539,7 +541,7 @@
       "equipmentReferenceValue": "EQUIPMENTREFERENCEVALUE_t4IvHNf6"
     }
     ],
-    "commments": ["_ZAzZu2wi", "_vlt4Soj7D"],
+    "comments": ["_ZAzZu2wi", "_vlt4Soj7D"],
     "specialServices": {
       "stowage": "BelowDeck",
       "foodGradeEquipmentRequested": true,
@@ -695,7 +697,7 @@
       "equipmentReferenceValue": "EQUIPMENTREFERENCEVALUE_9i453u"
     }
     ],
-    "commments": ["_l3gfvC", "_KIEDx"],
+    "comments": ["_l3gfvC", "_KIEDx"],
     "specialServices": {
       "stowage": "AboveDeck",
       "foodGradeEquipmentRequested": true,

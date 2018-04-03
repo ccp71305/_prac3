@@ -40,7 +40,7 @@ public class BCEquipment {
 
     private List<EquipmentReference> references = new ArrayList<EquipmentReference>();
 
-    private String commments;
+    private String comments;
 
     private SpecialServices specialServices;
 

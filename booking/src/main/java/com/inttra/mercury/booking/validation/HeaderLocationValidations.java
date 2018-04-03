@@ -137,54 +137,22 @@ public class HeaderLocationValidations {
                         LocationType.BookingOffice));
 
         for (Location location : contract.getTransactionLocations()) {
-            if (validSet.contains(location.getLocationType()) && !Strings.isNullOrEmpty(location.getIdentifierValue())) {
-
-                Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
-                    .filter(locaAddInfo -> locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
-                    .findFirst();
-                // If LocationAdditionalInfo is not found Or not resolved.
-                if ((!locationAdditionalInfo.isPresent()) ||
-                        (locationAdditionalInfo.isPresent() && !locationAdditionalInfo.get().isResolved())) {
-
+            if (validSet.contains(location.getLocationType())) {
+                if (!Strings.isNullOrEmpty(location.getIdentifierValue()) && !location.isResolvedLocation(location, context)) {
                     String errorKey = location.getIdentifierType() == LocationIdentifierType.UNLOC ? ERROR_215020 : ERROR_221023;
-
                     errors.add(ValidationError.builder(messages, errorKey)
                             .locationType(location.getLocationType().getDescription())
                             .identifierValue(location.getIdentifierValue())
                             .build());
                 }
+                if (location.getCountry() != null && !location.isResolvedCountry(location, context)) {
+                    String errorKey = ERROR_215023;
+                    errors.add(ValidationError.builder(messages, errorKey)
+                            .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
+                            .identifierValue((location.getCountry() == null || location.getCountry().getCountryCodeValue() == null) ? "" : location.getCountry().getCountryCodeValue())
+                            .build());
+                }
             }
         }
-        for (Location location : contract.getTransactionLocations()) {
-            // If LocationAdditionalInfo is not found Or not resolved.
-            if (raiseErrorForCountry(location,context)) {
-                String errorKey = ERROR_215023;
-                errors.add(ValidationError.builder(messages,errorKey)
-                        .locationType(location.getLocationType().getDescription())
-                        .identifierValue(location.getCountry().getCountryCodeValue())
-                        .build());
-            }
-        }
-    }
-
-    private boolean raiseErrorForCountry(Location location, ValidationContext context) {
-        return ((Optional.of(location)
-            .map(Location::getCountry)
-            .filter(
-                country ->
-                    CountryCodeType.ISO.toString().equalsIgnoreCase(country.getCountryCodeType()))
-            .filter(country -> !Strings.isNullOrEmpty(country.getCountryCodeValue()))
-            .isPresent())
-            && (context
-            .getTransactionLocationAddInfoList()
-            .stream()
-            .filter(
-                locationAdditionalInfo1 ->
-                    locationAdditionalInfo1
-                        .getIdentifierValue()
-                        .equalsIgnoreCase(location.getIdentifierValue())
-                        && !locationAdditionalInfo1.isResolvedCountry())
-            .findFirst()
-            .isPresent()));
     }
 }

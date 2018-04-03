@@ -43,18 +43,22 @@ public class ScheduleProcessorTask {
         this.portPairPersister = portPairPersister;
     }
 
-    public void process(List<Message> messages) throws Exception {
+    public void process(List<Message> messages) throws RuntimeException {
         if (!messages.isEmpty()) {
-            Message message = messages.get(0);
-            MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
-            String bucketName = metaData.getBucket();
-            String fileName = metaData.getFileName();
-            String envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
-            String responseString = s3WorkspaceService.getContent(bucketName, fileName);
-            List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString, envelopeCode);
-            if (canonicalSchedules != null) {
-                Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
-                portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
+            try {
+                Message message = messages.get(0);
+                MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
+                String bucketName = metaData.getBucket();
+                String fileName = metaData.getFileName();
+                String envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
+                String responseString = s3WorkspaceService.getContent(bucketName, fileName);
+                List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString, envelopeCode);
+                if (canonicalSchedules != null) {
+                    Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
+                    portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
+                }
+            } catch (Exception ex) {
+                throw new RuntimeException(ex.getMessage());
             }
         }
     }

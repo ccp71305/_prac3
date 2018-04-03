@@ -42,7 +42,7 @@ public class BREquipment {
 
     private List<EquipmentReference> references = new ArrayList<EquipmentReference>();
 
-    private List<String> commments = new ArrayList<String>();
+    private List<String> comments = new ArrayList<String>();
     
     private SpecialServices specialServices;
 
@@ -58,9 +58,9 @@ public class BREquipment {
     }
 
     public void addComment(String comment) {
-        if (this.commments == null) {
-            this.commments = new ArrayList<String>();
+        if (this.comments == null) {
+            this.comments = new ArrayList<String>();
         }
-        this.commments.add(comment);
+        this.comments.add(comment);
     }
 }

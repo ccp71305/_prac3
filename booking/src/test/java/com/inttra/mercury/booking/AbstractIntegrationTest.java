@@ -1,8 +1,6 @@
 package com.inttra.mercury.booking;
 
 import java.io.File;
-import java.net.ServerSocket;
-import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,8 +8,6 @@ import org.testng.SkipException;
 import org.testng.annotations.AfterGroups;
 import org.testng.annotations.BeforeGroups;
 
-import com.amazonaws.services.dynamodbv2.local.main.ServerRunner;
-import com.amazonaws.services.dynamodbv2.local.server.DynamoDBProxyServer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
@@ -20,8 +16,6 @@ import com.inttra.mercury.booking.config.BookingConfig;
 
 import io.dropwizard.jetty.HttpConnectorFactory;
 import io.dropwizard.server.DefaultServerFactory;
-import pl.allegro.tech.embeddedelasticsearch.EmbeddedElastic;
-import pl.allegro.tech.embeddedelasticsearch.PopularProperties;
 
 /**
  * Base class for tests that initializes DynamoDB and Mercury clients via Guice and a Dropwizard
@@ -31,36 +25,15 @@ public class AbstractIntegrationTest {
 
     private static final Logger logger = LoggerFactory.getLogger(AbstractIntegrationTest.class);
     
-    private static DynamoDBProxyServer dynamoServer;
+    private static ServerSupport serverSupport;
     
     private static InttraServer<BookingConfig> bookingServer;
-    
-    private static EmbeddedElastic elasticsearchServer;
     
     protected static <T> T getInstance(Class<T> clazz) {
         return bookingServer.getInjector().getInstance(clazz);
     }
     
-    static void startElasticsearchServer(int httpPort, int transportPort) throws Exception {
-    	elasticsearchServer = EmbeddedElastic.builder()
-                .withElasticVersion("6.0.1")
-                .withSetting(PopularProperties.HTTP_PORT, httpPort)
-                .withSetting(PopularProperties.TRANSPORT_TCP_PORT, transportPort)
-                .withSetting(PopularProperties.CLUSTER_NAME, "AbstractIntegrationTest")
-                .withEsJavaOpts("-Xms128m -Xmx512m")
-                .withStartTimeout(1, TimeUnit.MINUTES)
-                .build()
-                .start();
-    }
-    
-    static void startDynamoServer(int dynamoServerPort) throws Exception {
-    	// see https://stackoverflow.com/questions/26901613/easier-dynamodb-local-testing
-    	System.setProperty("sqlite4java.library.path", "native-libs");
-    	dynamoServer = ServerRunner.createServerFromCommandLineArgs(new String[] { "-inMemory", "-port", String.valueOf(dynamoServerPort) });
-    	dynamoServer.start();
-    }
-    
-    static File getBookingServerConfigFile(int dynamoServerPort, int elasticsearchHttpPort) throws Exception {
+    static File getBookingServerConfigFile(ServerSupport serverSupport) throws Exception {
 
     	// tweak the supplied DropWizard config to point at the in-memory
     	// server that we started here
@@ -83,15 +56,22 @@ public class AbstractIntegrationTest {
         // conflict with another server we might have running locally
         
         DefaultServerFactory serverFactory = (DefaultServerFactory)config.getServerFactory();
-        serverFactory.getAdminConnectors().forEach(x -> ((HttpConnectorFactory)x).setPort(getAvailablePort()));
-        serverFactory.getApplicationConnectors().forEach(x -> ((HttpConnectorFactory)x).setPort(getAvailablePort()));
+        serverFactory.getAdminConnectors().forEach(x -> ((HttpConnectorFactory)x).setPort(ServerSupport.getAvailablePort()));
+        serverFactory.getApplicationConnectors().forEach(x -> ((HttpConnectorFactory)x).setPort(ServerSupport.getAvailablePort()));
 
-        config.getDynamoDbConfig().setRegionEndpoint(String.format("http://localhost:%d", dynamoServerPort));
-        config.getDynamoDbConfig().setSigningRegion("us-west-2");
-        config.getDynamoDbConfig().setEnvironment("AbstractIntegrationTest");
-        
-        config.getElasticsearchConfig().setEndpointUrl(String.format("http://localhost:%d", elasticsearchHttpPort));
-        config.getElasticsearchConfig().setIndexingEnabled(true);
+        if (serverSupport != null) {
+
+        	// update the config to use the servers started in ServerSupport
+        	// if we are not running against live servers
+        	
+        	config.getDynamoDbConfig().setRegionEndpoint(String.format("http://localhost:%d", serverSupport.getDynamoServerPort()));
+        	config.getDynamoDbConfig().setSigningRegion("us-west-2");
+        	config.getDynamoDbConfig().setEnvironment("AbstractIntegrationTest");
+
+        	config.getElasticsearchConfig().setEndpointUrl(String.format("http://localhost:%d", serverSupport.getElasticsearchHttpPort()));
+        	config.getElasticsearchConfig().setIndexingEnabled(true);
+        	
+        }
         
         File tmp = File.createTempFile("config", ".yaml");
         tmp.deleteOnExit();
@@ -103,15 +83,6 @@ public class AbstractIntegrationTest {
 
     }
     
-    static int getAvailablePort() {
-        try (final ServerSocket serverSocket = new ServerSocket(0)) {
-            return serverSocket.getLocalPort();
-        }
-    	catch (Exception e) {
-    		throw new RuntimeException(e);
-    	}
-    }
-    
     static void startBookingServer(File config) throws Exception {
         bookingServer = BookingApplication.newServer();
         bookingServer.run("server", config.getAbsolutePath());
@@ -120,41 +91,35 @@ public class AbstractIntegrationTest {
     }
     
     @BeforeGroups(groups = {"integration"})
-    public static void initClient() throws Exception {
-		int elasticsearchHttpPort = getAvailablePort();
-		int elasticsearchTransportPort = getAvailablePort();
-		int dynamoServerPort = getAvailablePort();
-    	try {
-    		startElasticsearchServer(elasticsearchHttpPort, elasticsearchTransportPort);
+    public static void init() throws Exception {
+
+    	boolean live = Boolean.valueOf(System.getProperty("live"));
+    	
+    	if (!live) {
+    		serverSupport = new ServerSupport();
+    		serverSupport.start();
     	}
-    	finally {
-    		try {
-    			startDynamoServer(dynamoServerPort);
-    		}
-    		finally {
-    			File config = getBookingServerConfigFile(dynamoServerPort, elasticsearchHttpPort);
-    			startBookingServer(config);
-    		}
+    	else {
+    		logger.info("Not starting in-memory servers");
     	}
+    	
+    	File config = getBookingServerConfigFile(serverSupport);
+    	startBookingServer(config);
+    	
     }
 
     @AfterGroups(groups = {"integration"})
-    public static void destroyClient() throws Exception {
-    	try {
+    public static void destroy() throws Exception {
+    	if (serverSupport != null) {
     		try {
     			if (bookingServer != null) {
     				bookingServer.getEnvironment().getApplicationContext().stop();
     			}
     		}
     		finally {
-    			if (dynamoServer != null) {
-    				dynamoServer.stop();
+    			if (serverSupport != null) {
+    				serverSupport.stop();
     			}
-    		}
-    	}
-    	finally {
-    		if (elasticsearchServer != null) {
-    			elasticsearchServer.stop();
     		}
     	}
     }

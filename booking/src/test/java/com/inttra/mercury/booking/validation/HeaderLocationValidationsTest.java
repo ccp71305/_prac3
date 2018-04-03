@@ -211,24 +211,16 @@ public class HeaderLocationValidationsTest {
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
         List<ValidationError> errors2 = new ArrayList<>();
-        errors2 = errors.stream()
-                .filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_221023))
-                .map(x -> { x.calcMessage(bookingRequestContract, validationContext); return x; })
-                .collect(Collectors.toList());
-        Assert.assertEquals(errors2.size(), 1);
-        System.out.println(errors2.get(0).getMessage());
         errors2 = errors = errors.stream()
                 .filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215023))
                 .map(x -> { x.calcMessage(bookingRequestContract, validationContext); return x; })
                 .collect(Collectors.toList());
         Assert.assertEquals(errors2.size(), 1);
         System.out.println(errors2.get(0).getMessage());
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,locationIdentifier,18,null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,802441,locationIdentifier,18,"ADO");
         errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
-        errors2 = errors.stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_221023)).collect(Collectors.toList());
-        Assert.assertEquals(errors2.size(), 0);
         errors2 = errors.stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215023)).collect(Collectors.toList());
         Assert.assertEquals(errors2.size(), 0);
     }

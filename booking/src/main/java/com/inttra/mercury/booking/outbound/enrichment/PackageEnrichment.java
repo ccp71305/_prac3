@@ -43,13 +43,17 @@ public class PackageEnrichment {
         // resolve only if Both Typecode and TypeValue is present and Type code is not EDI.
         // Outbound is always assumed to be EDI
         if (!Strings.isNullOrEmpty(packageDetails.getTypeCode())
-            && !Strings.isNullOrEmpty(packageDetails.getTypeValue())
-            && !packageTypeCodeType.toString().equalsIgnoreCase(packageDetails.getTypeCode())) {
-            Optional<PackageType> packageType = getPackageType(packageTypeList.stream()
-                ,PackageTypeCodeType.valueOf(packageDetails.getTypeCode()),packageDetails.getTypeValue());
-            packageType.ifPresent(packageType1 -> {
+            && !Strings.isNullOrEmpty(packageDetails.getTypeValue())) {
+            Optional<PackageType> packageType = getPackageType(packageTypeList.stream(),
+                PackageTypeCodeType.valueOf(packageDetails.getTypeCode()),packageDetails.getTypeValue());
+            packageType.ifPresent(pckageType -> {
                     packageDetails.setTypeCode(packageTypeCodeType.toString());
-                    packageDetails.setTypeValue(packageType1.getEdifactCode());
+                    packageDetails.setTypeValue(pckageType.getEdifactCode());
+
+                    // Package Literal Supplimentation. Only if description is missing.
+                    if(Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
+                        packageDetails.setTypeDescription(pckageType.getDescription());
+                    }
                 });
         }
         return packageDetails;

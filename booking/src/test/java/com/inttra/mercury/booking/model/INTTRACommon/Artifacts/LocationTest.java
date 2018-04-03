@@ -39,7 +39,7 @@ public class LocationTest {
         
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getCode(), Location.ERROR_200033);
+        Assert.assertEquals(errors.get(0).getCode(), Location.ERROR_999990);
         Assert.assertTrue(errors.get(0).getMessage().contains("City cannot exceed 256"));
     }
 
@@ -59,7 +59,7 @@ public class LocationTest {
         
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getCode(), Location.ERROR_200036);
+        Assert.assertEquals(errors.get(0).getCode(), Location.ERROR_999990);
         Assert.assertTrue(errors.get(0).getMessage().contains("Subdivision cannot exceed 70"));
     }
     

@@ -65,10 +65,6 @@ public class ValidationService {
     this.validationPlanFactory = validationPlanFactory;
   }
 
-  public ValidationContext validate(InttraPrincipal actor, Contract contract) {
-    return validate(actor, contract, BookingService.calcDefaultChannel(actor));
-  }
-
   // TODO break this up so there isn't one path for all request types.
   public ValidationContext validate(InttraPrincipal actor, Contract contract, Channel channel) {
     log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
@@ -81,11 +77,6 @@ public class ValidationService {
       bookingAuthorizer.checkAccess(context, contract);
     }
     return context;
-  }
-
-  public ValidationContext buildValidationContext(InttraPrincipal actor, Contract contract)
-      throws Exception {
-    return buildValidationContext(actor, contract, BookingService.calcDefaultChannel(actor));
   }
 
   public ValidationContext buildValidationContext(
@@ -117,7 +108,7 @@ public class ValidationService {
 
   //separated validate method for decline
   public ValidationContext validate(
-      InttraPrincipal actor, DeclineMessage declineMessage, Channel channel) throws Exception {
+      InttraPrincipal actor, DeclineMessage declineMessage, Channel channel) {
     ValidationContext context = buildDeclineValidationContext(actor, declineMessage, channel);
 
     ValidationPlan plan = validationPlanFactory.declineValidationPlan(declineMessage, context);
@@ -129,9 +120,8 @@ public class ValidationService {
     return context;
   }
 
-  public ValidationContext buildDeclineValidationContext(
-      final InttraPrincipal actor, final DeclineMessage declineMessage, final Channel channel)
-      throws Exception {
+  public ValidationContext buildDeclineValidationContext(final InttraPrincipal actor,
+                                                         final DeclineMessage declineMessage, final Channel channel) {
     // Party P would like to take action A on booking B with input I
     final BookingState action = declineMessage.getBookingStateValue();
     if (action == null) {

@@ -27,13 +27,13 @@ public class OceanSchedulesInboundProcessInjector extends AbstractModule {
     private final Environment environment;
 
     public OceanSchedulesInboundProcessInjector(OceanSchedulesInboundProcessorConfiguration config,
-                                                Environment environment) {
+            Environment environment) {
         this.configuration = config;
         this.environment = environment;
     }
 
     public static OceanSchedulesInboundProcessInjector generator(OceanSchedulesInboundProcessorConfiguration config,
-                                                                 Environment environment) {
+            Environment environment) {
         return new OceanSchedulesInboundProcessInjector(config, environment);
     }
 
@@ -57,7 +57,7 @@ public class OceanSchedulesInboundProcessInjector extends AbstractModule {
 
     @Provides
     @Singleton
-    public SQSListener sqsListener( final SQSClient sqsClient, final ScheduleProcessorTask processorTask) {
+    public SQSListener sqsListener(final SQSClient sqsClient, final ScheduleProcessorTask processorTask) {
         return new SQSListener(
                 sqsClient,
                 configuration.getWaitTimeSeconds(),

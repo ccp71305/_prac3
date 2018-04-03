@@ -10,26 +10,28 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Answers;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 
 import static java.util.stream.Collectors.toList;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 @RunWith(MockitoJUnitRunner.class)
 public class TableReaderTest {
     private static final String TABLE_NAME = "tableName";
-    private static final long RCU = 5l;
+    private static final long RCU = 5L;
 
     @Mock(answer = Answers.RETURNS_DEEP_STUBS)
     private AmazonDynamoDB amazonDynamoDB;
@@ -37,12 +39,17 @@ public class TableReaderTest {
     @Mock
     private Subscriber<Map<String, AttributeValue>> subscriber;
 
+    @Mock
+    private RateLimiter rateLimiter;
+
+    @Captor
+    private ArgumentCaptor<Map<String, AttributeValue>> itemCapturer;
+
     private TableReader tableReader;
 
     @Before
     public void setUp() {
-        tableReader = spy(new TableReader(amazonDynamoDB, TABLE_NAME, subscriber));
-        given(tableReader.createRateLimiter((int) RCU)).willReturn(mock(RateLimiter.class));
+        tableReader = new TableReader(amazonDynamoDB, TABLE_NAME, subscriber, (double permitsPerSecond) -> rateLimiter);
     }
 
     @Test
@@ -59,9 +66,11 @@ public class TableReaderTest {
         tableReader.run();
 
         //then
-        verify(subscriber, times(24)).onAdd(any());
+        verify(subscriber, times(24)).onAdd(itemCapturer.capture());
         verify(subscriber, never()).onRemove(any());
         verify(subscriber, never()).onUpdate(any(), any());
+        final List<Map<String, AttributeValue>> items = itemCapturer.getAllValues();
+        assertThat(items).hasSize(24);
     }
 
     private ScanResult createScanResult(int amountOfItems, double consumedCapacityUnits, boolean hasLastEvaluatedKey) {

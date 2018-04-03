@@ -11,7 +11,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierTyp
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import com.inttra.mercury.booking.service.PlatformService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -25,20 +26,19 @@ import javax.inject.Inject;
 public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
 
     private GeographyService geographyService;
-    private PlatformService platformService;
+    private NetworkParticipantService networkParticipantService;
 
     @Inject
-    public LocationEnrichment(
-            GeographyService geographyService, PlatformService platformService) {
+    public LocationEnrichment(GeographyService geographyService, NetworkParticipantServiceImpl participantService) {
         this.geographyService = geographyService;
-        this.platformService = platformService;
+        this.networkParticipantService = participantService;
     }
 
     @Override
     public List<LocationAdditionalInfo> enrichTransactionLocation(Contract contract, String ownerInttraCompanyId) {
         // Get networkParticipantID
-        Optional<NetworkParticipant> networkParticipantOptional =
-            platformService.resolveInttraId(ownerInttraCompanyId);
+        Optional<NetworkParticipant> networkParticipantOptional = networkParticipantService
+                .getByInttraCompanyId(ownerInttraCompanyId);
         List<LocationAdditionalInfo> locationAdditionalInfos = new ArrayList<>();
         locationAdditionalInfos.addAll(networkParticipantOptional.map(networkParticipant ->
                 enrichTransactionLocation(contract.getTransactionLocations(), networkParticipantOptional.get().getId()))
@@ -60,7 +60,6 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
         return enrichTransactionLocation(
             transportLocations.stream()
                     .filter(Objects::nonNull)
-                    .filter(loc -> StringUtils.isNotEmpty(loc.getIdentifierValue()))
                     .collect(Collectors.toList()),
             ownerId);
     }
@@ -90,9 +89,9 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
     }
 
     private Optional<Geography> getGeography(Location location, Integer ownerId) {
-        if (location.getIdentifierType() != null && location.getIdentifierValue() != null && location.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
+        if (location.getIdentifierType() != null && !StringUtils.isEmpty(location.getIdentifierValue()) && location.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
             return geographyService.getByLocationCode(location.getIdentifierValue());
-        } else if (location.getIdentifierType() != null && location.getIdentifierValue() != null && location.getIdentifierType().equals(LocationIdentifierType.PartnerAlias)) {
+        } else if (location.getIdentifierType() != null && !StringUtils.isEmpty(location.getIdentifierValue()) && location.getIdentifierType().equals(LocationIdentifierType.PartnerAlias)) {
             return geographyService.getByAlias(location.getIdentifierValue(), ownerId)
                     .flatMap(alias -> geographyService.getGeographyById(alias.getRefId()));
         } else {

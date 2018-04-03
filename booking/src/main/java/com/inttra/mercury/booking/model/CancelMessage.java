@@ -1,5 +1,11 @@
 package com.inttra.mercury.booking.model;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -12,17 +18,13 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.http.MethodNotSupportedException;
 
 @Data
 @DynamoDBDocument
@@ -205,10 +207,16 @@ public class CancelMessage implements Contract {
     	return Collections.emptyList();
     }
 
+
     @Override
     @JsonIgnore
     @DynamoDBIgnore
-    public List<CargoLine> getCargoLines() {
-        return Collections.emptyList();
+    public List<CargoLine> getCargoLines() { return Collections.emptyList(); }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    @Override
+    public List<Equipment> getEquipments() throws MethodNotSupportedException {
+        throw new MethodNotSupportedException("Equipment Not Supported");
     }
 }

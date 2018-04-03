@@ -28,7 +28,8 @@ database:
   minSize: 5
   maxSize: 35
 
-dynamoDBPrefix: [your_network_id_here]_inttra_dev_network_service_
+dynamoDbConfig:
+  environment: [your_network_id_here]_inttra_dev_network_service
 
 logging:
   level: DEBUG

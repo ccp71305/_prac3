@@ -3,6 +3,9 @@ package com.inttra.mercury.booking.outbound.enrichment;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
@@ -12,6 +15,9 @@ import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.ServiceHelper;
 import java.util.ArrayList;
+import org.apache.http.MethodNotSupportedException;
+
+import javax.inject.Inject;
 import java.util.List;
 import java.util.Optional;
 import javax.inject.Inject;
@@ -42,6 +48,33 @@ public class PartyEnrichment {
             }
         } catch (Exception ex) {
             throw ex;
+        }
+    }
+
+    public void enrichHaulageParties(
+            Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId) throws MethodNotSupportedException {
+        try {
+            List<Equipment> equipments = contract.getEquipments();
+            List<HaulagePoint> haulagePoints;
+
+            for (int i = 0; equipments != null && i < equipments.size(); i++) {
+                haulagePoints = equipments.get(i).getHaulage().getPoints();
+                for (int j = 0; haulagePoints != null && j < haulagePoints.size(); j++) {
+                    haulagePoints
+                            .get(j)
+                            .getHaulageParty()
+                            .setPartyResolvedAlias(
+                                    enrichParty(
+                                            haulagePoints.get(j).getHaulageParty(),
+                                            enrichedAttributes,
+                                            ownerNetworkParticipantId)
+                                            .getPartyResolvedAlias());
+                }
+                equipments.get(i).getHaulage().setPoints(haulagePoints);
+                contract.getEquipments().set(i, equipments.get(i));
+            }
+        } catch (MethodNotSupportedException exception) {
+            //expected in case on Cancel and decline as no equipment exists. no need to handle
         }
     }
 

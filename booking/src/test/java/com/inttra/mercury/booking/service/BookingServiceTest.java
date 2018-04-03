@@ -137,7 +137,7 @@ public class BookingServiceTest {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         BookingRequestContract input = new BookingRequestContract();
-        bookingService.request(actor, input);
+        bookingService.request(actor, input, Channel.WEB);
     }
 
     @Test
@@ -247,14 +247,14 @@ public class BookingServiceTest {
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
-        ValidationContext context = validationService.buildValidationContext(actor, input);
+        ValidationContext context = validationService.buildValidationContext(actor, input, Channel.WEB);
 
         BookingResult res =
                 bookingService.create(
                         input,
                         context,
                         expectedState == BookingState.REQUEST ? BookingState.REQUEST : BookingState.CONFIRM,
-                        BookingService.calcDefaultChannel(actor));
+                        Channel.WEB);
 
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
@@ -356,23 +356,23 @@ public class BookingServiceTest {
             ValidationPlan plan = validationPlanFactory.declineValidationPlan((DeclineMessage)input, context);
         }
         else {
-            ValidationContext context = validationService.buildValidationContext(actor, input);
+            ValidationContext context = validationService.buildValidationContext(actor, input, Channel.WEB);
             ValidationPlan plan = validationPlanFactory.newValidationPlan(input, context);
         }
 
         BookingResult res = null;
         switch (state) {
             case PENDING:
-                res = bookingService.pending(actor,(ConfirmPendingMessage)input);
+                res = bookingService.pending(actor,(ConfirmPendingMessage)input, Channel.WEB);
                 break;
             case DECLINE:
-                res = bookingService.decline(actor,(DeclineMessage)input);
+                res = bookingService.decline(actor,(DeclineMessage)input, Channel.WEB);
                 break;
             case REPLACE:
-                res = bookingService.replace(actor,(ConfirmPendingMessage)input);
+                res = bookingService.replace(actor,(ConfirmPendingMessage)input, Channel.WEB);
                 break;
             case CANCEL:
-                res = bookingService.cancel(actor,(CancelMessage) input);
+                res = bookingService.cancel(actor,(CancelMessage) input, Channel.WEB);
                 break;
         }
 
@@ -615,29 +615,29 @@ public class BookingServiceTest {
             ValidationPlan plan = validationPlanFactory.declineValidationPlan((DeclineMessage)input, context);
         }
         else {
-            ValidationContext context = validationService.buildValidationContext(actor, input);
+            ValidationContext context = validationService.buildValidationContext(actor, input, Channel.WEB);
             ValidationPlan plan = validationPlanFactory.newValidationPlan(input, context);
         }
 
         BookingResult res = null;
         switch (expectedState) {
             case CONFIRM:
-                res = bookingService.confirm(actor,(ConfirmPendingMessage) input);
+                res = bookingService.confirm(actor,(ConfirmPendingMessage) input, Channel.WEB);
                 break;
             case PENDING:
-                res = bookingService.pending(actor,(ConfirmPendingMessage) input);
+                res = bookingService.pending(actor,(ConfirmPendingMessage) input, Channel.WEB);
                 break;
             case DECLINE:
-                res = bookingService.decline(actor,(DeclineMessage) input);
+                res = bookingService.decline(actor,(DeclineMessage) input, Channel.WEB);
                 break;
             case REPLACE:
-                res = bookingService.replace(actor,(ConfirmPendingMessage) input);
+                res = bookingService.replace(actor,(ConfirmPendingMessage) input, Channel.WEB);
                 break;
             case AMEND:
-                res = bookingService.amend(actor,(BookingRequestContract) input);
+                res = bookingService.amend(actor,(BookingRequestContract) input, Channel.WEB);
                 break;
             case CANCEL:
-                res = bookingService.cancel(actor,(CancelMessage) input);
+                res = bookingService.cancel(actor,(CancelMessage) input, Channel.WEB);
                 break;
         }
 
@@ -743,6 +743,6 @@ public class BookingServiceTest {
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(locationType, geography,country,locationIdentifier,countryIdentifier);
         LocationAdditionalInfo tranLocation2 = new LocationAdditionalInfo(LocationType.PlaceOfReceipt, geography,country,locationIdentifier,countryIdentifier);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1,tranLocation2));
-        return validationService.buildValidationContext(actor, input);
+        return validationService.buildValidationContext(actor, input, Channel.WEB);
     }
 }

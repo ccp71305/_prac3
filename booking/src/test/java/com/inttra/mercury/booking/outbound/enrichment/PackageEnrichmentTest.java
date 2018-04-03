@@ -59,6 +59,7 @@ public class PackageEnrichmentTest {
       Assert.assertNotNull(enrichedPackageDetails);
       Assert.assertNotNull(enrichedPackageDetails.getTypeCode());
       Assert.assertNotNull(enrichedPackageDetails.getTypeValue());
+      Assert.assertNotNull(enrichedPackageDetails.getTypeDescription());
       Assert.assertEquals(enrichedPackageDetails.getTypeCode(),PackageTypeCodeType.EDI.toString());
       Assert.assertEquals(enrichedPackageDetails.getTypeValue(),packageCodeTypeValueEDI);
   }
