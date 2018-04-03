@@ -30,7 +30,6 @@ database:
 
 dynamoDbConfig:
   environment: [your_network_id_here]_inttra_dev_network_service
-dynamoDBPrefix:
 
 logging:
   level: DEBUG
