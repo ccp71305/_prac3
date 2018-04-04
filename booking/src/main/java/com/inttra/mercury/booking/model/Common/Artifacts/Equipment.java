@@ -8,6 +8,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSupplierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

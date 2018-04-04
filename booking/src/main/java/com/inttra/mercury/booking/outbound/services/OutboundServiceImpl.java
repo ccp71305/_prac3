@@ -67,7 +67,10 @@ public class OutboundServiceImpl implements OutboundService {
 
     		Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
     		// enrichment for party
-    		enrichmentService.contractEnrichment(copyOfContract,enrichedAttributes,ownerNetworkParticipantId);
+    		enrichmentService.contractEnrichment(copyOfContract,
+                enrichedAttributes,
+                ownerNetworkParticipantId,
+                subscription.isConvertContainerCodes());
     		log.info("enrichment completed for participantId : {} " , ownerNetworkParticipantId);
 
     		// send to transformer

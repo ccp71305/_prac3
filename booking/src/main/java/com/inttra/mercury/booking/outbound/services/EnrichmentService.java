@@ -2,46 +2,54 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
+import com.inttra.mercury.booking.outbound.enrichment.EquipmentEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import org.apache.http.MethodNotSupportedException;
-
-
 import javax.inject.Inject;
+import org.apache.http.MethodNotSupportedException;
 
 public class EnrichmentService {
 
     private PartyEnrichment partyEnrichment;
     private LocationEnrichment locationEnrichment;
     private PackageEnrichment packageEnrichment;
+    private EquipmentEnrichment equipmentEnrichment;
 
     @Inject
-    public EnrichmentService(LocationEnrichment locationEnrichment,PartyEnrichment partyEnrichment,
-                             PackageEnrichment packageEnrichment) {
+    public EnrichmentService(LocationEnrichment locationEnrichment,
+                             PartyEnrichment partyEnrichment,
+                             PackageEnrichment packageEnrichment,
+                             EquipmentEnrichment equipmentEnrichment) {
         this.locationEnrichment = locationEnrichment;
         this.partyEnrichment = partyEnrichment;
         this.packageEnrichment = packageEnrichment;
+        this.equipmentEnrichment = equipmentEnrichment;
     }
 
-
-    public void contractEnrichment(Contract contract, EnrichedAttributes enrichedAttributes,Integer ownerNetworkParticipantId)throws MethodNotSupportedException {
+    public void contractEnrichment(Contract contract,
+                                   EnrichedAttributes enrichedAttributes,
+                                   Integer ownerNetworkParticipantId,
+                                   boolean convertContainerCodes) throws MethodNotSupportedException {
 
         // transaction party enrichment
-        partyEnrichment.enrichTransactionParties(contract,enrichedAttributes,ownerNetworkParticipantId);
+        partyEnrichment.enrichTransactionParties(contract, enrichedAttributes, ownerNetworkParticipantId);
 
         // TransactionLocation enrichment.
-        locationEnrichment.enrichTransactionLocations(contract,enrichedAttributes,ownerNetworkParticipantId);
+        locationEnrichment.enrichTransactionLocations(contract, enrichedAttributes, ownerNetworkParticipantId);
 
         // set inttraReference
         contract.setInttraReference(enrichedAttributes.getInttraReference());
 
         // Enrich PackageTypeCode. As the Outbound Format is EDIFACT, PackageTypeCode is set to EDI.
-        packageEnrichment.enrichCargoLineOuterPackage(contract,enrichedAttributes, PackageTypeCodeType.EDI);
+        packageEnrichment.enrichCargoLineOuterPackage(contract, enrichedAttributes, PackageTypeCodeType.EDI);
 
         // Haulage party enrichment
-        partyEnrichment.enrichHaulageParties(contract,enrichedAttributes,ownerNetworkParticipantId);
+        partyEnrichment.enrichHaulageParties(contract, enrichedAttributes, ownerNetworkParticipantId);
+
+        // Equipment Enrichment
+        equipmentEnrichment.enrichEquipments(contract, convertContainerCodes);
     }
 
 }
