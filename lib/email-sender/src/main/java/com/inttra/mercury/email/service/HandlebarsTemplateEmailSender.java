@@ -14,13 +14,13 @@ import java.util.Map;
 @Slf4j
 public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
 
-    private PlainTextEmailSender plainTextEmailSender;
+    private SimpleEmailSender simpleEmailSender;
     private EmailTemplatesLoader emailTemplatesLoader;
 
     @Inject
-    public HandlebarsTemplateEmailSender(PlainTextEmailSender plainTextEmailSender,
+    public HandlebarsTemplateEmailSender(SimpleEmailSender simpleEmailSender,
                                          EmailTemplatesLoader emailTemplatesLoader) {
-        this.plainTextEmailSender = plainTextEmailSender;
+        this.simpleEmailSender = simpleEmailSender;
         this.emailTemplatesLoader = emailTemplatesLoader;
     }
 
@@ -32,7 +32,7 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
 
         HandlebarsEmailTemplate handlebarsEmailTemplate = emailTemplatesLoader.getTemplate(templateName);
 
-        return plainTextEmailSender.sendEmail(
+        return simpleEmailSender.sendEmail(
             new EmailContent(
                 toEmail, toName,
                 evaluateTemplate(handlebarsEmailTemplate.getSource(), vars),

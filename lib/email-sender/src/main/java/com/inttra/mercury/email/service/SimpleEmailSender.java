@@ -16,14 +16,14 @@ import java.io.UncheckedIOException;
 import java.io.UnsupportedEncodingException;
 
 @Slf4j
-public class PlainTextEmailSender {
+public class SimpleEmailSender {
 
     private final AmazonSimpleEmailService amazonSimpleEmailService;
 
     // TODO : blacklist
 
     @Inject
-    public PlainTextEmailSender(AmazonSimpleEmailService amazonSimpleEmailService) {
+    public SimpleEmailSender(AmazonSimpleEmailService amazonSimpleEmailService) {
         this.amazonSimpleEmailService = amazonSimpleEmailService;
     }
 
