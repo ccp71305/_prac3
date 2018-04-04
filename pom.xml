@@ -12,6 +12,7 @@
     <modules>
         <module>commons</module>
         <module>libs/email-sender</module>
+        <module>libs/dynamo-client</module>
         <module>db-migration</module>
         <module>auth</module>
         <module>integration-test-commons</module>
@@ -19,7 +20,6 @@
         <module>network/network-participant</module>
         <module>network/geography</module>
         <module>network/integration-profile</module>
-        <module>network/dynamo-client</module>
         <module>network/server</module>
         <module>oceanschedules</module>
         <module>oceanschedules-loader</module>
