@@ -1,0 +1,23 @@
+{
+  "forecasts": [
+    {
+      "yearAndWeek": 201819,
+      "quantity": 1024
+    }
+  ],
+  "details": {
+    "customerKey": "TO BE DEFINED",
+    "portOfLoad": {
+      "locationId": 236266
+    },
+    "portOfDischarge": {
+      "locationId": 304040
+    },
+    "containerType": "22G0",
+    "allocationPreferences": [
+      {
+        "rateType": "FAK"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/carrier/service/?participantid=122&load=236266&discharge=304040",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 1944,
+        "name": "MECL 1 Westbound",
+        "carrierParticipantId": 122
+      }
+    ]
+  }
+}

@@ -41,7 +41,7 @@ public class BookingNoticeResourceTest {
         List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
 
         //when
-        bookingNoticeResource.submitBookingNotices(securityContext, bookingNotices);
+        bookingNoticeResource.submitBookingNotices(securityContext, bookingNotices, false);
 
         //then
         verify(bookingNoticeService).submitBookingNoticesAsync(any(), any());
@@ -54,7 +54,7 @@ public class BookingNoticeResourceTest {
         List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
 
         //when
-        Response response = bookingNoticeResource.submitBookingNotices(securityContext, bookingNotices);
+        Response response = bookingNoticeResource.submitBookingNotices(securityContext, bookingNotices, false);
 
         // then
         assertThat(response.getStatus()).isEqualTo(Response.Status.OK.getStatusCode());
@@ -72,7 +72,7 @@ public class BookingNoticeResourceTest {
         willThrow(ValidationException.class).given(bookingNoticeService).submitBookingNoticesAsync(any(), any());
 
         //when
-        Response resp = bookingNoticeResource.submitBookingNotices(securityContext, bookingNotices);
+        Response resp = bookingNoticeResource.submitBookingNotices(securityContext, bookingNotices, false);
 
         // then
         assertThat(resp.getStatus()).isEqualTo(Response.Status.BAD_REQUEST.getStatusCode());

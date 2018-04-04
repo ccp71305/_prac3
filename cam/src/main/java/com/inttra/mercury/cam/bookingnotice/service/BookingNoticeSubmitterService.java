@@ -54,7 +54,7 @@ public class BookingNoticeSubmitterService {
     }
 
     public String submitBookingNoticesSync(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
-        String trackingId = persist(bookingNotices, inttraPrincipal);
+        String trackingId = storeNotices(inttraPrincipal, bookingNotices);
         bookingNoticeMatcher.match(inttraPrincipal, bookingNotices);
         return trackingId;
     }

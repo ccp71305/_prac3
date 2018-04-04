@@ -22,6 +22,7 @@ import static java.util.concurrent.TimeUnit.MINUTES;
 public class ElasticSearchNodeRule implements TestRule {
     private final String clusterName;
     private final int httpPort;
+    private final String serverUri;
     private EmbeddedElastic embeddedElastic;
     private JestClient jestClient;
     private List<Consumer<JestClient>> actions = new ArrayList<>();
@@ -29,6 +30,7 @@ public class ElasticSearchNodeRule implements TestRule {
     public ElasticSearchNodeRule() {
         this.clusterName = "test" + new Random().nextInt();
         this.httpPort = SocketUtils.findFreePort();
+        serverUri = "http://127.0.0.1:" + httpPort;
     }
 
     public ElasticSearchNodeRule addAction(Consumer<JestClient> clientAction) {
@@ -68,7 +70,7 @@ public class ElasticSearchNodeRule implements TestRule {
         embeddedElastic.start();
 
         JestClientFactory jestClientFactory = new JestClientFactory();
-        HttpClientConfig clientConfig = new HttpClientConfig.Builder("http://127.0.0.1:" + getHttpPort())
+        HttpClientConfig clientConfig = new HttpClientConfig.Builder(serverUri)
                 .readTimeout(10000)
                 .build();
         jestClientFactory.setHttpClientConfig(clientConfig);
@@ -93,7 +95,7 @@ public class ElasticSearchNodeRule implements TestRule {
         embeddedElastic.stop();
     }
 
-    public int getHttpPort() {
-        return httpPort;
+    public String getServerUri() {
+        return serverUri;
     }
 }

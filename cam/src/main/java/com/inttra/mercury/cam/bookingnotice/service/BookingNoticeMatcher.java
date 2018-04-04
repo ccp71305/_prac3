@@ -338,7 +338,7 @@ public class BookingNoticeMatcher {
                 .filter(Objects::nonNull)
                 .map(bookingNoticeDao::getBookingNoticesByFreightForwarderRef)
                 .flatMap(Collection::stream)
-                .filter(x -> Objects.nonNull(x.getAllocationId()))
+                .filter(x -> Objects.nonNull(x.getAllocationId()) || Objects.nonNull(x.getSupplyId()))
                 .collect(Collectors.toMap(BookingNotice::getFreightForwarderReference,
                         bkn -> new BookingIdentifiers(bkn.getFreightForwarderReference(), bkn.getAllocationId(), getAllocation(bkn),
                                 bkn.getSupplyId(), getSupply(bkn))

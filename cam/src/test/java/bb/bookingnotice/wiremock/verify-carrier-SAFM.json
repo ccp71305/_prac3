@@ -1,0 +1,39 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/network/connections/verify",
+    "queryParameters": {
+      "globalParticipantId": {
+        "equalTo": "119"
+      },
+      "module": {
+        "equalTo": "ContainerAllocationManagement"
+      },
+      "type": {
+        "equalTo": "carrier"
+      },
+      "targetId": {
+        "equalTo": "122"
+      }
+    },
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "122": true
+    }
+  }
+}
+
+

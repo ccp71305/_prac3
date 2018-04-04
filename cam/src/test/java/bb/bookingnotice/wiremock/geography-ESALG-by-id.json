@@ -1,0 +1,62 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/search/236266",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "locationId": 236266,
+      "locationName": "Algeciras",
+      "countryId": 1910,
+      "countryName": "SPAIN",
+      "unLocode": "ESALG",
+      "identifiers": [
+        {
+          "id": 1209745,
+          "type": "UNLOCODE",
+          "value": "ESALG",
+          "effectiveFromUtc": "2016-01-01 00:00:00",
+          "createdDateUtc": "2017-06-23 19:09:44",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:09:44",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "identifierAssociations": [],
+      "aka": [],
+      "functions": [
+        {
+          "id": 303616,
+          "functionCode": "port",
+          "createdDateUtc": "2017-06-23 19:09:44",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:09:44",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 403207,
+          "functionCode": "seaport",
+          "createdDateUtc": "2017-09-13 16:47:05",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-09-13 16:47:05",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "portsOfEquivalence": []
+    }
+  }
+}
+
+

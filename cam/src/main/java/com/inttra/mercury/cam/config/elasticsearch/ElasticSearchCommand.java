@@ -9,12 +9,12 @@ import com.inttra.mercury.elasticsearch.JestClientBuilder;
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
 import io.searchbox.client.JestClient;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
 import vc.inreach.aws.request.AWSSigner;
 import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 
-import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,8 +22,7 @@ import java.util.Optional;
 
 @Slf4j
 public class ElasticSearchCommand extends ConfiguredCommand<ContainerAllocationConfig> {
-    private final Clock clock = Clock.systemUTC();
-    private JestClient jestClient;
+    private static final Clock clock = Clock.systemUTC();
 
     public ElasticSearchCommand() {
         super("es-update", "Updates elastic search settings");
@@ -37,12 +36,13 @@ public class ElasticSearchCommand extends ConfiguredCommand<ContainerAllocationC
                 elasticSearchServiceConfig.getService(), () -> LocalDateTime.now(clock));
         final AWSSigningRequestInterceptor requestInterceptor =
                 new AWSSigningRequestInterceptor(awsSigner);
-        jestClient = new JestClientBuilder(requestInterceptor, elasticSearchServiceConfig.getEndpointUrl()).getJestClient();
+        JestClient jestClient = new JestClientBuilder(requestInterceptor, elasticSearchServiceConfig.getEndpointUrl()).getJestClient();
 
-        setUpElasticSearch();
+        setUpElasticSearch(jestClient);
     }
 
-    private void setUpElasticSearch() throws IOException {
+    @SneakyThrows
+    public static void setUpElasticSearch(JestClient jestClient) {
         String customerIndexNameBase = ElasticSearchIndex.CUSTOMER.getIndexName() + "-v" + LocalDate.now(clock).toString();
         log.info("Setting up customer index, base: " + customerIndexNameBase);
         String customerIndexName = EsUtils.pickFreeIndexName(jestClient, customerIndexNameBase);

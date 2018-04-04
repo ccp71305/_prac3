@@ -1,6 +1,9 @@
 package com.inttra.mercury.cam;
 
+import com.codahale.metrics.health.HealthCheck;
+import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.cam.allocation.resources.AllocationResource;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeLoadResource;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
@@ -16,21 +19,71 @@ import com.inttra.mercury.cam.forecast.resources.ForecastResource;
 import com.inttra.mercury.cam.supply.resources.SupplyBestMatchResource;
 import com.inttra.mercury.cam.supply.resources.SupplyManualSearchResource;
 import com.inttra.mercury.cam.supply.resources.SupplyResource;
+import io.dropwizard.Bundle;
+import io.dropwizard.cli.Command;
+import io.dropwizard.servlets.tasks.Task;
+import io.dropwizard.setup.Environment;
 
+import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.function.BiFunction;
 
-public class ContainerAllocationApplication {
+import static java.util.Arrays.asList;
+import static java.util.Collections.emptyList;
 
-    /**
-     * Main entry point to the Container Allocation Management Application.
-     *
-     * @param args program argument, passed along as-is to the service.
-     * @throws Exception if something goes wrong.
-     */
-    public static void main(final String[] args) throws Exception {
+public class ContainerAllocationApplication extends InttraServer<ContainerAllocationConfig> {
+    public static void main(String[] args) throws Exception {
+        new ContainerAllocationApplication().run(args);
+    }
 
-        // Bring your own Resources!
+    public ContainerAllocationApplication() {
+        super(getGuiceModules(),
+                getModuleGenerators(),
+                getResources(),
+                getCommands(),
+                getTasks(),
+                getHealthCheckMap(),
+                ContainerAllocationConfig.class,
+                getExceptionMappers(),
+                getBundles(),
+                getPostSetupHooks());
+    }
+
+    private static List<PostSetupHook<ContainerAllocationConfig>> getPostSetupHooks() {
+        return new ArrayList<>();
+    }
+
+    private static List<Bundle> getBundles() {
+        return new ArrayList<>();
+    }
+
+    private static List<ExceptionMapper> getExceptionMappers() {
+        return new ArrayList<>();
+    }
+
+    private static HashMap<String, Class<? extends HealthCheck>> getHealthCheckMap() {
+        return new HashMap<>();
+    }
+
+    private static List<Task> getTasks() {
+        return new ArrayList<>();
+    }
+
+    private static List<Command> getCommands() {
+        return new ArrayList<>(asList(new DynamoTableCommand(), new ElasticSearchCommand()));
+    }
+
+    private static List<BiFunction<? super ContainerAllocationConfig, Environment, Module>> getModuleGenerators() {
+        return new ArrayList<>(asList(ContainerAllocationApplicationModule::new));
+    }
+
+    private static List<Module> getGuiceModules() {
+        return new ArrayList<>();
+    }
+
+    private static List<Class<?>> getResources() {
         List<Class<?>> resourceList = new ArrayList<>();
         resourceList.add(ContractResource.class);
         resourceList.add(ContractImportResource.class);
@@ -43,15 +96,6 @@ public class ContainerAllocationApplication {
         resourceList.add(ClientConfigurationResource.class);
         resourceList.add(AllocationResource.class);
         resourceList.add(CustomerResource.class);
-
-        InttraServer<ContainerAllocationConfig> server = InttraServer.<ContainerAllocationConfig>builder()
-                .moduleGenerator(ContainerAllocationApplicationModule::new)
-                .command(new DynamoTableCommand())
-                .command(new ElasticSearchCommand())
-                .configurationClass(ContainerAllocationConfig.class)
-                .resources(resourceList)
-                .build();
-
-        server.run(args);
+        return resourceList;
     }
 }

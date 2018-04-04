@@ -1,0 +1,12 @@
+{
+  "address": {
+    "city": "Jersey City",
+    "country": "UNITED STATES",
+    "postalCode": "90-210",
+    "street1": "Parsipanny",
+    "subdivision": "New Jersey"
+  },
+  "alias": "CONSIGN1",
+  "globalParent": true,
+  "name": "John The Consignor"
+}

@@ -1,0 +1,69 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/participants?scacCode=SAFM",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 122,
+        "name": "SAFMARINE",
+        "name1": "SAFMARINE",
+        "registered": true,
+        "headquarter": false,
+        "address": [],
+        "identifier": [
+          {
+            "type": "carrierId",
+            "value": "4",
+            "effectiveFromUtc": "2017-01-01 12:00:00",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          },
+          {
+            "type": "inttraCompanyId",
+            "value": "800100",
+            "effectiveFromUtc": "2017-01-01 12:00:00",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          },
+          {
+            "type": "scacCode",
+            "value": "SAFM",
+            "effectiveFromUtc": "2017-01-01 12:00:00",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          }
+        ],
+        "networkFunction": [
+          {
+            "functionCode": "Carrier_VO",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          }
+        ],
+        "status": "Active",
+        "createdDateUtc": "2017-08-18 12:00:00",
+        "createdBy": "Admin",
+        "lastModifiedDateUtc": "2017-08-18 12:00:00",
+        "lastModifiedBy": "Admin",
+        "inttraCompanyId": "800100",
+        "scacCode": "SAFM"
+      }
+    ]
+  }
+}
+
+

@@ -1,0 +1,55 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/auth/principal",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{user_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "networkParticipantId": 119,
+      "companyId": 1000,
+      "roles": [
+        "ALLOCATION_SUPER",
+        "NETWORK_USER",
+        "SUPPLY_EDIT",
+        "FORECAST_SUPER",
+        "FORECAST_VIEW",
+        "CAM_USER",
+        "SUPPLY_VIEW",
+        "FORECAST_EDIT",
+        "BOOKING_NOTICE_ADD",
+        "CONTRACT_EDIT",
+        "ALLOCATION_EDIT",
+        "CONNECTION_EDIT",
+        "ALLOCATION_VIEW",
+        "CUSTOMER_EDIT"
+      ],
+      "companyName": "INTTRA",
+      "userId": 100000,
+      "firstName": "dev",
+      "surName": "test",
+      "loginName": "devtest@inttra.com",
+      "primaryPhone": "+1 (123) 456 7890",
+      "emailAddress": "devtest@inttra.com",
+      "entitlements": [
+        "ContainerAllocationManagement",
+        "Network",
+        "Booking",
+        "OceanSchedule"
+      ]
+    }
+  }
+}
+
+

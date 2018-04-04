@@ -13,6 +13,7 @@ import javax.ws.rs.Consumes;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -38,12 +39,18 @@ public class BookingNoticeResource {
     @RolesAllowed({"BOOKING_NOTICE_ADD"})
     @Timed
     public Response submitBookingNotices(@Context SecurityContext securityContext,
-                                         List<BookingNotice> bookingNotices) {
+                                         List<BookingNotice> bookingNotices,
+                                         @QueryParam("sync") boolean synchronously) {
         final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
         Response response;
         try {
             checkIfRequestLarge(bookingNotices);
-            String trackingId = bookingNoticeService.submitBookingNoticesAsync(principal, bookingNotices);
+            final String trackingId;
+            if (synchronously) {
+                trackingId = bookingNoticeService.submitBookingNoticesSync(principal, bookingNotices);
+            } else {
+                trackingId = bookingNoticeService.submitBookingNoticesAsync(principal, bookingNotices);
+            }
             response = Response.status(Response.Status.OK)
                     .entity(responseHandler.createSuccessResponse(trackingId))
                     .build();

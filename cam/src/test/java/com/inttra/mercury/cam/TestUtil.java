@@ -13,6 +13,7 @@ import org.apache.commons.io.IOUtils;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.List;
@@ -84,4 +85,8 @@ public class TestUtil {
         return JSON_MAPPER.writeValueAsString(o);
     }
 
+    @SneakyThrows(IOException.class)
+    public static <T> T fromJson(File file, Class<T> classOfT) {
+        return JSON_MAPPER.readValue(file, classOfT);
+    }
 }

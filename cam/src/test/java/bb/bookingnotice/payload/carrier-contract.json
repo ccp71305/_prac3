@@ -1,0 +1,14 @@
+{
+  "carrierParticipantId": 122,
+  "contractNumber": "CONTRACT100",
+  "effectiveFrom": "2018-03-10",
+  "effectiveUntil": "2019-03-20",
+  "mqcType": "Contract",
+  "contractLevelMqcs": "21",
+  "commitments": [
+    {
+      "rateType": "FAK",
+      "accounts": []
+    }
+  ]
+}

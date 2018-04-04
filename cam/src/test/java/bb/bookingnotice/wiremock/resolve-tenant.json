@@ -1,0 +1,47 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/participants?inttraCompanyId=1000",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 119,
+        "name": "INTTRA",
+        "registered": true,
+        "headquarter": false,
+        "address": [],
+        "identifier": [
+          {
+            "type": "inttraCompanyId",
+            "value": "1000",
+            "effectiveFromUtc": "2017-01-01 12:00:00",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          }
+        ],
+        "networkFunction": [],
+        "status": "Active",
+        "createdDateUtc": "2017-08-18 12:00:00",
+        "createdBy": "Admin",
+        "lastModifiedDateUtc": "2017-08-18 12:00:00",
+        "lastModifiedBy": "Admin",
+        "inttraCompanyId": "1000"
+      }
+    ]
+  }
+}
+
+

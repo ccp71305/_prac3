@@ -1,0 +1,60 @@
+# the file is used as configuration for tests, including properties to be overridden
+
+server:
+  type: default
+  rootPath: /cam
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 100000 # out of rance to be overridden dynamically
+  adminConnectors:
+    - type: http
+      port: 100001 # out of rance to be overridden dynamically
+  detailedJsonProcessingExceptionMapper: true
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  ptuiAuthenticationUri: http://www1.alpha.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: http://localhost:100002/auth/validate # to be overridden
+  userInfoUri: http://localhost:100002/auth/validate-user # to be overridden
+  userPrincipalUri: http://localhost:100002/auth/principal # to be overridden
+
+serviceDefinitions:
+  - name: auth
+    uri: http://localhost:100002 # to be overridden
+    clientId: CAM_APP
+    clientSecret: CAM_APP_PWD
+  - name: network-participant
+    uri: http://localhost:100002 # to be overridden
+  - name: geography
+    uri: http://localhost:100002 # to be overridden
+  - name: carrier-service
+    uri: http://localhost:100002 # to be overridden
+
+dynamoDBPrefix: test_
+
+elasticSearchServiceConfig:
+  endpointUrl: http://localhost:100003  # to be overridden
+  region: us-east-1
+  service: es
+
+parentCompanyInttraIds: []

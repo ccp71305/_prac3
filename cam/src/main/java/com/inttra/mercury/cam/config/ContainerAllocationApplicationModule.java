@@ -1,12 +1,13 @@
 package com.inttra.mercury.cam.config;
 
-import com.amazonaws.ClientConfiguration;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
-import com.amazonaws.regions.Regions;
+import com.amazonaws.client.builder.AwsClientBuilder;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClient;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClientOptions;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBStreams;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBStreamsClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.dynamodbv2.streamsadapter.AmazonDynamoDBStreamsAdapterClient;
@@ -34,6 +35,7 @@ import javax.servlet.DispatcherType;
 import javax.sql.DataSource;
 import java.time.Clock;
 import java.util.EnumSet;
+import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -65,16 +67,11 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         bind(Environment.class).toInstance(environment);
         bind(ObjectMapper.class).toInstance(environment.getObjectMapper());
 
-        DefaultAWSCredentialsProviderChain credentialsProviderChain = new DefaultAWSCredentialsProviderChain();
         final AmazonDynamoDB dynamoDbClient = AmazonDynamoDBClientBuilder.standard()
-                .withRegion(Regions.US_EAST_1)
-                .withCredentials(credentialsProviderChain)
+                .withEndpointConfiguration(getEndpointConfiguration().orElse(null))
                 .build();
 
-        final AmazonS3 s3Client = AmazonS3ClientBuilder.standard()
-                .withRegion(Regions.US_EAST_1)
-                .withCredentials(credentialsProviderChain)
-                .build();
+        final AmazonS3 s3Client = AmazonS3ClientBuilder.defaultClient();
 
         final AmazonDynamoDBLockClient dynamoDBLockClient = new AmazonDynamoDBLockClient(
                 AmazonDynamoDBLockClientOptions.builder(dynamoDbClient, config.getDynamoDBPrefix() + LockClient.LOCK_TABLE)
@@ -120,10 +117,10 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         environment.servlets().addFilter("guice-filter", GuiceFilter.class)
                 .addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), true, "*");
 
-        bindDynamoStreamWorker(credentialsProviderChain, dynamoDbConfig);
+        bindDynamoStreamWorker(dynamoDbConfig);
     }
 
-    private void bindDynamoStreamWorker(DefaultAWSCredentialsProviderChain credentialsProviderChain, DynamoDbConfig dynamoDbConfig) {
+    private void bindDynamoStreamWorker(DynamoDbConfig dynamoDbConfig) {
         String tableName = dynamoDbConfig.getTableName(Customer.class);
         String latestStreamArn = dynamoDbConfig.getClient().describeTable(tableName)
                 .getTable().getLatestStreamArn();
@@ -131,12 +128,16 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         if (isBlank(latestStreamArn)) {
             throw new RuntimeException("Unable to start application without stream enabled: " + tableName);
         }
-
-        bind(AmazonDynamoDBStreamsAdapterClient.class).toInstance(new AmazonDynamoDBStreamsAdapterClient(credentialsProviderChain, new ClientConfiguration()));
-        bind(KinesisClientLibConfiguration.class).toInstance(new KinesisClientLibConfiguration(dynamoDbConfig.getResourcePrefix() + LOCK_TABLE_NAME, latestStreamArn, credentialsProviderChain, WORKER_ID)
-                .withMaxRecords(MAX_RECORDS)
-                .withIdleTimeBetweenReadsInMillis(IDLE_TIME_BETWEEN_READS)
-                .withInitialPositionInStream(InitialPositionInStream.TRIM_HORIZON));
+        final AmazonDynamoDBStreams dynamoDBStreams = AmazonDynamoDBStreamsClientBuilder.standard()
+                .withEndpointConfiguration(getEndpointConfiguration().orElse(null))
+                .build();
+        bind(AmazonDynamoDBStreamsAdapterClient.class).toInstance(new AmazonDynamoDBStreamsAdapterClient(dynamoDBStreams));
+        bind(KinesisClientLibConfiguration.class).toInstance(
+                new KinesisClientLibConfiguration(dynamoDbConfig.getResourcePrefix() + LOCK_TABLE_NAME,
+                        latestStreamArn, new DefaultAWSCredentialsProviderChain(), WORKER_ID)
+                        .withMaxRecords(MAX_RECORDS)
+                        .withIdleTimeBetweenReadsInMillis(IDLE_TIME_BETWEEN_READS)
+                        .withInitialPositionInStream(InitialPositionInStream.TRIM_HORIZON));
 
         bind(Worker.class).toProvider(CustomerStreamWorkerProvider.class).asEagerSingleton();
     }
@@ -161,5 +162,12 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
                 throw new MisconfigurationException("Audit datasource is not configured");
             });
         }
+    }
+
+    private Optional<AwsClientBuilder.EndpointConfiguration> getEndpointConfiguration() {
+        if (config.getServiceEndpoint() != null && config.getSigningRegion() != null) {
+            return Optional.of(new AwsClientBuilder.EndpointConfiguration(config.getServiceEndpoint(), config.getSigningRegion()));
+        }
+        return Optional.empty();
     }
 }

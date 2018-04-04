@@ -1,0 +1,87 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/search/304040",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "locationId": 304040,
+      "locationName": "Newark",
+      "subdivisionName": "New Jersey",
+      "countryId": 2075,
+      "countryName": "UNITED STATES",
+      "unLocode": "USEWR",
+      "identifiers": [
+        {
+          "id": 1277519,
+          "type": "UNLOCODE",
+          "value": "USEWR",
+          "effectiveFromUtc": "2016-01-01 00:00:00",
+          "createdDateUtc": "2017-06-23 19:27:16",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:27:16",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "identifierAssociations": [],
+      "aka": [],
+      "functions": [
+        {
+          "id": 390503,
+          "functionCode": "port",
+          "createdDateUtc": "2017-06-23 19:27:16",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:27:16",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 390504,
+          "functionCode": "railTerminal",
+          "createdDateUtc": "2017-06-23 19:27:16",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:27:16",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 390505,
+          "functionCode": "roadTerminal",
+          "createdDateUtc": "2017-06-23 19:27:16",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:27:16",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 390506,
+          "functionCode": "airport",
+          "createdDateUtc": "2017-06-23 19:27:16",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:27:16",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 403450,
+          "functionCode": "seaport",
+          "createdDateUtc": "2017-11-29 12:00:00",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-11-29 12:00:00",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "portsOfEquivalence": []
+    }
+  }
+}
+
+

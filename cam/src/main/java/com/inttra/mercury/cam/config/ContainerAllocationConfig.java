@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.config;
 
 
+import com.amazonaws.client.builder.AwsClientBuilder;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Getter;
@@ -18,6 +19,12 @@ public class ContainerAllocationConfig extends ApplicationConfiguration {
     @NotBlank
     private String dynamoDBPrefix;
 
+    /**
+     * AWS services endpoint configuration.
+     */
+    private String serviceEndpoint;
+    private String signingRegion;
+
     @Valid
     private DataSourceFactory redshiftDataSource;
 
@@ -32,6 +39,4 @@ public class ContainerAllocationConfig extends ApplicationConfiguration {
 
     @NotNull
     private ElasticSearchConfig elasticSearchServiceConfig;
-
-    private boolean migrateData;
 }

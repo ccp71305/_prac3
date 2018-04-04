@@ -273,6 +273,18 @@
             <scope>test</scope>
         </dependency>
         <!-- end of es dependencies -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <version>3.0.7</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpclient</artifactId>
+            <scope>test</scope>
+            <version>4.5.3</version>
+        </dependency>
     </dependencies>
     <build>
         <finalName>cam-${project.version}</finalName>
@@ -328,6 +340,7 @@
                     <excludes>
                         <exclude>**/CustomerSearchFunctionalTest.java</exclude>
                         <exclude>**/ElasticSearchRepositoryTest.java</exclude>
+                        <exclude>**/*BBTest.java</exclude>
                     </excludes>
                 </configuration>
             </plugin>

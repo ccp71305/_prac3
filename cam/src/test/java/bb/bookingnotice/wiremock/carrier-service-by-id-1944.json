@@ -1,0 +1,117 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/carrier/service/1944",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 1944,
+      "name": "MECL 1 Westbound",
+      "carrierParticipantId": 122,
+      "ports": [
+        {
+          "serviceId": 1944,
+          "countryId": 1845,
+          "locationId": 206188,
+          "direction": "W",
+          "portOrder": 1,
+          "transitTime": 0,
+          "continent": "AS"
+        },
+        {
+          "serviceId": 1944,
+          "countryId": 2020,
+          "locationId": 282746,
+          "direction": "W",
+          "portOrder": 2,
+          "transitTime": 2,
+          "continent": "AS"
+        },
+        {
+          "serviceId": 1944,
+          "countryId": 1947,
+          "locationId": 265911,
+          "direction": "W",
+          "portOrder": 3,
+          "transitTime": 5,
+          "continent": "AS"
+        },
+        {
+          "serviceId": 1944,
+          "countryId": 1947,
+          "locationId": 265516,
+          "direction": "W",
+          "portOrder": 4,
+          "transitTime": 8,
+          "continent": "AS"
+        },
+        {
+          "serviceId": 1944,
+          "countryId": 2014,
+          "locationId": 281220,
+          "direction": "W",
+          "portOrder": 5,
+          "transitTime": 11,
+          "continent": "AS"
+        },
+        {
+          "serviceId": 1944,
+          "countryId": 1910,
+          "locationId": 236266,
+          "direction": "W",
+          "portOrder": 6,
+          "transitTime": 21,
+          "continent": "EU"
+        },
+        {
+          "serviceId": 1944,
+          "countryId": 2075,
+          "locationId": 304040,
+          "direction": "W",
+          "portOrder": 7,
+          "transitTime": 29,
+          "continent": "NA"
+        },
+        {
+          "serviceId": 1944,
+          "countryId": 2075,
+          "locationId": 294560,
+          "direction": "W",
+          "portOrder": 8,
+          "transitTime": 32,
+          "continent": "NA"
+        },
+        {
+          "serviceId": 1944,
+          "countryId": 2075,
+          "locationId": 307477,
+          "direction": "W",
+          "portOrder": 9,
+          "transitTime": 33,
+          "continent": "NA"
+        },
+        {
+          "serviceId": 1944,
+          "countryId": 2075,
+          "locationId": 299839,
+          "direction": "W",
+          "portOrder": 10,
+          "transitTime": 38,
+          "continent": "NA"
+        }
+      ]
+    }
+  }
+}

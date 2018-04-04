@@ -41,6 +41,7 @@ import static com.inttra.mercury.cam.TestUtil.readFile;
 import static com.inttra.mercury.cam.customassert.AllocationAssert.assertAllocation;
 import static com.inttra.mercury.cam.customassert.BookingNoticeAssert.assertBookingNotice;
 import static java.util.Arrays.asList;
+import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 
@@ -428,6 +429,12 @@ public class BookingNoticeMatcherFunctionalTest extends TestDataContext {
         assertThat(savedSupply.getBookings().get(0).getBookedTeu()).isEqualTo(50); //teu
 
         assertThat(savedSupply.getUniqueId()).isEqualTo(bookingNoticeRequest.getSupplyId());
+
+        List<Contract> byIds = contractDao.findByIds(singletonList(contract.getUniqueId()));
+        assertThat(byIds).hasSize(1);
+        assertThat(byIds.get(0).getSupplyBookings()).hasSize(1);
+        assertThat(byIds.get(0).getSupplyBookings().get(0))
+                .isEqualTo(savedSupply.getBookings().get(0));
     }
 
     @Test

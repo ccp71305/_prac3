@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/auth/validate",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{user_access_token}}"
+      },
+      "rootPath": {
+        "equalTo": "cam"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "tokenGeneratedUtc": "2018-02-16 08:11:02",
+      "tokenLastAccessUtc": "2018-04-01 17:36:44",
+      "user_id": 100000,
+      "access_token": "{{app_access_token}}",
+      "token_type": "Bearer",
+      "grant_type": "password",
+      "token_expiry_type": "InactivityTimeout",
+      "token_ttl": 12600000,
+      "scope": "ALLOCATION_SUPER NETWORK_USER SUPPLY_EDIT FORECAST_SUPER FORECAST_VIEW CAM_USER SUPPLY_VIEW FORECAST_EDIT BOOKING_NOTICE_ADD CONTRACT_EDIT ALLOCATION_EDIT CONNECTION_EDIT ALLOCATION_VIEW CUSTOMER_EDIT"
+    }
+  }
+}
+
+
