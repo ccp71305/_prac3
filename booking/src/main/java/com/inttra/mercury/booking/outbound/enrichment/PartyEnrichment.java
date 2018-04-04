@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.inject.Inject;
+import org.apache.http.MethodNotSupportedException;
 
 public class PartyEnrichment {
 
@@ -91,7 +93,7 @@ public class PartyEnrichment {
         }
 
         if(resolvedParty.isPresent()) {
-            party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get().getPartyId(), ownerNetworkParticipantId));
+            party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get(), ownerNetworkParticipantId));
         }
 
         return party;
@@ -113,17 +115,19 @@ public class PartyEnrichment {
         return addressList.stream().findFirst();
     }
 
-    private String getPartyAlias(String inttraCompanyId, Integer ownerNetworkId) {
-
-        Optional<NetworkParticipant> participant = networkParticipantService.getByInttraCompanyId(inttraCompanyId);
-        if(participant.isPresent()){
+    private String getPartyAlias(Party party, Integer ownerNetworkId) {
+        Optional<NetworkParticipant> participant = networkParticipantService.getByInttraCompanyId(party.getPartyId());
+        if(participant.isPresent()) {
             Optional<Alias> alias = networkParticipantService.findAlias(participant.get().getId(),ownerNetworkId);
-            return alias.isPresent()? alias.get().getAlias(): null;
+            if(alias.isPresent()) {
+                return alias.get().getAlias();
+            }
+            else if(PartyRole.Carrier.equals(party.getPartyRole())) {
+                return participant.get().getScacCode();
+            }
         }
         return null;
     }
-
-
 
     private Boolean isPartyDetailsEmpty(TransactionParty party) {
 
