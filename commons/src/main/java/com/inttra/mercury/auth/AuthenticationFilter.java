@@ -9,10 +9,8 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
+import lombok.extern.slf4j.Slf4j;
 
-import java.security.Principal;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import javax.annotation.Priority;
 import javax.ws.rs.Priorities;
 import javax.ws.rs.WebApplicationException;
@@ -22,8 +20,7 @@ import javax.ws.rs.container.PreMatching;
 import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-
-import lombok.extern.slf4j.Slf4j;
+import java.security.Principal;
 
 @Singleton
 @PreMatching
@@ -42,7 +39,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     @Inject
     public AuthenticationFilter(MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider,
-            PtuiAuthenticator ptuiAuthenticator) {
+                                PtuiAuthenticator ptuiAuthenticator) {
         this.mercuryAuthorizer = mercuryAuthorizer;
         this.oAuthProvider = oAuthProvider;
         this.ptuiAuthenticator = ptuiAuthenticator;
@@ -88,7 +85,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
     }
 
-    private final static Pattern URL_SEGMENT = Pattern.compile("^/[^/]+/(?<appPath>.*$)");
     private boolean isExemptedPath(ContainerRequestContext containerRequestContext, String path) {
 
         if ("OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod())) {
@@ -106,13 +102,10 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 return true;
             }
 
-            Matcher matcher = URL_SEGMENT.matcher(path);
-            if (matcher.matches()) {
-                String appPath = matcher.group("appPath");
-                if ("services/ping".equals(appPath) ||
-                        "services/version".equals(appPath)) {
-                    return true;
-                }
+            String basePath = containerRequestContext.getUriInfo().getBaseUri().getPath();
+            String appPath = path.substring(basePath.length());
+            if ("services/ping".equals(appPath) || "services/version".equals(appPath)) {
+                return true;
             }
         }
 

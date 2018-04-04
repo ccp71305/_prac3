@@ -48,6 +48,7 @@ public class AuthenticationFilterTest {
         UriRoutingContext mockedUriRoutingContext = mock(UriRoutingContext.class);
         URI mockedUri = new URI("/oceanschedules");
         when(mockedUriRoutingContext.getRequestUri()).thenReturn(mockedUri);
+        when(mockedUriRoutingContext.getBaseUri()).thenReturn(mockedUri);
         when(mockedRequest.getUriInfo()).thenReturn(mockedUriRoutingContext);
         when(mockedRequest.getMethod()).thenReturn("GET");
         when(mockedRequest.getHeaderString("Authorization")).thenReturn("Bearer TestToken");
