@@ -12,7 +12,7 @@ server:
   detailedJsonProcessingExceptionMapper: true
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: INFO
