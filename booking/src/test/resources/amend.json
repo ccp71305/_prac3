@@ -372,8 +372,8 @@
     "outerPackage": {
       "packageDetails": {
         "count": 2888,
-        "typeCode": "TYPECODE_sMb9uF",
-        "typeValue": "TYPEVALUE_SyCd8Z",
+        "typeCode": "ShortName",
+        "typeValue": "Aerosol",
         "typeDescription": "TYPEVALUE_12345",
         "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
         "goodsClassificationType": "SchedB",
@@ -446,8 +446,8 @@
     "outerPackage": {
       "packageDetails": {
         "count": 5690,
-        "typeCode": "TYPECODE_JuPhM",
-        "typeValue": "TYPEVALUE_qhi2653JM",
+        "typeCode": "ShortName",
+        "typeValue": "Atomizer",
         "typeDescription": "TYPEVALUE_12345",
         "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",
         "goodsClassificationType": "SchedB",
@@ -520,7 +520,7 @@
   "equipments": [{
     "count": 7702,
     "identifierIsActual": true,
-    "identifierValue": "IDENTIFIERVALUE_7XFJ0",
+    "identifierValue": "20A0",
     "equipmentSizeCode": {
       "sizeCodeType": "ISO",
       "sizeCodeValue": 48.27498031219501,
@@ -676,7 +676,7 @@
   }, {
     "count": 6891,
     "identifierIsActual": true,
-    "identifierValue": "IDENTIFIERVALUE_TWFK0znnK",
+    "identifierValue": "20B0",
     "equipmentSizeCode": {
       "sizeCodeType": "ISO",
       "sizeCodeValue": 239.72808202668494,
