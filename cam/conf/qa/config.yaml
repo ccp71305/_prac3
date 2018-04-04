@@ -19,6 +19,8 @@ logging:
       level: INFO
     "org.coursera.metrics.datadog.transport":
       level: INFO
+    "com.amazonaws":
+      level: INFO
 
 jerseyClient:
   minThreads: 32
