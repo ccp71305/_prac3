@@ -3,15 +3,12 @@ package com.inttra.mercury.cam.bookingnotice;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeMatcher;
 import com.inttra.mercury.cam.contract.model.Booking;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.core.SocketUtils;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -21,12 +18,8 @@ import com.inttra.mercury.cam.redshift.model.BookingState;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
-import io.dropwizard.auth.AuthValueFactoryProvider;
-import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
-import io.dropwizard.testing.junit.ResourceTestRule;
 import org.junit.Before;
 import org.junit.Ignore;
-import org.junit.Rule;
 import org.junit.Test;
 
 import javax.ws.rs.core.MediaType;
@@ -52,17 +45,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class BookingNoticeMatcherFunctionalTest extends TestDataContext {
-
-    @Rule
-    public final ResourceTestRule resources = ResourceTestRule.builder()
-            .setTestContainerFactory(SocketUtils.createTestContainerFactory())
-            .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
-            .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
-                    .setAuthenticator(credentials -> Optional.of(user))
-                    .setPrefix("Bearer")
-                    .buildAuthFilter())
-            .addResource(injector.getInstance(BookingNoticeResource.class))
-            .build();
 
     private InttraPrincipal inttraPrincipal = buildInttraPrincipal();
 

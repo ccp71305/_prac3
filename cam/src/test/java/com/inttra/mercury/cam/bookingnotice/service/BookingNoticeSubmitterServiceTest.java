@@ -14,7 +14,6 @@ import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -24,8 +23,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.willThrow;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyZeroInteractions;
 
@@ -103,18 +100,6 @@ public class BookingNoticeSubmitterServiceTest {
 
         // then
         verify(bookingNoticeDao).getBookingNoticesByFreightForwarderRef(any(String.class));
-    }
-
-    @Test
-    public void shouldRetryOnException() {
-        //given
-        willThrow(new RuntimeException()).given(bookingNoticeMatcher).match(any(), any());
-
-        //when
-        bookingNoticeService.submitBookingNoticesAsync(null, Collections.emptyList());
-
-        //then
-        verify(bookingNoticeMatcher, times(3)).match(any(), any());
     }
 
     @Test

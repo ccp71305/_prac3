@@ -45,6 +45,7 @@ public class NetworkParticipantResourceStubs {
 
         ContainerType containerType42R1 = new ContainerType("42R1", 40, 8.5f, "40 Reefer", 1, "", 2);
         ContainerType containerType22U0 = new ContainerType("22U0", 20, 8.5f, "20 Open Top", 0, "22U1", 1);
+        ContainerType containerType45G0 = new ContainerType("45G0", 40, 9.5f, "40 High Cube", 0, "45G0", 2);
 
         return asList(
                 get(urlEqualTo("/network/reference/participants/" + INTTRA_ID))
@@ -111,7 +112,7 @@ public class NetworkParticipantResourceStubs {
 
                 get(urlPathEqualTo("/network/containertype/all"))
                         .willReturn(aResponse()
-                                .withBody(toJson(asList(containerType42R1, containerType22U0)))
+                                .withBody(toJson(asList(containerType42R1, containerType22U0, containerType45G0)))
                                 .withHeader("Content-Type", MediaType.APPLICATION_JSON)).build(),
 
                 get(urlPathEqualTo("/network/connections/verify"))

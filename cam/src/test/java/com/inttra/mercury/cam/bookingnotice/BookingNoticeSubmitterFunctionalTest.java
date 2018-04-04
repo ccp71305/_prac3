@@ -1,6 +1,10 @@
 package com.inttra.mercury.cam.bookingnotice;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.google.inject.AbstractModule;
+import com.google.inject.Module;
+import com.google.inject.Provides;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.TestDataContext;
@@ -14,7 +18,10 @@ import org.junit.Rule;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.Executor;
 
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
@@ -56,8 +63,7 @@ public class BookingNoticeSubmitterFunctionalTest extends TestDataContext {
                 200);
     }
 
-
-    protected void execute(String requestFileName, String responseFileName, int statusCode) throws Exception {
+    private void execute(String requestFileName, String responseFileName, int statusCode) throws Exception {
         // given
         String request = readFile(requestFileName, getClass());
         String expectedResponse = readFile(responseFileName, getClass());
@@ -80,5 +86,23 @@ public class BookingNoticeSubmitterFunctionalTest extends TestDataContext {
     private BookingNoticeResponse ignoreUniqueIds(BookingNoticeResponse response) {
         response.setTrackingId("$IGNORED$");
         return response;
+    }
+
+    @Override
+    protected List<Module> getAdditionalModules() {
+        List<Module> modules = new ArrayList<>(super.getAdditionalModules());
+        modules.add(new AbstractModule() {
+            @Override
+            protected void configure() {
+                bind(Executor.class).toInstance(Runnable::run);
+            }
+
+            @Provides
+            public InttraPrincipal inttraPrincipal() {
+                throw new RuntimeException("Using HTTP-request scoped bean is not allowed in asynchronous execution.");
+            }
+        });
+
+        return modules;
     }
 }

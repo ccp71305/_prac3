@@ -40,7 +40,6 @@ import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.COMPANY_ID;
 import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.GLOBAL_PARTICIPANT_ID;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
-import static org.mockito.Mockito.spy;
 
 public abstract class TestDataContext {
 
@@ -54,7 +53,7 @@ public abstract class TestDataContext {
     protected AllocationDao allocationDao = new AllocationDao(dbMapper, dynamoDB.getDynamoDB(), dynamoDB.getDynamoDbConfig());
     protected ForecastDao forecastDao = new ForecastDao(dbMapper, allocationDao);
     protected SupplyDao supplyDao = new SupplyDao(dbMapper, allocationDao);
-    protected ContractDao contractDao = spy(new ContractDao(dbMapper));
+    protected ContractDao contractDao = new ContractDao(dbMapper);
     protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(dbMapper);
     protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(dbMapper);
     protected CustomerDao customerDao = new CustomerDao(dbMapper);

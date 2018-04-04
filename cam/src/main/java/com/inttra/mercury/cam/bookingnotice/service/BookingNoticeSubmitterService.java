@@ -1,6 +1,5 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
-import com.github.rholder.retry.RetryException;
 import com.github.rholder.retry.Retryer;
 import com.github.rholder.retry.RetryerBuilder;
 import com.github.rholder.retry.StopStrategies;
@@ -17,7 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 import javax.inject.Inject;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
@@ -63,16 +61,7 @@ public class BookingNoticeSubmitterService {
 
     public String submitBookingNoticesAsync(InttraPrincipal inttraPrincipal, List<BookingNotice> bookingNotices) {
         String trackingId = storeNotices(inttraPrincipal, bookingNotices);
-        asyncExecutor.execute(() -> {
-            try {
-                retryer.call(() -> {
-                    bookingNoticeMatcher.match(inttraPrincipal, bookingNotices);
-                    return true;
-                });
-            } catch (ExecutionException | RetryException e) {
-                log.error(e.getMessage(), e);
-            }
-        });
+        asyncExecutor.execute(() -> bookingNoticeMatcher.match(inttraPrincipal, bookingNotices));
         return trackingId;
     }
 

@@ -4,12 +4,8 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
-import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.contract.service.ContractService;
-import com.inttra.mercury.cam.core.TeuUtil;
-import com.inttra.mercury.cam.core.model.ContainerType;
-import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
 import com.inttra.mercury.cam.redshift.model.BookingState;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBooking;
@@ -41,7 +37,6 @@ public class BookingNoticeMatcher {
     private final BookingAllocationService bookingAllocationService;
     private final AllocationMatcher allocationMatcher;
     private final SupplyMatcher supplyMatcher;
-    private final CachingContainerTypeService containerTypeService;
     private final SupplyDao supplyDao;
     private final ContractService contractService;
 
@@ -51,14 +46,13 @@ public class BookingNoticeMatcher {
                                 BookingAllocationService bookingAllocationService,
                                 AllocationMatcher match,
                                 SupplyMatcher supplyMatcher,
-                                CachingContainerTypeService containerTypeService,
-                                SupplyDao supplyDao, ContractService contractService) {
+                                SupplyDao supplyDao,
+                                ContractService contractService) {
         this.allocationMatchingService = allocationMatchingService;
         this.bookingNoticeDao = bookingNoticeDao;
         this.bookingAllocationService = bookingAllocationService;
         this.allocationMatcher = match;
         this.supplyMatcher = supplyMatcher;
-        this.containerTypeService = containerTypeService;
         this.supplyDao = supplyDao;
         this.contractService = contractService;
     }
