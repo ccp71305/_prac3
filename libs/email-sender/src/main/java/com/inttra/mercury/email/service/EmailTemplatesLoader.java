@@ -1,22 +1,28 @@
 package com.inttra.mercury.email.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.inject.Singleton;
 import com.inttra.mercury.email.model.AwsJsonEmailTemplate;
 import com.inttra.mercury.email.model.HandlebarsEmailTemplate;
+import lombok.extern.slf4j.Slf4j;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
+@Slf4j
+@Singleton
 public class EmailTemplatesLoader {
 
     private Map<String, HandlebarsEmailTemplate> templates = new HashMap<>();
 
     public EmailTemplatesLoader() throws IOException {
-
-        // TODO : load all files under templates directory
-        loadEmailTemplates("ExampleTemplate");
+        loadEmailTemplates();
     }
 
     public HandlebarsEmailTemplate getTemplate(String templateName) {
@@ -27,20 +33,44 @@ public class EmailTemplatesLoader {
         return handlebarsEmailTemplate;
     }
 
-    private void loadEmailTemplates(String templateName) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
+    private void loadEmailTemplates() throws IOException {
+        log.info("Loading templates from /templates under classpath");
+        List<String> fileNames = findTemplateNames();
 
-        InputStream is = EmailTemplatesLoader.class.getResourceAsStream("/templates/" + templateName + ".json");
-        AwsJsonEmailTemplate awsJsonEmailTemplate = mapper.readValue(is, AwsJsonEmailTemplate.class);
-        AwsJsonEmailTemplate.TemplateDefinition templateDefinition = awsJsonEmailTemplate.getTemplate();
+        for (String templateName : fileNames) {
+            try (InputStream inputStream = EmailTemplatesLoader.class.getResourceAsStream("/templates/" + templateName)) {
+                ObjectMapper mapper = new ObjectMapper();
+                AwsJsonEmailTemplate awsJsonEmailTemplate = mapper.readValue(inputStream, AwsJsonEmailTemplate.class);
+                AwsJsonEmailTemplate.TemplateDefinition templateDefinition = awsJsonEmailTemplate.getTemplate();
 
-        addTemplate(HandlebarsEmailTemplate.builder()
-            .templateName(templateName)
-            .source(awsJsonEmailTemplate.getSource())
-            .subject(templateDefinition.getSubjectPart())
-            .contentHtml(templateDefinition.getHtmlPart())
-            .contentText(templateDefinition.getTextPart())
-            .build());
+                addTemplate(HandlebarsEmailTemplate.builder()
+                    .templateName(templateName)
+                    .source(awsJsonEmailTemplate.getSource())
+                    .subject(templateDefinition.getSubjectPart())
+                    .contentHtml(templateDefinition.getHtmlPart())
+                    .contentText(templateDefinition.getTextPart())
+                    .build());
+            } catch (IOException e) {
+                log.error("Unable to find template {}", templateName);
+                throw e;
+            }
+        }
+    }
+
+    private List<String> findTemplateNames() throws IOException {
+        List<String> fileNames = new ArrayList<>();
+        try (InputStream inputStream = EmailTemplatesLoader.class.getResourceAsStream("/templates");
+             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream))) {
+
+            String fileName;
+            while ((fileName = bufferedReader.readLine()) != null) {
+                fileNames.add(fileName);
+            }
+        } catch (IOException e) {
+            log.error("Unable to find templates directory under classpath");
+            throw e;
+        }
+        return fileNames;
     }
 
     private void addTemplate(HandlebarsEmailTemplate template) {
