@@ -180,7 +180,7 @@ public class EventProcessingTest {
         contractEventHandler.handleEvent(new ContractAddedEvent(createContract(124, 500)));
 
         //when
-        List<CarrierSummary> carrierSummary = carrierDashboardService.getCarrierSummary(190, DATE_TIME.toLocalDate(), ContractStatus.ACTIVE, "AS-AF");
+        List<CarrierSummary> carrierSummary = carrierDashboardService.getCarrierSummaries(190, DATE_TIME.toLocalDate(), ContractStatus.ACTIVE, "AS-AF");
 
         //then
         CarrierSummary carrierSummary120 = CarrierSummary.builder()

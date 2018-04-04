@@ -2,21 +2,24 @@ package com.inttra.mercury.cfast.dashboards.carrier.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.google.inject.name.Named;
 import com.inttra.mercury.cfast.dashboards.carrier.resource.CarrierSummary;
+import com.inttra.mercury.cfast.dashboards.carrier.resource.ContractSummary;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
-import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggrKey;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggregate;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 @Singleton
 @Slf4j
@@ -31,7 +34,42 @@ public class CarrierDashboardService {
         this.supplyAggregateStore = supplyAggregateStore;
     }
 
-    public List<CarrierSummary> getCarrierSummary(int globalParticipantId, LocalDate date, ContractStatus contractStatus, String tradeLane) {
+    public List<ContractSummary> getContractSummaries(int globalParticipantId, int carrierId, LocalDate date, ContractStatus contractStatus, String tradeLane) {
+        List<LightContract> contracts = contractStore
+                .query(new ContractSummaryContractPredicate(carrierId, date, contractStatus));
+
+        List<SupplyAggregate> supplyAggregates = supplyAggregateStore
+                .query(new ContractSummarySupplyAggregatePredicate(globalParticipantId, tradeLane, carrierId));
+
+        Map<String, List<SupplyAggregate>> suppliesByContract = supplyAggregates.stream()
+                .collect(Collectors.groupingBy(supplyAggregate -> supplyAggregate.getKey().getContractId()));
+
+        return contracts.stream()
+                .map(contract -> {
+                    final List<SupplyAggregate> supplyAggregatesForContract =
+                            suppliesByContract.getOrDefault(contract.getUniqueId(), Collections.emptyList());
+                    return createContractSummary(carrierId, contract, supplyAggregatesForContract);
+                })
+                .collect(toList());
+    }
+
+    private ContractSummary createContractSummary(int carrierId, LightContract contract, List<SupplyAggregate> supplyAggregates) {
+        final long totalAllocated = supplyAggregates.stream().mapToLong(SupplyAggregate::getTotalAllocated).sum();
+        final long totalSupplied= supplyAggregates.stream().mapToLong(SupplyAggregate::getTotalQty).sum();
+        final double totalBooked = supplyAggregates.stream().mapToDouble(SupplyAggregate::getTotalBooked).sum();
+        return ContractSummary.builder()
+                .carrierId(carrierId)
+                .contractNumber(contract.getContractNumber())
+                .effectiveFrom(contract.getEffectiveFrom())
+                .effectiveUntil(contract.getEffectiveUntil())
+                .totalMqc(contract.getTotalMqc())
+                .allocatedQty(totalAllocated)
+                .suppliedQty(totalSupplied)
+                .bookedQty(totalBooked)
+                .build();
+    }
+
+    public List<CarrierSummary> getCarrierSummaries(int globalParticipantId, LocalDate date, ContractStatus contractStatus, String tradeLane) {
         List<LightContract> contracts = contractStore.query(contract ->
                 contractStatus == ContractStatus.ACTIVE ? contract.isActive(date) : contract.isFuture(date));
 
@@ -41,16 +79,16 @@ public class CarrierDashboardService {
         List<SupplyAggregate> supplyAggregates = supplyAggregateStore.query(supplyAggregate -> {
             SupplyAggrKey key = supplyAggregate.getKey();
             return key.getGlobalParticipantId() == globalParticipantId
-                    && (tradeLane == null || key.getTradeLane().equals(tradeLane));
+                    && (StringUtils.isBlank(tradeLane) || key.getTradeLane().equals(tradeLane));
         });
 
         Map<String, List<SupplyAggregate>> suppliesByContract = supplyAggregates.stream()
                 .collect(Collectors.groupingBy(supplyAggregate -> supplyAggregate.getKey().getContractId()));
 
-        return getCarrierSummaries(tradeLane, carrierIdToContracts, suppliesByContract);
+        return calculateCarrierSummaries(tradeLane, carrierIdToContracts, suppliesByContract);
     }
 
-    private List<CarrierSummary> getCarrierSummaries(String tradeLane, Map<Integer, List<LightContract>> carrierIdToContracts, Map<String, List<SupplyAggregate>> suppliesByContract) {
+    private List<CarrierSummary> calculateCarrierSummaries(String tradeLane, Map<Integer, List<LightContract>> carrierIdToContracts, Map<String, List<SupplyAggregate>> suppliesByContract) {
         List<CarrierSummary> carrierSummaries = new ArrayList<>();
         carrierIdToContracts.forEach((carrierId, contractsList) -> {
             long totalMqc = 0;
@@ -77,7 +115,7 @@ public class CarrierDashboardService {
                     .totalMqc(totalMqc)
                     .suppliedQty(totalSupplied)
                     .allocatedQty(totalAllocated)
-                    .bookedQty(tradeLane == null ? totalBooked : totalBookedBySupply)
+                    .bookedQty(StringUtils.isBlank(tradeLane) ? totalBooked : totalBookedBySupply)
                     .build();
             carrierSummaries.add(summary);
         });

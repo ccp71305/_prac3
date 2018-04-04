@@ -13,6 +13,7 @@ import javax.validation.constraints.Pattern;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
@@ -28,7 +29,7 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Singleton
 public class CarrierDashboardResource {
-    private static final String TRADE_LANE_PATTERN = "(AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA)";
+    private static final String TRADE_LANE_PATTERN = "((AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA))?";
     private final CarrierDashboardService carrierDashboardService;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
 
@@ -49,6 +50,21 @@ public class CarrierDashboardResource {
         contractStatus = contractStatus == null ? ContractStatus.ACTIVE : contractStatus;
         int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
 
-        return carrierDashboardService.getCarrierSummary(globalParticipantId, requestedDate, contractStatus, tradeLane);
+        return carrierDashboardService.getCarrierSummaries(globalParticipantId, requestedDate, contractStatus, tradeLane);
+    }
+
+    @GET
+    @Path("/{carrierId}")
+    public List<ContractSummary> getCarrierDashboardDetails(@Context SecurityContext securityContext,
+                                                            @PathParam("carrierId") int carrierId,
+                                                            @QueryParam("date") LocalDateParam date,
+                                                            @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane,
+                                                            @QueryParam("contractStatus") ContractStatus contractStatus) {
+        final User user = (User) securityContext.getUserPrincipal();
+        LocalDate requestedDate = date == null ? LocalDate.now(ZoneId.of("UTC")) : date.get();
+        contractStatus = contractStatus == null ? ContractStatus.ACTIVE : contractStatus;
+        int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
+
+        return carrierDashboardService.getContractSummaries(globalParticipantId, carrierId, requestedDate, contractStatus, tradeLane);
     }
 }
