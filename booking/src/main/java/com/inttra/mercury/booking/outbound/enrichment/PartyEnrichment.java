@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.inject.Inject;
-import org.apache.http.MethodNotSupportedException;
 
 public class PartyEnrichment {
 
@@ -118,7 +117,7 @@ public class PartyEnrichment {
     private String getPartyAlias(Party party, Integer ownerNetworkId) {
         Optional<NetworkParticipant> participant = networkParticipantService.getByInttraCompanyId(party.getPartyId());
         if(participant.isPresent()) {
-            Optional<Alias> alias = networkParticipantService.findAlias(participant.get().getId(),ownerNetworkId);
+            Optional<Alias> alias = networkParticipantService.findAlias(participant.get().getId(), ownerNetworkId);
             if(alias.isPresent()) {
                 return alias.get().getAlias();
             }

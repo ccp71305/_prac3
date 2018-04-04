@@ -29,6 +29,7 @@ public class PartyEnrichmentTest {
 
       String carrierId = "99999";
       String bookerId = "88888";
+      final String carrierScac = "CARRIER_SCAC";
 
       EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
       enrichedAttributes.addTransactionParty(new SimpleParty(PartyRole.Carrier,carrierId,null,null));
@@ -49,6 +50,7 @@ public class PartyEnrichmentTest {
       contract.getTransactionParties().add(carrierPartyWithMorethanIdentifier);
 
       NetworkParticipant carrier = OutboundSupport.getNetworkParticipant(carrierId);
+      carrier.setScacCode(carrierScac);
       NetworkParticipant booker = OutboundSupport.getNetworkParticipant(bookerId);
       Alias bookerAlias = new Alias();
       bookerAlias.setAlias(TestSupport.genRandomString("BOOKERALIAS_"));
@@ -68,6 +70,8 @@ public class PartyEnrichmentTest {
       PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService);
       partyEnrichment.enrichTransactionParties(contract,enrichedAttributes,carrier.getId());
 
+      TransactionParty enrichedCarrier = contract.getTransactionParties().get(1);
+
       Assert.assertNotNull(contract);
       Assert.assertNotNull(contract.getTransactionParties());
       Assert.assertEquals(contract.getTransactionParties().size(),2);
@@ -81,6 +85,7 @@ public class PartyEnrichmentTest {
       Assert.assertNotNull(contract.getTransactionParties().get(0).getAddress().getStreet01());
       Assert.assertNotNull(contract.getTransactionParties().get(0).getAddress().getStreet02());
       Assert.assertNotNull(contract.getTransactionParties().get(0).getAddress().getCountry().getCountryName());
+      Assert.assertEquals(enrichedCarrier.getPartyResolvedAlias(),carrierScac);
       Assert.assertNull(contract.getTransactionParties().get(1).getAddress());
 
   }

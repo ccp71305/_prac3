@@ -3,8 +3,6 @@ package com.inttra.mercury.booking.model.Common.Artifacts;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
-import com.inttra.mercury.booking.networkservices.participant.model.NetworkParticipantIdentifierType;
-import com.inttra.mercury.model.Identifier;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.AllArgsConstructor;
