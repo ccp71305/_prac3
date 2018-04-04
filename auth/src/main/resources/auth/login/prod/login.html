@@ -144,6 +144,27 @@
         }
     );
 </script>
+
+<div id="chatBotContainer"/>
+<script src = "https://inttra-community.force.com/cfastchatbot/lightning/lightning.out.js"> </script>
+<script type = "text/javascript">
+    $Lightning.use("nfchat:Chat",
+        function() {
+            $Lightning.createComponent(
+                "nfchat:ChatBot", {
+                    "bot": "INTTRA",
+                },
+                "chatBotContainer",
+                function(cmp) {
+                    console.log('chat uploaded');
+                    cmp.clearStorage();
+                }
+            );
+        },
+        'https://inttra-community.force.com/cfastchatbot'
+    );
+</script>
+
 <div style="text-align:center; width:400px; margin:0 auto; font-size:11px">
     <div class="copyright footer-links">
         <span class="copyright-year">© 2017 INTTRA.</span>
