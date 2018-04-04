@@ -45,6 +45,8 @@ public class EnrichmentServiceTest {
     ReferenceDataService referenceDataService;
     String equipmentIdentifierValue;
     String equipmentGroupCodeValue;
+    final String typeCodePrefix = "TYPECODE_";
+    final String groupCodePrefix = "GROUP_CODE_";
 
 
   private void initialSetUp() {
@@ -85,8 +87,8 @@ public class EnrichmentServiceTest {
       enrichedAttributes.addPackageType(packageType);
 
       // set Equipments
-      equipmentIdentifierValue = TestSupport.genRandomString("TYPECODE_");
-      equipmentGroupCodeValue = TestSupport.genRandomString("GROUP_CODE");
+      equipmentIdentifierValue = TestSupport.genRandomString(typeCodePrefix);
+      equipmentGroupCodeValue = TestSupport.genRandomString(groupCodePrefix);
       Equipment equipment = new Equipment();
       equipment.setIdentifierValue(equipmentIdentifierValue);
       equipment.setHaulage(EquipmentHaulage.builder().build());
@@ -130,9 +132,7 @@ public class EnrichmentServiceTest {
       EquipmentEnrichment equipmentEnrichment = new EquipmentEnrichment(referenceDataService);
 
       EnrichmentService enrichmentService = new EnrichmentService(locationEnrichment,
-          partyEnrichment,
-          packageEnrichment,
-          equipmentEnrichment);
+          partyEnrichment, packageEnrichment, equipmentEnrichment);
       enrichmentService.contractEnrichment(contract, enrichedAttributes,Integer.valueOf(carrierID),true);
 
       PackageDetails enrichedPackageDetails = contract.getCargoLines().get(0).getOuterPackage().getPackageDetails();

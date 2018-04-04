@@ -14,6 +14,8 @@ import org.apache.http.MethodNotSupportedException;
 
 public class EquipmentEnrichment {
     private ReferenceDataService referenceDataService;
+    private static final List<BookingState> excludedStateList =
+        Arrays.asList(BookingState.CANCEL, BookingState.DECLINE);
 
     @Inject
     public EquipmentEnrichment(ReferenceDataService referenceDataService) {
@@ -24,7 +26,6 @@ public class EquipmentEnrichment {
         try {
             // This is because contract.getEquipments() will throw MethodNotSupported Exception
             // for Cancel & decline messages.
-            List<BookingState> excludedStateList = Arrays.asList(BookingState.CANCEL, BookingState.DECLINE);
             if (!excludedStateList.contains(contract.getBookingStateValue())) {
                 contract.getEquipments().forEach(equipment ->
                     enrichEquipment(equipment, convertContainerCodes));
