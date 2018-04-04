@@ -10,8 +10,10 @@ import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerT
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.http.MethodNotSupportedException;
 
+@Slf4j
 public class EquipmentEnrichment {
     private ReferenceDataService referenceDataService;
     private static final List<BookingState> excludedStateList =
@@ -23,17 +25,15 @@ public class EquipmentEnrichment {
     }
 
     public void enrichEquipments(Contract contract, boolean convertContainerCodes) {
-        try {
-            // This is because contract.getEquipments() will throw MethodNotSupported Exception
-            // for Cancel & decline messages.
-            if (!excludedStateList.contains(contract.getBookingStateValue())) {
+        // This is because contract.getEquipments() will throw MethodNotSupported Exception
+        // for Cancel & decline messages.
+        if (!excludedStateList.contains(contract.getBookingStateValue())) {
+            try {
                 contract.getEquipments().forEach(equipment ->
                     enrichEquipment(equipment, convertContainerCodes));
+            } catch (MethodNotSupportedException e) {
+                log.error("Equipment Enrichment is not supported for the State : {}",contract.getBookingStateValue());
             }
-        } catch (MethodNotSupportedException mex) {
-            mex.printStackTrace();
-        } catch (Exception ex) {
-            throw ex;
         }
     }
 
