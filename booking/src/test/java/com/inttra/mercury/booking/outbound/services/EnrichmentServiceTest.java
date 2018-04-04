@@ -84,7 +84,6 @@ public class EnrichmentServiceTest {
           .build();
       enrichedAttributes.addPackageType(packageType);
 
-
       // set Equipments
       equipmentIdentifierValue = TestSupport.genRandomString("TYPECODE_");
       equipmentGroupCodeValue = TestSupport.genRandomString("GROUP_CODE");
@@ -124,8 +123,6 @@ public class EnrichmentServiceTest {
       referenceDataService = Mockito.mock(ReferenceDataService.class);
       Mockito.when(referenceDataService.getContainerGroupType(equipmentIdentifierValue))
           .thenReturn(Optional.ofNullable(containerType));
-
-
 
       PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService);
       LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);

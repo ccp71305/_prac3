@@ -13,45 +13,42 @@ import java.util.Optional;
 import org.apache.http.MethodNotSupportedException;
 
 public class EquipmentEnrichment {
-
     private ReferenceDataService referenceDataService;
 
     @Inject
-    public EquipmentEnrichment(ReferenceDataService referenceDataService){
+    public EquipmentEnrichment(ReferenceDataService referenceDataService) {
         this.referenceDataService = referenceDataService;
     }
 
-
     public void enrichEquipments(Contract contract, boolean convertContainerCodes) {
-        try{
+        try {
             // This is because contract.getEquipments() will throw MethodNotSupported Exception
             // for Cancel & decline messages.
-            List<BookingState> excludedStateList = Arrays.asList(BookingState.CANCEL,BookingState.DECLINE);
-            if(!excludedStateList.contains(contract.getBookingStateValue())) {
-                contract.getEquipments().forEach(equipment -> enrichEquipment(equipment,convertContainerCodes));
+            List<BookingState> excludedStateList = Arrays.asList(BookingState.CANCEL, BookingState.DECLINE);
+            if (!excludedStateList.contains(contract.getBookingStateValue())) {
+                contract.getEquipments().forEach(equipment ->
+                    enrichEquipment(equipment, convertContainerCodes));
             }
-        }
-        catch (MethodNotSupportedException mex){
+        } catch (MethodNotSupportedException mex) {
             mex.printStackTrace();
-        }
-        catch (Exception ex){
+        } catch (Exception ex) {
             throw ex;
         }
     }
 
-    private void enrichEquipment(Equipment equipment, boolean convertContainerCodes){
+    private void enrichEquipment(Equipment equipment, boolean convertContainerCodes) {
         // Convert ISO Container type to ISO Group code.
-        if(convertContainerCodes){
+        if (convertContainerCodes) {
             convertContainerCode(equipment);
         }
     }
 
-    private void convertContainerCode(Equipment equipment){
-        if(!Strings.isNullOrEmpty(equipment.getIdentifierValue())){
+    private void convertContainerCode(Equipment equipment) {
+        if (!Strings.isNullOrEmpty(equipment.getIdentifierValue())) {
             Optional<ContainerType> containerType = referenceDataService.getContainerGroupType(equipment.getIdentifierValue());
             containerType.ifPresent(contnerType -> {
-                equipment.setIdentifierValue(contnerType.getGroupCode());
-            });
+                    equipment.setIdentifierValue(contnerType.getGroupCode());
+                });
         }
     }
 }

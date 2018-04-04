@@ -28,7 +28,6 @@ public class EnrichmentService {
         this.equipmentEnrichment = equipmentEnrichment;
     }
 
-
     public void contractEnrichment(Contract contract,
                                    EnrichedAttributes enrichedAttributes,
                                    Integer ownerNetworkParticipantId,

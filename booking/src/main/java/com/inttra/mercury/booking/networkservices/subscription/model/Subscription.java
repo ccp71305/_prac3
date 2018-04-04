@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.networkservices.subscription.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -10,6 +11,7 @@ import lombok.Setter;
 
 import java.util.List;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 @Getter
 @Setter
@@ -23,7 +25,6 @@ public class Subscription {
     private List<Condition> conditions;
     private List<Action> actions;
     private boolean convertContainerCodes;
-
 
     public List<Action> getEDIActions(){
         return actions.stream()
