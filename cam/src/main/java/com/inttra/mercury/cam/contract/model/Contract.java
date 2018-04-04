@@ -43,6 +43,8 @@ import java.util.Optional;
 import static com.amazonaws.util.StringUtils.trim;
 import static com.amazonaws.util.StringUtils.upperCase;
 import static com.inttra.mercury.cam.contract.model.Contract.TABLE_NAME;
+import static java.util.Collections.emptyList;
+import static org.apache.commons.lang3.ObjectUtils.defaultIfNull;
 
 @Data
 @NoArgsConstructor
@@ -110,10 +112,14 @@ public class Contract implements Versioned, Auditable {
 
     @DynamoDBIgnore
     @JsonGetter("totalBookedTeu")
-    protected Double totalBookedTeu() {
-        if (this.bookings == null)
-            return 0d;
-        return bookings.stream().mapToDouble(Booking::getBookedTeu).sum();
+    public Double totalBookedTeu() {
+        List<Booking> allocationBookingsList = defaultIfNull(bookings, emptyList());
+        List<SupplyBooking> supplyBookingsList = defaultIfNull(supplyBookings, emptyList());
+
+        double allocationBookedTeuTotal = allocationBookingsList.stream().mapToDouble(Booking::getBookedTeu).sum();
+        double supplyBookedTeuTotal = supplyBookingsList.stream().mapToDouble(SupplyBooking::getBookedTeu).sum();
+
+        return allocationBookedTeuTotal + supplyBookedTeuTotal;
     }
 
     @DynamoDBVersionAttribute

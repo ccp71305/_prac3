@@ -1,11 +1,13 @@
 package com.inttra.mercury.cam.contract.model;
 
+import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import org.junit.Test;
 
 import java.time.LocalDate;
 import java.util.Optional;
 
 import static java.time.temporal.ChronoUnit.DAYS;
+import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ContractTest {
@@ -55,5 +57,35 @@ public class ContractTest {
 
         assertThat(effectiveFrom).isEmpty();
         assertThat(effectiveUntil).isEmpty();
+    }
+
+    @Test
+    public void shouldReturnBookedTeuTotal() {
+        //given
+        Contract contract = Contract.builder()
+                .bookings(singletonList(Booking.builder().bookedTeu(5).build()))
+                .supplyBookings(singletonList(SupplyBooking.builder().bookedTeu(5).build()))
+                .build();
+
+        //when
+        Double totalBookedTeu = contract.totalBookedTeu();
+
+        //then
+        assertThat(totalBookedTeu).isEqualTo(10);
+    }
+
+    @Test
+    public void shouldReturnZeroBookedTeuTotal() {
+        //given
+        Contract contract = Contract.builder()
+                .bookings(null)
+                .supplyBookings(null)
+                .build();
+
+        //when
+        Double totalBookedTeu = contract.totalBookedTeu();
+
+        //then
+        assertThat(totalBookedTeu).isZero();
     }
 }
