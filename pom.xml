@@ -13,9 +13,9 @@
         <module>commons</module>
         <module>libs/email-sender</module>
         <module>libs/dynamo-client</module>
+        <module>libs/integration-test-commons</module>
         <module>db-migration</module>
         <module>auth</module>
-        <module>integration-test-commons</module>
         <module>network/auth</module>
         <module>network/network-participant</module>
         <module>network/geography</module>
