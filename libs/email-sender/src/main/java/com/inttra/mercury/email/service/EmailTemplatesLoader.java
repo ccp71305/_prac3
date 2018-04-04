@@ -62,9 +62,9 @@ public class EmailTemplatesLoader {
         try (InputStream inputStream = EmailTemplatesLoader.class.getResourceAsStream("/templates");
              BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream))) {
 
-            String resource;
-            while ((resource = bufferedReader.readLine()) != null) {
-                fileNames.add(resource);
+            String fileName;
+            while ((fileName = bufferedReader.readLine()) != null) {
+                fileNames.add(fileName);
             }
         } catch (IOException e) {
             log.error("Unable to find templates directory under classpath");
