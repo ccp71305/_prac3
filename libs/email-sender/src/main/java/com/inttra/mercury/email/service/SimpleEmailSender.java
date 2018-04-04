@@ -7,6 +7,7 @@ import com.amazonaws.services.simpleemail.model.Destination;
 import com.amazonaws.services.simpleemail.model.Message;
 import com.amazonaws.services.simpleemail.model.SendEmailRequest;
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.email.model.EmailContent;
 import com.inttra.mercury.email.model.EmailSendResult;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +17,7 @@ import java.io.UncheckedIOException;
 import java.io.UnsupportedEncodingException;
 
 @Slf4j
+@Singleton
 public class SimpleEmailSender {
 
     private final AmazonSimpleEmailService amazonSimpleEmailService;

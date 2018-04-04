@@ -1,6 +1,7 @@
 package com.inttra.mercury.email.service;
 
 import com.github.jknack.handlebars.Template;
+import com.google.inject.Singleton;
 import com.inttra.mercury.email.model.EmailContent;
 import com.inttra.mercury.email.model.HandlebarsEmailTemplate;
 import com.inttra.mercury.email.model.EmailSendResult;
@@ -12,6 +13,7 @@ import java.io.UncheckedIOException;
 import java.util.Map;
 
 @Slf4j
+@Singleton
 public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
 
     private SimpleEmailSender simpleEmailSender;
