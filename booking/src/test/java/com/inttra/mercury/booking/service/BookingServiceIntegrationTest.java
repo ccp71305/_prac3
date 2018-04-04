@@ -103,7 +103,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res = bookingService.request(booker, request, Channel.WEB);
+        BookingResult res = bookingService.request(booker, request, Channel.EDI);
 
         verifyRequested(bookingService, booker, request, res);
 
