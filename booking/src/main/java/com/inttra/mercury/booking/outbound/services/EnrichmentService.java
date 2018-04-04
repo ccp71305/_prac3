@@ -31,25 +31,25 @@ public class EnrichmentService {
     public void contractEnrichment(Contract contract,
                                    EnrichedAttributes enrichedAttributes,
                                    Integer ownerNetworkParticipantId,
-                                   boolean convertContainerCodes)throws MethodNotSupportedException {
+                                   boolean convertContainerCodes) throws MethodNotSupportedException {
 
         // transaction party enrichment
-        partyEnrichment.enrichTransactionParties(contract,enrichedAttributes,ownerNetworkParticipantId);
+        partyEnrichment.enrichTransactionParties(contract, enrichedAttributes, ownerNetworkParticipantId);
 
         // TransactionLocation enrichment.
-        locationEnrichment.enrichTransactionLocations(contract,enrichedAttributes,ownerNetworkParticipantId);
+        locationEnrichment.enrichTransactionLocations(contract, enrichedAttributes, ownerNetworkParticipantId);
 
         // set inttraReference
         contract.setInttraReference(enrichedAttributes.getInttraReference());
 
         // Enrich PackageTypeCode. As the Outbound Format is EDIFACT, PackageTypeCode is set to EDI.
-        packageEnrichment.enrichCargoLineOuterPackage(contract,enrichedAttributes, PackageTypeCodeType.EDI);
+        packageEnrichment.enrichCargoLineOuterPackage(contract, enrichedAttributes, PackageTypeCodeType.EDI);
 
         // Haulage party enrichment
-        partyEnrichment.enrichHaulageParties(contract,enrichedAttributes,ownerNetworkParticipantId);
+        partyEnrichment.enrichHaulageParties(contract, enrichedAttributes, ownerNetworkParticipantId);
 
         // Equipment Enrichment
-        equipmentEnrichment.enrichEquipments(contract,convertContainerCodes);
+        equipmentEnrichment.enrichEquipments(contract, convertContainerCodes);
     }
 
 }
