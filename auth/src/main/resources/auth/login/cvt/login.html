@@ -145,14 +145,19 @@
     );
 </script>
 
-<div id="chatBotContainer"/>
-<script src = "https://inttra-community.force.com/cfastchatbot/lightning/lightning.out.js"> </script>
+<div id = "chatBotContainer" />
+<script src = "https://botpreqa-botqapre.cs91.force.com/Chatbot/lightning/lightning.out.js"> </script>
 <script type = "text/javascript">
     $Lightning.use("nfchat:Chat",
         function() {
             $Lightning.createComponent(
                 "nfchat:ChatBot", {
                     "bot": "INTTRA",
+                    "botName":"Mira - INTTRA Virtual Assistant",
+                    "botImagePath": "https://botpreqa-botqapre.cs91.force.com/Chatbot/resource/chatbot_avatar",
+                    "liveAgentImagePath": "https://botpreqa-botqapre.cs91.force.com/Chatbot/resource/chatbot_avatar_live_agent",
+                    "enableProactive": false,
+                    "LightningOutStaticResource":"https://botpreqa-botqapre.cs91.force.com/Chatbot/resource/chatbot_css?rnd="+Date.now(),
                 },
                 "chatBotContainer",
                 function(cmp) {
@@ -161,7 +166,7 @@
                 }
             );
         },
-        'https://inttra-community.force.com/cfastchatbot'
+        'https://botpreqa-botqapre.cs91.force.com/Chatbot'
     );
 </script>
 
