@@ -1,0 +1,68 @@
+server:
+  type: default
+  rootPath: /cam/dashboards
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+
+jerseyClient:
+  minThreads: 16
+  maxThreads: 32
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 5s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api.inttra.com
+    clientId: CAM_APP
+    clientSecret: ${awsps:/inttra2/prod/cam/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api.inttra.com
+
+dynamoDBPrefix: inttra2_pr_cfast_
+reactorQueueSize: 1000
+
+securityResources:
+  ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+  userInfoUri: https://api.inttra.com/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/auth/principal
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - cfast-dashboards-prod            # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
+      prefix: inttra.prod.cfast.dashboards                # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds
