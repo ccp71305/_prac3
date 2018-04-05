@@ -16,14 +16,14 @@ public class ModelHelper {
     public static PortPairSchedule createPortPairSchedule(String stringValue,
                                                           Integer intValue,
                                                           LocalDateTime dateTimeValue,
-                                                          Boolean bolValue) {
+                                                          Boolean boolValue) {
         PortPairSchedule portPairSchedule = new PortPairSchedule();
         portPairSchedule.setActionType(stringValue);
         portPairSchedule.setAlternateVoyageNumber(stringValue);
         portPairSchedule.setCarrierId(intValue);
         portPairSchedule.setConveyanceReferenceNumber(stringValue);
-        portPairSchedule.setDestinationPortActualArrivalIndicator(bolValue);
-        portPairSchedule.setDestinationPortActualDepartureIndicator(bolValue);
+        portPairSchedule.setDestinationPortActualArrivalIndicator(boolValue);
+        portPairSchedule.setDestinationPortActualDepartureIndicator(boolValue);
         portPairSchedule.setDestinationPortArrivalDate(dateTimeValue);
         portPairSchedule.setDestinationPortDepartureDate(dateTimeValue);
         portPairSchedule.setDestinationPortLocationId(intValue);
@@ -33,8 +33,8 @@ public class ModelHelper {
         portPairSchedule.setDocumentTimestamp(dateTimeValue);
         portPairSchedule.setInterchangeTimestamp(dateTimeValue);
         portPairSchedule.setLloydsNumber(stringValue);
-        portPairSchedule.setLoadPortActualArrivalIndicator(bolValue);
-        portPairSchedule.setLoadPortActualDepartureIndicator(bolValue);
+        portPairSchedule.setLoadPortActualArrivalIndicator(boolValue);
+        portPairSchedule.setLoadPortActualDepartureIndicator(boolValue);
         portPairSchedule.setLoadPortArrivalDate(dateTimeValue);
         portPairSchedule.setLoadPortDepartureDate(dateTimeValue);
         portPairSchedule.setLoadPortLocationId(intValue);

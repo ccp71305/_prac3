@@ -17,12 +17,12 @@ public class PortPairScheduleTest {
     private String stringValue = "A";
     private Integer intValue = 1;
     private LocalDateTime dateTimeValue = LocalDateTime.now();
-    private Boolean bolValue = Boolean.TRUE;
+    private Boolean boolValue = Boolean.TRUE;
 
 
     @Before
     public void setUp() throws Exception {
-        portPairSchedule = ModelHelper.createPortPairSchedule(stringValue, intValue, dateTimeValue, bolValue);
+        portPairSchedule = ModelHelper.createPortPairSchedule(stringValue, intValue, dateTimeValue, boolValue);
     }
 
     @Test
@@ -127,7 +127,7 @@ public class PortPairScheduleTest {
 
     @Test
     public void getLoadPortActualDepartureIndicator() {
-        assertEquals(portPairSchedule.getLoadPortActualDepartureIndicator(), bolValue);
+        assertEquals(portPairSchedule.getLoadPortActualDepartureIndicator(), boolValue);
     }
 
     @Test
@@ -137,7 +137,7 @@ public class PortPairScheduleTest {
 
     @Test
     public void getLoadPortActualArrivalIndicator() {
-        assertEquals(portPairSchedule.getLoadPortActualArrivalIndicator(), bolValue);
+        assertEquals(portPairSchedule.getLoadPortActualArrivalIndicator(), boolValue);
     }
 
     @Test
@@ -167,7 +167,7 @@ public class PortPairScheduleTest {
 
     @Test
     public void getDestinationPortActualDepartureIndicator() {
-        assertEquals(portPairSchedule.getDestinationPortActualDepartureIndicator(), bolValue);
+        assertEquals(portPairSchedule.getDestinationPortActualDepartureIndicator(), boolValue);
     }
 
     @Test
@@ -177,7 +177,7 @@ public class PortPairScheduleTest {
 
     @Test
     public void getDestinationPortActualArrivalIndicator() {
-        assertEquals(portPairSchedule.getDestinationPortActualArrivalIndicator(), bolValue);
+        assertEquals(portPairSchedule.getDestinationPortActualArrivalIndicator(), boolValue);
     }
 
     /**
@@ -206,7 +206,7 @@ public class PortPairScheduleTest {
      * Test DeSerialized date format
      */
     @Test
-    public void deserialized() throws Exception {
+    public void deserialize() throws Exception {
         LocalDateTime dt = LocalDateTime.of(2018, 01, 01, 01, 01, 01);
         portPairSchedule = ModelHelper.createPortPairSchedule(null,null, dt,null);
         String value = OBJECT_MAPPER.writeValueAsString(portPairSchedule);
