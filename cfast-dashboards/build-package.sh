@@ -22,10 +22,10 @@ echo "Generating swagger."
 curl http://repo1.maven.org/maven2/com/sebastian-daschner/jaxrs-analyzer/0.15/jaxrs-analyzer-0.15.jar --output /tmp/jaxrs-analyzer.jar
 if [ -f /tmp/jaxrs-analyzer.jar ];then
     echo "Analyzer is ready."
-    java -jar /tmp/jaxrs-analyzer.jar -b swagger ${app_dir}/target/classes/ -cp ${app_dir}/target/cfast-dashboards-1.0.jar --swaggerSchemes https -n "cfast-dashboards" -v 1.0 -o ${src_dir}/cfast-dashboards-1.0.json
+    java -jar /tmp/jaxrs-analyzer.jar -b swagger ${src_dir}/${app_dir}/target/classes/ -cp ${src_dir}/${app_dir}/target/cfast-dashboards-1.0.jar --swaggerSchemes https -n "cfast-dashboards" -v 1.0 -o ${src_dir}/${app_dir}/cfast-dashboards-1.0.json
     echo "Swagger generated."
-    if [ -f ${src_dir}/cfast-dashboards-1.0.json ];then
-            aws s3 cp ${src_dir}/cfast-dashboards-1.0.json s3://mercury-swagger-ui/spec/cfast-dashboards-1.0.json --acl public-read
+    if [ -f ${src_dir}/${app_dir}/cfast-dashboards-1.0.json ];then
+            aws s3 cp ${src_dir}/${app_dir}/cfast-dashboards-1.0.json s3://mercury-swagger-ui/spec/cfast-dashboards-1.0.json --acl public-read
             echo "Swagger uploaded."
     fi
 fi
