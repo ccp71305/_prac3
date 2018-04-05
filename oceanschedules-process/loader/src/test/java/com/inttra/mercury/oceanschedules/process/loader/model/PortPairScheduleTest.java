@@ -186,7 +186,6 @@ public class PortPairScheduleTest {
     @Test
     public void serialize() throws Exception {
         portPairSchedule = ModelHelper.createPortPairSchedule(null,null,dateTimeValue,null);
-
         String value = OBJECT_MAPPER.writeValueAsString(portPairSchedule);
         assertNotNull(value);
     }
@@ -199,7 +198,6 @@ public class PortPairScheduleTest {
         LocalDateTime dt = LocalDateTime.of(2018, 01, 01, 01, 01, 01);
         portPairSchedule = ModelHelper.createPortPairSchedule(null,null, dt,null);
         String value = OBJECT_MAPPER.writeValueAsString(portPairSchedule);
-        System.out.println(value);
         assertTrue(value.contains("\"interchangeTimestamp\":\"2018-01-01 01:01:01\""));
     }
 
@@ -213,7 +211,7 @@ public class PortPairScheduleTest {
         portPairSchedule = ModelHelper.createPortPairSchedule(null,null, dt,null);
         String value = OBJECT_MAPPER.writeValueAsString(portPairSchedule);
         PortPairSchedule pps = OBJECT_MAPPER.readValue(value,PortPairSchedule.class );
-        System.out.println(pps.getInterchangeTimestamp());
         assertEquals(portPairSchedule.getInterchangeTimestamp(), pps.getInterchangeTimestamp());
     }
+
 }
