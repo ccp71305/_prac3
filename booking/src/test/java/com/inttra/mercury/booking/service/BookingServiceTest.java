@@ -24,6 +24,7 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.validation.ConfirmPendingHeaderLocationValidations;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.OptionalValidations;
 import com.inttra.mercury.booking.validation.RequestLegValidations;
@@ -100,6 +101,9 @@ public class BookingServiceTest {
     private HeaderLocationValidations headerLocationValidations;
 
     @Mock
+    private ConfirmPendingHeaderLocationValidations confirmPendingHeaderLocationValidations;
+
+    @Mock
     private OptionalValidations optionalValidations;
 
     @Mock
@@ -119,7 +123,8 @@ public class BookingServiceTest {
     @Before
     public void setup() {
         validationPlanFactory = new ValidationPlanFactory(carrierValidations, bookerValidations,
-                partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao, requestLegValidations);
+                partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
+                optionalValidations, carrierRuleDao, requestLegValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory));
 

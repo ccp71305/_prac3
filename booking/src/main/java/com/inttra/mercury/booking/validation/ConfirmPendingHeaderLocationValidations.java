@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -16,13 +17,13 @@ import java.util.Set;
 
 
 @NoArgsConstructor
-public class PendingConfirmHeaderLocationValidations {
+public class ConfirmPendingHeaderLocationValidations {
     static final String ERROR_215020 = "215020";
     static final String ERROR_224075 = "224075";
     static final String ERROR_215023 = "215023";
     private static final MessageSupport messages = new MessageSupport("LocationValidations");
 
-    public List<ValidationError> executeHeaderLocationRules(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
+    public List<ValidationError> executeHeaderLocationRules(Contract confirmPendingMessage, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
         //To do - Other International languages
         if (confirmPendingMessage == null
@@ -34,7 +35,7 @@ public class PendingConfirmHeaderLocationValidations {
         validateResolvedLocationIdentifiers(confirmPendingMessage, errors, context);
         return errors;
     }
-    private void validateResolvedLocationIdentifiers(ConfirmPendingMessage confirmPendingMessage, List<ValidationError> errors, ValidationContext context) {
+    private void validateResolvedLocationIdentifiers(Contract confirmPendingMessage, List<ValidationError> errors, ValidationContext context) {
         Set<LocationType> validSet =
                 new HashSet<LocationType>
                         (Arrays.asList(
