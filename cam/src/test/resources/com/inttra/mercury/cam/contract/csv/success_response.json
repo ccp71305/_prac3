@@ -32,6 +32,6 @@
     "version": 1,
     "associationExists": false,
     "active": false,
-    "totalBookedTeu" : 0.0
+    "totalBookedTeu" : 0
   }
 ]

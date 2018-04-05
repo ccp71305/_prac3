@@ -112,12 +112,15 @@ public class Contract implements Versioned, Auditable {
 
     @DynamoDBIgnore
     @JsonGetter("totalBookedTeu")
-    public Double totalBookedTeu() {
+    public int totalBookedTeu() {
         List<Booking> allocationBookingsList = defaultIfNull(bookings, emptyList());
         List<SupplyBooking> supplyBookingsList = defaultIfNull(supplyBookings, emptyList());
 
-        double allocationBookedTeuTotal = allocationBookingsList.stream().mapToDouble(Booking::getBookedTeu).sum();
-        double supplyBookedTeuTotal = supplyBookingsList.stream().mapToDouble(SupplyBooking::getBookedTeu).sum();
+        int allocationBookedTeuTotal = allocationBookingsList.stream()
+                .mapToInt(booking -> (int) booking.getBookedTeu()).sum();
+
+        int supplyBookedTeuTotal = supplyBookingsList.stream()
+                .mapToInt(SupplyBooking::getBookedTeu).sum();
 
         return allocationBookedTeuTotal + supplyBookedTeuTotal;
     }

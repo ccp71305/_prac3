@@ -24,6 +24,9 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+import static java.util.Collections.emptyList;
+import static org.apache.commons.lang3.ObjectUtils.defaultIfNull;
+
 @Data
 @Builder
 @AllArgsConstructor
@@ -88,9 +91,15 @@ public class Supply implements Versioned, Auditable {
 
     @DynamoDBIgnore
     public int getTeuBooked() {
-        if (this.bookings == null) {
-            return 0;
-        }
-        return bookings.stream().mapToInt(SupplyBooking::getBookedTeu).sum();
+        List<Allocation> allocationBookingsList = defaultIfNull(allocations, emptyList());
+        List<SupplyBooking> supplyBookingsList = defaultIfNull(bookings, emptyList());
+
+        int allocationBookedTeuTotal = allocationBookingsList.stream()
+                .mapToInt(booking -> (int) booking.getBookedTeu()).sum();
+
+        int supplyBookedTeuTotal = supplyBookingsList.stream()
+                .mapToInt(SupplyBooking::getBookedTeu).sum();
+
+        return allocationBookedTeuTotal + supplyBookedTeuTotal;
     }
 }

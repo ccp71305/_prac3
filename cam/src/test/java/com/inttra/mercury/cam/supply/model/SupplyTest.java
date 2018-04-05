@@ -1,28 +1,29 @@
 package com.inttra.mercury.cam.supply.model;
 
+import com.inttra.mercury.cam.allocation.model.Allocation;
 import org.junit.Test;
 
-import java.util.Arrays;
-
+import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class SupplyTest {
+
     @Test
     public void shouldReturnTotalBookedTeu() {
         //given
-        final SupplyBooking supplyBooking1 = createSupplyBooking(12);
-        final SupplyBooking supplyBooking2 = createSupplyBooking(5);
-        final SupplyBooking supplyBooking3 = createSupplyBooking(19);
+        final SupplyBooking supplyBooking = createSupplyBooking(5);
+        final Allocation allocation = Allocation.builder().bookedTeu(5).build();
+
         final Supply supply = Supply.builder()
-                .bookings(Arrays.asList(supplyBooking1, supplyBooking2, supplyBooking3))
+                .bookings(singletonList(supplyBooking))
+                .allocations(singletonList(allocation))
                 .build();
 
         //when
         final double totalBookedTeu = supply.getTeuBooked();
 
         //then
-        assertThat(totalBookedTeu).isEqualTo(supplyBooking1.getBookedTeu() +
-                supplyBooking2.getBookedTeu() + supplyBooking3.getBookedTeu());
+        assertThat(totalBookedTeu).isEqualTo(10);
     }
 
     @Test
@@ -30,6 +31,7 @@ public class SupplyTest {
         //given
         final Supply supply = Supply.builder()
                 .bookings(null)
+                .allocations(null)
                 .build();
 
         //when

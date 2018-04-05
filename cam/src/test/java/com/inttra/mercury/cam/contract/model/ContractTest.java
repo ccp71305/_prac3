@@ -68,7 +68,7 @@ public class ContractTest {
                 .build();
 
         //when
-        Double totalBookedTeu = contract.totalBookedTeu();
+        int totalBookedTeu = contract.totalBookedTeu();
 
         //then
         assertThat(totalBookedTeu).isEqualTo(10);
@@ -83,7 +83,7 @@ public class ContractTest {
                 .build();
 
         //when
-        Double totalBookedTeu = contract.totalBookedTeu();
+        int totalBookedTeu = contract.totalBookedTeu();
 
         //then
         assertThat(totalBookedTeu).isZero();
