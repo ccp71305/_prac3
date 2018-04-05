@@ -38,8 +38,7 @@ public class ConfirmPendingHeaderLocationValidations {
     private void validateResolvedLocationIdentifiers(Contract confirmPendingMessage, List<ValidationError> errors, ValidationContext context) {
         Set<LocationType> validSet =
                 new HashSet<LocationType>
-                        (Arrays.asList(
-                                LocationType.FirstForeignPortOfAcceptance,
+                        (Arrays.asList(LocationType.FirstForeignPortOfAcceptance,
                                 LocationType.FinalPortForAMSDocumentation,
                                 LocationType.FirstUSPort,
                                 LocationType.LastNonUSPort));
