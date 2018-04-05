@@ -4,8 +4,11 @@ import com.amazonaws.SdkClientException;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.DeleteObjectRequest;
 import com.amazonaws.services.s3.model.GetObjectRequest;
+import com.amazonaws.services.s3.model.ListObjectsRequest;
+import com.amazonaws.services.s3.model.ObjectListing;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.s3.model.S3Object;
+import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.AWSUtil;
@@ -16,14 +19,12 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.List;
 import java.util.stream.Collectors;
-
-import static com.amazonaws.retry.RetryUtils.isClockSkewError;
-import static com.amazonaws.retry.RetryUtils.isRetryableServiceException;
-import static com.amazonaws.retry.RetryUtils.isThrottlingException;
 
 @Singleton
 public class S3WorkspaceService implements WorkspaceService {
+    public final static String S3_PATH_DELIMITER = "/";
 
     private final AmazonS3 s3Client;
 
@@ -113,6 +114,12 @@ public class S3WorkspaceService implements WorkspaceService {
         }
     }
 
+    /**
+     * Delete object from S3 bucket
+     *
+     * @param bucket S3 bucket name
+     * @param fileName S3 object name
+     */
     @Override
     @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public void deleteObject(String bucket, String fileName) {
@@ -125,5 +132,67 @@ public class S3WorkspaceService implements WorkspaceService {
             throw e;
         }
     }
+
+    /**
+     * Get an S3 Object Listing for given bucket and "folder" (S3 prefix)
+     *
+     * @param bucket Source bucket
+     * @param folder S3 prefix name
+     * @param pathDelimiter If provided, limits results to common prefixes
+     */
+    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
+    public ObjectListing getObjectListing (String bucket, String folder, String pathDelimiter) {
+        try {
+            ListObjectsRequest listObjectRequest;
+            if (pathDelimiter != null) {
+                listObjectRequest = new ListObjectsRequest()
+                        .withBucketName(bucket)
+                        .withPrefix(folder)
+                        .withDelimiter(pathDelimiter);
+            } else {
+                listObjectRequest = new ListObjectsRequest()
+                        .withBucketName(bucket)
+                        .withPrefix(folder);
+            }
+            return s3Client.listObjects(listObjectRequest);
+        } catch (SdkClientException e) {
+            if (!AWSUtil.isRetryable(e)) {
+                throw new UnrecoverableAWSException(String.format("Unable to list objects for: %s/%s", bucket, folder), e);
+            }
+            throw e;
+        }
+    }
+
+    /**
+     * List "sub folders" (common prefixes) within an S3 folder
+     * Assumes "/" will be used as path separator
+     *
+     * @param bucket Source bucket
+     * @param folder S3 prefix name
+     */
+    public List<String> listSubFolders(String bucket, String folder) {
+        folder = addPrefixDelimiter(folder);
+        final ObjectListing objectListing = getObjectListing(bucket, folder, S3_PATH_DELIMITER);
+        return objectListing.getCommonPrefixes();
+    }
+
+    /**
+     * Get list of objects for a bucket and folder
+     *
+     * @param bucket Source bucket
+     * @param folder S3 prefix name
+     */
+    public List<S3ObjectSummary> getS3Objects(String bucket, String folder) {
+        final ObjectListing objectListing = getObjectListing(bucket, folder, null);
+        return objectListing.getObjectSummaries();
+    }
+
+    private String addPrefixDelimiter(String prefix) {
+        if (!prefix.endsWith(S3_PATH_DELIMITER)) {
+            prefix += S3_PATH_DELIMITER;
+        }
+        return prefix;
+    }
+
 
 }
