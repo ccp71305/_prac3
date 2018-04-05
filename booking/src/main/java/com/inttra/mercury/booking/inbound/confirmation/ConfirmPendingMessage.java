@@ -157,7 +157,7 @@ public class ConfirmPendingMessage implements Contract {
 
     @Valid
     @JsonProperty
-    private List<BCEquipment> equipments = new ArrayList<BCEquipment>();
+    private List<Equipment> equipments = new ArrayList<>();
 
     @DynamoDBIgnore
     @JsonIgnore
@@ -222,9 +222,9 @@ public class ConfirmPendingMessage implements Contract {
         return bookingState;
     }
 
-    private void addEquipment(BCEquipment equipment) {
+    private void addEquipment(Equipment equipment) {
         if (this.equipments == null) {
-            this.equipments = new ArrayList<BCEquipment>();
+            this.equipments = new ArrayList<>();
         }
         this.equipments.add(equipment);
     }
@@ -331,7 +331,8 @@ public class ConfirmPendingMessage implements Contract {
     @JsonIgnore
     @Override
     public List<Equipment> getEquipments(){
-        return Collections.emptyList();
+        return new ArrayList<>(Optional.ofNullable(this.equipments)
+                .orElse(Collections.emptyList()));
     }
     
 }

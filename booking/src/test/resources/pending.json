@@ -428,14 +428,8 @@
   ],
   "equipments": [{
     "count": null,
-    "equipmentIdentifiers": [{
-      "isActual": null,
-      "value": "VALUE_KI3oD"
-    }, {
-      "isActual": null,
-      "value": "VALUE_i2mHMGLY5"
-    }
-    ],
+    "identifierIsActual": true,
+    "identifierValue": "20A0",
     "equipmentSizeCode": {
       "sizeCodeType": "ISO",
       "sizeCodeValue": 441.35206134743964,
@@ -460,7 +454,7 @@
       "equipmentReferenceValue": "EQUIPMENTREFERENCEVALUE_IyeoLyF"
     }
     ],
-    "comments": "COMMMENTS_O4eDJk",
+    "comments": ["_ZAzZu2wi", "_vlt4Soj7D"],
     "specialServices": {
       "stowage": "AboveDeck",
       "foodGradeEquipmentRequested": null,
@@ -488,7 +482,7 @@
     "haulage": {
       "arrangement": "CarrierCarrier",
       "points": [{
-        "party": {
+        "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_StvXI",
           "partyAlias": "PARTYALIAS_Qxdogv",
           "partyName": "PARTYNAME_I51280",
@@ -537,7 +531,7 @@
         }
         ]
       }, {
-        "party": {
+        "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_1GOCsw",
           "partyAlias": "PARTYALIAS_YdON4y",
           "partyName": "PARTYNAME_lNtKO",
@@ -590,14 +584,8 @@
     }
   }, {
     "count": null,
-    "equipmentIdentifiers": [{
-      "isActual": null,
-      "value": "VALUE_93uOYN1I"
-    }, {
-      "isActual": null,
-      "value": "VALUE_JmowIFD"
-    }
-    ],
+    "identifierIsActual": true,
+    "identifierValue": "20A0",
     "equipmentSizeCode": {
       "sizeCodeType": "ISO",
       "sizeCodeValue": 631.8598169345315,
@@ -622,7 +610,7 @@
       "equipmentReferenceValue": "EQUIPMENTREFERENCEVALUE_upUvGW"
     }
     ],
-    "comments": "COMMMENTS_WPmQgJ6",
+    "comments": ["_ZAzZu2wi", "_vlt4Soj7D"],
     "specialServices": {
       "stowage": "AboveDeck",
       "foodGradeEquipmentRequested": null,
@@ -650,7 +638,7 @@
     "haulage": {
       "arrangement": "CarrierCarrier",
       "points": [{
-        "party": {
+        "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_FncSNbbK",
           "partyAlias": "PARTYALIAS_hEVD787rj",
           "partyName": "PARTYNAME_tdDrqj",
@@ -699,7 +687,7 @@
         }
         ]
       }, {
-        "party": {
+        "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_hynIug",
           "partyAlias": "PARTYALIAS_EzhGQASW",
           "partyName": "PARTYNAME_povhh59zR",
