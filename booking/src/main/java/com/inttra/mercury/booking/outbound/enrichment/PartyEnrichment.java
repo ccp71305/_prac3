@@ -84,10 +84,11 @@ public class PartyEnrichment {
         Integer ownerNetworkParticipantId) {
         Optional<Party> resolvedParty = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, party.getPartyRole());
 
-        if (!resolvedParty.isPresent()) {
+        // Commenting the below since IB resolution is not completed -- hemanth
+        /*if (!resolvedParty.isPresent()) {
             // Todo: Need review on error message.
             throw new IllegalArgumentException("Not able to resolve " + party.getPartyRole());
-        }
+        }*/
 
         // Party Literal Supplementation.
         // All details except party identifier should be empty.
@@ -105,7 +106,9 @@ public class PartyEnrichment {
             }
         }
 
-        party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get().getPartyId(), ownerNetworkParticipantId));
+        if(resolvedParty.isPresent()) {
+            party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get().getPartyId(), ownerNetworkParticipantId));
+        }
 
         return party;
     }
