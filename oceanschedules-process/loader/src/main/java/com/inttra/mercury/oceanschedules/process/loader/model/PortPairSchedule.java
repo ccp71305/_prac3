@@ -14,8 +14,7 @@ import java.time.LocalDateTime;
 /**
  * Holds a Port Pair Schedule Object POJO
  */
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 public class PortPairSchedule implements Serializable {
     private Integer scheduleId;
