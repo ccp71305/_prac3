@@ -1,0 +1,11 @@
+version: 0.2
+
+phases:
+  build:
+    commands:
+      - echo "export M2_HOME=$M2_HOME; export JAVA_HOME=$JAVA_HOME; $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn  test -pl cam --also-make" > ./test.sh
+      - chmod a+x ./test.sh
+      - useradd -ms /bin/bash  dummy
+      - chown -R dummy:dummy /codebuild/output;
+      - chown -R dummy:dummy /app;
+      - sudo -u dummy ./test.sh
