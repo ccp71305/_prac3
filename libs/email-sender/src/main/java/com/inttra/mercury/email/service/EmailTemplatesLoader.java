@@ -37,21 +37,21 @@ public class EmailTemplatesLoader {
         log.info("Loading templates from /templates under classpath");
         List<String> fileNames = findTemplateNames();
 
-        for (String templateName : fileNames) {
-            try (InputStream inputStream = EmailTemplatesLoader.class.getResourceAsStream("/templates/" + templateName)) {
+        for (String fileName : fileNames) {
+            try (InputStream inputStream = EmailTemplatesLoader.class.getResourceAsStream("/templates/" + fileName)) {
                 ObjectMapper mapper = new ObjectMapper();
                 AwsJsonEmailTemplate awsJsonEmailTemplate = mapper.readValue(inputStream, AwsJsonEmailTemplate.class);
                 AwsJsonEmailTemplate.TemplateDefinition templateDefinition = awsJsonEmailTemplate.getTemplate();
 
                 addTemplate(HandlebarsEmailTemplate.builder()
-                    .templateName(templateName)
+                    .templateName(templateDefinition.getTemplateName())
                     .source(awsJsonEmailTemplate.getSource())
                     .subject(templateDefinition.getSubjectPart())
                     .contentHtml(templateDefinition.getHtmlPart())
                     .contentText(templateDefinition.getTextPart())
                     .build());
             } catch (IOException e) {
-                log.error("Unable to find template {}", templateName);
+                log.error("Unable to find template {}", fileName);
                 throw e;
             }
         }
