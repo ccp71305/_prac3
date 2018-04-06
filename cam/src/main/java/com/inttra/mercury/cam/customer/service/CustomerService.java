@@ -174,7 +174,7 @@ public class CustomerService {
         if (isDeletable(customerKey)) {
             customerDao.delete(customerKey);
 
-            log.debug("Customer remove: {}", customerKey);
+            log.info("Customer remove: {}", customerKey);
 
             elasticSearchRepository.delete(ElasticSearchIndex.CUSTOMER.getIndexName(),
                     ElasticSearchIndex.CUSTOMER.getIndexType(), customerKey);
