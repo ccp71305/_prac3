@@ -1,12 +1,13 @@
-package com.inttra.mercury.booking.validation;
+package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationError;
 import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;

@@ -5,6 +5,7 @@ import java.util.Set;
 
 import javax.validation.constraints.NotNull;
 
+import com.inttra.mercury.booking.inbound.confirmation.validation.ConfirmPendingHeaderLocationValidations;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;

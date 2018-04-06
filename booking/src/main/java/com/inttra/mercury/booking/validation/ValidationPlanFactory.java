@@ -18,6 +18,7 @@ import javax.inject.Singleton;
 
 
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.validation.ConfirmPendingHeaderLocationValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.model.BookingRequestContract;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.validation;
+package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingState;
@@ -7,6 +7,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.service.BookingServiceTest;
+import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationError;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
