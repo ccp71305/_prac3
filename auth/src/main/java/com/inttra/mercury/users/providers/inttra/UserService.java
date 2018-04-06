@@ -15,7 +15,6 @@ import java.util.stream.Collectors;
 public class UserService {
 
     private final UserDao userDao;
-
     private final EntitlementsService entitlementsService;
 
     @Inject

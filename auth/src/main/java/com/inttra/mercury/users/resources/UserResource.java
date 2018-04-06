@@ -4,7 +4,9 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -15,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -33,6 +36,7 @@ import java.util.stream.Collectors;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class UserResource {
+    public static final String ONE_TIME_USE = "OneTimeUse";
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
     public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
@@ -45,14 +49,15 @@ public class UserResource {
     private final EmailValidator emailValidator;
     private final OktaUserService oktaUserService;
     private final EntitlementsService entitlementsService;
-
+    private final TokenService tokenService;
 
     @Inject
-    public UserResource(UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService, EntitlementsService entitlementsService) {
+    public UserResource(UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService, EntitlementsService entitlementsService, TokenService tokenService) {
         this.persistenceLayer = persistenceLayer;
         this.emailValidator = emailValidator;
         this.oktaUserService = oktaUserService;
         this.entitlementsService = entitlementsService;
+        this.tokenService = tokenService;
     }
 
     @GET
@@ -109,6 +114,30 @@ public class UserResource {
     @Path("/{login}/unlock")
     public void unlockUser(@PathParam("login") String loginName){
         oktaUserService.unlockUser(loginName);
+    }
+
+    @POST
+    @Timed
+    @Path("/changepassword")
+    public void changepassword(@QueryParam("userName") String loginName,
+                               @QueryParam("oldPassword") String oldPassword,
+                               @QueryParam("token") String token,
+                               @NotNull @QueryParam("newPassword") String newPassword){
+        if (Strings.isNullOrEmpty(oldPassword)) {
+            if (Strings.isNullOrEmpty(token)) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            } else {
+                Token tokenObj = tokenService.validateToken(token);
+                if (tokenObj.getTokenType().equals(ONE_TIME_USE)) {
+                    oktaUserService.changePassword(loginName, newPassword);
+                    tokenService.invalidateToken(token);
+                } else {
+                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                }
+            }
+        } else {
+            oktaUserService.changePassword(loginName, oldPassword, newPassword);
+        }
     }
 
     @PUT
