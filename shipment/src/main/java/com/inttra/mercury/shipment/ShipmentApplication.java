@@ -2,6 +2,8 @@ package com.inttra.mercury.shipment;
 
 import com.google.common.collect.Lists;
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
+import com.inttra.mercury.shipment.command.DynamoShipmentTableCommand;
 import com.inttra.mercury.shipment.config.ShipmentConfig;
 import com.inttra.mercury.shipment.controller.RequestExceptionMapper;
 import com.inttra.mercury.shipment.controller.SecurityExceptionMapper;
@@ -35,6 +37,8 @@ public class ShipmentApplication {
         InttraServer<ShipmentConfig> server = InttraServer.<ShipmentConfig>builder()
                 .configurationClass(ShipmentConfig.class)
                 .resources(resourceList)
+                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
+                .command(new DynamoShipmentTableCommand())
                 .exceptionMappers(exceptionMappers)
                 .build();
 

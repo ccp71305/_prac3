@@ -9,8 +9,8 @@ import java.util.Set;
  */
 public class ShippingExceptionResponse extends ExceptionResponse {
 
-    public ShippingExceptionResponse(String uuid, int errorCode, Set<String> errorMessage) {
-        super(uuid, errorCode, errorMessage);
+    public ShippingExceptionResponse(String uuid, int errorCode, Set<String> errorMessages) {
+        super(uuid, errorCode, errorMessages);
     }
 
 }
