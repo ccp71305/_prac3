@@ -26,6 +26,7 @@ public class OktaUserService {
     private static final String API_USERS_RESETPWD_URL = "/api/v1/users/loginName/lifecycle/reset_password?sendEmail=true";
     private static final String API_USERS_UNLOCK_URL = "/api/v1/authn/recovery/unlock";
     private static final String API_USERS_CHNGPWD_URL = "/api/v1/users/loginName/credentials/change_password";
+    private static final String API_USERS_SETPWD_URL = "/api/v1/users/loginName";
 
     private javax.ws.rs.client.Client jerseyClient;
     private String octaUrl;
@@ -81,6 +82,12 @@ public class OktaUserService {
     public void changePassword(String loginName, String oldPassword, String newPassword) {
         String url = octaUrl + API_USERS_CHNGPWD_URL.replace("loginName", loginName);
         String body = "{\"oldPassword\": { \"value\": \"" + oldPassword + "\" },\"newPassword\": { \"value\": \"" + newPassword + "\" }}";
+        executeRequest(url, body, false);
+    }
+
+    public void changePassword(String loginName, String newPassword) {
+        String url = octaUrl + API_USERS_SETPWD_URL.replace("loginName", loginName);
+        String body = "{\"credentials\": {\"password\" : { \"value\": \"" + newPassword + "\" }}}";
         executeRequest(url, body, false);
     }
 
