@@ -20,7 +20,7 @@ public class DynamoDBShipment implements DynamoHashKey<String> {
 
     @NotNull
     @DynamoDBAttribute
-    private String billOfLaden; // part of hashKey
+    private String billOfLading; // part of hashKey
 
     @NotNull
     @DynamoDBAttribute
@@ -44,7 +44,7 @@ public class DynamoDBShipment implements DynamoHashKey<String> {
     @DynamoDBHashKey(attributeName = "hashKey")
     @Override
     public String getHashKey() {
-        return Stream.of(billOfLaden, scac)
+        return Stream.of(billOfLading, scac)
                 .map(s -> s == null ? "" : s)
                 .collect(joining(KEY_SPLITTER));
     }
@@ -52,16 +52,16 @@ public class DynamoDBShipment implements DynamoHashKey<String> {
     @Override
     public void setHashKey(String hashKey) {
         final String[] keys = hashKey.split("\\" + KEY_SPLITTER);
-        this.setBillOfLaden(keys[0]);
+        this.setBillOfLading(keys[0]);
         this.setScac(keys[1]);
     }
 
-    public String getBillOfLaden() {
-        return billOfLaden;
+    public String getBillOfLading() {
+        return billOfLading;
     }
 
-    public void setBillOfLaden(String billOfLaden) {
-        this.billOfLaden = billOfLaden;
+    public void setBillOfLading(String billOfLading) {
+        this.billOfLading = billOfLading;
     }
 
     public String getScac() {
