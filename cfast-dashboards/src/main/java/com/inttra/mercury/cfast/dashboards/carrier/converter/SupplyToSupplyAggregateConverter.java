@@ -18,7 +18,7 @@ public class SupplyToSupplyAggregateConverter implements Function<LightSupply, S
                         .build())
                 .totalQty(supply.getQty())
                 .totalAllocated(supply.getAllocatedQty())
-                .totalBooked(supply.getBookedQty())
+                .totalBooked(supply.getAllocationBookedQty() + supply.getSupplyBookedQty())
                 .build();
     }
 }

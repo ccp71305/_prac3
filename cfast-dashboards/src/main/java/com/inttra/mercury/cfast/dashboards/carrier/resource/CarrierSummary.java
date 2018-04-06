@@ -7,10 +7,10 @@ import lombok.Data;
 @Builder
 public class CarrierSummary {
     private int carrierId;
-    private long totalMqc;
-    private long suppliedQty;
-    private long allocatedQty;
-    private double bookedQty;
+    private int totalMqc;
+    private int suppliedQty;
+    private int allocatedQty;
+    private int bookedQty;
     private float suppliedPercentage;
     private float allocatedPercentage;
     private float bookedPercentage;

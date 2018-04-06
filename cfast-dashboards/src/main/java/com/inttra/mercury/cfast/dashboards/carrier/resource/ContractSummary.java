@@ -15,10 +15,10 @@ public class ContractSummary {
     private LocalDate effectiveFrom;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate effectiveUntil;
-    private long totalMqc;
-    private long suppliedQty;
-    private long allocatedQty;
-    private double bookedQty;
+    private int totalMqc;
+    private int suppliedQty;
+    private int allocatedQty;
+    private int bookedQty;
     private float suppliedPercentage;
     private float allocatedPercentage;
     private float bookedPercentage;

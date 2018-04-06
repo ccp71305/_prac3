@@ -11,7 +11,7 @@ public class AllocationToSupplyConverter implements Function<LightAllocation, Li
         return LightSupply.builder()
                 .uniqueId(allocation.getSupplyId())
                 .allocatedQty(allocation.getQuantity())
-                .bookedQty(allocation.getBookedTeu())
+                .allocationBookedQty(allocation.getBookedTeu())
                 .build();
     }
 }

@@ -17,7 +17,7 @@ public class AllocationLightener implements Function<Allocation, LightAllocation
                 .lastModified(allocation.getAudit().getLastModifiedDateUtc())
                 .yearAndWeek(allocation.getYearAndWeek())
                 .quantity(allocation.getQuantity())
-                .bookedTeu(allocation.getBookedTeu())
+                .bookedTeu((int) allocation.getBookedTeu())
                 .build();
     }
 }

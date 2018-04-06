@@ -54,6 +54,7 @@ public class ConvertingSubscriberOnAggregatesTest {
         SupplyAggregate supplyAggregate = SupplyAggregate.builder()
                 .key(key)
                 .totalQty(100)
+                .totalBooked(100)
                 .build();
         assertThat(aggregateStore.getItem(key))
                 .hasValue(supplyAggregate);
@@ -83,6 +84,7 @@ public class ConvertingSubscriberOnAggregatesTest {
         SupplyAggregate supplyAggregate = SupplyAggregate.builder()
                 .key(key)
                 .totalQty(55)
+                .totalBooked(55)
                 .build();
         assertThat(aggregateStore.getItem(key))
                 .hasValue(supplyAggregate);
@@ -112,6 +114,7 @@ public class ConvertingSubscriberOnAggregatesTest {
         SupplyAggregate supplyAggregate = SupplyAggregate.builder()
                 .key(key)
                 .totalQty(30)
+                .totalBooked(30)
                 .build();
         assertThat(aggregateStore.getItem(key))
                 .hasValue(supplyAggregate);
@@ -150,6 +153,7 @@ public class ConvertingSubscriberOnAggregatesTest {
                 .carrierParticipantId(CARRIER_ID)
                 .tradeLane(TRADE_LANE)
                 .qty(qty)
+                .supplyBookedQty(qty)
                 .build();
     }
 }

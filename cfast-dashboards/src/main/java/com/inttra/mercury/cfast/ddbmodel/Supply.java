@@ -14,6 +14,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 
 @Data
 @Builder
@@ -43,6 +45,9 @@ public class Supply implements Versioned, Auditable {
 
     @DynamoDBAttribute
     private int teuQuantity;
+
+    @DynamoDBAttribute(attributeName = "bookings")
+    private List<SupplyBooking> bookings;
 
     @DynamoDBAttribute
     private Seaport port;

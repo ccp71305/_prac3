@@ -15,7 +15,8 @@ public class LightSupply implements HasKey<String>, Versioned {
     private final String tradeLane;
     private final int qty;
     private final int allocatedQty;
-    private final double bookedQty;
+    private final int allocationBookedQty;
+    private final int supplyBookedQty;
     private final Integer version;
 
     @Override

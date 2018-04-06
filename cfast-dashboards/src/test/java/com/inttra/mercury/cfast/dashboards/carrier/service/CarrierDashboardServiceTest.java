@@ -61,7 +61,7 @@ public class CarrierDashboardServiceTest {
 
         //then
         assertThat(contractSummaries).containsExactly(
-                createContractSummary(contractId, 120, 100, 120,100)
+                createContractSummary(contractId, 120, 100, 120, 100)
         );
     }
 
@@ -93,8 +93,8 @@ public class CarrierDashboardServiceTest {
         );
     }
 
-    private ContractSummary createContractSummary(String contractId, long totalMqc, double totalBooked,
-                                                  long totalSupplied, long totalAllocated) {
+    private ContractSummary createContractSummary(String contractId, int totalMqc, int totalBooked,
+                                                  int totalSupplied, int totalAllocated) {
         return ContractSummary.builder()
                 .carrierId(CARRIER_ID)
                 .contractNumber(contractId + "Number")
@@ -123,8 +123,8 @@ public class CarrierDashboardServiceTest {
                 .build();
     }
 
-    private SupplyAggregate createSupplyAggregate(String contractId, long totalAllocated,
-                                                  double totalBooked, long totalSupplied) {
+    private SupplyAggregate createSupplyAggregate(String contractId, int totalAllocated,
+                                                  int totalBooked, int totalSupplied) {
         final SupplyAggrKey supplyAggrKey = SupplyAggrKey.builder()
                 .carrierId(CARRIER_ID)
                 .contractId(contractId)

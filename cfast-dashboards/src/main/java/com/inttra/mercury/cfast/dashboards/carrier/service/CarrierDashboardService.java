@@ -55,9 +55,9 @@ public class CarrierDashboardService {
     }
 
     private ContractSummary createContractSummary(int carrierId, LightContract contract, List<SupplyAggregate> supplyAggregates) {
-        final long totalAllocated = supplyAggregates.stream().mapToLong(SupplyAggregate::getTotalAllocated).sum();
-        final long totalSupplied= supplyAggregates.stream().mapToLong(SupplyAggregate::getTotalQty).sum();
-        final double totalBooked = supplyAggregates.stream().mapToDouble(SupplyAggregate::getTotalBooked).sum();
+        final int totalAllocated = supplyAggregates.stream().mapToInt(SupplyAggregate::getTotalAllocated).sum();
+        final int totalSupplied = supplyAggregates.stream().mapToInt(SupplyAggregate::getTotalQty).sum();
+        final int totalBooked = supplyAggregates.stream().mapToInt(SupplyAggregate::getTotalBooked).sum();
         final int totalMqc = contract.getTotalMqc();
         return ContractSummary.builder()
                 .carrierId(carrierId)
@@ -96,11 +96,11 @@ public class CarrierDashboardService {
     private List<CarrierSummary> calculateCarrierSummaries(String tradeLane, Map<Integer, List<LightContract>> carrierIdToContracts, Map<String, List<SupplyAggregate>> suppliesByContract) {
         List<CarrierSummary> carrierSummaries = new ArrayList<>();
         carrierIdToContracts.forEach((carrierId, contractsList) -> {
-            long totalMqc = 0;
-            long totalSupplied = 0;
-            long totalAllocated = 0;
-            double totalBooked = 0d;
-            double totalBookedBySupply = 0d;
+            int totalMqc = 0;
+            int totalSupplied = 0;
+            int totalAllocated = 0;
+            int totalBooked = 0;
+            int totalBookedBySupply = 0;
             for (LightContract contract : contractsList) {
                 List<SupplyAggregate> supplyAggregates1 = suppliesByContract.get(contract.getUniqueId());
                 if (supplyAggregates1 != null) {

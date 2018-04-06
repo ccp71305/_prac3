@@ -74,28 +74,28 @@ public class EventProcessingTest {
     public void shouldSumUpAllocatedQty() {
         //given
         supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("abcd", 120, 1, 10)));
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5.00f)));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5)));
         //should be ignored because earlier time
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME.minus(1, ChronoUnit.MINUTES), 20, 52.01f)));
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a2", "abcd", DATE_TIME, 35, 12.00f)));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME.minus(1, ChronoUnit.MINUTES), 20, 52)));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a2", "abcd", DATE_TIME, 35, 12)));
 
         //when
         List<SupplyAggregate> query = aggregateStore.query(ALL_ITEMS);
 
         //then
         assertThat(query).hasSize(1); // single carrier
-        assertThat(query).contains(createSupplyAggregate(120, 10, 47, 17.00f));
+        assertThat(query).contains(createSupplyAggregate(120, 10, 47, 17));
     }
 
     @Test
     public void shouldSumUpSuppliesAndAllocationsQty() {
         //given
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a2", "abcd", DATE_TIME, 35, 12.00f)));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a2", "abcd", DATE_TIME, 35, 12)));
         supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("abcd", 120, 1, 44)));
         supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("efgh", 120, 2, 12)));
         supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("ijkl", 124, 2, 77)));
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5.00f)));
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a3", "ijkl", DATE_TIME, 76, 75.00f)));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5)));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a3", "ijkl", DATE_TIME, 76, 75)));
 
         //when
         List<SupplyAggregate> query = aggregateStore.query(ALL_ITEMS);
@@ -112,10 +112,10 @@ public class EventProcessingTest {
         SupplyAddedEvent supplyAddedEvent = new SupplyAddedEvent(createSupply("abcd", 120, 1, 44));
         supplyEventHandler.handleEvent(supplyAddedEvent);
         supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("xyzw", 120, 1, 2000)));
-        AllocationAddedEvent allocationAddedEvent = new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5.00f));
+        AllocationAddedEvent allocationAddedEvent = new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5));
         allocationEventHandler.handleEvent(allocationAddedEvent);
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a2", "abcd", DATE_TIME, 1000, 500.00f)));
-        LightAllocation allocationUpdate = createAllocation("a1", "abcd", DATE_TIME.plus(1, ChronoUnit.MINUTES), 13, 6.00f);
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a2", "abcd", DATE_TIME, 1000, 500)));
+        LightAllocation allocationUpdate = createAllocation("a1", "abcd", DATE_TIME.plus(1, ChronoUnit.MINUTES), 13, 6);
         allocationEventHandler.handleEvent(new AllocationUpdatedEvent(allocationAddedEvent.getItem(), allocationUpdate));
         LightSupply supplyUpdate = createSupply("abcd", 120, 2, 30);
         supplyEventHandler.handleEvent(new SupplyUpdatedEvent(supplyAddedEvent.getItem(), supplyUpdate));
@@ -125,14 +125,14 @@ public class EventProcessingTest {
 
         //then
         assertThat(query).hasSize(1);
-        assertThat(query).contains(createSupplyAggregate(120, 2030, 1013, 506.0f));
+        assertThat(query).contains(createSupplyAggregate(120, 2030, 1013, 506));
     }
 
     @Test
     public void shouldHandleConditionalUpdatesCorrectly() {
         //given
         SupplyAddedEvent supplyAddedEvent = new SupplyAddedEvent(createSupply("abcd", 120, 1, 44));
-        AllocationAddedEvent allocationAddedEvent = new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5.00f));
+        AllocationAddedEvent allocationAddedEvent = new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5));
         allocationEventHandler.handleEvent(allocationAddedEvent);
         supplyEventHandler.handleEvent(supplyAddedEvent);
         supplyEventHandler.handleEvent(new SupplyRemovedEvent(supplyAddedEvent.getItem()));
@@ -152,9 +152,9 @@ public class EventProcessingTest {
         SupplyAddedEvent supplyAddedEvent = new SupplyAddedEvent(createSupply("abcd", 120, 1, 44));
         supplyEventHandler.handleEvent(supplyAddedEvent);
         supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("xyzw", 120, 1, 2000)));
-        AllocationAddedEvent allocationAddedEvent = new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5.00f));
+        AllocationAddedEvent allocationAddedEvent = new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5));
         allocationEventHandler.handleEvent(allocationAddedEvent);
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a2", "abcd", DATE_TIME, 1000, 500.00f)));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a2", "abcd", DATE_TIME, 1000, 500)));
 
         allocationEventHandler.handleEvent(new AllocationRemovedEvent(allocationAddedEvent.getItem()));
         supplyEventHandler.handleEvent(new SupplyRemovedEvent(supplyAddedEvent.getItem()));
@@ -164,15 +164,15 @@ public class EventProcessingTest {
 
         //then
         assertThat(query).hasSize(1);
-        assertThat(query).contains(createSupplyAggregate(120, 2000, 1000, 500.0f));
+        assertThat(query).contains(createSupplyAggregate(120, 2000, 1000, 500));
     }
 
     @Test
     public void shouldPerformSupplyCalculationsCorrectly() {
         //given
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5.00f)));
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a2", "abcd", DATE_TIME, 35, 12.00f)));
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a3", "ijkl", DATE_TIME, 76, 75.00f)));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a1", "abcd", DATE_TIME, 12, 5)));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a2", "abcd", DATE_TIME, 35, 12)));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(createAllocation("a3", "ijkl", DATE_TIME, 76, 75)));
         supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("abcd", 120, 1, 44)));
         supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("efgh", 120, 2, 12)));
         supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("ijkl", 124, 2, 77)));
@@ -187,14 +187,14 @@ public class EventProcessingTest {
                 .carrierId(120)
                 .suppliedQty(56)
                 .allocatedQty(47)
-                .bookedQty(17.0f)
+                .bookedQty(17)
                 .totalMqc(200)
                 .build();
         CarrierSummary carrierSummary124 = CarrierSummary.builder()
                 .carrierId(124)
                 .suppliedQty(77)
                 .allocatedQty(76)
-                .bookedQty(75.0)
+                .bookedQty(75)
                 .totalMqc(500)
                 .build();
         assertThat(carrierSummary).hasSize(2)
@@ -215,7 +215,7 @@ public class EventProcessingTest {
                 .build();
     }
 
-    private LightAllocation createAllocation(String allocationId, String supplyId, LocalDateTime lastModified, int allocatedQty, float bookedQty) {
+    private LightAllocation createAllocation(String allocationId, String supplyId, LocalDateTime lastModified, int allocatedQty, int bookedQty) {
         return LightAllocation.builder()
                 .bookedTeu(bookedQty)
                 .quantity(allocatedQty)
@@ -225,7 +225,7 @@ public class EventProcessingTest {
                 .build();
     }
 
-    private SupplyAggregate createSupplyAggregate(int carrierId, int qty, int totalAllocated, float totalBooked) {
+    private SupplyAggregate createSupplyAggregate(int carrierId, int qty, int totalAllocated, int totalBooked) {
         SupplyAggrKey key = SupplyAggrKey.builder()
                 .globalParticipantId(190)
                 .contractId("190|CONTRACTID" + carrierId + "|2017-03-05|2017-03-07")

@@ -20,7 +20,8 @@ public class SupplyProcessor implements Accumulator<LightSupply>, Reducer<LightS
                 .carrierParticipantId(firstNotZero(s1.getCarrierParticipantId(), s2.getCarrierParticipantId()))
                 .qty(s1.getQty() + s2.getQty())
                 .allocatedQty(s1.getAllocatedQty() + s2.getAllocatedQty())
-                .bookedQty(s1.getBookedQty() + s2.getBookedQty())
+                .allocationBookedQty(s1.getAllocationBookedQty() + s2.getAllocationBookedQty())
+                .supplyBookedQty(s1.getSupplyBookedQty() + s2.getSupplyBookedQty())
                 .build();
     }
 
@@ -34,7 +35,8 @@ public class SupplyProcessor implements Accumulator<LightSupply>, Reducer<LightS
                 .carrierParticipantId(firstNotZero(s1.getCarrierParticipantId(), s2.getCarrierParticipantId()))
                 .qty(Math.abs(s1.getQty() - s2.getQty()))
                 .allocatedQty(Math.abs(s1.getAllocatedQty() - s2.getAllocatedQty()))
-                .bookedQty(Math.abs(s1.getBookedQty() - s2.getBookedQty()))
+                .allocationBookedQty(Math.abs(s1.getAllocationBookedQty() - s2.getAllocationBookedQty()))
+                .supplyBookedQty(Math.abs(s1.getSupplyBookedQty() - s2.getSupplyBookedQty()))
                 .build();
         return hasValue(lightSupply) ? Optional.of(lightSupply) : Optional.empty();
     }
@@ -42,7 +44,8 @@ public class SupplyProcessor implements Accumulator<LightSupply>, Reducer<LightS
     private boolean hasValue(LightSupply supply) {
         return supply.getQty() != NULL_VALUE ||
                 supply.getAllocatedQty() != NULL_VALUE ||
-                supply.getBookedQty() != NULL_VALUE;
+                supply.getAllocationBookedQty() != NULL_VALUE ||
+                supply.getSupplyBookedQty() != NULL_VALUE;
     }
 
     private int firstNotZero(int v1, int v2) {
