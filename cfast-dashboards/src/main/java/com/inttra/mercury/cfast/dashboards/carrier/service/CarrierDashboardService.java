@@ -9,6 +9,7 @@ import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggrKey;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggregate;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
+import com.inttra.mercury.cfast.dashboards.util.NumberUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 
@@ -57,15 +58,19 @@ public class CarrierDashboardService {
         final long totalAllocated = supplyAggregates.stream().mapToLong(SupplyAggregate::getTotalAllocated).sum();
         final long totalSupplied= supplyAggregates.stream().mapToLong(SupplyAggregate::getTotalQty).sum();
         final double totalBooked = supplyAggregates.stream().mapToDouble(SupplyAggregate::getTotalBooked).sum();
+        final int totalMqc = contract.getTotalMqc();
         return ContractSummary.builder()
                 .carrierId(carrierId)
                 .contractNumber(contract.getContractNumber())
                 .effectiveFrom(contract.getEffectiveFrom())
                 .effectiveUntil(contract.getEffectiveUntil())
-                .totalMqc(contract.getTotalMqc())
+                .totalMqc(totalMqc)
                 .allocatedQty(totalAllocated)
                 .suppliedQty(totalSupplied)
                 .bookedQty(totalBooked)
+                .allocatedPercentage(NumberUtils.divideToPercentage(totalAllocated, totalMqc, 2))
+                .suppliedPercentage(NumberUtils.divideToPercentage(totalSupplied, totalMqc, 2))
+                .bookedPercentage(NumberUtils.divideToPercentage(totalBooked, totalMqc, 2))
                 .build();
     }
 

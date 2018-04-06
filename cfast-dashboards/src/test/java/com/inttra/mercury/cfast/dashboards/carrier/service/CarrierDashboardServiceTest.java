@@ -6,6 +6,7 @@ import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggrKey;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggregate;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
+import com.inttra.mercury.cfast.dashboards.util.NumberUtils;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -25,8 +26,6 @@ import static org.mockito.BDDMockito.given;
 public class CarrierDashboardServiceTest {
     private static final int GLOBAL_PARTICIPANT_ID = 123;
     private static final int CARRIER_ID = 456;
-    private static final String CONTRACT_ID = "RIVIER";
-    private static final String CONTRACT_NUMBER = "BOOT";
     private static final LocalDate NOW = LocalDate.of(2018, 4, 4);
     private static final LocalDate BEFORE = NOW.minusYears(1);
     private static final LocalDate AFTER = NOW.plusYears(1);
@@ -45,11 +44,12 @@ public class CarrierDashboardServiceTest {
     }
 
     @Test
-    public void shouldCreateValidContractSummary() {
+    public void shouldCreateOneContractSummary() {
         //given
-        final LightContract lightContract = createLightContract(100, 120);
-        final SupplyAggregate supplyAggregate1 = createSupplyAggregate(30, 30, 40);
-        final SupplyAggregate supplyAggregate2 = createSupplyAggregate(70, 70, 80);
+        final String contractId = "RIVIER";
+        final LightContract lightContract = createLightContract(contractId, 100, 120);
+        final SupplyAggregate supplyAggregate1 = createSupplyAggregate(contractId, 30, 30, 40);
+        final SupplyAggregate supplyAggregate2 = createSupplyAggregate(contractId, 70, 70, 80);
         given(contractStore.query(eq(new ContractSummaryContractPredicate(CARRIER_ID, NOW, ContractStatus.ACTIVE))))
                 .willReturn(Collections.singletonList(lightContract));
         given(supplyAggregateStore.query(eq(new ContractSummarySupplyAggregatePredicate(GLOBAL_PARTICIPANT_ID, null, CARRIER_ID))))
@@ -61,28 +61,61 @@ public class CarrierDashboardServiceTest {
 
         //then
         assertThat(contractSummaries).containsExactly(
-                createContractSummary(120, 100, 120, 100));
+                createContractSummary(contractId, 120, 100, 120,100)
+        );
     }
 
-    private ContractSummary createContractSummary(long totalMqc, double totalBooked, long totalSupplied, long totalAllocated) {
+    @Test
+    public void shouldCreateTwoContractSummaries() {
+        //given
+        final String contractId1 = "RIVIER";
+        final LightContract lightContract1 = createLightContract(contractId1, 100, 120);
+        final SupplyAggregate supplyAggregate1 = createSupplyAggregate(contractId1, 30, 30, 40);
+        final SupplyAggregate supplyAggregate2 = createSupplyAggregate(contractId1, 70, 70, 80);
+        final String contractId2 = "BOOT";
+        final LightContract lightContract2 = createLightContract(contractId2, 150, 300);
+        final SupplyAggregate supplyAggregate3 = createSupplyAggregate(contractId2, 60, 50, 120);
+        final SupplyAggregate supplyAggregate4 = createSupplyAggregate(contractId2, 30, 30, 50);
+        final SupplyAggregate supplyAggregate5 = createSupplyAggregate(contractId2, 70, 70, 80);
+        given(contractStore.query(eq(new ContractSummaryContractPredicate(CARRIER_ID, NOW, ContractStatus.ACTIVE))))
+                .willReturn(Arrays.asList(lightContract1, lightContract2));
+        given(supplyAggregateStore.query(eq(new ContractSummarySupplyAggregatePredicate(GLOBAL_PARTICIPANT_ID, null, CARRIER_ID))))
+                .willReturn(Arrays.asList(supplyAggregate1, supplyAggregate2, supplyAggregate3, supplyAggregate4, supplyAggregate5));
+
+        //when
+        final List<ContractSummary> contractSummaries = carrierDashboardService.getContractSummaries(
+                GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE, null);
+
+        //then
+        assertThat(contractSummaries).containsExactly(
+                createContractSummary(contractId1, 120, 100, 120, 100),
+                createContractSummary(contractId2, 300, 150, 250, 160)
+        );
+    }
+
+    private ContractSummary createContractSummary(String contractId, long totalMqc, double totalBooked,
+                                                  long totalSupplied, long totalAllocated) {
         return ContractSummary.builder()
                 .carrierId(CARRIER_ID)
-                .contractNumber(CONTRACT_NUMBER)
+                .contractNumber(contractId + "Number")
                 .totalMqc(totalMqc)
                 .bookedQty(totalBooked)
                 .suppliedQty(totalSupplied)
                 .allocatedQty(totalAllocated)
+                .bookedPercentage(NumberUtils.divideToPercentage(totalBooked, totalMqc, 2))
+                .suppliedPercentage(NumberUtils.divideToPercentage(totalSupplied, totalMqc, 2))
+                .allocatedPercentage(NumberUtils.divideToPercentage(totalAllocated, totalMqc, 2))
                 .effectiveFrom(BEFORE)
                 .effectiveUntil(AFTER)
                 .build();
     }
 
-    private LightContract createLightContract(double totalBooked, int totalMqc) {
+    private LightContract createLightContract(String contractId, double totalBooked, int totalMqc) {
         return LightContract.builder()
                 .carrierParticipantId(CARRIER_ID)
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
-                .contractNumber(CONTRACT_NUMBER)
-                .uniqueId(CONTRACT_ID)
+                .contractNumber(contractId + "Number")
+                .uniqueId(contractId)
                 .effectiveFrom(BEFORE)
                 .effectiveUntil(AFTER)
                 .totalBooked(totalBooked)
@@ -90,10 +123,11 @@ public class CarrierDashboardServiceTest {
                 .build();
     }
 
-    private SupplyAggregate createSupplyAggregate(long totalAllocated, double totalBooked, long totalSupplied) {
+    private SupplyAggregate createSupplyAggregate(String contractId, long totalAllocated,
+                                                  double totalBooked, long totalSupplied) {
         final SupplyAggrKey supplyAggrKey = SupplyAggrKey.builder()
                 .carrierId(CARRIER_ID)
-                .contractId(CONTRACT_ID)
+                .contractId(contractId)
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .tradeLane("VISTULA")
                 .build();
