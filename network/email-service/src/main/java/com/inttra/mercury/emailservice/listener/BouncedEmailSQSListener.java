@@ -1,4 +1,4 @@
 package com.inttra.mercury.emailservice.listener;
 
-public class EmailHardBounceSQSListener {
+public class BouncedEmailSQSListener {
 }

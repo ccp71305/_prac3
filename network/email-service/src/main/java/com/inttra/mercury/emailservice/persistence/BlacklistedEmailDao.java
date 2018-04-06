@@ -8,10 +8,10 @@ import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.emailservice.model.BlacklistedEmail;
 
-public class BlacklistEmailDao extends DynamoDBCrudRepository<BlacklistedEmail, DynamoHashKey<String>> {
+public class BlacklistedEmailDao extends DynamoDBCrudRepository<BlacklistedEmail, DynamoHashKey<String>> {
 
     @Inject
-    public BlacklistEmailDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
+    public BlacklistedEmailDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
         super(dynamoDBMapper,
             dynamoDBMapperConfig,
             DynamoRepositoryConfig
