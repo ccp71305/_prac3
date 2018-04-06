@@ -12,8 +12,8 @@ public class Shipment implements Serializable {
     @JsonProperty("id")
     private String id;
 
-    @JsonProperty("billOfLadenNumber")
-    private BigDecimal billOfLadenNumber;
+    @JsonProperty("billOfLadingNumber")
+    private BigDecimal billOfLadingNumber;
 
     @JsonProperty("source")
     private String source;
@@ -44,12 +44,12 @@ public class Shipment implements Serializable {
         this.id = id;
     }
 
-    public BigDecimal getBillOfLadenNumber() {
-        return billOfLadenNumber;
+    public BigDecimal getBillOfLadingNumber() {
+        return billOfLadingNumber;
     }
 
-    public void setBillOfLadenNumber(BigDecimal billOfLadenNumber) {
-        this.billOfLadenNumber = billOfLadenNumber;
+    public void setBillOfLadingNumber(BigDecimal billOfLadingNumber) {
+        this.billOfLadingNumber = billOfLadingNumber;
     }
 
     public String getSource() {
