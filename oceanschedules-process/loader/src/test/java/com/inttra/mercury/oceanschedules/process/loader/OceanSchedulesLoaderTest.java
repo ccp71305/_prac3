@@ -114,7 +114,7 @@ public class OceanSchedulesLoaderTest {
                     throws IOException,
                     JsonParseException,
                     JsonMappingException {
-                throw new JsonParseException(null, "Mocked parse failure");
+                throw new JsonParseException("Mocked parse failure",null);
             }
         };
 
@@ -146,7 +146,7 @@ public class OceanSchedulesLoaderTest {
                     throws IOException,
                     JsonParseException,
                     JsonMappingException {
-                throw new JsonMappingException(null, "Mocked mapping failure");
+                throw new JsonMappingException("Mocked mapping failure");
             }
         };
 

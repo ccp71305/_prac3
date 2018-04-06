@@ -3,7 +3,11 @@ package com.inttra.mercury.oceanschedules.process.loader;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.common.base.Strings;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedules.process.loader.module.OceanSchedulesLoaderModule;
+import com.inttra.mercury.oceanschedules.process.loader.tasks.StagedPortPairProcessor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
@@ -42,6 +46,8 @@ public class OceanSchedulesLoader {
             }
 
             OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig = loadConfigFile(args[0]);
+            final Injector injector = Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
+            startStageProcessor(injector);
 
             log.info("PROCESS COMPLETED SUCCESSFULLY");
 
@@ -50,4 +56,10 @@ public class OceanSchedulesLoader {
             throw e;
         }
     }
+
+    private static void startStageProcessor(final Injector injector) throws Exception {
+        StagedPortPairProcessor processor = injector.getInstance(StagedPortPairProcessor.class);
+        processor.start();
+    }
+
 }
