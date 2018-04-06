@@ -1,6 +1,8 @@
 package com.inttra.mercury.users.resources;
 
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -47,12 +49,14 @@ public class UserResourceTest {
 
     private static EmailValidator emailValidator;
 
+    private static TokenService tokenService;
+
     private static User user;
 
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(UserMapper.class, EntitlementsMapper.class),
+            Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class),
             Collections.emptyList(),
             ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
     );
@@ -63,7 +67,7 @@ public class UserResourceTest {
         oktaUserService = mock(OktaUserService.class);
         emailValidator = new EmailValidator();
 
-        instance = new UserResource(userDao, emailValidator, oktaUserService, databaseRule.getInstance(EntitlementsService.class));
+        instance = new UserResource(userDao, emailValidator, oktaUserService, databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class));
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
