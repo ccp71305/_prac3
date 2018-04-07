@@ -29,6 +29,7 @@ import com.inttra.mercury.booking.dynamodb.CreateTables;
 import com.inttra.mercury.booking.dynamodb.DeleteTables;
 import com.inttra.mercury.booking.elasticsearch.CreateIndex;
 import com.inttra.mercury.booking.elasticsearch.DeleteIndex;
+import com.inttra.mercury.booking.elasticsearch.RebuildIndex;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingModelConverter;
@@ -108,6 +109,7 @@ public class BookingApplication {
             .command(new DeleteTables())
             .command(new CreateIndex())
             .command(new DeleteIndex())
+            .command(new RebuildIndex())
             // .tasks() // Custom Tasks.
             // .bundle(Assets) // Include Asset Bundle
     		.bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))

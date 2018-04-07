@@ -6,7 +6,6 @@ import java.util.Scanner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.amazonaws.services.kinesisfirehose.model.ElasticsearchIndexRotationPeriod;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.ElasticsearchConfig;
 import com.inttra.mercury.module.JestModule;
@@ -37,41 +36,42 @@ public class CreateIndex extends ConfiguredCommand<BookingConfig> {
 
 		JestResult exists = client.execute(new IndicesExists.Builder(ElasticsearchSupport.INDEX_NAME).build());	
 		if (exists.isSucceeded()) {
-			logger.info(String.format("Index %s already exists, exiting", ElasticsearchSupport.INDEX_NAME));
-			return;
+			logger.info(String.format("Index %s already exists", ElasticsearchSupport.INDEX_NAME));
 		}
+		else {
 
-    	String settings = String.format("{\"settings\":{\"number_of_shards\":%d, \"number_of_replicas\":%d}}",
-    			elasticConfig.getNumberOfShards(),
-    			elasticConfig.getNumberOfReplicas());
+			String settings = String.format("{\"settings\":{\"number_of_shards\":%d, \"number_of_replicas\":%d}}",
+					elasticConfig.getNumberOfShards(),
+					elasticConfig.getNumberOfReplicas());
 
-    	JestResult create = client.execute(new io.searchbox.indices.CreateIndex.Builder(ElasticsearchSupport.INDEX_NAME).settings(settings).build());
-    	
-    	if (!create.isSucceeded()) {
-    		throw new Exception(String.format("Unable to create index: %s", create.getErrorMessage()));
-    	}
-    	
-    	do {
-        	// give Elasticsearch a few seconds to process the create request before defining the mapping
-    		int count = 0;
-    		JestResult waitUntilCreated = client.execute(new IndicesExists.Builder(ElasticsearchSupport.INDEX_NAME).build());
-    		if (waitUntilCreated.isSucceeded()) {
-    			break;
-    		}
-    		else {
-    			logger.info(String.format("Waiting for index %s to be created ...", ElasticsearchSupport.INDEX_NAME));
-    			Thread.sleep(3000);
-    			count++;
-    		}
-    		
-    		if (count > 5) {
-    			throw new Exception("Failed to create index after 5 tries");
-    		}
-    		
-    	}
-    	while (true);
+			JestResult create = client.execute(new io.searchbox.indices.CreateIndex.Builder(ElasticsearchSupport.INDEX_NAME).settings(settings).build());
 
-    	logger.info(String.format("Created index %s", ElasticsearchSupport.INDEX_NAME));
+			if (!create.isSucceeded()) {
+				throw new Exception(String.format("Unable to create index: %s", create.getErrorMessage()));
+			}
+
+			do {
+				// give Elasticsearch a few seconds to process the create request before defining the mapping
+				int count = 0;
+				JestResult waitUntilCreated = client.execute(new IndicesExists.Builder(ElasticsearchSupport.INDEX_NAME).build());
+				if (waitUntilCreated.isSucceeded()) {
+					break;
+				}
+				else {
+					logger.info(String.format("Waiting for index %s to be created ...", ElasticsearchSupport.INDEX_NAME));
+					Thread.sleep(3000);
+					count++;
+				}
+
+				if (count > 5) {
+					throw new Exception("Failed to create index after 5 tries");
+				}
+
+			}
+			while (true);
+
+			logger.info(String.format("Created index %s", ElasticsearchSupport.INDEX_NAME));
+		}
 
     	String json;
 		try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("elasticsearch/mapping.json"); 
