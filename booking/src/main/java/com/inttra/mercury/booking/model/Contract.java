@@ -1,17 +1,17 @@
 package com.inttra.mercury.booking.model;
 
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import org.apache.http.MethodNotSupportedException;
 
 
 public interface Contract {
@@ -61,15 +61,46 @@ public interface Contract {
     @JsonIgnore
     public List<Location> getTransactionLocations();
 
-    @JsonIgnore
-    public List<TransactionReference> calcTransactionReferences();
+    /**
+     * If this message expresses transaction references, return them. Otherwise
+     * return an empty list.
+     */
+    public default List<TransactionReference> calcTransactionReferences() {
+    	return Collections.emptyList();
+    }
 
-    @JsonIgnore
-    public List<TransportLeg> calcTrasnportLegs();
+    /**
+     * If this message expresses a transport plan, return it. Otherwise
+     * return an empty list.
+     */
+    public default List<TransportLeg> calcTrasnportLegs() {
+    	return Collections.emptyList();
+    }
 
     @JsonIgnore
     public List<CargoLine> getCargoLines();
 
-    @JsonIgnore
-    List<Equipment> getEquipments() throws MethodNotSupportedException;
+    /**
+     * If this message expresses any Equipment, return it. Otherwise
+     * return an empty list.
+     */
+    public default List<Equipment> calcEquipment() {
+    	return Collections.emptyList();
+    }
+    
+    /**
+     * If this message expresses a SI (documentation) due date, return it.
+     * Otherwise return null.
+     */
+    public default Date calcSiDueDate() {
+    	return null;
+    }
+    
+    /**
+     * If this message expresses a VGM cutoff date, return it.
+     * Otherwise return null.
+     */
+    public default Date calcVgmCutoffDate() {
+    	return null;
+    }
 }

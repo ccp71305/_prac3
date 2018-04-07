@@ -14,11 +14,9 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
-import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCEquipment;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCLeg;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCPendingReasonType;
-import com.inttra.mercury.booking.inbound.confirmation.types.BCSplitReason;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.Contract;
@@ -26,7 +24,6 @@ import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -222,7 +219,7 @@ public class ConfirmPendingMessage implements Contract {
         return bookingState;
     }
 
-    private void addEquipment(Equipment equipment) {
+    public void addEquipment(Equipment equipment) {
         if (this.equipments == null) {
             this.equipments = new ArrayList<>();
         }
@@ -327,12 +324,15 @@ public class ConfirmPendingMessage implements Contract {
     	.collect(Collectors.toList());
     }
 
-    @DynamoDBIgnore
-    @JsonIgnore
     @Override
-    public List<Equipment> getEquipments(){
+    public List<Equipment> calcEquipment(){
         return new ArrayList<>(Optional.ofNullable(this.equipments)
                 .orElse(Collections.emptyList()));
+    }
+    
+    @Override
+    public Date calcSiDueDate() {
+    	return siDueDate;
     }
     
 }

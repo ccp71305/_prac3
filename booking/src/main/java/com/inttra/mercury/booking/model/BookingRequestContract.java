@@ -311,13 +311,15 @@ public class BookingRequestContract implements Contract {
         return null;
     }
     
+    @Override
     public List<TransactionReference> calcTransactionReferences() {
     	return Optional.ofNullable(references)
     			.orElse(Collections.emptyList())
     			.stream()
     			.collect(Collectors.toList());
     }
-    
+
+    @Override
     public List<TransportLeg> calcTrasnportLegs() {
     	return Optional.ofNullable(transportLegs)
     	.orElse(Collections.emptyList())
@@ -325,10 +327,8 @@ public class BookingRequestContract implements Contract {
     	.collect(Collectors.toList());
     }
 
-    @DynamoDBIgnore
-    @JsonIgnore
     @Override
-    public List<Equipment> getEquipments(){
+    public List<Equipment> calcEquipment(){
         return new ArrayList<>(Optional.ofNullable(this.equipments)
                 .orElse(Collections.emptyList()));
     }

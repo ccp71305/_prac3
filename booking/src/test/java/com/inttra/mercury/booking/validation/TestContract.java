@@ -1,20 +1,17 @@
 package com.inttra.mercury.booking.validation;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.util.Collections;
+import java.util.List;
+
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.Party;
-import lombok.Data;
 
-import java.util.Collections;
-import java.util.List;
+import lombok.Data;
 
 @Data
 public class TestContract implements Contract {
@@ -60,22 +57,8 @@ public class TestContract implements Contract {
     }
     
     @Override
-    public List<TransactionReference> calcTransactionReferences() {
-    	return Collections.emptyList();
-    }
-    
-    @Override
-    public List<TransportLeg> calcTrasnportLegs() {
-        return Collections.emptyList();
-    }
-
-    @Override
     public List<CargoLine> getCargoLines()  {
         return Collections.emptyList();
     }
 
-    @Override
-    public List<Equipment> getEquipments()  {
-        return Collections.emptyList();
-    }
 }

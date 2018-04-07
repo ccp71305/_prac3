@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.inject.Inject;
-import org.apache.http.MethodNotSupportedException;
 
 public class PartyEnrichment {
 
@@ -47,26 +46,20 @@ public class PartyEnrichment {
     }
 
     public void enrichHaulageParties(
-            Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId) throws MethodNotSupportedException {
-        try {
-
-            contract.getEquipments().forEach(equipment -> {
-                        if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
-                            equipment.getHaulage().getPoints().forEach(haulagePoint -> {
-                                        if (haulagePoint.getHaulageParty() != null) {
-                                            haulagePoint.setHaulageParty(
-                                                enrichParty(
-                                                    haulagePoint.getHaulageParty(),
-                                                    enrichedAttributes,
-                                                    ownerNetworkParticipantId));
-                                        }
-                                    });
-                        }
-                    });
-
-        } catch (MethodNotSupportedException exception) {
-            //expected in case on Cancel and decline as no equipment exists. no need to handle
-        }
+    		Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId) {
+    	contract.calcEquipment().forEach(equipment -> {
+    		if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
+    			equipment.getHaulage().getPoints().forEach(haulagePoint -> {
+    				if (haulagePoint.getHaulageParty() != null) {
+    					haulagePoint.setHaulageParty(
+    							enrichParty(
+    									haulagePoint.getHaulageParty(),
+    									enrichedAttributes,
+    									ownerNetworkParticipantId));
+    				}
+    			});
+    		}
+    	});
     }
 
     private TransactionParty enrichParty(
