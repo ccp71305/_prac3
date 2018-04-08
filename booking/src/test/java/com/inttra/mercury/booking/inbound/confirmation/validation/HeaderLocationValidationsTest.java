@@ -49,8 +49,22 @@ public class HeaderLocationValidationsTest {
         Assert.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215020)).collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
+    }
+
+    @Test
+    public void validUNLOC() throws Exception {
+        String locationIdentifier = "111111";
+        Location pcTransactionLocation = Location.builder()
+                .locationType(LocationType.FirstForeignPortOfAcceptance)
+                .identifierType(LocationIdentifierType.UNLOC)
+                .identifierValue(locationIdentifier)
+                .build();
+        List<Location> pcTransactionLocations = new ArrayList<>();
+        pcTransactionLocations.add(pcTransactionLocation);
+        confirmPendingMessage.setBookingState(BookingState.PENDING);
+        confirmPendingMessage.setTransactionLocations(pcTransactionLocations);
         validationContext = bookingServiceTest.getContext(BookingState.PENDING,LocationType.FirstForeignPortOfAcceptance,802441,locationIdentifier,null,null);
-        errors =
+        List<ValidationError> errors =
                 validations.executeHeaderLocationRules(confirmPendingMessage,validationContext);
         Assert.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215020)).collect(Collectors.toList());
@@ -75,8 +89,22 @@ public class HeaderLocationValidationsTest {
         Assert.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_224075)).collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
+    }
+
+    @Test
+    public void validAlias() throws Exception {
+        String locationIdentifier = "111111";
+        Location pcTransactionLocation = Location.builder()
+                .locationType(LocationType.FirstForeignPortOfAcceptance)
+                .identifierType(LocationIdentifierType.PartnerAlias)
+                .identifierValue(locationIdentifier)
+                .build();
+        List<Location> pcTransactionLocations = new ArrayList<>();
+        pcTransactionLocations.add(pcTransactionLocation);
+        confirmPendingMessage.setBookingState(BookingState.PENDING);
+        confirmPendingMessage.setTransactionLocations(pcTransactionLocations);
         validationContext = bookingServiceTest.getContext(BookingState.PENDING,LocationType.FirstForeignPortOfAcceptance,802441,locationIdentifier,null,null);
-        errors =
+        List<ValidationError> errors =
                 validations.executeHeaderLocationRules(confirmPendingMessage,validationContext);
         Assert.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_224075)).collect(Collectors.toList());
@@ -99,14 +127,31 @@ public class HeaderLocationValidationsTest {
         confirmPendingMessage.setTransactionLocations(pcTransactionLocations);
         validationContext = bookingServiceTest.getContext(BookingState.PENDING,LocationType.FirstForeignPortOfAcceptance,null,locationIdentifier,null,null);
         List<ValidationError> errors =
-                validations.executeHeaderLocationRules(confirmPendingMessage,validationContext);
+                validations.executeHeaderLocationRules(confirmPendingMessage,validationContext)
+                        .stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215023)).collect(Collectors.toList());
         Assert.assertNotNull(errors);
-        List<ValidationError> errors2 = errors.stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215023)).collect(Collectors.toList());
-        Assert.assertEquals(errors2.size(), 1);
-        validationContext = bookingServiceTest.getContext(BookingState.PENDING,LocationType.FirstForeignPortOfAcceptance,802441,locationIdentifier,18,"ADO");
-        errors = validations.executeHeaderLocationRules(confirmPendingMessage,validationContext);
+        Assert.assertEquals(errors.size(), 1);
+    }
+
+    @Test
+    public void validCountry() throws Exception {
+        String locationIdentifier = "111111";
+        Location pcTransactionLocation = Location.builder()
+                .locationType(LocationType.FirstForeignPortOfAcceptance)
+                .identifierType(LocationIdentifierType.UNLOC)
+                .identifierValue(locationIdentifier)
+                .build();
+        Country country = Country.builder().countryCodeType("ISO").countryCodeValue("ADO").build();
+        List<Location> pcTransactionLocations = new ArrayList<>();
+        pcTransactionLocation.setCountry(country);
+        pcTransactionLocations.add(pcTransactionLocation);
+        confirmPendingMessage.setBookingState(BookingState.PENDING);
+        confirmPendingMessage.setTransactionLocations(pcTransactionLocations);
+        validationContext = bookingServiceTest.getContext(BookingState.PENDING,LocationType.FirstForeignPortOfAcceptance,
+                802441,locationIdentifier,18,"ADO");
+        List<ValidationError> errors = validations.executeHeaderLocationRules(confirmPendingMessage,validationContext)
+                .stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215023)).collect(Collectors.toList());
         Assert.assertNotNull(errors);
-        errors2 = errors.stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215023)).collect(Collectors.toList());
-        Assert.assertEquals(errors2.size(), 0);
+        Assert.assertEquals(errors.size(), 0);
     }
 }

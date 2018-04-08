@@ -23,6 +23,12 @@ public class HeaderLocationValidations {
     static final String ERROR_224075 = "224075";
     static final String ERROR_215023 = "215023";
     private static final MessageSupport messages = new MessageSupport("LocationValidations");
+    private static final Set<LocationType> validSet =
+            new HashSet<LocationType>
+                    (Arrays.asList(LocationType.FirstForeignPortOfAcceptance,
+                            LocationType.FinalPortForAMSDocumentation,
+                            LocationType.FirstUSPort,
+                            LocationType.LastNonUSPort));
 
     public List<ValidationError> executeHeaderLocationRules(Contract confirmPendingMessage, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
@@ -37,13 +43,6 @@ public class HeaderLocationValidations {
         return errors;
     }
     private void validateResolvedLocationIdentifiers(Contract confirmPendingMessage, List<ValidationError> errors, ValidationContext context) {
-        Set<LocationType> validSet =
-                new HashSet<LocationType>
-                        (Arrays.asList(LocationType.FirstForeignPortOfAcceptance,
-                                LocationType.FinalPortForAMSDocumentation,
-                                LocationType.FirstUSPort,
-                                LocationType.LastNonUSPort));
-
         for (Location location : confirmPendingMessage.getTransactionLocations()) {
             if (validSet.contains(location.getLocationType())) {
                 if (!Strings.isNullOrEmpty(location.getIdentifierValue()) && !location.isResolvedLocation(location, context)) {
