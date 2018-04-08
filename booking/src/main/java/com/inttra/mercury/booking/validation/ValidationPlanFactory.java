@@ -18,7 +18,6 @@ import javax.inject.Singleton;
 
 
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.confirmation.validation.ConfirmPendingHeaderLocationValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -37,9 +36,9 @@ public class ValidationPlanFactory {
 
 	private PartyValidations partyValidations;
 
-	private HeaderLocationValidations headerLocationValidations;
+	private com.inttra.mercury.booking.validation.HeaderLocationValidations headerLocationValidations;
 
-	private ConfirmPendingHeaderLocationValidations confirmPendingHeaderLocationValidations;
+	private com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations confirmPendingHeaderLocationValidations;
 
 	private OptionalValidations optionalValidations;
 
@@ -54,8 +53,8 @@ public class ValidationPlanFactory {
 			CarrierValidations carrierValidations,
 			BookerValidations bookerValidations,
 			PartyValidations partyValidations,
-			HeaderLocationValidations headerLocationValidations,
-			ConfirmPendingHeaderLocationValidations confirmPendingHeaderLocationValidations,
+			com.inttra.mercury.booking.validation.HeaderLocationValidations headerLocationValidations,
+			com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations confirmPendingHeaderLocationValidations,
 			OptionalValidations optionalValidations,
 			CarrierRuleDao carrierRuleDao,
 			RequestLegValidations requestLegValidations) {

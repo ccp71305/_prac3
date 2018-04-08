@@ -18,7 +18,7 @@ import java.util.Set;
 
 
 @NoArgsConstructor
-public class ConfirmPendingHeaderLocationValidations {
+public class HeaderLocationValidations {
     static final String ERROR_215020 = "215020";
     static final String ERROR_224075 = "224075";
     static final String ERROR_215023 = "215023";
