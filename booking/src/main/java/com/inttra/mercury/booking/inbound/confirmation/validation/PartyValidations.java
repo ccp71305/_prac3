@@ -15,6 +15,7 @@ import java.util.Set;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.BookingOffice;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Consignee;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.ContractParty;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FirstAdditionalNotifyParty;
@@ -42,8 +43,9 @@ public class PartyValidations {
                     FirstAdditionalNotifyParty,
                     SecondAdditionalNotifyParty));
 
-    private static final Set<PartyRole> validSet_ERROR_224102 = new HashSet<>
-            (Arrays.asList(Booker,
+    private static final Set<PartyRole> validSet_ERROR_224102_AND_ERROR_215067 = new HashSet<>
+            (Arrays.asList(Carrier,
+                    Booker,
                     Consignee,
                     Shipper,
                     ContractParty,
@@ -63,7 +65,7 @@ public class PartyValidations {
         if (validSet_ERROR_215066.contains(transactionParty.getPartyRole())) {
             checkPartyIdentifierExists(transactionParty, errors);
         }
-        if (validSet_ERROR_224102.contains(transactionParty.getPartyRole())) {
+        if (validSet_ERROR_224102_AND_ERROR_215067.contains(transactionParty.getPartyRole())) {
             partyAliasResolution(transactionParty, errors);
         }
         return errors;
@@ -85,7 +87,16 @@ public class PartyValidations {
     }
 
     private void partyAliasResolution(TransactionParty transactionParty, List<ValidationError> errors) {
-        if (StringUtils.isNotBlank(transactionParty.getPartyAlias())) {
+
+        if (StringUtils.isNotBlank(transactionParty.getPartyId())) {
+            errors.add(ValidationError.builder(messages, ERROR_215067)
+                    .partyRole(transactionParty.getPartyRole().getDescription())
+                    .partyId(transactionParty.getPartyId())
+                    .build());
+        }
+
+        if (StringUtils.isNotBlank(transactionParty.getPartyAlias())
+                && transactionParty.getPartyRole() != Carrier) {
             errors.add(ValidationError.builder(messages, ERROR_224102)
                     .partyRole(transactionParty.getPartyRole().getDescription())
                     .partyAlias(transactionParty.getPartyAlias())
