@@ -175,15 +175,11 @@ public class DeclineMessage implements Contract {
   }
 
   @Override
-  @JsonIgnore
-  @DynamoDBIgnore
   public List<TransactionReference> calcTransactionReferences() {
     return Collections.emptyList();
   }
 
   @Override
-  @JsonIgnore
-  @DynamoDBIgnore
   public List<TransportLeg> calcTrasnportLegs() {
     return Collections.emptyList();
   }
@@ -193,10 +189,4 @@ public class DeclineMessage implements Contract {
   @DynamoDBIgnore
   public List<CargoLine> getCargoLines() { return Collections.emptyList(); }
 
-  @DynamoDBIgnore
-  @JsonIgnore
-  @Override
-  public List<Equipment> getEquipments() throws MethodNotSupportedException {
-       throw new MethodNotSupportedException("Equipment Not Supported");
-  }
 }

@@ -12,7 +12,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.MethodNotSupportedException;
 
 @Slf4j
 public class EquipmentEnrichment {
@@ -26,16 +25,10 @@ public class EquipmentEnrichment {
     }
 
     public void enrichEquipments(Contract contract, boolean convertContainerCodes) {
-        // This is because contract.getEquipments() will throw MethodNotSupported Exception
-        // for Cancel & decline messages.
-        if (!excludedStateList.contains(contract.getBookingStateValue())) {
-            try {
-                contract.getEquipments().forEach(equipment ->
-                    enrichEquipment(equipment, convertContainerCodes));
-            } catch (MethodNotSupportedException e) {
-                log.error("Equipment Enrichment is not supported for the State : {}",contract.getBookingStateValue());
-            }
-        }
+    	if (!excludedStateList.contains(contract.getBookingStateValue())) {
+    		contract.calcEquipment().forEach(equipment ->
+    		enrichEquipment(equipment, convertContainerCodes));
+    	}
     }
 
     private void enrichEquipment(Equipment equipment, boolean convertContainerCodes) {
