@@ -7,6 +7,7 @@ phases:
       - chown -R dummy:dummy /codebuild/output
       - chown -R dummy:dummy /app
       - chown -R dummy:dummy /home/dummy
+      - cp -R $HOME/* /home/dummy
       - printenv | egrep 'AWS|CODEBUILD|JAVA|M2' > /home/dummy/.bash_profile
       - find /home/dummy
       - sudo -u dummy printenv
