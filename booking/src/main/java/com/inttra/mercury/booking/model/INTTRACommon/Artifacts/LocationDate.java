@@ -27,7 +27,7 @@ public class LocationDate extends Date {
     }
 
     public LocationDate(LocationDateType type, LocalDateTime localDateTime) {
-    	super(DateFormat.CCYYMMDDHHMMSS.toString(localDateTime), DateFormat.CCYYMMDDHHMMSS);
+    	super(localDateTime);
     	this.type = type;
     }
     
