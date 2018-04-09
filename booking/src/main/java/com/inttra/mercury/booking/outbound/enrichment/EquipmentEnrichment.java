@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import java.util.Arrays;
@@ -45,10 +46,13 @@ public class EquipmentEnrichment {
     }
 
     private void convertContainerCode(Equipment equipment) {
-        if (!Strings.isNullOrEmpty(equipment.getIdentifierValue())) {
-            Optional<ContainerType> containerType = referenceDataService.getContainerGroupType(equipment.getIdentifierValue());
+        if (equipment.getEquipmentSizeCode() != null
+            && EquipmentSizeCodeType.ISO.equals(equipment.getEquipmentSizeCode().getSizeCodeType())
+            && !Strings.isNullOrEmpty(equipment.getEquipmentSizeCode().getSizeCodeValue())) {
+            Optional<ContainerType> containerType = referenceDataService.getContainerGroupType(
+                    equipment.getEquipmentSizeCode().getSizeCodeValue());
             containerType.ifPresent(contnerType -> {
-                    equipment.setIdentifierValue(contnerType.getGroupCode());
+                    equipment.getEquipmentSizeCode().setSizeCodeValue(contnerType.getGroupCode());
                 });
         }
     }
