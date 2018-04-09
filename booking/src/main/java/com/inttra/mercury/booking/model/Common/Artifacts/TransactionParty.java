@@ -61,6 +61,11 @@ public class TransactionParty implements Party{
 
     @Min(0)
     private String partyResolvedAlias;
+    
+    public TransactionParty(PartyRole partyRole, String partyName) {
+    	this.partyRole = partyRole.toString();
+    	this.partyName = partyName;
+    }
 
     @JsonIgnore
     public void addRequestedDocument(Document document) {
