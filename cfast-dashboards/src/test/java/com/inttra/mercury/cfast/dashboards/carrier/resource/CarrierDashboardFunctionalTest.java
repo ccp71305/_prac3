@@ -66,6 +66,7 @@ public class CarrierDashboardFunctionalTest {
 
     public static final int GLOBAL_PARTICIPANT_ID = 123;
     public static final String TABLE_NAME_PREFIX = "";
+    public static final int COMPANY_ID = 808080;
 
     private AmazonDynamoDBLocal amazonDynamoDBLocal = createEmbeddedDynamoDB();
 
@@ -92,6 +93,7 @@ public class CarrierDashboardFunctionalTest {
 
     @Before
     public void setUp() {
+        given(networkParticipantServiceClientMock.getGlobalParticipantId(COMPANY_ID)).willReturn(GLOBAL_PARTICIPANT_ID);
         streamingStarter = injector.getInstance(StreamingStarter.class);
     }
 
@@ -159,7 +161,7 @@ public class CarrierDashboardFunctionalTest {
         user.setLoginName("test@inttra.com");
         user.setFirstName("Somename");
         user.setSurName("Somelastname");
-        user.setCompanyId(123);
+        user.setCompanyId(COMPANY_ID);
         user.setNetworkParticipantId(GLOBAL_PARTICIPANT_ID);
         return user;
     }
