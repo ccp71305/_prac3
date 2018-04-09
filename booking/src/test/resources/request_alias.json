@@ -520,7 +520,7 @@
     "identifierValue": "20A0",
     "equipmentSizeCode": {
       "sizeCodeType": "ISO",
-      "sizeCodeValue": 48.27498031219501,
+      "sizeCodeValue": "20A0",
       "sizeCodeDescription": "SIZECODEDESCRIPTION_QobDG6"
     },
     "supplierType": "ShipperSupplied",
@@ -676,7 +676,7 @@
     "identifierValue": "20B0",
     "equipmentSizeCode": {
       "sizeCodeType": "ISO",
-      "sizeCodeValue": 239.72808202668494,
+      "sizeCodeValue": "20A0",
       "sizeCodeDescription": "SIZECODEDESCRIPTION_1ldOaX"
     },
     "supplierType": "CarrierSupplied",

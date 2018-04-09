@@ -11,9 +11,11 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -56,7 +58,7 @@ public class OutboundServiceTest {
     private BookingRequestContract bookingRequestContract;
     private NetworkParticipantServiceImpl networkParticipantService;
     ReferenceDataService referenceDataService;
-    String equipmentIdentifierValue;
+    String equipmentSizeCodeValue;
     String equipmentGroupCodeValue;
 
     @BeforeTest
@@ -86,7 +88,9 @@ public class OutboundServiceTest {
             .getTransactionLocations()
             .add(OutboundSupport.getLocation(locationId, LocationType.PlaceOfDelivery));
         Equipment equipment = new Equipment();
-        equipment.setIdentifierValue(equipmentIdentifierValue);
+        equipment.setEquipmentSizeCode(EquipmentSizeCode.builder()
+            .sizeCodeType(EquipmentSizeCodeType.ISO.toString())
+            .sizeCodeValue(equipmentSizeCodeValue).build());
         equipment.setHaulage(EquipmentHaulage.builder().build());
         bookingRequestContract.setEquipments(Arrays.asList(equipment));
 
@@ -107,7 +111,7 @@ public class OutboundServiceTest {
         carrierNetworkParticipant.setInttraCompanyId(carrierID);
         carrierNetworkParticipant.setId(carrierNetworkId);
 
-        equipmentIdentifierValue = TestSupport.genRandomString("TYPECODE_");
+        equipmentSizeCodeValue = TestSupport.genRandomString("TYPECODE_");
         equipmentGroupCodeValue = TestSupport.genRandomString("GROUP_CODE");
 
         GeographyService geographyService = Mockito.mock(GeographyService.class);
@@ -130,11 +134,11 @@ public class OutboundServiceTest {
             .thenReturn(Optional.ofNullable(OutboundSupport.getTestAlias()));
 
         ContainerType containerType = ContainerType.builder()
-            .typeCode(equipmentIdentifierValue)
+            .typeCode(equipmentSizeCodeValue)
             .groupCode(equipmentGroupCodeValue)
             .build();
         referenceDataService = Mockito.mock(ReferenceDataService.class);
-        Mockito.when(referenceDataService.getContainerGroupType(equipmentIdentifierValue))
+        Mockito.when(referenceDataService.getContainerGroupType(equipmentSizeCodeValue))
             .thenReturn(Optional.ofNullable(containerType));
 
         PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService);
