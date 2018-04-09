@@ -11,6 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class ContractSummaryContractPredicateTest {
     private static final LocalDate NOW = LocalDate.of(2018, 4, 4);
     private static final int CARRIER_ID = 123;
+    private static final int GLOBAL_PARTICIPANT_ID = 119;
 
     @Test
     public void shouldTestPositiveForMatchingCarrierId() {
@@ -18,7 +19,7 @@ public class ContractSummaryContractPredicateTest {
         final LightContract lightContract =
                 createLightContract(CARRIER_ID, NOW.minusYears(1), NOW.plusYears(1));
         final ContractSummaryContractPredicate predicate =
-                new ContractSummaryContractPredicate(CARRIER_ID, NOW, ContractStatus.ACTIVE);
+                new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE);
 
         //when
         final boolean test = predicate.test(lightContract);
@@ -33,7 +34,7 @@ public class ContractSummaryContractPredicateTest {
         final LightContract lightContract =
                 createLightContract(CARRIER_ID + 1, NOW.minusYears(1), NOW.plusYears(1));
         final ContractSummaryContractPredicate predicate =
-                new ContractSummaryContractPredicate(CARRIER_ID, NOW, ContractStatus.ACTIVE);
+                new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE);
 
         //when
         final boolean test = predicate.test(lightContract);
@@ -48,7 +49,7 @@ public class ContractSummaryContractPredicateTest {
         final LightContract lightContract =
                 createLightContract(CARRIER_ID, NOW.minusYears(1), NOW.plusYears(1));
         final ContractSummaryContractPredicate predicate =
-                new ContractSummaryContractPredicate(CARRIER_ID, NOW, ContractStatus.ACTIVE);
+                new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE);
 
         //when
         final boolean test = predicate.test(lightContract);
@@ -63,7 +64,7 @@ public class ContractSummaryContractPredicateTest {
         final LightContract lightContract =
                 createLightContract(CARRIER_ID, NOW.plusYears(1), NOW.plusYears(2));
         final ContractSummaryContractPredicate predicate =
-                new ContractSummaryContractPredicate(CARRIER_ID, NOW, ContractStatus.ACTIVE);
+                new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE);
 
         //when
         final boolean test = predicate.test(lightContract);
@@ -78,7 +79,7 @@ public class ContractSummaryContractPredicateTest {
         final LightContract lightContract =
                 createLightContract(CARRIER_ID, NOW.plusYears(1), NOW.plusYears(2));
         final ContractSummaryContractPredicate predicate =
-                new ContractSummaryContractPredicate(CARRIER_ID, NOW, ContractStatus.FUTURE);
+                new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.FUTURE);
 
         //when
         final boolean test = predicate.test(lightContract);
@@ -93,7 +94,7 @@ public class ContractSummaryContractPredicateTest {
         final LightContract lightContract =
                 createLightContract(CARRIER_ID, NOW.minusYears(2), NOW.minusYears(1));
         final ContractSummaryContractPredicate predicate =
-                new ContractSummaryContractPredicate(CARRIER_ID, NOW, ContractStatus.FUTURE);
+                new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.FUTURE);
 
         //when
         final boolean test = predicate.test(lightContract);
@@ -104,8 +105,8 @@ public class ContractSummaryContractPredicateTest {
 
     private LightContract createLightContract(int carrierId, LocalDate effectiveFrom, LocalDate effectiveUntil) {
         return LightContract.builder()
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .carrierParticipantId(carrierId)
-                .globalParticipantId(456)
                 .contractNumber("SUP")
                 .effectiveFrom(effectiveFrom)
                 .effectiveUntil(effectiveUntil)

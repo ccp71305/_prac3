@@ -50,7 +50,7 @@ public class CarrierDashboardServiceTest {
         final LightContract lightContract = createLightContract(contractId, 100, 120);
         final SupplyAggregate supplyAggregate1 = createSupplyAggregate(contractId, 30, 30, 40);
         final SupplyAggregate supplyAggregate2 = createSupplyAggregate(contractId, 70, 70, 80);
-        given(contractStore.query(eq(new ContractSummaryContractPredicate(CARRIER_ID, NOW, ContractStatus.ACTIVE))))
+        given(contractStore.query(eq(new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE))))
                 .willReturn(Collections.singletonList(lightContract));
         given(supplyAggregateStore.query(eq(new ContractSummarySupplyAggregatePredicate(GLOBAL_PARTICIPANT_ID, null, CARRIER_ID))))
                 .willReturn(Arrays.asList(supplyAggregate1, supplyAggregate2));
@@ -77,7 +77,7 @@ public class CarrierDashboardServiceTest {
         final SupplyAggregate supplyAggregate3 = createSupplyAggregate(contractId2, 60, 50, 120);
         final SupplyAggregate supplyAggregate4 = createSupplyAggregate(contractId2, 30, 30, 50);
         final SupplyAggregate supplyAggregate5 = createSupplyAggregate(contractId2, 70, 70, 80);
-        given(contractStore.query(eq(new ContractSummaryContractPredicate(CARRIER_ID, NOW, ContractStatus.ACTIVE))))
+        given(contractStore.query(eq(new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE))))
                 .willReturn(Arrays.asList(lightContract1, lightContract2));
         given(supplyAggregateStore.query(eq(new ContractSummarySupplyAggregatePredicate(GLOBAL_PARTICIPANT_ID, null, CARRIER_ID))))
                 .willReturn(Arrays.asList(supplyAggregate1, supplyAggregate2, supplyAggregate3, supplyAggregate4, supplyAggregate5));

@@ -38,7 +38,7 @@ public class CarrierDashboardService {
 
     public List<ContractSummary> getContractSummaries(int globalParticipantId, int carrierId, LocalDate date, ContractStatus contractStatus, String tradeLane) {
         List<LightContract> contracts = contractStore
-                .query(new ContractSummaryContractPredicate(carrierId, date, contractStatus));
+                .query(new ContractSummaryContractPredicate(globalParticipantId, carrierId, date, contractStatus));
 
         List<SupplyAggregate> supplyAggregates = supplyAggregateStore
                 .query(new ContractSummarySupplyAggregatePredicate(globalParticipantId, tradeLane, carrierId));
@@ -77,7 +77,8 @@ public class CarrierDashboardService {
 
     public List<CarrierSummary> getCarrierSummaries(int globalParticipantId, LocalDate date, ContractStatus contractStatus, String tradeLane) {
         List<LightContract> contracts = contractStore.query(contract ->
-                contractStatus == ContractStatus.ACTIVE ? contract.isActive(date) : contract.isFuture(date));
+                globalParticipantId == contract.getGlobalParticipantId() &&
+                        contractStatus == ContractStatus.ACTIVE ? contract.isActive(date) : contract.isFuture(date));
 
         Map<Integer, List<LightContract>> carrierIdToContracts = contracts.stream()
                 .collect(Collectors.groupingBy(LightContract::getCarrierParticipantId));

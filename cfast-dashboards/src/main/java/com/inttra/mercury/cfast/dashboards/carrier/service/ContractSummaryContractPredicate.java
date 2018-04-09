@@ -9,11 +9,13 @@ import java.util.function.Predicate;
 
 @EqualsAndHashCode
 public class ContractSummaryContractPredicate implements Predicate<LightContract> {
+    private final int globalParticipantId;
     private final int carrierId;
     private final LocalDate date;
     private final ContractStatus contractStatus;
 
-    public ContractSummaryContractPredicate(int carrierId, LocalDate date, ContractStatus contractStatus) {
+    public ContractSummaryContractPredicate(int globalParticipantId, int carrierId, LocalDate date, ContractStatus contractStatus) {
+        this.globalParticipantId = globalParticipantId;
         this.carrierId = carrierId;
         this.date = date;
         this.contractStatus = contractStatus;
@@ -21,7 +23,8 @@ public class ContractSummaryContractPredicate implements Predicate<LightContract
 
     @Override
     public boolean test(LightContract lightContract) {
-        return (contractStatus == ContractStatus.ACTIVE ? lightContract.isActive(date) : lightContract.isFuture(date))
+        return globalParticipantId == lightContract.getGlobalParticipantId()
+                && (contractStatus == ContractStatus.ACTIVE ? lightContract.isActive(date) : lightContract.isFuture(date))
                 && lightContract.getCarrierParticipantId() == carrierId;
     }
 }
