@@ -17,4 +17,8 @@ public class SecurityResources {
 
     private String userPrincipalUri;
 
+    private String resetPasswordUri;
+
+    private String resetPasswordLinkExpiryDays;
+
 }

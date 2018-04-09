@@ -40,7 +40,7 @@ public class AuthenticationFilterTest {
         this.applicationConfiguration = mock(ApplicationConfiguration.class);
         this.ptuiAuthenticator = mock(PtuiAuthenticator.class);
 
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri"));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "uri", "7"));
         this.authenticationFilter = new AuthenticationFilter(mercuryAuthorizer, oAuthProvider, ptuiAuthenticator);
 
         this.mockedRequest = mock(ContainerRequest.class);
@@ -56,7 +56,7 @@ public class AuthenticationFilterTest {
 
     @Test
     public void testFilterNoToken() throws Exception {
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri"));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "uri", "7"));
         when(mockedRequest.getHeaderString("Authorization")).thenReturn("Bearer ");
         when(mockedRequest.getMethod()).thenReturn("GET");
 
@@ -74,7 +74,7 @@ public class AuthenticationFilterTest {
         Token token = Token.builder().accessToken("ksadhjfvbladsflsdbf").clientId("2").grantType("client_credentials").tokenExpiryType("InactivityTimeout").tokenTtl( 3600)
               .tokenGeneratedUtc(new Date()).tokenLastAccessUtc(new Date()).build();
 
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri"));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "uri", "7"));
         when(oAuthProvider.validateToken("Bearer TestToken", "oceanschedules")).thenReturn(token);
         authenticationFilter.filter(mockedRequest);
     }

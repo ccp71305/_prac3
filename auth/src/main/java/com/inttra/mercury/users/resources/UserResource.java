@@ -7,11 +7,14 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
+import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
+import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
@@ -50,14 +53,24 @@ public class UserResource {
     private final OktaUserService oktaUserService;
     private final EntitlementsService entitlementsService;
     private final TokenService tokenService;
+    private final EmailSender emailSender;
+    private final String resetPasswordLink;
+    private final String resetPasswordLinkExpiryDays;
+    private final String senderEmailAddress;
 
     @Inject
-    public UserResource(UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService, EntitlementsService entitlementsService, TokenService tokenService) {
+    public UserResource(ApplicationConfiguration applicationConfiguration,
+                        UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService,
+                        EntitlementsService entitlementsService, TokenService tokenService, EmailSender emailSender) {
         this.persistenceLayer = persistenceLayer;
         this.emailValidator = emailValidator;
         this.oktaUserService = oktaUserService;
         this.entitlementsService = entitlementsService;
         this.tokenService = tokenService;
+        this.emailSender = emailSender;
+        this.resetPasswordLink = applicationConfiguration.getSecurityResources().getResetPasswordUri();
+        this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
+        this.senderEmailAddress = applicationConfiguration.getMailConfig().getSenderEmailAddress();
     }
 
     @GET
@@ -104,11 +117,24 @@ public class UserResource {
 
     @POST
     @Timed
-    @Path("/{login}/resetpassword")
-    public void resetPassword(@PathParam("login") String loginName){
-        oktaUserService.resetPassword(loginName);
+    @Path("/resetpassword")
+    public void resetPassword(User user){
+        String loginName = user.getLoginName();
+        if (Strings.isNullOrEmpty(loginName)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        int resetTokenTTL = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
+
+        User oktaUser = oktaUserService.getUser(loginName);
+        Token token = tokenService.generateOneTimeToken(getUser(loginName), resetTokenTTL);
+        String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken();
+        emailSender.sendResetPwdEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(),
+                oktaUser.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
+                senderEmailAddress);
     }
 
+    //TODO: Sunset below operation (Needs Chatbot Update)
     @POST
     @Timed
     @Path("/{login}/unlock")
@@ -118,25 +144,38 @@ public class UserResource {
 
     @POST
     @Timed
+    @Path("/unlock")
+    public void unlockUserFn(User user){
+        if (Strings.isNullOrEmpty(user.getLoginName())) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        oktaUserService.unlockUser(user.getLoginName());
+    }
+
+    @POST
+    @Timed
     @Path("/changepassword")
-    public void changepassword(@QueryParam("userName") String loginName,
-                               @QueryParam("oldPassword") String oldPassword,
-                               @QueryParam("token") String token,
-                               @NotNull @QueryParam("newPassword") String newPassword){
-        if (Strings.isNullOrEmpty(oldPassword)) {
-            if (Strings.isNullOrEmpty(token)) {
+    public void changepassword(ChangePasswordRequest changePasswordRequest){
+
+        if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) || Strings.isNullOrEmpty(changePasswordRequest.getNewPassword())) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (Strings.isNullOrEmpty(changePasswordRequest.getOldPassword())) {
+            if (Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             } else {
-                Token tokenObj = tokenService.validateToken(token);
+                Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
                 if (tokenObj.getTokenType().equals(ONE_TIME_USE)) {
-                    oktaUserService.changePassword(loginName, newPassword);
-                    tokenService.invalidateToken(token);
+                    oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getNewPassword());
+                    tokenService.invalidateToken(changePasswordRequest.getToken());
                 } else {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
             }
         } else {
-            oktaUserService.changePassword(loginName, oldPassword, newPassword);
+            oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword(), changePasswordRequest.getNewPassword());
         }
     }
 
@@ -151,7 +190,6 @@ public class UserResource {
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
-
     }
 
     @POST

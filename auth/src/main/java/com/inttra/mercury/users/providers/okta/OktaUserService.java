@@ -22,6 +22,7 @@ import javax.ws.rs.core.Response;
 public class OktaUserService {
 
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
+    public static final String MISSING_USER_ERROR_MESSAGE = "Invalid User Login Name";
     public static final String INTTRA_COMPANY_ID = "inttraCompanyId";
     private static final String API_USERS_RESETPWD_URL = "/api/v1/users/loginName/lifecycle/reset_password?sendEmail=true";
     private static final String API_USERS_UNLOCK_URL = "/api/v1/authn/recovery/unlock";
@@ -37,6 +38,22 @@ public class OktaUserService {
         this.jerseyClient = jerseyClient;
         this.octaUrl = applicationConfiguration.getOktaConfig().getOktaUrl();
         this.octaAccessToken = applicationConfiguration.getOktaConfig().getOktaAccessToken();
+    }
+
+    public User getUser(String loginName){
+        ClientCredentials clientCredentials = new TokenClientCredentials(octaAccessToken);
+        Client client = Clients.builder().setOrgUrl(octaUrl).setClientCredentials(clientCredentials).build();
+
+        try {
+            com.okta.sdk.resource.user.User oktaUser = client.getUser(loginName);
+            return User.builder().firstName(oktaUser.getProfile().getFirstName())
+                    .surName(oktaUser.getProfile().getLastName())
+                    .loginName(oktaUser.getProfile().getLogin())
+                    .emailAddress(oktaUser.getProfile().getEmail())
+                    .build();
+        } catch (ResourceException re) {
+            throw new WebApplicationException(MISSING_USER_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
     }
 
     public void createUser(User user) {
