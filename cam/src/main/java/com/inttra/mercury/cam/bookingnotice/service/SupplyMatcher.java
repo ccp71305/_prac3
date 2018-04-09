@@ -79,15 +79,16 @@ public class SupplyMatcher {
                 bookingNotice.getFreightForwarderReference(),
                 "yearAndWeek: " + yearAndWeek + ", " +
                 "carrierParticipantId: " + carrierParticipantId + ", " +
-                "portOfLoadLocationId: " + portOfLoadLocationId + ", " +
-                "portOfDischargeLocationId: " + portOfDischargeLocationId + ", " +
-                "carrierServices: " + contractNumber + ", " + availableServices.keySet()
+                "PoL: " + portOfLoadLocationId + ", " +
+                "PoD: " + portOfDischargeLocationId + ", " +
+                "contractNumber: " + contractNumber + ", " +
+                "carrierServices: " + availableServices.keySet()
         );
 
         List<Supply> weekSupplies = supplyService.find(inttraCompanyId, yearAndWeek);
         List<Supply> supplies = filterSupplies(weekSupplies, carrierParticipantId, contractNumber, availableServices.keySet());
 
-        log.info("Allocations which are currently not allocated  -> FFRef : {} -> {}", supplies.size(), bookingNotice.getFreightForwarderReference());
+        log.info("Count of supplies for match  -> FFRef : {} -> {}", supplies.size(), bookingNotice.getFreightForwarderReference());
 
         return supplyMatchPrioritizer.getBestMatch(supplies, bookingNotice);
     }
