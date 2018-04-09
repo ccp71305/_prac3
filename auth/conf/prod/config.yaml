@@ -64,6 +64,8 @@ securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
   userInfoUri: https://api.inttra.com/auth/validate-user
   userPrincipalUri: https://api.inttra.com/auth/principal
+  resetPasswordUri: https://login.inttra.com
+  resetPasswordLinkExpiryDays: 7
 
 oktaConfig:
   oktaUrl: https://inttra.okta.com
