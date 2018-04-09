@@ -31,7 +31,7 @@ public class TypedEntityConvertingConsumer implements Subscriber<Map<String, Att
     @Override
     public void onAdd(Map<String, AttributeValue> item) {
         final String type = item.get(ENTITY_TYPE).getS();
-        if (TypedEntity.ALLOCATION_ENTITY_TYPE.equals(type)) {
+        if (type.startsWith(TypedEntity.ALLOCATION_ENTITY_TYPE)) {
             allocationConsumer.onAdd(allocationModel.unconvert(item));
         } else if (TypedEntity.MAIN_ENTITY_TYPE.equals(type)) {
             forecastConsumer.onAdd(forecastModel.unconvert(item));
@@ -41,7 +41,7 @@ public class TypedEntityConvertingConsumer implements Subscriber<Map<String, Att
     @Override
     public void onUpdate(Map<String, AttributeValue> oldItem, Map<String, AttributeValue> newItem) {
         final String type = oldItem.get(ENTITY_TYPE).getS();
-        if (TypedEntity.ALLOCATION_ENTITY_TYPE.equals(type)) {
+        if (type.startsWith(TypedEntity.ALLOCATION_ENTITY_TYPE)) {
             allocationConsumer.onUpdate(allocationModel.unconvert(oldItem), allocationModel.unconvert(newItem));
         } else if (TypedEntity.MAIN_ENTITY_TYPE.equals(type)) {
             forecastConsumer.onUpdate(forecastModel.unconvert(oldItem), forecastModel.unconvert(newItem));
@@ -51,7 +51,7 @@ public class TypedEntityConvertingConsumer implements Subscriber<Map<String, Att
     @Override
     public void onRemove(Map<String, AttributeValue> removedItem) {
         final String type = removedItem.get(ENTITY_TYPE).getS();
-        if (TypedEntity.ALLOCATION_ENTITY_TYPE.equals(type)) {
+        if (type.startsWith(TypedEntity.ALLOCATION_ENTITY_TYPE)) {
             allocationConsumer.onRemove(allocationModel.unconvert(removedItem));
         } else if (TypedEntity.MAIN_ENTITY_TYPE.equals(type)) {
             forecastConsumer.onRemove(forecastModel.unconvert(removedItem));

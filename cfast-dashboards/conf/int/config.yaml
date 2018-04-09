@@ -12,11 +12,13 @@ server:
   detailedJsonProcessingExceptionMapper: true
 
 logging:
-  level: INFO
+  level: DEBUG
   loggers:
     "org.eclipse.jetty":
       level: INFO
     "org.apache.http":
+      level: INFO
+    "com.amazonaws":
       level: INFO
 
 jerseyClient:
