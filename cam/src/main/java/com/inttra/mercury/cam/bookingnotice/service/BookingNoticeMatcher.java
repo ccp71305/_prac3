@@ -69,7 +69,7 @@ public class BookingNoticeMatcher {
                 .collect(toList());
 
         Map<BookingNotice, Optional<Supply>> supplyMatchResults = nonMatchedBookingNotices.stream()
-                .collect(toMap(identity(), bookingNotice -> supplyMatcher.findSupply(inttraPrincipal.getCompanyId(), bookingNotice)));
+                .collect(toMap(identity(), bookingNotice -> supplyMatcher.getBestMatchSupply(inttraPrincipal.getCompanyId(), bookingNotice)));
 
         Map<BookingNotice, Supply> matchedSupplies = getMatchedResults(supplyMatchResults);
 

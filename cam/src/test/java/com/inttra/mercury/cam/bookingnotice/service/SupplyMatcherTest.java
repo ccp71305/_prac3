@@ -27,6 +27,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -155,6 +156,22 @@ public class SupplyMatcherTest {
         assertThat(supplyMatches).isNotPresent();
     }
 
+    @Test
+    public void shouldWrapSupplyMatchExceptions() {
+        //given
+        given(networkParticipantServiceClientMock.findNetworkParticipantByScac(MAERSK_SCAC))
+                .willThrow(UnableToMatchSupplyException.class);
+
+        BookingNotice bookingNotice = createBookingNotice(
+                MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
+
+        //when
+        Optional<Supply> matchedSupply = supplyFinder.getBestMatchSupply(INTTRA_COMPANY_ID, bookingNotice);
+
+        //then
+        assertThat(matchedSupply).isNotPresent();
+    }
+
     private Supply createSupply(int serviceId, int carrierParticipantId, String contractNumber) {
         Supply supply = new Supply();
         SupplyDetails details = new SupplyDetails();
@@ -171,7 +188,10 @@ public class SupplyMatcherTest {
         bookingNotice.setCarrier(new Carrier());
         bookingNotice.setFirstMainCarriage(new FirstMainCarriage());
         bookingNotice.setLastMainCarriage(new LastMainCarriage());
-        bookingNotice.setReferences(singletonList(new Reference(ReferenceType.CarrierContractNumber.getCode(), contractNumber)));
+        bookingNotice.setReferences(asList(
+                new Reference(ReferenceType.CarrierContractNumber.getCode(), contractNumber),
+                new Reference(ReferenceType.FFReferenceNumber.getCode(), "ffRef")
+        ));
 
         bookingNotice.getCarrier().setScac(carrierScac);
         bookingNotice.getFirstMainCarriage().setEstimatedDepartureDateTimeUTC(departureDateTimeUtc);

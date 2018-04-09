@@ -12,6 +12,7 @@ import com.inttra.mercury.cam.redshift.model.ReferenceType;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import com.inttra.mercury.cam.supply.service.SupplyService;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,7 @@ import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
+@Slf4j
 public class SupplyMatcher {
 
     private final CarrierServiceServiceClient carrierServiceClient;
@@ -47,7 +49,20 @@ public class SupplyMatcher {
         this.supplyMatchPrioritizer = supplyMatchPrioritizer;
     }
 
-    public Optional<Supply> findSupply(Integer inttraCompanyId, BookingNotice bookingNotice) {
+    public Optional<Supply> getBestMatchSupply(Integer inttraCompanyId, BookingNotice bookingNotice) {
+        try {
+            Optional<Supply> supply = findSupply(inttraCompanyId, bookingNotice);
+            supply.ifPresent(bestMatchSupply ->
+                    log.info("Found best match supply ffRef {} -> {}", bookingNotice.getFreightForwarderReference(), bestMatchSupply));
+            return supply;
+        } catch (UnableToMatchSupplyException e) {
+            log.error("Unable to match a supply, ffRef -> " + bookingNotice.getFreightForwarderReference(), e);
+        }
+        return Optional.empty();
+    }
+
+
+    Optional<Supply> findSupply(Integer inttraCompanyId, BookingNotice bookingNotice) {
         String portOfLoadUNLoc = bookingNotice.getFirstMainCarriage().getPortOfLoadUNLoc();
         String portOfDischargeUNLoc = bookingNotice.getLastMainCarriage().getPortOfDischargeUNLoc();
 
@@ -60,8 +75,20 @@ public class SupplyMatcher {
 
         YearAndWeek yearAndWeek = new YearAndWeek(bookingNotice.getFirstMainCarriage().getEstimatedDepartureDateTimeUTC());
 
+        log.info("Supply Matching by Request Params -> FFRef : {} -> {}",
+                bookingNotice.getFreightForwarderReference(),
+                "yearAndWeek: " + yearAndWeek + ", " +
+                "carrierParticipantId: " + carrierParticipantId + ", " +
+                "portOfLoadLocationId: " + portOfLoadLocationId + ", " +
+                "portOfDischargeLocationId: " + portOfDischargeLocationId + ", " +
+                "carrierServices: " + contractNumber + ", " + availableServices.keySet()
+        );
+
         List<Supply> weekSupplies = supplyService.find(inttraCompanyId, yearAndWeek);
         List<Supply> supplies = filterSupplies(weekSupplies, carrierParticipantId, contractNumber, availableServices.keySet());
+
+        log.info("Allocations which are currently not allocated  -> FFRef : {} -> {}", supplies.size(), bookingNotice.getFreightForwarderReference());
+
         return supplyMatchPrioritizer.getBestMatch(supplies, bookingNotice);
     }
 
