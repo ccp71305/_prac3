@@ -13,7 +13,7 @@ public enum TargetType {
     BOOKERS_LOCATION("Bookers_Location"),
     SHIPPER("Shipper"),
     BOOKER("Booker"),
-    NOTIFIY_PARTY("Notify_Party");
+    NOTIFY_PARTY("Notify_Party");
 
     @Getter
     private String description;
