@@ -23,6 +23,7 @@ import com.inttra.mercury.cfast.dashboards.core.supply.SupplyEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyRemovedEvent;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyUpdatedEvent;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
+import com.inttra.mercury.cfast.dashboards.util.NumberUtils;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -36,6 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class EventProcessingTest {
     private static final Predicate<SupplyAggregate> ALL_ITEMS = (s) -> true;
     private static final LocalDateTime DATE_TIME = LocalDateTime.of(2017, 3, 6, 12, 1, 24);
+    public static final int PRECISION = 0;
     @Inject
     private ContractEventHandler contractEventHandler;
     @Inject
@@ -189,6 +191,9 @@ public class EventProcessingTest {
                 .allocatedQty(47)
                 .bookedQty(17)
                 .totalMqc(200)
+                .suppliedPercentage(NumberUtils.divideToPercentage(56, 200, PRECISION))
+                .allocatedPercentage(NumberUtils.divideToPercentage(47, 200, PRECISION))
+                .bookedPercentage(NumberUtils.divideToPercentage(17, 200, PRECISION))
                 .build();
         CarrierSummary carrierSummary124 = CarrierSummary.builder()
                 .carrierId(124)
@@ -196,6 +201,9 @@ public class EventProcessingTest {
                 .allocatedQty(76)
                 .bookedQty(75)
                 .totalMqc(500)
+                .suppliedPercentage(NumberUtils.divideToPercentage(77, 500, PRECISION))
+                .allocatedPercentage(NumberUtils.divideToPercentage(76, 500, PRECISION))
+                .bookedPercentage(NumberUtils.divideToPercentage(75, 500, PRECISION))
                 .build();
         assertThat(carrierSummary).hasSize(2)
                 .contains(carrierSummary120, carrierSummary124);

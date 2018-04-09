@@ -102,9 +102,9 @@ public class CarrierDashboardServiceTest {
                 .bookedQty(totalBooked)
                 .suppliedQty(totalSupplied)
                 .allocatedQty(totalAllocated)
-                .bookedPercentage(NumberUtils.divideToPercentage(totalBooked, totalMqc, 2))
-                .suppliedPercentage(NumberUtils.divideToPercentage(totalSupplied, totalMqc, 2))
-                .allocatedPercentage(NumberUtils.divideToPercentage(totalAllocated, totalMqc, 2))
+                .bookedPercentage(NumberUtils.divideToPercentage(totalBooked, totalMqc, 0))
+                .suppliedPercentage(NumberUtils.divideToPercentage(totalSupplied, totalMqc, 0))
+                .allocatedPercentage(NumberUtils.divideToPercentage(totalAllocated, totalMqc, 0))
                 .effectiveFrom(BEFORE)
                 .effectiveUntil(AFTER)
                 .build();

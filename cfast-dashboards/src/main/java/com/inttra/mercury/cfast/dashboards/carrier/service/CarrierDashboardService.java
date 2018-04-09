@@ -25,6 +25,7 @@ import static java.util.stream.Collectors.toList;
 @Singleton
 @Slf4j
 public class CarrierDashboardService {
+    private static final int PRECISION = 0;
     private final Store<String, LightContract> contractStore;
     private final Store<SupplyAggrKey, SupplyAggregate> supplyAggregateStore;
 
@@ -68,9 +69,9 @@ public class CarrierDashboardService {
                 .allocatedQty(totalAllocated)
                 .suppliedQty(totalSupplied)
                 .bookedQty(totalBooked)
-                .allocatedPercentage(NumberUtils.divideToPercentage(totalAllocated, totalMqc, 2))
-                .suppliedPercentage(NumberUtils.divideToPercentage(totalSupplied, totalMqc, 2))
-                .bookedPercentage(NumberUtils.divideToPercentage(totalBooked, totalMqc, 2))
+                .allocatedPercentage(NumberUtils.divideToPercentage(totalAllocated, totalMqc, PRECISION))
+                .suppliedPercentage(NumberUtils.divideToPercentage(totalSupplied, totalMqc, PRECISION))
+                .bookedPercentage(NumberUtils.divideToPercentage(totalBooked, totalMqc, PRECISION))
                 .build();
     }
 
@@ -115,12 +116,16 @@ public class CarrierDashboardService {
                 totalMqc += contract.getTotalMqc();
                 totalBooked += contract.getTotalBooked();
             }
+            final int bookedQty = StringUtils.isBlank(tradeLane) ? totalBooked : totalBookedBySupply;
             CarrierSummary summary = CarrierSummary.builder()
                     .carrierId(carrierId)
                     .totalMqc(totalMqc)
                     .suppliedQty(totalSupplied)
                     .allocatedQty(totalAllocated)
-                    .bookedQty(StringUtils.isBlank(tradeLane) ? totalBooked : totalBookedBySupply)
+                    .bookedQty(bookedQty)
+                    .allocatedPercentage(NumberUtils.divideToPercentage(totalAllocated, totalMqc, PRECISION))
+                    .suppliedPercentage(NumberUtils.divideToPercentage(totalSupplied, totalMqc, PRECISION))
+                    .bookedPercentage(NumberUtils.divideToPercentage(bookedQty, totalMqc, PRECISION))
                     .build();
             carrierSummaries.add(summary);
         });
