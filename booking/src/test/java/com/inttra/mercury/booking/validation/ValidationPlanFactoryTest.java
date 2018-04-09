@@ -5,6 +5,7 @@ import java.util.Set;
 
 import javax.validation.constraints.NotNull;
 
+import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -25,13 +26,14 @@ public class ValidationPlanFactoryTest {
         CarrierValidations carrierValidations = Mockito.mock(CarrierValidations.class);
         BookerValidations bookerValidations = Mockito.mock(BookerValidations.class);
         PartyValidations partyValidations = Mockito.mock(PartyValidations.class);
-        HeaderLocationValidations headerLocationValidations = Mockito.mock(HeaderLocationValidations.class);
+        com.inttra.mercury.booking.validation.HeaderLocationValidations headerLocationValidations = Mockito.mock(com.inttra.mercury.booking.validation.HeaderLocationValidations.class);
+        HeaderLocationValidations confirmPendingHeaderLocationValidations = Mockito.mock(HeaderLocationValidations.class);
         OptionalValidations optionalValidations = Mockito.mock(OptionalValidations.class);
         CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
         RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
         
         ValidationPlanFactory factory =
-            new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao, requestLegValidations);
+            new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations, optionalValidations, carrierRuleDao, requestLegValidations);
 
         TestJsr303Rule input = new TestJsr303Rule();
         ValidationContext context = new ValidationContext();
@@ -65,7 +67,8 @@ public class ValidationPlanFactoryTest {
     	CarrierValidations carrierValidations = Mockito.mock(CarrierValidations.class);
     	BookerValidations bookerValidations = Mockito.mock(BookerValidations.class);
     	PartyValidations partyValidations = Mockito.mock(PartyValidations.class);
-    	HeaderLocationValidations headerLocationValidations = Mockito.mock(HeaderLocationValidations.class);
+    	com.inttra.mercury.booking.validation.HeaderLocationValidations headerLocationValidations = Mockito.mock(com.inttra.mercury.booking.validation.HeaderLocationValidations.class);
+		HeaderLocationValidations confirmPendingHeaderLocationValidations = Mockito.mock(HeaderLocationValidations.class);
     	CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
     	RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
     	
@@ -76,7 +79,7 @@ public class ValidationPlanFactoryTest {
     		}
     	};
 
-    	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao, requestLegValidations);
+    	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations, optionalValidations, carrierRuleDao, requestLegValidations);
     	
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
     	
@@ -92,7 +95,8 @@ public class ValidationPlanFactoryTest {
     	CarrierValidations carrierValidations = Mockito.mock(CarrierValidations.class);
     	BookerValidations bookerValidations = Mockito.mock(BookerValidations.class);
     	PartyValidations partyValidations = Mockito.mock(PartyValidations.class);
-    	HeaderLocationValidations headerLocationValidations = Mockito.mock(HeaderLocationValidations.class);
+    	com.inttra.mercury.booking.validation.HeaderLocationValidations headerLocationValidations = Mockito.mock(com.inttra.mercury.booking.validation.HeaderLocationValidations.class);
+		HeaderLocationValidations confirmPendingHeaderLocationValidations = Mockito.mock(HeaderLocationValidations.class);
     	CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
     	RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
     	OptionalValidations optionalValidations = new OptionalValidations() {
@@ -102,7 +106,7 @@ public class ValidationPlanFactoryTest {
     		}
     	};
 
-    	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao, requestLegValidations);
+    	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations, optionalValidations, carrierRuleDao, requestLegValidations);
     	
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
 

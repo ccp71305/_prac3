@@ -17,6 +17,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -35,7 +36,9 @@ public class ValidationPlanFactory {
 
 	private PartyValidations partyValidations;
 
-	private HeaderLocationValidations headerLocationValidations;
+	private com.inttra.mercury.booking.validation.HeaderLocationValidations headerLocationValidations;
+
+	private com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations confirmPendingHeaderLocationValidations;
 
 	private OptionalValidations optionalValidations;
 
@@ -50,7 +53,8 @@ public class ValidationPlanFactory {
 			CarrierValidations carrierValidations,
 			BookerValidations bookerValidations,
 			PartyValidations partyValidations,
-			HeaderLocationValidations headerLocationValidations,
+			com.inttra.mercury.booking.validation.HeaderLocationValidations headerLocationValidations,
+			com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations confirmPendingHeaderLocationValidations,
 			OptionalValidations optionalValidations,
 			CarrierRuleDao carrierRuleDao,
 			RequestLegValidations requestLegValidations) {
@@ -58,6 +62,7 @@ public class ValidationPlanFactory {
 		this.bookerValidations = bookerValidations;
 		this.partyValidations = partyValidations;
 		this.headerLocationValidations = headerLocationValidations;
+		this.confirmPendingHeaderLocationValidations = confirmPendingHeaderLocationValidations;
 		this.optionalValidations = optionalValidations;
 		this.carrierRuleDao = carrierRuleDao;
 		this.requestLegValidations = requestLegValidations;
@@ -86,7 +91,7 @@ public class ValidationPlanFactory {
 
 		}
 
-		if(contract instanceof CancelMessage){
+		if(contract instanceof CancelMessage) {
             rules.add(partyValidations::checkPartyRoleCountForCancel);
 			rules.add(partyValidations::checkPartyIdAliasForCancel);
             rules.add(carrierValidations::bookingMustExist);
@@ -101,6 +106,11 @@ public class ValidationPlanFactory {
 			rules.add(carrierValidations::bookingMustExist);
 			rules.add(bookerValidations::carrierReferenceNumberMustMatch);
 			addCarrierRules(rules, context);
+		}
+
+		if(contract instanceof ConfirmPendingMessage) {
+			rules.add(ValidationSupport::mustBeJsr303Valid);
+			rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
 		}
 
 		return new ValidationPlan(rules);

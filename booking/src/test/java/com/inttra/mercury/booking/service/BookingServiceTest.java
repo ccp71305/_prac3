@@ -24,12 +24,12 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.OptionalValidations;
 import com.inttra.mercury.booking.validation.RequestLegValidations;
 import com.inttra.mercury.booking.validation.CarrierValidations;
 import com.inttra.mercury.booking.validation.BookerValidations;
-import com.inttra.mercury.booking.validation.HeaderLocationValidations;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -97,7 +97,10 @@ public class BookingServiceTest {
     private PartyValidations partyValidations;
 
     @Mock
-    private HeaderLocationValidations headerLocationValidations;
+    private com.inttra.mercury.booking.validation.HeaderLocationValidations headerLocationValidations;
+
+    @Mock
+    private com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations confirmPendingHeaderLocationValidations;
 
     @Mock
     private OptionalValidations optionalValidations;
@@ -119,7 +122,8 @@ public class BookingServiceTest {
     @Before
     public void setup() {
         validationPlanFactory = new ValidationPlanFactory(carrierValidations, bookerValidations,
-                partyValidations, headerLocationValidations, optionalValidations, carrierRuleDao, requestLegValidations);
+                partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
+                optionalValidations, carrierRuleDao, requestLegValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory));
 
