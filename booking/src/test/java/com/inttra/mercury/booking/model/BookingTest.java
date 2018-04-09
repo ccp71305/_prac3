@@ -24,6 +24,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
@@ -735,10 +736,10 @@ public class BookingTest {
     	Mockito.when(detail0.getPayload()).thenReturn(request);
 
     	Equipment e0 = new Equipment();
-    	e0.setIdentifierValue("22G0");
+    	e0.setEquipmentSizeCode(new EquipmentSizeCode("", "22G0", "22G0"));
 
     	Equipment e1 = new Equipment();
-    	e1.setIdentifierValue("45H1");
+    	e1.setEquipmentSizeCode(new EquipmentSizeCode("", "45H1", "45H1"));
 
     	ConfirmPendingMessage confirm = Mockito.mock(ConfirmPendingMessage.class);
     	Mockito.when(confirm.calcEquipment()).thenReturn(CollectionSupport.list(e0, e1));

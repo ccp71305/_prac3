@@ -533,7 +533,8 @@ public class Booking {
 		return Optional.ofNullable(equipment)
 				.orElse(Collections.emptyList())
 				.stream()
-				.map(Equipment::getIdentifierValue)
+				.filter(x -> x.getEquipmentSizeCode() != null)
+				.map(x -> x.getEquipmentSizeCode().getSizeCodeValue())
 				.collect(Collectors.toList());
 	}
 	
