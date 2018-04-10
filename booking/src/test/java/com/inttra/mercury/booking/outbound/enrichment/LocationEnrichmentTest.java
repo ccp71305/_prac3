@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -121,5 +122,34 @@ public class LocationEnrichmentTest {
       Assert.assertNull(locationWithNoSupplementation.getCountry());
       Assert.assertNotNull(locationWithSupplementation.getSubdivision());
       Assert.assertNotNull(locationWithSupplementation.getCountry());
+  }
+
+  @Test
+  public void testEnrichTransportLegLocations() throws Exception {
+
+      String startLocationIdentifier = TestSupport.genRandomString("LOCATIONIDENTIFIER_");
+      String endLocationIdentifier = TestSupport.genRandomString("LOCATIONIDENTIFIER_");
+      BookingRequestContract contract = new BookingRequestContract();
+      contract.setBookingState(BookingRequestStateType.BookingRequest);
+
+      Location startLocation = getNamedLocation(startLocationIdentifier,LocationType.PlaceOfLoad);
+      Location endLocation = getNamedLocation(endLocationIdentifier,LocationType.PlaceOfDelivery);
+
+      contract.getTransportLegs().
+
+
+      Location locationWithOutDetails = Location.builder()
+          .identifierValue(locationIdentifierWithOutDetails)
+          .locationType(LocationType.BookingOffice)
+          .build();
+  }
+
+  private Location getNamedLocation(String identifierValue, LocationType locationType){
+      return Location.builder()
+          .identifierType(LocationIdentifierType.UNLOC)
+          .identifierValue(identifierValue)
+          .locationType(locationType)
+          .city(TestSupport.genRandomString("CITY_"))
+          .build();
   }
 }
