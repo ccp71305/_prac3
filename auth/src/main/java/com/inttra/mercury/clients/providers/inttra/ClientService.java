@@ -64,6 +64,10 @@ public class ClientService {
     public Client getClient(String clientId) {
         Client client = clientDao.getClient(clientId);
 
+        if (null == client) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         List<Entitlement> entitlements = entitlementsService.getEntitlements(client.getNetworkParticipantId());
         if (entitlements != null) {
             client.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));

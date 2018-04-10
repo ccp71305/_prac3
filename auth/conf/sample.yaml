@@ -57,6 +57,8 @@ securityResources:
   oauthTokenValidationUri: http://localhost:8080/auth/validate
   userInfoUri: http://localhost:8080/auth/validate-user
   userPrincipalUri: http://localhost:8080/auth/principal
+  resetPasswordUri: https://login-alpha.inttra.com
+  resetPasswordLinkExpiryDays: 7
 
 oktaConfig:
   oktaUrl: https://dev-369520.oktapreview.com

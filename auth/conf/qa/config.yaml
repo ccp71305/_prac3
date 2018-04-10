@@ -64,6 +64,8 @@ securityResources:
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
   userInfoUri: https://api-beta.inttra.com/auth/validate-user
   userPrincipalUri: https://api-beta.inttra.com/auth/principal
+  resetPasswordUri: https://login-beta.inttra.com
+  resetPasswordLinkExpiryDays: 7
 
 oktaConfig:
   oktaUrl: https://dev-291263.oktapreview.com

@@ -20,6 +20,7 @@ public class TokenService {
     public static final String FIXED_TIMEOUT = "FixedTimeout";
     public static final String ONE_TIME_USE = "OneTimeUse";
     public static final int RESOURCE_OWNER_GRANT_TOKEN_TTL = 1260;
+    private static final String PASSWORD = "password";
 
     private final TokenDao tokenDao;
     protected static SecureRandom random = new SecureRandom();
@@ -44,6 +45,16 @@ public class TokenService {
                 .tokenExpiryType(INACTIVITY_TIMEOUT).tokenTtl(RESOURCE_OWNER_GRANT_TOKEN_TTL).tokenType(TOKEN_TYPE_BEARER)
                 .accessToken(generateRandomToken()).tokenGeneratedUtc(new Date())
                 .tokenLastAccessUtc(new Date()).userDetails(userDetailsJSON).build();
+        Token savedToken = tokenDao.addToken(token);
+        savedToken.setTokenType(TOKEN_TYPE_BEARER);
+        return savedToken;
+    }
+
+    public Token generateOneTimeToken(User user, int tokenTTLSeconds) {
+        Token token = Token.builder().userId(user.getUserId()).grantType(PASSWORD)
+                .tokenExpiryType(ONE_TIME_USE).tokenTtl(tokenTTLSeconds).tokenType(TOKEN_TYPE_BEARER)
+                .accessToken(generateRandomToken()).tokenGeneratedUtc(new Date())
+                .tokenLastAccessUtc(new Date()).build();
         Token savedToken = tokenDao.addToken(token);
         savedToken.setTokenType(TOKEN_TYPE_BEARER);
         return savedToken;

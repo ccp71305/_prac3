@@ -1,6 +1,7 @@
 package com.inttra.mercury;
 
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
+import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
@@ -39,9 +40,8 @@ public class AuthService {
         InttraServer<AuthServiceConfig> server = InttraServer.<AuthServiceConfig>builder()
                 .configurationClass(AuthServiceConfig.class)
                 .resources(resourceList)
-                .moduleGenerator(
-                        (c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
-                )
+                .moduleGenerator((c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses)))
+                .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .bundle(new AssetsBundle("/auth/login", "/login", "login.html"))
                 .build();
 

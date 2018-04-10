@@ -3,6 +3,7 @@ package com.inttra.mercury.users.resources;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.config.*;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -11,6 +12,7 @@ import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -24,6 +26,7 @@ import static org.mockito.Mockito.mock;
 import java.util.*;
 
 import static org.junit.Assert.*;
+import static org.mockito.Mockito.when;
 
 public class UserResourceTest {
 
@@ -53,6 +56,9 @@ public class UserResourceTest {
 
     private static User user;
 
+    private static ApplicationConfiguration applicationConfiguration;
+
+    private static OktaConfig oktaConfig;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -67,7 +73,16 @@ public class UserResourceTest {
         oktaUserService = mock(OktaUserService.class);
         emailValidator = new EmailValidator();
 
-        instance = new UserResource(userDao, emailValidator, oktaUserService, databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class));
+        oktaConfig = new OktaConfig("https://dev-931225-admin.oktapreview.com", "00KLFCs2_d1ru4n8c6oIpj2ZVM8ka9dOY-gN24-IGG");
+
+        applicationConfiguration = mock(ApplicationConfiguration.class);
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7"));
+        when(applicationConfiguration.getOktaConfig()).thenReturn(oktaConfig);
+        when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
+
+        instance = new UserResource(applicationConfiguration, userDao, emailValidator, oktaUserService,
+                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class),
+                databaseRule.getInstance(EmailSender.class));
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
