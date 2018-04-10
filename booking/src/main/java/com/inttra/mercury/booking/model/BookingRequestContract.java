@@ -14,7 +14,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.model.request.artifacts.BRCharge;
-import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import lombok.Data;
 import lombok.NoArgsConstructor;

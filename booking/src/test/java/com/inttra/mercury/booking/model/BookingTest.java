@@ -1,18 +1,8 @@
 package com.inttra.mercury.booking.model;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Set;
-
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
-
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCLeg;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCHaulageDateType;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
@@ -21,6 +11,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
@@ -34,10 +25,16 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
-import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.util.CollectionSupport;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 public class BookingTest {
 
@@ -159,11 +156,8 @@ public class BookingTest {
     	
     }
 
-    private Booking newBookingWithLegs(BRLeg reqLeg, BCLeg confLeg, BRLeg amendLeg0) {
-    	return newBookingWithLegs(reqLeg, confLeg, amendLeg0, null);
-    }
-    
-    private Booking newBookingWithLegs(BRLeg reqLeg, BCLeg confLeg, BRLeg amendLeg0, BRLeg amendLeg1) {
+    private Booking newBookingWithLegs(Leg reqLeg, Leg confLeg, Leg amendLeg) {
+
 
     	String bookingId = TestSupport.genRandomString("BOOKING_");
     	java.util.Date expiresOn = new java.util.Date();
@@ -183,13 +177,13 @@ public class BookingTest {
     	detail1.setState(BookingState.CONFIRM);
 
     	Booking booking;
-    	if (amendLeg0 != null) {
+    	if (amendLeg != null) {
 
     		BookingRequestContract amend = new BookingRequestContract();
         	amend.setBookingState(BookingRequestStateType.BookingAmendment);
-        	amend.addTransportLeg(amendLeg0);
-        	if (amendLeg1 != null) {
-        		amend.addTransportLeg(amendLeg1);
+        	amend.addTransportLeg(amendLeg);
+        	if (amendLeg != null) {
+        		amend.addTransportLeg(amendLeg);
         	}
         			
         	BookingDetail detail2 = new BookingDetail(bookingId, amend, expiresOn);
@@ -207,54 +201,51 @@ public class BookingTest {
     
     @Test
     public void testCalcTransportLegs() {
-    
-    	BRLeg reqLeg = new BRLeg();
+
+        Leg reqLeg = new Leg();
     	reqLeg.setStage(TransportStageType.MainCarriage);
     	reqLeg.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
     	reqLeg.setConveyanceNumber(TestSupport.genRandomString("BR_CONVEYANCE_NUMBER_"));
-    	
-    	BCLeg confLeg = new BCLeg();
+
+        Leg confLeg = new Leg();
     	confLeg.setStage(TransportStageType.MainCarriage);
     	confLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
     	confLeg.setConveyanceNumber(TestSupport.genRandomString("BC_CONVEYANCE_NUMBER_"));
 
-    	BRLeg amendLeg0 = new BRLeg();
-    	amendLeg0.setStage(TransportStageType.PreCarriage);
-    	amendLeg0.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
-    	amendLeg0.setConveyanceNumber(TestSupport.genRandomString("BR_CONVEYANCE_NUMBER_"));
-    	
-    	BRLeg amendLeg1 = new BRLeg();
-    	amendLeg1.setStage(TransportStageType.MainCarriage);
-    	amendLeg1.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
-    	amendLeg1.setConveyanceNumber(TestSupport.genRandomString("BR_CONVEYANCE_NUMBER_"));
+        Leg amendLeg = new Leg();
+    	amendLeg.setStage(TransportStageType.MainCarriage);
+    	amendLeg.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
+    	amendLeg.setConveyanceNumber(TestSupport.genRandomString("BR_CONVEYANCE_NUMBER_"));
 
-    	Booking booking = newBookingWithLegs(reqLeg, confLeg, amendLeg0, amendLeg1);
+    	Booking booking = newBookingWithLegs(reqLeg, confLeg, amendLeg);
+
     	
     	List<TransportLeg> legs = booking.calcTransportLegs();
     	
     	Assert.assertNotNull(legs);
-    	Assert.assertEquals(legs.size(), 2);
-    	Assert.assertEquals(legs.get(0), amendLeg0);
-    	Assert.assertEquals(legs.get(1), amendLeg1);
+    	Assert.assertEquals(legs.size(), 3);
+    	Assert.assertEquals(legs.get(0), reqLeg);
+    	Assert.assertEquals(legs.get(1), confLeg);
+        Assert.assertEquals(legs.get(2), amendLeg);
     	
     	String firstLegVesselName = booking.calcFirstLegVesselName();
     	
     	Assert.assertNotNull(firstLegVesselName);
-    	Assert.assertEquals(firstLegVesselName, amendLeg0.getVesselName());
+    	Assert.assertEquals(firstLegVesselName, amendLeg.getVesselName());
     	
     	String firstLegConveyanceNumber = booking.calcFirstLegConveyanceNumber();
     	
     	Assert.assertNotNull(firstLegConveyanceNumber);
-    	Assert.assertEquals(firstLegConveyanceNumber, amendLeg0.getConveyanceNumber());
+    	Assert.assertEquals(firstLegConveyanceNumber, amendLeg.getConveyanceNumber());
     	String mainCarriageVesselName = booking.calcMainCarriageVesselName();
 
     	Assert.assertNotNull(mainCarriageVesselName);
-    	Assert.assertEquals(mainCarriageVesselName, amendLeg1.getVesselName());
+    	Assert.assertEquals(mainCarriageVesselName, amendLeg.getVesselName());
     	
     	String mainCarriageConveyanceNumber = booking.calcMainCarriageConveyanceNumber();
     	
     	Assert.assertNotNull(mainCarriageConveyanceNumber);
-    	Assert.assertEquals(mainCarriageConveyanceNumber, amendLeg1.getConveyanceNumber());
+    	Assert.assertEquals(mainCarriageConveyanceNumber, amendLeg.getConveyanceNumber());
 
     }
     
@@ -391,14 +382,14 @@ public class BookingTest {
     private TransportLeg newTransportLeg(BookingState state, TransportStageType stage, Location startLocation, Location endLocation) {
     	switch (state) {
     	case REQUEST:
-        	BRLeg reqLeg = new BRLeg();
+        	Leg reqLeg = new Leg();
         	reqLeg.setStage(stage);
         	reqLeg.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
         	reqLeg.setStartLocation(new TransportLocation(startLocation));
         	reqLeg.setEndLocation(new TransportLocation(endLocation));
     		return reqLeg;
     	case CONFIRM:
-        	BCLeg confLeg = new BCLeg();
+        	Leg confLeg = new Leg();
         	confLeg.setStage(stage);
         	confLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
         	confLeg.setStartLocation(new TransportLocation(startLocation));
@@ -534,8 +525,8 @@ public class BookingTest {
     	TransportLocation reqStartLocation = Mockito.mock(TransportLocation.class);
     	Mockito.when(reqStartLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, "20180413", DateFormat.CCYYMMDD));
     	Mockito.when(reqStartLocation.getIdentifierValue()).thenReturn("USERI");
-    	
-    	BRLeg reqLeg = new BRLeg();
+
+        Leg reqLeg = new Leg();
     	reqLeg.setStage(TransportStageType.MainCarriage);
     	reqLeg.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
     	reqLeg.setStartLocation(reqStartLocation);
@@ -544,7 +535,7 @@ public class BookingTest {
     	Mockito.when(confStartLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, "20180419", DateFormat.CCYYMMDD));
     	Mockito.when(confStartLocation.getIdentifierValue()).thenReturn("USSAV");
 
-    	BCLeg confLeg = new BCLeg();
+        Leg confLeg = new Leg();
     	confLeg.setStage(TransportStageType.MainCarriage);
     	confLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
     	confLeg.setStartLocation(confStartLocation);
@@ -553,7 +544,7 @@ public class BookingTest {
     	Mockito.when(amendStartLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, "20180419", DateFormat.CCYYMMDD));
     	Mockito.when(amendStartLocation.getIdentifierValue()).thenReturn("USNYC");
 
-    	BRLeg amendLeg = new BRLeg();
+        Leg amendLeg = new Leg();
     	amendLeg.setStage(TransportStageType.MainCarriage);
     	amendLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
     	amendLeg.setStartLocation(amendStartLocation);
@@ -577,8 +568,8 @@ public class BookingTest {
     	TransportLocation reqEndLocation = Mockito.mock(TransportLocation.class);
     	Mockito.when(reqEndLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, "20180413", DateFormat.CCYYMMDD));
     	Mockito.when(reqEndLocation.getIdentifierValue()).thenReturn("USERI");
-    	
-    	BRLeg reqLeg = new BRLeg();
+
+        Leg reqLeg = new Leg();
     	reqLeg.setStage(TransportStageType.MainCarriage);
     	reqLeg.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
     	reqLeg.setEndLocation(reqEndLocation);
@@ -587,7 +578,7 @@ public class BookingTest {
     	Mockito.when(confEndLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, "20180419", DateFormat.CCYYMMDD));
     	Mockito.when(confEndLocation.getIdentifierValue()).thenReturn("USSAV");
 
-    	BCLeg confLeg = new BCLeg();
+        Leg confLeg = new Leg();
     	confLeg.setStage(TransportStageType.MainCarriage);
     	confLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
     	confLeg.setEndLocation(confEndLocation);
@@ -596,7 +587,7 @@ public class BookingTest {
     	Mockito.when(amendEndLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, "20180419", DateFormat.CCYYMMDD));
     	Mockito.when(amendEndLocation.getIdentifierValue()).thenReturn("USNYC");
 
-    	BRLeg amendLeg = new BRLeg();
+        Leg amendLeg = new Leg();
     	amendLeg.setStage(TransportStageType.MainCarriage);
     	amendLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
     	amendLeg.setEndLocation(amendEndLocation);

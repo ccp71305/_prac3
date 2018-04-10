@@ -3,17 +3,15 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
 import com.inttra.mercury.booking.service.BookingServiceTest;
-import com.inttra.mercury.booking.service.ValidationService;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
@@ -38,7 +36,7 @@ public class RequestLegValidationsTest {
   }
 
   @Test
-  public void countBRLegDateType() {
+  public void countLegDateType() {
       //single Leg, repeated same LocationDateType
       LocationDate locationDate1 = new LocationDate();
       locationDate1.setType(LocationDateType.EstimatedArrivalDate);
@@ -46,10 +44,10 @@ public class RequestLegValidationsTest {
       transportLocation1.setLocationDate(locationDate1);
       transportLocation1.setLocationType(LocationType.PlaceOfDischarge);
       transportLocation1.setIdentifierValue("999999");
-      BRLeg brLeg1 = new BRLeg();
+      Leg brLeg1 = new Leg();
       brLeg1.setStartLocation(transportLocation1);
       brLeg1.setEndLocation(transportLocation1);
-      List<BRLeg> brLegs = new ArrayList<>();
+      List<Leg> brLegs = new ArrayList<>();
       brLegs.add(brLeg1);
       bookingRequestContract.setTransportLegs(brLegs);
       List<ValidationError> errors =
@@ -59,9 +57,9 @@ public class RequestLegValidationsTest {
       Assert.assertEquals(errors.size(), 1);
       Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_215329);
       // Multiple Legs, same LocationDateType
-      BRLeg brLeg2 = new BRLeg();
+      Leg brLeg2 = new Leg();
       brLeg2.setStartLocation(transportLocation1);
-      BRLeg brLeg3 = new BRLeg();
+      Leg brLeg3 = new Leg();
       brLeg3.setStartLocation(transportLocation1);
       brLegs.clear();
       brLegs.add(brLeg2);
@@ -82,10 +80,10 @@ public class RequestLegValidationsTest {
       locationDate.setDateValue("201803082302");
       TransportLocation transportLocation = new TransportLocation();
       transportLocation.setLocationDate(locationDate);
-      BRLeg brLeg = new BRLeg();
+      Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation);
       brLeg.setEndLocation(transportLocation);
-      List<BRLeg> brLegs = new ArrayList<>();
+      List<Leg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
       bookingRequestContract.setTransportLegs(brLegs);
       List<ValidationError> errors =
@@ -103,9 +101,9 @@ public class RequestLegValidationsTest {
         locationDate.setDateValue("20180308");
         TransportLocation transportLocation = new TransportLocation();
         transportLocation.setLocationDate(locationDate);
-        BRLeg brLeg = new BRLeg();
+        Leg brLeg = new Leg();
         brLeg.setStartLocation(transportLocation);
-        List<BRLeg> brLegs = new ArrayList<>();
+        List<Leg> brLegs = new ArrayList<>();
         brLegs.add(brLeg);
         bookingRequestContract.setTransportLegs(brLegs);
         List<ValidationError> errors =
@@ -123,9 +121,9 @@ public class RequestLegValidationsTest {
       locationDate.setDateValue("2018030823");
       TransportLocation transportLocation = new TransportLocation();
       transportLocation.setLocationDate(locationDate);
-      BRLeg brLeg = new BRLeg();
+      Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation);
-      List<BRLeg> brLegs = new ArrayList<>();
+      List<Leg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
       bookingRequestContract.setTransportLegs(brLegs);
       List<ValidationError> errors =
@@ -143,9 +141,9 @@ public class RequestLegValidationsTest {
         TransportLocation transportLocation = new TransportLocation();
         transportLocation.setLocationDate(locationDate);
         transportLocation.setLocationType(LocationType.PlaceOfReceipt);
-        BRLeg brLeg = new BRLeg();
+        Leg brLeg = new Leg();
         brLeg.setStartLocation(transportLocation);
-        List<BRLeg> brLegs = new ArrayList<>();
+        List<Leg> brLegs = new ArrayList<>();
         brLegs.add(brLeg);
         bookingRequestContract.setTransportLegs(brLegs);
         List<ValidationError> errors =
@@ -163,9 +161,9 @@ public class RequestLegValidationsTest {
       TransportLocation transportLocation = new TransportLocation();
       transportLocation.setLocationDate(locationDate);
       transportLocation.setLocationType(LocationType.PlaceOfReceipt);
-      BRLeg brLeg = new BRLeg();
+      Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation);
-      List<BRLeg> brLegs = new ArrayList<>();
+      List<Leg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
       bookingRequestContract.setTransportLegs(brLegs);
       List<ValidationError> errors =
@@ -183,9 +181,9 @@ public class RequestLegValidationsTest {
       locationDate.setDateFormat(DateFormat.CCYYMMDD);
       TransportLocation transportLocation = new TransportLocation();
       transportLocation.setLocationDate(locationDate);
-      BRLeg brLeg = new BRLeg();
+      Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation);
-      List<BRLeg> brLegs = new ArrayList<>();
+      List<Leg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
       bookingRequestContract.setTransportLegs(brLegs);
       List<ValidationError> errors =
@@ -203,9 +201,9 @@ public class RequestLegValidationsTest {
       locationDate.setDateFormat(DateFormat.CCYYMMDD);
       TransportLocation transportLocation = new TransportLocation();
       transportLocation.setLocationDate(locationDate);
-      BRLeg brLeg = new BRLeg();
+      Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation);
-      List<BRLeg> brLegs = new ArrayList<>();
+      List<Leg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
       bookingRequestContract.setTransportLegs(brLegs);
       List<ValidationError> errors =
@@ -230,10 +228,10 @@ public class RequestLegValidationsTest {
       locationDate2.setDateFormat(DateFormat.CCYYMMDD);
       TransportLocation transportLocation2 = new TransportLocation();
       transportLocation2.setLocationDate(locationDate2);
-      BRLeg brLeg = new BRLeg();
+      Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation1);
       brLeg.setEndLocation(transportLocation2);
-      List<BRLeg> brLegs = new ArrayList<>();
+      List<Leg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
       bookingRequestContract.setTransportLegs(brLegs);
       List<ValidationError> errors =
@@ -260,10 +258,10 @@ public class RequestLegValidationsTest {
       TransportLocation transportLocation2 = new TransportLocation();
       transportLocation2.setLocationDate(locationDate2);
       transportLocation2.setLocationType(LocationType.PlaceOfDischarge);
-      BRLeg brLeg = new BRLeg();
+      Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation1);
       brLeg.setEndLocation(transportLocation2);
-      List<BRLeg> brLegs = new ArrayList<>();
+      List<Leg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
       bookingRequestContract.setTransportLegs(brLegs);
       List<ValidationError> errors =
@@ -281,9 +279,9 @@ public class RequestLegValidationsTest {
       TransportLocation transportLocation1 = new TransportLocation();
       transportLocation1.setIdentifierType(LocationIdentifierType.UNLOC);
       transportLocation1.setIdentifierValue("666666");
-      BRLeg brLeg = new BRLeg();
+      Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation1);
-      List<BRLeg> brLegs = new ArrayList<>();
+      List<Leg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
       bookingRequestContract.setTransportLegs(brLegs);
       validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,null,"666666",null,"IN");
@@ -308,9 +306,9 @@ public class RequestLegValidationsTest {
       TransportLocation transportLocation1 = new TransportLocation();
       transportLocation1.setIdentifierType(LocationIdentifierType.PartnerAlias);
       transportLocation1.setIdentifierValue("666666");
-      BRLeg brLeg = new BRLeg();
+      Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation1);
-      List<BRLeg> brLegs = new ArrayList<>();
+      List<Leg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
       bookingRequestContract.setTransportLegs(brLegs);
       validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDischarge,null,"666666",null,"IN");
@@ -339,9 +337,9 @@ public class RequestLegValidationsTest {
       transportLocation1.setIdentifierValue("666666");
       transportLocation1.setCountry(country);
       transportLocation1.setLocationType(LocationType.PlaceOfLoad);
-      BRLeg brLeg = new BRLeg();
+      Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation1);
-      List<BRLeg> brLegs = new ArrayList<>();
+      List<Leg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
         bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
         bookingRequestContract.setTransportLegs(brLegs);
