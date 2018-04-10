@@ -57,7 +57,7 @@ public class ValidationPlanFactory {
 			PartyValidations partyValidations,
 			com.inttra.mercury.booking.validation.HeaderLocationValidations headerLocationValidations,
 			com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations confirmPendingHeaderLocationValidations,
-			com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations confirmPendingPartyValidations;
+			com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations confirmPendingPartyValidations,
 			OptionalValidations optionalValidations,
 			CarrierRuleDao carrierRuleDao,
 			RequestLegValidations requestLegValidations) {

@@ -36,7 +36,7 @@ public class PartyValidationsTest {
         pcTransactionParties.add(shipper);
         confirmPendingMessage.setParties(pcTransactionParties);
         List<ValidationError> errors =
-                partyValidations.executeConfirmPendingPartyValidations(shipper,null);
+                partyValidations.executeConfirmPendingPartyValidations(confirmPendingMessage,null);
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 0);
     }
@@ -49,7 +49,7 @@ public class PartyValidationsTest {
         pcTransactionParties.add(shipper);
         confirmPendingMessage.setParties(pcTransactionParties);
         List<ValidationError> errors =
-                partyValidations.executeConfirmPendingPartyValidations(shipper,null);
+                partyValidations.executeConfirmPendingPartyValidations(confirmPendingMessage,null);
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getCode(), "215066");
