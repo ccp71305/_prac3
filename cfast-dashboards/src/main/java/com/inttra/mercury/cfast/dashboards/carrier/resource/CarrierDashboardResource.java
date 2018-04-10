@@ -12,7 +12,7 @@ import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
 import com.inttra.mercury.cfast.dashboards.services.LightAllocationService;
 import com.inttra.mercury.cfast.dashboards.services.LightContractService;
 import com.inttra.mercury.cfast.dashboards.services.LightSupplyService;
-import com.inttra.mercury.cfast.networkclients.participant.NetworkParticipantServiceClient;
+import com.inttra.mercury.cfast.networkclients.participant.CachingCompanyToParticipantResolver;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import lombok.extern.slf4j.Slf4j;
 
@@ -41,7 +41,7 @@ import java.util.Optional;
 public class CarrierDashboardResource {
     private static final String TRADE_LANE_PATTERN = "((AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA))?";
     private final CarrierDashboardService carrierDashboardService;
-    private final NetworkParticipantServiceClient networkParticipantServiceClient;
+    private final CachingCompanyToParticipantResolver networkParticipantServiceClient;
     private final LightSupplyService lightSupplyService;
     private final LightAllocationService lightAllocationService;
     private final LightContractService lightContractService;
@@ -49,7 +49,7 @@ public class CarrierDashboardResource {
     @Inject
     public CarrierDashboardResource(
             CarrierDashboardService carrierDashboardService,
-            NetworkParticipantServiceClient networkParticipantServiceClient,
+            CachingCompanyToParticipantResolver networkParticipantServiceClient,
             LightSupplyService lightSupplyService,
             LightAllocationService lightAllocationService,
             LightContractService lightContractService) {
