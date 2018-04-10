@@ -35,6 +35,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+
+import com.inttra.mercury.email.service.TemplateEmailSender;
 import org.junit.Assert;
 import org.mockito.Mockito;
 import org.testng.annotations.BeforeTest;
@@ -191,9 +193,9 @@ public class OutboundServiceTest {
 
     @Test
     public void testProcessBookingOutbound() throws Exception {
-
+        TemplateEmailSender templateEmailSender = Mockito.mock(TemplateEmailSender.class);
         OutboundService outboundService =
-            new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService);
+            new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService, templateEmailSender);
         outboundService.process(bookingRequestContract, enrichedAttributes);
 
         Assert.assertNotNull(bookingRequestContract);
