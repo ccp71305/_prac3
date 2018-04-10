@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.elasticsearch;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -9,6 +10,7 @@ import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class IndexedLocation {
 
 	private String city;

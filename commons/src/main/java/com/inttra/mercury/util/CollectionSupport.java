@@ -2,6 +2,7 @@ package com.inttra.mercury.util;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -64,7 +65,7 @@ public class CollectionSupport {
 		if (ts != null) {
 			for (T t : ts) {
 				R r = f.apply(t);
-				if (r != null) {
+				if (r != null || (r instanceof Collection && !((Collection<?>)r).isEmpty())) {
 					return r;
 				}
 			}
@@ -74,18 +75,28 @@ public class CollectionSupport {
 	
 	/**
 	 * Apply f to each element in ts in reverse order, returning the first-non null 
-	 * value found, or noull if there are no non-null values.
+	 * value found, or null if there are no non-null values.
 	 */
 	public static final <T, R> R lastOrNull(List<T> ts, Function<T, R> f) {
 		if (ts != null) {
 			for (int i = ts.size() - 1; i >= 0; i--) {
 				R r = f.apply(ts.get(i));
-				if (r != null) {
+				if (r != null || (r instanceof Collection && !((Collection<?>)r).isEmpty())) {
 					return r;
 				}
 			}
 		}
 		return null;
+	}
+	
+	/**
+	 * Apply f to each element in ts in order, returning all non-null values.
+	 */
+	public static final <T,R> List<R> allOrNull(List<T> ts, Function<T, R> f) {
+		if (ts != null) {
+			return ts.stream().map(f).filter(x -> x != null).collect(Collectors.toList());
+		}
+		return Collections.emptyList();
 	}
 	
 	public static <T> List<T> toList(final Iterable<T> iterable) {

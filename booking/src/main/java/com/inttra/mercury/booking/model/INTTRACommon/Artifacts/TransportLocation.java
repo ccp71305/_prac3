@@ -13,5 +13,15 @@ import lombok.NoArgsConstructor;
 @JsonPropertyOrder({"locationDate"})
 // This class will be removed in future refactor
 public class TransportLocation extends Location {
-
+	public TransportLocation(Location location) {
+		setCity(location.getCity());
+		setCountry(location.getCountry());
+		setIdentifierType(location.getIdentifierType());
+		setIdentifierValue(location.getIdentifierValue());
+		setLocationDate(location.getLocationDate());
+		setLocationResolvedAlias(location.getLocationResolvedAlias());
+		setLocationSystemLiteral(location.getLocationSystemLiteral());
+		setLocationType(location.getLocationType());
+		setSubdivision(location.getSubdivision());
+	}
 }

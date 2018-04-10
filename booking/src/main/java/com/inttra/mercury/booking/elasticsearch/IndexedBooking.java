@@ -2,26 +2,25 @@ package com.inttra.mercury.booking.elasticsearch;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
-import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
-import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class IndexedBooking implements Record {
 	
-	private Date expiresOn;
+	private java.util.Date expiresOn;
 	
 	private List<String> companyIds;
 	
@@ -63,56 +62,50 @@ public class IndexedBooking implements Record {
 	
 	private List<String> consigneeReferenceNumbers;
 	
-	private LocalDateTime vgmCutoffDate;
+	private IndexedLocation placeOfCarrierReceipt;
 	
-	private LocalDateTime documentationDueDate;
+	private LocalDateTime placeOfCarrierReceiptEstimatedDepartureDate;
+	
+	private LocalDateTime firstLegCutoffDate;
 	
 	private IndexedLocation portOfLoad;
 	
 	private LocalDateTime portOfLoadEstimatedDepartureDate;
 	
-	private LocalDateTime portOfLoadClosingDate;
+	private LocalDateTime mainCarriageCutoffDate;
 	
-	private IndexedLocation portOfDischarge;
+	private String mainCarriageVesselName;
 	
-	private LocalDateTime portOfDischargeEstimatedArrivalDate;
+	private String mainCarriageConveyanceNumber;
 	
-	private IndexedLocation carrierPortOfLoad;
-
-	private LocalDateTime carrierPortOfLoadEstimatedDepartureDate;
+	private String firstLegVesselName;
 	
-	private LocalDateTime carrierPortOfLoadClosingDate;
+	private String firstLegConveyanceNumber;
 	
-	private IndexedLocation carrierPortOfDischarge;
+	private IndexedLocation placeOfCarrierDelivery;
 	
-	private LocalDateTime carrierPortOfDischargeEstimatedArrivalDate;
-	
-	private String carrierVesselName;
-	
-	private String carrierConveyanceNumber;
-	
-	private IndexedLocation placeOfReceipt;
-	
-	private LocalDateTime placeOfReceiptEstimatedDepartureDate;
-	
-	private IndexedLocation placeOfDelivery;
-	
-	private LocalDateTime placeOfDeliveryEstimatedArrivalDate;
-
-	private String parentInttraReferenceId;
-	
-	private String vesselName;
-	
-	private String conveyanceNumber;
+	private LocalDateTime placeOfCarrierDeliveryEstimatedArrivalDate;
 	
 	private String shipmentId;
 	
+	private String parentInttraReferenceNumber;
+	
+	private List<String> childInttraReferenceNumbers;
+	
 	private String lastModifiedBy;
 	
-	private boolean inttraOriginated = true;
+	private LocalDateTime vgmCutoffDate;
 	
-	private Channel channel;
+	private LocalDateTime documentationCutoffDate;
 	
+	private String fullContainerDropoffLocation;
+	
+	private Integer numContainers;
+	
+	private LocalDateTime fullContainerDropoffLocationCutoffDate;
+	
+	private List<String> containerTypes;
+
 	public IndexedBooking(Booking booking) {
 
 		expiresOn = booking.getExpiresOn();
@@ -140,38 +133,29 @@ public class IndexedBooking implements Record {
 		tariffNumber = booking.calcTariffNumber(); // 18
 		contractPartyReferenceNumbers = booking.calcContractPartyReferenceNumbers(); // 19
 		consigneeReferenceNumbers = booking.calcConsigneeReferenceNumbers(); // 20
-		vgmCutoffDate = booking.calcVgmCutoffDate(); // 21
-		documentationDueDate = booking.calcDocumentationDueDate(); // 22
-		Location location = booking.calcPortOfLoad(); 
-		portOfLoad = location != null ? new IndexedLocation(location) : null; // 23
-		portOfLoadEstimatedDepartureDate = toLocalDateTime(booking.calcPortOfLoadEstimatedDepartureDate()); // 24
-		portOfLoadClosingDate = toLocalDateTime(booking.calcPortOfLoadClosingDate()); // 25
-		location = booking.calcPortOfDischarge();
-		portOfDischarge = location != null ? new IndexedLocation(location) : null; // 26
-		portOfDischargeEstimatedArrivalDate = toLocalDateTime(booking.calcPortOfDischargeEstimatedArrivalDate()); // 27
-		location = booking.calcCarrierPortOfLoad();
-		carrierPortOfLoad = location != null ? new IndexedLocation(location) : null; // 28
-		carrierPortOfLoadEstimatedDepartureDate = toLocalDateTime(booking.calcCarrierPortOfLoadEstimatedDepartureDate()); // 29
-		carrierPortOfLoadClosingDate = toLocalDateTime(booking.calcCarrierPortOfLoadEstimatedClosingDate()); // 30
-		location = booking.calcCarrierPortOfDischarge();
-		carrierPortOfDischarge = location != null ? new IndexedLocation(location) : null; // 31
-		carrierPortOfDischargeEstimatedArrivalDate = toLocalDateTime(booking.calcCarrierPortOfDischargeEstimatedArrivalDate()); // 32
-		carrierVesselName =  booking.calcCarrierVesselName(); // 33
-		carrierConveyanceNumber = booking.calcCarrierConveyanceNumber(); // 34
-		location = booking.calcPlaceOfReceipt(); 
-		placeOfReceipt = location != null ? new IndexedLocation(location) : null; // 35
-		placeOfReceiptEstimatedDepartureDate = toLocalDateTime(booking.calcPlaceOfReceiptEstimatedDepartureDate()); // 36
-		location = booking.calcPlaceOfDelivery(); 
-		placeOfDelivery = location != null ? new IndexedLocation(location) : null; // 37
-		placeOfDeliveryEstimatedArrivalDate = toLocalDateTime(booking.calcPlaceOfDeliveryEstimatedArrivalDate()); // 38
-		parentInttraReferenceId = booking.getParentBookingId(); // XXX 39
-		vesselName = booking.calcVesselName(); // 40
-		conveyanceNumber = booking.calcConveyanceNumber(); // 41
-		shipmentId =  booking.getShipmentId(); // 42
-		lastModifiedBy = booking.calcLastModifiedBy(); // 43
-		inttraOriginated =  booking.isInttraOriginated(); // 44
-		// 45 not required?
-		channel = booking.getChannel(); // 46
+		placeOfCarrierReceipt = Optional.ofNullable(booking.calcPlaceOfReceipt()).map(IndexedLocation::new).orElse(null); // 21
+		placeOfCarrierReceiptEstimatedDepartureDate = toLocalDateTime(booking.calcPlaceOfReceiptEstimatedDepartureDate()); // 22
+		firstLegCutoffDate = toLocalDateTime(booking.calcFirstLegCutoffDate()); // 23
+		Location portOfLoadLocation = booking.calcPortOfLoad(); 
+		portOfLoad = portOfLoadLocation != null ? new IndexedLocation(portOfLoadLocation) : null; // 24
+		portOfLoadEstimatedDepartureDate = toLocalDateTime(booking.calcPortOfLoadEstimatedDepartureDate()); // 25
+		mainCarriageCutoffDate = toLocalDateTime(booking.calcMainCarriageCutoffDate()); // 26
+		mainCarriageVesselName = booking.calcMainCarriageVesselName(); // 27
+		mainCarriageConveyanceNumber = booking.calcMainCarriageConveyanceNumber(); // 28
+		firstLegVesselName = booking.calcFirstLegVesselName(); // 29
+		firstLegConveyanceNumber = booking.calcFirstLegConveyanceNumber(); // 30
+		placeOfCarrierDelivery = Optional.ofNullable(booking.calcPlaceOfDelivery()).map(IndexedLocation::new).orElse(null); // 31
+		placeOfCarrierDeliveryEstimatedArrivalDate = toLocalDateTime(booking.calcPlaceOfDeliveryEstimatedArrivalDate()); // 32
+		shipmentId = booking.getShipmentId(); // 33
+		parentInttraReferenceNumber = booking.calcParentInttraReferenceNumber(); // 34
+		childInttraReferenceNumbers = booking.calcChildInttraReferenceNumbers(); // 35
+		lastModifiedBy = booking.calcLastModifiedBy(); // 36
+		vgmCutoffDate = toLocalDateTime(booking.calcVgmCutoffDate()); // 37
+		documentationCutoffDate = toLocalDateTime(booking.calcDocumentationCutoffDate()); // 38
+		fullContainerDropoffLocation = booking.calcFullContainerDropoffLocation(); // 39
+		numContainers = booking.calcNumContainers(); // 40
+		fullContainerDropoffLocationCutoffDate = toLocalDateTime(booking.calcFullContainerDropoffLocationCutoffDate()); // 41
+		containerTypes = booking.calcContainerTypes();
 	}
 	
 	@Override
@@ -179,13 +163,8 @@ public class IndexedBooking implements Record {
 		return getInttraReferenceNumber();
 	}
 	
-	static LocalDateTime toLocalDateTime(LocationDate locationDate) {
-		if (locationDate != null && locationDate.getDateFormat() != null && locationDate.getDateValue() != null) {
-			return locationDate.getDateFormat().toLocalDateTime(locationDate.getDateValue());
-		}
-		else {
-			return null;
-		}
+	static LocalDateTime toLocalDateTime(Date date) {
+		return date != null ? date.toLocalDateTime() : null;
 	}
 	
 }
