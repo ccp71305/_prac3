@@ -5,27 +5,23 @@ import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
-import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.util.MessageSupport;
-import lombok.NoArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
-
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
+import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
 @NoArgsConstructor
 public class RequestLegValidations {
@@ -57,7 +53,7 @@ public class RequestLegValidations {
 
     private void executeAllRulesPerLeg(Contract contract, ValidationContext context,List<ValidationError> errors) {
 
-        List<TransportLocation> transportLocationsPerLeg;
+        List<Location> transportLocationsPerLeg;
         for (TransportLeg transportLeg : contract.calcTrasnportLegs()) {
             transportLocationsPerLeg = new ArrayList<>();
             if (transportLeg.getStartLocation() != null) {
@@ -73,7 +69,7 @@ public class RequestLegValidations {
         }
     }
 
-    private void checkDateTypeCountPerLeg(List<TransportLocation> transportLocationsPerLeg, List<ValidationError> errors) {
+    private void checkDateTypeCountPerLeg(List<Location> transportLocationsPerLeg, List<ValidationError> errors) {
 
             if (getLocationDateTypeCount(transportLocationsPerLeg, LocationDateType.EstimatedArrivalDate) > 1) {
                 errors.add(ValidationError.builder(messages, ERROR_215329)
@@ -88,11 +84,11 @@ public class RequestLegValidations {
             }
     }
 
-    private void checkTimeComponent(List<TransportLocation> transportLocationsPerLeg,TransportStageType stageType, String sequenceNumber, List<ValidationError> errors) {
+    private void checkTimeComponent(List<Location> transportLocationsPerLeg,TransportStageType stageType, String sequenceNumber, List<ValidationError> errors) {
             DateFormat locationDateFormat;
             String locationDateValue;
 
-            for (TransportLocation location : transportLocationsPerLeg) {
+            for (Location location : transportLocationsPerLeg) {
                 if (location.getLocationDate() != null) {
                     locationDateFormat = location.getLocationDate().getDateFormat();
                     locationDateValue = location.getLocationDate().getDateValue();
@@ -136,7 +132,7 @@ public class RequestLegValidations {
         return parsedValue != null;
     }
 
-    private void executeLocationRules(ValidationContext context,List<TransportLocation> transportLocationsPerLeg,
+    private void executeLocationRules(ValidationContext context,List<Location> transportLocationsPerLeg,
                                       TransportStageType stageType, String sequenceNumber,List<ValidationError> errors) {
 
             LocationType locationType;
@@ -144,7 +140,7 @@ public class RequestLegValidations {
             String locationIdentifierValue;
             String locationDateValue;
 
-            for (TransportLocation location : transportLocationsPerLeg) {
+            for (Location location : transportLocationsPerLeg) {
 
                 locationType = location.getLocationType();
                 if (location.getLocationDate() != null) {
@@ -268,8 +264,8 @@ public class RequestLegValidations {
                 LocalDate departureDate;
                 String arrivalDateString;
                 String departureDateString;
-                TransportLocation arrivalLocation;
-                TransportLocation departureLocation;
+                Location arrivalLocation;
+                Location departureLocation;
                 arrivalLocation = getSpecificLocationByDateType(transportLocationsPerLeg,LocationDateType.EstimatedArrivalDate).get(0);
                 departureLocation = getSpecificLocationByDateType(transportLocationsPerLeg,LocationDateType.EstimatedDepartureDate).get(0);
 
@@ -310,13 +306,13 @@ public class RequestLegValidations {
         }
     }
 
-    private long getLocationDateTypeCount(List<TransportLocation> transportLocationsPerLeg, LocationDateType locationDateType) {
+    private long getLocationDateTypeCount(List<Location> transportLocationsPerLeg, LocationDateType locationDateType) {
         return transportLocationsPerLeg.stream()
                 .filter(p -> p.getLocationDate() != null && p.getLocationDate().getType() != null
                         && p.getLocationDate().getType().equals(locationDateType)).count();
     }
 
-    private List<TransportLocation> getSpecificLocationByDateType(List<TransportLocation> transportLocationsPerLeg, LocationDateType locationDateType) {
+    private List<Location> getSpecificLocationByDateType(List<Location> transportLocationsPerLeg, LocationDateType locationDateType) {
         return transportLocationsPerLeg.stream()
                 .filter(p ->
                         p.getLocationDate() != null
@@ -325,7 +321,7 @@ public class RequestLegValidations {
                 .collect(Collectors.toList());
     }
 
-    private long getLocationTypeCount(List<TransportLocation> locationList, LocationType locationType) {
+    private long getLocationTypeCount(List<Location> locationList, LocationType locationType) {
         return locationList.stream().filter(p -> locationType.equals(p.getLocationType())).count();
     }
 }

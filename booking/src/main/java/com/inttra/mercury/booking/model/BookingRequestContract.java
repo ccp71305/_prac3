@@ -8,11 +8,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
-import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
@@ -21,7 +22,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.model.request.artifacts.BRCharge;
-import com.inttra.mercury.booking.model.request.artifacts.BRLeg;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -146,7 +146,7 @@ public class BookingRequestContract implements Contract {
 
     @Valid
     @JsonProperty
-    private List<BRLeg> transportLegs = new ArrayList<BRLeg>();
+    private List<Leg> transportLegs = new ArrayList<>();
 
     @Valid
     @JsonProperty
@@ -259,9 +259,9 @@ public class BookingRequestContract implements Contract {
         this.parties.add(transactionParty);
     }
 
-    public void addTransportLeg(BRLeg leg) {
+    public void addTransportLeg(Leg leg) {
         if (this.transportLegs == null) {
-            this.transportLegs = new ArrayList<BRLeg>();
+            this.transportLegs = new ArrayList<>();
         }
         this.transportLegs.add(leg);
     }

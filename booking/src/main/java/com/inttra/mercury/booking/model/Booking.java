@@ -445,11 +445,11 @@ public class Booking {
 	}
 	
 	public LocationDate calcFirstLegCutoffDate() {
-		return calcFirstTransportLeg().map(TransportLeg::getStartLocation).map(TransportLocation::getLocationDate).filter(x -> x.getType() == LocationDateType.EarliestDepartureDate).orElse(null); // XXX
+		return calcFirstTransportLeg().map(TransportLeg::getStartLocation).map(Location::getLocationDate).filter(x -> x.getType() == LocationDateType.EarliestDepartureDate).orElse(null); // XXX
 	}
 	
 	public LocationDate calcMainCarriageCutoffDate() {
-		return calcFirstTransportLeg().map(TransportLeg::getStartLocation).map(TransportLocation::getLocationDate).filter(x -> x.getType() == LocationDateType.EarliestDepartureDate).orElse(null); // XXX
+		return calcFirstTransportLeg().map(TransportLeg::getStartLocation).map(Location::getLocationDate).filter(x -> x.getType() == LocationDateType.EarliestDepartureDate).orElse(null); // XXX
 	}
 	
 	public String calcParentInttraReferenceNumber() {

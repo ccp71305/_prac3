@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 
 public interface TransportLeg {
@@ -13,8 +13,8 @@ public interface TransportLeg {
 
     public String getSequenceNumber();
     
-    public TransportLocation getStartLocation();
+    public Location getStartLocation();
     
-    public TransportLocation getEndLocation();
+    public Location getEndLocation();
 
 }
