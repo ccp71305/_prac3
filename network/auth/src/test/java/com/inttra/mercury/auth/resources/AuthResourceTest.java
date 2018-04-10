@@ -101,7 +101,7 @@ public class AuthResourceTest {
               .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
 
         oktaConfig = new OktaConfig("https://dev-369520.oktapreview.com", "00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV");
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri"));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "uri", "uri"));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(Arrays.asList(new PartnerDetail(ODEX, "/redirect/validate", "simple")));
         when(applicationConfiguration.getOktaConfig()).thenReturn(oktaConfig);
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
