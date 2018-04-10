@@ -3,8 +3,9 @@ version: 0.2
 phases:
   build:
     commands:
-      - chmod a+x ./booking/CompileWithINTTest.sh
-      - useradd -ms /bin/bash  dummy
+      - echo "export M2_HOME=$M2_HOME; export JAVA_HOME=$JAVA_HOME; export AWS_CONTAINER_CREDENTIALS_RELATIVE_URI=$AWS_CONTAINER_CREDENTIALS_RELATIVE_URI; export AWS_DEFAULT_REGION=$AWS_DEFAULT_REGION; export AWS_REGION=$AWS_REGION; $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf\\/int\\/config.yaml verify -pl booking --also-make" > ./verify.sh
+      - chmod a+x ./verify.sh
+      - useradd -ms /bin/bash dummy
       - chown -R dummy:dummy /codebuild/output;
-      - chown -R dummy:dummy /app; 
-      - sudo -u dummy ./booking/CompileWithINTTest.sh
+      - chown -R dummy:dummy /app;
+      - sudo -u dummy ./verify.sh
