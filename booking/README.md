@@ -109,3 +109,4 @@ At any time you can drop your Elasticsearch index via `java -jar java -cp bookin
 The integration tests can be run with the command:
 
 `mvn -DbookingConfig=conf/local.yaml -pl booking -am clean verify`
+
