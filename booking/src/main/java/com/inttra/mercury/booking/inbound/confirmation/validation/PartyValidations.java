@@ -1,20 +1,20 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
-import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
-import org.apache.commons.lang.StringUtils;
 
 import javax.inject.Singleton;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.BookingOffice;
@@ -63,8 +63,7 @@ public class PartyValidations {
     private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
     // validate party
-    public List<ValidationError> executeConfirmPendingPartyValidations(Contract contract,
-                                                                       ValidationContext context) {
+    public List<ValidationError> executeConfirmPendingPartyValidations(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
         for (TransactionParty transactionParty : contract.getTransactionParties()) {
             if (transactionParty.getPartyRole() != null){
@@ -72,7 +71,7 @@ public class PartyValidations {
                     checkPartyIdentifierExists(transactionParty, errors);
                 }
                 if (validSet_ERROR_224102_AND_ERROR_215067.contains(transactionParty.getPartyRole())) {
-                    partyAliasResolution(transactionParty, errors);
+                    checkPartyResolution(transactionParty, context, errors);
                 }
             }
         }
@@ -94,21 +93,24 @@ public class PartyValidations {
         }
     }
 
-    private void partyAliasResolution(TransactionParty transactionParty, List<ValidationError> errors) {
+    public List<ValidationError> checkPartyResolution(TransactionParty transactionParty, ValidationContext context, List<ValidationError> errors) {
+        if (!transactionParty.isResolvedParty(transactionParty, context)) {
 
-        if (Strings.isNullOrEmpty(transactionParty.getPartyId())) {
-            errors.add(ValidationError.builder(messages, ERROR_215067)
-                    .partyRole(transactionParty.getPartyRole().getDescription())
-                    .partyId(transactionParty.getPartyId())
-                    .build());
-        }
+            if (transactionParty.getPartyId() != null && transactionParty.getPartyAlias() == null) {
+                errors.add(ValidationError.builder(messages, ERROR_215067)
+                        .partyRole(transactionParty.getPartyRole().getDescription())
+                        .partyId(transactionParty.getPartyId())
+                        .build());
+            }
 
-        if (Strings.isNullOrEmpty(transactionParty.getPartyAlias())
-                && transactionParty.getPartyRole() != Carrier) {
-            errors.add(ValidationError.builder(messages, ERROR_224102)
-                    .partyRole(transactionParty.getPartyRole().getDescription())
-                    .partyAlias(transactionParty.getPartyAlias())
-                    .build());
+            if (transactionParty.getPartyId() == null && transactionParty.getPartyAlias() != null
+                    && transactionParty.getPartyRole() != Carrier) {
+                errors.add(ValidationError.builder(messages, ERROR_224102)
+                        .partyRole(transactionParty.getPartyRole().getDescription())
+                        .partyId(transactionParty.getPartyId())
+                        .build());
+            }
         }
+        return errors;
     }
 }

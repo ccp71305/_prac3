@@ -55,4 +55,18 @@ public class PartyValidationsTest {
         Assert.assertEquals(errors.get(0).getCode(), "215066");
     }
 
+    @Test
+    public void inValidPartyId() {
+        List<TransactionParty> pcTransactionParties = new ArrayList<>();
+        TransactionParty shipper = new TransactionParty();
+        shipper.setRole(PartyRole.Shipper);
+        pcTransactionParties.add(shipper);
+        confirmPendingMessage.setParties(pcTransactionParties);
+        List<ValidationError> errors =
+                partyValidations.executeConfirmPendingPartyValidations(confirmPendingMessage,null);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), "215066");
+    }
+
 }

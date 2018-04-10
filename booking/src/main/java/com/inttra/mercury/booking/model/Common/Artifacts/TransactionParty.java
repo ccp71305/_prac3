@@ -10,9 +10,12 @@ import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.Size;
+
+import com.inttra.mercury.booking.validation.ValidationContext;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -99,5 +102,13 @@ public class TransactionParty implements Party{
 
     public void setRole(PartyRole partyRole){
         this.partyRole = partyRole.toString();
+    }
+
+    @JsonIgnore
+    public boolean isResolvedParty(TransactionParty transactionParty, ValidationContext context) {
+        Optional<Party> resolvedParty = context.getResolvedParties().values().stream()
+                .filter(party -> party.getPartyRole() != null && party.getPartyRole() == transactionParty.getPartyRole())
+                .findFirst();
+        return (resolvedParty.isPresent() && resolvedParty.get().getPartyId() != null);
     }
 }
