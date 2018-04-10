@@ -36,7 +36,8 @@ public class CarrierDashboardService {
         this.supplyAggregateStore = supplyAggregateStore;
     }
 
-    public List<ContractSummary> getContractSummaries(int globalParticipantId, int carrierId, LocalDate date, ContractStatus contractStatus, String tradeLane) {
+    public List<ContractSummary> getContractSummaries(int globalParticipantId, int carrierId, LocalDate date,
+                                                      ContractStatus contractStatus, String tradeLane) {
         List<LightContract> contracts = contractStore
                 .query(new ContractSummaryContractPredicate(globalParticipantId, carrierId, date, contractStatus));
 
@@ -62,6 +63,7 @@ public class CarrierDashboardService {
         final int totalMqc = contract.getTotalMqc();
         return ContractSummary.builder()
                 .carrierId(carrierId)
+                .contractId(contract.getUniqueId())
                 .contractNumber(contract.getContractNumber())
                 .effectiveFrom(contract.getEffectiveFrom())
                 .effectiveUntil(contract.getEffectiveUntil())

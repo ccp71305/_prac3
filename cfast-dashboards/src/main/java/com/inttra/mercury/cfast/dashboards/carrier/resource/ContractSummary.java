@@ -11,6 +11,7 @@ import java.time.LocalDate;
 public class ContractSummary {
     private int carrierId;
     private String contractNumber;
+    private String contractId;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate effectiveFrom;
     @JsonFormat(pattern = "yyyy-MM-dd")
