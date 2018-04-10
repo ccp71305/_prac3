@@ -1,0 +1,9 @@
+{
+  "Source": "Inttra <no-reply@alpha.inttra.com>",
+  "Template": {
+    "TemplateName": "RequestTemplate",
+    "SubjectPart": "Request Email",
+    "HtmlPart": "<h1>Hello World!</h1>",
+    "TextPart": "Hello World!"
+  }
+}
