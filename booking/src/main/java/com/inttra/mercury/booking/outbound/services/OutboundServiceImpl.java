@@ -8,13 +8,16 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.subscription.SubscriptionProvider;
 
+import com.inttra.mercury.email.service.TemplateEmailSender;
 import lombok.extern.slf4j.Slf4j;
 
 @Singleton
@@ -25,18 +28,21 @@ public class OutboundServiceImpl implements OutboundService {
     private SubscriptionProvider subscriptionProvider;
     private TransformerService transformerService;
     private NetworkParticipantServiceImpl networkParticipantService;
+    private TemplateEmailSender templateEmailSender;
 
     @Inject
     public OutboundServiceImpl(
         EnrichmentService enrichmentService,
         SubscriptionProvider subscriptionProvider,
         TransformerService transformerService,
-        NetworkParticipantServiceImpl networkParticipantService) {
+        NetworkParticipantServiceImpl networkParticipantService,
+        TemplateEmailSender templateEmailSender) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionProvider = subscriptionProvider;
         this.transformerService = transformerService;
         this.networkParticipantService = networkParticipantService;
+        this.templateEmailSender = templateEmailSender;
     }
 
     @Override
@@ -78,8 +84,12 @@ public class OutboundServiceImpl implements OutboundService {
     		log.info("Send to transformer (if any).");
 
     		// send to email.
-
-    	}
+            if (inputContract.getBookingStateValue() == BookingState.REQUEST) {
+                for (Action action : subscription.getEmailActions()) {
+                    templateEmailSender.sendTemplateEmail("RequestTemplate", action.getRefId(), null, null);
+                }
+            }
+        }
 
 
     }
