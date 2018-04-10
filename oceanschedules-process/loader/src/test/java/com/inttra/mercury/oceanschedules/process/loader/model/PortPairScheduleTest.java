@@ -4,8 +4,10 @@ import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
-import java.time.Month;
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.inttra.mercury.oceanschedules.process.loader.ModelHelper.OBJECT_MAPPER;
 import static org.junit.Assert.assertEquals;
@@ -214,4 +216,47 @@ public class PortPairScheduleTest {
         assertEquals(portPairSchedule.getInterchangeTimestamp(), pps.getInterchangeTimestamp());
     }
 
+    /**
+     * Test array list deserialization
+     *  Deserialize output of Inbound Processor as a list of PortPairSchedules
+     */
+    @Test
+    public void arrayListSerializedTest() throws Exception {
+        String expectedResult = "[{\"scheduleId\":null,\"shortenedScheduleId\":null,\"interchangeTimestamp\":\"2018-01-04 02:55:00\",\"actionType\":\"Reissue\",\"documentTimestamp\":\"2018-01-04 02:55:00\",\"scacCode\":\"CMDU\",\"networkParticipantId\":124,\"carrierId\":6,\"conveyanceReferenceNumber\":\"NGBLST129AJS\",\"vesselOwner\":\"CMDU\",\"lloydsNumber\":\"9235103\",\"vesselName\":\"ANL WAHROONGA\",\"voyageNumber\":\"129AJS\",\"alternateVoyageNumber\":null,\"serviceName\":\"A3CANL\",\"loadPortType\":\"Port of Load\",\"loadPortUnLocCode\":\"CNNGB\",\"loadPortLocationId\":221930,\"loadPortName\":\"LAUNCESTON\",\"loadPortDepartureDate\":\"2018-01-06 20:00:00\",\"loadPortActualDepartureIndicator\":false,\"loadPortArrivalDate\":null,\"loadPortActualArrivalIndicator\":null,\"destinationPortType\":\"Port of Discharge\",\"destinationPortUnLocCode\":\"USNYC\",\"destinationPortLocationId\":304030,\"destinationPortName\":\"LAUNCESTON\",\"destinationPortDepartureDate\":null,\"destinationPortActualDepartureIndicator\":null,\"destinationPortArrivalDate\":\"2018-02-07 00:00:00\",\"destinationPortActualArrivalIndicator\":false}]";
+
+        List<PortPairSchedule> portPairList = new ArrayList<>();
+        portPairSchedule = new PortPairSchedule();
+        portPairSchedule.setInterchangeTimestamp(LocalDateTime.of(2018, 01, 04, 02, 55, 00));
+        portPairSchedule.setActionType("Reissue");
+        portPairSchedule.setDocumentTimestamp(LocalDateTime.of(2018, 01, 04, 02, 55, 00));
+        portPairSchedule.setScacCode("CMDU");
+        portPairSchedule.setNetworkParticipantId(124);
+        portPairSchedule.setCarrierId(6);
+        portPairSchedule.setConveyanceReferenceNumber("NGBLST129AJS");
+        portPairSchedule.setVesselOwner("CMDU");
+        portPairSchedule.setLloydsNumber("9235103");
+        portPairSchedule.setVesselName("ANL WAHROONGA");
+        portPairSchedule.setVoyageNumber("129AJS");
+        portPairSchedule.setServiceName("A3CANL");
+        portPairSchedule.setLoadPortType("Port of Load");
+        portPairSchedule.setLoadPortUnLocCode("CNNGB");
+        portPairSchedule.setLoadPortLocationId(221930);
+        portPairSchedule.setLoadPortName("LAUNCESTON");
+        portPairSchedule.setLoadPortDepartureDate(LocalDateTime.of(2018, 01, 06, 20, 00, 00));
+        portPairSchedule.setLoadPortActualDepartureIndicator(Boolean.FALSE);
+        portPairSchedule.setDestinationPortType("Port of Discharge");
+        portPairSchedule.setDestinationPortUnLocCode("USNYC");
+        portPairSchedule.setDestinationPortLocationId(304030);
+        portPairSchedule.setDestinationPortName("LAUNCESTON");
+        portPairSchedule.setDestinationPortArrivalDate(LocalDateTime.of(2018, 02, 07, 00, 00, 00));
+        portPairSchedule.setDestinationPortActualArrivalIndicator(Boolean.FALSE);
+        portPairList.add(portPairSchedule);
+
+        String value = OBJECT_MAPPER.writeValueAsString(portPairList);
+        assertEquals(expectedResult, value);
+
+        List<PortPairSchedule> portPairList2 = OBJECT_MAPPER.readValue(value, OBJECT_MAPPER.getTypeFactory().constructCollectionType(List.class, PortPairSchedule.class));
+        assertEquals(portPairList.get(0).getInterchangeTimestamp(), portPairList2.get(0).getInterchangeTimestamp());
+
+    }
 }
