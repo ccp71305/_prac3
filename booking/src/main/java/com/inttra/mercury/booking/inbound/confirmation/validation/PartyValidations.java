@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import org.apache.commons.lang.StringUtils;
 
 import javax.inject.Singleton;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -60,8 +61,9 @@ public class PartyValidations {
     private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
     // validate party
-    private List<ValidationError> executeConfirmPendingPartyValidations(TransactionParty transactionParty,
-                                                                        List<ValidationError> errors, ValidationContext context) {
+    public List<ValidationError> executeConfirmPendingPartyValidations(TransactionParty transactionParty,
+                                                                       ValidationContext context) {
+        List<ValidationError> errors = new ArrayList<>();
         if (validSet_ERROR_215066.contains(transactionParty.getPartyRole())) {
             checkPartyIdentifierExists(transactionParty, errors);
         }

@@ -40,6 +40,8 @@ public class ValidationPlanFactory {
 
 	private com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations confirmPendingHeaderLocationValidations;
 
+	private com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations confirmPendingPartyValidations;
+
 	private OptionalValidations optionalValidations;
 
 	private CarrierRuleDao carrierRuleDao;
@@ -55,6 +57,7 @@ public class ValidationPlanFactory {
 			PartyValidations partyValidations,
 			com.inttra.mercury.booking.validation.HeaderLocationValidations headerLocationValidations,
 			com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations confirmPendingHeaderLocationValidations,
+			com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations confirmPendingPartyValidations;
 			OptionalValidations optionalValidations,
 			CarrierRuleDao carrierRuleDao,
 			RequestLegValidations requestLegValidations) {
@@ -63,6 +66,7 @@ public class ValidationPlanFactory {
 		this.partyValidations = partyValidations;
 		this.headerLocationValidations = headerLocationValidations;
 		this.confirmPendingHeaderLocationValidations = confirmPendingHeaderLocationValidations;
+		this.confirmPendingPartyValidations = confirmPendingPartyValidations;
 		this.optionalValidations = optionalValidations;
 		this.carrierRuleDao = carrierRuleDao;
 		this.requestLegValidations = requestLegValidations;
@@ -111,6 +115,7 @@ public class ValidationPlanFactory {
 		if(contract instanceof ConfirmPendingMessage) {
 			rules.add(ValidationSupport::mustBeJsr303Valid);
 			rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
+			rules.add(confirmPendingPartyValidations::executeConfirmPendingPartyValidations);
 		}
 
 		return new ValidationPlan(rules);
