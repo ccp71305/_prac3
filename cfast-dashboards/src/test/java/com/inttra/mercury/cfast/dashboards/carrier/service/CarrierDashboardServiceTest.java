@@ -97,6 +97,7 @@ public class CarrierDashboardServiceTest {
                                                   int totalSupplied, int totalAllocated) {
         return ContractSummary.builder()
                 .carrierId(CARRIER_ID)
+                .contractId(contractId)
                 .contractNumber(contractId + "Number")
                 .totalMqc(totalMqc)
                 .bookedQty(totalBooked)

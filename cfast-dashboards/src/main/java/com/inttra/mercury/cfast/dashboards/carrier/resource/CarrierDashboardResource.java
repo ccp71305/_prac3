@@ -4,7 +4,13 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierDashboardService;
+import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocation;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
+import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
+import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
+import com.inttra.mercury.cfast.dashboards.services.LightAllocationService;
+import com.inttra.mercury.cfast.dashboards.services.LightContractService;
+import com.inttra.mercury.cfast.dashboards.services.LightSupplyService;
 import com.inttra.mercury.cfast.networkclients.participant.NetworkParticipantServiceClient;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import lombok.extern.slf4j.Slf4j;
@@ -16,12 +22,15 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 
 @Path("/carriers")
 @Slf4j
@@ -32,39 +41,88 @@ public class CarrierDashboardResource {
     private static final String TRADE_LANE_PATTERN = "((AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA))?";
     private final CarrierDashboardService carrierDashboardService;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
+    private final LightSupplyService lightSupplyService;
+    private final LightAllocationService lightAllocationService;
+    private final LightContractService lightContractService;
 
     @Inject
-    public CarrierDashboardResource(CarrierDashboardService carrierDashboardService, NetworkParticipantServiceClient networkParticipantServiceClient) {
+    public CarrierDashboardResource(
+            CarrierDashboardService carrierDashboardService,
+            NetworkParticipantServiceClient networkParticipantServiceClient,
+            LightSupplyService lightSupplyService,
+            LightAllocationService lightAllocationService,
+            LightContractService lightContractService) {
         this.carrierDashboardService = carrierDashboardService;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
+        this.lightSupplyService = lightSupplyService;
+        this.lightAllocationService = lightAllocationService;
+        this.lightContractService = lightContractService;
     }
 
     @GET
-    public List<CarrierSummary> getCarriersDashboard(@Context SecurityContext securityContext,
+    public List<CarrierSummary> getCarrierSummaries(@Context SecurityContext securityContext,
                                          @QueryParam("date") LocalDateParam date,
                                          @Pattern(regexp = TRADE_LANE_PATTERN)
                                          @QueryParam("tradeLane") String tradeLane,
                                          @QueryParam("contractStatus") ContractStatus contractStatus) {
         final User user = (User) securityContext.getUserPrincipal();
-        LocalDate requestedDate = date == null ? LocalDate.now(ZoneId.of("UTC")) : date.get();
-        contractStatus = contractStatus == null ? ContractStatus.ACTIVE : contractStatus;
-        int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
+        final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
+        final LocalDate requestDate = date == null ? LocalDate.now(ZoneId.of("UTC")) : date.get();
+        final ContractStatus requestContractStatus = contractStatus == null ? ContractStatus.ACTIVE : contractStatus;
 
-        return carrierDashboardService.getCarrierSummaries(globalParticipantId, requestedDate, contractStatus, tradeLane);
+        return carrierDashboardService.getCarrierSummaries(globalParticipantId, requestDate, requestContractStatus, tradeLane);
     }
 
     @GET
     @Path("/{carrierId}")
-    public List<ContractSummary> getCarrierDashboardDetails(@Context SecurityContext securityContext,
+    public List<ContractSummary> getContractSummaries(@Context SecurityContext securityContext,
                                                             @PathParam("carrierId") int carrierId,
                                                             @QueryParam("date") LocalDateParam date,
                                                             @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane,
                                                             @QueryParam("contractStatus") ContractStatus contractStatus) {
         final User user = (User) securityContext.getUserPrincipal();
-        LocalDate requestedDate = date == null ? LocalDate.now(ZoneId.of("UTC")) : date.get();
-        contractStatus = contractStatus == null ? ContractStatus.ACTIVE : contractStatus;
-        int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
+        final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
+        final LocalDate requestDate = date == null ? LocalDate.now(ZoneId.of("UTC")) : date.get();
+        final ContractStatus requestContractStatus = contractStatus == null ? ContractStatus.ACTIVE : contractStatus;
 
-        return carrierDashboardService.getContractSummaries(globalParticipantId, carrierId, requestedDate, contractStatus, tradeLane);
+        return carrierDashboardService.getContractSummaries(globalParticipantId, carrierId, requestDate,
+                requestContractStatus, tradeLane);
+    }
+
+    @GET
+    @Path("/{carrierId}/{contractId}")
+    public List<LightSupply> getSupplies(@Context SecurityContext securityContext,
+                                                         @PathParam("carrierId") int carrierId,
+                                                         @PathParam("contractId") String contractId,
+                                                         @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane) {
+        final User user = (User) securityContext.getUserPrincipal();
+        final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
+
+        final Optional<LightContract> contract = lightContractService.getContractBy(contractId);
+        if (!contract.isPresent()
+                || contract.get().getGlobalParticipantId() != globalParticipantId
+                || contract.get().getCarrierParticipantId() != carrierId) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+
+        return lightSupplyService.getSuppliesBy(globalParticipantId, carrierId, contractId, tradeLane);
+    }
+
+    @GET
+    @Path("/{carrierId}/{contractId}/{supplyId}")
+    public List<LightAllocation> getAllocations(@Context SecurityContext securityContext,
+                                                @PathParam("carrierId") int carrierId,
+                                                @PathParam("contractId") String contractId,
+                                                @PathParam("supplyId") String supplyId,
+                                                @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane) {
+        final User user = (User) securityContext.getUserPrincipal();
+        final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
+
+        final Optional<LightSupply> supply = lightSupplyService.getSupplyBy(globalParticipantId, carrierId, contractId, tradeLane);
+        if (!supply.isPresent()) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+
+        return lightAllocationService.getAllocationsBy(globalParticipantId, supplyId);
     }
 }

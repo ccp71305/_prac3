@@ -1,5 +1,6 @@
 package com.inttra.mercury.cfast.dashboards.core.allocation;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.cfast.dashboards.framework.HasKey;
 import lombok.Builder;
 import lombok.Value;
@@ -18,6 +19,7 @@ public class LightAllocation implements HasKey<String> {
     private final int yearAndWeek;
     private final LocalDateTime lastModified;
 
+    @JsonIgnore
     @Override
     public String getKey() {
         return allocationId;
