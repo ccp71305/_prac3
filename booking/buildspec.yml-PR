@@ -8,4 +8,4 @@ phases:
       - useradd -ms /bin/bash  dummy
       - chown -R dummy:dummy /codebuild/output;
       - chown -R dummy:dummy /app; 
-      - sudo -u dummy ./test.sh
+      - sudo -u dummy ls -l
