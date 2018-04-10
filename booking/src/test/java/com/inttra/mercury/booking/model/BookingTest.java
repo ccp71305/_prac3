@@ -223,10 +223,10 @@ public class BookingTest {
     	List<TransportLeg> legs = booking.calcTransportLegs();
     	
     	Assert.assertNotNull(legs);
-    	Assert.assertEquals(legs.size(), 3);
-    	Assert.assertEquals(legs.get(0), reqLeg);
-    	Assert.assertEquals(legs.get(1), confLeg);
-        Assert.assertEquals(legs.get(2), amendLeg);
+    	Assert.assertEquals(legs.size(), 2);
+    	Assert.assertEquals(legs.get(0), amendLeg);
+    	Assert.assertEquals(legs.get(1), amendLeg);
+
     	
     	String firstLegVesselName = booking.calcFirstLegVesselName();
     	
