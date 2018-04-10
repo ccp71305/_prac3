@@ -52,7 +52,7 @@ public class TemplateEmailSenderTest {
     public void testSendVariableNull() {
         // expected
         Body body = new Body()
-            .withText(new Content().withData("Hello ! You have listed the following peopleas your friends:\n"))
+            .withText(new Content().withData("Hello ! You have listed the following people as your friends:\n"))
             .withHtml(new Content().withData("<h1>Hello !</h1><p>You have listed the following people as your friends:</p><ul></ul>"));
         SendEmailRequest request = new SendEmailRequest()
             .withSource("Xin Wang <example@alpha.inttra.com>")
@@ -73,7 +73,7 @@ public class TemplateEmailSenderTest {
     public void testEmptyDestination() {
         // expected
         Body body = new Body()
-            .withText(new Content().withData("Hello ! You have listed the following peopleas your friends:\n"))
+            .withText(new Content().withData("Hello ! You have listed the following people as your friends:\n"))
             .withHtml(new Content().withData("<h1>Hello !</h1><p>You have listed the following people as your friends:</p><ul></ul>"));
         SendEmailRequest request = new SendEmailRequest()
             .withSource("Xin Wang <example@alpha.inttra.com>")
@@ -94,7 +94,7 @@ public class TemplateEmailSenderTest {
     public void testWithTemplateNotExist() {
         // expected
         Body body = new Body()
-            .withText(new Content().withData("Hello ! You have listed the following peopleas your friends:\n"))
+            .withText(new Content().withData("Hello ! You have listed the following people as your friends:\n"))
             .withHtml(new Content().withData("<h1>Hello !</h1><p>You have listed the following people as your friends:</p><ul></ul>"));
         SendEmailRequest request = new SendEmailRequest()
             .withSource("Xin Wang <example@alpha.inttra.com>")
@@ -113,7 +113,7 @@ public class TemplateEmailSenderTest {
     public void testSendEmailAsExpectedContent() {
         // expected
         Body body = new Body()
-            .withText(new Content().withData("Hello xin wang! You have listed the following peopleas your friends:\n" +
+            .withText(new Content().withData("Hello xin wang! You have listed the following people as your friends:\n" +
                 "- Jacky Chen\n" +
                 "- Jet Li\n" +
                 "- Bruce Lee\n"))
