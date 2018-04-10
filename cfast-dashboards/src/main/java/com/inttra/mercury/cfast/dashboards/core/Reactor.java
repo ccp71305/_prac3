@@ -9,6 +9,7 @@ import java.util.concurrent.BlockingQueue;
 public class Reactor implements Runnable {
     private final BlockingQueue<BaseStreamEvent> eventQueue;
     private final StreamEventHandler[] eventHandlers;
+    private int processedEventsCount = 0;
 
     public Reactor(BlockingQueue<BaseStreamEvent> queue, StreamEventHandler... eventHandlers) {
         this.eventQueue = queue;
@@ -31,6 +32,7 @@ public class Reactor implements Runnable {
         for (StreamEventHandler eventHandler : eventHandlers) {
             eventHandler.handleEvent(event);
         }
+        processedEventsCount++;
     }
 
     public void pushEvent(BaseStreamEvent event) {
@@ -44,5 +46,9 @@ public class Reactor implements Runnable {
 
     public int getQueueSize() {
         return eventQueue.size();
+    }
+
+    public int getProcessedEventsCount() {
+        return processedEventsCount;
     }
 }

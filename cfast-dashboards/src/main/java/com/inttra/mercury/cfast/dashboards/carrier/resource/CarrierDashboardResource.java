@@ -1,5 +1,6 @@
 package com.inttra.mercury.cfast.dashboards.carrier.resource;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
@@ -60,6 +61,7 @@ public class CarrierDashboardResource {
     }
 
     @GET
+    @Timed
     public List<CarrierSummary> getCarrierSummaries(@Context SecurityContext securityContext,
                                          @QueryParam("date") LocalDateParam date,
                                          @Pattern(regexp = TRADE_LANE_PATTERN)
@@ -75,6 +77,7 @@ public class CarrierDashboardResource {
 
     @GET
     @Path("/{carrierId}")
+    @Timed
     public List<ContractSummary> getContractSummaries(@Context SecurityContext securityContext,
                                                             @PathParam("carrierId") int carrierId,
                                                             @QueryParam("date") LocalDateParam date,
@@ -91,6 +94,7 @@ public class CarrierDashboardResource {
 
     @GET
     @Path("/{carrierId}/{contractId}")
+    @Timed
     public List<LightSupply> getSupplies(@Context SecurityContext securityContext,
                                                          @PathParam("carrierId") int carrierId,
                                                          @PathParam("contractId") String contractId,
@@ -110,6 +114,7 @@ public class CarrierDashboardResource {
 
     @GET
     @Path("/{carrierId}/{contractId}/{supplyId}")
+    @Timed
     public List<LightAllocation> getAllocations(@Context SecurityContext securityContext,
                                                 @PathParam("carrierId") int carrierId,
                                                 @PathParam("contractId") String contractId,

@@ -77,6 +77,7 @@ public class StreamWorkersModule extends AbstractModule {
         Reactor reactor = new Reactor(new ArrayBlockingQueue<>(config.getReactorQueueSize()),
                 contractEventHandler, supplyEventHandler, allocationEventHandler);
         metricRegistry.gauge(MetricRegistry.name("reactor", "queueSize"), () -> reactor::getQueueSize);
+        metricRegistry.gauge(MetricRegistry.name("reactor", "processedEventsCount"), () -> reactor::getProcessedEventsCount);
         return reactor;
     }
 
