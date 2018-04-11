@@ -117,8 +117,8 @@ public class IndexedBooking implements Record {
 		// refer to numbered data elements defined at 
 		// https://inttra.atlassian.net/wiki/spaces/TRIR/pages/101155090/Booking+Search
 		
-		createdDateUtc = booking.calcCreatedDateUtc(); // 1
-		lastModifiedDateUtc = booking.calcLastModifiedDateUtc(); // 2
+		createdDateUtc = booking.calcCreatedDateUtc() != null ? booking.calcCreatedDateUtc().toLocalDateTime() : null; // 1
+		lastModifiedDateUtc = booking.calcLastModifiedDateUtc() != null ? booking.calcLastModifiedDateUtc().toLocalDateTime() : null; // 2
 		state = booking.calcState(); // 4
 		bookerName = booking.getBookerName(); // 5
 		shipperName = booking.getShipperName(); // 6

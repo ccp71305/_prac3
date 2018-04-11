@@ -155,14 +155,12 @@ public class Booking {
 		return CollectionSupport.firstOrNull(details, BookingDetail::getChannel);
 	}
 
-	public LocalDateTime calcCreatedDateUtc() {
-		Date createdDateUtc = CollectionSupport.firstOrNull(details.stream().map(BookingDetail::getPayload).collect(Collectors.toList()), Contract::getCreationDate);
-		return createdDateUtc != null ? createdDateUtc.toLocalDateTime() : null;
+	public Date calcCreatedDateUtc() {
+		return CollectionSupport.firstOrNull(details.stream().map(BookingDetail::getPayload).collect(Collectors.toList()), Contract::getCreationDate);
 	}
 
-	public LocalDateTime calcLastModifiedDateUtc() {
-		Date lastModifiedDateutc = CollectionSupport.lastOrNull(details.stream().map(BookingDetail::getPayload).collect(Collectors.toList()), Contract::getMessageDate);
-		return lastModifiedDateutc != null ? lastModifiedDateutc.toLocalDateTime() : null;
+	public Date calcLastModifiedDateUtc() {
+		return CollectionSupport.lastOrNull(details.stream().map(BookingDetail::getPayload).collect(Collectors.toList()), Contract::getMessageDate);
 	}
 
 	public String calcLastModifiedBy() {

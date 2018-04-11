@@ -1,5 +1,14 @@
 package com.inttra.mercury.booking.model;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
@@ -28,13 +37,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.util.CollectionSupport;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Set;
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 public class BookingTest {
 
@@ -151,15 +153,15 @@ public class BookingTest {
     	
     	Booking booking = new Booking(details);
     			
-    	LocalDateTime createdDateUtc = booking.calcCreatedDateUtc();
+    	Date createdDateUtc = booking.calcCreatedDateUtc();
     	
     	Assert.assertNotNull(createdDateUtc);
-    	Assert.assertEquals(createdDateUtc, contract0.getCreationDate().toLocalDateTime());
+    	Assert.assertEquals(createdDateUtc, contract0.getCreationDate());
     	
-    	LocalDateTime lastModifiedDateUtc = booking.calcLastModifiedDateUtc();
+    	Date lastModifiedDateUtc = booking.calcLastModifiedDateUtc();
     	
     	Assert.assertNotNull(lastModifiedDateUtc);
-    	Assert.assertEquals(lastModifiedDateUtc, contract2.getMessageDate().toLocalDateTime());
+    	Assert.assertEquals(lastModifiedDateUtc, contract2.getMessageDate());
     	
     	String lastModifiedBy = booking.calcLastModifiedBy();
     	
