@@ -195,8 +195,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.getExpiresOn()).thenReturn(java.util.Date.from(now.plusDays(400).toInstant(ZoneOffset.UTC)));
 		Mockito.when(booking.calcAllParties()).thenReturn(parties);
 
-		Mockito.when(booking.calcCreatedDateUtc()).thenReturn(now.plusDays(TestSupport.genRandomInt(-5, 5)).toLocalDate());
-		Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(now.plusDays(TestSupport.genRandomInt(7, 15)).toLocalDate());
+		Mockito.when(booking.calcCreatedDateUtc()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(-5, 5))));
+		Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(7, 15))));
 		Mockito.when(booking.calcState()).thenReturn(BookingState.CONFIRM);
 
 		Mockito.when(booking.getBookerName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Booker).findFirst().map(Party::getPartyName).orElse(null));

@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.model;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -23,7 +23,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -156,24 +155,12 @@ public class Booking {
 		return CollectionSupport.firstOrNull(details, BookingDetail::getChannel);
 	}
 
-	public LocalDate calcCreatedDateUtc() {
-		Audit a = CollectionSupport.firstOrNull(details, BookingDetail::getAudit);
-		if (a != null) {
-			return a.getCreatedDateUtc();
-		}
-		else {
-			return null;
-		}
+	public Date calcCreatedDateUtc() {
+		return CollectionSupport.firstOrNull(details.stream().map(BookingDetail::getPayload).collect(Collectors.toList()), Contract::getCreationDate);
 	}
 
-	public LocalDate calcLastModifiedDateUtc() {
-		Audit a = CollectionSupport.lastOrNull(details, BookingDetail::getAudit);
-		if (a != null) {
-			return a.getLastModifiedDateUtc();
-		}
-		else {
-			return null;
-		}
+	public Date calcLastModifiedDateUtc() {
+		return CollectionSupport.lastOrNull(details.stream().map(BookingDetail::getPayload).collect(Collectors.toList()), Contract::getMessageDate);
 	}
 
 	public String calcLastModifiedBy() {
