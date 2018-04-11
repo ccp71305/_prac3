@@ -5,8 +5,8 @@
       "must": [
         {
           "match": {
-            "type": {
-              "query": "batch",
+            "format.keyword": {
+              "query": "format",
               "operator": "OR",
               "prefix_length": 0,
               "max_expansions": 50,
@@ -16,25 +16,13 @@
               "boost": 1.0
             }
           }
-        },
+        }
+      ],
+      "must_not": [
         {
           "match": {
-            "inboundFileName": {
-              "query": "TestFileName",
-              "operator": "OR",
-              "prefix_length": 0,
-              "max_expansions": 50,
-              "fuzzy_transpositions": true,
-              "lenient": false,
-              "zero_terms_query": "NONE",
-              "boost": 1.0
-            }
-          }
-        },
-        {
-          "match": {
-            "inboundFileName": {
-              "query": "TestFileName",
+            "type.keyword": {
+              "query": "root",
               "operator": "OR",
               "prefix_length": 0,
               "max_expansions": 50,
@@ -54,8 +42,12 @@
   "_source": {
     "includes": [
       "rootWorkflowId",
-      "integrationProfileName",
-      "startTimestamp"
+      "parentWorkflowId",
+      "workflowId",
+      "direction",
+      "startTimestamp",
+      "format",
+      "context"
     ],
     "excludes": []
   },

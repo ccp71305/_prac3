@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class GetRootWorkflowsResolver {
-
     public SearchSourceBuilder buildESRequest(GetRootWorkflowsRequest request) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.size(10);
@@ -25,19 +24,20 @@ public class GetRootWorkflowsResolver {
 
         BoolQueryBuilder queryBuilder = QueryBuilders.boolQuery();
 
-        MatchQueryBuilder queryType = QueryBuilders.matchQuery(EventStoreConstants.TYPE, "batch");
+        MatchQueryBuilder queryType = QueryBuilders.matchQuery(EventStoreConstants.TYPE + EventStoreConstants.KEYWORD, "root");
         queryBuilder = queryBuilder.must(queryType);
-
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.INBOUND_FILE_NAME, request.getInboundFilename());
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.EDI_ID, request.getEdiId());
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.INTERCHANGE_CONTROL_REF_NUMBER,
-                request.getInterchangeControlNumber());
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.INBOUND_FILE_NAME, request.getInboundFilename());
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.INTEGRATION_PROFILE_NAME,
-                request.getIntegrationProfileName());
+        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder,
+                EventStoreConstants.INBOUND_FILE_NAME + EventStoreConstants.KEYWORD, request.getInboundFilename());
+        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder,
+                EventStoreConstants.EDI_ID + EventStoreConstants.KEYWORD, request.getEdiId());
+        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder,
+                EventStoreConstants.INTERCHANGE_CONTROL_REF_NUMBER + EventStoreConstants.KEYWORD, request.getInterchangeControlNumber());
+        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder,
+                EventStoreConstants.INTEGRATION_PROFILE_NAME + EventStoreConstants.KEYWORD, request.getIntegrationProfileName());
 
         if ("failure".equals(request.getStatus())) {
-            MatchQueryBuilder queryFailureStatus = QueryBuilders.matchQuery(EventStoreConstants.STATUS, "failure");
+            MatchQueryBuilder queryFailureStatus = QueryBuilders.matchQuery(
+                    EventStoreConstants.STATUS + EventStoreConstants.KEYWORD, "failure");
             queryBuilder = queryBuilder.must(queryFailureStatus);
         }
 
@@ -53,5 +53,4 @@ public class GetRootWorkflowsResolver {
         List<RootWorkflowSummary> rootWorkflows = hits.stream().map(hit -> hit.source).collect(Collectors.toList());
         return new GetRootWorkflowsResult(rootWorkflows);
     }
-
 }

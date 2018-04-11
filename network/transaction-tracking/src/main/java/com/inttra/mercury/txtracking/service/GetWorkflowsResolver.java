@@ -27,15 +27,14 @@ public class GetWorkflowsResolver {
                 new String[]{});
 
         BoolQueryBuilder queryBuilder = QueryBuilders.boolQuery();
-        MatchQueryBuilder queryType = QueryBuilders.matchQuery(EventStoreConstants.TYPE, "inboundSplit");
-        queryBuilder = queryBuilder.must(queryType);
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.FORMAT, request.getFormat());
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.CONTEXT, request.getContext());
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.CARRIER_SCAC, request.getCarrierScac());
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.BOOKING_NUMBER, request.getBookingNumber());
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.BL_NUMBER, request.getBlNumber());
+        MatchQueryBuilder queryType = QueryBuilders.matchQuery(EventStoreConstants.TYPE + EventStoreConstants.KEYWORD, "root");
+        queryBuilder = queryBuilder.mustNot(queryType);
+        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.ROOT_WORKFLOW_ID, request.getRootWorkflowId());
+        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.FORMAT + EventStoreConstants.KEYWORD, request.getFormat());
+        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.CONTEXT + EventStoreConstants.KEYWORD, request.getContext());
+
         if ("failure".equals(request.getStatus())) {
-            queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.STATUS, request.getStatus());
+            queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.STATUS + EventStoreConstants.KEYWORD, request.getStatus());
         }
         queryBuilder = QueryBuilderUtil.addDateRange(queryBuilder, EventStoreConstants.START_TIMESTAMP, request.getFromDateTime(),
                 request.getToDateTime());

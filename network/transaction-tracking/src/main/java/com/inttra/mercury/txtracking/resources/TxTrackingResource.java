@@ -1,11 +1,9 @@
 package com.inttra.mercury.txtracking.resources;
 
 import com.codahale.metrics.annotation.Timed;
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.txtracking.exception.TxTrackingException;
-import com.inttra.mercury.txtracking.model.GetChildWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetRootWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetRootWorkflowsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
@@ -15,7 +13,6 @@ import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.service.TxTrackingService;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -86,11 +83,8 @@ public class TxTrackingResource {
 
         GetWorkflowsResult response;
         try {
-
-            if (rootWorkflowId != null) {
-                return getChildWorkflows(rootWorkflowId);
-            }
             GetWorkflowsRequest request = GetWorkflowsRequest.builder()
+                    .rootWorkflowId(rootWorkflowId)
                     .format(format)
                     .context(context)
                     .carrierScac(carrierScac)
@@ -107,19 +101,6 @@ public class TxTrackingResource {
         return response;
     }
 
-    public GetWorkflowsResult getChildWorkflows(String rootWorkflowid) {
-        GetWorkflowsResult response = null;
-        try {
-            if (Strings.isNullOrEmpty(rootWorkflowid)) {
-                return response;
-            }
-            GetChildWorkflowsRequest request = new GetChildWorkflowsRequest(rootWorkflowid);
-            response = service.getChildWorkflows(request);
-        } catch (Exception e) {
-            throw new TxTrackingException(e);
-        }
-        return response;
-    }
 
     @GET
     @Timed

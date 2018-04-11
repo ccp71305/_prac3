@@ -16,9 +16,14 @@ public class GetWorkflowDetailsTest {
 
     @Test
     public void shouldIncludeInboundFileNameinESRequest() throws Exception {
+        //given
         GetWorkflowDetailsRequest request = new GetWorkflowDetailsRequest("workflowId");
         GetWorkflowDetailsResolver resolver = new GetWorkflowDetailsResolver();
+
+        //when
         SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetWorkflowDetails(request);
+
+        //then
         JSONAssert.assertEquals(getFileContents("GetWorkflowDetails.json"), searchSourceBuilder.toString(), true);
     }
 
