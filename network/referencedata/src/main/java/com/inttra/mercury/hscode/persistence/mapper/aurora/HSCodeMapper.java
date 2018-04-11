@@ -36,7 +36,10 @@ public interface HSCodeMapper {
     @ResultMap("HSSubChapterCodeResult")
     List<HSChapter> selectHSSubChapterBySubChapter(String hsSubChapterCode);
 
-    @Select("SELECT `code`, `description` FROM `HSSubChapter` where active=true")
+    @Select("SELECT c.code, c.description, hc.code chapterCode, hc.description as chapterCodeDescription, " +
+            "hsc.code as subChapterCode, hsc.description as subChapterDescription " +
+            "FROM HSCode c JOIN HSChapter hc on hc.code = c.chapter JOIN HSSubChapter hsc on hsc.code = c.subChapter " +
+            "where active=true")
     @Results(id="HSCodeResult", value = {
             @Result(column = "code", property = "hsCode", id = true),
             @Result(column = "chapterCode", property = "chapterCode"),
