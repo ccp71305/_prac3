@@ -36,7 +36,7 @@ public class EmailTemplatesLoader {
         List<String> fileNames = findTemplateNames();
 
         for (String fileName : fileNames) {
-            try (InputStream inputStream = getClass().getResourceAsStream("/templates/" + fileName)) {
+            try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("templates/" + fileName)) {
                 log.info("Loading templates from /templates under classpath {}", inputStream);
                 ObjectMapper mapper = new ObjectMapper();
                 AwsJsonEmailTemplate awsJsonEmailTemplate = mapper.readValue(inputStream, AwsJsonEmailTemplate.class);
@@ -58,7 +58,7 @@ public class EmailTemplatesLoader {
 
     private List<String> findTemplateNames() {
         List<String> fileNames = new ArrayList<>();
-        URL url = getClass().getResource("/templates");
+        URL url = getClass().getClassLoader().getResource("templates");
         log.info("Directory url: {}", url);
         try {
             if (url != null) {
