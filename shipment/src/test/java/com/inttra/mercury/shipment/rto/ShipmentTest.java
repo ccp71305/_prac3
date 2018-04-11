@@ -20,7 +20,7 @@ public class ShipmentTest {
      */
     @Test
     public void testGetId() {
-        System.out.println("getId");
+        System.out.println("testGetId");
         Shipment instance = new Shipment();
         Assert.assertTrue(instance.getId() == null);
     }
@@ -30,7 +30,7 @@ public class ShipmentTest {
      */
     @Test
     public void testSetId() {
-        System.out.println("setId");
+        System.out.println("testSetId");
         Shipment instance = new Shipment();
         instance.setId("1");
         Assert.assertTrue(instance.getId().equals("1"));
@@ -41,7 +41,7 @@ public class ShipmentTest {
      */
     @Test
     public void testGetBillOfLadingNumber() {
-        System.out.println("getBillOfLadingNumber");
+        System.out.println("testGetBillOfLadingNumber");
         Shipment instance = new Shipment();
         Assert.assertTrue(instance.getBillOfLadingNumber() == null);
     }
@@ -51,7 +51,7 @@ public class ShipmentTest {
      */
     @Test
     public void testSetBillOfLadingNumber() {
-        System.out.println("setBillOfLadingNumber");
+        System.out.println("testSetBillOfLadingNumber");
         Shipment instance = new Shipment();
         instance.setBillOfLadingNumber("abcd");
         Assert.assertTrue(instance.getBillOfLadingNumber().equals("abcd"));
@@ -62,7 +62,7 @@ public class ShipmentTest {
      */
     @Test
     public void testGetSource() {
-        System.out.println("getSource");
+        System.out.println("testGetSource");
         Shipment instance = new Shipment();
         Assert.assertTrue(instance.getSource() == null);
     }
@@ -72,7 +72,7 @@ public class ShipmentTest {
      */
     @Test
     public void testSetSource() {
-        System.out.println("setSource");
+        System.out.println("testSetSource");
         Shipment instance = new Shipment();
         instance.setSource("inttra");
         Assert.assertTrue(instance.getSource().equals("inttra"));
@@ -83,7 +83,7 @@ public class ShipmentTest {
      */
     @Test
     public void testGetScac() {
-        System.out.println("getScac");
+        System.out.println("testGetScac");
         Shipment instance = new Shipment();
         Assert.assertTrue(instance.getScac() == null);
     }
@@ -93,7 +93,7 @@ public class ShipmentTest {
      */
     @Test
     public void testSetScac() {
-        System.out.println("setScac");
+        System.out.println("testSetScac");
         Shipment instance = new Shipment();
         instance.setScac("scac");
         Assert.assertTrue(instance.getScac().equals("scac"));
@@ -104,7 +104,7 @@ public class ShipmentTest {
      */
     @Test
     public void testGetCarrierName() {
-        System.out.println("getCarrierName");
+        System.out.println("testGetCarrierName");
         Shipment instance = new Shipment();
         Assert.assertTrue(instance.getCarrierName() == null);
     }
@@ -114,7 +114,7 @@ public class ShipmentTest {
      */
     @Test
     public void testSetCarrierName() {
-        System.out.println("setCarrierName");
+        System.out.println("testSetCarrierName");
         Shipment instance = new Shipment();
         instance.setCarrierName("carrierName");
         Assert.assertTrue(instance.getCarrierName().equals("carrierName"));
@@ -125,7 +125,7 @@ public class ShipmentTest {
      */
     @Test
     public void testGetMoveType() {
-        System.out.println("getMoveType");
+        System.out.println("testGetMoveType");
         Shipment instance = new Shipment();
         Assert.assertTrue(instance.getMoveType() == null);
     }
@@ -135,7 +135,7 @@ public class ShipmentTest {
      */
     @Test
     public void testSetMoveType() {
-        System.out.println("setMoveType");
+        System.out.println("testSetMoveType");
         Shipment instance = new Shipment();
         instance.setMoveType("type");
         Assert.assertTrue(instance.getMoveType().equals("type"));
@@ -146,7 +146,7 @@ public class ShipmentTest {
      */
     @Test
     public void testGetBooking() {
-        System.out.println("getBooking");
+        System.out.println("testGetBooking");
         Shipment instance = new Shipment();
         Assert.assertTrue(instance.getBooking() == null);
     }
@@ -156,7 +156,7 @@ public class ShipmentTest {
      */
     @Test
     public void testSetBooking() {
-        System.out.println("setBooking");
+        System.out.println("testSetBooking");
         Shipment instance = new Shipment();
         Booking booking = new Booking();
         instance.setBooking(booking);
@@ -168,7 +168,7 @@ public class ShipmentTest {
      */
     @Test
     public void testGetSi() {
-        System.out.println("getSi");
+        System.out.println("testGetSi");
         Shipment instance = new Shipment();
         Assert.assertTrue(instance.getSi() == null);
     }
@@ -178,7 +178,7 @@ public class ShipmentTest {
      */
     @Test
     public void testSetSi() {
-        System.out.println("setSi");
+        System.out.println("testSetSi");
         Shipment instance = new Shipment();
         Si si = new Si();
         instance.setSi(si);

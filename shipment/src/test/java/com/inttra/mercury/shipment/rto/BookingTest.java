@@ -22,7 +22,7 @@ public class BookingTest {
      */
     @Test
     public void testGetOcbnNumber() {
-        System.out.println("getOcbnNumber");
+        System.out.println("testGetOcbnNumber");
         Booking instance = new Booking();
         Assert.assertTrue(instance.getOcbnNumber() == null);
     }
@@ -32,7 +32,7 @@ public class BookingTest {
      */
     @Test
     public void testSetOcbnNumber() {
-        System.out.println("setOcbnNumber");
+        System.out.println("testSetOcbnNumber");
         Booking instance = new Booking();
         instance.setOcbnNumber("someOcbnNumber");
         Assert.assertTrue(instance.getOcbnNumber().equals("someOcbnNumber"));
@@ -43,7 +43,7 @@ public class BookingTest {
      */
     @Test
     public void testGetCreationDate() {
-        System.out.println("getCreationDate");
+        System.out.println("testGetCreationDate");
         Booking instance = new Booking();
         Assert.assertTrue(instance.getCreationDate() == null);
     }
@@ -53,7 +53,7 @@ public class BookingTest {
      */
     @Test
     public void testSetCreationDate() {
-        System.out.println("setCreationDate");
+        System.out.println("testSetCreationDate");
         Booking instance = new Booking();
         ZonedDateTime currentDate = ZonedDateTime.now();
         instance.setCreationDate(currentDate);
@@ -65,7 +65,7 @@ public class BookingTest {
      */
     @Test
     public void testGetVersionDate() {
-        System.out.println("getVersionDate");
+        System.out.println("testGetVersionDate");
         Booking instance = new Booking();
         Assert.assertTrue(instance.getVersionDate() == null);
     }
@@ -75,7 +75,7 @@ public class BookingTest {
      */
     @Test
     public void testSetVersionDate() {
-        System.out.println("setVersionDate");
+        System.out.println("testSetVersionDate");
         Booking instance = new Booking();
         ZonedDateTime currentDate = ZonedDateTime.now();
         instance.setVersionDate(currentDate);
@@ -87,7 +87,7 @@ public class BookingTest {
      */
     @Test
     public void testGetCurrentStatus() {
-        System.out.println("getCurrentStatus");
+        System.out.println("testGetCurrentStatus");
         Booking instance = new Booking();
         Assert.assertTrue(instance.getCurrentStatus() == null);
     }
@@ -97,7 +97,7 @@ public class BookingTest {
      */
     @Test
     public void testSetCurrentStatus() {
-        System.out.println("setCurrentStatus");
+        System.out.println("testSetCurrentStatus");
         Booking instance = new Booking();
         instance.setCurrentStatus("someStatus");
         Assert.assertTrue(instance.getCurrentStatus().equals("someStatus"));
@@ -108,7 +108,7 @@ public class BookingTest {
      */
     @Test
     public void testGetLegs() {
-        System.out.println("getLegs");
+        System.out.println("testGetLegs");
         Booking instance = new Booking();
         Assert.assertTrue(instance.getLegs() == null);
     }
@@ -118,7 +118,7 @@ public class BookingTest {
      */
     @Test
     public void testSetLegs() {
-        System.out.println("setLegs");
+        System.out.println("testSetLegs");
         Booking instance = new Booking();
         instance.setLegs(Lists.newArrayList(new BookingLeg()));
         Assert.assertTrue(instance.getLegs().size() == 1);
@@ -129,7 +129,7 @@ public class BookingTest {
      */
     @Test
     public void testGetContainers() {
-        System.out.println("getContainers");
+        System.out.println("testGetContainers");
         Booking instance = new Booking();
         Assert.assertTrue(instance.getContainers() == null);
     }
@@ -139,7 +139,7 @@ public class BookingTest {
      */
     @Test
     public void testSetContainers() {
-        System.out.println("setContainers");
+        System.out.println("testSetContainers");
         Booking instance = new Booking();
         instance.setContainers(Lists.newArrayList(new Container()));
         Assert.assertTrue(instance.getContainers().size() == 1);

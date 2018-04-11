@@ -20,7 +20,7 @@ public class CargoTest {
      */
     @Test
     public void testGetPackageCount() {
-        System.out.println("getPackageCount");
+        System.out.println("testGetPackageCount");
         Cargo instance = new Cargo();
         Assert.assertTrue(instance.getPackageCount() == null);
     }
@@ -30,7 +30,7 @@ public class CargoTest {
      */
     @Test
     public void testSetPackageCount() {
-        System.out.println("setPackageCount");
+        System.out.println("testSetPackageCount");
         Cargo instance = new Cargo();
         instance.setPackageCount(1);
         Assert.assertTrue(instance.getPackageCount() == 1);
@@ -41,7 +41,7 @@ public class CargoTest {
      */
     @Test
     public void testGetPackageType() {
-        System.out.println("getPackageType");
+        System.out.println("testGetPackageType");
         Cargo instance = new Cargo();
         Assert.assertTrue(instance.getPackageType() == null);
     }
@@ -51,7 +51,7 @@ public class CargoTest {
      */
     @Test
     public void testSetPackageType() {
-        System.out.println("setPackageType");
+        System.out.println("testSetPackageType");
         Cargo instance = new Cargo();
         instance.setPackageType("packageType");
         Assert.assertTrue(instance.getPackageType().equals("packageType"));
@@ -62,7 +62,7 @@ public class CargoTest {
      */
     @Test
     public void testGetDescription() {
-        System.out.println("getDescription");
+        System.out.println("testGetDescription");
         Cargo instance = new Cargo();
         Assert.assertTrue(instance.getDescription() == null);
     }
@@ -72,7 +72,7 @@ public class CargoTest {
      */
     @Test
     public void testSetDescription() {
-        System.out.println("setDescription");
+        System.out.println("testSetDescription");
         Cargo instance = new Cargo();
         instance.setDescription("packageType");
         Assert.assertTrue(instance.getDescription().equals("packageType"));

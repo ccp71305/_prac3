@@ -20,7 +20,7 @@ public class ContainerTest {
      */
     @Test
     public void testGetContainerNumber() {
-        System.out.println("getContainerNumber");
+        System.out.println("testGetContainerNumber");
         Container instance = new Container();
         Assert.assertTrue(instance.getContainerNumber() == null);
     }
@@ -30,7 +30,7 @@ public class ContainerTest {
      */
     @Test
     public void testSetContainerNumber() {
-        System.out.println("setContainerNumber");
+        System.out.println("testSetContainerNumber");
         Container instance = new Container();
         instance.setContainerNumber(1);
         Assert.assertTrue(instance.getContainerNumber() == 1);
@@ -41,7 +41,7 @@ public class ContainerTest {
      */
     @Test
     public void testGetContainerProfileCode() {
-        System.out.println("getContainerProfileCode");
+        System.out.println("testGetContainerProfileCode");
         Container instance = new Container();
         Assert.assertTrue(instance.getContainerProfileCode() == null);
     }
@@ -51,7 +51,7 @@ public class ContainerTest {
      */
     @Test
     public void testSetContainerProfileCode() {
-        System.out.println("setContainerProfileCode");
+        System.out.println("testSetContainerProfileCode");
         Container instance = new Container();
         instance.setContainerProfileCode("code");
         Assert.assertTrue(instance.getContainerProfileCode().equals("code"));
@@ -62,7 +62,7 @@ public class ContainerTest {
      */
     @Test
     public void testGetCargo() {
-        System.out.println("getCargo");
+        System.out.println("testGetCargo");
         Container instance = new Container();
         Assert.assertTrue(instance.getCargo() == null);
     }
@@ -72,7 +72,7 @@ public class ContainerTest {
      */
     @Test
     public void testSetCargo() {
-        System.out.println("setCargo");
+        System.out.println("testSetCargo");
         Container instance = new Container();
         Cargo cargo = new Cargo();
         instance.setCargo(cargo);

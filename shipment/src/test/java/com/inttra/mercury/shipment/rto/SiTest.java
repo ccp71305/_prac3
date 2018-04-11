@@ -22,7 +22,7 @@ public class SiTest {
      */
     @Test
     public void testGetOcbnNumber() {
-        System.out.println("getOcbnNumber");
+        System.out.println("testGetOcbnNumber");
         Si instance = new Si();
         Assert.assertTrue(instance.getOcbnNumber() == null);
     }
@@ -32,7 +32,7 @@ public class SiTest {
      */
     @Test
     public void testSetOcbnNumber() {
-        System.out.println("setOcbnNumber");
+        System.out.println("testSetOcbnNumber");
         Si instance = new Si();
         instance.setOcbnNumber("ocbnNumber");
         Assert.assertTrue(instance.getOcbnNumber().equals("ocbnNumber"));
@@ -43,7 +43,7 @@ public class SiTest {
      */
     @Test
     public void testGetCreationDate() {
-        System.out.println("getCreationDate");
+        System.out.println("testGetCreationDate");
         Si instance = new Si();
         Assert.assertTrue(instance.getCreationDate() == null);
     }
@@ -53,7 +53,7 @@ public class SiTest {
      */
     @Test
     public void testSetCreationDate() {
-        System.out.println("setCreationDate");
+        System.out.println("testSetCreationDate");
         Si instance = new Si();
         ZonedDateTime creationDate = ZonedDateTime.now();
         instance.setCreationDate(creationDate);
@@ -65,7 +65,7 @@ public class SiTest {
      */
     @Test
     public void testGetVersionDate() {
-        System.out.println("getVersionDate");
+        System.out.println("testGetVersionDate");
         Si instance = new Si();
         Assert.assertTrue(instance.getVersionDate() == null);
     }
@@ -75,7 +75,7 @@ public class SiTest {
      */
     @Test
     public void testSetVersionDate() {
-        System.out.println("setVersionDate");
+        System.out.println("testSetVersionDate");
         Si instance = new Si();
         ZonedDateTime versionDate = ZonedDateTime.now();
         instance.setVersionDate(versionDate);
@@ -87,7 +87,7 @@ public class SiTest {
      */
     @Test
     public void testGetCurrentStatus() {
-        System.out.println("getCurrentStatus");
+        System.out.println("testGetCurrentStatus");
         Si instance = new Si();
         Assert.assertTrue(instance.getCurrentStatus() == null);
     }
@@ -97,7 +97,7 @@ public class SiTest {
      */
     @Test
     public void testSetCurrentStatus() {
-        System.out.println("setCurrentStatus");
+        System.out.println("testSetCurrentStatus");
         Si instance = new Si();
         instance.setCurrentStatus("status");
         Assert.assertTrue(instance.getCurrentStatus().equals("status"));
@@ -108,7 +108,7 @@ public class SiTest {
      */
     @Test
     public void testGetLegs() {
-        System.out.println("getLegs");
+        System.out.println("testGetLegs");
         Si instance = new Si();
         Assert.assertTrue(instance.getLegs() == null);
     }
@@ -118,7 +118,7 @@ public class SiTest {
      */
     @Test
     public void testSetLegs() {
-        System.out.println("setLegs");
+        System.out.println("testSetLegs");
         Si instance = new Si();
         instance.setLegs(Lists.newArrayList(new SiLeg()));
         Assert.assertTrue(instance.getLegs().size() == 1);
@@ -129,7 +129,7 @@ public class SiTest {
      */
     @Test
     public void testGetContainers() {
-        System.out.println("getContainers");
+        System.out.println("testGetContainers");
         Si instance = new Si();
         Assert.assertTrue(instance.getContainers() == null);
     }
@@ -139,7 +139,7 @@ public class SiTest {
      */
     @Test
     public void testSetContainers() {
-        System.out.println("setContainers");
+        System.out.println("testSetContainers");
         Si instance = new Si();
         instance.setContainers(Lists.newArrayList(new Container()));
         Assert.assertTrue(instance.getContainers().size() == 1);

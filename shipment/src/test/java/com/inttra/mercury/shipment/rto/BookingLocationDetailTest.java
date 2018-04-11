@@ -21,7 +21,7 @@ public class BookingLocationDetailTest {
      */
     @Test
     public void testGetUnlocode() {
-        System.out.println("getUnlocode");
+        System.out.println("testGetUnlocode");
         BookingLocationDetail instance = new BookingLocationDetail();
         Assert.assertTrue(instance.getUnlocode() == null);
     }
@@ -31,7 +31,7 @@ public class BookingLocationDetailTest {
      */
     @Test
     public void testSetUnlocode() {
-        System.out.println("setUnlocode");
+        System.out.println("testSetUnlocode");
         BookingLocationDetail instance = new BookingLocationDetail();
         instance.setUnlocode("unloc");
         Assert.assertTrue(instance.getUnlocode().equals("unloc"));
@@ -42,7 +42,7 @@ public class BookingLocationDetailTest {
      */
     @Test
     public void testGetCityName() {
-        System.out.println("getCityName");
+        System.out.println("testGetCityName");
         BookingLocationDetail instance = new BookingLocationDetail();
         Assert.assertTrue(instance.getCityName() == null);
     }
@@ -52,7 +52,7 @@ public class BookingLocationDetailTest {
      */
     @Test
     public void testSetCityName() {
-        System.out.println("setCityName");
+        System.out.println("testSetCityName");
         BookingLocationDetail instance = new BookingLocationDetail();
         instance.setCityName("cityName");
         Assert.assertTrue(instance.getCityName().equals("cityName"));
@@ -63,7 +63,7 @@ public class BookingLocationDetailTest {
      */
     @Test
     public void testGetCountryName() {
-        System.out.println("getCountryName");
+        System.out.println("testGetCountryName");
         BookingLocationDetail instance = new BookingLocationDetail();
         Assert.assertTrue(instance.getCountryName() == null);
     }
@@ -73,7 +73,7 @@ public class BookingLocationDetailTest {
      */
     @Test
     public void testSetCountryName() {
-        System.out.println("setCountryName");
+        System.out.println("testSetCountryName");
         BookingLocationDetail instance = new BookingLocationDetail();
         instance.setCountryName("countryName");
         Assert.assertTrue(instance.getCountryName().equals("countryName"));
@@ -84,7 +84,7 @@ public class BookingLocationDetailTest {
      */
     @Test
     public void testGetEstimatedTime() {
-        System.out.println("getEstimatedTime");
+        System.out.println("testGetEstimatedTime");
         BookingLocationDetail instance = new BookingLocationDetail();
         Assert.assertTrue(instance.getEstimatedTime() == null);
     }
@@ -94,7 +94,7 @@ public class BookingLocationDetailTest {
      */
     @Test
     public void testSetEstimatedTime() {
-        System.out.println("setEstimatedTime");
+        System.out.println("testSetEstimatedTime");
         ZonedDateTime currentTime = ZonedDateTime.now();
         BookingLocationDetail instance = new BookingLocationDetail();
         instance.setEstimatedTime(currentTime);

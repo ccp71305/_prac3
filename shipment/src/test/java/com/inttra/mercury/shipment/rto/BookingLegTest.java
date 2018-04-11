@@ -20,7 +20,7 @@ public class BookingLegTest {
      */
     @Test
     public void testGetSequenceNumber() {
-        System.out.println("getSequenceNumber");
+        System.out.println("testGetSequenceNumber");
         BookingLeg instance = new BookingLeg();
         Assert.assertTrue(instance.getSequenceNumber() == null);
     }
@@ -30,7 +30,7 @@ public class BookingLegTest {
      */
     @Test
     public void testSetSequenceNumber() {
-        System.out.println("setSequenceNumber");
+        System.out.println("testSetSequenceNumber");
         BookingLeg instance = new BookingLeg();
         instance.setSequenceNumber(1);
         Assert.assertTrue(instance.getSequenceNumber() == 1);
@@ -41,7 +41,7 @@ public class BookingLegTest {
      */
     @Test
     public void testGetTransportName() {
-        System.out.println("getTransportName");
+        System.out.println("testGetTransportName");
         BookingLeg instance = new BookingLeg();
         Assert.assertTrue(instance.getTransportName() == null);
     }
@@ -51,7 +51,7 @@ public class BookingLegTest {
      */
     @Test
     public void testSetTransportName() {
-        System.out.println("setTransportName");
+        System.out.println("testSetTransportName");
         BookingLeg instance = new BookingLeg();
         instance.setTransportName("transportName");
         Assert.assertTrue(instance.getTransportName().equals("transportName"));
@@ -62,7 +62,7 @@ public class BookingLegTest {
      */
     @Test
     public void testGetLloydsNumber() {
-        System.out.println("getLloydsNumber");
+        System.out.println("testGetLloydsNumber");
         BookingLeg instance = new BookingLeg();
         Assert.assertTrue(instance.getLloydsNumber() == null);
     }
@@ -72,7 +72,7 @@ public class BookingLegTest {
      */
     @Test
     public void testSetLloydsNumber() {
-        System.out.println("setLloydsNumber");
+        System.out.println("testSetLloydsNumber");
         BookingLeg instance = new BookingLeg();
         instance.setLloydsNumber("lloydsNumber");
         Assert.assertTrue(instance.getLloydsNumber().equals("lloydsNumber"));
@@ -83,7 +83,7 @@ public class BookingLegTest {
      */
     @Test
     public void testGetConveyanceNumber() {
-        System.out.println("getConveyanceNumber");
+        System.out.println("testGetConveyanceNumber");
         BookingLeg instance = new BookingLeg();
         Assert.assertTrue(instance.getConveyanceNumber() == null);
     }
@@ -93,7 +93,7 @@ public class BookingLegTest {
      */
     @Test
     public void testSetConveyanceNumber() {
-        System.out.println("setConveyanceNumber");
+        System.out.println("testSetConveyanceNumber");
         BookingLeg instance = new BookingLeg();
         instance.setConveyanceNumber("converyanceNumber");
         Assert.assertTrue(instance.getConveyanceNumber().equals("converyanceNumber"));
@@ -104,7 +104,7 @@ public class BookingLegTest {
      */
     @Test
     public void testGetStageType() {
-        System.out.println("getStageType");
+        System.out.println("testGetStageType");
         BookingLeg instance = new BookingLeg();
         Assert.assertTrue(instance.getStageType() == null);
     }
@@ -114,7 +114,7 @@ public class BookingLegTest {
      */
     @Test
     public void testSetStageType() {
-        System.out.println("setStageType");
+        System.out.println("testSetStageType");
         BookingLeg instance = new BookingLeg();
         instance.setStageType("stageType");
         Assert.assertTrue(instance.getStageType().equals("stageType"));
@@ -125,7 +125,7 @@ public class BookingLegTest {
      */
     @Test
     public void testGetMode() {
-        System.out.println("getMode");
+        System.out.println("testGetMode");
         BookingLeg instance = new BookingLeg();
         Assert.assertTrue(instance.getMode() == null);
     }
@@ -135,7 +135,7 @@ public class BookingLegTest {
      */
     @Test
     public void testSetMode() {
-        System.out.println("setMode");
+        System.out.println("testSetMode");
         BookingLeg instance = new BookingLeg();
         instance.setMode("mode");
         Assert.assertTrue(instance.getMode().equals("mode"));
@@ -146,7 +146,7 @@ public class BookingLegTest {
      */
     @Test
     public void testGetMeans() {
-        System.out.println("getMeans");
+        System.out.println("testGetMeans");
         BookingLeg instance = new BookingLeg();
         Assert.assertTrue(instance.getMeans() == null);
     }
@@ -156,7 +156,7 @@ public class BookingLegTest {
      */
     @Test
     public void testSetMeans() {
-        System.out.println("setMeans");
+        System.out.println("testSetMeans");
         BookingLeg instance = new BookingLeg();
         instance.setMeans("means");
         Assert.assertTrue(instance.getMeans().equals("means"));
@@ -167,7 +167,7 @@ public class BookingLegTest {
      */
     @Test
     public void testGetDeparture() {
-        System.out.println("getDeparture");
+        System.out.println("testGetDeparture");
         BookingLeg instance = new BookingLeg();
         Assert.assertTrue(instance.getDeparture() == null);
     }
@@ -177,7 +177,7 @@ public class BookingLegTest {
      */
     @Test
     public void testSetDeparture() {
-        System.out.println("setDeparture");
+        System.out.println("testSetDeparture");
         BookingLocationDetail bookingLocationDetail = new BookingLocationDetail();
         BookingLeg instance = new BookingLeg();
         instance.setDeparture(bookingLocationDetail);
@@ -189,7 +189,7 @@ public class BookingLegTest {
      */
     @Test
     public void testGetArrival() {
-        System.out.println("getArrival");
+        System.out.println("testGetArrival");
         BookingLeg instance = new BookingLeg();
         Assert.assertTrue(instance.getArrival() == null);
     }
@@ -199,7 +199,7 @@ public class BookingLegTest {
      */
     @Test
     public void testSetArrival() {
-        System.out.println("setArrival");
+        System.out.println("testSetArrival");
         BookingLocationDetail bookingLocationDetail = new BookingLocationDetail();
         BookingLeg instance = new BookingLeg();
         instance.setArrival(bookingLocationDetail);

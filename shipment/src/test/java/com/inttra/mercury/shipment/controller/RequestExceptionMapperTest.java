@@ -28,7 +28,7 @@ public class RequestExceptionMapperTest {
      */
     @Test
     public void testToResponse(@Mocked HttpServletRequest httpServletRequest) {
-        System.out.println("toResponse");
+        System.out.println("testToResponse");
         ShipmentRequestException exception = new ShipmentRequestException(SHIPMENT_REQ_EX.GENERIC_INVALID_REQUEST);
         RequestExceptionMapper instance = new RequestExceptionMapper();
         Deencapsulation.setField(instance, "httpServletRequest", httpServletRequest);

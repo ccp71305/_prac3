@@ -29,7 +29,7 @@ public class UnrecognizedPropertyExceptionMapperTest {
     @Test
     public void testToResponse(@Mocked HttpServletRequest httpServletRequest,
             @Mocked UnrecognizedPropertyException exception) {
-        System.out.println("toResponse");
+        System.out.println("testToResponse");
         UnrecognizedPropertyExceptionMapper instance = new UnrecognizedPropertyExceptionMapper();
         Deencapsulation.setField(instance, "httpServletRequest", httpServletRequest);
         Response response = instance.toResponse(exception);

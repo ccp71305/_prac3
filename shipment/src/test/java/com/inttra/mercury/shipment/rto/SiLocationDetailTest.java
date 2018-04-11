@@ -20,7 +20,7 @@ public class SiLocationDetailTest {
      */
     @Test
     public void testGetUnlocode() {
-        System.out.println("getUnlocode");
+        System.out.println("testGetUnlocode");
         SiLocationDetail instance = new SiLocationDetail();
         Assert.assertTrue(instance.getUnlocode() == null);
     }
@@ -30,7 +30,7 @@ public class SiLocationDetailTest {
      */
     @Test
     public void testSetUnlocode() {
-        System.out.println("setUnlocode");
+        System.out.println("testSetUnlocode");
         SiLocationDetail instance = new SiLocationDetail();
         instance.setUnlocode("unloc");
         Assert.assertTrue(instance.getUnlocode().equals("unloc"));
@@ -41,7 +41,7 @@ public class SiLocationDetailTest {
      */
     @Test
     public void testGetCityName() {
-        System.out.println("getCityName");
+        System.out.println("testGetCityName");
         SiLocationDetail instance = new SiLocationDetail();
         Assert.assertTrue(instance.getCityName() == null);
     }
@@ -51,7 +51,7 @@ public class SiLocationDetailTest {
      */
     @Test
     public void testSetCityName() {
-        System.out.println("setCityName");
+        System.out.println("testSetCityName");
         SiLocationDetail instance = new SiLocationDetail();
         instance.setCityName("cityName");
         Assert.assertTrue(instance.getCityName().equals("cityName"));
@@ -62,7 +62,7 @@ public class SiLocationDetailTest {
      */
     @Test
     public void testGetCountryName() {
-        System.out.println("getCountryName");
+        System.out.println("testGetCountryName");
         SiLocationDetail instance = new SiLocationDetail();
         Assert.assertTrue(instance.getCountryName() == null);
     }
@@ -72,7 +72,7 @@ public class SiLocationDetailTest {
      */
     @Test
     public void testSetCountryName() {
-        System.out.println("setCountryName");
+        System.out.println("testSetCountryName");
         SiLocationDetail instance = new SiLocationDetail();
         instance.setCountryName("countryName");
         Assert.assertTrue(instance.getCountryName().equals("countryName"));

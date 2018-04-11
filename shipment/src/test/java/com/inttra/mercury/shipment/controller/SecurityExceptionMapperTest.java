@@ -29,7 +29,7 @@ public class SecurityExceptionMapperTest {
      */
     @Test
     public void testToResponseUnauthorized(@Mocked HttpServletRequest httpServletRequest) {
-        System.out.println("toResponseUnauthorized");
+        System.out.println("testToResponseUnauthorized");
         MercurySecurityException exception = new MercurySecurityException(MER_SEC_EX.MERCURY_RESOURCE_UNAUTHORIZED);
         SecurityExceptionMapper instance = new SecurityExceptionMapper();
         Deencapsulation.setField(instance, "httpServletRequest", httpServletRequest);
@@ -45,7 +45,7 @@ public class SecurityExceptionMapperTest {
      */
     @Test
     public void testToResponseForbidden(@Mocked HttpServletRequest httpServletRequest) {
-        System.out.println("toResponseForbidden");
+        System.out.println("testToResponseForbidden");
         MercurySecurityException exception = new MercurySecurityException(MER_SEC_EX.MERCURY_RESOURCE_FORBIDDEN);
         SecurityExceptionMapper instance = new SecurityExceptionMapper();
         Deencapsulation.setField(instance, "httpServletRequest", httpServletRequest);

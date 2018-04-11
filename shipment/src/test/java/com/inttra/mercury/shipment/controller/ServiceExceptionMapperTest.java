@@ -30,7 +30,7 @@ public class ServiceExceptionMapperTest {
      */
     @Test
     public void testToResponse(@Mocked HttpServletRequest httpServletRequest) {
-        System.out.println("toResponse");
+        System.out.println("testToResponse");
         ShipmentServiceException exception = new ShipmentServiceException(SHIPMENT_SVC_EX.GENERIC_SERVICE_EXCEPTION);
         ServiceExceptionMapper instance = new ServiceExceptionMapper();
         Deencapsulation.setField(instance, "httpServletRequest", httpServletRequest);

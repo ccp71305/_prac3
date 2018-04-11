@@ -20,7 +20,7 @@ public class SiLegTest {
      */
     @Test
     public void testGetSequenceNumber() {
-        System.out.println("getSequenceNumber");
+        System.out.println("testGetSequenceNumber");
         SiLeg instance = new SiLeg();
         Assert.assertTrue(instance.getSequenceNumber() == null);
     }
@@ -30,7 +30,7 @@ public class SiLegTest {
      */
     @Test
     public void testSetSequenceNumber() {
-        System.out.println("setSequenceNumber");
+        System.out.println("testSetSequenceNumber");
         SiLeg instance = new SiLeg();
         instance.setSequenceNumber(1);
         Assert.assertTrue(instance.getSequenceNumber() == 1);
@@ -41,7 +41,7 @@ public class SiLegTest {
      */
     @Test
     public void testGetTransportName() {
-        System.out.println("getTransportName");
+        System.out.println("testGetTransportName");
         SiLeg instance = new SiLeg();
         Assert.assertTrue(instance.getTransportName() == null);
     }
@@ -51,7 +51,7 @@ public class SiLegTest {
      */
     @Test
     public void testSetTransportName() {
-        System.out.println("setTransportName");
+        System.out.println("testSetTransportName");
         SiLeg instance = new SiLeg();
         instance.setTransportName("transportName");
         Assert.assertTrue(instance.getTransportName().equals("transportName"));
@@ -62,7 +62,7 @@ public class SiLegTest {
      */
     @Test
     public void testGetLloydsNumber() {
-        System.out.println("getLloydsNumber");
+        System.out.println("testGetLloydsNumber");
         SiLeg instance = new SiLeg();
         Assert.assertTrue(instance.getLloydsNumber() == null);
     }
@@ -72,7 +72,7 @@ public class SiLegTest {
      */
     @Test
     public void testSetLloydsNumber() {
-        System.out.println("setLloydsNumber");
+        System.out.println("testSetLloydsNumber");
         SiLeg instance = new SiLeg();
         instance.setLloydsNumber("lloydsNumber");
         Assert.assertTrue(instance.getLloydsNumber().equals("lloydsNumber"));
@@ -83,7 +83,7 @@ public class SiLegTest {
      */
     @Test
     public void testGetConveyanceNumber() {
-        System.out.println("getConveyanceNumber");
+        System.out.println("testGetConveyanceNumber");
         SiLeg instance = new SiLeg();
         Assert.assertTrue(instance.getConveyanceNumber() == null);
     }
@@ -93,7 +93,7 @@ public class SiLegTest {
      */
     @Test
     public void testSetConveyanceNumber() {
-        System.out.println("setConveyanceNumber");
+        System.out.println("testSetConveyanceNumber");
         SiLeg instance = new SiLeg();
         instance.setConveyanceNumber("converyanceNumber");
         Assert.assertTrue(instance.getConveyanceNumber().equals("converyanceNumber"));
@@ -104,7 +104,7 @@ public class SiLegTest {
      */
     @Test
     public void testGetStageType() {
-        System.out.println("getStageType");
+        System.out.println("testGetStageType");
         SiLeg instance = new SiLeg();
         Assert.assertTrue(instance.getStageType() == null);
     }
@@ -114,7 +114,7 @@ public class SiLegTest {
      */
     @Test
     public void testSetStageType() {
-        System.out.println("setStageType");
+        System.out.println("testSetStageType");
         SiLeg instance = new SiLeg();
         instance.setStageType("stageType");
         Assert.assertTrue(instance.getStageType().equals("stageType"));
@@ -125,7 +125,7 @@ public class SiLegTest {
      */
     @Test
     public void testGetDeparture() {
-        System.out.println("getDeparture");
+        System.out.println("testGetDeparture");
         SiLeg instance = new SiLeg();
         Assert.assertTrue(instance.getDeparture() == null);
     }
@@ -135,7 +135,7 @@ public class SiLegTest {
      */
     @Test
     public void testSetDeparture() {
-        System.out.println("setDeparture");
+        System.out.println("testSetDeparture");
         SiLocationDetail siLocationDetail = new SiLocationDetail();
         SiLeg instance = new SiLeg();
         instance.setDeparture(siLocationDetail);
@@ -147,7 +147,7 @@ public class SiLegTest {
      */
     @Test
     public void testGetArrival() {
-        System.out.println("getArrival");
+        System.out.println("testGetArrival");
         SiLeg instance = new SiLeg();
         Assert.assertTrue(instance.getArrival() == null);
     }
@@ -157,7 +157,7 @@ public class SiLegTest {
      */
     @Test
     public void testSetArrival() {
-        System.out.println("setArrival");
+        System.out.println("testSetArrival");
         SiLocationDetail siLocationDetail = new SiLocationDetail();
         SiLeg instance = new SiLeg();
         instance.setArrival(siLocationDetail);
