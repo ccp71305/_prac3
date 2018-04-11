@@ -94,7 +94,7 @@ public class PartyValidations {
         }
     }
 
-    // check Booker party has at least alias of ID provided in Input contract
+    // check Booker party has at least alias of ID provided in input contract
     private void checkBookerPartyIdOrAliasExists(TransactionParty transactionParty, List<ValidationError> errors) {
         if (Strings.isNullOrEmpty(transactionParty.getPartyAlias())
                 && (Strings.isNullOrEmpty(transactionParty.getPartyINTTRACompanyId()))) {
