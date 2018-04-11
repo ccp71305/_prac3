@@ -254,7 +254,7 @@ public class UserResource {
 
     private void throwError(User user, String errorMessage) {
         WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
-        log.error("User Creation Failed: " + user, wae);
+        log.error("User Creation Failed : " + user, wae);
         throw wae;
     }
 
