@@ -50,7 +50,7 @@ public class Equipment {
     private EquipmentHaulage haulage;
 
     @JsonIgnore
-    public EquipmentSupplierType getSupplierType() {
+    public EquipmentSupplierType calcSupplierType() {
         return Arrays.stream(EquipmentSupplierType.values())
                 .filter(value -> value.toString().equalsIgnoreCase(this.supplierType))
                 .findFirst()
@@ -58,7 +58,7 @@ public class Equipment {
     }
 
     @JsonIgnore
-    public ServiceType getServiceType() {
+    public ServiceType calcServiceType() {
         return Arrays.stream(ServiceType.values())
                 .filter(value -> value.toString().equalsIgnoreCase(this.serviceType))
                 .findFirst()
