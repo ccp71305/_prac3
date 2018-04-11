@@ -7,7 +7,6 @@ import com.inttra.mercury.email.model.HandlebarsEmailTemplate;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -21,7 +20,7 @@ public class EmailTemplatesLoader {
 
     private Map<String, HandlebarsEmailTemplate> templates = new HashMap<>();
 
-    public EmailTemplatesLoader() throws IOException {
+    public EmailTemplatesLoader() throws Exception {
         loadEmailTemplates();
     }
 
@@ -33,7 +32,7 @@ public class EmailTemplatesLoader {
         return handlebarsEmailTemplate;
     }
 
-    private void loadEmailTemplates() throws IOException {
+    private void loadEmailTemplates() throws Exception {
         log.info("Loading templates from /templates under classpath");
         List<String> fileNames = findTemplateNames();
 
@@ -50,14 +49,14 @@ public class EmailTemplatesLoader {
                     .contentHtml(templateDefinition.getHtmlPart())
                     .contentText(templateDefinition.getTextPart())
                     .build());
-            } catch (IOException e) {
-                log.error("Unable to find template {}", fileName);
+            } catch (Exception e) {
+                log.error("Unable to find template", e);
                 throw e;
             }
         }
     }
 
-    private List<String> findTemplateNames() throws IOException {
+    private List<String> findTemplateNames() throws Exception {
         List<String> fileNames = new ArrayList<>();
         try (InputStream inputStream = EmailTemplatesLoader.class.getResourceAsStream("/templates");
              BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream))) {
@@ -66,8 +65,8 @@ public class EmailTemplatesLoader {
             while ((fileName = bufferedReader.readLine()) != null) {
                 fileNames.add(fileName);
             }
-        } catch (IOException e) {
-            log.error("Unable to find templates directory under classpath");
+        } catch (Exception e) {
+            log.error("Unable to find templates directory under classpath", e);
             throw e;
         }
         return fileNames;
