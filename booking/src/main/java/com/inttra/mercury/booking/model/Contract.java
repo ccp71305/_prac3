@@ -103,4 +103,8 @@ public interface Contract {
     public default Date calcVgmCutoffDate() {
     	return null;
     }
+    
+    public Date getCreationDate();
+    
+    public Date getMessageDate();
 }

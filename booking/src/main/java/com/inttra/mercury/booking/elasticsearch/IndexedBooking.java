@@ -1,16 +1,17 @@
 package com.inttra.mercury.booking.elasticsearch;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.util.FlexibleLocalDateTimeDeserializer;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,9 +25,11 @@ public class IndexedBooking implements Record {
 	
 	private List<String> companyIds;
 	
-	private LocalDate createdDateUtc;
+	@JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
+	private LocalDateTime createdDateUtc;
 	
-	private LocalDate lastModifiedDateUtc;
+	@JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
+	private LocalDateTime lastModifiedDateUtc;
 	
 	private BookingState state;
 	
