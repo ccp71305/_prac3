@@ -4,14 +4,17 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.inttra.mercury.oceanschedules.process.loader.model.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.loader.model.SparkPortPairSchedule;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class ModelHelper {
     public final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
             .findAndRegisterModules();
+    public final static DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     public static PortPairSchedule createPortPairSchedule(String stringValue,
                                                           Integer intValue,
@@ -50,5 +53,44 @@ public class ModelHelper {
         portPairSchedule.setVesselOwner(stringValue);
         portPairSchedule.setVoyageNumber(stringValue);
         return portPairSchedule;
+    }
+
+    public static SparkPortPairSchedule createSparkPortPairSchedule(String stringValue,
+                                                               Integer intValue,
+                                                               String dateValueAsString,
+                                                               Boolean boolValue) {
+        SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule();
+        sparkPortPairSchedule.setActionType(stringValue);
+        sparkPortPairSchedule.setAlternateVoyageNumber(stringValue);
+        sparkPortPairSchedule.setCarrierId(intValue);
+        sparkPortPairSchedule.setConveyanceReferenceNumber(stringValue);
+        sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(boolValue);
+        sparkPortPairSchedule.setDestinationPortActualDepartureIndicator(boolValue);
+        sparkPortPairSchedule.setDestinationPortArrivalDate(dateValueAsString);
+        sparkPortPairSchedule.setDestinationPortDepartureDate(dateValueAsString);
+        sparkPortPairSchedule.setDestinationPortLocationId(intValue);
+        sparkPortPairSchedule.setDestinationPortName(stringValue);
+        sparkPortPairSchedule.setDestinationPortType(stringValue);
+        sparkPortPairSchedule.setDestinationPortUnLocCode(stringValue);
+        sparkPortPairSchedule.setDocumentTimestamp(dateValueAsString);
+        sparkPortPairSchedule.setInterchangeTimestamp(dateValueAsString);
+        sparkPortPairSchedule.setLloydsNumber(stringValue);
+        sparkPortPairSchedule.setLoadPortActualArrivalIndicator(boolValue);
+        sparkPortPairSchedule.setLoadPortActualDepartureIndicator(boolValue);
+        sparkPortPairSchedule.setLoadPortArrivalDate(dateValueAsString);
+        sparkPortPairSchedule.setLoadPortDepartureDate(dateValueAsString);
+        sparkPortPairSchedule.setLoadPortLocationId(intValue);
+        sparkPortPairSchedule.setLoadPortName(stringValue);
+        sparkPortPairSchedule.setLoadPortType(stringValue);
+        sparkPortPairSchedule.setLoadPortUnLocCode(stringValue);
+        sparkPortPairSchedule.setNetworkParticipantId(intValue);
+        sparkPortPairSchedule.setScacCode(stringValue);
+        sparkPortPairSchedule.setScheduleId(intValue);
+        sparkPortPairSchedule.setServiceName(stringValue);
+        sparkPortPairSchedule.setShortenedScheduleId(intValue);
+        sparkPortPairSchedule.setVesselName(stringValue);
+        sparkPortPairSchedule.setVesselOwner(stringValue);
+        sparkPortPairSchedule.setVoyageNumber(stringValue);
+        return sparkPortPairSchedule;
     }
 }
