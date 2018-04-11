@@ -36,6 +36,8 @@ import com.inttra.mercury.geography.resources.SubdivisionResource;
 import com.inttra.mercury.geography.utility.CountryMasterDataUpload;
 import com.inttra.mercury.geography.utility.LocationMasterDataUpload;
 import com.inttra.mercury.geography.utility.SubdivisionMasterDataUpload;
+import com.inttra.mercury.hscode.persistence.mapper.aurora.HSCodeMapper;
+import com.inttra.mercury.hscode.resources.HSCodeResource;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
@@ -97,7 +99,8 @@ public class NetworkServices {
                 CountryToContinentMapper.class,
                 ContainerTypeMapper.class,
                 PackageTypeMapper.class,
-                PartnershipMapper.class));
+                PartnershipMapper.class,
+                HSCodeMapper.class));
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
@@ -122,7 +125,8 @@ public class NetworkServices {
                 TradeLaneResource.class,
                 CountryContinentResource.class,
                 PackageTypeResource.class,
-                PartnershipResource.class));
+                PartnershipResource.class,
+                HSCodeResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
