@@ -21,7 +21,9 @@ public class EmailTemplatesLoader {
     private Map<String, HandlebarsEmailTemplate> templates = new HashMap<>();
 
     public EmailTemplatesLoader() throws Exception {
-        loadEmailTemplates();
+        loadEmailTemplates("ExampleTemplate.json");
+        loadEmailTemplates("RequestTemplate.json");
+        loadEmailTemplates("ResetPasswordEmailTemplate.json");
     }
 
     public HandlebarsEmailTemplate getTemplate(String templateName) {
@@ -32,46 +34,24 @@ public class EmailTemplatesLoader {
         return handlebarsEmailTemplate;
     }
 
-    private void loadEmailTemplates() throws Exception {
-        List<String> fileNames = findTemplateNames();
+    private void loadEmailTemplates(String fileName) {
+        log.info("Loading templates from /templates under classpath {}", fileName);
 
-        for (String fileName : fileNames) {
-            try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("templates/" + fileName)) {
-                log.info("Loading templates from /templates under classpath {}", inputStream);
-                ObjectMapper mapper = new ObjectMapper();
-                AwsJsonEmailTemplate awsJsonEmailTemplate = mapper.readValue(inputStream, AwsJsonEmailTemplate.class);
-                AwsJsonEmailTemplate.TemplateDefinition templateDefinition = awsJsonEmailTemplate.getTemplate();
-
-                addTemplate(HandlebarsEmailTemplate.builder()
-                    .templateName(templateDefinition.getTemplateName())
-                    .source(awsJsonEmailTemplate.getSource())
-                    .subject(templateDefinition.getSubjectPart())
-                    .contentHtml(templateDefinition.getHtmlPart())
-                    .contentText(templateDefinition.getTextPart())
-                    .build());
-            } catch (Exception e) {
-                log.error("Unable to find template", e);
-                throw e;
-            }
-        }
-    }
-
-    private List<String> findTemplateNames() {
-        List<String> fileNames = new ArrayList<>();
-        URL url = getClass().getClassLoader().getResource("templates");
-        log.info("Directory url: {}", url);
-        try {
-            if (url != null) {
-                File templateDirectory = new File(url.getFile());
-                for (File file : templateDirectory.listFiles()) {
-                    fileNames.add(file.getName());
-                }
-            }
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("templates/" + fileName)) {
+            ObjectMapper mapper = new ObjectMapper();
+            AwsJsonEmailTemplate awsJsonEmailTemplate = mapper.readValue(inputStream, AwsJsonEmailTemplate.class);
+            AwsJsonEmailTemplate.TemplateDefinition templateDefinition = awsJsonEmailTemplate.getTemplate();
+            log.info("Adding template {} into template cache", fileName);
+            addTemplate(HandlebarsEmailTemplate.builder()
+                .templateName(templateDefinition.getTemplateName())
+                .source(awsJsonEmailTemplate.getSource())
+                .subject(templateDefinition.getSubjectPart())
+                .contentHtml(templateDefinition.getHtmlPart())
+                .contentText(templateDefinition.getTextPart())
+                .build());
         } catch (Exception e) {
-            log.error("Directory not found", e.getMessage());
+            log.error("Unable to find template {}", fileName);
         }
-
-        return fileNames;
     }
 
     private void addTemplate(HandlebarsEmailTemplate template) {
