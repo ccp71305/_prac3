@@ -34,6 +34,15 @@ public class TableReader implements Runnable {
 
     @Override
     public void run() {
+        try {
+            read();
+        } catch (Exception e) {
+            log.error(String.format("The records from %s table could not be read.", tableName), e);
+            throw e;
+        }
+    }
+
+    private void read() {
         log.info(String.format("Started scanning %s.", tableName));
 
         provisionedRCU = retrieveProvisionedRCU();
@@ -45,7 +54,7 @@ public class TableReader implements Runnable {
 
         do {
             double waitTimeInSeconds = rateLimiter.acquire(permitsToConsume);
-            log.info(String.format("Waiting for %s seconds to not increase RCU.", waitTimeInSeconds));
+            log.info(String.format("Waited for %s seconds to not increase RCU of %s.", waitTimeInSeconds, tableName));
 
             ScanRequest scanRequest = new ScanRequest().withTableName(tableName)
                     .withLimit(currentPageLimit)
@@ -62,7 +71,8 @@ public class TableReader implements Runnable {
             double consumedCapacity = getCapacityUnits(scanResult);
 
             permitsToConsume = (int) consumedCapacity;
-            log.info(String.format("Consumed %s read units with a rate of %s qps.", consumedCapacity, rateLimiter.getRate()));
+            log.info(String.format("Consumed %s read units of %s with a rate of %s qps.",
+                    consumedCapacity, tableName, rateLimiter.getRate()));
             if (permitsToConsume <= 0) {
                 permitsToConsume = 1;
             }
