@@ -1,7 +1,6 @@
 package com.inttra.mercury.txtracking.service;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.txtracking.model.GetChildWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetRootWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetRootWorkflowsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
@@ -24,7 +23,6 @@ public class TxTrackingService {
     private final JestClient client;
     private final GetRootWorkflowsResolver rootWorkflowResolver;
     private final GetWorkflowsResolver workflowResolver;
-    private final GetChildWorkflowsResolver childWorkflowResolver;
     private final GetWorkflowDetailsResolver workflowDetailsResolver;
 
     @Inject
@@ -32,7 +30,6 @@ public class TxTrackingService {
         this.client = client;
         this.rootWorkflowResolver = new GetRootWorkflowsResolver();
         this.workflowResolver = new GetWorkflowsResolver();
-        this.childWorkflowResolver = new GetChildWorkflowsResolver();
         this.workflowDetailsResolver = new GetWorkflowDetailsResolver();
     }
 
@@ -47,14 +44,6 @@ public class TxTrackingService {
         SearchResult results = invoke(searchSourceBuilder, SEARCH_ATTRIBUTE_TYPE);
         return workflowResolver.buildResponse(results);
     }
-
-
-    public GetWorkflowsResult getChildWorkflows(GetChildWorkflowsRequest request) {
-        SearchSourceBuilder searchSourceBuilder = childWorkflowResolver.buildESRequestGetChildWorkflows(request);
-        SearchResult results = invoke(searchSourceBuilder, SEARCH_ATTRIBUTE_TYPE);
-        return childWorkflowResolver.buildResponse(results);
-    }
-
 
     public GetWorkflowDetailsResult getWorkflowDetails(GetWorkflowDetailsRequest request) {
         SearchSourceBuilder searchSourceBuilder = workflowDetailsResolver.buildESRequestToGetWorkflowDetails(request);

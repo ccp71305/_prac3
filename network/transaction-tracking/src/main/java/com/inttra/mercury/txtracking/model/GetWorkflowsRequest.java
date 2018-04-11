@@ -17,4 +17,5 @@ public class GetWorkflowsRequest {
     private String carrierScac;
     private String bookingNumber;
     private String blNumber;
+    private String rootWorkflowId;
 }

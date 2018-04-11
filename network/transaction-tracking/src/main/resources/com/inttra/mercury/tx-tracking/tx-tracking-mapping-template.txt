@@ -18,39 +18,6 @@ PUT _template/event_store_template
                "type":"date",
 			   "format":"yyyy-MM-dd HH:mm:ss.SS"
             },
-            "inboundFileName":{
-               "type":"keyword"
-            },
-            "interchangeControlReferenceNumber":{
-               "type":"keyword"
-            },
-            "integrationProfileName":{
-               "type":"keyword"
-            },
-			"ediId":{
-               "type":"keyword"
-            },
-			"format":{
-               "type":"keyword"
-            },
-			"context":{
-               "type":"keyword"
-            },
-			"direction":{
-               "type":"keyword"
-            },
-			"blNumber":{
-               "type":"keyword"
-            },
-			"carrierScac":{
-               "type":"keyword"
-            },
-			"bookingNumber":{
-               "type":"keyword"
-            },
-			"deliveryFileName":{
-               "type":"keyword"
-            }
          }
       },
       "event":{

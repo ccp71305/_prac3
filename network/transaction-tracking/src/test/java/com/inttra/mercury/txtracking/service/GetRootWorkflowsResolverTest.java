@@ -16,11 +16,16 @@ public class GetRootWorkflowsResolverTest {
 
     @Test
     public void shouldIncludeInboundFileNameinESRequest() throws Exception {
+        //given
         GetRootWorkflowsRequest request = GetRootWorkflowsRequest.builder().inboundFilename("TestFileName")
                 .build();
         GetRootWorkflowsResolver resolver = new GetRootWorkflowsResolver();
+
+        //when
         SearchSourceBuilder searchSourceBuilder = resolver.buildESRequest(request);
-        JSONAssert.assertEquals(getFileContents("GetRootWorkRequest.json"), searchSourceBuilder.toString(), true);
+
+        //then
+        JSONAssert.assertEquals(getFileContents("GetRootWorkflowRequest.json"), searchSourceBuilder.toString(), true);
     }
 
     private String getFileContents(String fileName) throws Exception {

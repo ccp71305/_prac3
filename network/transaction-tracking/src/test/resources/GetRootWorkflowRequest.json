@@ -1,0 +1,56 @@
+{
+  "size": 10,
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "match": {
+            "type.keyword": {
+              "query": "root",
+              "operator": "OR",
+              "prefix_length": 0,
+              "max_expansions": 50,
+              "fuzzy_transpositions": true,
+              "lenient": false,
+              "zero_terms_query": "NONE",
+              "boost": 1.0
+            }
+          }
+        },
+        {
+          "match": {
+            "inboundFileName.keyword": {
+              "query": "TestFileName",
+              "operator": "OR",
+              "prefix_length": 0,
+              "max_expansions": 50,
+              "fuzzy_transpositions": true,
+              "lenient": false,
+              "zero_terms_query": "NONE",
+              "boost": 1.0
+            }
+          }
+        }
+      ],
+      "disable_coord": false,
+      "adjust_pure_negative": true,
+      "boost": 1.0
+    }
+  },
+  "_source": {
+    "includes": [
+      "rootWorkflowId",
+      "integrationProfileName",
+      "startTimestamp"
+    ],
+    "excludes": []
+  },
+  "sort": [
+    {
+      "startTimestamp": {
+        "order": "desc"
+      }
+    }
+  ],
+  "ext": {}
+}

@@ -1,11 +1,28 @@
 {
+  "size": 10,
   "query": {
     "bool": {
       "must": [
         {
           "match": {
             "rootWorkflowId": {
-              "query": "123456",
+              "query": "rootWorkflowId",
+              "operator": "OR",
+              "prefix_length": 0,
+              "max_expansions": 50,
+              "fuzzy_transpositions": true,
+              "lenient": false,
+              "zero_terms_query": "NONE",
+              "boost": 1.0
+            }
+          }
+        }
+      ],
+      "must_not": [
+        {
+          "match": {
+            "type.keyword": {
+              "query": "root",
               "operator": "OR",
               "prefix_length": 0,
               "max_expansions": 50,
@@ -24,17 +41,22 @@
   },
   "_source": {
     "includes": [
-      "workflowId",
+      "rootWorkflowId",
       "parentWorkflowId",
+      "workflowId",
       "direction",
       "startTimestamp",
       "format",
-      "context",
-      "direction",
-      "inboundFileName",
-      "deliveryFileName"
+      "context"
     ],
     "excludes": []
   },
+  "sort": [
+    {
+      "startTimestamp": {
+        "order": "desc"
+      }
+    }
+  ],
   "ext": {}
 }
