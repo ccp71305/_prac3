@@ -66,9 +66,16 @@ public class HSCodeResource {
     @Timed
     @Path("/chapters/{chapterCode}/subchapters/{subChapterCode}/codes/{code}")
     public List<HSCode> getHSCode(@PathParam("chapterCode") String chapterCode,
-                                                @PathParam("subChapterCode") String subChapterCode,
-                                                @PathParam("hsCode") String hsCode){
+                                  @PathParam("subChapterCode") String subChapterCode,
+                                  @PathParam("hsCode") String hsCode){
         return hsCodeDao.getHSCodeByHSCode(hsCode);
+    }
+
+    @GET
+    @Timed
+    @Path("/search")
+    public List<HSCode> getHSCode(@QueryParam("input") String input){
+        return hsCodeDao.getHSCodeByHSCode(input);
     }
 
 }
