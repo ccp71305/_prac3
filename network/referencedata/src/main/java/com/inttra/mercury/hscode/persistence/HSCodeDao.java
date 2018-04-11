@@ -44,4 +44,8 @@ public class HSCodeDao {
     public List<HSCode> getHSCodeByHSSubChapterCode(String chapterCode, String hsSubChapterCode){
         return mapper.selectHSCodeBySubChapterCode(hsSubChapterCode);
     }
+
+    public List<HSCode> searchHS(String input) {
+        return mapper.searchHS(input);
+    }
 }

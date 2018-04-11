@@ -54,4 +54,9 @@ public class HSCodeResourceTest {
     public void getHSCode() {
         Assert.assertEquals(1, instance.getHSCode("01", "0101", "010121").size());
     }
+
+    @Test
+    public void searchHSCode() {
+        System.out.println(instance.searchHSCode("01"));
+    }
 }

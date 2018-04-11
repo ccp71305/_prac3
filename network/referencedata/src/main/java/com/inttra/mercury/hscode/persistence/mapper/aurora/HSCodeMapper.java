@@ -3,10 +3,7 @@ package com.inttra.mercury.hscode.persistence.mapper.aurora;
 import com.inttra.mercury.hscode.model.HSChapter;
 import com.inttra.mercury.hscode.model.HSCode;
 import com.inttra.mercury.hscode.model.HSSubChapter;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.ResultMap;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -67,4 +64,13 @@ public interface HSCodeMapper {
     })
     List<HSCode> selectCompleteHSCode();
 
+    @Select("SELECT c.code, c.description, " +
+            "hc.code chapterCode, hc.description as chapterCodeDescription, " +
+            "hsc.code as subChapterCode, hsc.description as subChapterDescription " +
+            "FROM HSCode c JOIN HSChapter hc on hc.code = c.chapter JOIN HSSubChapter hsc on hsc.code = c.subChapter " +
+            "WHERE " +
+            "((c.code like #{input})  OR (c.description like #{input})  OR (hc.code like #{input})  OR (hc.description like #{input})  " +
+            "OR (hsc.code like #{input})  OR (hsc.description like #{input}))")
+    @ResultMap("HSCodeFullResult")
+    List<HSCode> searchHS(String input);
 }

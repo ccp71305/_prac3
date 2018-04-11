@@ -74,8 +74,8 @@ public class HSCodeResource {
     @GET
     @Timed
     @Path("/search")
-    public List<HSCode> getHSCode(@QueryParam("input") String input){
-        return hsCodeDao.getHSCodeByHSCode(input);
+    public List<HSCode> searchHSCode(@QueryParam("input") String input){
+        return hsCodeDao.searchHS(input);
     }
 
 }
