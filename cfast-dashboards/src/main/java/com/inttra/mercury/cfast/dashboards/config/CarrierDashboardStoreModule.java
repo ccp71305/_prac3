@@ -4,8 +4,6 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.TypeLiteral;
-import com.google.inject.name.Named;
-import com.google.inject.name.Names;
 import com.inttra.mercury.cfast.dashboards.carrier.aggregation.SupplyAggregateProcessor;
 import com.inttra.mercury.cfast.dashboards.carrier.aggregation.SupplyProcessor;
 import com.inttra.mercury.cfast.dashboards.carrier.converter.AllocationToSupplyConverter;
@@ -39,11 +37,11 @@ public class CarrierDashboardStoreModule extends AbstractModule {
         }).toInstance(new HashMapStore<>());
 
         bind(new TypeLiteral<Store<String, LightSupply>>() {
-        }).annotatedWith(Names.named("flatSupplyStore"))
+        }).annotatedWith(Bindings.FlatSupplyStore.class)
                 .toInstance(new HashMapStore<>());
 
         bind(new TypeLiteral<Store<String, LightSupply>>() {
-        }).annotatedWith(Names.named("semiAggrSupplyStore"))
+        }).annotatedWith(Bindings.SemiAggrSupplyStore.class)
                 .toInstance(new HashMapStore<>());
 
         bind(new TypeLiteral<Store<SupplyAggrKey, SupplyAggregate>>() {
@@ -72,7 +70,7 @@ public class CarrierDashboardStoreModule extends AbstractModule {
 
     @Provides
     @Singleton
-    SupplyEventHandler supplyEventHandler(@Named("flatSupplyStore") Store<String, LightSupply> store,
+    SupplyEventHandler supplyEventHandler(@Bindings.FlatSupplyStore Store<String, LightSupply> store,
                                          AggregateProcessor<String, LightSupply> supplyAggregateProcessor) {
         ConditionalStoreProcessor<String, LightSupply> supplyStoreProcessor = new ConditionalStoreProcessor<>(store, new VersionUpdatePredicate<>(), new VersionRemovePredicate<>());
         SupplyEventHandler supplyEventHandler = new SupplyEventHandler(supplyStoreProcessor);
@@ -82,7 +80,7 @@ public class CarrierDashboardStoreModule extends AbstractModule {
 
     @Provides
     @Singleton
-    AggregateProcessor<String, LightSupply> getSupplySemiAggrProcessor(@Named("semiAggrSupplyStore") Store<String, LightSupply> store,
+    AggregateProcessor<String, LightSupply> getSupplySemiAggrProcessor(@Bindings.SemiAggrSupplyStore Store<String, LightSupply> store,
                                                                        SupplyProcessor processor,
                                                                        AggregateProcessor<SupplyAggrKey, SupplyAggregate> supplyAggregateProcessor) {
         AggregateProcessor<String, LightSupply> supplySemiAggrProcessor = new AggregateProcessor<>(store, processor);

@@ -1,5 +1,6 @@
 package com.inttra.mercury.cfast.dashboards.carrier.service;
 
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.ContractSummarySupplyAggregatePredicate;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggrKey;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggregate;
 import org.junit.Test;

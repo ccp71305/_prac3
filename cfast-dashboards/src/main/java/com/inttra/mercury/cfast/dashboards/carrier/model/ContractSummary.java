@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.carrier.resource;
+package com.inttra.mercury.cfast.dashboards.carrier.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Builder;

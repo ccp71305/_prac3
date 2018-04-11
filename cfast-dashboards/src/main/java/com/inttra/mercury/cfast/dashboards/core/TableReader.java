@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.input;
+package com.inttra.mercury.cfast.dashboards.core;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
@@ -6,7 +6,6 @@ import com.amazonaws.services.dynamodbv2.model.ReturnConsumedCapacity;
 import com.amazonaws.services.dynamodbv2.model.ScanRequest;
 import com.amazonaws.services.dynamodbv2.model.ScanResult;
 import com.google.common.util.concurrent.RateLimiter;
-import com.inttra.mercury.cfast.dashboards.core.IRateLimiterFactory;
 import com.inttra.mercury.cfast.dashboards.framework.Subscriber;
 import lombok.extern.slf4j.Slf4j;
 

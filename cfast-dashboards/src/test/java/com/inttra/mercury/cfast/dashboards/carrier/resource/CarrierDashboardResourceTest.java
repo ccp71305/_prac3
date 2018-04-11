@@ -3,13 +3,13 @@ package com.inttra.mercury.cfast.dashboards.carrier.resource;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierDashboardService;
+import com.inttra.mercury.cfast.dashboards.carrier.service.LightAllocationService;
+import com.inttra.mercury.cfast.dashboards.carrier.service.LightContractService;
+import com.inttra.mercury.cfast.dashboards.carrier.service.LightSupplyService;
 import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocation;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
-import com.inttra.mercury.cfast.dashboards.services.LightAllocationService;
-import com.inttra.mercury.cfast.dashboards.services.LightContractService;
-import com.inttra.mercury.cfast.dashboards.services.LightSupplyService;
-import com.inttra.mercury.cfast.networkclients.participant.NetworkParticipantServiceClient;
+import com.inttra.mercury.cfast.networkclients.participant.CachingCompanyToParticipantResolver;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
 import io.dropwizard.testing.junit.ResourceTestRule;
@@ -37,7 +37,7 @@ public class CarrierDashboardResourceTest {
     private static final int GLOBAL_PARTICIPANT_ID = 123;
     private static final int COMPANY_ID = 452;
 
-    private NetworkParticipantServiceClient networkParticipantServiceClient = Mockito.mock(NetworkParticipantServiceClient.class);
+    private CachingCompanyToParticipantResolver cachingCompanyToParticipantResolver = Mockito.mock(CachingCompanyToParticipantResolver.class);
 
     private CarrierDashboardService carrierDashboardService = Mockito.mock(CarrierDashboardService.class);
 
@@ -48,7 +48,7 @@ public class CarrierDashboardResourceTest {
     private LightContractService lightContractService = Mockito.mock(LightContractService.class);
 
     private CarrierDashboardResource carrierDashboardResource =
-            new CarrierDashboardResource(carrierDashboardService, networkParticipantServiceClient,
+            new CarrierDashboardResource(carrierDashboardService, cachingCompanyToParticipantResolver,
                     lightSupplyService, lightAllocationService, lightContractService);
 
     @Rule
@@ -64,7 +64,7 @@ public class CarrierDashboardResourceTest {
 
     @Before
     public void beforeEach() {
-        given(networkParticipantServiceClient.getGlobalParticipantId(eq(COMPANY_ID))).willReturn(GLOBAL_PARTICIPANT_ID);
+        given(cachingCompanyToParticipantResolver.getGlobalParticipantId(eq(COMPANY_ID))).willReturn(GLOBAL_PARTICIPANT_ID);
     }
 
     @Test

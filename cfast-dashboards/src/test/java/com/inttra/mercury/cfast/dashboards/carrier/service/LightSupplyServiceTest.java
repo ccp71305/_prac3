@@ -1,9 +1,9 @@
-package com.inttra.mercury.cfast.dashboards.services;
+package com.inttra.mercury.cfast.dashboards.carrier.service;
 
 import com.google.inject.Guice;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
-import com.google.inject.name.Named;
+import com.inttra.mercury.cfast.dashboards.config.Bindings;
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
@@ -26,7 +26,7 @@ public class LightSupplyServiceTest {
     private static final String TRADELANE_2 = "369";
 
     @Inject
-    @Named("semiAggrSupplyStore")
+    @Bindings.SemiAggrSupplyStore
     private Store<String, LightSupply> supplyStore;
 
     @Inject

@@ -1,7 +1,6 @@
 package com.inttra.mercury.cfast.dashboards.core;
 
 import com.amazonaws.services.kinesis.clientlibrary.lib.worker.Worker;
-import com.inttra.mercury.cfast.dashboards.input.TableReader;
 import io.dropwizard.lifecycle.setup.LifecycleEnvironment;
 import io.dropwizard.setup.Environment;
 import org.junit.Before;

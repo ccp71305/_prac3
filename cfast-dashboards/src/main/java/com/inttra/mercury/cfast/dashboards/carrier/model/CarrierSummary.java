@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.carrier.resource;
+package com.inttra.mercury.cfast.dashboards.carrier.model;
 
 import lombok.Builder;
 import lombok.Data;

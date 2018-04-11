@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.services;
+package com.inttra.mercury.cfast.dashboards.carrier.service;
 
 import com.google.inject.Guice;
 import com.google.inject.Inject;

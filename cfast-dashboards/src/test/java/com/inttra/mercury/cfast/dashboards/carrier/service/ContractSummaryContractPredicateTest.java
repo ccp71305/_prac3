@@ -1,5 +1,6 @@
 package com.inttra.mercury.cfast.dashboards.carrier.service;
 
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.ContractSummaryContractPredicate;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import org.junit.Test;

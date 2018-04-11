@@ -24,6 +24,7 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cfast.dashboards.carrier.model.CarrierSummary;
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.config.CfastDashboardsConfig;
 import com.inttra.mercury.cfast.dashboards.config.DynamoDbModule;
@@ -34,6 +35,7 @@ import com.inttra.mercury.cfast.ddbmodel.Forecast;
 import com.inttra.mercury.cfast.ddbmodel.MqcType;
 import com.inttra.mercury.cfast.ddbmodel.Supply;
 import com.inttra.mercury.cfast.networkclients.AuthClient;
+import com.inttra.mercury.cfast.networkclients.participant.NetworkParticipant;
 import com.inttra.mercury.cfast.networkclients.participant.NetworkParticipantServiceClient;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
@@ -93,7 +95,9 @@ public class CarrierDashboardFunctionalTest {
 
     @Before
     public void setUp() {
-        given(networkParticipantServiceClientMock.getGlobalParticipantId(COMPANY_ID)).willReturn(GLOBAL_PARTICIPANT_ID);
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setId(GLOBAL_PARTICIPANT_ID);
+        given(networkParticipantServiceClientMock.getNetworkParticipantByInttraCompanyId(COMPANY_ID)).willReturn(Optional.of(networkParticipant));
         streamingStarter = injector.getInstance(StreamingStarter.class);
     }
 

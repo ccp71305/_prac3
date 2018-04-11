@@ -4,11 +4,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cfast.ddbmodel.Supply;
 import com.inttra.mercury.cfast.ddbmodel.SupplyBooking;
 
-import java.util.List;
 import java.util.function.Function;
-
-import static java.util.Collections.emptyList;
-import static org.apache.commons.lang3.ObjectUtils.defaultIfNull;
 
 @Singleton
 public class SupplyLightener implements Function<Supply, LightSupply> {

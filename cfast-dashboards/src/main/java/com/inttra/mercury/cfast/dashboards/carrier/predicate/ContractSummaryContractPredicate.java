@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.carrier.service;
+package com.inttra.mercury.cfast.dashboards.carrier.predicate;
 
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;

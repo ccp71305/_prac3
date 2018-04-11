@@ -2,8 +2,10 @@ package com.inttra.mercury.cfast.dashboards.carrier.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.cfast.dashboards.carrier.resource.CarrierSummary;
-import com.inttra.mercury.cfast.dashboards.carrier.resource.ContractSummary;
+import com.inttra.mercury.cfast.dashboards.carrier.model.CarrierSummary;
+import com.inttra.mercury.cfast.dashboards.carrier.model.ContractSummary;
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.ContractSummaryContractPredicate;
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.ContractSummarySupplyAggregatePredicate;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggrKey;

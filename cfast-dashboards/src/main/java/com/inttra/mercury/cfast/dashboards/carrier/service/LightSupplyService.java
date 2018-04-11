@@ -1,8 +1,8 @@
-package com.inttra.mercury.cfast.dashboards.services;
+package com.inttra.mercury.cfast.dashboards.carrier.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.google.inject.name.Named;
+import com.inttra.mercury.cfast.dashboards.config.Bindings;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 
@@ -15,7 +15,7 @@ public class LightSupplyService {
     private final Store<String, LightSupply> semiAggrSupplyStore;
 
     @Inject
-    public LightSupplyService(@Named("semiAggrSupplyStore") Store<String, LightSupply> semiAggrSupplyStore) {
+    public LightSupplyService(@Bindings.SemiAggrSupplyStore Store<String, LightSupply> semiAggrSupplyStore) {
         this.semiAggrSupplyStore = semiAggrSupplyStore;
     }
 

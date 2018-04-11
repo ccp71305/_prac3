@@ -4,14 +4,16 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cfast.dashboards.carrier.model.CarrierSummary;
+import com.inttra.mercury.cfast.dashboards.carrier.model.ContractSummary;
 import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierDashboardService;
+import com.inttra.mercury.cfast.dashboards.carrier.service.LightAllocationService;
+import com.inttra.mercury.cfast.dashboards.carrier.service.LightContractService;
+import com.inttra.mercury.cfast.dashboards.carrier.service.LightSupplyService;
 import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocation;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
-import com.inttra.mercury.cfast.dashboards.services.LightAllocationService;
-import com.inttra.mercury.cfast.dashboards.services.LightContractService;
-import com.inttra.mercury.cfast.dashboards.services.LightSupplyService;
 import com.inttra.mercury.cfast.networkclients.participant.CachingCompanyToParticipantResolver;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import lombok.extern.slf4j.Slf4j;
@@ -63,10 +65,10 @@ public class CarrierDashboardResource {
     @GET
     @Timed
     public List<CarrierSummary> getCarrierSummaries(@Context SecurityContext securityContext,
-                                         @QueryParam("date") LocalDateParam date,
-                                         @Pattern(regexp = TRADE_LANE_PATTERN)
+                                                    @QueryParam("date") LocalDateParam date,
+                                                    @Pattern(regexp = TRADE_LANE_PATTERN)
                                          @QueryParam("tradeLane") String tradeLane,
-                                         @QueryParam("contractStatus") ContractStatus contractStatus) {
+                                                    @QueryParam("contractStatus") ContractStatus contractStatus) {
         final User user = (User) securityContext.getUserPrincipal();
         final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
         final LocalDate requestDate = date == null ? LocalDate.now(ZoneId.of("UTC")) : date.get();
@@ -79,10 +81,10 @@ public class CarrierDashboardResource {
     @Path("/{carrierId}")
     @Timed
     public List<ContractSummary> getContractSummaries(@Context SecurityContext securityContext,
-                                                            @PathParam("carrierId") int carrierId,
-                                                            @QueryParam("date") LocalDateParam date,
-                                                            @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane,
-                                                            @QueryParam("contractStatus") ContractStatus contractStatus) {
+                                                      @PathParam("carrierId") int carrierId,
+                                                      @QueryParam("date") LocalDateParam date,
+                                                      @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane,
+                                                      @QueryParam("contractStatus") ContractStatus contractStatus) {
         final User user = (User) securityContext.getUserPrincipal();
         final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
         final LocalDate requestDate = date == null ? LocalDate.now(ZoneId.of("UTC")) : date.get();

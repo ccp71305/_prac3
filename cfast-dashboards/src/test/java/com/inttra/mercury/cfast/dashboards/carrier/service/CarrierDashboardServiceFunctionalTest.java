@@ -1,10 +1,9 @@
-package com.inttra.mercury.cfast.dashboards.core;
+package com.inttra.mercury.cfast.dashboards.carrier.service;
 
 import com.google.inject.Guice;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
-import com.inttra.mercury.cfast.dashboards.carrier.resource.CarrierSummary;
-import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierDashboardService;
+import com.inttra.mercury.cfast.dashboards.carrier.model.CarrierSummary;
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationAddedEvent;
 import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationEventHandler;
@@ -34,7 +33,7 @@ import java.util.function.Predicate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class EventProcessingTest {
+public class CarrierDashboardServiceFunctionalTest {
     private static final Predicate<SupplyAggregate> ALL_ITEMS = (s) -> true;
     private static final LocalDateTime DATE_TIME = LocalDateTime.of(2017, 3, 6, 12, 1, 24);
     public static final int PRECISION = 0;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.input;
+package com.inttra.mercury.cfast.dashboards.core;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
