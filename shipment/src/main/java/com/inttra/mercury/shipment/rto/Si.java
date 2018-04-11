@@ -2,7 +2,7 @@ package com.inttra.mercury.shipment.rto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.Serializable;
-import java.util.Date;
+import java.time.ZonedDateTime;
 import java.util.List;
 
 /**
@@ -14,10 +14,10 @@ public class Si implements Serializable {
     private String ocbnNumber;
 
     @JsonProperty("creationDate")
-    private Date creationDate;
+    private ZonedDateTime creationDate;
 
     @JsonProperty("versionDate")
-    private Date versionDate;
+    private ZonedDateTime versionDate;
 
     @JsonProperty("currentStatus")
     private String currentStatus;
@@ -39,19 +39,19 @@ public class Si implements Serializable {
         this.ocbnNumber = ocbnNumber;
     }
 
-    public Date getCreationDate() {
+    public ZonedDateTime getCreationDate() {
         return creationDate;
     }
 
-    public void setCreationDate(Date creationDate) {
+    public void setCreationDate(ZonedDateTime creationDate) {
         this.creationDate = creationDate;
     }
 
-    public Date getVersionDate() {
+    public ZonedDateTime getVersionDate() {
         return versionDate;
     }
 
-    public void setVersionDate(Date versionDate) {
+    public void setVersionDate(ZonedDateTime versionDate) {
         this.versionDate = versionDate;
     }
 

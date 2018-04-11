@@ -2,7 +2,7 @@ package com.inttra.mercury.shipment.rto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.Serializable;
-import java.util.Date;
+import java.time.ZonedDateTime;
 
 /**
  * BookingLocationDetail
@@ -19,10 +19,7 @@ public class BookingLocationDetail implements Serializable {
     private String countryName;
 
     @JsonProperty("estimatedTime")
-    private Date estimatedTime;
-
-    @JsonProperty("designation")
-    private String designation;
+    private ZonedDateTime estimatedTime;
 
     public BookingLocationDetail() {
     }
@@ -51,20 +48,12 @@ public class BookingLocationDetail implements Serializable {
         this.countryName = countryName;
     }
 
-    public Date getEstimatedTime() {
+    public ZonedDateTime getEstimatedTime() {
         return estimatedTime;
     }
 
-    public void setEstimatedTime(Date estimatedTime) {
+    public void setEstimatedTime(ZonedDateTime estimatedTime) {
         this.estimatedTime = estimatedTime;
-    }
-
-    public String getDesignation() {
-        return designation;
-    }
-
-    public void setDesignation(String designation) {
-        this.designation = designation;
     }
 
 }
