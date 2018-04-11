@@ -94,13 +94,16 @@ public class BookingServiceTest {
     private BookerValidations bookerValidations;
 
     @Mock
-    private PartyValidations partyValidations;
+    private com.inttra.mercury.booking.validation.PartyValidations partyValidations;
 
     @Mock
     private com.inttra.mercury.booking.validation.HeaderLocationValidations headerLocationValidations;
 
     @Mock
     private com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations confirmPendingHeaderLocationValidations;
+
+    @Mock
+    private com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations confirmPendingPartyValidations;
 
     @Mock
     private OptionalValidations optionalValidations;
@@ -123,7 +126,7 @@ public class BookingServiceTest {
     public void setup() {
         validationPlanFactory = new ValidationPlanFactory(carrierValidations, bookerValidations,
                 partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
-                optionalValidations, carrierRuleDao, requestLegValidations);
+                confirmPendingPartyValidations, optionalValidations, carrierRuleDao, requestLegValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory));
 
@@ -159,7 +162,6 @@ public class BookingServiceTest {
         Mockito.when(confirmPendingMessage.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
         Mockito.when(confirmPendingMessage.getCarrier()).thenReturn(new SimpleParty());
         Mockito.when(confirmPendingMessage.getBooker()).thenReturn(new SimpleParty());
-        Mockito.when(confirmPendingMessage.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
         Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
 
         bookingService.confirm(actor, confirmPendingMessage, null);

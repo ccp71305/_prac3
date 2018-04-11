@@ -2,10 +2,14 @@ package com.inttra.mercury.booking.service;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.validation.BookerValidations;
 import org.apache.commons.lang3.StringUtils;
 
 import com.google.inject.Inject;
@@ -30,6 +34,9 @@ import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
 @Slf4j
 @Singleton
@@ -99,11 +106,9 @@ public class ValidationService {
         this.locationEnrichment.enrichTransactionLocation(
             contract, contract.getBooker().getPartyId());
     final Booking booking =
-        bookingLocator.getBooking(
-            contract.getCarrier().getPartyId(), contract.getBooker().getPartyId(), contract);
+        bookingLocator.getBooking(contract.getCarrier().getPartyId(), contract.getBooker().getPartyId(), contract);
 
-    return new ValidationContext(
-        actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);
+    return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);
   }
 
   //separated validate method for decline
@@ -170,7 +175,7 @@ public class ValidationService {
         contract
             .getParties()
             .stream()
-            .filter(p -> p != null && p.getPartyRole() != PartyRole.Booker)
+            .filter(p -> p != null && p.getPartyRole() != Booker)
             .map(p -> new PartyRequestParams(p, resolvedBooker.getPartyId()))
             .collect(Collectors.toSet());
     partyRequestParams.addAll(otherPartyRequestParams);
@@ -189,10 +194,9 @@ public class ValidationService {
   private Party resolvePartyAndVerify(PartyRequestParams partyRequestParams) {
     final PartyRole partyRole = partyRequestParams.getParty().getPartyRole();
     final Party resolvedParty =
-        partyLocator.resolveParty(
-            partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
+        partyLocator.resolveParty(partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
 
-    if (partyRole == PartyRole.Booker) {
+    if (partyRole == Booker) {
       if (resolvedParty == null) {
         throw new ResolutionException(PartyValidations.ERROR_221033, ERROR_221033_MESSAGE);
       } else if (resolvedParty.getPartyId() == null) {
@@ -205,7 +209,7 @@ public class ValidationService {
                       "partyId",
                       partyRequestParams.getParty().getPartyId(),
                       "partyRole",
-                      PartyRole.Booker)));
+                      Booker)));
         } else if (StringUtils.isNotBlank(partyRequestParams.getParty().getPartyAlias())) {
           throw new ResolutionException(
         		  PartyValidations.ERROR_221037,
@@ -215,10 +219,10 @@ public class ValidationService {
                       "partyAlias",
                       partyRequestParams.getParty().getPartyAlias(),
                       "partyRole",
-                      PartyRole.Booker)));
+                      Booker)));
         }
       }
-    } else if (partyRole == PartyRole.Carrier && resolvedParty == null) {
+    } else if (partyRole == Carrier && resolvedParty == null) {
       throw new ResolutionException(PartyValidations.ERROR_221032, ERROR_221032_MESSAGE);
     }
     return resolvedParty;
@@ -229,5 +233,52 @@ public class ValidationService {
   private static class PartyRequestParams {
     private Party party;
     private String ownerInttraCompanyId;
+  }
+
+  // Pending Confirm Validate and Build context
+  public ValidationContext validate(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
+    log.debug("Validating the booking pending or confirm from companyId {}", actor.getCompanyId());
+    ValidationContext context = buildValidationContext(actor, contract, channel);
+
+    ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
+    plan.execute(contract, context);
+
+    if (!context.hasValidationError()) {
+      bookingAuthorizer.checkAccess(context, contract);
+    }
+    return context;
+  }
+
+  public ValidationContext buildValidationContext(final InttraPrincipal actor, final ConfirmPendingMessage contract, final Channel channel) {
+    // Party P would like to take action A on booking B with input I
+    final BookingState action = contract.getBookingStateValue();
+    if (action == null) {
+      throw new IllegalArgumentException(
+              String.format("Can't determine action for contract %s", contract));
+    }
+
+    Party actorParty =
+            partyLocator.resolveParty(
+                    new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
+    actor.setCompanyName(actorParty.getPartyName());
+    final Set<Party> resolvedParties = this.collectParties(contract);
+    String carrierPartyId = null;
+    String bookerPartyId = null;
+    Optional<Party> resolvedCarrierParty = resolvedParties.stream().filter(p -> p.getPartyRole() == Carrier).findFirst();
+    Optional<Party> resolvedBookerParty = resolvedParties.stream().filter(p -> p.getPartyRole() == Booker).findFirst();
+
+    if (resolvedCarrierParty.isPresent()) {
+      carrierPartyId = resolvedCarrierParty.get().getPartyId();
+    }
+    if (resolvedBookerParty.isPresent()) {
+      bookerPartyId = resolvedBookerParty.get().getPartyId();
+    }
+    final List<LocationAdditionalInfo> locationAdditionalInfos =
+            this.locationEnrichment.enrichTransactionLocation(contract,carrierPartyId);
+    final Booking booking =
+            bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
+
+    return new ValidationContext(
+            actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);
   }
 }
