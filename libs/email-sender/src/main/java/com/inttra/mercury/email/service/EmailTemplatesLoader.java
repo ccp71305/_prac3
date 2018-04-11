@@ -6,9 +6,9 @@ import com.inttra.mercury.email.model.AwsJsonEmailTemplate;
 import com.inttra.mercury.email.model.HandlebarsEmailTemplate;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.BufferedReader;
+import java.io.File;
 import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -33,11 +33,11 @@ public class EmailTemplatesLoader {
     }
 
     private void loadEmailTemplates() throws Exception {
-        log.info("Loading templates from /templates under classpath");
         List<String> fileNames = findTemplateNames();
 
         for (String fileName : fileNames) {
-            try (InputStream inputStream = EmailTemplatesLoader.class.getResourceAsStream("/templates/" + fileName)) {
+            try (InputStream inputStream = getClass().getResourceAsStream("/templates/" + fileName)) {
+                log.info("Loading templates from /templates under classpath {}", inputStream);
                 ObjectMapper mapper = new ObjectMapper();
                 AwsJsonEmailTemplate awsJsonEmailTemplate = mapper.readValue(inputStream, AwsJsonEmailTemplate.class);
                 AwsJsonEmailTemplate.TemplateDefinition templateDefinition = awsJsonEmailTemplate.getTemplate();
@@ -56,18 +56,16 @@ public class EmailTemplatesLoader {
         }
     }
 
-    private List<String> findTemplateNames() throws Exception {
+    private List<String> findTemplateNames() {
         List<String> fileNames = new ArrayList<>();
-        try (InputStream inputStream = EmailTemplatesLoader.class.getResourceAsStream("/templates");
-             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream))) {
+        URL url = getClass().getResource("/templates");
+        log.info("Directory url: {}", url);
 
-            String fileName;
-            while ((fileName = bufferedReader.readLine()) != null) {
-                fileNames.add(fileName);
+        if (url != null) {
+            File templateDirectory = new File(url.getFile());
+            for (File file : templateDirectory.listFiles()) {
+                fileNames.add(file.getName());
             }
-        } catch (Exception e) {
-            log.error("Unable to find templates directory under classpath", e);
-            throw e;
         }
         return fileNames;
     }
