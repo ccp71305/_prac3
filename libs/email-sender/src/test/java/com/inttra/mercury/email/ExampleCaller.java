@@ -20,7 +20,16 @@ public class ExampleCaller {
     AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClient.builder()
         .build();
     SimpleEmailSender simpleEmailSender = new SimpleEmailSender(amazonSimpleEmailService);
-    EmailTemplatesLoader emailTemplatesLoader = new EmailTemplatesLoader();
+    EmailTemplatesLoader emailTemplatesLoader;
+
+    {
+        try {
+            emailTemplatesLoader = new EmailTemplatesLoader();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     TemplateEmailSender templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader);
 
     public ExampleCaller() throws IOException {
