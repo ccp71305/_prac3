@@ -2,7 +2,6 @@ package com.inttra.mercury.shipment.rto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.Serializable;
-import java.math.BigDecimal;
 
 /**
  * Shipment
@@ -13,7 +12,7 @@ public class Shipment implements Serializable {
     private String id;
 
     @JsonProperty("billOfLadingNumber")
-    private BigDecimal billOfLadingNumber;
+    private String billOfLadingNumber;
 
     @JsonProperty("source")
     private String source;
@@ -44,11 +43,11 @@ public class Shipment implements Serializable {
         this.id = id;
     }
 
-    public BigDecimal getBillOfLadingNumber() {
+    public String getBillOfLadingNumber() {
         return billOfLadingNumber;
     }
 
-    public void setBillOfLadingNumber(BigDecimal billOfLadingNumber) {
+    public void setBillOfLadingNumber(String billOfLadingNumber) {
         this.billOfLadingNumber = billOfLadingNumber;
     }
 

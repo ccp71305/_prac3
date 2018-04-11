@@ -17,9 +17,6 @@ public class SiLocationDetail implements Serializable {
     @JsonProperty("countryName")
     private String countryName;
 
-    @JsonProperty("designation")
-    private String designation;
-
     public SiLocationDetail() {
     }
 
@@ -45,14 +42,6 @@ public class SiLocationDetail implements Serializable {
 
     public void setCountryName(String countryName) {
         this.countryName = countryName;
-    }
-
-    public String getDesignation() {
-        return designation;
-    }
-
-    public void setDesignation(String designation) {
-        this.designation = designation;
     }
 
 }
