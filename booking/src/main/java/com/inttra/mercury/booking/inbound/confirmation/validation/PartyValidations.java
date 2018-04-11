@@ -12,9 +12,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.BookingOffice;
@@ -96,7 +94,7 @@ public class PartyValidations {
     public List<ValidationError> checkPartyResolution(TransactionParty transactionParty, ValidationContext context, List<ValidationError> errors) {
         if (!transactionParty.isResolvedParty(transactionParty, context)) {
 
-            if (transactionParty.getPartyId() != null && transactionParty.getPartyAlias() == null) {
+            if (transactionParty.getPartyId() != null) {
                 errors.add(ValidationError.builder(messages, ERROR_215067)
                         .partyRole(transactionParty.getPartyRole().getDescription())
                         .partyId(transactionParty.getPartyId())

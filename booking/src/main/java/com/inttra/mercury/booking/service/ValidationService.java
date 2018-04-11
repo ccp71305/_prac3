@@ -2,11 +2,14 @@ package com.inttra.mercury.booking.service;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.validation.BookerValidations;
 import org.apache.commons.lang3.StringUtils;
 
 import com.google.inject.Inject;
@@ -103,11 +106,9 @@ public class ValidationService {
         this.locationEnrichment.enrichTransactionLocation(
             contract, contract.getBooker().getPartyId());
     final Booking booking =
-        bookingLocator.getBooking(
-            contract.getCarrier().getPartyId(), contract.getBooker().getPartyId(), contract);
+        bookingLocator.getBooking(contract.getCarrier().getPartyId(), contract.getBooker().getPartyId(), contract);
 
-    return new ValidationContext(
-        actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);
+    return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);
   }
 
   //separated validate method for decline
@@ -193,8 +194,7 @@ public class ValidationService {
   private Party resolvePartyAndVerify(PartyRequestParams partyRequestParams) {
     final PartyRole partyRole = partyRequestParams.getParty().getPartyRole();
     final Party resolvedParty =
-        partyLocator.resolveParty(
-            partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
+        partyLocator.resolveParty(partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
 
     if (partyRole == Booker) {
       if (resolvedParty == null) {
@@ -262,8 +262,17 @@ public class ValidationService {
                     new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
     actor.setCompanyName(actorParty.getPartyName());
     final Set<Party> resolvedParties = this.collectParties(contract);
-    String carrierPartyId = resolvedParties.stream().filter(p -> p.getPartyRole() == Carrier).findFirst().get().getPartyId();
-    String bookerPartyId = resolvedParties.stream().filter(p -> p.getPartyRole() == Booker).findFirst().get().getPartyId();
+    String carrierPartyId = null;
+    String bookerPartyId = null;
+    Optional<Party> resolvedCarrierParty = resolvedParties.stream().filter(p -> p.getPartyRole() == Carrier).findFirst();
+    Optional<Party> resolvedBookerParty = resolvedParties.stream().filter(p -> p.getPartyRole() == Booker).findFirst();
+
+    if (resolvedCarrierParty.isPresent()) {
+      carrierPartyId = resolvedCarrierParty.get().getPartyId();
+    }
+    if (resolvedBookerParty.isPresent()) {
+      bookerPartyId = resolvedBookerParty.get().getPartyId();
+    }
     final List<LocationAdditionalInfo> locationAdditionalInfos =
             this.locationEnrichment.enrichTransactionLocation(contract,carrierPartyId);
     final Booking booking =

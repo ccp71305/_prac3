@@ -162,7 +162,6 @@ public class BookingServiceTest {
         Mockito.when(confirmPendingMessage.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
         Mockito.when(confirmPendingMessage.getCarrier()).thenReturn(new SimpleParty());
         Mockito.when(confirmPendingMessage.getBooker()).thenReturn(new SimpleParty());
-        Mockito.when(confirmPendingMessage.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
         Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
 
         bookingService.confirm(actor, confirmPendingMessage, null);
