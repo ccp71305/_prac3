@@ -60,13 +60,17 @@ public class EmailTemplatesLoader {
         List<String> fileNames = new ArrayList<>();
         URL url = getClass().getResource("/templates");
         log.info("Directory url: {}", url);
-
-        if (url != null) {
-            File templateDirectory = new File(url.getFile());
-            for (File file : templateDirectory.listFiles()) {
-                fileNames.add(file.getName());
+        try {
+            if (url != null) {
+                File templateDirectory = new File(url.getFile());
+                for (File file : templateDirectory.listFiles()) {
+                    fileNames.add(file.getName());
+                }
             }
+        } catch (Exception e) {
+            log.error("Directory not found", e.getMessage());
         }
+
         return fileNames;
     }
 
