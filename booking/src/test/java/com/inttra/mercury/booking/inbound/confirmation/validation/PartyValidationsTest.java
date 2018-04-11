@@ -13,6 +13,8 @@ import org.testng.annotations.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+
 public class PartyValidationsTest {
 
     private PartyValidations partyValidations;
@@ -53,5 +55,20 @@ public class PartyValidationsTest {
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getCode(), "215066");
+    }
+
+    @Test
+    public void bookerPartyNoAliasOrId() {
+        List<TransactionParty> pcTransactionParties = new ArrayList<>();
+        TransactionParty booker = new TransactionParty();
+        booker.setRole(Booker);
+        booker.setPartyName("Booooo");
+        pcTransactionParties.add(booker);
+        confirmPendingMessage.setParties(pcTransactionParties);
+        List<ValidationError> errors =
+                partyValidations.executeConfirmPendingPartyValidations(confirmPendingMessage,validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), "224100");
     }
 }

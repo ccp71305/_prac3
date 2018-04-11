@@ -7,7 +7,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
-import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Singleton;
 import java.util.ArrayList;
@@ -33,6 +32,7 @@ public class PartyValidations {
     private static final String ERROR_215066 = "215066";
     private static final String ERROR_224102 = "224102";
     private static final String ERROR_215067 = "215067";
+    private static final String ERROR_224100 = "224100";
 
     private static final Set<PartyRole> validSet_ERROR_215066 = new HashSet<>
             (Arrays.asList(Consignee,
@@ -72,6 +72,10 @@ public class PartyValidations {
                 if (validSet_ERROR_224102_AND_ERROR_215067.contains(transactionParty.getPartyRole())) {
                     checkPartyResolution(transactionParty, context, errors);
                 }
+                // Check if Booker has at least alias or Id
+                if (transactionParty.getPartyRole() == Booker) {
+                    checkBookerPartyIdOrAliasExists(transactionParty, errors);
+                }
             }
         }
         return errors;
@@ -86,6 +90,15 @@ public class PartyValidations {
         && (Strings.isNullOrEmpty(transactionParty.getPartyName()))) {
             errors.add(ValidationError.builder(messages, ERROR_215066)
                     .partyRole(transactionParty.getPartyRole().getDescription())
+                    .build());
+        }
+    }
+
+    // check Booker party has at least alias of ID provided in input contract
+    private void checkBookerPartyIdOrAliasExists(TransactionParty transactionParty, List<ValidationError> errors) {
+        if (Strings.isNullOrEmpty(transactionParty.getPartyAlias())
+                && (Strings.isNullOrEmpty(transactionParty.getPartyINTTRACompanyId()))) {
+            errors.add(ValidationError.builder(messages, ERROR_224100)
                     .build());
         }
     }
