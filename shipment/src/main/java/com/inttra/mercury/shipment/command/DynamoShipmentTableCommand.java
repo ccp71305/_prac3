@@ -2,7 +2,8 @@ package com.inttra.mercury.shipment.command;
 
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
 import com.inttra.mercury.shipment.config.ShipmentConfig;
-import com.inttra.mercury.shipment.model.DynamoDBShipment;
+import com.inttra.mercury.shipment.model.DynamoDBShipmentBooking;
+import com.inttra.mercury.shipment.model.DynamoDBShipmentSi;
 import io.dropwizard.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
@@ -21,9 +22,8 @@ public class DynamoShipmentTableCommand extends AbstractDynamoCommand<ShipmentCo
             throws InterruptedException {
 
         this.execute((client, dynamoDBMapper) -> {
-
-            // TODO : Add more command below such as index, tables etc.
-            createTableAndWaitUntilActive(client, dynamoDBMapper, DynamoDBShipment.class);
+            createTableAndWaitUntilActive(client, dynamoDBMapper, DynamoDBShipmentBooking.class);
+            createTableAndWaitUntilActive(client, dynamoDBMapper, DynamoDBShipmentSi.class);
         },
                 config.getDynamoDbConfig()
         );

@@ -6,13 +6,13 @@ import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
-import com.inttra.mercury.shipment.model.DynamoDBShipment;
+import com.inttra.mercury.shipment.model.DynamoDBShipmentBooking;
 
 /**
  *
  *
  */
-public class ShipmentDao extends DynamoDBCrudRepository<DynamoDBShipment, DynamoHashKey<String>> {
+public class ShipmentDao extends DynamoDBCrudRepository<DynamoDBShipmentBooking, DynamoHashKey<String>> {
 
     @Inject
     public ShipmentDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -20,7 +20,7 @@ public class ShipmentDao extends DynamoDBCrudRepository<DynamoDBShipment, Dynamo
                 dynamoDBMapperConfig,
                 DynamoRepositoryConfig
                         .builder()
-                        .domainType(DynamoDBShipment.class)
+                        .domainType(DynamoDBShipmentBooking.class)
                         .build()
         );
     }

@@ -15,8 +15,8 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import org.hibernate.validator.constraints.NotEmpty;
 
-@DynamoDBTable(tableName = "shipment")
-public class DynamoDBShipment implements DynamoHashKey<String> {
+@DynamoDBTable(tableName = "booking")
+public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
 
     @NotNull
     @DynamoDBAttribute
