@@ -6,14 +6,12 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
-
 import javax.inject.Singleton;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.BookingOffice;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
@@ -91,7 +89,7 @@ public class PartyValidations {
         }
     }
 
-    public List<ValidationError> checkPartyResolution(TransactionParty transactionParty, ValidationContext context, List<ValidationError> errors) {
+    private void checkPartyResolution(TransactionParty transactionParty, ValidationContext context, List<ValidationError> errors) {
         if (!transactionParty.isResolvedParty(transactionParty, context)) {
 
             if (transactionParty.getPartyId() != null) {
@@ -109,6 +107,5 @@ public class PartyValidations {
                         .build());
             }
         }
-        return errors;
     }
 }
