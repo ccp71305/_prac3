@@ -1,11 +1,14 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
+import org.apache.commons.lang3.StringUtils;
+
 import javax.inject.Singleton;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -76,13 +79,11 @@ public class PartyValidations {
 
     // check party identifiers exists and party name exists
     private void checkPartyIdentifierExists(TransactionParty transactionParty, List<ValidationError> errors) {
-        if ((transactionParty.getPartyAlias() == null || transactionParty.getPartyAlias().isEmpty())
-                && (transactionParty.getPartyINTTRACompanyId() == null
-                || transactionParty.getPartyINTTRACompanyId().isEmpty())
-                && (transactionParty.getDunsNumber() == null || transactionParty.getDunsNumber().isEmpty())
-                && (transactionParty.getPassThroughCode() == null
-                || transactionParty.getPassThroughCode().isEmpty())
-                && (transactionParty.getPartyName() == null || transactionParty.getPartyName().isEmpty())) {
+    if ((transactionParty.getPartyAlias() == null || transactionParty.getPartyAlias().isEmpty())
+        && (Strings.isNullOrEmpty(transactionParty.getPartyINTTRACompanyId()))
+        && (Strings.isNullOrEmpty(transactionParty.getDunsNumber()))
+        && (Strings.isNullOrEmpty(transactionParty.getPassThroughCode()))
+        && (Strings.isNullOrEmpty(transactionParty.getPartyName()))) {
             errors.add(ValidationError.builder(messages, ERROR_215066)
                     .partyRole(transactionParty.getPartyRole().getDescription())
                     .build());
@@ -92,6 +93,7 @@ public class PartyValidations {
     private void checkPartyResolution(TransactionParty transactionParty, ValidationContext context, List<ValidationError> errors) {
         if (!transactionParty.isResolvedParty(transactionParty, context)) {
 
+            // party id is provided but it's not valid, so isResolved would be false.
             if (transactionParty.getPartyId() != null) {
                 errors.add(ValidationError.builder(messages, ERROR_215067)
                         .partyRole(transactionParty.getPartyRole().getDescription())
