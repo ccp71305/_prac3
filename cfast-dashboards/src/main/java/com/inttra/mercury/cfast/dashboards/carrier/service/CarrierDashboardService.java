@@ -16,7 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -96,44 +95,41 @@ public class CarrierDashboardService {
         Map<String, List<SupplyAggregate>> suppliesByContract = supplyAggregates.stream()
                 .collect(Collectors.groupingBy(supplyAggregate -> supplyAggregate.getKey().getContractId()));
 
-        return calculateCarrierSummaries(tradeLane, carrierIdToContracts, suppliesByContract);
+        return carrierIdToContracts.entrySet().stream()
+                .map(entry -> createCarrierSummary(entry.getKey(), entry.getValue(), suppliesByContract))
+                .collect(toList());
     }
 
-    private List<CarrierSummary> calculateCarrierSummaries(String tradeLane, Map<Integer, List<LightContract>> carrierIdToContracts, Map<String, List<SupplyAggregate>> suppliesByContract) {
-        List<CarrierSummary> carrierSummaries = new ArrayList<>();
-        carrierIdToContracts.forEach((carrierId, contractsList) -> {
-            int totalMqc = 0;
-            int totalSupplied = 0;
-            int totalAllocated = 0;
-            int totalBooked = 0;
-            int totalBookedBySupply = 0;
-            for (LightContract contract : contractsList) {
-                List<SupplyAggregate> supplyAggregates1 = suppliesByContract.get(contract.getUniqueId());
-                if (supplyAggregates1 != null) {
-                    for (SupplyAggregate aggr : supplyAggregates1) {
-                        if (aggr.getKey().getCarrierId() == carrierId) {
-                            totalSupplied += aggr.getTotalQty();
-                            totalAllocated += aggr.getTotalAllocated();
-                            totalBookedBySupply += aggr.getTotalBooked();
-                        }
-                    }
-                }
-                totalMqc += contract.getTotalMqc();
-                totalBooked += contract.getTotalBooked();
-            }
-            final int bookedQty = StringUtils.isBlank(tradeLane) ? totalBooked : totalBookedBySupply;
-            CarrierSummary summary = CarrierSummary.builder()
-                    .carrierId(carrierId)
-                    .totalMqc(totalMqc)
-                    .suppliedQty(totalSupplied)
-                    .allocatedQty(totalAllocated)
-                    .bookedQty(bookedQty)
-                    .allocatedPercentage(NumberUtils.divideToPercentage(totalAllocated, totalMqc, PRECISION))
-                    .suppliedPercentage(NumberUtils.divideToPercentage(totalSupplied, totalMqc, PRECISION))
-                    .bookedPercentage(NumberUtils.divideToPercentage(bookedQty, totalMqc, PRECISION))
-                    .build();
-            carrierSummaries.add(summary);
-        });
-        return carrierSummaries;
+    private CarrierSummary createCarrierSummary(int carrierId, List<LightContract> contracts, Map<String, List<SupplyAggregate>> suppliesByContract) {
+        int totalMqc = 0;
+        int totalSupplied = 0;
+        int totalAllocated = 0;
+        int totalBooked = 0;
+
+        for (LightContract contract : contracts) {
+            final List<SupplyAggregate> supplyAggregates = suppliesByContract.getOrDefault(contract.getUniqueId(), Collections.emptyList());
+
+            final List<SupplyAggregate> supplyAggregatesForCarrier = supplyAggregates
+                    .stream()
+                    .filter(supplyAggregate -> supplyAggregate.getKey().getCarrierId() == carrierId)
+                    .collect(toList());
+
+            totalSupplied += supplyAggregatesForCarrier.stream().mapToInt(SupplyAggregate::getTotalQty).sum();
+            totalAllocated += supplyAggregatesForCarrier.stream().mapToInt(SupplyAggregate::getTotalAllocated).sum();
+            totalBooked += supplyAggregatesForCarrier.stream().mapToInt(SupplyAggregate::getTotalBooked).sum();
+
+            totalMqc += contract.getTotalMqc();
+        }
+
+        return CarrierSummary.builder()
+                .carrierId(carrierId)
+                .totalMqc(totalMqc)
+                .suppliedQty(totalSupplied)
+                .allocatedQty(totalAllocated)
+                .bookedQty(totalBooked)
+                .allocatedPercentage(NumberUtils.divideToPercentage(totalAllocated, totalMqc, PRECISION))
+                .suppliedPercentage(NumberUtils.divideToPercentage(totalSupplied, totalMqc, PRECISION))
+                .bookedPercentage(NumberUtils.divideToPercentage(totalBooked, totalMqc, PRECISION))
+                .build();
     }
 }
