@@ -99,13 +99,13 @@ public class OktaUserService {
     public void changePassword(String loginName, String oldPassword, String newPassword) {
         String url = octaUrl + API_USERS_CHNGPWD_URL.replace("loginName", loginName);
         String body = "{\"oldPassword\": { \"value\": \"" + oldPassword + "\" },\"newPassword\": { \"value\": \"" + newPassword + "\" }}";
-        executeRequest(url, body, false);
+        executeRequest(url, body, true);
     }
 
     public void changePassword(String loginName, String newPassword) {
         String url = octaUrl + API_USERS_SETPWD_URL.replace("loginName", loginName);
         String body = "{\"credentials\": {\"password\" : { \"value\": \"" + newPassword + "\" }}}";
-        executeRequest(url, body, false);
+        executeRequest(url, body, true);
     }
 
     private void executeRequest(String url, String body, boolean includeAuthToken) {
