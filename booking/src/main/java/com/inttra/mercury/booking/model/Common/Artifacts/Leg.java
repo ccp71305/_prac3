@@ -8,6 +8,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportMeansType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -15,6 +17,8 @@ import javax.validation.Valid;
 import java.util.Arrays;
 
 @Data
+@Builder
+@AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
 @JsonPropertyOrder({

@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.enrichment;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -135,13 +136,53 @@ public class LocationEnrichmentTest {
       Location startLocation = getNamedLocation(startLocationIdentifier,LocationType.PlaceOfLoad);
       Location endLocation = getNamedLocation(endLocationIdentifier,LocationType.PlaceOfDelivery);
 
-      contract.getTransportLegs().
-
-
-      Location locationWithOutDetails = Location.builder()
-          .identifierValue(locationIdentifierWithOutDetails)
-          .locationType(LocationType.BookingOffice)
+      Leg transportLeg = Leg.builder()
+          .endLocation(endLocation)
+          .startLocation(startLocation)
           .build();
+      contract.getTransportLegs().add(transportLeg);
+
+      int ownerId = 88888;
+      NetworkParticipant carrierParticipant = Mockito.mock(NetworkParticipant.class);
+      Mockito.when(carrierParticipant.getId()).thenReturn(ownerId);
+
+      int locationId = 99999;
+      Geography geography = new Geography();
+      geography.setLocationId(locationId);
+
+      LocationAdditionalInfo startLocationAdditionalInfo = LocationAdditionalInfo.builder()
+          .geography(Geography.builder().locationId(locationId).build())
+          .identifierValue(startLocationIdentifier)
+          .locationType(LocationType.PlaceOfLoad)
+          .build();
+
+      LocationAdditionalInfo endLocationAdditionalInfo = LocationAdditionalInfo.builder()
+          .locationType(LocationType.PlaceOfDelivery)
+          .geography(Geography.builder().locationId(locationId).build())
+          .identifierValue(endLocationIdentifier)
+          .build();
+
+      Alias alias =  new Alias();
+      alias.setAlias("TestAlias");
+      alias.setId(locationId);
+      alias.setOwnerId(ownerId);
+
+      EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+      enrichedAttributes.addTransactionLocationInfo(startLocationAdditionalInfo);
+      enrichedAttributes.addTransactionLocationInfo(endLocationAdditionalInfo);
+
+      GeographyService geographyService = Mockito.mock(GeographyService.class);
+      Mockito.when(geographyService.findAlias(Mockito.eq(locationId),Mockito.eq(ownerId))).thenReturn(Optional.ofNullable(alias));
+      LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
+      locationEnrichment.enrichTransportLegLocations(contract,enrichedAttributes,ownerId);
+
+      // test for LocationResolvedAlias
+      Assert.assertNotNull(contract.getTransportLegs());
+      Assert.assertNotNull(contract.getTransportLegs().get(0));
+      Assert.assertNotNull(contract.getTransportLegs().get(0).getStartLocation());
+      Assert.assertNotNull(contract.getTransportLegs().get(0).getStartLocation().getLocationResolvedAlias());
+      Assert.assertNotNull(contract.getTransportLegs().get(0).getEndLocation());
+      Assert.assertNotNull(contract.getTransportLegs().get(0).getEndLocation().getLocationResolvedAlias());
   }
 
   private Location getNamedLocation(String identifierValue, LocationType locationType){
