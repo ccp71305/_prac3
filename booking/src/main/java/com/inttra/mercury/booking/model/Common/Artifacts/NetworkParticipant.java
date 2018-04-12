@@ -28,6 +28,8 @@ public class NetworkParticipant {
 
     private List<Address> address;
 
+    private String scacCode;
+
     public NetworkParticipant(int id, String name, String inttraCompanyId, Integer globalParentId) {
         this.id = id;
         this.name = name;
