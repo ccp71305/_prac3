@@ -55,15 +55,11 @@ public class PartyEnrichmentTest {
       Alias bookerAlias = new Alias();
       bookerAlias.setAlias(TestSupport.genRandomString("BOOKERALIAS_"));
 
-      Alias carrierAlias = new Alias();
-      carrierAlias.setAlias(TestSupport.genRandomString("CARRIERALIAS_"));
-
-
       NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 
       Mockito.when(networkParticipantService.getByInttraCompanyId(carrierId)).thenReturn(Optional.ofNullable(carrier));
       Mockito.when(networkParticipantService.getByInttraCompanyId(bookerId)).thenReturn(Optional.ofNullable(booker));
-      Mockito.when(networkParticipantService.findAlias(carrier.getId(),carrier.getId())).thenReturn(Optional.ofNullable(carrierAlias));
+      Mockito.when(networkParticipantService.findAlias(carrier.getId(),carrier.getId())).thenReturn(Optional.empty());
       Mockito.when(networkParticipantService.findAlias(booker.getId(),carrier.getId())).thenReturn(Optional.ofNullable(bookerAlias));
 
 
