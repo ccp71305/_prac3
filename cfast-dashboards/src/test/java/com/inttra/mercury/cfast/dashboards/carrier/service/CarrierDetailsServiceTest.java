@@ -3,7 +3,6 @@ package com.inttra.mercury.cfast.dashboards.carrier.service;
 import com.google.inject.Guice;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
-import com.inttra.mercury.cfast.dashboards.carrier.model.CarrierSummary;
 import com.inttra.mercury.cfast.dashboards.carrier.model.ContractSummary;
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
@@ -24,7 +23,7 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @RunWith(MockitoJUnitRunner.class)
-public class CarrierDashboardServiceTest {
+public class CarrierDetailsServiceTest {
     private static final int GLOBAL_PARTICIPANT_ID = 123;
     private static final int CARRIER_ID = 456;
     private static final int PRECISION = 0;
@@ -44,32 +43,12 @@ public class CarrierDashboardServiceTest {
     private Store<SupplyAggrKey, SupplyAggregate> supplyAggregateStore;
 
     @Inject
-    private CarrierDashboardService carrierDashboardService;
+    private CarrierDetailsService carrierDetailsService;
 
     @Before
     public void beforeEach() {
         Injector injector = Guice.createInjector(new CarrierDashboardStoreModule());
         injector.injectMembers(this);
-    }
-
-    @Test
-    public void shouldCreateOneCarrierSummary() {
-        //given
-        final LightContract lightContract1 = createLightContract(CONTRACT_ID_1, 100, 120);
-        final LightContract lightContract2 = createLightContract(CONTRACT_ID_2, 200, 230);
-        final SupplyAggregate supplyAggregate1 = createSupplyAggregate(CONTRACT_ID_1, TRADELANE_1, 30, 30, 40);
-        final SupplyAggregate supplyAggregate2 = createSupplyAggregate(CONTRACT_ID_1, TRADELANE_2, 70, 70, 80);
-        Stream.of(lightContract1, lightContract2).forEach(contractStore::putItem);
-        Stream.of(supplyAggregate1, supplyAggregate2).forEach(supplyAggregateStore::putItem);
-
-        //when
-        final List<CarrierSummary> carrierSummaries = carrierDashboardService.getCarrierSummaries(
-                GLOBAL_PARTICIPANT_ID, NOW, ContractStatus.ACTIVE, null);
-
-        //then
-        assertThat(carrierSummaries).containsExactly(
-                createCarrierSummary(120, 100, 100, 350)
-        );
     }
 
     @Test
@@ -82,7 +61,7 @@ public class CarrierDashboardServiceTest {
         Stream.of(supplyAggregate1, supplyAggregate2).forEach(supplyAggregateStore::putItem);
 
         //when
-        final List<ContractSummary> contractSummaries = carrierDashboardService.getContractSummaries(
+        final List<ContractSummary> contractSummaries = carrierDetailsService.getContractSummaries(
                 GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE, null);
 
         //then
@@ -106,7 +85,7 @@ public class CarrierDashboardServiceTest {
                 .forEach(supplyAggregateStore::putItem);
 
         //when
-        final List<ContractSummary> contractSummaries = carrierDashboardService.getContractSummaries(
+        final List<ContractSummary> contractSummaries = carrierDetailsService.getContractSummaries(
                 GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE, null);
 
         //then
@@ -114,19 +93,6 @@ public class CarrierDashboardServiceTest {
                 createContractSummary(CONTRACT_ID_1, 120, 100, 120, 100),
                 createContractSummary(CONTRACT_ID_2, 300, 150, 250, 160)
         );
-    }
-
-    private CarrierSummary createCarrierSummary(int totalSupplied, int totalAllocated, int totalBooked, int totalMqc) {
-        return CarrierSummary.builder()
-                .carrierId(CARRIER_ID)
-                .suppliedQty(totalSupplied)
-                .allocatedQty(totalAllocated)
-                .bookedQty(totalBooked)
-                .totalMqc(totalMqc)
-                .suppliedPercentage(NumberUtils.divideToPercentage(totalSupplied, totalMqc, PRECISION))
-                .allocatedPercentage(NumberUtils.divideToPercentage(totalAllocated, totalMqc, PRECISION))
-                .bookedPercentage(NumberUtils.divideToPercentage(totalBooked, totalMqc, PRECISION))
-                .build();
     }
 
     private ContractSummary createContractSummary(String contractId, int totalMqc, int totalBooked,

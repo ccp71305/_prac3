@@ -2,7 +2,8 @@ package com.inttra.mercury.cfast.dashboards.carrier.resource;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierDashboardService;
+import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierDetailsService;
+import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierSummaryService;
 import com.inttra.mercury.cfast.dashboards.carrier.service.LightAllocationService;
 import com.inttra.mercury.cfast.dashboards.carrier.service.LightContractService;
 import com.inttra.mercury.cfast.dashboards.carrier.service.LightSupplyService;
@@ -39,7 +40,8 @@ public class CarrierDashboardResourceTest {
 
     private CachingCompanyToParticipantResolver cachingCompanyToParticipantResolver = Mockito.mock(CachingCompanyToParticipantResolver.class);
 
-    private CarrierDashboardService carrierDashboardService = Mockito.mock(CarrierDashboardService.class);
+    private CarrierSummaryService carrierSummaryService = Mockito.mock(CarrierSummaryService.class);
+    private CarrierDetailsService carrierDetailsService = Mockito.mock(CarrierDetailsService.class);
 
     private LightSupplyService lightSupplyService = Mockito.mock(LightSupplyService.class);
 
@@ -48,7 +50,7 @@ public class CarrierDashboardResourceTest {
     private LightContractService lightContractService = Mockito.mock(LightContractService.class);
 
     private CarrierDashboardResource carrierDashboardResource =
-            new CarrierDashboardResource(carrierDashboardService, cachingCompanyToParticipantResolver,
+            new CarrierDashboardResource(carrierSummaryService, carrierDetailsService, cachingCompanyToParticipantResolver,
                     lightSupplyService, lightAllocationService, lightContractService);
 
     @Rule

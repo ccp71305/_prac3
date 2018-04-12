@@ -6,7 +6,8 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cfast.dashboards.carrier.model.CarrierSummary;
 import com.inttra.mercury.cfast.dashboards.carrier.model.ContractSummary;
-import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierDashboardService;
+import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierDetailsService;
+import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierSummaryService;
 import com.inttra.mercury.cfast.dashboards.carrier.service.LightAllocationService;
 import com.inttra.mercury.cfast.dashboards.carrier.service.LightContractService;
 import com.inttra.mercury.cfast.dashboards.carrier.service.LightSupplyService;
@@ -42,7 +43,8 @@ import java.util.Optional;
 @Singleton
 public class CarrierDashboardResource {
     private static final String TRADE_LANE_PATTERN = "((AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA))?";
-    private final CarrierDashboardService carrierDashboardService;
+    private final CarrierSummaryService carrierSummaryService;
+    private final CarrierDetailsService carrierDetailsService;
     private final CachingCompanyToParticipantResolver networkParticipantServiceClient;
     private final LightSupplyService lightSupplyService;
     private final LightAllocationService lightAllocationService;
@@ -50,12 +52,13 @@ public class CarrierDashboardResource {
 
     @Inject
     public CarrierDashboardResource(
-            CarrierDashboardService carrierDashboardService,
-            CachingCompanyToParticipantResolver networkParticipantServiceClient,
+            CarrierSummaryService carrierSummaryService,
+            CarrierDetailsService carrierDetailsService, CachingCompanyToParticipantResolver networkParticipantServiceClient,
             LightSupplyService lightSupplyService,
             LightAllocationService lightAllocationService,
             LightContractService lightContractService) {
-        this.carrierDashboardService = carrierDashboardService;
+        this.carrierSummaryService = carrierSummaryService;
+        this.carrierDetailsService = carrierDetailsService;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.lightSupplyService = lightSupplyService;
         this.lightAllocationService = lightAllocationService;
@@ -74,7 +77,7 @@ public class CarrierDashboardResource {
         final LocalDate requestDate = date == null ? LocalDate.now(ZoneId.of("UTC")) : date.get();
         final ContractStatus requestContractStatus = contractStatus == null ? ContractStatus.ACTIVE : contractStatus;
 
-        return carrierDashboardService.getCarrierSummaries(globalParticipantId, requestDate, requestContractStatus, tradeLane);
+        return carrierSummaryService.getCarrierSummaries(globalParticipantId, requestDate, requestContractStatus, tradeLane);
     }
 
     @GET
@@ -90,7 +93,7 @@ public class CarrierDashboardResource {
         final LocalDate requestDate = date == null ? LocalDate.now(ZoneId.of("UTC")) : date.get();
         final ContractStatus requestContractStatus = contractStatus == null ? ContractStatus.ACTIVE : contractStatus;
 
-        return carrierDashboardService.getContractSummaries(globalParticipantId, carrierId, requestDate,
+        return carrierDetailsService.getContractSummaries(globalParticipantId, carrierId, requestDate,
                 requestContractStatus, tradeLane);
     }
 

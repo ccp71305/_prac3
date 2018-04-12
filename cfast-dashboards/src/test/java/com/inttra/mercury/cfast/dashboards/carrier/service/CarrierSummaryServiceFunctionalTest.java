@@ -33,7 +33,7 @@ import java.util.function.Predicate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class CarrierDashboardServiceFunctionalTest {
+public class CarrierSummaryServiceFunctionalTest {
     private static final Predicate<SupplyAggregate> ALL_ITEMS = (s) -> true;
     private static final LocalDateTime DATE_TIME = LocalDateTime.of(2017, 3, 6, 12, 1, 24);
     public static final int PRECISION = 0;
@@ -46,7 +46,7 @@ public class CarrierDashboardServiceFunctionalTest {
     @Inject
     private Store<SupplyAggrKey, SupplyAggregate> aggregateStore;
     @Inject
-    private CarrierDashboardService carrierDashboardService;
+    private CarrierSummaryService carrierSummaryService;
 
     @Before
     public void setUp() {
@@ -181,7 +181,7 @@ public class CarrierDashboardServiceFunctionalTest {
         contractEventHandler.handleEvent(new ContractAddedEvent(createContract(124, 500)));
 
         //when
-        List<CarrierSummary> carrierSummary = carrierDashboardService.getCarrierSummaries(190, DATE_TIME.toLocalDate(), ContractStatus.ACTIVE, "AS-AF");
+        List<CarrierSummary> carrierSummary = carrierSummaryService.getCarrierSummaries(190, DATE_TIME.toLocalDate(), ContractStatus.ACTIVE, "AS-AF");
 
         //then
         CarrierSummary carrierSummary120 = CarrierSummary.builder()
