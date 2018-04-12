@@ -99,4 +99,11 @@ public class Shipment implements Serializable {
         this.si = si;
     }
 
+    @Override
+    public String toString() {
+        return "Shipment{" + "id=" + id + ", billOfLadingNumber=" + billOfLadingNumber + ", source=" + source + ", scac=" + scac + ", carrierName=" +
+                carrierName +
+                ", moveType=" + moveType + ", booking=" + booking + ", si=" + si + '}';
+    }
+
 }
