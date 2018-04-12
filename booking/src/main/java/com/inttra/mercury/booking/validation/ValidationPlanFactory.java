@@ -112,12 +112,6 @@ public class ValidationPlanFactory {
 			addCarrierRules(rules, context);
 		}
 
-		if(contract instanceof ConfirmPendingMessage) {
-			rules.add(ValidationSupport::mustBeJsr303Valid);
-			rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
-			rules.add(confirmPendingPartyValidations::executeConfirmPendingPartyValidations);
-		}
-
 		return new ValidationPlan(rules);
 	}
 

@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.service;
 
+import com.inttra.mercury.booking.validation.PlanFactory;
+import com.inttra.mercury.booking.validation.PlanFactoryProvider;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -77,7 +80,16 @@ public class ValidationService {
     log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
     ValidationContext context = buildValidationContext(actor, contract, channel);
 
-    ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
+      ValidationPlan plan;
+      // This is temporary...
+      if( Arrays.asList(BookingState.CONFIRM,BookingState.PENDING).contains(contract.getBookingStateValue())){
+          PlanFactory validationPlanFactory = PlanFactoryProvider.getValidationPlanFactory(contract.getBookingStateValue());
+          plan = validationPlanFactory.newValidationPlan(contract,context);
+      }
+      else {
+          plan = validationPlanFactory.newValidationPlan(contract, context);
+      }
+
     plan.execute(contract, context);
 
     if (!context.hasValidationError()) {
