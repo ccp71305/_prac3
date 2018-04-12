@@ -58,6 +58,10 @@ public class ConfirmPendingMessage implements Contract {
     private Date creationDate;
 
     @JsonProperty
+    @Valid
+    private Date vgmDueDate;
+
+    @JsonProperty
     private String inttraReference;
 
     @JsonProperty
@@ -66,9 +70,6 @@ public class ConfirmPendingMessage implements Contract {
 
     @JsonProperty
     private String carrierReferenceNumber;
-
-    @JsonProperty
-    private String shipmentId;
 
     @JsonProperty
     @Valid
@@ -219,6 +220,13 @@ public class ConfirmPendingMessage implements Contract {
     @JsonIgnore
     public BookingState getBookingStateValue() {
         return bookingState;
+    }
+
+    @Override
+    @DynamoDBIgnore
+    @JsonIgnore
+    public String getShipmentId() {
+        return null;
     }
 
     public void addEquipment(Equipment equipment) {
