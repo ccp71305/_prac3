@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
-import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.Optional;
 import javax.inject.Inject;
@@ -46,11 +45,13 @@ public class LocationEnrichment {
         }
     }
 
-    public void enrichTransportLegLocations(Contract contract, EnrichedAttributes enrichedAttributes,Integer ownerNetworkParticipantId){
-       contract.calcTrasnportLegs().forEach(transportLeg -> {
-           enrichLocation(transportLeg.getStartLocation(),enrichedAttributes,ownerNetworkParticipantId);
-           enrichLocation(transportLeg.getEndLocation(),enrichedAttributes,ownerNetworkParticipantId);
-       });
+    public void enrichTransportLegLocations(Contract contract, EnrichedAttributes enrichedAttributes,
+                                            Integer ownerNetworkParticipantId) {
+        contract.calcTrasnportLegs().forEach(
+                transportLeg -> {
+                    enrichLocation(transportLeg.getStartLocation(),enrichedAttributes, ownerNetworkParticipantId);
+                    enrichLocation(transportLeg.getEndLocation(), enrichedAttributes, ownerNetworkParticipantId);
+                });
     }
 
     private Location enrichLocation(
