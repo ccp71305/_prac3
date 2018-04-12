@@ -359,7 +359,7 @@ public class BookingServiceTest {
 
         if(state == BookingState.DECLINE){
             ValidationContext context = validationService.buildDeclineValidationContext(actor, (DeclineMessage)input, Channel.EDI);
-            ValidationPlan plan = validationPlanFactory.declineValidationPlan((DeclineMessage)input, context);
+            ValidationPlan plan = validationPlanFactory.newValidationPlan((DeclineMessage)input, context);
         }
         else {
             ValidationContext context = validationService.buildValidationContext(actor, input, Channel.WEB);
@@ -618,7 +618,7 @@ public class BookingServiceTest {
                     .thenReturn(booking);
 
             ValidationContext context = validationService.buildDeclineValidationContext(actor, (DeclineMessage)input, Channel.EDI);
-            ValidationPlan plan = validationPlanFactory.declineValidationPlan((DeclineMessage)input, context);
+            ValidationPlan plan = validationPlanFactory.newValidationPlan((DeclineMessage)input, context);
         }
         else {
             ValidationContext context = validationService.buildValidationContext(actor, input, Channel.WEB);

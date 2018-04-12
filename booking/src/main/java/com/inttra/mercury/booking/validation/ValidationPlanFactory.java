@@ -115,8 +115,16 @@ public class ValidationPlanFactory {
 		return new ValidationPlan(rules);
 	}
 
+    public ValidationPlan newValidationPlan(ConfirmPendingMessage contract, ValidationContext context) {
+        List<ValidationRule> rules = new ArrayList<>();
+        rules.add(ValidationSupport::mustBeJsr303Valid);
+        rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
+        rules.add(confirmPendingPartyValidations::executeConfirmPendingPartyValidations);
+        return new ValidationPlan(rules);
+    }
+
     //added separate validation plan for decline
-	public ValidationPlan declineValidationPlan(DeclineMessage declineMessage, ValidationContext validationContext)	{
+	public ValidationPlan newValidationPlan(DeclineMessage contract, ValidationContext validationContext)	{
 		List<ValidationRule> rules = new ArrayList<>();
 		rules.add(ValidationSupport::mustBeJsr303Valid);
 

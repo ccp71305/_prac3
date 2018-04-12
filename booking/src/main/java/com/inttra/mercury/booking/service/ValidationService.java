@@ -1,18 +1,13 @@
 package com.inttra.mercury.booking.service;
 
-import com.inttra.mercury.booking.validation.PlanFactory;
-import com.inttra.mercury.booking.validation.PlanFactoryProvider;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
-import com.inttra.mercury.booking.validation.BookerValidations;
 import org.apache.commons.lang3.StringUtils;
 
 import com.google.inject.Inject;
@@ -78,18 +73,9 @@ public class ValidationService {
   // TODO break this up so there isn't one path for all request types.
   public ValidationContext validate(InttraPrincipal actor, Contract contract, Channel channel) {
     log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
+
     ValidationContext context = buildValidationContext(actor, contract, channel);
-
-      ValidationPlan plan;
-      // This is temporary...
-      if( Arrays.asList(BookingState.CONFIRM,BookingState.PENDING).contains(contract.getBookingStateValue())){
-          PlanFactory validationPlanFactory = PlanFactoryProvider.getValidationPlanFactory(contract.getBookingStateValue());
-          plan = validationPlanFactory.newValidationPlan(contract,context);
-      }
-      else {
-          plan = validationPlanFactory.newValidationPlan(contract, context);
-      }
-
+    ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
     plan.execute(contract, context);
 
     if (!context.hasValidationError()) {
@@ -126,9 +112,10 @@ public class ValidationService {
   //separated validate method for decline
   public ValidationContext validate(
       InttraPrincipal actor, DeclineMessage declineMessage, Channel channel) {
-    ValidationContext context = buildDeclineValidationContext(actor, declineMessage, channel);
+      log.debug("Validating the booking Decline message contract from companyId {}", actor.getCompanyId());
 
-    ValidationPlan plan = validationPlanFactory.declineValidationPlan(declineMessage, context);
+    ValidationContext context = buildDeclineValidationContext(actor, declineMessage, channel);
+    ValidationPlan plan = validationPlanFactory.newValidationPlan(declineMessage, context);
     plan.execute(declineMessage, context);
 
     if (!context.hasValidationError()) {
