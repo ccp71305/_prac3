@@ -65,7 +65,7 @@ public class ClientService {
         Client client = clientDao.getClient(clientId);
 
         if (null == client) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 
         List<Entitlement> entitlements = entitlementsService.getEntitlements(client.getNetworkParticipantId());
