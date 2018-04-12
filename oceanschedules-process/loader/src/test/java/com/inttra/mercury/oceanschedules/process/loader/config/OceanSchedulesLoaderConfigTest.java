@@ -1,273 +1,194 @@
 package com.inttra.mercury.oceanschedules.process.loader.config;
 
+import mockit.Deencapsulation;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
 public class OceanSchedulesLoaderConfigTest {
-    private OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig = new OceanSchedulesLoaderConfig();
+    private OceanSchedulesLoaderConfig config = new OceanSchedulesLoaderConfig();
 
-    /**
-     * Test valid value getEsNode
-     */
     @Test
-    public void getEsNode() {
-        testEsNode("A");
+    public void testSetEsNode() {
+        String expectedValue = "esNode";
+        assertEquals(expectedValue, set(expectedValue, expectedValue));
     }
-
-    /**
-     * test valid getEsPort
-     */
     @Test
-    public void getEsPort() {
-        testEsPort("A");
+    public void testGetEsNode() {
+        String expectedValue = "esNode";
+        assertEquals(expectedValue, get(expectedValue, expectedValue));
     }
 
-    /**
-     * test valid getEsResource
-     */
     @Test
-    public void getEsResource() {
-        testEsResource("A");
+    public void testSetEsPort() {
+        String expectedValue = "esPort";
+        assertEquals(expectedValue, set(expectedValue, expectedValue));
     }
-
-    /**
-     * test valid getEsIndexAlias
-     */
     @Test
-    public void getEsIndexAlias() {
-        testEsIndexAlias("A");
+    public void testGetEsPort() {
+        String expectedValue = "esPort";
+        assertEquals(expectedValue, get(expectedValue, expectedValue));
     }
 
-    /**
-     * test valid getEsIndexBaseName
-     */
     @Test
-    public void getEsIndexBaseName() {
-        testEsIndexBaseName("A");
+    public void testSetEsResource() {
+        String expectedValue = "esResource";
+        assertEquals(expectedValue, set(expectedValue, expectedValue));
     }
-
-    /**
-     * test valid getEsRequiresAuthorization
-     */
     @Test
-    public void getEsRequiresAuthorization() {
-        testEsRequiresAuthorization(false);
+    public void testGetEsResource() {
+        String expectedValue = "esResource";
+        assertEquals(expectedValue, get(expectedValue, expectedValue));
     }
 
-    /**
-     * test valid getS3WorkspaceBucket
-     */
     @Test
-    public void getS3WorkspaceBucket() {
-        testS3WorkspaceBucket("A");
+    public void testSetEsIndexAlias() {
+        String expectedValue = "esIndexAlias";
+        assertEquals(expectedValue, set(expectedValue, expectedValue));
     }
-
-    /**
-     * test valid getS3StagingPath
-     */
     @Test
-    public void getS3StagingPath() {
-        testS3StagingPath("A");
+    public void testGetEsIndexAlias() {
+        String expectedValue = "esIndexAlias";
+        assertEquals(expectedValue, get(expectedValue, expectedValue));
     }
 
-    /**
-     * test valid getS3CurrentPath
-     */
     @Test
-    public void getS3CurrentPath() {
-        testS3CurrentPath("A");
+    public void testSetEsIndexBaseName() {
+        String expectedValue = "esIndexBaseName";
+        assertEquals(expectedValue, set(expectedValue, expectedValue));
     }
-
-    /**
-     * test valid getS3PreviousPath
-     */
     @Test
-    public void getS3PreviousPath() {
-        testS3PreviousPath("A");
+    public void testGetEsIndexBaseName() {
+        String expectedValue = "esIndexBaseName";
+        assertEquals(expectedValue, get(expectedValue, expectedValue));
     }
 
-    /**
-     * test valid getS3ConfigBucket
-     */
     @Test
-    public void getS3ConfigBucket() {
-        testS3ConfigBucket("A");
+    public void testSetEsRequiresAuthorization() {
+        String fieldName = "esRequiresAuthorization";
+        Boolean expectedValue = Boolean.TRUE;
+        assertEquals(expectedValue, set(fieldName, expectedValue));
     }
-
-    /**
-     * test valid getS3ServiceTranshipment
-     */
     @Test
-    public void getS3ServiceTranshipment() {
-        testS3ServiceTranshipment("A");
+    public void testGetEsRequiresAuthorization() {
+        String fieldName = "esRequiresAuthorization";
+        Boolean expectedValue = Boolean.TRUE;
+        assertEquals(expectedValue, get(fieldName, expectedValue));
     }
 
-    /**
-     * Test valid value setEsNode
-     */
     @Test
-    public void setEsNode() {
-        testEsNode("B");
+    public void testSetS3WorkspaceBucket() {
+        String expectedValue = "s3WorkspaceBucket";
+        assertEquals(expectedValue, set(expectedValue, expectedValue));
     }
-
-    /**
-     * test valid setEsPort
-     */
     @Test
-    public void setEsPort() {
-        testEsPort("B");
+    public void testGetS3WorkspaceBucket() {
+        String expectedValue = "s3WorkspaceBucket";
+        assertEquals(expectedValue, get(expectedValue, expectedValue));
     }
 
-    /**
-     * test valid setEsResource
-     */
     @Test
-    public void setEsResource() {
-        testEsResource("B");
+    public void testSetS3StagingPath() {
+        String expectedValue = "s3StagingPath";
+        assertEquals(expectedValue, set(expectedValue, expectedValue));
     }
-
-    /**
-     * test valid setEsIndexAlias
-     */
     @Test
-    public void setEsIndexAlias() {
-        testEsIndexAlias("B");
+    public void testGetS3StagingPath() {
+        String expectedValue = "s3StagingPath";
+        assertEquals(expectedValue, get(expectedValue, expectedValue));
     }
 
-    /**
-     * test valid setEsIndexBaseName
-     */
     @Test
-    public void setEsIndexBaseName() {
-        testEsIndexBaseName("B");
+    public void testSetS3CurrentPath() {
+        String expectedValue = "s3CurrentPath";
+        assertEquals(expectedValue, set(expectedValue, expectedValue));
     }
-
-    /**
-     * test valid setEsRequiresAuthorization
-     */
     @Test
-    public void setEsRequiresAuthorization() {
-        testEsRequiresAuthorization(true);
+    public void testGetS3CurrentPath() {
+        String expectedValue = "s3CurrentPath";
+        assertEquals(expectedValue, get(expectedValue, expectedValue));
     }
 
-    /**
-     * test valid setS3WorkspaceBucket
-     */
     @Test
-    public void setS3WorkspaceBucket() {
-        testS3WorkspaceBucket("B");
+    public void testSetS3DeltaPath() {
+        String expectedValue = "s3DeltaPath";
+        assertEquals(expectedValue, set(expectedValue, expectedValue));
     }
-
-    /**
-     * test valid setS3StagingPath
-     */
     @Test
-    public void setS3StagingPath() {
-        testS3StagingPath("B");
+    public void testGetS3DeltaPath() {
+        String expectedValue = "s3DeltaPath";
+        assertEquals(expectedValue, get(expectedValue, expectedValue));
     }
 
-    /**
-     * test valid setS3CurrentPath
-     */
     @Test
-    public void setS3CurrentPath() {
-        testS3CurrentPath("B");
+    public void testSetS3ConfigBucket() {
+        String expectedValue = "s3ConfigBucket";
+        assertEquals(expectedValue, set(expectedValue, expectedValue));
     }
-
-    /**
-     * test valid setS3PreviousPath
-     */
     @Test
-    public void setS3PreviousPath() {
-        testS3PreviousPath("B");
+    public void testGetS3ConfigBucket() {
+        String expectedValue = "s3ConfigBucket";
+        assertEquals(expectedValue, get(expectedValue, expectedValue));
     }
 
-    /**
-     * test valid setS3ConfigBucket
-     */
     @Test
-    public void setS3ConfigBucket() {
-        testS3ConfigBucket("B");
+    public void testSetS3ServiceTranshipment() {
+        String expectedValue = "s3ServiceTranshipment";
+        assertEquals(expectedValue, set(expectedValue, expectedValue));
     }
-
-    /**
-     * test valid setS3ServiceTranshipment
-     */
     @Test
-    public void setS3ServiceTranshipment() {
-        testS3ServiceTranshipment("B");
+    public void testGetS3ServiceTranshipment() {
+        String expectedValue = "s3ServiceTranshipment";
+        assertEquals(expectedValue, get(expectedValue, expectedValue));
     }
 
-
-    private void testEsNode(String value) {
-        oceanSchedulesLoaderConfig.setEsNode(value);
-        assertEquals(oceanSchedulesLoaderConfig.getEsNode(), value);
+    @Test
+    public void testSetInQueueUrl() {
+        String expectedValue = "inQueueUrl";
+        assertEquals(expectedValue, set(expectedValue, expectedValue));
+    }
+    @Test
+    public void testGetInQueueUrl() {
+        String expectedValue = "inQueueUrl";
+        assertEquals(expectedValue, get(expectedValue, expectedValue));
     }
 
-    private void testEsPort(String value) {
-        oceanSchedulesLoaderConfig.setEsPort(value);
-        assertEquals(oceanSchedulesLoaderConfig.getEsPort(), value);
+    @Test
+    public void testSetWaitTimeSeconds() {
+        String fieldName = "waitTimeSeconds";
+        Integer expectedValue = 1;
+        assertEquals(expectedValue, set(fieldName, expectedValue));
+    }
+    @Test
+    public void testGetWaitTimeSeconds() {
+        String fieldName = "waitTimeSeconds";
+        Integer expectedValue = 1;
+        assertEquals(expectedValue, get(fieldName, expectedValue));
     }
 
-
-    private void testEsResource(String value) {
-        oceanSchedulesLoaderConfig.setEsResource(value);
-        assertEquals(oceanSchedulesLoaderConfig.getEsResource(), value);
+    @Test
+    public void testSetMaxNumberOfMessages() {
+        String fieldName = "maxNumberOfMessages";
+        Integer expectedValue = 1;
+        assertEquals(expectedValue, set(fieldName, expectedValue));
+    }
+    @Test
+    public void testGetMaxNumberOfMessages() {
+        String fieldName = "maxNumberOfMessages";
+        Integer expectedValue = 1;
+        assertEquals(expectedValue, get(fieldName, expectedValue));
     }
 
-
-    private void testEsIndexAlias(String value) {
-        oceanSchedulesLoaderConfig.setEsIndexAlias(value);
-        assertEquals(oceanSchedulesLoaderConfig.getEsIndexAlias(), value);
+    private Object get(String fieldName, Object expectedValue) {
+        Deencapsulation.setField(config, fieldName, expectedValue);
+        String getMethod = "get" + fieldName.substring(0,1).toUpperCase() + fieldName.substring(1);
+        return Deencapsulation.invoke(config, getMethod);
     }
 
-
-    private void testEsIndexBaseName(String value) {
-        oceanSchedulesLoaderConfig.setEsIndexBaseName(value);
-        assertEquals(oceanSchedulesLoaderConfig.getEsIndexBaseName(), value);
-    }
-
-
-    private void testEsRequiresAuthorization(Boolean value) {
-        oceanSchedulesLoaderConfig.setEsRequiresAuthorization(value);
-        assertEquals(oceanSchedulesLoaderConfig.getEsRequiresAuthorization(), value);
-    }
-
-
-    private void testS3WorkspaceBucket(String value) {
-        oceanSchedulesLoaderConfig.setS3WorkspaceBucket(value);
-        assertEquals(oceanSchedulesLoaderConfig.getS3WorkspaceBucket(), value);
-    }
-
-
-    private void testS3StagingPath(String value) {
-        oceanSchedulesLoaderConfig.setS3StagingPath(value);
-        assertEquals(oceanSchedulesLoaderConfig.getS3StagingPath(), value);
-    }
-
-
-    private void testS3CurrentPath(String value) {
-        oceanSchedulesLoaderConfig.setS3CurrentPath(value);
-        assertEquals(oceanSchedulesLoaderConfig.getS3CurrentPath(), value);
-    }
-
-
-    private void testS3PreviousPath(String value) {
-        oceanSchedulesLoaderConfig.setS3PreviousPath(value);
-        assertEquals(oceanSchedulesLoaderConfig.getS3PreviousPath(), value);
-    }
-
-
-    private void testS3ConfigBucket(String value) {
-        oceanSchedulesLoaderConfig.setS3ConfigBucket(value);
-        assertEquals(oceanSchedulesLoaderConfig.getS3ConfigBucket(), value);
-    }
-
-
-    private void testS3ServiceTranshipment(String value) {
-        oceanSchedulesLoaderConfig.setS3ServiceTranshipment(value);
-        assertEquals(oceanSchedulesLoaderConfig.getS3ServiceTranshipment(), value);
+    private Object set(String fieldName, Object expectedValue) {
+        String setMethod = "set" + fieldName.substring(0,1).toUpperCase() + fieldName.substring(1);
+        Deencapsulation.invoke(config, setMethod, expectedValue);
+        return Deencapsulation.getField(config, fieldName);
     }
 
 }
