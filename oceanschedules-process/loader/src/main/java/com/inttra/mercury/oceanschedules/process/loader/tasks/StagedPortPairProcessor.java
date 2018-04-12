@@ -130,15 +130,15 @@ public class StagedPortPairProcessor {
         final String s3WorkspaceBucket = validateInput(
                 "OceanSchedulesLoaderConfig",
                 "S3WorkspaceBucket",
-                oceanSchedulesLoaderConfig.getS3WorkspaceBucket());
+                oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket());
         final String stagingFolder = validateInput(
                 "OceanSchedulesLoaderConfig",
                 "S3StagingPath",
-                oceanSchedulesLoaderConfig.getS3StagingPath());
+                oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath());
         final String currentFolder = validateInput(
                 "OceanSchedulesLoaderConfig",
                 "S3CurrentPath",
-                oceanSchedulesLoaderConfig.getS3CurrentPath());
+                oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath());
         processS3CarrierStagingFolders(s3WorkspaceBucket, stagingFolder, s3WorkspaceBucket, currentFolder, processDate);
 
     }

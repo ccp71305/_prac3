@@ -3,40 +3,22 @@ package com.inttra.mercury.oceanschedules.process.loader.config;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.validator.constraints.NotEmpty;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 
 @Setter
 @Getter
 public class OceanSchedulesLoaderConfig extends ApplicationConfiguration {
-    @NotEmpty
-    private String esNode;
-    @NotEmpty
-    private String esPort;
-    @NotEmpty
-    private String esResource;
-    @NotEmpty
-    private String esIndexAlias;
-    @NotEmpty
-    private String esIndexBaseName;
-    @NotEmpty
-    private Boolean esRequiresAuthorization;
+    @Valid
+    @NotNull
+    private ElasticSearchConfig esConfig;
 
-    @NotEmpty
-    private String s3WorkspaceBucket;
-    @NotEmpty
-    private String s3StagingPath;
-    @NotEmpty
-    private String s3CurrentPath;
-    @NotEmpty
-    private String s3DeltaPath;
-    @NotEmpty
-    private String s3ConfigBucket;
-    @NotEmpty
-    private String s3ServiceTranshipment;
+    @Valid
+    @NotNull
+    private S3Config s3Config;
 
-    @NotEmpty
-    private String inQueueUrl;
-    private int waitTimeSeconds;
-    private int maxNumberOfMessages;
+    @Valid
+    @NotNull
+    private AwsConfig awsConfig;
 }
