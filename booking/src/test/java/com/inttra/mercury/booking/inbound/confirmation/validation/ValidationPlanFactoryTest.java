@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -14,7 +15,7 @@ public class ValidationPlanFactoryTest {
 
   @Test
   public void testNewValidationPlan() throws Exception {
-      Contract confirmPendingContract = Mockito.mock(Contract.class);
+      ConfirmPendingMessage confirmPendingContract = Mockito.mock(ConfirmPendingMessage.class);
       Mockito.when(confirmPendingContract.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
 
       ValidationContext context = Mockito.mock(ValidationContext.class);

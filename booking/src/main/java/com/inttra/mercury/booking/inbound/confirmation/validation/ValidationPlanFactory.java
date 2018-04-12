@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.validation.PlanFactory;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -10,7 +11,7 @@ import com.inttra.mercury.booking.validation.ValidationSupport;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ValidationPlanFactory implements PlanFactory {
+public class ValidationPlanFactory implements PlanFactory<ConfirmPendingMessage> {
 
     private HeaderLocationValidations headerLocationValidations;
 
@@ -22,7 +23,7 @@ public class ValidationPlanFactory implements PlanFactory {
         this.partyValidations = new PartyValidations();
     }
 
-    public ValidationPlan newValidationPlan(Contract contract, ValidationContext context){
+    public ValidationPlan newValidationPlan(ConfirmPendingMessage contract, ValidationContext context){
         List<ValidationRule> rules = new ArrayList<>();
         rules.add(ValidationSupport::mustBeJsr303Valid);
 
