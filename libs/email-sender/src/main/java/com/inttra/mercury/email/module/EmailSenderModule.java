@@ -2,6 +2,7 @@ package com.inttra.mercury.email.module;
 
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClient;
+import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClientBuilder;
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
@@ -20,8 +21,7 @@ public class EmailSenderModule extends AbstractModule {
     @Override
     protected void configure() {
 
-        AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClient.builder()
-            .build();
+        AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClientBuilder.defaultClient();
         bind(AmazonSimpleEmailService.class).toInstance(amazonSimpleEmailService);
         bind(TemplateEmailSender.class).to(HandlebarsTemplateEmailSender.class);
 
