@@ -167,7 +167,7 @@ public class UserResource {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             } else {
                 Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
-                if (tokenObj.getTokenType().equals(ONE_TIME_USE)) {
+                if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
                     oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getNewPassword());
                     tokenService.invalidateToken(changePasswordRequest.getToken());
                 } else {
