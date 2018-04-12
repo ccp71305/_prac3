@@ -67,7 +67,7 @@ public class HSCodeResource {
     @Path("/chapters/{chapterCode}/subchapters/{subChapterCode}/codes/{code}")
     public List<HSCode> getHSCode(@PathParam("chapterCode") String chapterCode,
                                   @PathParam("subChapterCode") String subChapterCode,
-                                  @PathParam("hsCode") String hsCode){
+                                  @PathParam("code") String hsCode){
         return hsCodeDao.getHSCodeByHSCode(hsCode);
     }
 

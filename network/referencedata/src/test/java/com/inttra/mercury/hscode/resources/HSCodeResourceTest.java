@@ -57,6 +57,11 @@ public class HSCodeResourceTest {
 
     @Test
     public void searchHSCode() {
-        System.out.println(instance.searchHSCode("01"));
+        Assert.assertEquals(756, instance.searchHSCode("01").size());
+    }
+
+    @Test
+    public void searchHSCodeString() {
+        Assert.assertEquals(14, instance.searchHSCode("Mules").size());
     }
 }
