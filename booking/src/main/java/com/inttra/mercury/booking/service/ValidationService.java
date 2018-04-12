@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.service;
 
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.CancelMessage;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -70,9 +72,9 @@ public class ValidationService {
     this.validationPlanFactory = validationPlanFactory;
   }
 
-  // TODO break this up so there isn't one path for all request types.
-  public ValidationContext validate(InttraPrincipal actor, Contract contract, Channel channel) {
-    log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
+
+  public ValidationContext validate(InttraPrincipal actor, CancelMessage contract, Channel channel) {
+    log.debug("Validating the booking CancelMessage contract from companyId {}", actor.getCompanyId());
 
     ValidationContext context = buildValidationContext(actor, contract, channel);
     ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
@@ -83,6 +85,19 @@ public class ValidationService {
     }
     return context;
   }
+
+    public ValidationContext validate(InttraPrincipal actor, BookingRequestContract contract, Channel channel) {
+        log.debug("Validating the booking Request contract from companyId {}", actor.getCompanyId());
+
+        ValidationContext context = buildValidationContext(actor, contract, channel);
+        ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
+        plan.execute(contract, context);
+
+        if (!context.hasValidationError()) {
+            bookingAuthorizer.checkAccess(context, contract);
+        }
+        return context;
+    }
 
   public ValidationContext buildValidationContext(
       final InttraPrincipal actor, final Contract contract, final Channel channel) {

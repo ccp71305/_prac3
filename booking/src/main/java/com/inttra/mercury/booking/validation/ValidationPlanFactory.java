@@ -72,48 +72,49 @@ public class ValidationPlanFactory {
 		this.requestLegValidations = requestLegValidations;
 	}
 
-	public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
+    public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
+        List<ValidationRule> rules = new ArrayList<>();
+        rules.add(ValidationSupport::mustBeJsr303Valid);
+        return new ValidationPlan(rules);
+    }
 
-		List<ValidationRule> rules = new ArrayList<>();
+    public ValidationPlan newValidationPlan(CancelMessage contract, ValidationContext context) {
+        List<ValidationRule> rules = new ArrayList<>();
+        rules.add(ValidationSupport::mustBeJsr303Valid);
+        rules.add(partyValidations::checkPartyRoleCountForCancel);
+        rules.add(partyValidations::checkPartyIdAliasForCancel);
+        rules.add(carrierValidations::bookingMustExist);
+        rules.add(partyValidations::checkParties);
+        return new ValidationPlan(rules);
+    }
 
-		rules.add(ValidationSupport::mustBeJsr303Valid);
+    public ValidationPlan newValidationPlan(BookingRequestContract contract, ValidationContext context) {
+        List<ValidationRule> rules = new ArrayList<>();
+        rules.add(ValidationSupport::mustBeJsr303Valid);
+        // XXX the party and header location rules all attempt to cast
+        // the Contract to BookingRequestContract and will fail if
+        // a different object type is supplied
+        rules.add(partyValidations::checkPartyIdAlias);
+        rules.add(partyValidations::checkBookerExists);
+        rules.add(partyValidations::checkCarrierExists);
+        rules.add(partyValidations::checkPartyRoleCountForRequestAmend);
+        rules.add(headerLocationValidations::executeHeaderLocationRules);
+        rules.add(partyValidations::checkShipperFreightForwarderExists);
+        rules.add(partyValidations::checkShipperFreightForwarderPartyId);
+        rules.add(partyValidations::checkParties);
+        rules.add(requestLegValidations::executeRequestLegRules);
 
-		if (contract instanceof BookingRequestContract) {
-
-			// XXX the party and header location rules all attempt to cast
-			// the Contract to BookingRequestContract and will fail if
-			// a different object type is supplied 
-			rules.add(partyValidations::checkPartyIdAlias);
-			rules.add(partyValidations::checkBookerExists);
-			rules.add(partyValidations::checkCarrierExists);
-			rules.add(partyValidations::checkPartyRoleCountForRequestAmend);
-			rules.add(headerLocationValidations::executeHeaderLocationRules);
-			rules.add(partyValidations::checkShipperFreightForwarderExists);
-			rules.add(partyValidations::checkShipperFreightForwarderPartyId);
-			rules.add(partyValidations::checkParties);
-			rules.add(requestLegValidations::executeRequestLegRules);
-
-		}
-
-		if(contract instanceof CancelMessage) {
-            rules.add(partyValidations::checkPartyRoleCountForCancel);
-			rules.add(partyValidations::checkPartyIdAliasForCancel);
+        if (contract.getBookingStateValue() == BookingState.REQUEST) {
+            rules.add(carrierValidations::bookingMustNotExist);
+            rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
+            addCarrierRules(rules, context);
+        } else if (contract.getBookingStateValue() == BookingState.AMEND) {
             rules.add(carrierValidations::bookingMustExist);
-            rules.add(partyValidations::checkParties);
+            rules.add(bookerValidations::carrierReferenceNumberMustMatch);
+            addCarrierRules(rules, context);
         }
-
-		if (contract.getBookingStateValue() == BookingState.REQUEST) {
-			rules.add(carrierValidations::bookingMustNotExist);
-			rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
-			addCarrierRules(rules, context);
-		} else if (contract.getBookingStateValue() == BookingState.AMEND) {
-			rules.add(carrierValidations::bookingMustExist);
-			rules.add(bookerValidations::carrierReferenceNumberMustMatch);
-			addCarrierRules(rules, context);
-		}
-
-		return new ValidationPlan(rules);
-	}
+        return new ValidationPlan(rules);
+    }
 
     public ValidationPlan newValidationPlan(ConfirmPendingMessage contract, ValidationContext context) {
         List<ValidationRule> rules = new ArrayList<>();
