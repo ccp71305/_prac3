@@ -46,6 +46,6 @@ public class HSCodeDao {
     }
 
     public List<HSCode> searchHS(String input) {
-        return mapper.searchHS(input);
+        return mapper.searchHS("%" + input + "%");
     }
 }
