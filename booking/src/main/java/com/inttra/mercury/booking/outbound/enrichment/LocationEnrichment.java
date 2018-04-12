@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
-import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.Optional;
 import javax.inject.Inject;
@@ -46,21 +45,30 @@ public class LocationEnrichment {
         }
     }
 
+    public void enrichTransportLegLocations(Contract contract, EnrichedAttributes enrichedAttributes,
+                                            Integer ownerNetworkParticipantId) {
+        contract.calcTrasnportLegs().forEach(
+                transportLeg -> {
+                    enrichLocation(transportLeg.getStartLocation(),enrichedAttributes, ownerNetworkParticipantId);
+                    enrichLocation(transportLeg.getEndLocation(), enrichedAttributes, ownerNetworkParticipantId);
+                });
+    }
+
     private Location enrichLocation(
         Location location, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId) {
-
-        LocationAdditionalInfo locationAdditionalInfo =
-            getSingleLocationAdditionalInfo(location, enrichedAttributes);
-        if (locationAdditionalInfo != null) {
-            if (isLocationDetailsEmpty(location) && locationAdditionalInfo.isResolved()) {
-                location.setCity(locationAdditionalInfo.getGeography().getLocationName());
-                location.setSubdivision(locationAdditionalInfo.getGeography().getSubdivisionName());
-                location.setCountry(getCountryFromLocationAdditionalInfo(locationAdditionalInfo));
+        if(location != null) {
+            LocationAdditionalInfo locationAdditionalInfo =
+                getSingleLocationAdditionalInfo(location, enrichedAttributes);
+            if (locationAdditionalInfo != null) {
+                if (isLocationDetailsEmpty(location) && locationAdditionalInfo.isResolved()) {
+                    location.setCity(locationAdditionalInfo.getGeography().getLocationName());
+                    location.setSubdivision(locationAdditionalInfo.getGeography().getSubdivisionName());
+                    location.setCountry(getCountryFromLocationAdditionalInfo(locationAdditionalInfo));
+                }
+                String locationAlias = getLocationAlias(locationAdditionalInfo, ownerNetworkParticipantId);
+                location.setLocationResolvedAlias(locationAlias);
             }
-            String locationAlias = getLocationAlias(locationAdditionalInfo, ownerNetworkParticipantId);
-            location.setLocationResolvedAlias(locationAlias);
         }
-
         return location;
     }
 
