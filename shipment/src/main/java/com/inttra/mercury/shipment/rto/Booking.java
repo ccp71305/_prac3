@@ -79,4 +79,10 @@ public class Booking implements Serializable {
         this.containers = containers;
     }
 
+    @Override
+    public String toString() {
+        return "Booking{" + "ocbnNumber=" + ocbnNumber + ", creationDate=" + creationDate + ", versionDate=" + versionDate + ", currentStatus=" + currentStatus +
+                ", legs=" + legs + ", containers=" + containers + '}';
+    }
+
 }

@@ -9,6 +9,9 @@ import com.inttra.mercury.shipment.controller.RequestExceptionMapper;
 import com.inttra.mercury.shipment.controller.SecurityExceptionMapper;
 import com.inttra.mercury.shipment.controller.ServiceExceptionMapper;
 import com.inttra.mercury.shipment.controller.UnrecognizedPropertyExceptionMapper;
+import com.inttra.mercury.shipment.resource.BookingDataResource;
+import com.inttra.mercury.shipment.resource.ShipmentResource;
+import com.inttra.mercury.shipment.resource.ShippingInstructionResource;
 import java.util.ArrayList;
 import java.util.List;
 import javax.ws.rs.ext.ExceptionMapper;
@@ -27,6 +30,9 @@ public class ShipmentApplication {
     public static void main(final String[] args) throws Exception {
 
         List<Class<?>> resourceList = new ArrayList<>();
+        resourceList.add(ShipmentResource.class);
+        resourceList.add(ShippingInstructionResource.class);
+        resourceList.add(BookingDataResource.class);
 
         List<ExceptionMapper> exceptionMappers = Lists.newArrayList(
                 new RequestExceptionMapper(),

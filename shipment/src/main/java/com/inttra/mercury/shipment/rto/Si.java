@@ -79,4 +79,10 @@ public class Si implements Serializable {
         this.containers = containers;
     }
 
+    @Override
+    public String toString() {
+        return "Si{" + "ocbnNumber=" + ocbnNumber + ", creationDate=" + creationDate + ", versionDate=" + versionDate + ", currentStatus=" + currentStatus +
+                ", legs=" + legs + ", containers=" + containers + '}';
+    }
+
 }
