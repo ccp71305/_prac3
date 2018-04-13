@@ -265,6 +265,9 @@
 	"containerTypes" : {
 	    "type" : "keyword"
 	},
+	"carrierId" : {
+	    "type" : "keyword"
+	},
 	"simple" : {
 	    "type" : "text"
  	}	

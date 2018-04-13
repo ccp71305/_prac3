@@ -5,7 +5,10 @@ import java.util.Map;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
+import lombok.Data;
+
 @JsonSerialize(using = QuerySerializer.class)
+@Data
 public class Query {
 	
 	private long from;
@@ -25,6 +28,8 @@ public class Query {
 	private SimpleQueryString simpleQueryString;
 	
 	private Map<String, Script> scriptFields = new HashMap<String, Script>();
+	
+	private Map<String, Aggregation> aggs = new HashMap<String, Aggregation>();
 
 	Query(long from, long size) {
 		super();
@@ -60,82 +65,6 @@ public class Query {
 	
 	public Query(long from, long size, SimpleQueryString simpleStringQuery) {
 		this(from, size);
-		this.simpleQueryString = simpleStringQuery;
-	}
-	
-	public Bool getBool() {
-		return bool;
-	}
-
-	public void setBool(Bool bool) {
-		this.bool = bool;
-	}
-
-	public MultiMatch getMultiMatch() {
-		return multiMatch;
-	}
-
-	public void setMultiMatch(MultiMatch multi_match) {
-		this.multiMatch = multi_match;
-	}
-
-	public Nested getNested() {
-		return nested;
-	}
-
-	public void setNested(Nested nested) {
-		this.nested = nested;
-	}
-
-	public long getFrom() {
-		return from;
-	}
-
-	public void setFrom(long from) {
-		this.from = from;
-	}
-
-	public long getSize() {
-		return size;
-	}
-
-	public void setSize(long size) {
-		this.size = size;
-	}
-
-	public Sort getSort() {
-		return sort;
-	}
-
-	public void setSort(Sort sort) {
-		this.sort = sort;
-	}
-
-	public Map<String, Script> getScriptFields() {
-		return scriptFields;
-	}
-
-	public void setScriptFields(Map<String, Script> scriptFields) {
-		this.scriptFields = scriptFields;
-	}
-	
-	public void addScriptField(String key, Script value) {
-		scriptFields.put(key, value);
-	}
-
-	public HasChild getHasChild() {
-		return hasChild;
-	}
-
-	public void setHasChild(HasChild hasChild) {
-		this.hasChild = hasChild;
-	}
-
-	public SimpleQueryString getSimpleQueryString() {
-		return simpleQueryString;
-	}
-
-	public void setSimpleQueryString(SimpleQueryString simpleStringQuery) {
 		this.simpleQueryString = simpleStringQuery;
 	}
 	
