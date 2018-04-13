@@ -12,6 +12,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.google.inject.ProvisionException;
+import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import mockit.Invocation;
 import mockit.Mock;
@@ -26,6 +27,9 @@ public class OceanSchedulesLoaderModuleTest {
 
     @Mocked
     OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
+
+    @Mocked
+    ElasticSearchConfig elasticSearchConfig;
 
     @Mocked
     ClientConfiguration clientConfiguration;
@@ -51,7 +55,7 @@ public class OceanSchedulesLoaderModuleTest {
     @Test
     public void configure() {
         String esNode = "ES_NODE";
-        new MockUp<OceanSchedulesLoaderConfig>() {
+        new MockUp<ElasticSearchConfig>() {
             @Mock
             public String getEsNode() {
                 return esNode;
@@ -61,7 +65,7 @@ public class OceanSchedulesLoaderModuleTest {
         final Injector injector =  Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
         OceanSchedulesLoaderConfig config = injector.getBinding(OceanSchedulesLoaderConfig.class).getProvider().get();
         assertNotNull(config);
-        assertEquals(esNode, config.getEsNode());
+        assertEquals(esNode, config.getEsConfig().getEsNode());
 
     }
 }

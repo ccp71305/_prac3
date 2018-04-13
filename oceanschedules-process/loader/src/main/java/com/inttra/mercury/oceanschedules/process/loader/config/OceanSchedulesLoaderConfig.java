@@ -1,23 +1,24 @@
 package com.inttra.mercury.oceanschedules.process.loader.config;
 
+import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.Getter;
 import lombok.Setter;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+
 @Setter
 @Getter
-public class OceanSchedulesLoaderConfig {
-    private String esNode;
-    private String esPort;
-    private String esResource;
-    private String esIndexAlias;
-    private String esIndexBaseName;
-    private Boolean esRequiresAuthorization;
+public class OceanSchedulesLoaderConfig extends ApplicationConfiguration {
+    @Valid
+    @NotNull
+    private ElasticSearchConfig esConfig;
 
-    private String s3WorkspaceBucket;
-    private String s3StagingPath;
-    private String s3CurrentPath;
-    private String s3PreviousPath;
-    private String s3ConfigBucket;
-    private String s3ServiceTranshipment;
+    @Valid
+    @NotNull
+    private S3Config s3Config;
 
+    @Valid
+    @NotNull
+    private AwsConfig awsConfig;
 }
