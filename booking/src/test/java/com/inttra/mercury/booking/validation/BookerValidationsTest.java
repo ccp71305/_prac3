@@ -27,7 +27,7 @@ public class BookerValidationsTest {
 
         // neither input nor booking has carrier reference number
 
-        Contract bothNullInput = Mockito.mock(BookingRequestContract.class);
+        BookingRequestContract bothNullInput = Mockito.mock(BookingRequestContract.class);
         Booking bothNullBooking = Mockito.mock(Booking.class);
         ValidationContext bothNullContext = Mockito.mock(ValidationContext.class);
         Mockito.when(bothNullContext.getBooking()).thenReturn(bothNullBooking);
@@ -41,7 +41,7 @@ public class BookerValidationsTest {
         // carrier reference number is the same in both
 
         String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-        Contract bothIdenticalInput = Mockito.mock(BookingRequestContract.class);
+        BookingRequestContract bothIdenticalInput = Mockito.mock(BookingRequestContract.class);
         Mockito.when(bothIdenticalInput.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
         Booking bothIdenticalBooking = Mockito.mock(Booking.class);
         Mockito.when(bothIdenticalBooking.getCarrierReferenceNumber())
@@ -60,7 +60,7 @@ public class BookerValidationsTest {
         String inputCarrierReferenceNumber = TestSupport.genRandomString("INPUT_CARRIER_REFERENCE_");
         String bookingCarrierReferenceNumber =
             TestSupport.genRandomString("BOOKING_CARRIER_REFERENCE_");
-        Contract differentInput = Mockito.mock(BookingRequestContract.class);
+        BookingRequestContract differentInput = Mockito.mock(BookingRequestContract.class);
         Mockito.when(differentInput.getCarrierReferenceNumber())
             .thenReturn(inputCarrierReferenceNumber);
         Booking differentBooking = Mockito.mock(Booking.class);
@@ -96,7 +96,7 @@ public class BookerValidationsTest {
 
         BookerValidations validations = new BookerValidations(bookingLocator);
 
-        Contract input = Mockito.mock(BookingRequestContract.class);
+        BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
         Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
 
         ValidationContext context = Mockito.mock(ValidationContext.class);

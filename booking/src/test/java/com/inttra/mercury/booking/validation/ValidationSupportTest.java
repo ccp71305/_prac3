@@ -32,7 +32,7 @@ public class ValidationSupportTest {
         ValidationContext validationContext = Mockito.mock(ValidationContext.class);
         Mockito.when(validationContext.getLocale()).thenCallRealMethod();
 
-        ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
+        ValidationRule<Contract> rule = ValidationSupport::mustBeJsr303Valid;
 
         TestNotNull contract = new TestNotNull();
 
@@ -51,7 +51,7 @@ public class ValidationSupportTest {
         ValidationContext validationContext = Mockito.mock(ValidationContext.class);
         Mockito.when(validationContext.getLocale()).thenCallRealMethod();
 
-        ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
+        ValidationRule<Contract> rule = ValidationSupport::mustBeJsr303Valid;
 
         TestSize contractTooShort = new TestSize();
         contractTooShort.setSize("ab");
@@ -85,7 +85,7 @@ public class ValidationSupportTest {
         ValidationContext validationContext = Mockito.mock(ValidationContext.class);
         Mockito.when(validationContext.getLocale()).thenCallRealMethod();
 
-        ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
+        ValidationRule<Contract> rule = ValidationSupport::mustBeJsr303Valid;
 
         TestMinMax contractTooSmall = new TestMinMax();
 
@@ -115,7 +115,7 @@ public class ValidationSupportTest {
         ValidationContext validationContext = Mockito.mock(ValidationContext.class);
         Mockito.when(validationContext.getLocale()).thenCallRealMethod();
 
-        ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
+        ValidationRule<Contract> rule = ValidationSupport::mustBeJsr303Valid;
 
         Address addressInvalid = new Address();
         addressInvalid.setCity(TestSupport.genRandomString("CITY_", 99)); // exceeds 35 char max
@@ -154,7 +154,7 @@ public class ValidationSupportTest {
         ValidationContext validationContext = Mockito.mock(ValidationContext.class);
         Mockito.when(validationContext.getLocale()).thenCallRealMethod();
         
-        ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
+        ValidationRule<Contract> rule = ValidationSupport::mustBeJsr303Valid;
         
         TestMessageGeneratorPayload invalid = new TestMessageGeneratorPayload(TestSupport.genRandomString("RANDOM_", 10));
 
@@ -173,7 +173,7 @@ public class ValidationSupportTest {
         ValidationContext validationContext = Mockito.mock(ValidationContext.class);
         Mockito.when(validationContext.getLocale()).thenCallRealMethod();
         
-        ValidationRule rule = ValidationSupport::mustBeJsr303Valid;
+        ValidationRule<Contract> rule = ValidationSupport::mustBeJsr303Valid;
         
         TestOtherPayload invalid = new TestOtherPayload(TestSupport.genRandomString("RANDOM_", 10));
 
