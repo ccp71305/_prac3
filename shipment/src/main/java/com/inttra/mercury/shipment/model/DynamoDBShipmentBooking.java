@@ -206,3 +206,4 @@ public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
         this.versionDate = versionDate;
     }
 }
+
