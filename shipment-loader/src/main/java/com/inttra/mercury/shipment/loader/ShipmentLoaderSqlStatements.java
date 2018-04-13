@@ -55,16 +55,7 @@ public enum ShipmentLoaderSqlStatements {
                     "left join " +
                     "udl_company_location company " +
                     "ON booking.carrier_company_id = company.source_company_location_id " +
-                    "where reference.reference_type_desc = 'Bill of Lading'"),
-
-    DISTINCT_BOOKING_TRANSPORTATION(
-            "Select carrier_reference, " +
-                    "version_date, " +
-                    "transport_name " +
-                    "from " +
-                    "(Select carrier_reference, version_date, transport_name, row_number() over " +
-                    "(partition by carrier_reference order by version_date) as rn from booking_booking_transportation) s where s.rn = 1"
-    );
+                    "where reference.reference_type_desc = 'Bill of Lading'");
 
     private final String sql;
 

@@ -1,10 +1,6 @@
 package com.inttra.mercury.shipment.loader;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.google.common.collect.Lists;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.inttra.mercury.shipment.loader.config.ShipmentLoaderConfig;
 import com.inttra.mercury.shipment.loader.models.*;
 import lombok.extern.slf4j.Slf4j;
@@ -15,20 +11,13 @@ import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.hadoop.io.Text;
 import org.apache.hadoop.dynamodb.DynamoDBItemWritable;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
-import org.apache.hadoop.dynamodb.read.DynamoDBInputFormat;
-import org.apache.hadoop.dynamodb.write.DynamoDBOutputFormat;
 import org.apache.hadoop.mapred.JobConf;
-import org.apache.hadoop.io.LongWritable;
 
 import java.util.Map;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Arrays;
 
-import static org.apache.spark.sql.functions.col;
-
-import org.apache.spark.api.java.function.Function;
 import org.apache.spark.sql.*;
 import scala.Tuple2;
 
@@ -36,10 +25,9 @@ import java.io.Serializable;
 
 @Slf4j
 public class ShipmentLoaderMain implements Serializable {
-    public static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
+
     private SparkConf sparkConf;
     private ShipmentLoaderConfig shipmentLoaderConfig;
-    private final ObjectMapper mapper = new ObjectMapper();
 
     public ShipmentLoaderMain(ShipmentLoaderConfig shipmentLoaderConfig) {
         this.shipmentLoaderConfig = shipmentLoaderConfig;
@@ -125,10 +113,9 @@ public class ShipmentLoaderMain implements Serializable {
         List<Booking> bookingList = new ArrayList<>();
 
 
-
         javaRDD.collect().forEach(row -> {
             String key = row.getAs("original_booking_id");
-            if(!createBookingObjectHashMap.containsKey(key)) {
+            if (!createBookingObjectHashMap.containsKey(key)) {
                 Booking booking = new Booking();
                 String id = "SHIP" + row.getAs("carrier_id") + row.getAs("bl_number") + row.getAs("original_booking_id");
                 booking.setId(id);
@@ -173,8 +160,7 @@ public class ShipmentLoaderMain implements Serializable {
                 cargo.setDescription(row.getAs("description"));
                 booking.setCargos(Lists.newArrayList(cargo));
                 createBookingObjectHashMap.put(key, booking);
-            }
-            else {
+            } else {
                 Booking booking = createBookingObjectHashMap.get(key);
                 Leg leg = new Leg();
                 leg.setSequenceNumber(row.getAs("sequence_number"));
@@ -228,7 +214,7 @@ public class ShipmentLoaderMain implements Serializable {
             HashMap<String, AttributeValue> ddbMap = new HashMap<>();
 
             AttributeValue hashKey = new AttributeValue();
-            hashKey.setS(booking.getCarrierId()+"|"+booking.getBlNumber()+"|"+booking.getOriginalBookingId());
+            hashKey.setS(booking.getCarrierId() + "|" + booking.getBlNumber() + "|" + booking.getOriginalBookingId());
             ddbMap.put("hashKey", hashKey);
 
             AttributeValue id = new AttributeValue();
@@ -346,13 +332,57 @@ public class ShipmentLoaderMain implements Serializable {
                 AttributeValue arrivalEstimatedTime = new AttributeValue();
                 arrivalEstimatedTime.setS(leg.getArrival().getEstimatedTime());
                 arrivalMap.put("Estimated Time", arrivalEstimatedTime);
-                arrival.setM(departureMap);
+                arrival.setM(arrivalMap);
                 map.put("Arrival", arrival);
                 mapAttribute.setM(map);
                 mapList.add(mapAttribute);
             });
             legs.setL(mapList);
             ddbMap.put("Legs", legs);
+
+            AttributeValue containers = new AttributeValue();
+            List<Container> containerList = booking.getContainers();
+            List<AttributeValue> containerMapList = new ArrayList<>();
+            containerList.forEach(container -> {
+                AttributeValue mapAttribute = new AttributeValue();
+                Map<String, AttributeValue> map = new HashMap<>();
+                AttributeValue containerNumber = new AttributeValue();
+                containerNumber.setS(container.getContainerNumber());
+                map.put("Container Number", containerNumber);
+
+                AttributeValue containerProfileCode = new AttributeValue();
+                containerProfileCode.setS(container.getContainerProfileCode());
+                map.put("Container Profile Code", containerProfileCode);
+
+                mapAttribute.setM(map);
+                containerMapList.add(mapAttribute);
+            });
+            containers.setL(containerMapList);
+            ddbMap.put("Containers", containers);
+
+            AttributeValue cargos = new AttributeValue();
+            List<Cargo> cargoList = booking.getCargos();
+            List<AttributeValue> cargoMapList = new ArrayList<>();
+            cargoList.forEach(cargo -> {
+                AttributeValue mapAttribute = new AttributeValue();
+                Map<String, AttributeValue> map = new HashMap<>();
+                AttributeValue packageCount = new AttributeValue();
+                packageCount.setS(cargo.getPackageCount());
+                map.put("Package Count", packageCount);
+
+                AttributeValue packageType = new AttributeValue();
+                packageType.setS(cargo.getPackageType());
+                map.put("Package Type", packageType);
+
+                AttributeValue description = new AttributeValue();
+                description.setS(cargo.getDescription());
+                map.put("Description", description);
+
+                mapAttribute.setM(map);
+                cargoMapList.add(mapAttribute);
+            });
+            cargos.setL(cargoMapList);
+            ddbMap.put("Cargos", cargos);
 
             DynamoDBItemWritable item = new DynamoDBItemWritable();
             item.setItem(ddbMap);
@@ -361,29 +391,5 @@ public class ShipmentLoaderMain implements Serializable {
         });
 
         javaBookingPairRDD.saveAsHadoopDataset(jobConf);
-/*
-        JavaPairRDD<Text, DynamoDBItemWritable> javaPairRDD = javaRDD.mapToPair(row -> {
-            HashMap<String, AttributeValue> ddbMap = new HashMap<>();
-
-            AttributeValue id = new AttributeValue();
-            id.setS(row.get(0).toString());
-            ddbMap.put("hashKey", id);
-
-            AttributeValue date = new AttributeValue();
-            date.setS(row.get(1).toString());
-            ddbMap.put("Version Date", date);
-
-            AttributeValue transportName = new AttributeValue();
-            transportName.setS(row.get(2).toString());
-            ddbMap.put("Transport Name", transportName);
-
-            DynamoDBItemWritable item = new DynamoDBItemWritable();
-            item.setItem(ddbMap);
-
-            return new Tuple2<>(new Text(""), item);
-        });
-
-        javaPairRDD.saveAsHadoopDataset(jobConf);
-*/
     }
 }
