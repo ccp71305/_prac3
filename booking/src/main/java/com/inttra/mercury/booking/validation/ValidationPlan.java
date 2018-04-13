@@ -23,23 +23,7 @@ public class ValidationPlan<T> {
         this.rules = rules;
     }
 
-    public void execute (BookingRequestContract bookingRequestContract, ValidationContext context) {
-        execute(bookingRequestContract,context);
-    }
-
-    public void execute (CancelMessage cancelMessage, ValidationContext context) {
-        execute(cancelMessage,context);
-    }
-
-    public void execute (ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
-        execute(confirmPendingMessage,context);
-    }
-
-    public void execute (DeclineMessage declineMessage, ValidationContext context) {
-        execute(declineMessage,context);
-    }
-
-    public void execute(Contract contract, ValidationContext context) {
+    public void execute(T contract, ValidationContext context) {
 
         for (ValidationRule rule : rules) {
             try {
