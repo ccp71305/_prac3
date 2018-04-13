@@ -1,21 +1,19 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
-import lombok.NoArgsConstructor;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
+import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
 public class HeaderLocationValidations {
@@ -30,7 +28,7 @@ public class HeaderLocationValidations {
                             LocationType.FirstUSPort,
                             LocationType.LastNonUSPort));
 
-    public List<ValidationError> executeHeaderLocationRules(Contract confirmPendingMessage, ValidationContext context) {
+    public List<ValidationError> executeHeaderLocationRules(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
         //To do - Other International languages
         if (confirmPendingMessage == null
@@ -42,7 +40,7 @@ public class HeaderLocationValidations {
         validateResolvedLocationIdentifiers(confirmPendingMessage, errors, context);
         return errors;
     }
-    private void validateResolvedLocationIdentifiers(Contract confirmPendingMessage, List<ValidationError> errors, ValidationContext context) {
+    private void validateResolvedLocationIdentifiers(ConfirmPendingMessage confirmPendingMessage, List<ValidationError> errors, ValidationContext context) {
         for (Location location : confirmPendingMessage.getTransactionLocations()) {
             if (validSet.contains(location.getLocationType())) {
                 if (!Strings.isNullOrEmpty(location.getIdentifierValue()) && !location.isResolvedLocation(location, context)) {
@@ -62,5 +60,4 @@ public class HeaderLocationValidations {
             }
         }
     }
-
 }

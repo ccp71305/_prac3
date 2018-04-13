@@ -1,19 +1,18 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
-
-import javax.inject.Singleton;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import javax.inject.Singleton;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.BookingOffice;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
@@ -62,7 +61,7 @@ public class PartyValidations {
     private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
     // validate party
-    public List<ValidationError> executeConfirmPendingPartyValidations(Contract contract, ValidationContext context) {
+    public List<ValidationError> executeConfirmPendingPartyValidations(ConfirmPendingMessage contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
         for (TransactionParty transactionParty : contract.getTransactionParties()) {
             if (transactionParty.getPartyRole() != null){
