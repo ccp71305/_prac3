@@ -73,7 +73,7 @@ public class ValidationService {
     log.debug("Validating the booking CancelMessage contract from companyId {}", actor.getCompanyId());
 
     ValidationContext context = buildValidationContext(actor, cancelMessage, channel);
-    ValidationPlan plan = validationPlanFactory.newValidationPlan(cancelMessage, context);
+    ValidationPlan<CancelMessage> plan = validationPlanFactory.newValidationPlan(cancelMessage, context);
     plan.execute(cancelMessage, context);
 
     if (!context.hasValidationError()) {
@@ -86,7 +86,7 @@ public class ValidationService {
         log.debug("Validating the booking Request contract from companyId {}", actor.getCompanyId());
 
         ValidationContext context = buildValidationContext(actor, bookingRequestContract, channel);
-        ValidationPlan plan = validationPlanFactory.newValidationPlan(bookingRequestContract, context);
+        ValidationPlan<BookingRequestContract> plan = validationPlanFactory.newValidationPlan(bookingRequestContract, context);
         plan.execute(bookingRequestContract, context);
 
         if (!context.hasValidationError()) {
@@ -126,7 +126,7 @@ public class ValidationService {
       log.debug("Validating the booking Decline message contract from companyId {}", actor.getCompanyId());
 
     ValidationContext context = buildDeclineValidationContext(actor, declineMessage, channel);
-    ValidationPlan plan = validationPlanFactory.newValidationPlan(declineMessage, context);
+    ValidationPlan<DeclineMessage> plan = validationPlanFactory.newValidationPlan(declineMessage, context);
     plan.execute(declineMessage, context);
 
     if (!context.hasValidationError()) {
@@ -250,7 +250,7 @@ public class ValidationService {
     log.debug("Validating the booking pending or confirm from companyId {}", actor.getCompanyId());
     ValidationContext context = buildValidationContext(actor, confirmPendingMessage, channel);
 
-    ValidationPlan plan = validationPlanFactory.newValidationPlan(confirmPendingMessage, context);
+    ValidationPlan<ConfirmPendingMessage> plan = validationPlanFactory.newValidationPlan(confirmPendingMessage, context);
     plan.execute(confirmPendingMessage, context);
 
     if (!context.hasValidationError()) {

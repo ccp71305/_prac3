@@ -78,7 +78,7 @@ public class ValidationPlanFactory {
         return new ValidationPlan(rules);
     }
 
-    public ValidationPlan newValidationPlan(CancelMessage contract, ValidationContext context) {
+    public ValidationPlan newValidationPlan(CancelMessage cancelMessage, ValidationContext context) {
         List<ValidationRule<CancelMessage>> rules = new ArrayList<>();
         rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(partyValidations::checkPartyRoleCountForCancel);
@@ -88,7 +88,7 @@ public class ValidationPlanFactory {
         return new ValidationPlan(rules);
     }
 
-    public ValidationPlan newValidationPlan(BookingRequestContract contract, ValidationContext context) {
+    public ValidationPlan newValidationPlan(BookingRequestContract bookingRequestContract, ValidationContext context) {
         List<ValidationRule<BookingRequestContract>> rules = new ArrayList<>();
         rules.add(ValidationSupport::mustBeJsr303Valid);
         // XXX the party and header location rules all attempt to cast
@@ -105,11 +105,11 @@ public class ValidationPlanFactory {
         rules.add(requestLegValidations::executeRequestLegRules);
 
 
-        if (contract.getBookingStateValue() == BookingState.REQUEST) {
+        if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
             rules.add(carrierValidations::bookingMustNotExist);
             rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
             addCarrierRules(rules, context);
-        } else if (contract.getBookingStateValue() == BookingState.AMEND) {
+        } else if (bookingRequestContract.getBookingStateValue() == BookingState.AMEND) {
             rules.add(carrierValidations::bookingMustExist);
             rules.add(bookerValidations::carrierReferenceNumberMustMatch);
             addCarrierRules(rules, context);
@@ -117,7 +117,7 @@ public class ValidationPlanFactory {
         return new ValidationPlan(rules);
     }
 
-    public ValidationPlan newValidationPlan(ConfirmPendingMessage contract, ValidationContext context) {
+    public ValidationPlan newValidationPlan(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
         List<ValidationRule<ConfirmPendingMessage>> rules = new ArrayList<>();
         rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
@@ -126,7 +126,7 @@ public class ValidationPlanFactory {
     }
 
     //added separate validation plan for decline
-	public ValidationPlan newValidationPlan(DeclineMessage contract, ValidationContext validationContext)	{
+	public ValidationPlan newValidationPlan(DeclineMessage declineMessage, ValidationContext validationContext)	{
 		List<ValidationRule<DeclineMessage>> rules = new ArrayList<>();
 		rules.add(ValidationSupport::mustBeJsr303Valid);
 

@@ -1,16 +1,9 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.util.MessageSupport;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.util.MessageSupport;
 
 public class ValidationPlan<T> {
 
