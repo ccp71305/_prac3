@@ -1,5 +1,9 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.CancelMessage;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -8,14 +12,14 @@ import org.slf4j.LoggerFactory;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
 
-public class ValidationPlan {
+public class ValidationPlan<T> {
 
     static final MessageSupport messages = new MessageSupport("ValidationPlan");
     static final String UNHANDLED_EXCEPTION_KEY = "unhandledException";
     private static final Logger logger = LoggerFactory.getLogger(ValidationPlan.class);
-    private List<ValidationRule> rules;
+    private List<ValidationRule<T>> rules;
 
-    public ValidationPlan(List<ValidationRule> rules) {
+    public ValidationPlan(List<ValidationRule<T>> rules) {
         this.rules = rules;
     }
 
@@ -39,7 +43,7 @@ public class ValidationPlan {
         }
     }
 
-    List<ValidationRule> getRules() {
+    List<ValidationRule<T>> getRules() {
         return rules;
     }
 }

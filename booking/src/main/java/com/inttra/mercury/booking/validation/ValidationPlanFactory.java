@@ -73,13 +73,13 @@ public class ValidationPlanFactory {
 	}
 
     public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
-        List<ValidationRule> rules = new ArrayList<>();
+        List<ValidationRule<Contract>> rules = new ArrayList<>();
         rules.add(ValidationSupport::mustBeJsr303Valid);
         return new ValidationPlan(rules);
     }
 
     public ValidationPlan newValidationPlan(CancelMessage contract, ValidationContext context) {
-        List<ValidationRule> rules = new ArrayList<>();
+        List<ValidationRule<CancelMessage>> rules = new ArrayList<>();
         rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(partyValidations::checkPartyRoleCountForCancel);
         rules.add(partyValidations::checkPartyIdAliasForCancel);
@@ -89,7 +89,7 @@ public class ValidationPlanFactory {
     }
 
     public ValidationPlan newValidationPlan(BookingRequestContract contract, ValidationContext context) {
-        List<ValidationRule> rules = new ArrayList<>();
+        List<ValidationRule<BookingRequestContract>> rules = new ArrayList<>();
         rules.add(ValidationSupport::mustBeJsr303Valid);
         // XXX the party and header location rules all attempt to cast
         // the Contract to BookingRequestContract and will fail if
@@ -104,6 +104,7 @@ public class ValidationPlanFactory {
         rules.add(partyValidations::checkParties);
         rules.add(requestLegValidations::executeRequestLegRules);
 
+
         if (contract.getBookingStateValue() == BookingState.REQUEST) {
             rules.add(carrierValidations::bookingMustNotExist);
             rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
@@ -117,7 +118,7 @@ public class ValidationPlanFactory {
     }
 
     public ValidationPlan newValidationPlan(ConfirmPendingMessage contract, ValidationContext context) {
-        List<ValidationRule> rules = new ArrayList<>();
+        List<ValidationRule<ConfirmPendingMessage>> rules = new ArrayList<>();
         rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
         rules.add(confirmPendingPartyValidations::executeConfirmPendingPartyValidations);
@@ -126,14 +127,14 @@ public class ValidationPlanFactory {
 
     //added separate validation plan for decline
 	public ValidationPlan newValidationPlan(DeclineMessage contract, ValidationContext validationContext)	{
-		List<ValidationRule> rules = new ArrayList<>();
+		List<ValidationRule<DeclineMessage>> rules = new ArrayList<>();
 		rules.add(ValidationSupport::mustBeJsr303Valid);
 
 		//TODO Business Rules
 		return new ValidationPlan(rules);
 	}
 
-	void addCarrierRules(List<ValidationRule> rules, ValidationContext context) {
+	void addCarrierRules(List<ValidationRule<BookingRequestContract>> rules, ValidationContext context) {
 		Party carrier = context.getCarrier();
 		if (carrier.getPartyId()!=null) {
 			List<CarrierRule> carrierRules = carrierRuleDao.findByCarrierId(carrier.getPartyId());
@@ -174,7 +175,7 @@ public class ValidationPlanFactory {
 	/**
 	 * Get an optional validation rule, returning null if lookup fails.
 	 */
-	ValidationRule getOptionalValidationRule(String ruleName) {
+	ValidationRule<BookingRequestContract> getOptionalValidationRule(String ruleName) {
 		return optionalValidationRuleCache.computeIfAbsent(ruleName, x -> {
 			try {
 				return lookupValidationRule(optionalValidations, getOptionalValidationRuleMethodName(x));
@@ -189,7 +190,7 @@ public class ValidationPlanFactory {
 	 * Given an instance and method name, return a ValidationRule that invokes that method. The
 	 * specified method must conform to the ValidationRule functional interface.
 	 */
-	static final ValidationRule lookupValidationRule(Object target, String methodName) throws NoSuchMethodException, IllegalAccessException {
+	static final ValidationRule<BookingRequestContract> lookupValidationRule(Object target, String methodName) throws NoSuchMethodException, IllegalAccessException {
 		final Class<?> returnType = List.class;
 		final Class<?>[] paramTypes = new Class[] { Contract.class, ValidationContext.class };
 		MethodHandles.Lookup lookup = MethodHandles.lookup().in(target.getClass());
