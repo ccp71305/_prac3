@@ -236,7 +236,7 @@ public class ValidationSupportTest {
     	private String value;
     }
     
-    public static final class TestMessageGenerator implements MessageGenerator {
+    public static final class TestMessageGenerator implements MessageGenerator<Contract> {
 
 		@Override
 		public String generateMessage(Contract contract, ValidationContext context, ConstraintViolation<?> constraintViolation) {
