@@ -223,10 +223,8 @@ public class ConfirmPendingMessage implements Contract {
     }
 
     @Override
-    @DynamoDBIgnore
-    @JsonIgnore
     public String getShipmentId() {
-        return null;
+        return new UnsupportedOperationException("ShipmentId is not available in Confirm/Pending Message").getMessage();
     }
 
     public void addEquipment(Equipment equipment) {
