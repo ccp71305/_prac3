@@ -224,7 +224,7 @@ public class ConfirmPendingMessage implements Contract {
 
     @Override
     public String getShipmentId() {
-        return new UnsupportedOperationException("ShipmentId is not available in Confirm/Pending Message").getMessage();
+        throw new UnsupportedOperationException("ShipmentId is not available in ConfirmPending Message");
     }
 
     public void addEquipment(Equipment equipment) {
