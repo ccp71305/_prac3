@@ -15,4 +15,5 @@ public class ShipmentLoaderConfig implements Serializable{
     private String udlBookingContainerGroupFileName;
     private String udlBookingLineItemFileName;
     private String geographyFileName;
+    private String udlCompanyLocationFileName;
 }

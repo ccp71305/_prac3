@@ -12,8 +12,10 @@ import java.util.List;
 @NoArgsConstructor
 public class Booking implements Serializable {
     private String id;
+    private String originalBookingId;
     private String blNumber;
     private String source;
+    private String carrierId;
     private String carrierName;
     private String moveType;
     private String ocbnNumber;
@@ -22,4 +24,5 @@ public class Booking implements Serializable {
     private String currentStatus;
     private List<Leg> legs;
     private List<Container> containers;
+    private List<Cargo> cargos;
 }

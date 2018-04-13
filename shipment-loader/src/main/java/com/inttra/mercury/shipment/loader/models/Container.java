@@ -12,5 +12,4 @@ import java.io.Serializable;
 public class Container implements Serializable {
     private String containerNumber;
     private String containerProfileCode;
-    private Cargo cargos;
 }
