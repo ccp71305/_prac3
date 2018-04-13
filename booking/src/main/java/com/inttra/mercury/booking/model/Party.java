@@ -11,4 +11,6 @@ public interface Party {
     public String getPartyAlias();
 
     public String getPartyName();
+    
+    public String getPartyScac();
 }

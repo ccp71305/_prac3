@@ -2,19 +2,19 @@ package com.inttra.mercury.booking.service;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
-import javax.inject.Inject;
 import java.util.Optional;
 
-import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
-import com.inttra.mercury.booking.networkservices.geography.GeographyService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import javax.inject.Inject;
+
 import org.apache.commons.lang3.StringUtils;
 
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.validation.PartyValidations;
 
 /** Logic for deriving carrier identity from booking inputs. */
@@ -55,8 +55,8 @@ public class PartyLocator {
     final Optional<NetworkParticipant> networkParticipantOptional = networkParticipantService.getByInttraCompanyId(inttraCompanyId);
     return networkParticipantOptional
         .map(networkParticipant ->
-            new SimpleParty(partyRole, networkParticipant.getInttraCompanyId(), networkParticipant.getName()))
-        .orElse(new SimpleParty(partyRole, null, null));
+            new SimpleParty(partyRole, networkParticipant.getInttraCompanyId(), networkParticipant.getName(), networkParticipant.getScacCode()))
+        .orElse(new SimpleParty(partyRole));
   }
 
   // resolve carrier by scac if alias is provided
@@ -64,7 +64,7 @@ public class PartyLocator {
     final Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByScacCode(scac);
 
     return networkParticipant.map( x -> {
-      return new SimpleParty(Carrier, x.getInttraCompanyId(), x.getName());
+      return new SimpleParty(Carrier, x.getInttraCompanyId(), x.getName(), x.getScacCode());
     }).orElse(null);
   }
 
@@ -72,14 +72,14 @@ public class PartyLocator {
   private Party resolveAlias(PartyRole partyRole, String alias, String ownerId, String messageKey) {
     //Need to revisit this, returning an empty party to capture missing PartyRole for later validations makes this an
     //implicit contract bound to cause bugs.
-    final SimpleParty emptyParty = new SimpleParty(partyRole, null, null);
+    final SimpleParty emptyParty = new SimpleParty(partyRole);
     final Optional<NetworkParticipant> networkParticipant = networkParticipantService
             .getByInttraCompanyId(ownerId);
 
     return networkParticipant
             .map(aliasOwner -> aliasService.getByAliasName(alias, aliasOwner.getId()).orElse(null))
             .map(a -> networkParticipantService.getByNetworkParticipantId(a.getRefId()).orElse(null))
-            .map(x -> new SimpleParty(Carrier, x.getInttraCompanyId(), x.getName()))
+            .map(x -> new SimpleParty(Carrier, x.getInttraCompanyId(), x.getName(), x.getScacCode()))
             .orElse(emptyParty);
 
   }

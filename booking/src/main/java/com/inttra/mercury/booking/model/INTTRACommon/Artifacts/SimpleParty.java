@@ -22,11 +22,18 @@ public class SimpleParty implements Party {
     private String partyAlias;
 
     private String partyName;
+    
+    private String partyScac;
+    
+    public SimpleParty(PartyRole partyRole) {
+    	this(partyRole, null, null, null, null);
+    }
 
     public SimpleParty(PartyRole partyRole, String partyId, String partyName) {
-        this.partyRole = partyRole;
-        this.partyId = partyId;
-        this.partyAlias = null;
-        this.partyName = partyName;
+    	this(partyRole, partyId, null, partyName, null);
+    }
+    
+    public SimpleParty(PartyRole partyRole, String partyId, String partyName, String partyScac) {
+    	this(partyRole, partyId, null, partyName, partyScac);
     }
 }

@@ -65,6 +65,8 @@ public class TransactionParty implements Party{
     @Min(0)
     private String partyResolvedAlias;
     
+    private String partyScac;
+    
     public TransactionParty(PartyRole partyRole, String partyName) {
     	this.partyRole = partyRole.toString();
     	this.partyName = partyName;
@@ -87,7 +89,6 @@ public class TransactionParty implements Party{
         this.contacts.add(contact);
     }
 
-    @JsonIgnore
     public PartyRole getPartyRole() {
         return Arrays.stream(PartyRole.values())
             .filter(value -> value.toString().equalsIgnoreCase(this.partyRole))

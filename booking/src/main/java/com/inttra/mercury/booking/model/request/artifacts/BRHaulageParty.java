@@ -21,4 +21,5 @@ public class BRHaulageParty extends BaseParty {
     public PartyRole getPartyRole() {
         return this.role.getValue();
     }
+    
 }

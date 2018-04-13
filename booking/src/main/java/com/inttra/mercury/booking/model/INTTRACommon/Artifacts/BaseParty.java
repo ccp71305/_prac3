@@ -51,6 +51,9 @@ public abstract class BaseParty {
 
     @Valid
     private List<Contact> contacts = new ArrayList<Contact>();
+    
+    @JsonIgnore
+    private String partyScac;
 
     @JsonIgnore
     public void addContact(Contact contact) {

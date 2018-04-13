@@ -304,7 +304,8 @@ public class ConfirmPendingMessage implements Contract {
             requestParty.getAddress(),
             requestParty.getContacts(),
             null,
-            null
+            null,
+            requestParty.getPartyScac()
         );
 
         return resultParty;
