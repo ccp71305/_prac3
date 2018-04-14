@@ -25,18 +25,6 @@ public class SimpleParty implements Party {
     
     private String partyScac;
     
-    public SimpleParty(PartyRole partyRole) {
-    	this(partyRole, null, null, null, null);
-    }
-
-    public SimpleParty(PartyRole partyRole, String partyId, String partyName) {
-    	this(partyRole, partyId, null, partyName, null);
-    }
-    
-    public SimpleParty(PartyRole partyRole, String partyId, String partyName, String partyScac) {
-    	this(partyRole, partyId, null, partyName, partyScac);
-    }
-    
     @Override
     public PartyRole calcPartyRole() {
     	return partyRole;

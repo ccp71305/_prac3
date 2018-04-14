@@ -129,10 +129,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Set<Party> parties = new HashSet<Party>();
 		
 		for (PartyRole role : roles) {
-			Party party = new SimpleParty(
-					role, 
-					String.format("%06d", TestSupport.genRandomInt(700000, 799999)), 
-					TestSupport.genRandomString(String.format("PARTY_%s_", role), 5));
+			Party party = SimpleParty.builder()
+					.partyRole(role) 
+					.partyId(String.format("%06d", TestSupport.genRandomInt(700000, 799999))) 
+					.partyName(TestSupport.genRandomString(String.format("PARTY_%s_", role), 5))
+					.build();
 			parties.add(party);
 		}
 		
@@ -159,7 +160,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 		String carrierName = TestSupport.genRandomString("CARRIER_");
 		String carrierId = "888999";
 
-		Party carrierParty = new SimpleParty(PartyRole.Carrier, carrierId, carrierName);
+		Party carrierParty = SimpleParty.builder()
+				.partyRole(PartyRole.Carrier)
+				.partyId(carrierId)
+				.partyName(carrierName)
+				.build();
 		
 		User carrierUser = Mockito.mock(User.class);
 		Mockito.when(carrierUser.getCompanyId()).thenReturn(888999);
@@ -168,7 +173,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 		String bookerName = TestSupport.genRandomString("BOOKER_");
 		String bookerId = "999999";
 
-		Party bookerParty = new SimpleParty(PartyRole.Booker, bookerId, bookerName);
+		Party bookerParty = SimpleParty.builder()
+				.partyRole(PartyRole.Booker)
+				.partyId(bookerId)
+				.partyName(bookerName)
+				.build();
 		
 		User bookerUser = Mockito.mock(User.class);
 		Mockito.when(bookerUser.getCompanyId()).thenReturn(888999);

@@ -1,23 +1,22 @@
 package com.inttra.mercury.booking.outbound.enrichment;
 
-import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.networkservices.alias.model.Alias;
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
-import com.inttra.mercury.booking.outbound.OutboundSupport;
-import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.Optional;
+
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-import static org.testng.Assert.*;
+
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.alias.model.Alias;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.outbound.OutboundSupport;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 
 public class PartyEnrichmentTest {
 
@@ -32,8 +31,14 @@ public class PartyEnrichmentTest {
       final String carrierScac = "CARRIER_SCAC";
 
       EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
-      enrichedAttributes.addTransactionParty(new SimpleParty(PartyRole.Carrier,carrierId,null,null));
-      enrichedAttributes.addTransactionParty(new SimpleParty(PartyRole.Booker,bookerId,null,null));
+      enrichedAttributes.addTransactionParty(SimpleParty.builder()
+    		  .partyRole(PartyRole.Carrier)
+    		  .partyId(carrierId)
+    		  .build());
+      enrichedAttributes.addTransactionParty(SimpleParty.builder()
+    		  .partyRole(PartyRole.Booker)
+    		  .partyId(bookerId)
+    		  .build());
 
 
       TransactionParty bookerPartyWithOnlyIdentifier = TransactionParty.builder()

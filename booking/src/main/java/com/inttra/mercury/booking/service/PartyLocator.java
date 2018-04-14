@@ -55,31 +55,45 @@ public class PartyLocator {
     final Optional<NetworkParticipant> networkParticipantOptional = networkParticipantService.getByInttraCompanyId(inttraCompanyId);
     return networkParticipantOptional
         .map(networkParticipant ->
-            new SimpleParty(partyRole, networkParticipant.getInttraCompanyId(), networkParticipant.getName(), networkParticipant.getScacCode()))
-        .orElse(new SimpleParty(partyRole));
+            SimpleParty.builder()
+            .partyRole(partyRole)
+            .partyId(networkParticipant.getInttraCompanyId())
+            .partyName(networkParticipant.getName())
+            .partyScac(networkParticipant.getScacCode())
+            .build())
+        .orElse(SimpleParty.builder().partyRole(partyRole).build());
   }
 
   // resolve carrier by scac if alias is provided
   private Party resolveCarrierScac(String scac) {
     final Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByScacCode(scac);
 
-    return networkParticipant.map( x -> {
-      return new SimpleParty(Carrier, x.getInttraCompanyId(), x.getName(), x.getScacCode());
-    }).orElse(null);
+    return networkParticipant.map(x -> SimpleParty.builder()
+    		  .partyRole(Carrier)
+    		  .partyId(x.getInttraCompanyId())
+    		  .partyName(x.getName())
+    		  .partyScac(x.getScacCode())
+    		  .build())
+    .orElse(null);
   }
 
   // if party alias is present, resolve the alias to valid inttra company ID
   private Party resolveAlias(PartyRole partyRole, String alias, String ownerId, String messageKey) {
     //Need to revisit this, returning an empty party to capture missing PartyRole for later validations makes this an
     //implicit contract bound to cause bugs.
-    final SimpleParty emptyParty = new SimpleParty(partyRole);
+    final SimpleParty emptyParty = SimpleParty.builder().partyRole(partyRole).build();
     final Optional<NetworkParticipant> networkParticipant = networkParticipantService
             .getByInttraCompanyId(ownerId);
 
     return networkParticipant
             .map(aliasOwner -> aliasService.getByAliasName(alias, aliasOwner.getId()).orElse(null))
             .map(a -> networkParticipantService.getByNetworkParticipantId(a.getRefId()).orElse(null))
-            .map(x -> new SimpleParty(Carrier, x.getInttraCompanyId(), x.getName(), x.getScacCode()))
+            .map(x -> SimpleParty.builder()
+            		.partyRole(Carrier)
+            		.partyId(x.getInttraCompanyId())
+            		.partyName(x.getName())
+            		.partyScac(x.getScacCode())
+            		.build())
             .orElse(emptyParty);
 
   }

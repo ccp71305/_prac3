@@ -1,15 +1,14 @@
 package com.inttra.mercury.booking.service;
 
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
-import com.inttra.mercury.booking.validation.BookerValidations;
 import org.apache.commons.lang3.StringUtils;
 
 import com.google.inject.Inject;
@@ -17,6 +16,8 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
@@ -34,9 +35,6 @@ import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
-
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
 @Slf4j
 @Singleton
@@ -98,7 +96,10 @@ public class ValidationService {
     // TODO Remove this once Raghul adds CompanyName to InttraPrincipal.
     Party actorParty =
         partyLocator.resolveParty(
-            new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
+            SimpleParty.builder()
+            .partyRole(PartyRole.Requestor)
+            .partyId(String.valueOf(actor.getCompanyId()))
+            .build(), null);
     actor.setCompanyName(actorParty.getPartyName());
 
     final Set<Party> resolvedParties = this.collectParties(contract);
@@ -141,7 +142,10 @@ public class ValidationService {
     // TODO Remove this once Raghul adds CompanyName to InttraPrincipal.
     Party actorParty =
         partyLocator.resolveParty(
-            new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
+            SimpleParty.builder()
+            .partyRole(PartyRole.Requestor)
+            .partyId(String.valueOf(actor.getCompanyId()))
+            .build(), null);
     actor.setCompanyName(actorParty.getPartyName());
 
     Party resolvedCarrier =
@@ -259,7 +263,10 @@ public class ValidationService {
 
     Party actorParty =
             partyLocator.resolveParty(
-                    new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
+                    SimpleParty.builder()
+                    .partyRole(PartyRole.Requestor)
+                    .partyId(String.valueOf(actor.getCompanyId()))
+                    .build(), null);
     actor.setCompanyName(actorParty.getPartyName());
     final Set<Party> resolvedParties = this.collectParties(contract);
     String carrierPartyId = null;

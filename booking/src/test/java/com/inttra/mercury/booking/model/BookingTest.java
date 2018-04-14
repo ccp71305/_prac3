@@ -52,7 +52,11 @@ public class BookingTest {
         Party carrier0 = booking0.calcCarrier();
 
         Assert.assertNotNull(carrier0);
-        Assert.assertEquals(carrier0, new SimpleParty(PartyRole.Carrier, "carrierId", "carrierName"));
+        Assert.assertEquals(carrier0, SimpleParty.builder()
+        		.partyRole(PartyRole.Carrier)
+        		.partyId("carrierId")
+        		.partyName("carrierName")
+        		.build());
     }
 
     @Test
@@ -71,10 +75,17 @@ public class BookingTest {
         Assert.assertNotNull(counterParties0);
         Assert.assertEquals(counterParties0.size(), 2);
         Assert.assertTrue(
-            counterParties0.contains(new SimpleParty(PartyRole.Shipper, "shipperId", "shipperName")));
+            counterParties0.contains(SimpleParty.builder()
+            		.partyRole(PartyRole.Shipper)
+            		.partyId("shipperId")
+            		.partyName("shipperName")
+            		.build()));
         Assert.assertTrue(
-            counterParties0.contains(
-                new SimpleParty(PartyRole.Forwarder, "forwarderId", "forwarderName")));
+            counterParties0.contains(SimpleParty.builder()
+            		.partyRole(PartyRole.Forwarder)
+            		.partyId("forwarderId")
+            		.partyName("forwarderName")
+            		.build()));
 
         // shipper only
         BookingDetail detail1 = new BookingDetail();
@@ -87,7 +98,11 @@ public class BookingTest {
         Assert.assertNotNull(counterParties1);
         Assert.assertEquals(counterParties1.size(), 1);
         Assert.assertTrue(
-            counterParties1.contains(new SimpleParty(PartyRole.Shipper, "shipperId", "shipperName")));
+            counterParties1.contains(SimpleParty.builder()
+            		.partyRole(PartyRole.Shipper)
+            		.partyId("shipperId")
+            		.partyName("shipperName")
+            		.build()));
 
         // forwarder only
         BookingDetail detail2 = new BookingDetail();
@@ -100,8 +115,11 @@ public class BookingTest {
         Assert.assertNotNull(counterParties2);
         Assert.assertEquals(counterParties2.size(), 1);
         Assert.assertTrue(
-            counterParties2.contains(
-                new SimpleParty(PartyRole.Forwarder, "forwarderId", "forwarderName")));
+            counterParties2.contains(SimpleParty.builder()
+            		.partyRole(PartyRole.Forwarder)
+            		.partyId("forwarderId")
+            		.partyName("forwarderName")
+            		.build()));
 
         // no counterparties
         Booking booking3 = new Booking();
