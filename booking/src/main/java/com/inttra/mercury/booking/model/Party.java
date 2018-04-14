@@ -4,8 +4,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
 public interface Party {
 
-    public PartyRole getPartyRole();
-
+	public PartyRole calcPartyRole();
+	
     public String getPartyId();
 
     public String getPartyAlias();

@@ -175,7 +175,7 @@ public class ValidationService {
         contract
             .getParties()
             .stream()
-            .filter(p -> p != null && p.getPartyRole() != Booker)
+            .filter(p -> p != null && p.calcPartyRole() != Booker)
             .map(p -> new PartyRequestParams(p, resolvedBooker.getPartyId()))
             .collect(Collectors.toSet());
     partyRequestParams.addAll(otherPartyRequestParams);
@@ -192,7 +192,7 @@ public class ValidationService {
   }
 
   private Party resolvePartyAndVerify(PartyRequestParams partyRequestParams) {
-    final PartyRole partyRole = partyRequestParams.getParty().getPartyRole();
+    final PartyRole partyRole = partyRequestParams.getParty().calcPartyRole();
     final Party resolvedParty =
         partyLocator.resolveParty(partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
 
@@ -264,8 +264,8 @@ public class ValidationService {
     final Set<Party> resolvedParties = this.collectParties(contract);
     String carrierPartyId = null;
     String bookerPartyId = null;
-    Optional<Party> resolvedCarrierParty = resolvedParties.stream().filter(p -> p.getPartyRole() == Carrier).findFirst();
-    Optional<Party> resolvedBookerParty = resolvedParties.stream().filter(p -> p.getPartyRole() == Booker).findFirst();
+    Optional<Party> resolvedCarrierParty = resolvedParties.stream().filter(p -> p.calcPartyRole() == Carrier).findFirst();
+    Optional<Party> resolvedBookerParty = resolvedParties.stream().filter(p -> p.calcPartyRole() == Booker).findFirst();
 
     if (resolvedCarrierParty.isPresent()) {
       carrierPartyId = resolvedCarrierParty.get().getPartyId();

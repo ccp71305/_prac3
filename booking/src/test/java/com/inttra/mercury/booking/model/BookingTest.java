@@ -287,7 +287,7 @@ public class BookingTest {
     	String consignee0Name = TestSupport.genRandomString("CONSIGNEE_");
     	TransactionParty consignee0 = Mockito.mock(TransactionParty.class);
     	Mockito.when(consignee0.getPartyName()).thenReturn(consignee0Name);
-    	Mockito.when(consignee0.getPartyRole()).thenReturn(PartyRole.Consignee);
+    	Mockito.when(consignee0.calcPartyRole()).thenReturn(PartyRole.Consignee);
     	
     	BookingRequestContract req = Mockito.mock(BookingRequestContract.class);
     	Mockito.when(req.getParties()).thenReturn(CollectionSupport.list(consignee0));
@@ -299,7 +299,7 @@ public class BookingTest {
     	String consignee1Name = TestSupport.genRandomString("CONSIGNEE_");
     	TransactionParty consignee1 = Mockito.mock(TransactionParty.class);
     	Mockito.when(consignee1.getPartyName()).thenReturn(consignee1Name);
-    	Mockito.when(consignee1.getPartyRole()).thenReturn(PartyRole.Consignee);
+    	Mockito.when(consignee1.calcPartyRole()).thenReturn(PartyRole.Consignee);
 
     	BookingRequestContract amend = Mockito.mock(BookingRequestContract.class);
     	Mockito.when(amend.getParties()).thenReturn(CollectionSupport.list(consignee1));
@@ -701,11 +701,11 @@ public class BookingTest {
     	Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
     	Mockito.when(detail0.getPayload()).thenReturn(request);
 
-    	TransactionParty intermediateStopoffParty = new TransactionParty(PartyRole.IntermediateStopOff, TestSupport.genRandomString("LOCATION_"));
+    	TransactionParty intermediateStopoffParty = TransactionParty.builder().partyRole(String.valueOf(PartyRole.IntermediateStopOff)).partyName(TestSupport.genRandomString("LOCATION_")).build();
     	HaulageDate intermediateStopoffDate = new HaulageDate(now.plusDays(TestSupport.genRandomInt(5, 10)), BCHaulageDateType.StopOffPositioningDate);
     	HaulagePoint intermediateStopoffPoint = new HaulagePoint(intermediateStopoffParty, CollectionSupport.list(intermediateStopoffDate)); 
 
-    	TransactionParty fullDropoffParty = new TransactionParty(PartyRole.FullDropOFF, fullContainerDropoffLocation);
+    	TransactionParty fullDropoffParty = TransactionParty.builder().partyRole(String.valueOf(PartyRole.FullDropOFF)).partyName(fullContainerDropoffLocation).build();
     	HaulageDate fullDropoffDate = new HaulageDate(now.plusDays(TestSupport.genRandomInt(20, 30)), BCHaulageDateType.ClosingDate);
     	HaulagePoint fullDropoffPoint = new HaulagePoint(fullDropoffParty, CollectionSupport.list(fullDropoffDate));
     	

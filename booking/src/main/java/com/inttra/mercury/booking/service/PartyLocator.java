@@ -35,16 +35,16 @@ public class PartyLocator {
     }
 
     if (StringUtils.isNotBlank(party.getPartyId())) {
-      return resolveInttraCompanyId(party.getPartyRole(), party.getPartyId());
+      return resolveInttraCompanyId(party.calcPartyRole(), party.getPartyId());
     } else if (StringUtils.isNotBlank(party.getPartyAlias())) { // added if missed condition.
-      if (party.getPartyRole() == Carrier) {
+      if (party.calcPartyRole() == Carrier) {
         Party resolvedParty = resolveCarrierScac(party.getPartyAlias());
         if (resolvedParty == null) {
           resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, PartyValidations.ERROR_221036);
         }
         return resolvedParty;
       } else {
-        return resolveAlias(party.getPartyRole(), party.getPartyAlias(), ownerId, PartyValidations.ERROR_221037);
+        return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId, PartyValidations.ERROR_221037);
       }
     }
     return null;

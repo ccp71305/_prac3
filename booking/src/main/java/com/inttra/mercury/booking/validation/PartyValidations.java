@@ -80,7 +80,7 @@ public class PartyValidations {
                 Objects.requireNonNull(
                     transactionParties
                         .stream()
-                        .filter(f -> f.getPartyRole() == party.getPartyRole())
+                        .filter(f -> f.calcPartyRole() == party.calcPartyRole())
                         .findFirst()
                         .orElse(null))));
       }
@@ -92,19 +92,19 @@ public class PartyValidations {
 
     if (StringUtils.isNotBlank(contractParty.getPartyId())) {
       return ValidationError.builder(messages, ERROR_215067)
-          .partyRole(contractParty.getPartyRole().getDescription())
+          .partyRole(contractParty.calcPartyRole().getDescription())
           .partyId(contractParty.getPartyId())
           .build();
 
     } else if (StringUtils.isNotBlank(contractParty.getPartyAlias())) {
-      if (contractParty.getPartyRole() == Carrier) {
+      if (contractParty.calcPartyRole() == Carrier) {
         return ValidationError.builder(messages, ERROR_221036)
-            .partyRole(contractParty.getPartyRole().getDescription())
+            .partyRole(contractParty.calcPartyRole().getDescription())
             .partyAlias(contractParty.getPartyAlias())
             .build();
       } else {
         return ValidationError.builder(messages, ERROR_221037)
-            .partyRole(contractParty.getPartyRole().getDescription())
+            .partyRole(contractParty.calcPartyRole().getDescription())
             .partyAlias(contractParty.getPartyAlias())
             .build();
       }
@@ -161,7 +161,7 @@ public class PartyValidations {
             .getResolvedParties()
             .values()
             .stream()
-            .filter(p -> p.getPartyId() == null && p.getPartyRole() == Carrier)
+            .filter(p -> p.getPartyId() == null && p.calcPartyRole() == Carrier)
             .findFirst();
 
     if (resolvedParties.isPresent()) {
@@ -169,7 +169,7 @@ public class PartyValidations {
           contract
               .getTransactionParties()
               .stream()
-              .filter(f -> f.getPartyRole() == Carrier)
+              .filter(f -> f.calcPartyRole() == Carrier)
               .findFirst();
       errors.add(constructResolutionsErrors(transactionParty.get()));
     }
@@ -181,7 +181,7 @@ public class PartyValidations {
         contract
             .getTransactionParties()
             .stream()
-            .map(party -> party.getPartyRole())
+            .map(party -> party.calcPartyRole())
             .collect(Collectors.toList());
 
     return partyRoleList
@@ -195,7 +195,7 @@ public class PartyValidations {
   public List<ValidationError> checkBookerExists(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     List<TransactionParty> parties = contract.getTransactionParties();
-    if (parties.stream().noneMatch(f -> f.getPartyRole() == Booker)) {
+    if (parties.stream().noneMatch(f -> f.calcPartyRole() == Booker)) {
       errors.add(ValidationError.builder(messages, ERROR_221033).build());
     }
     return errors;
@@ -206,7 +206,7 @@ public class PartyValidations {
     List<ValidationError> errors = new ArrayList<>();
 
     List<TransactionParty> parties = contract.getTransactionParties();
-    if (parties.stream().noneMatch(f -> f.getPartyRole() == Carrier)) {
+    if (parties.stream().noneMatch(f -> f.calcPartyRole() == Carrier)) {
       errors.add(ValidationError.builder(messages, ERROR_221032).build());
     }
     return errors;
@@ -218,9 +218,9 @@ public class PartyValidations {
     List<ValidationError> errors = new ArrayList<>();
 
     List<TransactionParty> parties = contract.getTransactionParties();
-    long shipperCount = parties.stream().filter(f -> f.getPartyRole() == Shipper).count();
+    long shipperCount = parties.stream().filter(f -> f.calcPartyRole() == Shipper).count();
     long freightForwarderCount =
-        parties.stream().filter(f -> f.getPartyRole() == Forwarder).count();
+        parties.stream().filter(f -> f.calcPartyRole() == Forwarder).count();
 
     if (shipperCount == 0 && freightForwarderCount == 0) {
       errors.add(ValidationError.builder(messages, ERROR_200771).build());
@@ -236,9 +236,9 @@ public class PartyValidations {
 
     List<TransactionParty> parties = contract.getTransactionParties();
     TransactionParty shipper =
-        parties.stream().filter(f -> f.getPartyRole() == Shipper).findFirst().orElse(null);
+        parties.stream().filter(f -> f.calcPartyRole() == Shipper).findFirst().orElse(null);
     TransactionParty forwarder =
-        parties.stream().filter(f -> f.getPartyRole() == Forwarder).findFirst().orElse(null);
+        parties.stream().filter(f -> f.calcPartyRole() == Forwarder).findFirst().orElse(null);
 
     if (!(shipper == null && forwarder == null)) {
 
@@ -312,7 +312,7 @@ public class PartyValidations {
   private List<ValidationError> validateParty(
       TransactionParty transactionParty, List<ValidationError> errors, ValidationContext context) {
 
-    if (transactionParty.getPartyRole() != Booker && transactionParty.getPartyRole() != Carrier) {
+    if (transactionParty.calcPartyRole() != Booker && transactionParty.calcPartyRole() != Carrier) {
 
       // Rule - 215066 - One of Party Identifier (Partner Alias, INTTRA Company ID, DUNS Number,
       // Passthrough Code)
@@ -321,7 +321,7 @@ public class PartyValidations {
     }
 
     // Rule - 200407 - check notification contact exists for MessageRecipient party
-    if (transactionParty.getPartyRole() == MessageRecipient) {
+    if (transactionParty.calcPartyRole() == MessageRecipient) {
       errors = checkMessageRecipientPartyNotificationContact(errors, transactionParty);
     }
 
@@ -334,10 +334,10 @@ public class PartyValidations {
       List<ValidationError> errors,
       Set<PartyRole> acceptedPartyRoles) {
 
-    if (!acceptedPartyRoles.contains(transactionParty.getPartyRole())) {
+    if (!acceptedPartyRoles.contains(transactionParty.calcPartyRole())) {
       errors.add(
           ValidationError.builder(messages, ERROR_228003)
-              .partyRole(transactionParty.getPartyRole().getDescription())
+              .partyRole(transactionParty.calcPartyRole().getDescription())
               .build());
     }
 
@@ -356,7 +356,7 @@ public class PartyValidations {
         && (transactionParty.getPartyName() == null || transactionParty.getPartyName().isEmpty())) {
       errors.add(
           ValidationError.builder(messages, ERROR_215066)
-              .partyRole(transactionParty.getPartyRole().getDescription())
+              .partyRole(transactionParty.calcPartyRole().getDescription())
               .build());
     }
 
@@ -377,24 +377,24 @@ public class PartyValidations {
               .collect(Collectors.toList())) {
 
         // check Contact name exists or not
-        errors = checkContactNameExists(errors, contact, party.getPartyRole());
+        errors = checkContactNameExists(errors, contact, party.calcPartyRole());
 
         // at least one email/phone/fax should present is name exists
-        errors = checkAnyOneContactExists(errors, contact, party.getPartyRole(), ERROR_200132);
+        errors = checkAnyOneContactExists(errors, contact, party.calcPartyRole(), ERROR_200132);
 
         // name cannot be empty or only '.'
-        errors = checkContactName(errors, contact, party.getPartyRole());
+        errors = checkContactName(errors, contact, party.calcPartyRole());
 
         // check Phone number Rules
-        errors = checkPhone(errors, contact.getPhones(), party.getPartyRole(), contact.getName());
+        errors = checkPhone(errors, contact.getPhones(), party.calcPartyRole(), contact.getName());
 
         // check Email Address Rules
         errors =
             checkEmail(
-                errors, contact.getEmails(), party.getPartyRole(), contact.getName(), ERROR_200135);
+                errors, contact.getEmails(), party.calcPartyRole(), contact.getName(), ERROR_200135);
 
         // check Faxes Rules
-        errors = checkFax(errors, contact.getFaxes(), party.getPartyRole(), contact.getName());
+        errors = checkFax(errors, contact.getFaxes(), party.calcPartyRole(), contact.getName());
       }
 
       // Notification Contact Validation Rules
@@ -405,12 +405,12 @@ public class PartyValidations {
               .collect(Collectors.toList())) {
 
         // check email exists or not
-        checkAnyOneEmailExists(errors, contact, party.getPartyRole(), ERROR_200140);
+        checkAnyOneEmailExists(errors, contact, party.calcPartyRole(), ERROR_200140);
 
         // check Email Address length is below 512 or not
         errors =
             checkEmail(
-                errors, contact.getEmails(), party.getPartyRole(), contact.getName(), ERROR_200143);
+                errors, contact.getEmails(), party.calcPartyRole(), contact.getName(), ERROR_200143);
       }
     }
     return errors;
@@ -540,7 +540,7 @@ public class PartyValidations {
   // Communication Email is required per Notification Contact.
   public List<ValidationError> checkMessageRecipientPartyNotificationContact(
       List<ValidationError> errors, TransactionParty party) {
-    if (party.getPartyRole() == MessageRecipient
+    if (party.calcPartyRole() == MessageRecipient
         && party
             .getContacts()
             .stream()

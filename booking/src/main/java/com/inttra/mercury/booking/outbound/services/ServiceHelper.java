@@ -13,7 +13,7 @@ public class ServiceHelper {
             .stream()
             .filter(
                 resolvedParty ->
-                    resolvedParty.getPartyRole() == partyRole)
+                    resolvedParty.calcPartyRole() == partyRole)
             .findFirst();
     }
 }

@@ -65,15 +65,15 @@ public class PartyValidations {
     public List<ValidationError> executeConfirmPendingPartyValidations(Contract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
         for (TransactionParty transactionParty : contract.getTransactionParties()) {
-            if (transactionParty.getPartyRole() != null){
-                if (validSet_ERROR_215066.contains(transactionParty.getPartyRole())) {
+            if (transactionParty.calcPartyRole() != null){
+                if (validSet_ERROR_215066.contains(transactionParty.calcPartyRole())) {
                     checkPartyIdentifierExists(transactionParty, errors);
                 }
-                if (validSet_ERROR_224102_AND_ERROR_215067.contains(transactionParty.getPartyRole())) {
+                if (validSet_ERROR_224102_AND_ERROR_215067.contains(transactionParty.calcPartyRole())) {
                     checkPartyResolution(transactionParty, context, errors);
                 }
                 // Check if Booker has at least alias or Id
-                if (transactionParty.getPartyRole() == Booker) {
+                if (transactionParty.calcPartyRole() == Booker) {
                     checkBookerPartyIdOrAliasExists(transactionParty, errors);
                 }
             }
@@ -89,7 +89,7 @@ public class PartyValidations {
         && (Strings.isNullOrEmpty(transactionParty.getPassThroughCode()))
         && (Strings.isNullOrEmpty(transactionParty.getPartyName()))) {
             errors.add(ValidationError.builder(messages, ERROR_215066)
-                    .partyRole(transactionParty.getPartyRole().getDescription())
+                    .partyRole(transactionParty.calcPartyRole().getDescription())
                     .build());
         }
     }
@@ -109,15 +109,15 @@ public class PartyValidations {
             // party id is provided but it's not valid, so isResolved would be false.
             if (transactionParty.getPartyId() != null) {
                 errors.add(ValidationError.builder(messages, ERROR_215067)
-                        .partyRole(transactionParty.getPartyRole().getDescription())
+                        .partyRole(transactionParty.calcPartyRole().getDescription())
                         .partyId(transactionParty.getPartyId())
                         .build());
             }
 
             if (transactionParty.getPartyId() == null && transactionParty.getPartyAlias() != null
-                    && transactionParty.getPartyRole() != Carrier) {
+                    && transactionParty.calcPartyRole() != Carrier) {
                 errors.add(ValidationError.builder(messages, ERROR_224102)
-                        .partyRole(transactionParty.getPartyRole().getDescription())
+                        .partyRole(transactionParty.calcPartyRole().getDescription())
                         .partyId(transactionParty.getPartyId())
                         .build());
             }

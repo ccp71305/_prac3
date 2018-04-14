@@ -468,7 +468,7 @@ public class Booking {
 				if (points != null) {
 					for (HaulagePoint point : points) {
 						TransactionParty party = point.getHaulageParty();
-						if (party != null && party.getPartyRole() == PartyRole.FullDropOFF) {
+						if (party != null && party.calcPartyRole() == PartyRole.FullDropOFF) {
 							return party.getPartyName();
 						}
 					}
@@ -496,7 +496,7 @@ public class Booking {
 				if (points != null) {
 					for (HaulagePoint point : points) {
 						TransactionParty party = point.getHaulageParty();
-						if (party != null && party.getPartyRole() == PartyRole.FullDropOFF) {
+						if (party != null && party.calcPartyRole() == PartyRole.FullDropOFF) {
 							List<HaulageDate> dates = point.getDates();
 							if (dates != null) {
 								for (HaulageDate date : dates) {

@@ -36,4 +36,9 @@ public class SimpleParty implements Party {
     public SimpleParty(PartyRole partyRole, String partyId, String partyName, String partyScac) {
     	this(partyRole, partyId, null, partyName, partyScac);
     }
+    
+    @Override
+    public PartyRole calcPartyRole() {
+    	return partyRole;
+    }
 }

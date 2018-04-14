@@ -1,5 +1,14 @@
 package com.inttra.mercury.booking.dao;
 
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Set;
+
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -8,21 +17,12 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.util.CollectionSupport;
-import org.testng.Assert;
-import org.testng.annotations.Test;
-
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Set;
 
 public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
@@ -90,8 +90,8 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         requestContract.setShipmentId(shipmentId);
         requestContract.setInttraReference(bookingId);
         requestContract.setBookingState(BookingRequestStateType.BookingRequest);
-        requestContract.getParties().add(new TransactionParty(carrierId, PartyRole.Carrier));
-        requestContract.getParties().add(new TransactionParty(bookerId, PartyRole.Booker));
+        requestContract.getParties().add(TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(String.valueOf(PartyRole.Carrier)).build());
+        requestContract.getParties().add(TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(String.valueOf(PartyRole.Booker)).build());
 
 
         BookingDetail detail0 = newBookingDetail(bookingId, requestContract, BookingService.calcExpiresOn(now));

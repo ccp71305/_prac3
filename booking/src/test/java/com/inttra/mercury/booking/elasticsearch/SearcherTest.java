@@ -199,12 +199,12 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(7, 15))));
 		Mockito.when(booking.calcState()).thenReturn(BookingState.CONFIRM);
 
-		Mockito.when(booking.getBookerName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Booker).findFirst().map(Party::getPartyName).orElse(null));
-		Mockito.when(booking.getShipperName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Shipper).findFirst().map(Party::getPartyName).orElse(null));
-		Mockito.when(booking.getForwarderName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Forwarder).findFirst().map(Party::getPartyName).orElse(null));
-		Mockito.when(booking.getConsigneeName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Consignee).findFirst().map(Party::getPartyName).orElse(null));
-		Mockito.when(booking.getContractPartyName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.ContractParty).findFirst().map(Party::getPartyName).orElse(null));
-		Mockito.when(booking.getCarrierName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Carrier).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getBookerName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Booker).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getShipperName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Shipper).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getForwarderName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Forwarder).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getConsigneeName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Consignee).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getContractPartyName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.ContractParty).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getCarrierName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Carrier).findFirst().map(Party::getPartyName).orElse(null));
 		
 		Mockito.when(booking.getBookingId()).thenReturn(bookingId);
 		Mockito.when(booking.getCarrierReferenceNumber()).thenReturn(TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_"));
