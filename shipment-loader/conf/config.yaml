@@ -1,0 +1,10 @@
+s3BucketPath: s3://inttra-int-api/dev/booking
+udlBookingFileName: udl_booking_sample.csv
+udlBookingTransportationFileName: udl_booking_transportation_sample.csv
+udlBookingReferenceFileName: udl_booking_reference_sample.csv
+udlBookingContainerGroupFileName: udl_booking_container_group_sample.csv
+udlBookingLineItemFileName: udl_booking_line_item_sample.csv
+geographyFileName: udl_geography_area_sample.csv
+udlCompanyLocationFileName: udl_company_location_sample.csv
+
+
