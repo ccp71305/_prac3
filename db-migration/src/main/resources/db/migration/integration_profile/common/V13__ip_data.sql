@@ -137,13 +137,6 @@ DELETE FROM `Context` where `code` = 'functionalAccept';
 DELETE FROM `Context` where `code` = 'functionalAck';
 DELETE FROM `Context` where `code` = 'submitSI';
 
--- Remove inactive module codes
-
-DELETE FROM `Module` where `code` = 'BillOfLading';
-DELETE FROM `Module` where `code` = 'eInvoice';
-DELETE FROM `Module` where `code` = 'Pipeline';
-DELETE FROM `Module` where `code` = 'ShippingInstruction';
-
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 /*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
