@@ -7,6 +7,5 @@ import java.util.List;
 @FunctionalInterface
 @JsonSerialize(using = ValidationRuleSerializer.class)
 public interface ValidationRule<T> extends Serializable {
-    
     List<ValidationError> apply(T contract, ValidationContext validationContext) throws Exception;
 }
