@@ -1,5 +1,14 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
+import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -12,20 +21,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
-
 import javax.inject.Inject;
 import javax.inject.Singleton;
-
-
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
-import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
 
 @Singleton
 public class ValidationPlanFactory {
@@ -50,6 +47,8 @@ public class ValidationPlanFactory {
 
 	private RequestLegValidations requestLegValidations;
 
+	private com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations confirmPendingCarrierValidations;
+
 	@Inject
 	public ValidationPlanFactory(
 			CarrierValidations carrierValidations,
@@ -60,7 +59,8 @@ public class ValidationPlanFactory {
 			com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations confirmPendingPartyValidations,
 			OptionalValidations optionalValidations,
 			CarrierRuleDao carrierRuleDao,
-			RequestLegValidations requestLegValidations) {
+			RequestLegValidations requestLegValidations,
+            com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations confirmPendingCarrierValidations) {
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
 		this.partyValidations = partyValidations;
@@ -70,6 +70,7 @@ public class ValidationPlanFactory {
 		this.optionalValidations = optionalValidations;
 		this.carrierRuleDao = carrierRuleDao;
 		this.requestLegValidations = requestLegValidations;
+		this.confirmPendingCarrierValidations = confirmPendingCarrierValidations;
 	}
 
     public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -122,6 +123,10 @@ public class ValidationPlanFactory {
         rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
         rules.add(confirmPendingPartyValidations::executeConfirmPendingPartyValidations);
+
+        if (BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
+            rules.add(confirmPendingCarrierValidations::carrierBookingNumberMustExist);
+        }
         return new ValidationPlan(rules);
     }
 
