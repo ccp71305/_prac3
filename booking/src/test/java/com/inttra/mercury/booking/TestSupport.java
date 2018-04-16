@@ -18,7 +18,6 @@ import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
 import com.inttra.mercury.booking.model.Common.Artifacts.HumidityPercentage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
@@ -72,13 +71,8 @@ public final class TestSupport {
         return TestSupport.class.getClassLoader().getResourceAsStream(resource);
     }
 
-    public static final <E> E getJsonResource(String resource, Class<E> clazz) {
-        try {
-            return JsonSupport.OBJECT_MAPPER.readValue(getResource(resource), clazz);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return null;
+    public static final <E> E getJsonResource(String resource, Class<E> clazz) throws IOException {
+    	return JsonSupport.OBJECT_MAPPER.readValue(getResource(resource), clazz);
     }
 
     public static <E> E getRandomEnumValue(Class<E> enumObj) {

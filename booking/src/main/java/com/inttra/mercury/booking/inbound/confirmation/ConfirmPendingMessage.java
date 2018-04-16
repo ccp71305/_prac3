@@ -161,7 +161,7 @@ public class ConfirmPendingMessage implements Contract {
     @DynamoDBIgnore
     @JsonIgnore
     public Optional<TransactionParty> getSinglePartyOfType(PartyRole pr) {
-        return this.parties.stream().filter(x -> x.getPartyRole() == pr).findFirst();
+        return this.parties.stream().filter(x -> x.calcPartyRole() == pr).findFirst();
     }
 
     @DynamoDBIgnore
@@ -294,18 +294,17 @@ public class ConfirmPendingMessage implements Contract {
 
     @JsonIgnore
     private TransactionParty getTransactionParty(TransactionParty requestParty){
-        TransactionParty resultParty = new TransactionParty(
-            requestParty.getPartyRole().toString(),
-            requestParty.getPartyINTTRACompanyId(),
-            requestParty.getPartyAlias(),
-            requestParty.getPartyName(),
-            requestParty.getDunsNumber(),
-            requestParty.getPassThroughCode(),
-            requestParty.getAddress(),
-            requestParty.getContacts(),
-            null,
-            null
-        );
+    	TransactionParty resultParty = TransactionParty.builder()
+    	.partyRole(requestParty.getPartyRole())
+    	.partyINTTRACompanyId(requestParty.getPartyINTTRACompanyId())
+    	.partyAlias(requestParty.getPartyAlias())
+    	.partyName(requestParty.getPartyName())
+    	.dunsNumber(requestParty.getDunsNumber())
+    	.passThroughCode(requestParty.getPassThroughCode())
+    	.address(requestParty.getAddress())
+    	.contacts(requestParty.getContacts())
+    	.partyScac(requestParty.getPartyScac())
+    	.build();
 
         return resultParty;
     }

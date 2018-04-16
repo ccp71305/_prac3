@@ -121,10 +121,20 @@ public class ValidationContextTest {
 
 		Condition condition = new Condition(ConditionTarget.BOOKER_COMPANY_ID, ConditionOperator.IN, CollectionSupport.set("999994"));
 		
-		ValidationContext context1 = newValidationContextWithMocks(CollectionSupport.set(new SimpleParty(PartyRole.Booker, "999994", TestSupport.genRandomString("BOOKER_"))));
+		ValidationContext context1 = newValidationContextWithMocks(CollectionSupport.set(
+				SimpleParty.builder()
+				.partyRole(PartyRole.Booker)
+				.partyId("999994")
+				.partyName(TestSupport.genRandomString("BOOKER_"))
+				.build()));
 		Assert.assertTrue(context1.isActivated(condition));
 		
-		ValidationContext context2 = newValidationContextWithMocks(CollectionSupport.set(new SimpleParty(PartyRole.Booker, "999999", TestSupport.genRandomString("BOOKER_"))));
+		ValidationContext context2 = newValidationContextWithMocks(CollectionSupport.set(
+				SimpleParty.builder()
+				.partyRole(PartyRole.Booker)
+				.partyId("999999")
+				.partyName(TestSupport.genRandomString("BOOKER_"))
+				.build()));
 		Assert.assertFalse(context2.isActivated(condition));
 
 		ValidationContext context3 = newValidationContextWithMocks();
@@ -137,10 +147,20 @@ public class ValidationContextTest {
 
 		Condition condition = new Condition(ConditionTarget.BOOKER_COMPANY_ID, ConditionOperator.NOT_IN, CollectionSupport.set("999994"));
 		
-		ValidationContext context1 = newValidationContextWithMocks(CollectionSupport.set(new SimpleParty(PartyRole.Booker, "999994", TestSupport.genRandomString("BOOKER_"))));
+		ValidationContext context1 = newValidationContextWithMocks(CollectionSupport.set(
+				SimpleParty.builder()
+				.partyRole(PartyRole.Booker)
+				.partyId("999994")
+				.partyName(TestSupport.genRandomString("BOOKER_"))
+				.build()));
 		Assert.assertFalse(context1.isActivated(condition));
 		
-		ValidationContext context2 = newValidationContextWithMocks(CollectionSupport.set(new SimpleParty(PartyRole.Booker, "999999", TestSupport.genRandomString("BOOKER_"))));
+		ValidationContext context2 = newValidationContextWithMocks(CollectionSupport.set(
+				SimpleParty.builder()
+				.partyRole(PartyRole.Booker)
+				.partyId("999999")
+				.partyName(TestSupport.genRandomString("BOOKER_"))
+				.build()));
 		Assert.assertTrue(context2.isActivated(condition));
 
 		ValidationContext context3 = newValidationContextWithMocks();
@@ -330,7 +350,11 @@ public class ValidationContextTest {
 				new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("2075")));
 
 		ValidationContext context1 = newValidationContextWithMocks(
-				CollectionSupport.set(new SimpleParty(PartyRole.Booker, "999999", TestSupport.genRandomString("BOOKER_"))),
+				CollectionSupport.set(SimpleParty.builder()
+						.partyRole(PartyRole.Booker)
+						.partyId("999999")
+						.partyName(TestSupport.genRandomString("BOOKER_"))
+						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
 						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
@@ -339,7 +363,11 @@ public class ValidationContextTest {
 		Assert.assertTrue(context1.isActivated(conditions));
 
 		ValidationContext context2 = newValidationContextWithMocks(
-				CollectionSupport.set(new SimpleParty(PartyRole.Booker, "999999", TestSupport.genRandomString("BOOKER_"))),
+				CollectionSupport.set(SimpleParty.builder()
+						.partyRole(PartyRole.Booker)
+						.partyId("999999")
+						.partyName(TestSupport.genRandomString("BOOKER_"))
+						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null), 
 						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
@@ -348,7 +376,11 @@ public class ValidationContextTest {
 		Assert.assertFalse(context2.isActivated(conditions));
 
 		ValidationContext context3 = newValidationContextWithMocks(
-				CollectionSupport.set(new SimpleParty(PartyRole.Booker, "999994", TestSupport.genRandomString("BOOKER_"))),
+				CollectionSupport.set(SimpleParty.builder()
+						.partyRole(PartyRole.Booker)
+						.partyId("999994")
+						.partyName(TestSupport.genRandomString("BOOKER_"))
+						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
 						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
@@ -357,7 +389,11 @@ public class ValidationContextTest {
 		Assert.assertFalse(context3.isActivated(conditions));
 
 		ValidationContext context4 = newValidationContextWithMocks(
-				CollectionSupport.set(new SimpleParty(PartyRole.Booker, "999994", TestSupport.genRandomString("BOOKER_"))),
+				CollectionSupport.set(SimpleParty.builder()
+						.partyRole(PartyRole.Booker)
+						.partyId("999994")
+						.partyName(TestSupport.genRandomString("BOOKER_"))
+						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null), 
 						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),

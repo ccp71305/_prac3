@@ -17,7 +17,12 @@ public class BCHaulageParty extends BaseParty implements Party {
     private BCHaulagePartyType role;
 
     @Override
-    public PartyRole getPartyRole() {
+    public PartyRole calcPartyRole() {
         return role.getValue();
+    }
+    
+    @Override
+    public PartyRole getPartyRole() {
+    	return calcPartyRole();
     }
 }

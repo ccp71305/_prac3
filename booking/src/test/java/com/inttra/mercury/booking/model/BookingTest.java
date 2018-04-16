@@ -52,7 +52,11 @@ public class BookingTest {
         Party carrier0 = booking0.calcCarrier();
 
         Assert.assertNotNull(carrier0);
-        Assert.assertEquals(carrier0, new SimpleParty(PartyRole.Carrier, "carrierId", "carrierName"));
+        Assert.assertEquals(carrier0, SimpleParty.builder()
+        		.partyRole(PartyRole.Carrier)
+        		.partyId("carrierId")
+        		.partyName("carrierName")
+        		.build());
     }
 
     @Test
@@ -71,10 +75,17 @@ public class BookingTest {
         Assert.assertNotNull(counterParties0);
         Assert.assertEquals(counterParties0.size(), 2);
         Assert.assertTrue(
-            counterParties0.contains(new SimpleParty(PartyRole.Shipper, "shipperId", "shipperName")));
+            counterParties0.contains(SimpleParty.builder()
+            		.partyRole(PartyRole.Shipper)
+            		.partyId("shipperId")
+            		.partyName("shipperName")
+            		.build()));
         Assert.assertTrue(
-            counterParties0.contains(
-                new SimpleParty(PartyRole.Forwarder, "forwarderId", "forwarderName")));
+            counterParties0.contains(SimpleParty.builder()
+            		.partyRole(PartyRole.Forwarder)
+            		.partyId("forwarderId")
+            		.partyName("forwarderName")
+            		.build()));
 
         // shipper only
         BookingDetail detail1 = new BookingDetail();
@@ -87,7 +98,11 @@ public class BookingTest {
         Assert.assertNotNull(counterParties1);
         Assert.assertEquals(counterParties1.size(), 1);
         Assert.assertTrue(
-            counterParties1.contains(new SimpleParty(PartyRole.Shipper, "shipperId", "shipperName")));
+            counterParties1.contains(SimpleParty.builder()
+            		.partyRole(PartyRole.Shipper)
+            		.partyId("shipperId")
+            		.partyName("shipperName")
+            		.build()));
 
         // forwarder only
         BookingDetail detail2 = new BookingDetail();
@@ -100,8 +115,11 @@ public class BookingTest {
         Assert.assertNotNull(counterParties2);
         Assert.assertEquals(counterParties2.size(), 1);
         Assert.assertTrue(
-            counterParties2.contains(
-                new SimpleParty(PartyRole.Forwarder, "forwarderId", "forwarderName")));
+            counterParties2.contains(SimpleParty.builder()
+            		.partyRole(PartyRole.Forwarder)
+            		.partyId("forwarderId")
+            		.partyName("forwarderName")
+            		.build()));
 
         // no counterparties
         Booking booking3 = new Booking();
@@ -287,7 +305,7 @@ public class BookingTest {
     	String consignee0Name = TestSupport.genRandomString("CONSIGNEE_");
     	TransactionParty consignee0 = Mockito.mock(TransactionParty.class);
     	Mockito.when(consignee0.getPartyName()).thenReturn(consignee0Name);
-    	Mockito.when(consignee0.getPartyRole()).thenReturn(PartyRole.Consignee);
+    	Mockito.when(consignee0.calcPartyRole()).thenReturn(PartyRole.Consignee);
     	
     	BookingRequestContract req = Mockito.mock(BookingRequestContract.class);
     	Mockito.when(req.getParties()).thenReturn(CollectionSupport.list(consignee0));
@@ -299,7 +317,7 @@ public class BookingTest {
     	String consignee1Name = TestSupport.genRandomString("CONSIGNEE_");
     	TransactionParty consignee1 = Mockito.mock(TransactionParty.class);
     	Mockito.when(consignee1.getPartyName()).thenReturn(consignee1Name);
-    	Mockito.when(consignee1.getPartyRole()).thenReturn(PartyRole.Consignee);
+    	Mockito.when(consignee1.calcPartyRole()).thenReturn(PartyRole.Consignee);
 
     	BookingRequestContract amend = Mockito.mock(BookingRequestContract.class);
     	Mockito.when(amend.getParties()).thenReturn(CollectionSupport.list(consignee1));
@@ -701,11 +719,11 @@ public class BookingTest {
     	Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
     	Mockito.when(detail0.getPayload()).thenReturn(request);
 
-    	TransactionParty intermediateStopoffParty = new TransactionParty(PartyRole.IntermediateStopOff, TestSupport.genRandomString("LOCATION_"));
+    	TransactionParty intermediateStopoffParty = TransactionParty.builder().partyRole(String.valueOf(PartyRole.IntermediateStopOff)).partyName(TestSupport.genRandomString("LOCATION_")).build();
     	HaulageDate intermediateStopoffDate = new HaulageDate(now.plusDays(TestSupport.genRandomInt(5, 10)), BCHaulageDateType.StopOffPositioningDate);
     	HaulagePoint intermediateStopoffPoint = new HaulagePoint(intermediateStopoffParty, CollectionSupport.list(intermediateStopoffDate)); 
 
-    	TransactionParty fullDropoffParty = new TransactionParty(PartyRole.FullDropOFF, fullContainerDropoffLocation);
+    	TransactionParty fullDropoffParty = TransactionParty.builder().partyRole(String.valueOf(PartyRole.FullDropOFF)).partyName(fullContainerDropoffLocation).build();
     	HaulageDate fullDropoffDate = new HaulageDate(now.plusDays(TestSupport.genRandomInt(20, 30)), BCHaulageDateType.ClosingDate);
     	HaulagePoint fullDropoffPoint = new HaulagePoint(fullDropoffParty, CollectionSupport.list(fullDropoffDate));
     	

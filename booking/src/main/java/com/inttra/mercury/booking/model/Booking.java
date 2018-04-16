@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -53,12 +52,12 @@ public class Booking {
 
 	public Set<Party> calcAllParties() {
 		return CollectionSupport.list(
-				new SimpleParty(PartyRole.Shipper, getShipperId(), getShipperName()),
-				new SimpleParty(PartyRole.Forwarder, getForwarderId(), getForwarderName()),
-				new SimpleParty(PartyRole.Booker, getBookerId(), getBookerName()),
-				new SimpleParty(PartyRole.Carrier, getCarrierId(), getCarrierName()),
-				new SimpleParty(PartyRole.Consignee, getConsigneeId(), getConsigneeName()),
-				new SimpleParty(PartyRole.ContractParty, getContractPartyId(), getContractPartyName()))
+				SimpleParty.builder().partyRole(PartyRole.Shipper).partyId(getShipperId()).partyName(getShipperName()).build(),
+				SimpleParty.builder().partyRole(PartyRole.Forwarder).partyId(getForwarderId()).partyName(getForwarderName()).build(),
+				SimpleParty.builder().partyRole(PartyRole.Booker).partyId(getBookerId()).partyName(getBookerName()).build(),
+				SimpleParty.builder().partyRole(PartyRole.Carrier).partyId(getCarrierId()).partyName(getCarrierName()).build(),
+				SimpleParty.builder().partyRole(PartyRole.Consignee).partyId(getConsigneeId()).partyName(getConsigneeName()).build(),
+				SimpleParty.builder().partyRole(PartyRole.ContractParty).partyId(getContractPartyId()).partyName(getContractPartyName()).build())
 				.stream()
 				.filter(x -> x.getPartyId() != null)
 				.collect(Collectors.toSet());
@@ -66,9 +65,9 @@ public class Booking {
 
 	public Set<Party> calcValidRequestParties() {
 		return CollectionSupport.list(
-				new SimpleParty(PartyRole.Shipper, getShipperId(), getShipperName()),
-				new SimpleParty(PartyRole.Forwarder, getForwarderId(), getForwarderName()),
-				new SimpleParty(PartyRole.Booker, getBookerId(), getBookerName()))
+				SimpleParty.builder().partyRole(PartyRole.Shipper).partyId(getShipperId()).partyName(getShipperName()).build(),
+				SimpleParty.builder().partyRole(PartyRole.Forwarder).partyId(getForwarderId()).partyName(getForwarderName()).build(),
+				SimpleParty.builder().partyRole(PartyRole.Booker).partyId(getBookerId()).partyName(getBookerName()).build())
 				.stream()
 				.filter(x -> x.getPartyId() != null)
 				.collect(Collectors.toSet());
@@ -77,7 +76,7 @@ public class Booking {
 	public Party calcCarrier() {
 		String carrierId = getCarrierId();
 		if (carrierId != null) {
-			return new SimpleParty(PartyRole.Carrier, carrierId, getCarrierName());
+			return SimpleParty.builder().partyRole(PartyRole.Carrier).partyId(carrierId).partyName(getCarrierName()).build();
 		} else {
 			return null;
 		}
@@ -468,7 +467,7 @@ public class Booking {
 				if (points != null) {
 					for (HaulagePoint point : points) {
 						TransactionParty party = point.getHaulageParty();
-						if (party != null && party.getPartyRole() == PartyRole.FullDropOFF) {
+						if (party != null && party.calcPartyRole() == PartyRole.FullDropOFF) {
 							return party.getPartyName();
 						}
 					}
@@ -496,7 +495,7 @@ public class Booking {
 				if (points != null) {
 					for (HaulagePoint point : points) {
 						TransactionParty party = point.getHaulageParty();
-						if (party != null && party.getPartyRole() == PartyRole.FullDropOFF) {
+						if (party != null && party.calcPartyRole() == PartyRole.FullDropOFF) {
 							List<HaulageDate> dates = point.getDates();
 							if (dates != null) {
 								for (HaulageDate date : dates) {

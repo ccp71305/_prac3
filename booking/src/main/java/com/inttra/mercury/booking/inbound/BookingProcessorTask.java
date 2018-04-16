@@ -131,11 +131,7 @@ public class BookingProcessorTask {
     }
 
     protected <T> T convertFromJson(String json, Class<T> type) {
-        try {
-            return Json.fromJsonString(json, type);
-        } catch (UncheckedIOException io) {
-        }
-        return null;
+    	return Json.fromJsonString(json, type);
     }
 
     @FunctionalInterface

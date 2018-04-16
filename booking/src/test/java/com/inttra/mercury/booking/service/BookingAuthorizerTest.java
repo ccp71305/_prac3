@@ -50,8 +50,16 @@ public class BookingAuthorizerTest {
 
     private void testBookingRelationshipBetweenParties(PlatformService platformService) {
 
-        Party carrier = new SimpleParty(PartyRole.Carrier, "888999", "Beluga Ocean Logistics");
-        Party booker = new SimpleParty(PartyRole.Forwarder, "999999", "Cormorant Inc.");
+        Party carrier = SimpleParty.builder()
+        		.partyRole(PartyRole.Carrier)
+        		.partyId("888999")
+        		.partyName("Beluga Ocean Logistics")
+        		.build();
+        Party booker = SimpleParty.builder()
+        		.partyRole(PartyRole.Forwarder)
+        		.partyId("999999")
+        		.partyName("Cormorant Inc.")
+        		.build();
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         
@@ -75,10 +83,26 @@ public class BookingAuthorizerTest {
 
     private void testAction(InttraPrincipal actor, List<NetworkParticipant> actorOrgs, BookingState action) {
 
-        Party carrier = new SimpleParty(PartyRole.Carrier, "888999", "Beluga Ocean Logistics");
-        Party shipper = new SimpleParty(PartyRole.Shipper, "999999", "Cormorant Inc.");
-        Party forwarder = new SimpleParty(PartyRole.Forwarder, "999994", "Gannet Services (Panama City)");
-        Party booker = new SimpleParty(PartyRole.Booker, "999994", "Gannet Services (Panama City)");
+        Party carrier = SimpleParty.builder()
+        		.partyRole(PartyRole.Carrier)
+        		.partyId("888999")
+        		.partyName("Beluga Ocean Logistics")
+        		.build();
+        Party shipper = SimpleParty.builder()
+        		.partyRole(PartyRole.Shipper)
+        		.partyId("999999")
+        		.partyName("Cormorant Inc.")
+        		.build();
+        Party forwarder = SimpleParty.builder()
+        		.partyRole(PartyRole.Forwarder)
+        		.partyId("999994")
+        		.partyName("Gannet Services (Panama City)")
+        		.build();
+        Party booker = SimpleParty.builder()
+        		.partyRole(PartyRole.Booker)
+        		.partyId("999994")
+        		.partyName("Gannet Services (Panama City)")
+        		.build();
 
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
@@ -222,10 +246,26 @@ public class BookingAuthorizerTest {
     
     private boolean testIsActorAssociatedWithCounterParty(InttraPrincipal actor, List<NetworkParticipant> actorOrgs) {
 
-        Party carrier = new SimpleParty(PartyRole.Carrier, "888999", "Beluga Ocean Logistics");
-        Party shipper = new SimpleParty(PartyRole.Shipper, "999999", "Cormorant Inc.");
-        Party forwarder = new SimpleParty(PartyRole.Forwarder, "999994", "Gannet Services (Panama City)");
-        Party booker = new SimpleParty(PartyRole.Booker, "999994", "Gannet Services (Panama City)");
+        Party carrier = SimpleParty.builder()
+        		.partyRole(PartyRole.Carrier)
+        		.partyId("888999")
+        		.partyName("Beluga Ocean Logistics")
+        		.build();
+        Party shipper = SimpleParty.builder()
+        		.partyRole(PartyRole.Shipper)
+        		.partyId("999999")
+        		.partyName("Cormorant Inc.")
+        		.build();
+        Party forwarder = SimpleParty.builder()
+        		.partyRole(PartyRole.Forwarder)
+        		.partyId("999994")
+        		.partyName("Gannet Services (Panama City)")
+        		.build();
+        Party booker = SimpleParty.builder()
+        		.partyRole(PartyRole.Booker)
+        		.partyId("999994")
+        		.partyName("Gannet Services (Panama City)")
+        		.build();
 
         ValidationContext context = Mockito.mock(ValidationContext.class, Mockito.RETURNS_DEEP_STUBS);
 

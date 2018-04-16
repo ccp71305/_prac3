@@ -129,10 +129,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Set<Party> parties = new HashSet<Party>();
 		
 		for (PartyRole role : roles) {
-			Party party = new SimpleParty(
-					role, 
-					String.format("%06d", TestSupport.genRandomInt(700000, 799999)), 
-					TestSupport.genRandomString(String.format("PARTY_%s_", role), 5));
+			Party party = SimpleParty.builder()
+					.partyRole(role) 
+					.partyId(String.format("%06d", TestSupport.genRandomInt(700000, 799999))) 
+					.partyName(TestSupport.genRandomString(String.format("PARTY_%s_", role), 5))
+					.build();
 			parties.add(party);
 		}
 		
@@ -159,7 +160,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 		String carrierName = TestSupport.genRandomString("CARRIER_");
 		String carrierId = "888999";
 
-		Party carrierParty = new SimpleParty(PartyRole.Carrier, carrierId, carrierName);
+		Party carrierParty = SimpleParty.builder()
+				.partyRole(PartyRole.Carrier)
+				.partyId(carrierId)
+				.partyName(carrierName)
+				.build();
 		
 		User carrierUser = Mockito.mock(User.class);
 		Mockito.when(carrierUser.getCompanyId()).thenReturn(888999);
@@ -168,7 +173,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 		String bookerName = TestSupport.genRandomString("BOOKER_");
 		String bookerId = "999999";
 
-		Party bookerParty = new SimpleParty(PartyRole.Booker, bookerId, bookerName);
+		Party bookerParty = SimpleParty.builder()
+				.partyRole(PartyRole.Booker)
+				.partyId(bookerId)
+				.partyName(bookerName)
+				.build();
 		
 		User bookerUser = Mockito.mock(User.class);
 		Mockito.when(bookerUser.getCompanyId()).thenReturn(888999);
@@ -199,12 +208,12 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(7, 15))));
 		Mockito.when(booking.calcState()).thenReturn(BookingState.CONFIRM);
 
-		Mockito.when(booking.getBookerName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Booker).findFirst().map(Party::getPartyName).orElse(null));
-		Mockito.when(booking.getShipperName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Shipper).findFirst().map(Party::getPartyName).orElse(null));
-		Mockito.when(booking.getForwarderName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Forwarder).findFirst().map(Party::getPartyName).orElse(null));
-		Mockito.when(booking.getConsigneeName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Consignee).findFirst().map(Party::getPartyName).orElse(null));
-		Mockito.when(booking.getContractPartyName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.ContractParty).findFirst().map(Party::getPartyName).orElse(null));
-		Mockito.when(booking.getCarrierName()).thenReturn(parties.stream().filter(x -> x.getPartyRole() == PartyRole.Carrier).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getBookerName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Booker).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getShipperName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Shipper).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getForwarderName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Forwarder).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getConsigneeName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Consignee).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getContractPartyName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.ContractParty).findFirst().map(Party::getPartyName).orElse(null));
+		Mockito.when(booking.getCarrierName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Carrier).findFirst().map(Party::getPartyName).orElse(null));
 		
 		Mockito.when(booking.getBookingId()).thenReturn(bookingId);
 		Mockito.when(booking.getCarrierReferenceNumber()).thenReturn(TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_"));

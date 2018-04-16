@@ -82,7 +82,7 @@ public class DeclineMessage implements Contract {
   private TransactionParty getSingleParty(PartyRole partyRole) {
     return this.parties
         .stream()
-        .filter(party -> party.getPartyRole().equals(partyRole))
+        .filter(party -> party.calcPartyRole().equals(partyRole))
         .findFirst()
         .orElse(null);
   }

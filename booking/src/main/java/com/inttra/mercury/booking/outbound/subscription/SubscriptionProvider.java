@@ -43,7 +43,7 @@ public class SubscriptionProvider {
             contract
                 .getTransactionParties()
                 .stream()
-                .map(transactionParty -> ServiceHelper.getResolvedPartyByRole(resolvedAttributes, transactionParty.getPartyRole()))
+                .map(transactionParty -> ServiceHelper.getResolvedPartyByRole(resolvedAttributes, transactionParty.calcPartyRole()))
                 .filter(resolvedParty -> resolvedParty.isPresent())
                 .map(resolvedParty -> Integer.valueOf(resolvedParty.get().getPartyId()))
                 .distinct()

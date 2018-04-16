@@ -212,9 +212,21 @@ public class BookingServiceTest {
         Mockito.when(input.getBookingStateValue()).thenReturn(expectedState);
         Mockito.when(actor.getCompanyId()).thenReturn(requestorId);
 
-        SimpleParty booker  = new SimpleParty(Booker,bookerId,"Booker");
-        SimpleParty carrier  = new SimpleParty(Carrier,carrierId,"carrier");
-        SimpleParty requestor = new SimpleParty(Requestor,requestorId.toString(),"Requestor");
+        SimpleParty booker  = SimpleParty.builder()
+        		.partyRole(Booker)
+        		.partyId(bookerId)
+        		.partyName("Booker")
+        		.build();
+        SimpleParty carrier  = SimpleParty.builder()
+        		.partyRole(Carrier)
+        		.partyId(carrierId)
+        		.partyName("carrier")
+        		.build();
+        SimpleParty requestor = SimpleParty.builder()
+        		.partyRole(Requestor)
+        		.partyId(requestorId.toString())
+        		.partyName("Requestor")
+        		.build();
 
         Mockito.when(input.getBooker()).thenReturn(booker);
         Mockito.when(input.getCarrier()).thenReturn(carrier);
@@ -225,13 +237,10 @@ public class BookingServiceTest {
         Mockito.when(input.getParties()).thenReturn(parties);
         Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
-        Mockito.when(
-                partyLocator.resolveParty(
-                        (new SimpleParty(PartyRole.Requestor,
-                                String.valueOf(requestorId.toString()),
-                                null,
-                                null)),
-                        null)).thenReturn(requestor);
+        Mockito.when(partyLocator.resolveParty(SimpleParty.builder()
+        		.partyRole(PartyRole.Requestor)
+        		.partyId(requestorId.toString())
+        		.build(), null)).thenReturn(requestor);
 
         // emulate the behavior of dynamo by generating an ID and a version number
 
@@ -334,21 +343,30 @@ public class BookingServiceTest {
         Mockito.when(bookingLocator
                 .getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input)))
                 .thenReturn(booking);
-        SimpleParty booker  = new SimpleParty(Booker,bookerId,"Booker");
-        SimpleParty carrier  = new SimpleParty(Carrier,carrierId,"carrier");
-        SimpleParty requestor = new SimpleParty(Requestor,requestorId.toString(),"Requestor");
+        SimpleParty booker  = SimpleParty.builder()
+        		.partyRole(Booker)
+        		.partyId(bookerId)
+        		.partyName("Booker")
+        		.build();
+        SimpleParty carrier  = SimpleParty.builder()
+        		.partyRole(Carrier)
+        		.partyId(carrierId)
+        		.partyName("carrier")
+        		.build();
+        SimpleParty requestor = SimpleParty.builder()
+        		.partyRole(Requestor)
+        		.partyId(requestorId.toString())
+        		.partyName("Requestor")
+        		.build();
         Mockito.when(input.getBooker()).thenReturn(booker);
         Mockito.when(input.getCarrier()).thenReturn(carrier);
         Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),INTTRA_ALIAS_OWNER)).thenReturn(carrier);
-        Mockito.when(
-                partyLocator.resolveParty(
-                        (new SimpleParty(PartyRole.Requestor,
-                                String.valueOf(requestorId.toString()),
-                                null,
-                                null)),
-                        null)).thenReturn(requestor);
+        Mockito.when(partyLocator.resolveParty(SimpleParty.builder()
+        		.partyRole(PartyRole.Requestor)
+        		.partyId(requestorId.toString())
+        		.build(), null)).thenReturn(requestor);
 
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
@@ -562,7 +580,11 @@ public class BookingServiceTest {
 
         /*Mockito.when(bookingService.getPartyLocator().resolveParty(Mockito.mock(Party.class),bookerId))
                 .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));*/
-        SimpleParty bookerParty = new SimpleParty(PartyRole.Booker, bookerId, bookerId);
+        SimpleParty bookerParty = SimpleParty.builder()
+        		.partyRole(Booker)
+        		.partyId(bookerId)
+        		.partyName(bookerId)
+        		.build();
         Mockito.when(partyLocator.resolveParty(Mockito.any(Party.class),Mockito.eq(INTTRA_ALIAS_OWNER)))
                 .thenReturn(bookerParty);
 
@@ -578,9 +600,21 @@ public class BookingServiceTest {
 
 
 
-        SimpleParty booker  = new SimpleParty(Booker,bookerId,"Booker");
-        SimpleParty carrier  = new SimpleParty(Carrier,carrierId,"carrier");
-        SimpleParty requestor = new SimpleParty(Requestor,requestorId.toString(),"Requestor");
+        SimpleParty booker  = SimpleParty.builder()
+        		.partyRole(Booker)
+        		.partyId(bookerId)
+        		.partyName("Booker")
+        		.build();
+        SimpleParty carrier  = SimpleParty.builder()
+        		.partyRole(Carrier)
+        		.partyId(carrierId)
+        		.partyName("carrier")
+        		.build();
+        SimpleParty requestor = SimpleParty.builder()
+        		.partyRole(Requestor)
+        		.partyId(requestorId.toString())
+        		.partyName("Requestor")
+        		.build();
         Mockito.when(input.getBooker()).thenReturn(booker);
         Mockito.when(input.getCarrier()).thenReturn(carrier);
         List parties = new ArrayList<SimpleParty>(){{
@@ -591,13 +625,10 @@ public class BookingServiceTest {
         Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),INTTRA_ALIAS_OWNER)).thenReturn(carrier);
-        Mockito.when(
-                partyLocator.resolveParty(
-                        (new SimpleParty(PartyRole.Requestor,
-                                String.valueOf(requestorId.toString()),
-                                null,
-                                null)),
-                        null)).thenReturn(requestor);
+        Mockito.when(partyLocator.resolveParty(SimpleParty.builder()
+        		.partyRole(PartyRole.Requestor)
+        		.partyId(requestorId.toString())
+        		.build(), null)).thenReturn(requestor);
 
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
@@ -688,9 +719,21 @@ public class BookingServiceTest {
         Mockito.when(input.getBookingStateValue()).thenReturn(expectedState);
         Mockito.when(actor.getCompanyId()).thenReturn(requestorId);
 
-        SimpleParty booker  = new SimpleParty(Booker,bookerId,"Booker");
-        SimpleParty carrier  = new SimpleParty(Carrier,carrierId,"carrier");
-        SimpleParty requestor = new SimpleParty(Requestor,requestorId.toString(),"Requestor");
+        SimpleParty booker  = SimpleParty.builder()
+        		.partyRole(Booker)
+        		.partyId(bookerId)
+        		.partyName("Booker")
+        		.build();
+        SimpleParty carrier  = SimpleParty.builder()
+        		.partyRole(Carrier)
+        		.partyId(carrierId)
+        		.partyName("carrier")
+        		.build();
+        SimpleParty requestor = SimpleParty.builder()
+        		.partyRole(Requestor)
+        		.partyId(requestorId.toString())
+        		.partyName("Requestor")
+        		.build();
 
         Mockito.when(input.getBooker()).thenReturn(booker);
         Mockito.when(input.getCarrier()).thenReturn(carrier);
@@ -703,13 +746,10 @@ public class BookingServiceTest {
 
         Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
-        Mockito.when(
-                partyLocator.resolveParty(
-                        (new SimpleParty(PartyRole.Requestor,
-                                String.valueOf(requestorId.toString()),
-                                null,
-                                null)),
-                        null)).thenReturn(requestor);
+        Mockito.when(partyLocator.resolveParty(SimpleParty.builder()
+        		.partyRole(PartyRole.Requestor)
+        		.partyId(requestorId.toString())
+        		.build(), null)).thenReturn(requestor);
 
         // emulate the behavior of dynamo by generating an ID and a version number
 

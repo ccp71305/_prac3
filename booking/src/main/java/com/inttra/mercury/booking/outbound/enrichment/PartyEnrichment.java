@@ -67,7 +67,7 @@ public class PartyEnrichment {
         TransactionParty party,
         EnrichedAttributes enrichedAttributes,
         Integer ownerNetworkParticipantId) {
-        Optional<Party> resolvedParty = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, party.getPartyRole());
+        Optional<Party> resolvedParty = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, party.calcPartyRole());
 
         // Commenting the below since IB resolution is not completed -- hemanth
         /*if (!resolvedParty.isPresent()) {
@@ -121,7 +121,7 @@ public class PartyEnrichment {
             if(alias.isPresent()) {
                 return alias.get().getAlias();
             }
-            else if(PartyRole.Carrier.equals(party.getPartyRole())) {
+            else if(PartyRole.Carrier.equals(party.calcPartyRole())) {
                 return participant.get().getScacCode();
             }
         }

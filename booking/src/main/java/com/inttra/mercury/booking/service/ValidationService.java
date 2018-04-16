@@ -107,7 +107,10 @@ public class ValidationService {
     // TODO Remove this once Raghul adds CompanyName to InttraPrincipal.
     Party actorParty =
         partyLocator.resolveParty(
-            new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
+            SimpleParty.builder()
+            .partyRole(PartyRole.Requestor)
+            .partyId(String.valueOf(actor.getCompanyId()))
+            .build(), null);
     actor.setCompanyName(actorParty.getPartyName());
 
     final Set<Party> resolvedParties = this.collectParties(contract);
@@ -151,7 +154,10 @@ public class ValidationService {
     // TODO Remove this once Raghul adds CompanyName to InttraPrincipal.
     Party actorParty =
         partyLocator.resolveParty(
-            new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
+            SimpleParty.builder()
+            .partyRole(PartyRole.Requestor)
+            .partyId(String.valueOf(actor.getCompanyId()))
+            .build(), null);
     actor.setCompanyName(actorParty.getPartyName());
 
     Party resolvedCarrier =
@@ -185,7 +191,7 @@ public class ValidationService {
         contract
             .getParties()
             .stream()
-            .filter(p -> p != null && p.getPartyRole() != Booker)
+            .filter(p -> p != null && p.calcPartyRole() != Booker)
             .map(p -> new PartyRequestParams(p, resolvedBooker.getPartyId()))
             .collect(Collectors.toSet());
     partyRequestParams.addAll(otherPartyRequestParams);
@@ -202,7 +208,7 @@ public class ValidationService {
   }
 
   private Party resolvePartyAndVerify(PartyRequestParams partyRequestParams) {
-    final PartyRole partyRole = partyRequestParams.getParty().getPartyRole();
+    final PartyRole partyRole = partyRequestParams.getParty().calcPartyRole();
     final Party resolvedParty =
         partyLocator.resolveParty(partyRequestParams.getParty(), partyRequestParams.getOwnerInttraCompanyId());
 
@@ -269,13 +275,16 @@ public class ValidationService {
 
     Party actorParty =
             partyLocator.resolveParty(
-                    new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
+                    SimpleParty.builder()
+                    .partyRole(PartyRole.Requestor)
+                    .partyId(String.valueOf(actor.getCompanyId()))
+                    .build(), null);
     actor.setCompanyName(actorParty.getPartyName());
     final Set<Party> resolvedParties = this.collectParties(confirmPendingMessage);
     String carrierPartyId = null;
     String bookerPartyId = null;
-    Optional<Party> resolvedCarrierParty = resolvedParties.stream().filter(p -> p.getPartyRole() == Carrier).findFirst();
-    Optional<Party> resolvedBookerParty = resolvedParties.stream().filter(p -> p.getPartyRole() == Booker).findFirst();
+    Optional<Party> resolvedCarrierParty = resolvedParties.stream().filter(p -> p.calcPartyRole() == Carrier).findFirst();
+    Optional<Party> resolvedBookerParty = resolvedParties.stream().filter(p -> p.calcPartyRole() == Booker).findFirst();
 
     if (resolvedCarrierParty.isPresent()) {
       carrierPartyId = resolvedCarrierParty.get().getPartyId();

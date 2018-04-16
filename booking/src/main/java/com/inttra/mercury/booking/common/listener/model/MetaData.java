@@ -1,33 +1,36 @@
 package com.inttra.mercury.booking.common.listener.model;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.inttra.mercury.booking.util.Json;
-import lombok.Data;
-
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.inttra.mercury.booking.util.Json;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
+@NoArgsConstructor
 public final class MetaData {
     public static final String EXIT_STATUS_SUCCESS = "success";
     public static final String EXIT_STATUS_FAILURE = "failure";
     public static final String EXIT_STATUS_SCHEDULED_FOR_RETRY = "scheduledForRetry";
-    private final String messageId;
-    private final String workflowId;
-    private final String rootWorkflowId;
-    private final String parentWorkflowId;
-    private final String bucket;
-    private final String fileName;
-    private final String component;
-    private final String exitStatus;
+    private String messageId;
+    private String workflowId;
+    private String rootWorkflowId;
+    private String parentWorkflowId;
+    private String bucket;
+    private String fileName;
+    private String component;
+    private String exitStatus;
 
     @JsonFormat(pattern = Json.DEFAULT_DATE_TIME_PATTERN)
-    private final LocalDateTime timestamp;
+    private LocalDateTime timestamp;
     private Map<String, String> projections = new HashMap<>();
 
 
