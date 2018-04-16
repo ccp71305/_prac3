@@ -1,6 +1,5 @@
 package com.inttra.mercury.shipment.resource;
 
-import com.inttra.mercury.shipment.validation.QueryValidator;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.shipment.exception.ShipmentRequestException;
@@ -15,7 +14,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import jersey.repackaged.com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 
 /**
