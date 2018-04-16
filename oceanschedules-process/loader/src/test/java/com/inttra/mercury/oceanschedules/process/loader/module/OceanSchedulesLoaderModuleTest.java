@@ -3,18 +3,23 @@ package com.inttra.mercury.oceanschedules.process.loader.module;
 import com.aliyun.oss.ClientConfiguration;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.inject.ConfigurationException;
-import com.google.inject.CreationException;
+import com.amazonaws.services.sns.AmazonSNS;
+import com.amazonaws.services.sns.AmazonSNSClientBuilder;
+import com.amazonaws.services.sqs.AmazonSQS;
+import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.google.inject.Module;
-import com.google.inject.ProvisionException;
+import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
+import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
+import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
+import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
+import com.inttra.mercury.oceanschedules.process.loader.config.AwsConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
-import mockit.Invocation;
+import com.inttra.mercury.oceanschedules.process.loader.tasks.OceanScheduleLoaderTask;
+import io.dropwizard.setup.Environment;
+import junit.framework.Assert;
+import mockit.Deencapsulation;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
@@ -29,31 +34,44 @@ public class OceanSchedulesLoaderModuleTest {
     OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
 
     @Mocked
-    ElasticSearchConfig elasticSearchConfig;
-
-    @Mocked
-    ClientConfiguration clientConfiguration;
-
-    @Mocked
-    AmazonS3 amazonS3;
+    Environment environment;
 
     @Mocked
     AmazonS3ClientBuilder amazonS3ClientBuilder;
+
+    @Mocked
+    AmazonSQSClientBuilder amazonSQAClientBuilder;
+
+    @Mocked
+    AmazonSNSClientBuilder amazonSNSClientBuilder;
+
+    @Mocked
+    ElasticSearchConfig elasticSearchConfig;
+
+    @Mocked
+    AwsConfig awsConfig;
+
+    @Mocked
+    SQSClient sqsClient;
+
+    @Mocked
+    OceanScheduleLoaderTask processorTask;
 
     /**
      * Test new instance
      */
     @Test
     public void newInstance() throws  Exception {
-        OceanSchedulesLoaderModule oceanSchedulesLoaderModule = new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig);
-        assertNotNull(oceanSchedulesLoaderModule);
+        OceanSchedulesLoaderModule oceanSchedulesLoaderModule = new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig, environment);
+        OceanSchedulesLoaderConfig config = Deencapsulation.getField(oceanSchedulesLoaderModule, "configuration");
+        assertEquals(oceanSchedulesLoaderConfig, config);
     }
 
     /**
      * Test configure method
      */
     @Test
-    public void configure() {
+    public void testConfigure() {
         String esNode = "ES_NODE";
         new MockUp<ElasticSearchConfig>() {
             @Mock
@@ -62,10 +80,29 @@ public class OceanSchedulesLoaderModuleTest {
             }
         };
 
-        final Injector injector =  Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
+        final Injector injector =  Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig, environment));
         OceanSchedulesLoaderConfig config = injector.getBinding(OceanSchedulesLoaderConfig.class).getProvider().get();
-        assertNotNull(config);
         assertEquals(esNode, config.getEsConfig().getEsNode());
 
+    }
+
+    /**
+     * Test SQS listener
+     */
+    @Test
+    public void tnewSqsListener() throws  Exception {
+        String inQueueUrl = "inQueueUrl";
+        new MockUp<AwsConfig>() {
+            @Mock
+            public String getInQueueUrl() {
+                return inQueueUrl;
+            }
+        };
+
+        OceanSchedulesLoaderModule oceanSchedulesLoaderModule = new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig, environment);
+
+        SQSListener sqsListener = oceanSchedulesLoaderModule.sqsListener(sqsClient, processorTask);
+        String expectedQueueUrl = Deencapsulation.getField(sqsListener, "queueUrl");
+        assertEquals(inQueueUrl, expectedQueueUrl);
     }
 }
