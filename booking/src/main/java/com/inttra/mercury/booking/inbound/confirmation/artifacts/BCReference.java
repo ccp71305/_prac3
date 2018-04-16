@@ -5,12 +5,16 @@ import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
+@Builder
+@AllArgsConstructor
 public class BCReference implements TransactionReference {
 
     private String referenceType;

@@ -49,6 +49,8 @@ public class ValidationPlanFactory {
 
 	private com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations confirmPendingCarrierValidations;
 
+	private com.inttra.mercury.booking.inbound.confirmation.validation.ReferencesValidations confirmPendingReferencesValidations;
+
 	@Inject
 	public ValidationPlanFactory(
 			CarrierValidations carrierValidations,
@@ -60,7 +62,8 @@ public class ValidationPlanFactory {
 			OptionalValidations optionalValidations,
 			CarrierRuleDao carrierRuleDao,
 			RequestLegValidations requestLegValidations,
-            com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations confirmPendingCarrierValidations) {
+            com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations confirmPendingCarrierValidations,
+            com.inttra.mercury.booking.inbound.confirmation.validation.ReferencesValidations confirmPendingReferencesValidations) {
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
 		this.partyValidations = partyValidations;
@@ -71,6 +74,7 @@ public class ValidationPlanFactory {
 		this.carrierRuleDao = carrierRuleDao;
 		this.requestLegValidations = requestLegValidations;
 		this.confirmPendingCarrierValidations = confirmPendingCarrierValidations;
+		this.confirmPendingReferencesValidations = confirmPendingReferencesValidations;
 	}
 
     public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -123,10 +127,12 @@ public class ValidationPlanFactory {
         rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
         rules.add(confirmPendingPartyValidations::executeConfirmPendingPartyValidations);
+        rules.add(confirmPendingReferencesValidations::checkReferencesTypeLimit);
 
         if (BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
             rules.add(confirmPendingCarrierValidations::carrierBookingNumberMustExist);
         }
+
         return new ValidationPlan(rules);
     }
 
