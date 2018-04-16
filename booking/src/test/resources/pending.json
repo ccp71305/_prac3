@@ -13,7 +13,6 @@
   "inttraReference": "INTTRAREFERENCE_G5tHXHX",
   "bookingResponseType": "ConditionallyAccepted",
   "carrierReferenceNumber": "CARRIERREFERENCENUMBER_QGQjpmJMj",
-  "shipmentId": "SHIPMENTID_O7gs8xJ8E",
   "siDueDate": {
     "dateValue": "20180126",
     "dateFormat": "CCYYMMDD"
