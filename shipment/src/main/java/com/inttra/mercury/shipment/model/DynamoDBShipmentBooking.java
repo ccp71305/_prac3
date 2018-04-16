@@ -6,7 +6,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
-import java.util.List;
 import static java.util.stream.Collectors.joining;
 import java.util.stream.Stream;
 import javax.validation.constraints.NotNull;
@@ -34,15 +33,15 @@ public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
     @DynamoDBAttribute(attributeName = "Shipment ID")
     private String shipmentId;
 
-    @DynamoDBAttribute(attributeName = "Cargos")
-    private List<BookingCargoModel> cargos;
-
-    @DynamoDBAttribute(attributeName = "Containers")
-    private List<BookingContainerModel> containers;
-
-    @DynamoDBAttribute(attributeName = "Legs")
-    private List<BookingLegModel> legs;
-
+//    @DynamoDBAttribute(attributeName = "Cargos")
+//    @DynamoDBTypeConverted(converter= StringparamsTypeConverter.class)
+//    private List<BookingCargoModel> cargos;
+//
+//    @DynamoDBAttribute(attributeName = "Containers")
+//    private List<BookingContainerModel> containers;
+//
+//    @DynamoDBAttribute(attributeName = "Legs")
+//    private List<BookingLegModel> legs;
     @DynamoDBAttribute(attributeName = "Carrier Name")
     private String CarrierName;
 
@@ -126,30 +125,29 @@ public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
         this.shipmentId = shipmentId;
     }
 
-    public List<BookingCargoModel> getCargos() {
-        return cargos;
-    }
-
-    public void setCargos(List<BookingCargoModel> cargos) {
-        this.cargos = cargos;
-    }
-
-    public List<BookingContainerModel> getContainers() {
-        return containers;
-    }
-
-    public void setContainers(List<BookingContainerModel> containers) {
-        this.containers = containers;
-    }
-
-    public List<BookingLegModel> getLegs() {
-        return legs;
-    }
-
-    public void setLegs(List<BookingLegModel> legs) {
-        this.legs = legs;
-    }
-
+//    public List<BookingCargoModel> getCargos() {
+//        return cargos;
+//    }
+//
+//    public void setCargos(List<BookingCargoModel> cargos) {
+//        this.cargos = cargos;
+//    }
+//
+//    public List<BookingContainerModel> getContainers() {
+//        return containers;
+//    }
+//
+//    public void setContainers(List<BookingContainerModel> containers) {
+//        this.containers = containers;
+//    }
+//
+//    public List<BookingLegModel> getLegs() {
+//        return legs;
+//    }
+//
+//    public void setLegs(List<BookingLegModel> legs) {
+//        this.legs = legs;
+//    }
     public String getCarrierName() {
         return CarrierName;
     }
