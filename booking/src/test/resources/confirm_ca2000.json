@@ -53,7 +53,7 @@
       "identifierType": "UNLOC",
       "identifierValue": "USBOS",
       "locationType": "FirstUSPort",
-      "multipleLocationDates": [{
+      "locationDates": [{
         "dateValue": "200704120800",
         "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedArrivalDate"
@@ -63,7 +63,7 @@
       "identifierType": "UNLOC",
       "identifierValue": "NLRTM",
       "locationType": "PlaceOfLoad",
-      "multipleLocationDates": [{
+      "locationDates": [{
         "dateValue": "20070407",
         "dateFormat": "CCYYMMDD",
         "type": "AMSFilingDueDate"
@@ -407,7 +407,7 @@
       "mode": "RoadTransport",
       "means": "Truck",
       "startLocation": {
-        "multipleLocationDates":
+        "locationDates":
           [{
             "dateValue": "201209160000",
             "dateFormat": "CCYYMMDDHHMM",
@@ -418,7 +418,7 @@
         "locationSystemLiteral": "DAVENTRY"
       },
       "endLocation": {
-        "multipleLocationDates":
+        "locationDates":
           [{
             "dateValue": "201209170000",
             "dateFormat": "CCYYMMDDHHMM",
@@ -443,7 +443,7 @@
       },
       "conveyanceNumber": "016E38",
       "startLocation": {
-        "multipleLocationDates":
+        "locationDates":
           [{
             "dateValue": "201209200700",
             "dateFormat": "CCYYMMDDHHMM",
@@ -454,7 +454,7 @@
         "locationSystemLiteral": "SOUTHAMPTON"
       },
       "endLocation": {
-        "multipleLocationDates":
+        "locationDates":
           [{
             "dateValue": "201211050001",
             "dateFormat": "CCYYMMDDHHMM",
@@ -471,7 +471,7 @@
       "mode": "RoadTransport",
       "means": "Truck",
       "startLocation": {
-        "multipleLocationDates":
+        "locationDates":
           [{
             "dateValue": "201211060000",
             "dateFormat": "CCYYMMDDHHMM",
@@ -482,7 +482,7 @@
         "locationSystemLiteral": "KAOHSIUNG"
       },
       "endLocation": {
-        "multipleLocationDates":
+        "locationDates":
           [{
             "dateValue": "201211070000",
             "dateFormat": "CCYYMMDDHHMM",

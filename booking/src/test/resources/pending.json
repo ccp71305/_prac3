@@ -53,7 +53,7 @@
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_HvbnvTex",
     "locationType": "FirstForeignPortOfAcceptance",
-    "multipleLocationDates": [{
+    "locationDates": [{
       "dateValue": "201801260000",
       "dateFormat": "CCYYMMDDHHMM",
       "type": "EstimatedArrivalDate"
@@ -70,7 +70,7 @@
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_07aZ7",
     "locationType": "FinalPortForAMSDocumentation",
-    "multipleLocationDates": [{
+    "locationDates": [{
       "dateValue": "20180126",
       "dateFormat": "CCYYMMDD",
       "type": "EstimatedArrivalDate"
@@ -188,7 +188,7 @@
     },
     "conveyanceNumber": "CONVEYANCENUMBER_Byd9hX",
     "startLocation": {
-      "multipleLocationDates": [{
+      "locationDates": [{
         "dateValue": "20180126",
         "dateFormat": "CCYYMMDD",
         "type": "EstimatedDepartureDate"
@@ -206,7 +206,7 @@
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_5ZhsR9"
     },
     "endLocation": {
-      "multipleLocationDates": [{
+      "locationDates": [{
         "dateValue": "20180126000000",
         "dateFormat": "CCYYMMDDHHMMSS",
         "type": "EstimatedArrivalDate"
@@ -238,7 +238,7 @@
     },
     "conveyanceNumber": "CONVEYANCENUMBER_Uzvsm2",
     "startLocation": {
-      "multipleLocationDates": [{
+      "locationDates": [{
         "dateValue": "20180126000000",
         "dateFormat": "CCYYMMDDHHMMSS",
         "type": "EstimatedDepartureDate"
@@ -256,7 +256,7 @@
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_h5pyoDU0"
     },
     "endLocation": {
-      "multipleLocationDates": [{
+      "locationDates": [{
         "dateValue": "201801260000",
         "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedArrivalDate"

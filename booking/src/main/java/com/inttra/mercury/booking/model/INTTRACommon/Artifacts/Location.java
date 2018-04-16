@@ -42,7 +42,7 @@ public class Location {
 
     private LocationDate locationDate;
 
-    private List<LocationDate> multipleLocationDates;
+    private List<LocationDate> locationDates;
 
     private LocationIdentifierType identifierType;
 

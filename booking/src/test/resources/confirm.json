@@ -52,7 +52,7 @@
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_HvbnvTex",
     "locationType": "FirstForeignPortOfAcceptance",
-    "multipleLocationDates": [{
+    "locationDates": [{
       "dateValue": "201801260000",
       "dateFormat": "CCYYMMDDHHMM",
       "type": "EstimatedArrivalDate"
@@ -69,7 +69,7 @@
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_07aZ7",
     "locationType": "FinalPortForAMSDocumentation",
-    "multipleLocationDates": [{
+    "locationDates": [{
       "dateValue": "20180126",
       "dateFormat": "CCYYMMDD",
       "type": "EstimatedArrivalDate"
