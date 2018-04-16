@@ -63,7 +63,7 @@
       "identifierType": "UNLOC",
       "identifierValue": "NLRTM",
       "locationType": "PlaceOfLoad",
-      "locationDate": [{
+      "multipleLocationDates": [{
         "dateValue": "20070407",
         "dateFormat": "CCYYMMDD",
         "type": "AMSFilingDueDate"
