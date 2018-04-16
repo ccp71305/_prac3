@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -29,7 +30,7 @@ public class HeaderLocationValidations {
 	static final String ERROR_215023 = "215023";
 	private static final MessageSupport messages = new MessageSupport("LocationValidations");
 
-    public List<ValidationError> executeHeaderLocationRules(Contract contract, ValidationContext context) {
+    public List<ValidationError> executeHeaderLocationRules(BookingRequestContract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
 
         //To do - Other International languages
