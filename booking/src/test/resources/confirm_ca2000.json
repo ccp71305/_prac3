@@ -53,21 +53,21 @@
       "identifierType": "UNLOC",
       "identifierValue": "USBOS",
       "locationType": "FirstUSPort",
-      "locationDate": {
+      "multipleLocationDates": [{
         "dateValue": "200704120800",
         "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedArrivalDate"
-      }
+      }]
     },
     {
       "identifierType": "UNLOC",
       "identifierValue": "NLRTM",
       "locationType": "PlaceOfLoad",
-      "locationDate": {
+      "locationDate": [{
         "dateValue": "20070407",
         "dateFormat": "CCYYMMDD",
         "type": "AMSFilingDueDate"
-      }
+      }]
     }
   ],
   "references": [
@@ -407,23 +407,23 @@
       "mode": "RoadTransport",
       "means": "Truck",
       "startLocation": {
-        "locationDate":
-          {
+        "multipleLocationDates":
+          [{
             "dateValue": "201209160000",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedDepartureDate"
-          },
+          }],
         "identifierType": "UNLOC",
         "identifierValue": "GBDVY",
         "locationSystemLiteral": "DAVENTRY"
       },
       "endLocation": {
-        "locationDate":
-          {
+        "multipleLocationDates":
+          [{
             "dateValue": "201209170000",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedArrivalDate"
-          },
+          }],
         "identifierType": "UNLOC",
         "identifierValue": "GBSOU",
         "locationSystemLiteral": "SOUTHAMPTON"
@@ -443,23 +443,23 @@
       },
       "conveyanceNumber": "016E38",
       "startLocation": {
-        "locationDate":
-          {
+        "multipleLocationDates":
+          [{
             "dateValue": "201209200700",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedDepartureDate"
-          },
+          }],
         "identifierType": "UNLOC",
         "identifierValue": "GBSOU",
         "locationSystemLiteral": "SOUTHAMPTON"
       },
       "endLocation": {
-        "locationDate":
-          {
+        "multipleLocationDates":
+          [{
             "dateValue": "201211050001",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedArrivalDate"
-          },
+          }],
         "identifierType": "UNLOC",
         "identifierValue": "TWKHH",
         "locationSystemLiteral": "KAOHSIUNG"
@@ -471,23 +471,23 @@
       "mode": "RoadTransport",
       "means": "Truck",
       "startLocation": {
-        "locationDate":
-          {
+        "multipleLocationDates":
+          [{
             "dateValue": "201211060000",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedDepartureDate"
-          },
+          }],
         "identifierType": "UNLOC",
         "identifierValue": "TWKHH",
         "locationSystemLiteral": "KAOHSIUNG"
       },
       "endLocation": {
-        "locationDate":
-          {
+        "multipleLocationDates":
+          [{
             "dateValue": "201211070000",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedArrivalDate"
-          },
+          }],
         "identifierType": "UNLOC",
         "identifierValue": "TWTYN",
         "locationSystemLiteral": "TAOYUAN"

@@ -53,11 +53,11 @@
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_HvbnvTex",
     "locationType": "FirstForeignPortOfAcceptance",
-    "locationDate": {
+    "multipleLocationDates": [{
       "dateValue": "201801260000",
       "dateFormat": "CCYYMMDDHHMM",
       "type": "EstimatedArrivalDate"
-    }
+    }]
   }, {
     "identifierType": "UNLOC",
     "identifierValue": "ADPAS",
@@ -70,11 +70,11 @@
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_07aZ7",
     "locationType": "FinalPortForAMSDocumentation",
-    "locationDate": {
+    "multipleLocationDates": [{
       "dateValue": "20180126",
       "dateFormat": "CCYYMMDD",
       "type": "EstimatedArrivalDate"
-    }
+    }]
   }
   ],
   "acknowledgedCharges": [{
@@ -188,11 +188,11 @@
     },
     "conveyanceNumber": "CONVEYANCENUMBER_Byd9hX",
     "startLocation": {
-      "locationDate": {
+      "multipleLocationDates": [{
         "dateValue": "20180126",
         "dateFormat": "CCYYMMDD",
         "type": "EstimatedDepartureDate"
-      },
+      }],
       "identifierType": "UNLOC",
       "identifierValue": "IDENTIFIERVALUE_SaKY3WH5W",
       "locationType": "PlaceOfLoad",
@@ -206,11 +206,11 @@
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_5ZhsR9"
     },
     "endLocation": {
-      "locationDate": {
+      "multipleLocationDates": [{
         "dateValue": "20180126000000",
         "dateFormat": "CCYYMMDDHHMMSS",
         "type": "EstimatedArrivalDate"
-      },
+      }],
       "identifierType": "UNLOC",
       "identifierValue": "IDENTIFIERVALUE_K1nAmd",
       "locationType": "PlaceOfDischarge",
@@ -238,11 +238,11 @@
     },
     "conveyanceNumber": "CONVEYANCENUMBER_Uzvsm2",
     "startLocation": {
-      "locationDate": {
+      "multipleLocationDates": [{
         "dateValue": "20180126000000",
         "dateFormat": "CCYYMMDDHHMMSS",
         "type": "EstimatedDepartureDate"
-      },
+      }],
       "identifierType": "PartnerAlias",
       "identifierValue": "IDENTIFIERVALUE_1xQbO0y09",
       "locationType": "PlaceOfLoad",
@@ -256,11 +256,11 @@
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_h5pyoDU0"
     },
     "endLocation": {
-      "locationDate": {
+      "multipleLocationDates": [{
         "dateValue": "201801260000",
         "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedArrivalDate"
-      },
+      }],
       "identifierType": "PartnerAlias",
       "identifierValue": "IDENTIFIERVALUE_3fVcpRn",
       "locationType": "PlaceOfDischarge",
