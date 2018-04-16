@@ -265,6 +265,10 @@
 	"containerTypes" : {
 	    "type" : "keyword"
 	},
+	"carrierScac" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
 	"simple" : {
 	    "type" : "text"
  	}	

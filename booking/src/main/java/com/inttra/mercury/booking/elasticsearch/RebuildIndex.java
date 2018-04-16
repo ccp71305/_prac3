@@ -55,7 +55,7 @@ public class RebuildIndex extends ConfiguredCommand<BookingConfig> {
     		}
     		else {
     			Booking booking = new Booking(details);
-    			indexer.index(booking);
+    			indexer.index(booking, null); // XXX
     			details.clear();
     			count++;
     		}
@@ -63,7 +63,7 @@ public class RebuildIndex extends ConfiguredCommand<BookingConfig> {
     	
     	if (!details.isEmpty()) {
 			Booking booking = new Booking(details);
-			indexer.index(booking);
+			indexer.index(booking, null);
 			details.clear();
 			count++;
     	}

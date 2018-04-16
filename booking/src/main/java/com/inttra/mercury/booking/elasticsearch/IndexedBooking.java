@@ -9,9 +9,12 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.FlexibleLocalDateTimeDeserializer;
+import com.inttra.mercury.booking.validation.ValidationContext;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -108,8 +111,10 @@ public class IndexedBooking implements Record {
 	private LocalDateTime fullContainerDropoffLocationCutoffDate;
 	
 	private List<String> containerTypes;
+	
+	private String carrierScac;
 
-	public IndexedBooking(Booking booking) {
+	public IndexedBooking(Booking booking, ValidationContext context) {
 
 		expiresOn = booking.getExpiresOn();
 		companyIds = booking.calcAllParties().stream().map(x -> x.getPartyId()).collect(Collectors.toList());
@@ -158,7 +163,9 @@ public class IndexedBooking implements Record {
 		fullContainerDropoffLocation = booking.calcFullContainerDropoffLocation(); // 39
 		numContainers = booking.calcNumContainers(); // 40
 		fullContainerDropoffLocationCutoffDate = toLocalDateTime(booking.calcFullContainerDropoffLocationCutoffDate()); // 41
-		containerTypes = booking.calcContainerTypes();
+		containerTypes = booking.calcContainerTypes(); // 42
+		Party resolvedCarrier = context.getResolvedParties().get(PartyRole.Carrier);
+		carrierScac = resolvedCarrier != null ? resolvedCarrier.getPartyScac() : null; // 43
 	}
 	
 	@Override

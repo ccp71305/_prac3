@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.elasticsearch;
 
+import java.io.IOException;
+
 import javax.inject.Inject;
 
 import org.eclipse.jetty.io.RuntimeIOException;
@@ -7,12 +9,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.JsonSupport;
 
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Index;
-
-import java.io.IOException;
 
 public class Indexer {
 
@@ -25,9 +26,9 @@ public class Indexer {
 		this.jestClient = jestClient;
 	}
 	
-	public IndexedBooking index(Booking booking) {
+	public IndexedBooking index(Booking booking, ValidationContext context) {
 		
-		IndexedBooking indexedBooking = new IndexedBooking(booking);
+		IndexedBooking indexedBooking = new IndexedBooking(booking, context);
 
 		String json = JsonSupport.toJson(indexedBooking);
 
