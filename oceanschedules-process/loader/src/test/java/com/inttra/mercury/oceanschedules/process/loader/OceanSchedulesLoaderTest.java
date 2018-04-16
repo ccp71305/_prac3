@@ -9,9 +9,14 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.google.inject.ProvisionException;
+import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
+import com.inttra.mercury.oceanschedules.process.common.listener.support.ListenerManager;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.module.OceanSchedulesLoaderModule;
 import com.inttra.mercury.oceanschedules.process.loader.tasks.StagedPortPairProcessor;
+import io.dropwizard.setup.Environment;
+import mockit.Deencapsulation;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
@@ -26,16 +31,92 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.Arrays;
 
+import static org.junit.Assert.assertEquals;
+
 public class OceanSchedulesLoaderTest {
-    @Mocked OceanSchedulesLoaderModule oceanSchedulesLoaderModule;
-    @Mocked Guice guice;
-    @Mocked Injector injector;
-    @Mocked OceanSchedulesLoaderConfig config;
+    @Mocked
+    OceanSchedulesLoaderModule oceanSchedulesLoaderModule;
+
+    @Mocked
+    OceanSchedulesLoaderConfig config;
+
+    /**
+     * Test valid newServer
+     */
+    @Test
+    public void newServerMothod(@Mocked InttraServer<OceanSchedulesLoaderConfig> server) throws Exception {
+        new MockUp<InttraServer>() {
+            @Mock
+            InttraServer build() {
+                return server;
+            }
+        };
+        InttraServer<OceanSchedulesLoaderConfig> inttraServer =
+                Deencapsulation.invoke(OceanSchedulesLoader.class,
+                        "newServer");
+
+        assertEquals(server, inttraServer);
+    }
+
+
+    /**
+     * Test failure for startListener
+     */
+    @Test
+    public void failedStartListenerMethod(@Mocked OceanSchedulesLoaderConfig config,
+                                          @Mocked Environment environment,
+                                          @Mocked Injector injector) throws Exception {
+        String failure = "This failed";
+        new MockUp<ListenerManager>() {
+            @Mock
+            public void start() throws Exception {
+                throw new Exception(failure);
+            }
+        };
+        try {
+            Deencapsulation.invoke(OceanSchedulesLoader.class,
+                    "startListener",
+                    config, environment, injector);
+        } catch (Exception e) {
+            assertEquals(failure, e.getMessage());
+        }
+    }
+
+    /**
+     * Test valid startListener
+     */
+    @Test
+    public void passedStartListenerMethod(@Mocked OceanSchedulesLoaderConfig config,
+                                          @Mocked Environment environment,
+                                          @Mocked Listener listener) throws Exception {
+        Injector injector = new MockUp<Injector>() {
+            @Mock
+            public <T> T getInstance(Class<T> type) throws ConfigurationException, ProvisionException {
+                return (T)listener;
+            }
+        }.getMockInstance();
+
+        new MockUp<ListenerManager>() {
+            @Mock
+            public void $init(Listener sqsListener) {
+                assertEquals(listener, sqsListener);
+            }
+            @Mock
+            public void start() throws Exception {
+                return;
+            }
+        };
+
+        Deencapsulation.invoke(OceanSchedulesLoader.class,
+                "startListener",
+                config, environment, injector);
+
+    }
 
     /**
      * Test null array
      */
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = NoClassDefFoundError.class)
     public void nullInput() throws Exception {
         OceanSchedulesLoader.main(null);
     }
@@ -43,7 +124,7 @@ public class OceanSchedulesLoaderTest {
     /**
      * Test empty array
      */
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = NoClassDefFoundError.class)
     public void emptyInput()  throws Exception {
         OceanSchedulesLoader.main(new String[] {});
     }
@@ -51,7 +132,7 @@ public class OceanSchedulesLoaderTest {
     /**
      * Test empty argument
      */
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = NoClassDefFoundError.class)
     public void emptyInputArgument()  throws Exception {
         OceanSchedulesLoader.main(new String[] {""});
     }
@@ -59,280 +140,50 @@ public class OceanSchedulesLoaderTest {
     /**
      * Test null argument
      */
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = NoClassDefFoundError.class)
     public void  nullInputArgument()  throws Exception {
         OceanSchedulesLoader.main(new String[] {null});
     }
 
-    /**
-     * Test too many arguments
-     */
-    @Test(expected = IllegalArgumentException.class)
-    public void  tooManyArguments()  throws Exception {
-        OceanSchedulesLoader.main(new String[] {"a","b"});
-    }
-
-    /**
-     * Test missing config file
-     */
-    @Test(expected = FileNotFoundException.class)
-    public void missingFile() throws Exception {
-        new MockUp<Files>() {
-            @Mock
-            boolean exists(Path path,LinkOption... options) {
-                return false;
-            }
-        };
-        OceanSchedulesLoader.main(new String[] {"arg1"});
-    }
-
-    /**
-     * Test read file error
-     */
-    @Test(expected = IOException.class)
-    public void fileReadError() throws Exception {
-        new MockUp<Files>() {
-            @Mock
-            boolean exists(Path path,LinkOption... options) {
-                return true;
-            }
-        };
-
-        new MockUp<ObjectMapper>() {
-            @Mock
-            <T> T readValue(File src, Class<T> valueType)
-                    throws IOException,
-                    JsonParseException,
-                    JsonMappingException {
-                throw new IOException("Mock file read error");
-            }
-        };
-        OceanSchedulesLoader.main(new String[] {"arg1"});
-    }
-
-    /**
-     * Test file parsing error
-     */
-    @Test(expected = JsonParseException.class)
-    public void fileParsingError() throws Exception {
-
-        new MockUp<Files>() {
-            @Mock
-            boolean exists(Path path,LinkOption... options) {
-                return true;
-            }
-        };
-
-        new MockUp<ObjectMapper>() {
-            @Mock
-            <T> T readValue(File src, Class<T> valueType)
-                    throws IOException,
-                    JsonParseException,
-                    JsonMappingException {
-                throw new JsonParseException("Mocked parse failure",null);
-            }
-        };
-
-        OceanSchedulesLoader.main(new String[] {"arg1"});
-    }
-
-    /**
-     * Test object mapping error
-     */
-    @Test(expected = JsonMappingException.class)
-    public void objectMappingError() throws Exception {
-        new MockUp<Files>() {
-            @Mock
-            boolean exists(Path path,LinkOption... options) {
-                return true;
-            }
-        };
-
-        new MockUp<ObjectMapper>() {
-            @Mock
-            <T> T readValue(File src, Class<T> valueType)
-                    throws IOException,
-                    JsonParseException,
-                    JsonMappingException {
-                throw new JsonMappingException("Mocked mapping failure");
-            }
-        };
-
-        OceanSchedulesLoader.main(new String[] {"arg1"});
-    }
-
-    /**
-     * Test failed startStageProcessor ConfigurationException
-     */
-    @Test(expected = ConfigurationException.class)
-    public void failedStartStageProcessorConfigurationException() throws Exception {
-        Injector injector = new MockUp<Injector>() {
-            @Mock
-            public <T> T getInstance(Class<T> type) throws ConfigurationException, ProvisionException {
-                throw new ConfigurationException(Arrays.asList(new Message("mocked error")));
-            }
-        }.getMockInstance();
-
-        new MockUp<Guice>() {
-            @Mock
-            Injector createInjector(Module... modules) throws CreationException {
-                return injector;
-            }
-        };
-
-        new MockUp<Files>() {
-            @Mock
-            boolean exists(Path path,LinkOption... options) {
-                return true;
-            }
-        };
-
-        new MockUp<ObjectMapper>() {
-            @Mock
-            public <T> T readValue(File src,
-                                   Class<T> valueType)
-                    throws IOException,
-                    JsonParseException,
-                    JsonMappingException {
-                return (T)config;
-            }
-        };
-
-        OceanSchedulesLoader.main(new String[] {"arg1"});
-    }
-
-    /**
-     * Test failed start processes
-     */
-    @Test(expected = Exception.class)
-    public void failedStartStageProcessor() throws Exception {
-        StagedPortPairProcessor processor = new MockUp<StagedPortPairProcessor>() {
-            @Mock
-            public void start () throws Exception {
-                throw new Exception("Mocked Exception");
-            }
-        }.getMockInstance();
-
-        Injector injector = new MockUp<Injector>() {
-            @Mock
-            public <T> T getInstance(Class<T> type) throws ConfigurationException, ProvisionException {
-                return (T)processor;
-            }
-        }.getMockInstance();
-
-        new MockUp<Guice>() {
-            @Mock
-            Injector createInjector(Module... modules) throws CreationException {
-                return injector;
-            }
-        };
-
-        new MockUp<OceanSchedulesLoader>() {
-            @Mock
-            private OceanSchedulesLoaderConfig loadConfigFile(String configPath) throws IOException {
-                return config;
-            }
-        };
-
-        OceanSchedulesLoader.main(new String[] {"arg1"});
-
-    }
 
     /**
      * Test valid input
      */
     @Test
-    public void validMain() throws Exception {
-        new MockUp<Files>() {
+    public void validMain(@Mocked InttraServer<OceanSchedulesLoaderConfig> server,
+                          @Mocked OceanSchedulesLoaderConfig config,
+                          @Mocked Environment environment,
+                          @Mocked Listener listener) throws Exception {
+        String[] expectedArgs = new String[] {"arg1"};
+        new MockUp<InttraServer>() {
             @Mock
-            boolean exists(Path path,LinkOption... options) {
-                return true;
+            InttraServer build() {
+                return server;
             }
-        };
-
-        new MockUp<ObjectMapper>() {
-            @Mock
-            public <T> T readValue(File src,
-                                   Class<T> valueType)
-                    throws IOException,
-                    JsonParseException,
-                    JsonMappingException {
-                return (T)config;
-            }
-        };
-
-        StagedPortPairProcessor processor = new MockUp<StagedPortPairProcessor>() {
-            @Mock
-            public void start () throws IOException {
+            void run(String[] args) {
+                assertEquals(expectedArgs, args);
                 return;
             }
-        }.getMockInstance();
-
-        Injector injector = new MockUp<Injector>() {
+        };
+        new MockUp<Injector>() {
             @Mock
             public <T> T getInstance(Class<T> type) throws ConfigurationException, ProvisionException {
-                return (T)processor;
+                return (T)listener;
             }
         }.getMockInstance();
 
-        new MockUp<Guice>() {
+        new MockUp<ListenerManager>() {
             @Mock
-            Injector createInjector(Module... modules) throws CreationException {
-                return injector;
+            public void $init(Listener sqsListener) {
+                assertEquals(listener, sqsListener);
             }
-        };
-
-        OceanSchedulesLoader.main(new String[] {"arg1"});
-
-    }
-
-    /**
-     * Test new class
-     */
-    @Test
-    public void newClass() throws Exception {
-        new MockUp<Files>() {
             @Mock
-            boolean exists(Path path,LinkOption... options) {
-                return true;
-            }
-        };
-
-        new MockUp<ObjectMapper>() {
-            @Mock
-            public <T> T readValue(File src,
-                                   Class<T> valueType)
-                    throws IOException,
-                    JsonParseException,
-                    JsonMappingException {
-                return (T)config;
-            }
-        };
-
-        StagedPortPairProcessor processor = new MockUp<StagedPortPairProcessor>() {
-            @Mock
-            public void start () throws IOException {
+            public void start() throws Exception {
                 return;
             }
-        }.getMockInstance();
-
-        Injector injector = new MockUp<Injector>() {
-            @Mock
-            public <T> T getInstance(Class<T> type) throws ConfigurationException, ProvisionException {
-                return (T)processor;
-            }
-        }.getMockInstance();
-
-        new MockUp<Guice>() {
-            @Mock
-            Injector createInjector(Module... modules) throws CreationException {
-                return injector;
-            }
         };
+        OceanSchedulesLoader.main(expectedArgs);
 
-        OceanSchedulesLoader osl = new OceanSchedulesLoader();
-
-        osl.main(new String[] {"arg1"});
     }
 
 }

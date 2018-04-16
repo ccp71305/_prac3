@@ -5,6 +5,8 @@ import com.amazonaws.SdkClientException;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.model.PutObjectResult;
+import com.amazonaws.services.sns.AmazonSNSClientBuilder;
+import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
@@ -13,6 +15,7 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.loader.module.OceanSchedulesLoaderModule;
+import io.dropwizard.setup.Environment;
 import mockit.Deencapsulation;
 import mockit.Mock;
 import mockit.MockUp;
@@ -86,7 +89,10 @@ public class StagedPortPairProcessorTest {
     public void testNewInstanceWithInjection(
             @Mocked ClientConfiguration clientConfiguration,
             @Mocked AmazonS3 amazonS3,
-            @Mocked AmazonS3ClientBuilder amazonS3ClientBuilder
+            @Mocked AmazonS3ClientBuilder amazonS3ClientBuilder,
+            @Mocked AmazonSQSClientBuilder amazonSQSClientBuilder,
+            @Mocked AmazonSNSClientBuilder amazonSNSClientBuilder,
+            @Mocked Environment environment
     ) throws Exception{
         new MockUp<StagedPortPairProcessor>() {
             @Mock
@@ -95,7 +101,7 @@ public class StagedPortPairProcessorTest {
             }
         };
 
-        final Injector injector = Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
+        final Injector injector = Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig, environment));
         StagedPortPairProcessor stagedPortPairProcessor = injector.getInstance(StagedPortPairProcessor.class);
         try {
             stagedPortPairProcessor.start();

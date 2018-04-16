@@ -5,9 +5,13 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.common.base.Strings;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
+import com.inttra.mercury.oceanschedules.process.common.listener.support.ListenerManager;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.module.OceanSchedulesLoaderModule;
 import com.inttra.mercury.oceanschedules.process.loader.tasks.StagedPortPairProcessor;
+import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
@@ -17,49 +21,39 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 
 /**
- * This application will perform the following tasks:
- * 1. Copy current port pairs to previous port pairs
- * 2. Process staged port pairs to current port pairs
- * 3. Calculate changes between current data previous day
+ * This application will listen to an SQS listener for inbond messages
+ * A message represents a carrier to be processes.
+ * When a message is read off of the SQS the following tasks will be performed
+ * 1. Process staged port-pairs
+ * 2. Save current port pair
+ * 3. Create and save delta port pairs
  * 4. Generate transshipments
- * 5. Upload final results to ElasticSearch
+ * 5. Update port pairs with transshipments to Elaticsearch
  */
 @Slf4j
 public class OceanSchedulesLoader {
 
-    private static OceanSchedulesLoaderConfig loadConfigFile(String configPath) throws IOException {
-        if (Files.exists(Paths.get(configPath))) {
-            final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-            return mapper.readValue(new File(configPath), OceanSchedulesLoaderConfig.class);
-        } else {
-            throw new FileNotFoundException("Could not find file :" + configPath);
-        }
+    private static InttraServer<OceanSchedulesLoaderConfig> newServer() {
+        return InttraServer.<OceanSchedulesLoaderConfig>builder()
+                .moduleGenerator(OceanSchedulesLoaderModule::new)
+                .configurationClass(OceanSchedulesLoaderConfig.class) // App Config
+                .build();
     }
 
-    public static void main(final String[] args) throws Exception{
-        try {
-            if (args == null || args.length == 0 || Strings.isNullOrEmpty(args[0])) {
-                throw new IllegalArgumentException("Missing input. Must provide configuration file");
-            }
-            if (args.length > 1) {
-                throw new IllegalArgumentException("Expected only one input, for configuration file");
-            }
+    private static void startListener(OceanSchedulesLoaderConfig config, Environment env, Injector injector)
+            throws Exception {
+        final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class));
+        env.lifecycle().manage(listenerManager);
 
-            OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig = loadConfigFile(args[0]);
-            final Injector injector = Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
-            startStageProcessor(injector);
+        listenerManager.start();
 
-            log.info("PROCESS COMPLETED SUCCESSFULLY");
-
-        } catch (Exception e) {
-            log.error("PROCESS FAILED", e);
-            throw e;
-        }
     }
 
-    private static void startStageProcessor(final Injector injector) throws Exception {
-        StagedPortPairProcessor processor = injector.getInstance(StagedPortPairProcessor.class);
-        processor.start();
+    public static void main(final String[] args) throws Exception {
+        InttraServer<OceanSchedulesLoaderConfig> server = newServer();
+        server.run(args);
+
+        startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
     }
 
 }
