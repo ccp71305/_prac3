@@ -223,6 +223,7 @@ public class ConfirmPendingMessage implements Contract {
     }
 
     @Override
+    @DynamoDBIgnore
     @JsonIgnore
     public String getShipmentId() {
         throw new UnsupportedOperationException("ShipmentId is not available in ConfirmPending Message");
