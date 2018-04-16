@@ -51,7 +51,7 @@ public class PartyLocator {
   }
 
   // if party inttra company id is present, validate if the id is valid inttra company id or not
-  private Party resolveInttraCompanyId(PartyRole partyRole, String inttraCompanyId) {
+  public Party resolveInttraCompanyId(PartyRole partyRole, String inttraCompanyId) {
     final Optional<NetworkParticipant> networkParticipantOptional = networkParticipantService.getByInttraCompanyId(inttraCompanyId);
     return networkParticipantOptional
         .map(networkParticipant ->
