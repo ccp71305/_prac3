@@ -39,7 +39,7 @@ public class SimpleEmailSender {
             body.withText(new Content().withData(content.getContentText()));
         }
         SendEmailRequest request = new SendEmailRequest()
-                .withSource(content.getSource())
+            .withSource(content.getSource())
             .withDestination(new Destination()
                 .withToAddresses(new String[]{toAddress(content.getToEmail(), content.getToName())}))
             .withMessage(new Message()
