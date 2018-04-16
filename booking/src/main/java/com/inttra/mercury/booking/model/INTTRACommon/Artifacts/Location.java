@@ -8,6 +8,8 @@ import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.validation.ValidationContext;
+
+import java.util.List;
 import java.util.Optional;
 import javax.validation.Valid;
 import javax.validation.constraints.Size;
@@ -39,6 +41,8 @@ public class Location {
     private LocationType locationType;
 
     private LocationDate locationDate;
+
+    private List<LocationDate> locationDates;
 
     private LocationIdentifierType identifierType;
 
