@@ -1,40 +1,36 @@
 package com.inttra.mercury.booking.service;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
-import com.inttra.mercury.booking.validation.BookerValidations;
-import org.apache.commons.lang3.StringUtils;
-
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
-
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
-
+import org.apache.commons.lang3.StringUtils;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
@@ -72,22 +68,35 @@ public class ValidationService {
     this.validationPlanFactory = validationPlanFactory;
   }
 
-  // TODO break this up so there isn't one path for all request types.
-  public ValidationContext validate(InttraPrincipal actor, Contract contract, Channel channel) {
-    log.debug("Validating the booking contract from companyId {}", actor.getCompanyId());
-    ValidationContext context = buildValidationContext(actor, contract, channel);
 
-    ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
-    plan.execute(contract, context);
+  public ValidationContext validate(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel) {
+    log.debug("Validating the booking CancelMessage contract from companyId {}", actor.getCompanyId());
+
+    ValidationContext context = buildValidationContext(actor, cancelMessage, channel);
+    ValidationPlan<CancelMessage> plan = validationPlanFactory.newValidationPlan(cancelMessage, context);
+    plan.execute(cancelMessage, context);
 
     if (!context.hasValidationError()) {
-      bookingAuthorizer.checkAccess(context, contract);
+      bookingAuthorizer.checkAccess(context, cancelMessage);
     }
     return context;
   }
 
-  public ValidationContext buildValidationContext(
-      final InttraPrincipal actor, final Contract contract, final Channel channel) {
+    public ValidationContext validate(InttraPrincipal actor, BookingRequestContract bookingRequestContract, Channel channel) {
+        log.debug("Validating the booking Request contract from companyId {}", actor.getCompanyId());
+
+        ValidationContext context = buildValidationContext(actor, bookingRequestContract, channel);
+        ValidationPlan<BookingRequestContract> plan = validationPlanFactory.newValidationPlan(bookingRequestContract, context);
+        plan.execute(bookingRequestContract, context);
+
+        if (!context.hasValidationError()) {
+            bookingAuthorizer.checkAccess(context, bookingRequestContract);
+        }
+        return context;
+    }
+
+  public ValidationContext buildValidationContext (final InttraPrincipal actor,
+                                                   final Contract contract, final Channel channel) {
     // Party P would like to take action A on booking B with input I
     final BookingState action = contract.getBookingStateValue();
     if (action == null) {
@@ -114,9 +123,10 @@ public class ValidationService {
   //separated validate method for decline
   public ValidationContext validate(
       InttraPrincipal actor, DeclineMessage declineMessage, Channel channel) {
-    ValidationContext context = buildDeclineValidationContext(actor, declineMessage, channel);
+      log.debug("Validating the booking Decline message contract from companyId {}", actor.getCompanyId());
 
-    ValidationPlan plan = validationPlanFactory.declineValidationPlan(declineMessage, context);
+    ValidationContext context = buildDeclineValidationContext(actor, declineMessage, channel);
+    ValidationPlan<DeclineMessage> plan = validationPlanFactory.newValidationPlan(declineMessage, context);
     plan.execute(declineMessage, context);
 
     if (!context.hasValidationError()) {
@@ -236,32 +246,32 @@ public class ValidationService {
   }
 
   // Pending Confirm Validate and Build context
-  public ValidationContext validate(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
+  public ValidationContext validate(InttraPrincipal actor, ConfirmPendingMessage confirmPendingMessage, Channel channel) {
     log.debug("Validating the booking pending or confirm from companyId {}", actor.getCompanyId());
-    ValidationContext context = buildValidationContext(actor, contract, channel);
+    ValidationContext context = buildValidationContext(actor, confirmPendingMessage, channel);
 
-    ValidationPlan plan = validationPlanFactory.newValidationPlan(contract, context);
-    plan.execute(contract, context);
+    ValidationPlan<ConfirmPendingMessage> plan = validationPlanFactory.newValidationPlan(confirmPendingMessage, context);
+    plan.execute(confirmPendingMessage, context);
 
     if (!context.hasValidationError()) {
-      bookingAuthorizer.checkAccess(context, contract);
+      bookingAuthorizer.checkAccess(context, confirmPendingMessage);
     }
     return context;
   }
 
-  public ValidationContext buildValidationContext(final InttraPrincipal actor, final ConfirmPendingMessage contract, final Channel channel) {
+  public ValidationContext buildValidationContext(final InttraPrincipal actor, final ConfirmPendingMessage confirmPendingMessage, final Channel channel) {
     // Party P would like to take action A on booking B with input I
-    final BookingState action = contract.getBookingStateValue();
+    final BookingState action = confirmPendingMessage.getBookingStateValue();
     if (action == null) {
       throw new IllegalArgumentException(
-              String.format("Can't determine action for contract %s", contract));
+              String.format("Can't determine action for contract %s", confirmPendingMessage));
     }
 
     Party actorParty =
             partyLocator.resolveParty(
                     new SimpleParty(PartyRole.Requestor, String.valueOf(actor.getCompanyId()), null), null);
     actor.setCompanyName(actorParty.getPartyName());
-    final Set<Party> resolvedParties = this.collectParties(contract);
+    final Set<Party> resolvedParties = this.collectParties(confirmPendingMessage);
     String carrierPartyId = null;
     String bookerPartyId = null;
     Optional<Party> resolvedCarrierParty = resolvedParties.stream().filter(p -> p.getPartyRole() == Carrier).findFirst();
@@ -274,9 +284,9 @@ public class ValidationService {
       bookerPartyId = resolvedBookerParty.get().getPartyId();
     }
     final List<LocationAdditionalInfo> locationAdditionalInfos =
-            this.locationEnrichment.enrichTransactionLocation(contract,carrierPartyId);
+            this.locationEnrichment.enrichTransactionLocation(confirmPendingMessage,carrierPartyId);
     final Booking booking =
-            bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
+            bookingLocator.getBooking(carrierPartyId, bookerPartyId, confirmPendingMessage);
 
     return new ValidationContext(
             actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);

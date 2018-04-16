@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -29,7 +30,7 @@ public class BookerValidations {
     // 200069 -- carrier reference number in the received messages must match
     // the one in the booking
     public List<ValidationError> carrierReferenceNumberMustMatch(
-        Contract contract, ValidationContext context) {
+        BookingRequestContract contract, ValidationContext context) {
 
         List<ValidationError> errors = new ArrayList<ValidationError>();
 
@@ -53,7 +54,7 @@ public class BookerValidations {
 
     // 200065 -- carrier reference number must be unique
     public List<ValidationError> carrierReferenceNumberMustBeUnique(
-        Contract contract, ValidationContext context) throws Exception {
+        BookingRequestContract contract, ValidationContext context) throws Exception {
 
         List<ValidationError> errors = new ArrayList<ValidationError>();
 

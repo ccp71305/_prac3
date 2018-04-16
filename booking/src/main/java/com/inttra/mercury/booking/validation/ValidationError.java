@@ -20,7 +20,7 @@ import lombok.ToString;
 
 @Builder
 @ToString
-public class ValidationError {
+public class ValidationError<T> {
 	
 	private static final MessageSupport friendlyNames = new MessageSupport("friendlynames");
 
@@ -148,7 +148,7 @@ public class ValidationError {
 	/** 
 	 * Generate the localized error message.
 	 */
-	public void calcMessage(Contract contract, ValidationContext context) {
+	public void calcMessage(T contract, ValidationContext context) {
 		if (constraintViolation != null) {
 			ConstraintDescriptor<?> constraintDescriptor = constraintViolation.getConstraintDescriptor();
 			Set<Class<? extends Payload>> payload = constraintDescriptor.getPayload();
@@ -168,7 +168,7 @@ public class ValidationError {
 		}
 	}
 
-	void calcMessageWithGenerator(Contract contract, ValidationContext context, Class<? extends Payload> clazz) {
+	void calcMessageWithGenerator(T contract, ValidationContext context, Class<? extends Payload> clazz) {
 		try {
 			MessageGenerator generator = (MessageGenerator)clazz.newInstance();
 			message = generator.generateMessage(contract, context, constraintViolation);
@@ -188,7 +188,7 @@ public class ValidationError {
 		}
 	}
 	
-	void calcMessageDefault(Contract contract, ValidationContext context) {
+	void calcMessageDefault(T contract, ValidationContext context) {
 		message =
 				messages.resolveMessage(
 						key,

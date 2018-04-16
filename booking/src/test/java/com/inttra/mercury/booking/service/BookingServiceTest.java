@@ -357,15 +357,6 @@ public class BookingServiceTest {
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
-        if(state == BookingState.DECLINE){
-            ValidationContext context = validationService.buildDeclineValidationContext(actor, (DeclineMessage)input, Channel.EDI);
-            ValidationPlan plan = validationPlanFactory.declineValidationPlan((DeclineMessage)input, context);
-        }
-        else {
-            ValidationContext context = validationService.buildValidationContext(actor, input, Channel.WEB);
-            ValidationPlan plan = validationPlanFactory.newValidationPlan(input, context);
-        }
-
         BookingResult res = null;
         switch (state) {
             case PENDING:
@@ -571,8 +562,10 @@ public class BookingServiceTest {
 
         /*Mockito.when(bookingService.getPartyLocator().resolveParty(Mockito.mock(Party.class),bookerId))
                 .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));*/
-        Mockito.when(partyLocator.resolveParty(Mockito.mock(Party.class),INTTRA_ALIAS_OWNER))
-                .thenReturn(new SimpleParty(Booker, bookerId, bookerId));
+        SimpleParty bookerParty = new SimpleParty(PartyRole.Booker, bookerId, bookerId);
+        Mockito.when(partyLocator.resolveParty(Mockito.any(Party.class),Mockito.eq(INTTRA_ALIAS_OWNER)))
+                .thenReturn(bookerParty);
+
 
 
         BookingDetail detail = new BookingDetail(bookingId, input, expiresOn);
@@ -613,17 +606,8 @@ public class BookingServiceTest {
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
-        if(expectedState == BookingState.DECLINE){
-            Mockito.when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input)))
-                    .thenReturn(booking);
-
-            ValidationContext context = validationService.buildDeclineValidationContext(actor, (DeclineMessage)input, Channel.EDI);
-            ValidationPlan plan = validationPlanFactory.declineValidationPlan((DeclineMessage)input, context);
-        }
-        else {
-            ValidationContext context = validationService.buildValidationContext(actor, input, Channel.WEB);
-            ValidationPlan plan = validationPlanFactory.newValidationPlan(input, context);
-        }
+        Mockito.when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input)))
+            .thenReturn(booking);
 
         BookingResult res = null;
         switch (expectedState) {
@@ -670,11 +654,11 @@ public class BookingServiceTest {
                 res.getBookingDetails().stream().allMatch(x -> x.getExpiresOn().equals(bExpiresOn)));
 
         if(expectedState == BookingState.DECLINE){
-            Mockito.verify(bookingLocator, Mockito.times(2))
+            Mockito.verify(bookingLocator, Mockito.times(1))
                     .getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input));
         }
         else {
-            Mockito.verify(bookingLocator, Mockito.times(2))
+            Mockito.verify(bookingLocator, Mockito.times(1))
                     .getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input));
         }
         Mockito.verify(bookingDetailDao)

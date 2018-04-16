@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
@@ -41,7 +42,7 @@ public class RequestLegValidations {
 
     private static final MessageSupport messages = new MessageSupport("RequestLegValidations");
 
-    public List<ValidationError> executeRequestLegRules(Contract contract, ValidationContext context) {
+    public List<ValidationError> executeRequestLegRules(BookingRequestContract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
 
         if (contract == null || contract.calcTrasnportLegs() == null || contract.calcTrasnportLegs().isEmpty()) {

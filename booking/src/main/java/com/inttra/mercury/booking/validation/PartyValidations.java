@@ -12,6 +12,8 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Mess
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.SecondAdditionalNotifyParty;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Shipper;
 
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.CancelMessage;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -63,7 +65,7 @@ public class PartyValidations {
 
   private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces.
 
-  public List<ValidationError> checkPartyIdAlias(Contract contract, ValidationContext context) {
+  public List<ValidationError> checkPartyIdAlias(BookingRequestContract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     List<Party> resolvedParties =
         context
@@ -114,7 +116,7 @@ public class PartyValidations {
 
   // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
   public List<ValidationError> checkPartyRoleCountForRequestAmend(
-      Contract contract, ValidationContext context) {
+      BookingRequestContract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
     for (PartyRole partyRole : partyRoleWithMoreOccurances) {
@@ -129,7 +131,7 @@ public class PartyValidations {
 
   // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
   public List<ValidationError> checkPartyRoleCountForCancel(
-      Contract contract, ValidationContext context) {
+      CancelMessage contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     List<PartyRole> partyRoleWithMoreOccurances = getPartyRolesWithMoreOccurances(contract);
 
@@ -154,7 +156,7 @@ public class PartyValidations {
   }
 
   public List<ValidationError> checkPartyIdAliasForCancel(
-      Contract contract, ValidationContext context) {
+      CancelMessage contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     Optional<Party> resolvedParties =
         context
@@ -192,7 +194,7 @@ public class PartyValidations {
   }
 
   // Rule - 221033 -- Booker  mandatory check
-  public List<ValidationError> checkBookerExists(Contract contract, ValidationContext context) {
+  public List<ValidationError> checkBookerExists(BookingRequestContract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     List<TransactionParty> parties = contract.getTransactionParties();
     if (parties.stream().noneMatch(f -> f.getPartyRole() == Booker)) {
@@ -202,7 +204,7 @@ public class PartyValidations {
   }
 
   // Rule - 221032 - carrier mandatory check
-  public List<ValidationError> checkCarrierExists(Contract contract, ValidationContext context) {
+  public List<ValidationError> checkCarrierExists(BookingRequestContract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
 
     List<TransactionParty> parties = contract.getTransactionParties();
@@ -214,7 +216,7 @@ public class PartyValidations {
 
   // Rule - 200771 - Either Shipper or Freight Forwarder must be provided
   public List<ValidationError> checkShipperFreightForwarderExists(
-      Contract contract, ValidationContext context) {
+      BookingRequestContract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
 
     List<TransactionParty> parties = contract.getTransactionParties();
@@ -231,7 +233,7 @@ public class PartyValidations {
   // Rule - 200773 - A Party Identifier (INTTRA Assigned Code, or Registered Customer Alias) must be
   // provided for Shipper or Freight Forwarder
   public List<ValidationError> checkShipperFreightForwarderPartyId(
-      Contract contract, ValidationContext context) {
+      BookingRequestContract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
 
     List<TransactionParty> parties = contract.getTransactionParties();
@@ -582,4 +584,5 @@ public class PartyValidations {
 
     return errors;
   }
+
 }
