@@ -27,8 +27,6 @@ public class GetWorkflowsResolver {
                 new String[]{});
 
         BoolQueryBuilder queryBuilder = QueryBuilders.boolQuery();
-        MatchQueryBuilder queryType = QueryBuilders.matchQuery(EventStoreConstants.TYPE + EventStoreConstants.KEYWORD, "root");
-        queryBuilder = queryBuilder.mustNot(queryType);
         queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.ROOT_WORKFLOW_ID, request.getRootWorkflowId());
         queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.FORMAT + EventStoreConstants.KEYWORD, request.getFormat());
         queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.CONTEXT + EventStoreConstants.KEYWORD, request.getContext());
