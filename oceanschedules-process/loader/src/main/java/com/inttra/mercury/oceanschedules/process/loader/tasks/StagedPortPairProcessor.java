@@ -20,6 +20,7 @@ import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.apache.spark.storage.StorageLevel;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -109,10 +110,43 @@ public class StagedPortPairProcessor {
             "  and voynum = 1 " +
             "  and arrnum = 1 " +
             "  and depnum = 1 " +
-            "  and dupnum2 = 1 " +
-            " )";
+            "  and dupnum2 = 1 ";
     private final static String FINAL_INVALID_PORT_PAIRS_VIEW  = "finalInvalidPortPairs";
 
+    private final MapFunction sparkPortPairScheduleMap = (MapFunction<Row, SparkPortPairSchedule>) row -> {
+        return new SparkPortPairSchedule(
+                row.getAs("scheduleId"),
+                row.getAs("shortenedScheduleId"),
+                row.getAs("interchangeTimestamp"),
+                row.getAs("actionType"),
+                row.getAs("documentTimestamp"),
+                row.getAs("scacCode"),
+                row.getAs("networkParticipantId"),
+                row.getAs("carrierId"),
+                row.getAs("conveyanceReferenceNumber"),
+                row.getAs("vesselOwner"),
+                row.getAs("lloydsNumber"),
+                row.getAs("vesselName"),
+                row.getAs("voyageNumber"),
+                row.getAs("alternateVoyageNumber"),
+                row.getAs("serviceName"),
+                row.getAs("loadPortType"),
+                row.getAs("loadPortUnLocCode"),
+                row.getAs("loadPortLocationId"),
+                row.getAs("loadPortName"),
+                row.getAs("loadPortDepartureDate"),
+                row.getAs("loadPortActualDepartureIndicator"),
+                row.getAs("loadPortArrivalDate"),
+                row.getAs("loadPortActualArrivalIndicator"),
+                row.getAs("destinationPortType"),
+                row.getAs("destinationPortUnLocCode"),
+                row.getAs("destinationPortLocationId"),
+                row.getAs("destinationPortName"),
+                row.getAs("destinationPortDepartureDate"),
+                row.getAs("destinationPortActualDepartureIndicator"),
+                row.getAs("destinationPortArrivalDate"),
+                row.getAs("destinationPortActualArrivalIndicator"));
+    };
 
 
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
@@ -306,86 +340,57 @@ public class StagedPortPairProcessor {
         }
     }
 
+
     private void saveToS3(Dataset<Row> dataset,
                           long rowCount,
                           String destinationBucket,
                           String destinationFolder,
                           String scac,
                           String processDate) throws Exception {
-        MapFunction portPairMap = (MapFunction<Row, SparkPortPairSchedule>) row -> {
-            return new SparkPortPairSchedule(
-                    row.getAs("scheduleId"),
-                    row.getAs("shortenedScheduleId"),
-                    row.getAs("interchangeTimestamp"),
-                    row.getAs("actionType"),
-                    row.getAs("documentTimestamp"),
-                    row.getAs("scacCode"),
-                    row.getAs("networkParticipantId"),
-                    row.getAs("carrierId"),
-                    row.getAs("conveyanceReferenceNumber"),
-                    row.getAs("vesselOwner"),
-                    row.getAs("lloydsNumber"),
-                    row.getAs("vesselName"),
-                    row.getAs("voyageNumber"),
-                    row.getAs("alternateVoyageNumber"),
-                    row.getAs("serviceName"),
-                    row.getAs("loadPortType"),
-                    row.getAs("loadPortUnLocCode"),
-                    row.getAs("loadPortLocationId"),
-                    row.getAs("loadPortName"),
-                    row.getAs("loadPortDepartureDate"),
-                    row.getAs("loadPortActualDepartureIndicator"),
-                    row.getAs("loadPortArrivalDate"),
-                    row.getAs("loadPortActualArrivalIndicator"),
-                    row.getAs("destinationPortType"),
-                    row.getAs("destinationPortUnLocCode"),
-                    row.getAs("destinationPortLocationId"),
-                    row.getAs("destinationPortName"),
-                    row.getAs("destinationPortDepartureDate"),
-                    row.getAs("destinationPortActualDepartureIndicator"),
-                    row.getAs("destinationPortArrivalDate"),
-                    row.getAs("destinationPortActualArrivalIndicator"));
-        };
         if (rowCount > DATASET_ROW_LIMIT) {
-            double parts = Math.ceil(rowCount / DATASET_ROW_LIMIT) + 1D;
-            double weights[] = new double[(int)parts];
-            for (int i = 0; i < weights.length; i++) {
-                weights[i] = 1D / parts;
-            }
-            log.debug("Splitting {} rows into {} parts", rowCount, parts);
-            Dataset<SparkPortPairSchedule>[] datasetSplitArray = dataset.map(portPairMap, Encoders.kryo(SparkPortPairSchedule.class)).randomSplit(weights);
+            double weights[] = createWeightsArray(rowCount);
+            log.debug("Splitting {} rows into {} parts", rowCount, weights.length);
+            Dataset<SparkPortPairSchedule>[] datasetSplitArray = dataset.map(sparkPortPairScheduleMap, Encoders.kryo(SparkPortPairSchedule.class)).randomSplit(weights);
+            log.debug("Done with split");
             for (Dataset<SparkPortPairSchedule> datasetItem : datasetSplitArray) {
+                log.debug("Collecting dataset into a list");
                 List<SparkPortPairSchedule> portPairList = datasetItem.collectAsList();
-                log.debug("Converted dataset to list");
-                String content = OBJECT_MAPPER.writeValueAsString(portPairList);
-                log.debug("Mapped {} rows in list {} to string", portPairList.size());
-                String rddFile = removeLastS3PathDelimiter(destinationFolder)
-                        + S3WorkspaceService.S3_PATH_DELIMITER
-                        + scac
-                        + S3WorkspaceService.S3_PATH_DELIMITER
-                        + processDate
-                        + S3WorkspaceService.S3_PATH_DELIMITER
-                        + UUID.randomUUID()
-                        + ".json";
-                log.debug("Uploading data to S3 object: {}", rddFile);
-                s3WorkspaceService.putObject(destinationBucket, rddFile, content);
+                log.debug("Done with collecting");
+                writeListToS3(portPairList, scac, processDate, destinationBucket, destinationFolder);
             }
         } else {
-            log.debug("{} rows in datast, no need to split into array", rowCount);
-            List<SparkPortPairSchedule> portPairList = dataset.map(portPairMap, Encoders.kryo(SparkPortPairSchedule.class)).collectAsList();
-            log.debug("Converted datast rows to List");
-            String content = OBJECT_MAPPER.writeValueAsString(portPairList);
-            log.debug("Mapped List to string");
-            String rddFile = removeLastS3PathDelimiter(destinationFolder)
-                    + S3WorkspaceService.S3_PATH_DELIMITER
-                    + scac
-                    + S3WorkspaceService.S3_PATH_DELIMITER
-                    + processDate
-                    + S3WorkspaceService.S3_PATH_DELIMITER
-                    + UUID.randomUUID()
-                    + ".json";
-            log.debug("Uploading data to S3 object: {}", rddFile);
-            s3WorkspaceService.putObject(destinationBucket, rddFile, content);
+            log.debug("{} rows in dataset, no need to split into array", rowCount);
+            List<SparkPortPairSchedule> portPairList = dataset.map(sparkPortPairScheduleMap, Encoders.kryo(SparkPortPairSchedule.class)).collectAsList();
+            writeListToS3(portPairList, scac, processDate, destinationBucket, destinationFolder);
         }
+    }
+
+    private double[] createWeightsArray(long rowCount) {
+        double parts = Math.ceil(rowCount / DATASET_ROW_LIMIT) + 1D;
+        double weights[] = new double[(int) parts];
+        for (int i = 0; i < weights.length; i++) {
+            weights[i] = 1D / parts;
+        }
+        return weights;
+    }
+
+    private void writeListToS3(List<SparkPortPairSchedule> portPairList,
+                               String scac,
+                               String processDate,
+                               String destinationBucket,
+                               String destinationFolder) throws IOException  {
+        log.debug("Mapping {} rows to a string", portPairList.size());
+        String content = OBJECT_MAPPER.writeValueAsString(portPairList);
+        log.debug("Done with mapping");
+        String rddFile = removeLastS3PathDelimiter(destinationFolder)
+                + S3WorkspaceService.S3_PATH_DELIMITER
+                + scac
+                + S3WorkspaceService.S3_PATH_DELIMITER
+                + processDate
+                + S3WorkspaceService.S3_PATH_DELIMITER
+                + UUID.randomUUID()
+                + ".json";
+        log.debug("Uploading data to S3 object: {}", rddFile);
+        s3WorkspaceService.putObject(destinationBucket, rddFile, content);
     }
 }
