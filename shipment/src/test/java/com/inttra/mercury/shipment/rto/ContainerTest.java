@@ -6,7 +6,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
- * Test class for the Container class
+ * Test class for the SiContainer class
  *
  */
 @RunWith(JMockit.class)
@@ -16,64 +16,64 @@ public class ContainerTest {
     }
 
     /**
-     * Test of getContainerNumber method, of class Container.
+     * Test of getContainerNumber method, of class SiContainer.
      */
     @Test
     public void testGetContainerNumber() {
         System.out.println("testGetContainerNumber");
-        Container instance = new Container();
+        SiContainer instance = new SiContainer();
         Assert.assertTrue(instance.getContainerNumber() == null);
     }
 
     /**
-     * Test of setContainerNumber method, of class Container.
+     * Test of setContainerNumber method, of class SiContainer.
      */
     @Test
     public void testSetContainerNumber() {
         System.out.println("testSetContainerNumber");
-        Container instance = new Container();
+        SiContainer instance = new SiContainer();
         instance.setContainerNumber(1);
         Assert.assertTrue(instance.getContainerNumber() == 1);
     }
 
     /**
-     * Test of getContainerProfileCode method, of class Container.
+     * Test of getContainerProfileCode method, of class SiContainer.
      */
     @Test
     public void testGetContainerProfileCode() {
         System.out.println("testGetContainerProfileCode");
-        Container instance = new Container();
+        SiContainer instance = new SiContainer();
         Assert.assertTrue(instance.getContainerProfileCode() == null);
     }
 
     /**
-     * Test of setContainerProfileCode method, of class Container.
+     * Test of setContainerProfileCode method, of class SiContainer.
      */
     @Test
     public void testSetContainerProfileCode() {
         System.out.println("testSetContainerProfileCode");
-        Container instance = new Container();
+        SiContainer instance = new SiContainer();
         instance.setContainerProfileCode("code");
         Assert.assertTrue(instance.getContainerProfileCode().equals("code"));
     }
 
     /**
-     * Test of getCargo method, of class Container.
+     * Test of getCargo method, of class SiContainer.
      */
     @Test
     public void testGetCargo() {
         System.out.println("testGetCargo");
-        Container instance = new Container();
+        SiContainer instance = new SiContainer();
         Assert.assertTrue(instance.getCargo() == null);
     }
 
     /**
-     * Test of setCargo method, of class Container.
+     * Test of setCargo method, of class SiContainer.
      */
     @Test
     public void testSetCargo() {
         System.out.println("testSetCargo");
-        Container instance = new Container();
+        SiContainer instance = new SiContainer();
         Cargo cargo = new Cargo();
         instance.setCargo(cargo);
         Assert.assertTrue(instance.getCargo().equals(cargo));

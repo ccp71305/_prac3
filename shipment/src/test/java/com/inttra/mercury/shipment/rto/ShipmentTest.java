@@ -1,5 +1,8 @@
 package com.inttra.mercury.shipment.rto;
 
+import com.google.common.collect.Lists;
+import java.util.ArrayList;
+import java.util.List;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Test;
@@ -159,8 +162,9 @@ public class ShipmentTest {
         System.out.println("testSetBooking");
         Shipment instance = new Shipment();
         Booking booking = new Booking();
-        instance.setBooking(booking);
-        Assert.assertTrue(instance.getBooking().equals(booking));
+        ArrayList<Booking> bookingList = Lists.newArrayList(booking);
+        instance.setBooking(bookingList);
+        Assert.assertTrue(instance.getBooking().equals(bookingList));
     }
 
     /**
@@ -181,8 +185,9 @@ public class ShipmentTest {
         System.out.println("testSetSi");
         Shipment instance = new Shipment();
         Si si = new Si();
-        instance.setSi(si);
-        Assert.assertTrue(instance.getSi().equals(si));
+        List<Si> siList = Lists.newArrayList(si);
+        instance.setSi(siList);
+        Assert.assertTrue(instance.getSi().equals(siList));
     }
 
 }
