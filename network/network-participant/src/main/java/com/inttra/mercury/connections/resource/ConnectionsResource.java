@@ -31,6 +31,7 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.awt.*;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -59,7 +60,9 @@ public class ConnectionsResource {
      * Search for user connections based on multiple criteria.
      *
      * @param type                - find only connections of specified type
+     * @param module              - Which module
      * @param name                - name pattern to filter network participants names (optional)
+     * @param includeSourceGlobal - return list of based on global hq of user's company if one exists.
      * @param onlyGlobalCompanies - search among global customers only (target participant is global)
      * @return list of connections which meet specified search criteria
      * @throws 404 if no result found, 400 if params are invalid
@@ -68,8 +71,9 @@ public class ConnectionsResource {
     @Timed
     public List<Connection> searchConnections(@Context SecurityContext securityContext,
                                               @NotNull @QueryParam("type") final ConnectionType type,
-                                              @QueryParam("module") String module,
+                                              @NotNull @QueryParam("module") String module,
                                               @QueryParam("name") final String name,
+                                              @QueryParam("includeSourceGlobal") boolean includeSourceGlobal,
                                               @QueryParam("onlyGlobal") boolean onlyGlobalCompanies) {
 
         final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -78,14 +82,15 @@ public class ConnectionsResource {
                     .map(InttraPrincipal::getCompanyId)
                     .orElseThrow(ClientNotFoundException::new);
 
-            // Will remove default once all apps are providing Module.
-            ModuleType moduleType = ModuleType.ContainerAllocationManagement;
-            try {
-                moduleType = ModuleType.fromCode(module);
-            } catch (IllegalArgumentException exception) {
+            ModuleType moduleType = ModuleType.fromCode(module);
+
+            //For backward compatibility
+            //TODO refactor cam server/ui to provide globalParent explicitly.
+            if (moduleType == ModuleType.ContainerAllocationManagement) {
+                includeSourceGlobal = true;
             }
 
-            return connectionSearchService.search(type, moduleType, name, inttraCompanyId, onlyGlobalCompanies);
+            return connectionSearchService.search(type, moduleType, name, inttraCompanyId, includeSourceGlobal, onlyGlobalCompanies);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
@@ -95,17 +100,14 @@ public class ConnectionsResource {
     @Timed
     @Path("/verify")
     public Map<Integer, Boolean> verifyConnection(
-            @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
+            @QueryParam("globalParticipantId") Integer globalParticipantId,
+            @QueryParam("sourceId") Integer sourceId,
             @NotNull @QueryParam("type") ConnectionType type,
-            @QueryParam("module") ModuleType module,
+            @NotNull @QueryParam("module") ModuleType module,
             @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
 
-        if (module == null) {
-            module = ModuleType.ContainerAllocationManagement;
-        }
-
         return connectionSearchService.
-                verifyConnectionBetweenParticipants(globalParticipantId, type, module, idsToVerify);
+                verifyConnectionBetweenParticipants(globalParticipantId, sourceId, type, module, idsToVerify);
     }
 
     @POST

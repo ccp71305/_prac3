@@ -18,6 +18,7 @@ public interface ConnectionsMapper {
     })
     @SelectProvider(type = ConnectionsSQLBuilder.class, method = "buildConnectionsSearchQuery")
     List<ConnectionDetails> search(@Param("globalParentId") final Integer globalParentId,
+                                   @Param("sourceId") final Integer sourceId,
                                    @Param("connectionType") final String connectionType,
                                    @Param("moduleType") final String moduleType,
                                    @Param("namePattern") final String namePattern,

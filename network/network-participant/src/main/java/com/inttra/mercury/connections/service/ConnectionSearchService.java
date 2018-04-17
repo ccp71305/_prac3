@@ -51,15 +51,24 @@ public class ConnectionSearchService {
                                    final ModuleType moduleType,
                                    final String name,
                                    final Integer inttraCompanyId,
+                                   final boolean includeSourceGlobal,
                                    final boolean onlyGlobalCompanies) throws ClientNotFoundException {
         final Optional<NetworkParticipant> clientOptional = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         NetworkParticipant client = clientOptional.orElseThrow(() -> new ClientNotFoundException(inttraCompanyId));
-        ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
-                type,
-                moduleType,
-                firstNonNull(client.getGlobalParentId(), client.getId()),
-                name,
-                onlyGlobalCompanies);
+
+        ConnectionsSearchCriteria.ConnectionsSearchCriteriaBuilder builder = ConnectionsSearchCriteria.builder()
+                .connectionType(type)
+                .moduleType(moduleType)
+                .namePattern(name)
+                .onlyGlobalCompanies(onlyGlobalCompanies);
+
+        if (includeSourceGlobal) {
+            builder.globalParticipantId(firstNonNull(client.getGlobalParentId(), client.getId()));
+        } else {
+            builder.sourceParticipantId(client.getId());
+        }
+
+        ConnectionsSearchCriteria criteria = builder.build();
 
         final List<ConnectionDetails> connectionDetailsList = connectionsDao.searchConnectionDetails(criteria);
 
@@ -88,16 +97,16 @@ public class ConnectionSearchService {
     }
 
     public Map<Integer, Boolean> verifyConnectionBetweenParticipants(final Integer globalParticipantId,
+                                                                     final Integer sourceId,
                                                                      final ConnectionType type,
                                                                      final ModuleType moduleType,
                                                                      final Set<Integer> idsToVerify) {
-        final ConnectionsSearchCriteria criteria = new ConnectionsSearchCriteria(
-                type,
-                moduleType,
-                globalParticipantId,
-                null,
-                false
-        );
+        final ConnectionsSearchCriteria criteria = ConnectionsSearchCriteria.builder()
+                .connectionType(type)
+                .moduleType(moduleType)
+                .globalParticipantId(globalParticipantId)
+                .sourceParticipantId(sourceId).build();
+
         final List<ConnectionDetails> connectionDetails = connectionsDao.searchConnectionDetails(criteria);
         final List<Integer> connectedEntities = connectionDetails.stream()
                 .map(ConnectionDetails::getTargetNetworkParticipantId)

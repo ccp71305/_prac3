@@ -24,6 +24,7 @@ public class ConnectionsDao {
         }
         return connectionsMapper.search(
                 criteria.getGlobalParticipantId(),
+                criteria.getSourceParticipantId(),
                 criteria.getConnectionType().name().toLowerCase(),
                 criteria.getModuleType().name(),
                 namePattern,

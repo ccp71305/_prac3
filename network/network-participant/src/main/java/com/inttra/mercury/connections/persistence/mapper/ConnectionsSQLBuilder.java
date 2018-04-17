@@ -7,6 +7,7 @@ import org.apache.ibatis.jdbc.SQL;
 public class ConnectionsSQLBuilder {
     
     public String buildConnectionsSearchQuery(@Param("globalParentId") final Integer globalParentId,
+                                              @Param("sourceId") final Integer sourceId,
                                               @Param("connectionType") final String connectionType,
                                               @Param("moduleType") final String moduleType,
                                               @Param("namePattern") final String namePattern,
@@ -18,7 +19,13 @@ public class ConnectionsSQLBuilder {
             if (StringUtils.isNotBlank(namePattern) || onlyGlobalCustomers) {
                 JOIN("NetworkParticipant n ON n.Id = c.targetNetworkParticipantId");
             }
-            WHERE("active = 1 AND type = #{connectionType} AND module = #{moduleType} AND globalNetworkParticipantId = #{globalParentId}");
+
+            if (sourceId != null) {
+                WHERE("active = 1 AND type = #{connectionType} AND module = #{moduleType} AND globalNetworkParticipantId = #{globalParentId}");
+            } else {
+                WHERE("active = 1 AND type = #{connectionType} AND module = #{moduleType} AND sourceNetworkParticipantId = #{sourceId}");
+            }
+
             if (StringUtils.isNotBlank(namePattern)) {
                 WHERE("n.name LIKE #{namePattern}");
             }

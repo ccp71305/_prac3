@@ -101,6 +101,7 @@ public class ConnectionsDaoTest {
                 MODULE_TYPE,
                 otherParticipant.getGlobalParentId(),
                 null,
+                null,
                 false);
 
         // when
@@ -122,6 +123,7 @@ public class ConnectionsDaoTest {
                 CONNECTION_TYPE,
                 MODULE_TYPE,
                 globalParticipant.getId(),
+                null,
                 null,
                 false);
 
@@ -148,6 +150,7 @@ public class ConnectionsDaoTest {
                 MODULE_TYPE,
                 globalParticipant.getId(),
                 null,
+                null,
                 false);
 
         // when
@@ -171,6 +174,7 @@ public class ConnectionsDaoTest {
                 CONNECTION_TYPE,
                 MODULE_TYPE,
                 otherParticipant.getGlobalParentId(),
+                null,
                 "customer",
                 false);
 
@@ -200,6 +204,7 @@ public class ConnectionsDaoTest {
                 CONNECTION_TYPE,
                 MODULE_TYPE,
                 globalParticipant.getId(),
+                null,
                 null,
                 true);
 

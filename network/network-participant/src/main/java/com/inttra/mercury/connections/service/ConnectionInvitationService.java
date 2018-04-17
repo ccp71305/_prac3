@@ -115,7 +115,7 @@ public class ConnectionInvitationService {
             final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
 
             List<ConnectionDetails> connectionDetailsList = connectionsDao.searchConnectionDetails(
-                    new ConnectionsSearchCriteria(participantConnection.getType(), participantConnection.getModule(), clientParentId, null, false));
+                    new ConnectionsSearchCriteria(participantConnection.getType(), participantConnection.getModule(), clientParentId, null,null, false));
 
             if (connectionDetailsList.size() == 0) {
                 throw new InputValidationException(Sets.newHashSet("Connection Not Found"));
@@ -149,7 +149,7 @@ public class ConnectionInvitationService {
 
     private void validateConnection(int clientParentId, int invitedParticipantId, ConnectionType connectionType, ModuleType moduleType) {
         List<ConnectionDetails> connectionDetailsList = connectionsDao.searchConnectionDetails(
-                new ConnectionsSearchCriteria(connectionType, moduleType, clientParentId, null, false));
+                new ConnectionsSearchCriteria(connectionType, moduleType, clientParentId, null,null, false));
 
         connectionDetailsList.forEach(connectionDetails ->
                             {if (connectionDetails.getTargetNetworkParticipantId() == invitedParticipantId)

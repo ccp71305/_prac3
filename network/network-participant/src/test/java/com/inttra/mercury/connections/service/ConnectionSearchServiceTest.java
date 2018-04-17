@@ -93,7 +93,7 @@ public class ConnectionSearchServiceTest {
 
         // when
         assertThatThrownBy(() -> connectionSearchService.search(
-                CONNECTION_TYPE, MODULE_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false))
+                CONNECTION_TYPE, MODULE_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false,false))
                 .isExactlyInstanceOf(ClientNotFoundException.class)
                 .hasMessageStartingWith(ClientNotFoundException.MESSAGE);
 
@@ -109,6 +109,7 @@ public class ConnectionSearchServiceTest {
                 CONNECTION_TYPE,
                 MODULE_TYPE,
                 MANAGING_1_ID,
+                null,
                 NAME_PATTERN,
                 false);
         final NetworkParticipant client = createClient(MANAGING_1_ID, null);
@@ -117,7 +118,7 @@ public class ConnectionSearchServiceTest {
 
         // when
         final List<Connection> connections = connectionSearchService.search(
-                CONNECTION_TYPE, MODULE_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false);
+                CONNECTION_TYPE, MODULE_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, true,false);
 
         // then
         assertThat(connections).isNotEmpty();
@@ -147,6 +148,7 @@ public class ConnectionSearchServiceTest {
         // when
         final Map<Integer, Boolean> result = connectionSearchService.verifyConnectionBetweenParticipants(
                 CUSTOMER_GLOBAL_PARENT_ID,
+                null,
                 ConnectionType.CARRIER,
                 ModuleType.ContainerAllocationManagement,
                 idList);
@@ -169,7 +171,7 @@ public class ConnectionSearchServiceTest {
 
         // when
         final List<Connection> connections = connectionSearchService.search(
-                CONNECTION_TYPE, MODULE_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, false);
+                CONNECTION_TYPE, MODULE_TYPE, NAME_PATTERN, INTTRA_COMPANY_ID, true, false);
 
         // then
         assertThat(connections).isNotEmpty();

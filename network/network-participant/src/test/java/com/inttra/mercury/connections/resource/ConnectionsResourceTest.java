@@ -46,28 +46,17 @@ public class ConnectionsResourceTest {
     @Test
     public void shouldThrowNotFoundException_whenNoSuchClient() throws Exception {
         // given
-        given(connectionSearchService.search(any(ConnectionType.class), any(ModuleType.class), any(), anyInt(), anyBoolean()))
+        given(connectionSearchService.search(any(ConnectionType.class), any(ModuleType.class), any(), anyInt(),anyBoolean(), anyBoolean()))
                 .willThrow(new ClientNotFoundException())
                 .willThrow(new ClientNotFoundException(12345));
 
         // when/then
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement.getCode(),null, false))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement.getCode(),null, true,false))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client");
-        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement.getCode(),null, false))
+        assertThatThrownBy(() -> resource.searchConnections(securityContext, CUSTOMER, ModuleType.ContainerAllocationManagement.getCode(),null, true,false))
                 .isExactlyInstanceOf(NotFoundException.class)
                 .hasMessage("Cannot find specific client: 12345");
-    }
-
-    @Test
-    public void shouldDefaultToCFastWithoutModuleType() throws Exception {
-        // given
-        given(connectionSearchService.search(any(ConnectionType.class), eq(ModuleType.ContainerAllocationManagement), any(), anyInt(), anyBoolean()))
-                .willReturn(Collections.singletonList(new Connection()));
-
-        // when/then
-        assertThat(resource.searchConnections(securityContext, CUSTOMER, null,null, false))
-                .isNotNull();
     }
 
     @Test
