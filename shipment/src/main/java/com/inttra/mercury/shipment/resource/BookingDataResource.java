@@ -1,9 +1,10 @@
 package com.inttra.mercury.shipment.resource;
 
 import com.codahale.metrics.annotation.Timed;
-import com.google.common.collect.Lists;
+import com.google.inject.Inject;
 import com.inttra.mercury.shipment.rto.Booking;
-import com.inttra.mercury.shipment.source.DataSourceType;
+import com.inttra.mercury.shipment.service.BookingDataService;
+import com.inttra.mercury.shipment.validation.QueryValidator;
 import java.util.List;
 import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.GET;
@@ -22,6 +23,13 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class BookingDataResource {
 
+    private final BookingDataService bookingDataService;
+
+    @Inject
+    public BookingDataResource(BookingDataService bookingDataService) {
+        this.bookingDataService = bookingDataService;
+    }
+
     @GET
     @RolesAllowed({"SHIPMENT_API_USER"})
     @Timed
@@ -29,13 +37,9 @@ public class BookingDataResource {
     public Response getBookingData(
             @QueryParam("billOfLadingNumber") String billOfLadingNumber,
             @QueryParam("scac") String scac,
-            @QueryParam("source") DataSourceType source) {
-        List<Booking> bookings = getStaticBookingData(billOfLadingNumber, scac, source);
-
+            @QueryParam("source") String source) {
+        QueryValidator.validateBookingParameters(billOfLadingNumber, scac, source);
+        List<Booking> bookings = bookingDataService.searchBookingData(billOfLadingNumber, scac, source);
         return Response.status(Response.Status.OK).entity(bookings).build();
-    }
-
-    private List<Booking> getStaticBookingData(String billOfLadingNumber, String scac, DataSourceType source) {
-        return Lists.newArrayList(new Booking());
     }
 }

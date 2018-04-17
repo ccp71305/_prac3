@@ -2,6 +2,8 @@ package com.inttra.mercury.shipment.exception;
 
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.exception.MercuryUuidException;
+import com.inttra.mercury.shipment.source.DataSourceType;
+import java.util.Arrays;
 import java.util.UUID;
 
 /**
@@ -13,7 +15,12 @@ public class ShipmentRequestException extends MercuryUuidException {
     public static enum SHIPMENT_REQ_EX {
 
         //generic bad request
-        GENERIC_INVALID_REQUEST(5500, "Invalid request.");
+        GENERIC_INVALID_REQUEST(5500, "Invalid request."),
+        NO_CARRIER_FOUND_WITH_SCAC(5501, "No carrier found with the provided scac code."),
+        INVALID_SOURCE_PARAM(5502, "Invalid 'source' query parameter. Must be one of " + Arrays.toString(DataSourceType.values())),
+        MISSING_BILL_OF_LADING_NUMBER(5503, "Missing 'billOfLadingNumber' query parameter."),
+        MISSING_SCAC(5504, "Missing 'scac' query parameter."),
+        NO_SHIPMENT_DATA_FOUND(5505, "No shipment data found.");
 
         private final int errorCode;
         private final String errorMessage;

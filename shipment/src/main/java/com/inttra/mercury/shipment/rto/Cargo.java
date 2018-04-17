@@ -9,7 +9,7 @@ import java.io.Serializable;
 public class Cargo implements Serializable {
 
     @JsonProperty("packageCount")
-    private Integer packageCount;
+    private String packageCount;
 
     @JsonProperty("packageType")
     private String packageType;
@@ -20,11 +20,11 @@ public class Cargo implements Serializable {
     public Cargo() {
     }
 
-    public Integer getPackageCount() {
+    public String getPackageCount() {
         return packageCount;
     }
 
-    public void setPackageCount(Integer packageCount) {
+    public void setPackageCount(String packageCount) {
         this.packageCount = packageCount;
     }
 

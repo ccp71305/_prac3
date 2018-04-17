@@ -2,6 +2,7 @@ package com.inttra.mercury.shipment.rto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * Shipment
@@ -27,10 +28,10 @@ public class Shipment implements Serializable {
     private String moveType;
 
     @JsonProperty("booking")
-    private Booking booking;
+    private List<Booking> booking;
 
     @JsonProperty("si")
-    private Si si;
+    private List<Si> si;
 
     public Shipment() {
     }
@@ -83,19 +84,19 @@ public class Shipment implements Serializable {
         this.moveType = moveType;
     }
 
-    public Booking getBooking() {
+    public List<Booking> getBooking() {
         return booking;
     }
 
-    public void setBooking(Booking booking) {
+    public void setBooking(List<Booking> booking) {
         this.booking = booking;
     }
 
-    public Si getSi() {
+    public List<Si> getSi() {
         return si;
     }
 
-    public void setSi(Si si) {
+    public void setSi(List<Si> si) {
         this.si = si;
     }
 

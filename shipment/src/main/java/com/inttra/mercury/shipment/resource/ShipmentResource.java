@@ -1,12 +1,12 @@
 package com.inttra.mercury.shipment.resource;
 
 import com.codahale.metrics.annotation.Timed;
-import com.google.common.collect.Lists;
-import com.inttra.mercury.shipment.rto.Booking;
+import com.google.inject.Inject;
+import com.inttra.mercury.shipment.exception.ShipmentRequestException;
+import com.inttra.mercury.shipment.exception.ShipmentRequestException.SHIPMENT_REQ_EX;
 import com.inttra.mercury.shipment.rto.Shipment;
-import com.inttra.mercury.shipment.rto.Si;
-import com.inttra.mercury.shipment.source.DataSourceType;
-import java.util.List;
+import com.inttra.mercury.shipment.service.ShipmentDataService;
+import com.inttra.mercury.shipment.validation.QueryValidator;
 import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -24,22 +24,26 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ShipmentResource {
 
+    private final ShipmentDataService shipmentDataService;
+
+    @Inject
+    public ShipmentResource(ShipmentDataService shipmentDataService) {
+        this.shipmentDataService = shipmentDataService;
+    }
+
     @GET
     @RolesAllowed({"SHIPMENT_API_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getShipments(
+    public Response getShipment(
             @QueryParam("billOfLadingNumber") String billOfLadingNumber,
             @QueryParam("scac") String scac,
-            @QueryParam("source") DataSourceType source) {
-        List<Shipment> shipments = getStaticShipments(billOfLadingNumber, scac, source);
-        return Response.status(Response.Status.OK).entity(shipments).build();
-    }
-
-    private List<Shipment> getStaticShipments(String billOfLadingNumber, String scac, DataSourceType source) {
-        Shipment shipment = new Shipment();
-        shipment.setBooking(new Booking());
-        shipment.setSi(new Si());
-        return Lists.newArrayList(shipment);
+            @QueryParam("source") String source) {
+        QueryValidator.validateShipmentParameters(billOfLadingNumber, scac, source);
+        Shipment shipment = shipmentDataService.searchShipmentData(billOfLadingNumber, scac, source);
+        if (shipment == null) {
+            throw new ShipmentRequestException(SHIPMENT_REQ_EX.NO_SHIPMENT_DATA_FOUND);
+        }
+        return Response.status(Response.Status.OK).entity(shipment).build();
     }
 }

@@ -6,7 +6,8 @@ package com.inttra.mercury.shipment.source;
  */
 public enum DataSourceType {
     INTTRA("inttra"),
-    NON_INTTRA("non-inttra");
+    NON_INTTRA("non-inttra"),
+    MIXED("mixed");
 
     private final String type;
 
