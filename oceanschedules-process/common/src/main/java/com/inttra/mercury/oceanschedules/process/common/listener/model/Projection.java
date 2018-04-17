@@ -7,4 +7,5 @@ import lombok.Data;
 @Data
 public class Projection {
     private final String formatId;
+    private final String scacCode;
 }

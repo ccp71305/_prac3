@@ -264,4 +264,48 @@ public class SparkPortPairScheduleTest {
         assertEquals(portPairList.get(0).getInterchangeTimestamp(), portPairList2.get(0).getInterchangeTimestamp());
 
     }
+
+    /**
+     * Test new instance with all inputs
+     */
+    @Test
+    public void newInstanceWithAllInputs() throws Exception {
+
+        SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule(
+                0,
+                0,
+                "A",
+                "A",
+                "A",
+                "A",
+                0,
+                0,
+                "A",
+                "A",
+                "A",
+                "A",
+                "A",
+                "A",
+                "A",
+                "A",
+                "A",
+                0,
+                "A",
+                "A",
+                Boolean.FALSE,
+                "A",
+                Boolean.FALSE,
+                "A",
+                "A",
+                0,
+                "A",
+                "A",
+                Boolean.FALSE,
+                "A",
+                Boolean.FALSE);
+        assertEquals("A", sparkPortPairSchedule.getActionType());
+        assertEquals(Integer.valueOf(0), sparkPortPairSchedule.getScheduleId());
+
+    }
+
 }
