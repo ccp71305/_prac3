@@ -219,47 +219,47 @@ public class ShipmentLoaderMain implements Serializable {
 
             AttributeValue id = new AttributeValue();
             id.setS(booking.getId());
-            ddbMap.put("Shipment ID", id);
+            ddbMap.put("shipmentId", id);
 
             AttributeValue originalBookingId = new AttributeValue();
             originalBookingId.setS(booking.getOriginalBookingId());
-            ddbMap.put("Original Booking ID", originalBookingId);
+            ddbMap.put("originalBookingId", originalBookingId);
 
             AttributeValue blNumber = new AttributeValue();
             blNumber.setS(booking.getBlNumber());
-            ddbMap.put("Bill of Lading Number", blNumber);
+            ddbMap.put("billOfLadingNumber", blNumber);
 
             AttributeValue source = new AttributeValue();
             source.setS(booking.getSource());
-            ddbMap.put("Source", source);
+            ddbMap.put("source", source);
 
             AttributeValue carrierId = new AttributeValue();
             carrierId.setS(booking.getCarrierId());
-            ddbMap.put("Carrier ID", carrierId);
+            ddbMap.put("carrierId", carrierId);
 
             AttributeValue carrierName = new AttributeValue();
             carrierName.setS(booking.getCarrierName());
-            ddbMap.put("Carrier Name", carrierName);
+            ddbMap.put("carrierName", carrierName);
 
             AttributeValue moveType = new AttributeValue();
             moveType.setS(booking.getMoveType());
-            ddbMap.put("Move Type", moveType);
+            ddbMap.put("moveType", moveType);
 
             AttributeValue ocbnNumber = new AttributeValue();
             ocbnNumber.setS(booking.getOcbnNumber());
-            ddbMap.put("Ocbn Number", ocbnNumber);
+            ddbMap.put("ocbnNumber", ocbnNumber);
 
             AttributeValue creationDate = new AttributeValue();
             creationDate.setS(booking.getCreationDate());
-            ddbMap.put("Creation Date", creationDate);
+            ddbMap.put("creationDate", creationDate);
 
             AttributeValue versionDate = new AttributeValue();
             versionDate.setS(booking.getVersionDate());
-            ddbMap.put("Version Date", versionDate);
+            ddbMap.put("versionDate", versionDate);
 
             AttributeValue currentStatus = new AttributeValue();
             currentStatus.setS(booking.getCurrentStatus());
-            ddbMap.put("Current Status", currentStatus);
+            ddbMap.put("currentStatus", currentStatus);
 
             AttributeValue legs = new AttributeValue();
             List<Leg> legList = booking.getLegs();
@@ -269,76 +269,76 @@ public class ShipmentLoaderMain implements Serializable {
                 Map<String, AttributeValue> map = new HashMap<>();
                 AttributeValue sequenceNumber = new AttributeValue();
                 sequenceNumber.setS(leg.getSequenceNumber());
-                map.put("Sequence Number", sequenceNumber);
+                map.put("sequenceNumber", sequenceNumber);
 
                 AttributeValue transportName = new AttributeValue();
                 transportName.setS(leg.getTransportName());
-                map.put("Transport Name", transportName);
+                map.put("transportName", transportName);
 
                 AttributeValue lloydsNumber = new AttributeValue();
                 lloydsNumber.setS(leg.getLloydsNumber());
-                map.put("Lloyds Number", lloydsNumber);
+                map.put("lloydsNumber", lloydsNumber);
 
                 AttributeValue conveyanceReferenceNumber = new AttributeValue();
                 conveyanceReferenceNumber.setS(leg.getConveyanceReferenceNumber());
-                map.put("Conveyance Reference Number", conveyanceReferenceNumber);
+                map.put("conveyanceReferenceNumber", conveyanceReferenceNumber);
 
                 AttributeValue stageType = new AttributeValue();
                 stageType.setS(leg.getStageType());
-                map.put("Stage Type", stageType);
+                map.put("stageType", stageType);
 
                 AttributeValue mode = new AttributeValue();
                 mode.setS(leg.getMode());
-                map.put("Mode", mode);
+                map.put("mode", mode);
 
                 AttributeValue means = new AttributeValue();
                 means.setS(leg.getMeans());
-                map.put("Means", means);
+                map.put("means", means);
 
                 AttributeValue departure = new AttributeValue();
                 Map<String, AttributeValue> departureMap = new HashMap<>();
                 AttributeValue departureUnlocCode = new AttributeValue();
                 departureUnlocCode.setS(leg.getDeparture().getUnlocCode());
-                departureMap.put("Unloc Code", departureUnlocCode);
+                departureMap.put("unlocCode", departureUnlocCode);
 
                 AttributeValue departureCityName = new AttributeValue();
                 departureCityName.setS(leg.getDeparture().getCityName());
-                departureMap.put("City Name", departureCityName);
+                departureMap.put("cityName", departureCityName);
 
                 AttributeValue departureCountryName = new AttributeValue();
                 departureCountryName.setS(leg.getDeparture().getCountryName());
-                departureMap.put("Country Name", departureCountryName);
+                departureMap.put("countryName", departureCountryName);
 
                 AttributeValue departureEstimatedTime = new AttributeValue();
                 departureEstimatedTime.setS(leg.getDeparture().getEstimatedTime());
-                departureMap.put("Estimated Time", departureEstimatedTime);
+                departureMap.put("estimatedTime", departureEstimatedTime);
                 departure.setM(departureMap);
-                map.put("Departure", departure);
+                map.put("departure", departure);
 
                 AttributeValue arrival = new AttributeValue();
                 Map<String, AttributeValue> arrivalMap = new HashMap<>();
                 AttributeValue arrivalUnlocCode = new AttributeValue();
                 arrivalUnlocCode.setS(leg.getArrival().getUnlocCode());
-                arrivalMap.put("Unloc Code", arrivalUnlocCode);
+                arrivalMap.put("unlocCode", arrivalUnlocCode);
 
                 AttributeValue arrivalCityName = new AttributeValue();
                 arrivalCityName.setS(leg.getArrival().getCityName());
-                arrivalMap.put("City Name", arrivalCityName);
+                arrivalMap.put("cityName", arrivalCityName);
 
                 AttributeValue arrivalCountryName = new AttributeValue();
                 arrivalCountryName.setS(leg.getArrival().getCountryName());
-                arrivalMap.put("Country Name", arrivalCountryName);
+                arrivalMap.put("countryName", arrivalCountryName);
 
                 AttributeValue arrivalEstimatedTime = new AttributeValue();
                 arrivalEstimatedTime.setS(leg.getArrival().getEstimatedTime());
-                arrivalMap.put("Estimated Time", arrivalEstimatedTime);
+                arrivalMap.put("estimatedTime", arrivalEstimatedTime);
                 arrival.setM(arrivalMap);
-                map.put("Arrival", arrival);
+                map.put("arrival", arrival);
                 mapAttribute.setM(map);
                 mapList.add(mapAttribute);
             });
             legs.setL(mapList);
-            ddbMap.put("Legs", legs);
+            ddbMap.put("legs", legs);
 
             AttributeValue containers = new AttributeValue();
             List<Container> containerList = booking.getContainers();
@@ -348,17 +348,17 @@ public class ShipmentLoaderMain implements Serializable {
                 Map<String, AttributeValue> map = new HashMap<>();
                 AttributeValue containerNumber = new AttributeValue();
                 containerNumber.setS(container.getContainerNumber());
-                map.put("Container Number", containerNumber);
+                map.put("containerNumber", containerNumber);
 
                 AttributeValue containerProfileCode = new AttributeValue();
                 containerProfileCode.setS(container.getContainerProfileCode());
-                map.put("Container Profile Code", containerProfileCode);
+                map.put("containerProfileCode", containerProfileCode);
 
                 mapAttribute.setM(map);
                 containerMapList.add(mapAttribute);
             });
             containers.setL(containerMapList);
-            ddbMap.put("Containers", containers);
+            ddbMap.put("containers", containers);
 
             AttributeValue cargos = new AttributeValue();
             List<Cargo> cargoList = booking.getCargos();
@@ -368,21 +368,21 @@ public class ShipmentLoaderMain implements Serializable {
                 Map<String, AttributeValue> map = new HashMap<>();
                 AttributeValue packageCount = new AttributeValue();
                 packageCount.setS(cargo.getPackageCount());
-                map.put("Package Count", packageCount);
+                map.put("packageCount", packageCount);
 
                 AttributeValue packageType = new AttributeValue();
                 packageType.setS(cargo.getPackageType());
-                map.put("Package Type", packageType);
+                map.put("packageType", packageType);
 
                 AttributeValue description = new AttributeValue();
                 description.setS(cargo.getDescription());
-                map.put("Description", description);
+                map.put("description", description);
 
                 mapAttribute.setM(map);
                 cargoMapList.add(mapAttribute);
             });
             cargos.setL(cargoMapList);
-            ddbMap.put("Cargos", cargos);
+            ddbMap.put("cargos", cargos);
 
             DynamoDBItemWritable item = new DynamoDBItemWritable();
             item.setItem(ddbMap);
