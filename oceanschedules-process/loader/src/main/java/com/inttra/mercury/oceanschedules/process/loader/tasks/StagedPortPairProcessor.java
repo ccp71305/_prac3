@@ -35,6 +35,7 @@ import java.util.UUID;
  */
 @Slf4j
 public class StagedPortPairProcessor {
+    private final static String REMOVE_ACTION_TYPE = "18";
     private final static String SPARK_APP_NAME = "osStageProcessor";
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.defaultMapper();
     private final static StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
@@ -45,7 +46,7 @@ public class StagedPortPairProcessor {
 
     private final static String SQL_GET_MAX_REPROCESS_DATE = " select scacCode, max(TO_DATE(interchangeTimestamp)) maxDate " +
             " from " + PORT_PAIR_VIEW +
-            " where actionType = '18' " +
+            " where actionType = '" + REMOVE_ACTION_TYPE + "' " +
             " group by scacCode";
     private final static String SQL_REMOVE_OLD_DATA = " select pp.* " +
             " from " + PORT_PAIR_VIEW + " pp, " + MAX_DATES_VIEW + " md" +
@@ -246,9 +247,9 @@ public class StagedPortPairProcessor {
     }
 
     private void createUsablePortPairDataset(SparkSession sparkSession,
-                                                     Dataset<Row> macDates,
+                                                     Dataset<Row> maxDates,
                                                      Dataset<Row> portPairs) throws Exception {
-        if (macDates.count() > 0) {
+        if (maxDates.count() > 0) {
             log.info("Removing old port pairs");
             Dataset<Row> dataset = sparkSession.sql(SQL_REMOVE_OLD_DATA);
             dataset.createOrReplaceTempView(USABLE_PORT_PAIR_VIEW);
@@ -277,10 +278,10 @@ public class StagedPortPairProcessor {
                 // Convert JavaRDD to Dataset
                 Dataset<Row> portPairs = createPortPairDatasetFromJavaRDD(ss, portPairFile);
 
-                Dataset<Row> macDates = createDatasetFromSQL(ss, SQL_GET_MAX_REPROCESS_DATE, MAX_DATES_VIEW);
+                Dataset<Row> maxDates = createDatasetFromSQL(ss, SQL_GET_MAX_REPROCESS_DATE, MAX_DATES_VIEW);
 
                 // Get port pairs to be used in this process.
-                createUsablePortPairDataset(ss, macDates, portPairs);
+                createUsablePortPairDataset(ss, maxDates, portPairs);
 
                 // Get port pairs with valid location ID (not null)
                 createDatasetFromSQL(ss, SQL_REMOVE_INVALID_LOCATIONS, VALID_LOCATIONS_VIEW);
