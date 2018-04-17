@@ -3,7 +3,7 @@
   "Template": {
     "TemplateName": "RequestTemplate",
     "SubjectPart": "Hazmat Booking Request Carrier Booking Number BOOKING NUMBER ANTEST0323A, Inttra Reference Number 107472",
-    "HtmlPart": "{{> templates/RequestTemplate/HtmlPart}}",
+    "HtmlPart": null,
     "TextPart": "{{> templates/RequestTemplate/TextPart}}"
   }
 }
