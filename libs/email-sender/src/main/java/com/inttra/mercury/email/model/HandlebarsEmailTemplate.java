@@ -22,18 +22,24 @@ public class HandlebarsEmailTemplate {
     @Builder
     public HandlebarsEmailTemplate(
         String templateName,
-        String source,
-        String subject,
-        String contentHtml,
-        String contentText) throws IOException {
+        String sourceTemplateExpression,
+        String subjectTemplateExpression,
+        String contentHtmlTemplateExpression,
+        String contentTextTemplateExpression) throws IOException {
 
-        if (templateName == null || source == null || subject == null || contentHtml == null || contentText == null) {
+        if (templateName == null || sourceTemplateExpression == null
+            || subjectTemplateExpression == null || contentTextTemplateExpression == null) {
             throw new IllegalArgumentException("Aws Templates elements required");
         }
         this.templateName = templateName;
-        this.source = HANDLEBARS.compileInline(source);
-        this.subject = HANDLEBARS.compileInline(subject);
-        this.contentHtml = HANDLEBARS.compileInline(contentHtml);
-        this.contentText = HANDLEBARS.compileInline(contentText);
+        this.source = HANDLEBARS.compileInline(sourceTemplateExpression);
+        this.subject = HANDLEBARS.compileInline(subjectTemplateExpression);
+        this.contentText = HANDLEBARS.compileInline(contentTextTemplateExpression);
+        if (contentHtmlTemplateExpression != null) {
+            this.contentHtml = HANDLEBARS.compileInline(contentHtmlTemplateExpression);
+        } else {
+            this.contentHtml = null;
+        }
+
     }
 }

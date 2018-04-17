@@ -2,8 +2,8 @@
   "Source": "Inttra <no-reply@alpha.inttra.com>",
   "Template": {
     "TemplateName": "RequestTemplate",
-    "SubjectPart": "Request Email",
-    "HtmlPart": "<h1>Hello World!</h1>",
-    "TextPart": "Hello World!"
+    "SubjectPart": "Hazmat Booking Request Carrier Booking Number BOOKING NUMBER ANTEST0323A, Inttra Reference Number 107472",
+    "HtmlPart": null,
+    "TextPart": "{{> templates/RequestTemplate/TextPart}}"
   }
 }

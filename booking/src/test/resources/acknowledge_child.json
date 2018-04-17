@@ -25,6 +25,70 @@
   "cargoOutofGaugeIndicator": true,
 
   "generalComments": ["_2VpgLla", "_0ep3PAte0"],
+  "references": [{
+    "referenceType": "ExportLicenseNumber",
+    "referenceValue": "ExportLicenseNumber_12345_conf",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_k46UN",
+    "expiryDate": "EXPIRYDATE_MOjBoFxDw"
+  }, {
+    "referenceType": "VehicleIdentificationNumber",
+    "referenceValue" : "VehicleIdentificationNumber_12345_conf",
+    "dateFormat": "CCYYMMDDHHMM",
+    "issueDate": "ISSUEDATE_fgD4DR4HY",
+    "expiryDate": "EXPIRYDATE_W1WYq"
+  },
+    {
+      "referenceType": "ShipperReferenceNumber",
+      "referenceValue" : "ShipperReferenceNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_TT21Y",
+      "expiryDate": "EXPIRYDATE_Ufxux7"
+    },
+    {
+      "referenceType": "FreightTariffNumber",
+      "referenceValue" : "FreightTariffNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+    {
+      "referenceType": "PurchaseOrderNumber",
+      "referenceValue" : "PurchaseOrderNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+    {
+      "referenceType": "BillOfLadingNumber",
+      "referenceValue" : "BillOfLadingNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+    {
+      "referenceType": "BookingNumber",
+      "referenceValue" : "FreightForwarderRefNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+    {
+      "referenceType": "ConsigneeReferenceNumber",
+      "referenceValue" : "ConsigneeReferenceNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+
+    {
+      "referenceType": "ContractPartyReferenceNumber",
+      "referenceValue" : "ContractPartyReferenceNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    }
+  ],
   "parties": [{
     "role": "Carrier",
     "partyINTTRACompanyId": "888999",

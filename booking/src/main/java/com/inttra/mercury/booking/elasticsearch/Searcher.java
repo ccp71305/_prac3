@@ -71,13 +71,13 @@ public class Searcher {
 					from, 
 					size, 
 					companyIds.get(), 
-					new SimpleQueryString(query, ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
+					new SimpleQueryString(query != null ? query : "", ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
 		}
 		else {
 			q = ElasticsearchSupport.booleanQuery(
 					from, 
 					size, 
-					new SimpleQueryString(query, ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
+					new SimpleQueryString(query != null ? query : "", ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
 		}
 
 		sort.ifPresent(x -> q.setSort(new Sort(x)));
