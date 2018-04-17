@@ -44,10 +44,10 @@ public class EmailTemplatesLoader {
             log.info("Adding template {} into template cache", fileName);
             addTemplate(HandlebarsEmailTemplate.builder()
                 .templateName(templateDefinition.getTemplateName())
-                .source(awsJsonEmailTemplate.getSource())
-                .subject(templateDefinition.getSubjectPart())
-                .contentHtml(templateDefinition.getHtmlPart())
-                .contentText(templateDefinition.getTextPart())
+                .sourceTemplateExpression(awsJsonEmailTemplate.getSource())
+                .subjectTemplateExpression(templateDefinition.getSubjectPart())
+                .contentHtmlTemplateExpression(templateDefinition.getHtmlPart())
+                .contentTextTemplateExpression(templateDefinition.getTextPart())
                 .build());
         } catch (Exception e) {
             log.error("Unable to find template {}", fileName);

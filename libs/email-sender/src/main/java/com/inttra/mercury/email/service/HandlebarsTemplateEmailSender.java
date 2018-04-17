@@ -11,6 +11,7 @@ import javax.inject.Inject;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @Singleton
@@ -37,17 +38,20 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
         return simpleEmailSender.sendEmail(
             new EmailContent(
                 toEmail, toName,
-                evaluateTemplate(handlebarsEmailTemplate.getSource(), vars),
-                evaluateTemplate(handlebarsEmailTemplate.getSubject(), vars),
-                evaluateTemplate(handlebarsEmailTemplate.getContentHtml(), vars),
-                evaluateTemplate(handlebarsEmailTemplate.getContentText(), vars)
+                evaluateTemplate(handlebarsEmailTemplate.getSource(), vars).orElse(null),
+                evaluateTemplate(handlebarsEmailTemplate.getSubject(), vars).orElse(null),
+                evaluateTemplate(handlebarsEmailTemplate.getContentHtml(), vars).orElse(null),
+                evaluateTemplate(handlebarsEmailTemplate.getContentText(), vars).orElse(null)
             )
         );
     }
 
-    private String evaluateTemplate(Template template, Map<String, Object> vars) {
+    private Optional<String> evaluateTemplate(Template template, Map<String, Object> vars) {
+        if (template == null) {
+            return Optional.empty();
+        }
         try {
-            return template.apply(vars);
+            return Optional.of(template.apply(vars));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
