@@ -209,20 +209,20 @@
   }, {
     "role": "Shipper",
     "partyINTTRACompanyId": "999999",
-    "partyAlias": "PARTYALIAS_sHoGxh6",
-    "partyName": "PARTYNAME_eXVJEU",
-    "dunsNumber": "DUNSNUMBER_lD6cYt",
-    "passThroughCode": "PASSTHROUGHCODE_k24uoIqG2",
+
+    "partyName": "QATest-Booking-Shipper",
+    "dunsNumber": "DUNSNUMBER_jxXlxaR",
+    "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
     "address": {
-      "unstructuredAddress01": "UNSTRUCTUREDADDRESS01_YQZls0",
-      "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_QPuHulckj",
-      "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_y0RYk",
-      "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_mRtAJGoPj",
-      "street01": "STREET01_pNiJpbn",
-      "street02": "STREET02_BKDIZk",
-      "city": "CITY_dESFc",
-      "state": "STATE_7ZaGO",
-      "postalCode": "POSTALCODE_y49",
+      "unstructuredAddress01": "QATest-Booking-Shipper",
+      "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_qUc0sMoX",
+      "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_ELCpA",
+      "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_JyC6Y",
+      "street01": "1 Autobhan",
+      "street02": "S",
+      "city": "Meerbusch",
+      "state": "Berlin",
+      "postalCode": "POSTALCODE_dQ",
       "country": {
         "countryCodeType": "ISO",
         "countryCodeValue": "DE",
@@ -230,29 +230,29 @@
       }
     },
     "contacts": [{
-      "name": "NAME_UxQNu8bP",
-      "contactType": "InformationContact",
-      "phones": ["_rB4Rz0gNQ", "_zkbqW"],
-      "faxes": ["_rrZ2Gsso9", "_RMo5iWo"],
-      "emails": ["_4KszE", "_wFYfc8"]
-    }, {
-      "name": "NAME_XsT0w",
+      "name": "NAME_aJgJohC",
       "contactType": "NotificationContact",
-      "phones": ["_mYrjm9", "_xj3ycJo"],
-      "faxes": ["_FYjwR", "_e7Y9F9"],
-      "emails": ["_6JUMqR3", "_6iHGW"]
+      "phones": ["_ZQkqz56a", "_6goVWw8Ps"],
+      "faxes": ["_Dy4yK", "_fe9XCb"],
+      "emails": ["_0zDXa1BQ4", "_5MfAzCy"]
+    }, {
+      "name": "NAME_wKiWVCc",
+      "contactType": "NotificationContact",
+      "phones": ["_QQL0I", "_c8bc88y6"],
+      "faxes": ["_vZKzHdCk", "_atvAnkAH"],
+      "emails": ["_74fs6bw2D", "_4P1oCu"]
     }
     ],
     "requestedDocuments": [{
+      "blType": "SeaWayBill",
+      "blStatusType": "Freighted",
+      "quantity": 6459,
+      "houseBillNumber": "HOUSEBILLNUMBER_sU0oCdZOm"
+    }, {
       "blType": "HouseBill",
       "blStatusType": "Freighted",
-      "quantity": 4603,
-      "houseBillNumber": "HOUSEBILLNUMBER_mvF025N4K"
-    }, {
-      "blType": "BillOfLadingCopy",
-      "blStatusType": "NotFreighted",
-      "quantity": 4828,
-      "houseBillNumber": "HOUSEBILLNUMBER_0K5x300vo"
+      "quantity": 2796,
+      "houseBillNumber": "HOUSEBILLNUMBER_VzasXO"
     }
     ],
     "charges": [{

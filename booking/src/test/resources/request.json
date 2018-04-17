@@ -55,7 +55,7 @@
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "DE",
-      "countryName": "TEST_CNTRY_NAME"
+        "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_cq5j4Drm"
   }, {
@@ -72,7 +72,7 @@
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "DE",
-      "countryName": "TEST_CNTRY_NAME"
+        "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }, {
@@ -89,61 +89,61 @@
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "DE",
-      "countryName": "TEST_CNTRY_NAME"
+        "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }
   ],
   "references": [{
-    "referenceType": "ShipperReferenceNumber",
-    "referenceValue" : "ShipperReferenceNumber_12345_req",
+      "referenceType": "ShipperReferenceNumber",
+      "referenceValue" : "ShipperReferenceNumber_12345_req",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_TT21Y",
     "expiryDate": "EXPIRYDATE_Ufxux7"
   },
-    {
-      "referenceType": "FreightTariffNumber",
+ {
+    "referenceType": "FreightTariffNumber",
       "referenceValue" : "FreightTariffNumber_12345_req",
-      "dateFormat": "CCYYMMDD",
-      "issueDate": "ISSUEDATE_rZ9RG0LT",
-      "expiryDate": "EXPIRYDATE_n6zxn"
-    },
-    {
-      "referenceType": "PurchaseOrderNumber",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_rZ9RG0LT",
+    "expiryDate": "EXPIRYDATE_n6zxn"
+ },
+ {
+    "referenceType": "PurchaseOrderNumber",
       "referenceValue" : "PurchaseOrderNumber_12345_req",
-      "dateFormat": "CCYYMMDD",
-      "issueDate": "ISSUEDATE_rZ9RG0LT",
-      "expiryDate": "EXPIRYDATE_n6zxn"
-    },
-    {
-      "referenceType": "BillOfLadingNumber",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_rZ9RG0LT",
+    "expiryDate": "EXPIRYDATE_n6zxn"
+ },
+ {
+    "referenceType": "BillOfLadingNumber",
       "referenceValue" : "BillOfLadingNumber_12345_req",
-      "dateFormat": "CCYYMMDD",
-      "issueDate": "ISSUEDATE_rZ9RG0LT",
-      "expiryDate": "EXPIRYDATE_n6zxn"
-    },
-    {
-      "referenceType": "FreightForwarderRefNumber",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_rZ9RG0LT",
+    "expiryDate": "EXPIRYDATE_n6zxn"
+ },
+ {
+    "referenceType": "FreightForwarderRefNumber",
       "referenceValue" : "FreightForwarderRefNumber_12345_req",
-      "dateFormat": "CCYYMMDD",
-      "issueDate": "ISSUEDATE_rZ9RG0LT",
-      "expiryDate": "EXPIRYDATE_n6zxn"
-    },
-    {
-      "referenceType": "ConsigneeReferenceNumber",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_rZ9RG0LT",
+    "expiryDate": "EXPIRYDATE_n6zxn"
+ },
+ {
+    "referenceType": "ConsigneeReferenceNumber",
       "referenceValue" : "ConsigneeReferenceNumber_12345_req",
-      "dateFormat": "CCYYMMDD",
-      "issueDate": "ISSUEDATE_rZ9RG0LT",
-      "expiryDate": "EXPIRYDATE_n6zxn"
-    },
-
-    {
-      "referenceType": "ContractPartyReferenceNumber",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_rZ9RG0LT",
+    "expiryDate": "EXPIRYDATE_n6zxn"
+ },
+		 
+ {
+    "referenceType": "ContractPartyReferenceNumber",
       "referenceValue" : "ContractPartyReferenceNumber_12345_req",
-      "dateFormat": "CCYYMMDD",
-      "issueDate": "ISSUEDATE_rZ9RG0LT",
-      "expiryDate": "EXPIRYDATE_n6zxn"
-    }
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_rZ9RG0LT",
+    "expiryDate": "EXPIRYDATE_n6zxn"
+  }
   ],
   "parties": [{
     "role": "Carrier",
@@ -553,7 +553,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-              "countryName": "TEST_CNTRY_NAME"
+        "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -602,7 +602,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-              "countryName": "TEST_CNTRY_NAME"
+        "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -709,7 +709,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-              "countryName": "TEST_CNTRY_NAME"
+        "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -758,7 +758,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-              "countryName": "TEST_CNTRY_NAME"
+        "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
