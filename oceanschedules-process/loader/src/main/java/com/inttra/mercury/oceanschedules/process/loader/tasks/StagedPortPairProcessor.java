@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.model.SparkPortPairSchedule;
@@ -17,8 +18,11 @@ import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
+import org.apache.spark.storage.StorageLevel;
 
+import java.io.IOException;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -32,43 +36,40 @@ import java.util.UUID;
  */
 @Slf4j
 public class StagedPortPairProcessor {
-    private final static String DATE_FORMAT = "yyyy-MM-dd";
-    private final static DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(DATE_FORMAT).withZone(ZoneOffset.UTC);
-
+    private final static String REMOVE_ACTION_TYPE = "18";
     private final static String SPARK_APP_NAME = "osStageProcessor";
-    private final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
-            .findAndRegisterModules();
+    private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.defaultMapper();
+    private final static StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
+    private final static double DATASET_ROW_LIMIT = 500000;
 
     private final static String PORT_PAIR_VIEW = "portPairs";
     private final static String MAX_DATES_VIEW = "maxDates";
+
     private final static String SQL_GET_MAX_REPROCESS_DATE = " select scacCode, max(TO_DATE(interchangeTimestamp)) maxDate " +
             " from " + PORT_PAIR_VIEW +
-            " where actionType = '18' " +
+            " where actionType = '" + REMOVE_ACTION_TYPE + "' " +
             " group by scacCode";
     private final static String SQL_REMOVE_OLD_DATA = " select pp.* " +
             " from " + PORT_PAIR_VIEW + " pp, " + MAX_DATES_VIEW + " md" +
             " where TO_DATE(pp.interchangeTimestamp) >= md.maxDate and pp.scacCode = md.scacCode";
-    private final static String SQL_USE_ALL_PORT_PAIRS = "select pp.* from " + PORT_PAIR_VIEW + " pp";
-
     private final static String USABLE_PORT_PAIR_VIEW = "usablePortPairs";
+
     private final static String SQL_REMOVE_INVALID_LOCATIONS = " select * " +
             " from " + USABLE_PORT_PAIR_VIEW +
             " where loadPortLocationId is not null " +
             " and destinationPortLocationId is not null";
-
     private final static String VALID_LOCATIONS_VIEW = "validLocations";
+
     private final static String SQL_REMOVE_INVALID_DATE_RANGES = " select * " +
             " from " + VALID_LOCATIONS_VIEW +
             " where datediff(destinationPortArrivalDate, loadPortDepartureDate) <= 90";
-
     private final static String VALID_DATES_VIEW = "validDates";
+
     private final static String SQL_REMOVE_MATCHING_LOCATIONS = " select * " +
             " from " + VALID_DATES_VIEW +
             " where loadPortUnLocCode != destinationPortUnLocCode";
-
     private final static String VALID_PORTS_VIEW  = "validPorts";
+
     private final static String SQL_APPLY_BUSINESS_RULES =
             "select cs.* " +
                     ", row_number() over(partition by scacCode, vesselName, voyageNumber, loadPortUnLocCode, destinationPortUnLocCode order by dupnum, voynum, arrnum, depnum, interchangeTimestamp DESC,(destinationPortArrivalDate - loadPortDepartureDate), destinationPortArrivalDate) dupnum2 " +
@@ -91,8 +92,8 @@ public class StagedPortPairProcessor {
                     "    ) cs " +
                     "  ) cs " +
                     ") cs ";
-
     private final static String CATEGORIZED_PORTS_VIEW  = "categorizedPortPairs";
+
     private final static String SQL_GET_VALID_PORT_PAIRS = " select * " +
             " from " + CATEGORIZED_PORTS_VIEW +
             " where dupnum = 1 " +
@@ -100,6 +101,8 @@ public class StagedPortPairProcessor {
             " and arrnum = 1 " +
             " and depnum = 1 " +
             " and dupnum2 = 1";
+    private final static String FINAL_VALID_PORT_PAIRS_VIEW  = "finalValidPortPairs";
+
     private final static String SQL_GET_INVALID_PORT_PAIRS = " select * " +
             " from " + CATEGORIZED_PORTS_VIEW +
             " where not (" +
@@ -107,8 +110,43 @@ public class StagedPortPairProcessor {
             "  and voynum = 1 " +
             "  and arrnum = 1 " +
             "  and depnum = 1 " +
-            "  and dupnum2 = 1 " +
-            " )";
+            "  and dupnum2 = 1 ";
+    private final static String FINAL_INVALID_PORT_PAIRS_VIEW  = "finalInvalidPortPairs";
+
+    private final MapFunction sparkPortPairScheduleMap = (MapFunction<Row, SparkPortPairSchedule>) row -> {
+        return new SparkPortPairSchedule(
+                row.getAs("scheduleId"),
+                row.getAs("shortenedScheduleId"),
+                row.getAs("interchangeTimestamp"),
+                row.getAs("actionType"),
+                row.getAs("documentTimestamp"),
+                row.getAs("scacCode"),
+                row.getAs("networkParticipantId"),
+                row.getAs("carrierId"),
+                row.getAs("conveyanceReferenceNumber"),
+                row.getAs("vesselOwner"),
+                row.getAs("lloydsNumber"),
+                row.getAs("vesselName"),
+                row.getAs("voyageNumber"),
+                row.getAs("alternateVoyageNumber"),
+                row.getAs("serviceName"),
+                row.getAs("loadPortType"),
+                row.getAs("loadPortUnLocCode"),
+                row.getAs("loadPortLocationId"),
+                row.getAs("loadPortName"),
+                row.getAs("loadPortDepartureDate"),
+                row.getAs("loadPortActualDepartureIndicator"),
+                row.getAs("loadPortArrivalDate"),
+                row.getAs("loadPortActualArrivalIndicator"),
+                row.getAs("destinationPortType"),
+                row.getAs("destinationPortUnLocCode"),
+                row.getAs("destinationPortLocationId"),
+                row.getAs("destinationPortName"),
+                row.getAs("destinationPortDepartureDate"),
+                row.getAs("destinationPortActualDepartureIndicator"),
+                row.getAs("destinationPortArrivalDate"),
+                row.getAs("destinationPortActualArrivalIndicator"));
+    };
 
 
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
@@ -123,24 +161,33 @@ public class StagedPortPairProcessor {
     }
 
     /**
-     * Starts the process
+     * Start processing IB OS staged files for given carrier
+     * @param scacCode - Scac code of the carrier to be processed
+     * @throws Exception - Exception is thrown on error
      */
-    public void start() throws Exception {
-        final String processDate = DATE_FORMATTER.format(Instant.now());
-        final String s3WorkspaceBucket = validateInput(
-                "OceanSchedulesLoaderConfig",
-                "S3WorkspaceBucket",
-                oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket());
-        final String stagingFolder = validateInput(
-                "OceanSchedulesLoaderConfig",
-                "S3StagingPath",
-                oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath());
-        final String currentFolder = validateInput(
-                "OceanSchedulesLoaderConfig",
-                "S3CurrentPath",
-                oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath());
-        processS3CarrierStagingFolders(s3WorkspaceBucket, stagingFolder, s3WorkspaceBucket, currentFolder, processDate);
-
+    public void process(String scacCode) throws Exception {
+        try {
+            LocalDateTime now = LocalDateTime.now();
+            log.info("OS Stage File Processor - Started");
+            final String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(now);
+            final String s3WorkspaceBucket = validateInput(
+                    "OceanSchedulesLoaderConfig",
+                    "S3WorkspaceBucket",
+                    oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket());
+            final String stagingFolder = validateInput(
+                    "OceanSchedulesLoaderConfig",
+                    "S3StagingPath",
+                    oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath());
+            final String currentFolder = validateInput(
+                    "OceanSchedulesLoaderConfig",
+                    "S3CurrentPath",
+                    oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath());
+            processS3CarrierStagingFolders(s3WorkspaceBucket, stagingFolder, scacCode, s3WorkspaceBucket, currentFolder, processDate);
+            log.info("OS Stage File Processor - Completed Successfully");
+        } catch (Exception e) {
+            log.warn("OS Stage File Processor - Failed");
+            throw e;
+        }
     }
 
     private String validateInput(String className, String fieldName, String value) {
@@ -152,28 +199,25 @@ public class StagedPortPairProcessor {
 
     private void processS3CarrierStagingFolders(String sourceBucket,
                                                 String stagingFolder,
+                                                String scacCode,
                                                 String destinationBucket,
                                                 String destinationFolder,
                                                 String processDate) throws Exception {
-        List<String> s3CarrierStagingFolderList = s3WorkspaceService.listSubFolders(sourceBucket, stagingFolder);
-        if (s3CarrierStagingFolderList == null || s3CarrierStagingFolderList.size() == 0) {
-            throw new Exception("A list of S3 Folders pointing to Carrier Staging Files is required");
+
+        String carrierStagingFolder = stagingFolder;
+        if (!carrierStagingFolder.endsWith(S3WorkspaceService.S3_PATH_DELIMITER)) {
+            carrierStagingFolder += S3WorkspaceService.S3_PATH_DELIMITER;
+        }
+        carrierStagingFolder += scacCode;
+
+        List<String> s3CarrierStagingFoder = s3WorkspaceService.listSubFolders(sourceBucket, carrierStagingFolder);
+        if (s3CarrierStagingFoder == null || s3CarrierStagingFoder.size() == 0) {
+            log.warn("Could not find staging files to process for carrier {} in S3 folder {}",
+                    scacCode, "s3://" + sourceBucket + "/" + carrierStagingFolder);
+            return;
         }
 
-        for (String s3CarrierStagingFolder : s3CarrierStagingFolderList) {
-            createStagingToCurrentPortPairs(sourceBucket, s3CarrierStagingFolder, destinationBucket, destinationFolder, processDate);
-        }
-    }
-
-    // This assumes the input string represents a folder name
-    // which ends with a SCAC code. For example:
-    // /folder/with/carrier/scac/at/end/SCAC
-    private String getScacFromFolderName(String s3FolderName) {
-        String carrierFolder = s3FolderName;
-        if (carrierFolder.endsWith(S3WorkspaceService.S3_PATH_DELIMITER)) {
-            carrierFolder = carrierFolder.substring(0, carrierFolder.length() - 1);
-        }
-        return carrierFolder.substring(carrierFolder.lastIndexOf(S3WorkspaceService.S3_PATH_DELIMITER) + 1);
+        createStagingToCurrentPortPairs(sourceBucket, carrierStagingFolder, scacCode, destinationBucket, destinationFolder, processDate);
     }
 
     private SparkConf createSparkConf(String scac) {
@@ -186,10 +230,11 @@ public class StagedPortPairProcessor {
         conf.set("spark.hadoop.fs.s3a.aws.credentials.provider", "org.apache.hadoop.fs.s3a.SimpleAWSCredentialsProvider," +
                 "com.amazonaws.auth.DefaultAWSCredentialsProviderChain");
         conf.set("spark.hadoop.fs.s3a.attempts.maximum", "5");
-        // Will be used in next PR
-        //conf.set("spark.hadoop.validateOutputSpecs", "false");
-        //conf.set("spark.executor.memory", "15g");
-        //conf.set("spark.driver.memory", "15g");
+        conf.set("spark.serializer", "org.apache.spark.serializer.KryoSerializer");
+        conf.set("spark.driver.maxResultSize", "5g");
+        conf.set("spark.hadoop.validateOutputSpecs", "false");
+        conf.set("spark.executor.memory", "15g");
+        conf.set("spark.driver.memory", "15g");
         return conf;
     }
 
@@ -221,7 +266,7 @@ public class StagedPortPairProcessor {
     private Dataset<Row> createPortPairDatasetFromJavaRDD(SparkSession sparkSession,
                                                           JavaRDD<SparkPortPairSchedule> javaRDD) throws Exception {
         Dataset<Row> dataset = sparkSession.createDataFrame(javaRDD, SparkPortPairSchedule.class);
-        dataset.persist();
+        dataset.persist(STORAGE_LEVEL);
         dataset.createOrReplaceTempView(PORT_PAIR_VIEW);
         dataset.show(1);
         return dataset;
@@ -229,45 +274,48 @@ public class StagedPortPairProcessor {
 
     private Dataset<Row> createDatasetFromSQL(SparkSession sparkSession, String sqlCode, String viewName) throws Exception {
         Dataset<Row> dataset = sparkSession.sql(sqlCode);
+        dataset.persist(STORAGE_LEVEL);
         dataset.createOrReplaceTempView(viewName);
+        dataset.show(1);
         return dataset;
     }
 
-    private Dataset<Row> createUsablePortPairDataset(SparkSession sparkSession, Dataset<Row> macDates) throws Exception {
-        Dataset<Row> usablePortPairs;
-        if (macDates.count() > 0) {
+    private void createUsablePortPairDataset(SparkSession sparkSession,
+                                                     Dataset<Row> maxDates,
+                                                     Dataset<Row> portPairs) throws Exception {
+        if (maxDates.count() > 0) {
             log.info("Removing old port pairs");
-            usablePortPairs = sparkSession.sql(SQL_REMOVE_OLD_DATA);
+            Dataset<Row> dataset = sparkSession.sql(SQL_REMOVE_OLD_DATA);
+            dataset.createOrReplaceTempView(USABLE_PORT_PAIR_VIEW);
+            dataset.persist(STORAGE_LEVEL);
+            dataset.show(1);
         } else {
             log.info("Using all port pairs");
-            usablePortPairs = sparkSession.sql(SQL_USE_ALL_PORT_PAIRS);
+            portPairs.createOrReplaceTempView(USABLE_PORT_PAIR_VIEW);
         }
-        usablePortPairs.createOrReplaceTempView(USABLE_PORT_PAIR_VIEW);
-        return usablePortPairs;
     }
 
 
     private void createStagingToCurrentPortPairs(String sourceBucket,
                                                  String s3CarrierStagingFolder,
+                                                 String scacCode,
                                                  String destinationBucket,
                                                  String destinationFolder,
                                                  String processDate) throws Exception {
-        String scac = getScacFromFolderName(s3CarrierStagingFolder);
-        log.info("Converting staged port pairs to current port pair for Carrier {}", scac);
-
-        SparkConf conf = createSparkConf(scac);
+        log.info("Converting staged port pairs to current port pair for Carrier {}", scacCode);
+        SparkConf conf = createSparkConf(scacCode);
         try (JavaSparkContext jsc = new JavaSparkContext(conf)) {
             JavaRDD<SparkPortPairSchedule> portPairFile = createPortPairJavaRDDFromS3(sourceBucket, s3CarrierStagingFolder, jsc);
 
             try (SparkSession ss = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
 
                 // Convert JavaRDD to Dataset
-                createPortPairDatasetFromJavaRDD(ss, portPairFile);
+                Dataset<Row> portPairs = createPortPairDatasetFromJavaRDD(ss, portPairFile);
 
-                Dataset<Row> macDates = createDatasetFromSQL(ss, SQL_GET_MAX_REPROCESS_DATE, MAX_DATES_VIEW);
+                Dataset<Row> maxDates = createDatasetFromSQL(ss, SQL_GET_MAX_REPROCESS_DATE, MAX_DATES_VIEW);
 
                 // Get port pairs to be used in this process.
-                createUsablePortPairDataset(ss,macDates);
+                createUsablePortPairDataset(ss, maxDates, portPairs);
 
                 // Get port pairs with valid location ID (not null)
                 createDatasetFromSQL(ss, SQL_REMOVE_INVALID_LOCATIONS, VALID_LOCATIONS_VIEW);
@@ -280,60 +328,60 @@ public class StagedPortPairProcessor {
 
                 createDatasetFromSQL(ss, SQL_APPLY_BUSINESS_RULES, CATEGORIZED_PORTS_VIEW);
 
-                Dataset<Row> valid_pp = ss.sql(SQL_GET_VALID_PORT_PAIRS);
-                saveToS3(valid_pp, destinationBucket, destinationFolder, scac, processDate);
+                Dataset<Row> valid_pp = createDatasetFromSQL(ss, SQL_GET_VALID_PORT_PAIRS, FINAL_VALID_PORT_PAIRS_VIEW);
+                long countOfValidPortPair = valid_pp.count();
+                log.info("Found {} valid port pairs", countOfValidPortPair);
+                saveToS3(valid_pp, countOfValidPortPair, destinationBucket, destinationFolder, scacCode, processDate);
 
-                // TODO: do something with the invalid port pairs
-                Dataset<Row> invalid_pp = ss.sql("select * from categorizedPortPairs where not (dupnum = 1 and voynum = 1 and arrnum = 1 and depnum = 1 and dupnum2 = 1)");
-                invalid_pp.createOrReplaceTempView("invalid_pp");
-
+                Dataset<Row> invalid_pp = createDatasetFromSQL(ss, SQL_GET_INVALID_PORT_PAIRS, FINAL_INVALID_PORT_PAIRS_VIEW);
+                long countOfInvalidPortPair = invalid_pp.count();
+                log.info("Found {} invalid port pairs", countOfInvalidPortPair);
             }
         }
     }
 
+
     private void saveToS3(Dataset<Row> dataset,
+                          long rowCount,
                           String destinationBucket,
                           String destinationFolder,
                           String scac,
                           String processDate) throws Exception {
-        MapFunction portPairMap = (MapFunction<Row, SparkPortPairSchedule>) row -> {
-            return new SparkPortPairSchedule(
-                    row.getAs("scheduleId"),
-                    row.getAs("shortenedScheduleId"),
-                    row.getAs("interchangeTimestamp"),
-                    row.getAs("actionType"),
-                    row.getAs("documentTimestamp"),
-                    row.getAs("scacCode"),
-                    row.getAs("networkParticipantId"),
-                    row.getAs("carrierId"),
-                    row.getAs("conveyanceReferenceNumber"),
-                    row.getAs("vesselOwner"),
-                    row.getAs("lloydsNumber"),
-                    row.getAs("vesselName"),
-                    row.getAs("voyageNumber"),
-                    row.getAs("alternateVoyageNumber"),
-                    row.getAs("serviceName"),
-                    row.getAs("loadPortType"),
-                    row.getAs("loadPortUnLocCode"),
-                    row.getAs("loadPortLocationId"),
-                    row.getAs("loadPortName"),
-                    row.getAs("loadPortDepartureDate"),
-                    row.getAs("loadPortActualDepartureIndicator"),
-                    row.getAs("loadPortArrivalDate"),
-                    row.getAs("loadPortActualArrivalIndicator"),
-                    row.getAs("destinationPortType"),
-                    row.getAs("destinationPortUnLocCode"),
-                    row.getAs("destinationPortLocationId"),
-                    row.getAs("destinationPortName"),
-                    row.getAs("destinationPortDepartureDate"),
-                    row.getAs("destinationPortActualDepartureIndicator"),
-                    row.getAs("destinationPortArrivalDate"),
-                    row.getAs("destinationPortActualArrivalIndicator"));
-        };
-        JavaRDD<SparkPortPairSchedule> pp = dataset.map(portPairMap, Encoders.bean(SparkPortPairSchedule.class)).toJavaRDD();
-        List<SparkPortPairSchedule> list = pp.collect();
-        String content = OBJECT_MAPPER.writeValueAsString(list);
+        if (rowCount > DATASET_ROW_LIMIT) {
+            double weights[] = createWeightsArray(rowCount);
+            log.debug("Splitting {} rows into {} parts", rowCount, weights.length);
+            Dataset<SparkPortPairSchedule>[] datasetSplitArray = dataset.map(sparkPortPairScheduleMap, Encoders.kryo(SparkPortPairSchedule.class)).randomSplit(weights);
+            log.debug("Done with split");
+            for (Dataset<SparkPortPairSchedule> datasetItem : datasetSplitArray) {
+                log.debug("Collecting dataset into a list");
+                List<SparkPortPairSchedule> portPairList = datasetItem.collectAsList();
+                log.debug("Done with collecting");
+                writeListToS3(portPairList, scac, processDate, destinationBucket, destinationFolder);
+            }
+        } else {
+            log.debug("{} rows in dataset, no need to split into array", rowCount);
+            List<SparkPortPairSchedule> portPairList = dataset.map(sparkPortPairScheduleMap, Encoders.kryo(SparkPortPairSchedule.class)).collectAsList();
+            writeListToS3(portPairList, scac, processDate, destinationBucket, destinationFolder);
+        }
+    }
 
+    private double[] createWeightsArray(long rowCount) {
+        double parts = Math.ceil(rowCount / DATASET_ROW_LIMIT) + 1D;
+        double weights[] = new double[(int) parts];
+        for (int i = 0; i < weights.length; i++) {
+            weights[i] = 1D / parts;
+        }
+        return weights;
+    }
+
+    private void writeListToS3(List<SparkPortPairSchedule> portPairList,
+                               String scac,
+                               String processDate,
+                               String destinationBucket,
+                               String destinationFolder) throws IOException  {
+        log.debug("Mapping {} rows to a string", portPairList.size());
+        String content = OBJECT_MAPPER.writeValueAsString(portPairList);
+        log.debug("Done with mapping");
         String rddFile = removeLastS3PathDelimiter(destinationFolder)
                 + S3WorkspaceService.S3_PATH_DELIMITER
                 + scac
@@ -342,8 +390,7 @@ public class StagedPortPairProcessor {
                 + S3WorkspaceService.S3_PATH_DELIMITER
                 + UUID.randomUUID()
                 + ".json";
-        log.info("Sending output to S3: {}", rddFile);
+        log.debug("Uploading data to S3 object: {}", rddFile);
         s3WorkspaceService.putObject(destinationBucket, rddFile, content);
-
     }
 }
