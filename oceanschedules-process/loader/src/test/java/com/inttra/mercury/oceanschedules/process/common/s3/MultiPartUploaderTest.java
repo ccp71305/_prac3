@@ -28,6 +28,8 @@ public class MultiPartUploaderTest {
     @InjectMocks
     private MultiPartUploader multiPartUploader;
 
+    private String errorMessage = "Mocked error";
+
     @Before
     public void setUp() throws Exception {
         multiPartUploader = new MultiPartUploader(bucket, objectName);
@@ -41,6 +43,14 @@ public class MultiPartUploaderTest {
     @Test
     public void getObjectName() {
         assertEquals(objectName, multiPartUploader.getObjectName());
+    }
+
+    @Test
+    public void failedInitializeRequest() {
+        when(s3Client.initiateMultipartUpload(any(InitiateMultipartUploadRequest.class)))
+                .thenThrow(new Exception(errorMessage));
+        multiPartUploader.initializeRequest();
+        assertEquals(initResult, multiPartUploader.getInitResponse());
     }
 
     @Test
