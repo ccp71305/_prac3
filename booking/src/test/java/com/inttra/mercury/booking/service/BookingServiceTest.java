@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
@@ -24,14 +25,11 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
-import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations;
-import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.OptionalValidations;
 import com.inttra.mercury.booking.validation.RequestLegValidations;
 import com.inttra.mercury.booking.validation.CarrierValidations;
 import com.inttra.mercury.booking.validation.BookerValidations;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
-import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
 import org.junit.Before;
@@ -112,7 +110,7 @@ public class BookingServiceTest {
     private RequestLegValidations requestLegValidations;
 
     @Mock
-    private com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations confirmPendingCarrierValidations;
+    private ReferenceValidations confirmPendingReferenceValidations;
 
     private ValidationPlanFactory validationPlanFactory;
 
@@ -130,7 +128,7 @@ public class BookingServiceTest {
         validationPlanFactory = new ValidationPlanFactory(carrierValidations, bookerValidations,
                 partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
                 confirmPendingPartyValidations, optionalValidations, carrierRuleDao, requestLegValidations,
-                confirmPendingCarrierValidations);
+                confirmPendingReferenceValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory));
 

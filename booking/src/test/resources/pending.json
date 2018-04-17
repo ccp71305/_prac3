@@ -86,7 +86,7 @@
   }
   ],
   "references": [{
-    "referenceType": "ExportLicenseNumber",
+    "referenceType": "BookingNumber",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_k46UN",
     "expiryDate": "EXPIRYDATE_MOjBoFxDw"

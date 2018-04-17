@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -47,7 +48,7 @@ public class ValidationPlanFactory {
 
 	private RequestLegValidations requestLegValidations;
 
-	private com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations confirmPendingCarrierValidations;
+	private ReferenceValidations confirmPendingReferenceValidations;
 
 	@Inject
 	public ValidationPlanFactory(
@@ -60,7 +61,7 @@ public class ValidationPlanFactory {
 			OptionalValidations optionalValidations,
 			CarrierRuleDao carrierRuleDao,
 			RequestLegValidations requestLegValidations,
-            com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations confirmPendingCarrierValidations) {
+            ReferenceValidations confirmPendingReferenceValidations) {
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
 		this.partyValidations = partyValidations;
@@ -70,7 +71,7 @@ public class ValidationPlanFactory {
 		this.optionalValidations = optionalValidations;
 		this.carrierRuleDao = carrierRuleDao;
 		this.requestLegValidations = requestLegValidations;
-		this.confirmPendingCarrierValidations = confirmPendingCarrierValidations;
+		this.confirmPendingReferenceValidations = confirmPendingReferenceValidations;
 	}
 
     public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -123,10 +124,8 @@ public class ValidationPlanFactory {
         rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
         rules.add(confirmPendingPartyValidations::executeConfirmPendingPartyValidations);
-
-        if (BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
-            rules.add(confirmPendingCarrierValidations::carrierBookingNumberMustExist);
-        }
+        rules.add(confirmPendingReferenceValidations::checkReferencesTypeLimit);
+        rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);
         return new ValidationPlan(rules);
     }
 
