@@ -12,17 +12,17 @@ import org.mockito.Mockito;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
-public class ReferencesValidationsTest {
+public class ReferenceValidationsTest {
 
     private ConfirmPendingMessage confirmPendingMessage;
     private ValidationContext validationContext;
-    private ReferencesValidations referencesValidations;
+    private ReferenceValidations referenceValidations;
 
     @BeforeMethod
     public void setUp() throws Exception {
         confirmPendingMessage = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         validationContext = Mockito.mock(ValidationContext.class);
-        referencesValidations = new ReferencesValidations();
+        referenceValidations = new ReferenceValidations();
     }
 
     @Test
@@ -44,7 +44,7 @@ public class ReferencesValidationsTest {
         setReferenceType(BCReferenceType.PurchaseOrderNumber.toString(), 10);
         setReferenceType(BCReferenceType.ShipperReferenceNumber.toString(), 10);
 
-        List<ValidationError> errorList = referencesValidations.checkReferencesTypeLimit(confirmPendingMessage, validationContext);
+        List<ValidationError> errorList = referenceValidations.checkReferencesTypeLimit(confirmPendingMessage, validationContext);
 
         Assert.assertNotNull(errorList);
         Assert.assertEquals(0, errorList.size());
@@ -69,12 +69,12 @@ public class ReferencesValidationsTest {
         setReferenceType(BCReferenceType.PurchaseOrderNumber.toString(), 10);
         setReferenceType(BCReferenceType.ShipperReferenceNumber.toString(), 10);
 
-        List<ValidationError> errorList = referencesValidations.checkReferencesTypeLimit(confirmPendingMessage, validationContext);
+        List<ValidationError> errorList = referenceValidations.checkReferencesTypeLimit(confirmPendingMessage, validationContext);
 
         Assert.assertNotNull(errorList);
         Assert.assertEquals(2, errorList.size());
-        Assert.assertEquals(ReferencesValidations.getERROR_224165(), errorList.get(0).getCode());
-        Assert.assertEquals(ReferencesValidations.getERROR_215351(), errorList.get(1).getCode());
+        Assert.assertEquals(ReferenceValidations.getERROR_224165(), errorList.get(0).getCode());
+        Assert.assertEquals(ReferenceValidations.getERROR_215351(), errorList.get(1).getCode());
     }
 
     private void setReferenceType(String referenceType, int count) {
@@ -84,5 +84,29 @@ public class ReferencesValidationsTest {
                 .referenceValue(TestSupport.genRandomString("REFERECE_VAL_"))
                 .build());
         }
+    }
+
+  @Test
+  public void testCarrierBookingNumberMustExist_Success() throws Exception {
+      // Clear all the reference at the start
+      confirmPendingMessage.getReferences().clear();
+
+      // Reference for error 224160
+      setReferenceType(BCReferenceType.BookingNumber.toString(), 1);
+      List<ValidationError> errorList = referenceValidations.carrierBookingNumberMustExist(confirmPendingMessage,validationContext);
+
+      Assert.assertNotNull(errorList);
+      Assert.assertEquals(0, errorList.size());
+  }
+
+    @Test
+    public void testCarrierBookingNumberMustExist_Failure() throws Exception {
+        // Clear all the reference at the start
+        confirmPendingMessage.getReferences().clear();
+        List<ValidationError> errorList = referenceValidations.carrierBookingNumberMustExist(confirmPendingMessage,validationContext);
+
+        Assert.assertNotNull(errorList);
+        Assert.assertEquals(1, errorList.size());
+        Assert.assertEquals(ReferenceValidations.getERROR_224160(), errorList.get(0).getCode());
     }
 }

@@ -1,12 +1,12 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
 import java.util.List;
 import java.util.Set;
 
 import javax.validation.constraints.NotNull;
 
 import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -37,17 +37,15 @@ public class ValidationPlanFactoryTest {
         OptionalValidations optionalValidations = Mockito.mock(OptionalValidations.class);
         CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
         RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
-        com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations confirmPendingCarrierValidations =
-            Mockito.mock(com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations.class);
-        com.inttra.mercury.booking.inbound.confirmation.validation.ReferencesValidations confirmPendingReferencesValidations =
-            Mockito.mock(com.inttra.mercury.booking.inbound.confirmation.validation.ReferencesValidations.class);
+        ReferenceValidations confirmPendingReferenceValidations =
+            Mockito.mock(ReferenceValidations.class);
 
         
         ValidationPlanFactory factory =
             new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations,
                 headerLocationValidations, confirmPendingHeaderLocationValidations,
                 confirmPendingPartyValidations, optionalValidations, carrierRuleDao,
-                requestLegValidations, confirmPendingCarrierValidations,confirmPendingReferencesValidations);
+                requestLegValidations, confirmPendingReferenceValidations);
 
         TestJsr303Rule input = new TestJsr303Rule();
         ValidationContext context = new ValidationContext();
@@ -88,10 +86,7 @@ public class ValidationPlanFactoryTest {
 				Mockito.mock(com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations.class);
     	CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
     	RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
-        com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations confirmPendingCarrierValidations =
-            Mockito.mock(com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations.class);
-        com.inttra.mercury.booking.inbound.confirmation.validation.ReferencesValidations confirmPendingReferencesValidations =
-            Mockito.mock(com.inttra.mercury.booking.inbound.confirmation.validation.ReferencesValidations.class);
+        ReferenceValidations confirmPendingReferenceValidations = Mockito.mock(ReferenceValidations.class);
     	
     	OptionalValidations optionalValidations = new OptionalValidations() {
     		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
@@ -103,7 +98,7 @@ public class ValidationPlanFactoryTest {
     	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations,
             partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
             confirmPendingPartyValidations, optionalValidations,carrierRuleDao,
-            requestLegValidations, confirmPendingCarrierValidations,confirmPendingReferencesValidations);
+            requestLegValidations, confirmPendingReferenceValidations);
     	
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
     	
@@ -134,15 +129,11 @@ public class ValidationPlanFactoryTest {
     			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};
-        com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations confirmPendingCarrierValidations =
-            Mockito.mock(com.inttra.mercury.booking.inbound.confirmation.validation.CarrierValidations.class);
-        com.inttra.mercury.booking.inbound.confirmation.validation.ReferencesValidations confirmPendingReferencesValidations =
-            Mockito.mock(com.inttra.mercury.booking.inbound.confirmation.validation.ReferencesValidations.class);
+        ReferenceValidations confirmPendingReferenceValidations = Mockito.mock(ReferenceValidations.class);
 
     	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations,
 				headerLocationValidations, confirmPendingHeaderLocationValidations, confirmPendingPartyValidations,
-				optionalValidations, carrierRuleDao, requestLegValidations, confirmPendingCarrierValidations,
-                confirmPendingReferencesValidations);
+				optionalValidations, carrierRuleDao, requestLegValidations, confirmPendingReferenceValidations);
 
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
 
