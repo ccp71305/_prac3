@@ -24,17 +24,17 @@ import io.searchbox.core.SearchResult;
 
 public class Searcher {
 
-	static final String LAST_MODIFIED_DATE_FIELD_NAME = "lastModifiedDateUtc";
+	public static final String LAST_MODIFIED_DATE_FIELD_NAME = "lastModifiedDateUtc";
 
-	static final String STATE_FIELD_NAME = "state";
+	public static final String STATE_FIELD_NAME = "state";
 
-	static final String CARRIER_ID_FIELD_NAME = "carrierId";
+	public static final String CARRIER_ID_FIELD_NAME = "carrierId";
 	
-	static final String LAST_30_DAYS_BUCKET_NAME = "last30Days";
+	public static final String LAST_30_DAYS_BUCKET_NAME = "last30Days";
 	
-	static final String LAST_30_60_DAYS_BUCKET_NAME = "last30To60Days";
+	public static final String LAST_30_60_DAYS_BUCKET_NAME = "last30To60Days";
 	
-	static final String OLDER_THAN_60_DAYS_BUCKET_NAME = "olderThan60Days";
+	public static final String OLDER_THAN_60_DAYS_BUCKET_NAME = "olderThan60Days";
 
 	private static final Logger logger = LoggerFactory.getLogger(Searcher.class);
 	

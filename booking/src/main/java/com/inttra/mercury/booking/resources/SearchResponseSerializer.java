@@ -24,6 +24,7 @@ public class SearchResponseSerializer extends StdSerializer<SearchResponse> {
 		gen.writeNumberField("total", value.getTotal());
 		gen.writeNumberField("size", value.getSize());
 		gen.writeNumberField("from", value.getFrom());
+		gen.writeObjectField("summary", value.getSummary());
 		gen.writeFieldName("results");
 		gen.writeStartArray();
 		if (value.getResults() != null) {

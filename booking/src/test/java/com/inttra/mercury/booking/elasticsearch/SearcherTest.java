@@ -462,8 +462,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 					Booking booking = Mockito.mock(Booking.class);
 					Mockito.when(booking.calcAllParties()).thenReturn(
 							CollectionSupport.set(
-									new SimpleParty(PartyRole.Carrier, carrierId, carrierId), 
-									new SimpleParty(PartyRole.Shipper, "888999", "888999")));
+									SimpleParty.builder().partyRole(PartyRole.Carrier).partyId(carrierId).partyName(carrierId).build(),
+									SimpleParty.builder().partyRole(PartyRole.Shipper).partyId("888999").partyName("888999").build()));
 					Mockito.when(booking.getBookingId()).thenReturn(bookingId);
 					Mockito.when(booking.getCarrierId()).thenReturn(carrierId);
 					Mockito.when(booking.calcState()).thenReturn(state);
@@ -495,11 +495,13 @@ public class SearcherTest extends AbstractIntegrationTest {
 		MetricAggregation aggregationResult = searchResult.getAggregations();
 		
 		Assert.assertNotNull(aggregationResult);
-
+		
 		// expect 9 records for each state (3 carriers * 3 lastModifiedDates)
 
 		io.searchbox.core.search.aggregation.TermsAggregation stateAggregation = aggregationResult.getTermsAggregation(Searcher.STATE_FIELD_NAME);
 		Assert.assertNotNull(stateAggregation);
+		//System.out.println(JsonSupport.toJson(stateAggregation));
+
 		List<Entry> stateBuckets = stateAggregation.getBuckets();
 		Assert.assertNotNull(stateBuckets);
 		Assert.assertEquals(stateBuckets.size(), BookingState.values().length);
@@ -511,6 +513,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		io.searchbox.core.search.aggregation.TermsAggregation carrierIdAggregation = aggregationResult.getTermsAggregation(Searcher.CARRIER_ID_FIELD_NAME);
 		Assert.assertNotNull(carrierIdAggregation);
+		//System.out.println(JsonSupport.toJson(carrierIdAggregation));
+
 		List<Entry> carrierIdBuckets = carrierIdAggregation.getBuckets();
 		Assert.assertNotNull(carrierIdBuckets);
 		Assert.assertEquals(carrierIdBuckets.size(), carrierIds.size());
@@ -522,6 +526,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		io.searchbox.core.search.aggregation.TermsAggregation lastModifiedDateAggregation = aggregationResult.getTermsAggregation(Searcher.LAST_MODIFIED_DATE_FIELD_NAME);
 		Assert.assertNotNull(lastModifiedDateAggregation);
+		//System.out.println(JsonSupport.toJson(lastModifiedDateAggregation));
+
 		List<Entry> lastModifiedDateBuckets = lastModifiedDateAggregation.getBuckets();
 		Assert.assertNotNull(lastModifiedDateBuckets);
 		Assert.assertEquals(lastModifiedDateBuckets.size(), 3);
