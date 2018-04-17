@@ -39,7 +39,7 @@ public class StagedPortPairProcessor {
     private final static String SPARK_APP_NAME = "osStageProcessor";
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.defaultMapper();
     private final static StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
-    private final static long DATASET_ROW_LIMIT = 500000;
+    private final static double DATASET_ROW_LIMIT = 500000;
 
     private final static String PORT_PAIR_VIEW = "portPairs";
     private final static String MAX_DATES_VIEW = "maxDates";
