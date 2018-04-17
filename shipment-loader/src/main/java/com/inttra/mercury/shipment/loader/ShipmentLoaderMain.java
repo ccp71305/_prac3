@@ -23,6 +23,8 @@ import scala.Tuple2;
 
 import java.io.Serializable;
 
+import static org.apache.spark.sql.functions.col;
+
 @Slf4j
 public class ShipmentLoaderMain implements Serializable {
 
@@ -33,8 +35,12 @@ public class ShipmentLoaderMain implements Serializable {
         this.shipmentLoaderConfig = shipmentLoaderConfig;
 
         sparkConf = new SparkConf().setAppName("ShipmentLoader").setMaster("yarn");
-        sparkConf.set("spark.executor.memory", "15g");
-        sparkConf.set("spark.driver.memory", "15g");
+        sparkConf.set("spark.executor.instances", "15");
+        sparkConf.set("spark.executor.cores", "5");
+        sparkConf.set("spark.executor.memory", "38g");
+        sparkConf.set("spark.driver.memory", "50g");
+        sparkConf.set("spark.driver.maxResultSize", "10g");
+        sparkConf.set("spark.sql.autoBroadcastJoinThreshold", "-1");
     }
 
     public void loadShipmentData() {
@@ -66,45 +72,160 @@ public class ShipmentLoaderMain implements Serializable {
         jobConf.set("mapred.output.format.class", "org.apache.hadoop.dynamodb.write.DynamoDBOutputFormat");
         jobConf.set("mapred.input.format.class", "org.apache.hadoop.dynamodb.read.DynamoDBInputFormat");
         /*Spark Code*/
-        Dataset<Row> udlBookingDataFrame = spark.read().option("header", true).option("delimiter", "|").csv(udlBooking);
-        udlBookingDataFrame.persist();
-        udlBookingDataFrame.createOrReplaceTempView("udl_booking");
-        udlBookingDataFrame.show(1);
+        Dataset<Row> udlBookingDataFrame1 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_20170327_20180326_lastrev000");
+        Dataset<Row> truncatedUdlBookingDataFrame1 = udlBookingDataFrame1.select(col("_c0"), col("_c1"), col("_c11"),
+                                                                               col("_c13"), col("_c18"), col("_c27"),
+                                                                               col("_c33"), col("_c41"), col("_c131"));
+        Dataset<Row> finalUdlBookingDataFrame1 = truncatedUdlBookingDataFrame1.toDF("udl_booking_id", "original_booking_id", "version_date",
+                                                                                  "source_created_date", "status_desc", "booking_type",
+                                                                                  "carrier_reference", "move_type_desc", "carrier_company_id");
 
-        Dataset<Row> udlBookingTransportationDataFrame = spark.read().option("header", true).option("delimiter", "|").csv(udlBookingTransportation);
-        udlBookingTransportationDataFrame.persist();
-        udlBookingTransportationDataFrame.createOrReplaceTempView("udl_booking_transportation");
-        udlBookingTransportationDataFrame.show(1);
+        Dataset<Row> udlBookingDataFrame2 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_20170327_20180326_lastrev001");
+        Dataset<Row> truncatedUdlBookingDataFrame2 = udlBookingDataFrame2.select(col("_c0"), col("_c1"), col("_c11"),
+                col("_c13"), col("_c18"), col("_c27"),
+                col("_c33"), col("_c41"), col("_c131"));
+        Dataset<Row> finalUdlBookingDataFrame2 = truncatedUdlBookingDataFrame2.toDF("udl_booking_id", "original_booking_id", "version_date",
+                "source_created_date", "status_desc", "booking_type",
+                "carrier_reference", "move_type_desc", "carrier_company_id");
 
-        Dataset<Row> udlBookingReferenceDataFrame = spark.read().option("header", true).option("delimiter", "|").csv(udlBookingReference);
-        udlBookingReferenceDataFrame.persist();
-        udlBookingReferenceDataFrame.createOrReplaceTempView("udl_booking_reference");
-        udlBookingReferenceDataFrame.show(1);
+        Dataset<Row> udlBookingDataFrame3 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_20170327_20180326_lastrev002");
+        Dataset<Row> truncatedUdlBookingDataFrame3 = udlBookingDataFrame3.select(col("_c0"), col("_c1"), col("_c11"),
+                col("_c13"), col("_c18"), col("_c27"),
+                col("_c33"), col("_c41"), col("_c131"));
+        Dataset<Row> finalUdlBookingDataFrame3 = truncatedUdlBookingDataFrame3.toDF("udl_booking_id", "original_booking_id", "version_date",
+                "source_created_date", "status_desc", "booking_type",
+                "carrier_reference", "move_type_desc", "carrier_company_id");
 
-        Dataset<Row> udlBookingContainerGroupDataFrame = spark.read().option("header", true).option("delimiter", "|").csv(udlBookingContainerGroup);
-        udlBookingContainerGroupDataFrame.persist();
-        udlBookingContainerGroupDataFrame.createOrReplaceTempView("udl_booking_container_group");
-        udlBookingContainerGroupDataFrame.show(1);
+        Dataset<Row> udlBookingDataFrame4 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_20170327_20180326_lastrev003");
+        Dataset<Row> truncatedUdlBookingDataFrame4 = udlBookingDataFrame4.select(col("_c0"), col("_c1"), col("_c11"),
+                col("_c13"), col("_c18"), col("_c27"),
+                col("_c33"), col("_c41"), col("_c131"));
+        Dataset<Row> finalUdlBookingDataFrame4 = truncatedUdlBookingDataFrame4.toDF("udl_booking_id", "original_booking_id", "version_date",
+                "source_created_date", "status_desc", "booking_type",
+                "carrier_reference", "move_type_desc", "carrier_company_id");
 
-        Dataset<Row> udlBookingLineItemDataFrame = spark.read().option("header", true).option("delimiter", "|").csv(udlBookingLineItem);
-        udlBookingLineItemDataFrame.persist();
-        udlBookingLineItemDataFrame.createOrReplaceTempView("udl_booking_line_item");
-        udlBookingLineItemDataFrame.show(1);
+        Dataset<Row> udlBookingDataFrame5 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_20170327_20180326_lastrev004");
+        Dataset<Row> truncatedUdlBookingDataFrame5 = udlBookingDataFrame5.select(col("_c0"), col("_c1"), col("_c11"),
+                col("_c13"), col("_c18"), col("_c27"),
+                col("_c33"), col("_c41"), col("_c131"));
+        Dataset<Row> finalUdlBookingDataFrame5 = truncatedUdlBookingDataFrame5.toDF("udl_booking_id", "original_booking_id", "version_date",
+                "source_created_date", "status_desc", "booking_type",
+                "carrier_reference", "move_type_desc", "carrier_company_id");
 
-        Dataset<Row> geographyDataFrame = spark.read().option("header", true).option("delimiter", "|").csv(geography);
-        geographyDataFrame.persist();
-        geographyDataFrame.createOrReplaceTempView("geography");
-        geographyDataFrame.show(1);
+        Dataset<Row> finalUdlBookingDataFrame = finalUdlBookingDataFrame1.union(finalUdlBookingDataFrame2).union(finalUdlBookingDataFrame3).union(finalUdlBookingDataFrame4).union(finalUdlBookingDataFrame5);
 
-        Dataset<Row> udlCompanyLocationDataFrame = spark.read().option("header", true).option("delimiter", "|").csv(udlCompanyLocation);
-        udlCompanyLocationDataFrame.persist();
-        udlCompanyLocationDataFrame.createOrReplaceTempView("udl_company_location");
-        udlCompanyLocationDataFrame.show(1);
+        finalUdlBookingDataFrame.persist();
+        finalUdlBookingDataFrame.createOrReplaceTempView("udl_booking");
+        finalUdlBookingDataFrame.show(1);
+
+        Dataset<Row> udlBookingTransportationDataFrame1 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_transportation_20170327_20180326_lastrev000");
+        Dataset<Row> truncatedUdlBookingTransportationDataFrame1 = udlBookingTransportationDataFrame1.select(col("_c1"), col("_c4"), col("_c10"),
+                                                                                                           col("_c12"), col("_c14"), col("_c15"),
+                                                                                                           col("_c19"), col("_c22"), col("_c24"),
+                                                                                                           col("_c26"), col("_c33"), col("_c35"));
+        Dataset<Row> finalUdlBookingTransportationDataFrame1 = truncatedUdlBookingTransportationDataFrame1.toDF("udl_booking_id", "stage_sequence", "transport_stage_type_desc",
+                                                                                                              "transport_mode_desc", "transport_means_description", "conveyance_number",
+                                                                                                              "transport_identifier", "transport_name", "start_geography_id",
+                                                                                                              "start_etd_date", "end_geography_id", "end_eta_date");
+
+        Dataset<Row> udlBookingTransportationDataFrame2 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_transportation_20170327_20180326_lastrev001");
+        Dataset<Row> truncatedUdlBookingTransportationDataFrame2 = udlBookingTransportationDataFrame2.select(col("_c1"), col("_c4"), col("_c10"),
+                col("_c12"), col("_c14"), col("_c15"),
+                col("_c19"), col("_c22"), col("_c24"),
+                col("_c26"), col("_c33"), col("_c35"));
+        Dataset<Row> finalUdlBookingTransportationDataFrame2 = truncatedUdlBookingTransportationDataFrame2.toDF("udl_booking_id", "stage_sequence", "transport_stage_type_desc",
+                "transport_mode_desc", "transport_means_description", "conveyance_number",
+                "transport_identifier", "transport_name", "start_geography_id",
+                "start_etd_date", "end_geography_id", "end_eta_date");
+
+        Dataset<Row> finalUdlBookingTransportationDataFrame = finalUdlBookingTransportationDataFrame1.union(finalUdlBookingTransportationDataFrame2);
+
+        finalUdlBookingTransportationDataFrame.persist();
+        finalUdlBookingTransportationDataFrame.createOrReplaceTempView("udl_booking_transportation");
+        finalUdlBookingTransportationDataFrame.show(1);
+
+        Dataset<Row> udlBookingReferenceDataFrame1 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_reference_20170327_20180326_lastrev000");
+        Dataset<Row> truncatedUdlBookingReferenceDataFrame1 = udlBookingReferenceDataFrame1.select(col("_c1"), col("_c6"), col("_c7"));
+        Dataset<Row> finalUdlBookingReferenceDataFrame1 = truncatedUdlBookingReferenceDataFrame1.toDF("udl_booking_id", "reference_type_desc", "reference_number");
+
+        Dataset<Row> udlBookingReferenceDataFrame2 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_reference_20170327_20180326_lastrev001");
+        Dataset<Row> truncatedUdlBookingReferenceDataFrame2 = udlBookingReferenceDataFrame2.select(col("_c1"), col("_c6"), col("_c7"));
+        Dataset<Row> finalUdlBookingReferenceDataFrame2 = truncatedUdlBookingReferenceDataFrame2.toDF("udl_booking_id", "reference_type_desc", "reference_number");
+
+        Dataset<Row> udlBookingReferenceDataFrame3 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_reference_20170327_20180326_lastrev002");
+        Dataset<Row> truncatedUdlBookingReferenceDataFrame3 = udlBookingReferenceDataFrame3.select(col("_c1"), col("_c6"), col("_c7"));
+        Dataset<Row> finalUdlBookingReferenceDataFrame3 = truncatedUdlBookingReferenceDataFrame3.toDF("udl_booking_id", "reference_type_desc", "reference_number");
+
+        Dataset<Row> finalUdlBookingReferenceDataFrame = finalUdlBookingReferenceDataFrame1.union(finalUdlBookingReferenceDataFrame2).union(finalUdlBookingReferenceDataFrame3);
+
+        finalUdlBookingReferenceDataFrame.persist();
+        finalUdlBookingReferenceDataFrame.createOrReplaceTempView("udl_booking_reference");
+        finalUdlBookingReferenceDataFrame.show(1);
+
+        Dataset<Row> udlBookingContainerGroupDataFrame1 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_container_group_20170327_20180326_lastrev000");
+        Dataset<Row> truncatedUdlBookingContainerGroupDataFrame1 = udlBookingContainerGroupDataFrame1.select(col("_c1"), col("_c12"), col("_c81"));
+        Dataset<Row> finalUdlBookingContainerGroupDataFrame1 = truncatedUdlBookingContainerGroupDataFrame1.toDF("udl_booking_id", "container_number", "container_profile_code");
+
+        Dataset<Row> udlBookingContainerGroupDataFrame2 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_container_group_20170327_20180326_lastrev001");
+        Dataset<Row> truncatedUdlBookingContainerGroupDataFrame2 = udlBookingContainerGroupDataFrame2.select(col("_c1"), col("_c12"), col("_c81"));
+        Dataset<Row> finalUdlBookingContainerGroupDataFrame2 = truncatedUdlBookingContainerGroupDataFrame2.toDF("udl_booking_id", "container_number", "container_profile_code");
+
+        Dataset<Row> udlBookingContainerGroupDataFrame3 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_container_group_20170327_20180326_lastrev002");
+        Dataset<Row> truncatedUdlBookingContainerGroupDataFrame3 = udlBookingContainerGroupDataFrame3.select(col("_c1"), col("_c12"), col("_c81"));
+        Dataset<Row> finalUdlBookingContainerGroupDataFrame3 = truncatedUdlBookingContainerGroupDataFrame3.toDF("udl_booking_id", "container_number", "container_profile_code");
+
+        Dataset<Row> finalUdlBookingContainerGroupDataFrame = finalUdlBookingContainerGroupDataFrame1.union(finalUdlBookingContainerGroupDataFrame2).union(finalUdlBookingContainerGroupDataFrame3);
+
+        finalUdlBookingContainerGroupDataFrame.persist();
+        finalUdlBookingContainerGroupDataFrame.createOrReplaceTempView("udl_booking_container_group");
+        finalUdlBookingContainerGroupDataFrame.show(1);
+
+        Dataset<Row> udlBookingLineItemDataFrame1 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_line_item_20170327_20180326_lastrev000");
+        Dataset<Row> truncatedUdlBookingLineItemDataFrame1 = udlBookingLineItemDataFrame1.select(col("_c1"), col("_c39"), col("_c41"),
+                                                                                               col("_c67"));
+        Dataset<Row> finalUdlBookingLineItemDataFrame1 = truncatedUdlBookingLineItemDataFrame1.toDF("udl_booking_id", "package_count", "package_type_description",
+                                                                                                  "adjusted_cargo_description");
+
+        Dataset<Row> udlBookingLineItemDataFrame2 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_line_item_20170327_20180326_lastrev001");
+        Dataset<Row> truncatedUdlBookingLineItemDataFrame2 = udlBookingLineItemDataFrame2.select(col("_c1"), col("_c39"), col("_c41"),
+                col("_c67"));
+        Dataset<Row> finalUdlBookingLineItemDataFrame2 = truncatedUdlBookingLineItemDataFrame2.toDF("udl_booking_id", "package_count", "package_type_description",
+                "adjusted_cargo_description");
+
+        Dataset<Row> udlBookingLineItemDataFrame3 = spark.read().option("delimiter", "|").csv("s3://inttra-int-api/dev/booking/udl_booking_line_item_20170327_20180326_lastrev002");
+        Dataset<Row> truncatedUdlBookingLineItemDataFrame3 = udlBookingLineItemDataFrame3.select(col("_c1"), col("_c39"), col("_c41"),
+                col("_c67"));
+        Dataset<Row> finalUdlBookingLineItemDataFrame3 = truncatedUdlBookingLineItemDataFrame3.toDF("udl_booking_id", "package_count", "package_type_description",
+                "adjusted_cargo_description");
+
+        Dataset<Row> finalUdlBookingLineItemDataFrame = finalUdlBookingLineItemDataFrame1.union(finalUdlBookingLineItemDataFrame2).union(finalUdlBookingLineItemDataFrame3);
+
+        finalUdlBookingLineItemDataFrame.persist();
+        finalUdlBookingLineItemDataFrame.createOrReplaceTempView("udl_booking_line_item");
+        finalUdlBookingLineItemDataFrame.show(1);
+
+        Dataset<Row> geographyDataFrame = spark.read().option("delimiter", "|").csv(geography);
+        Dataset<Row> truncatedGeographyDataFrame = geographyDataFrame.select(col("_c0"), col("_c2"), col("_c5"),
+                                                                             col("_c15"));
+        Dataset<Row> finalGeographyDataFrame = truncatedGeographyDataFrame.toDF("geography_area_id", "city_name", "city_un_code",
+                                                                                "country_name");
+        finalGeographyDataFrame.persist();
+        finalGeographyDataFrame.createOrReplaceTempView("geography");
+        finalGeographyDataFrame.show(1);
+
+        Dataset<Row> udlCompanyLocationDataFrame = spark.read().option("delimiter", "|").csv(udlCompanyLocation);
+        Dataset<Row> truncatedUdlCompanyLocationDataFrame = udlCompanyLocationDataFrame.select(col("_c6"), col("_c7"));
+        Dataset<Row> finalUdlCompanyLocationDataFrame = truncatedUdlCompanyLocationDataFrame.toDF("source_company_location_id", "company_location_name");
+        finalUdlCompanyLocationDataFrame.persist();
+        finalUdlCompanyLocationDataFrame.createOrReplaceTempView("udl_company_location");
+        finalUdlCompanyLocationDataFrame.show(1);
 
         Dataset<Row> bookingDataFrame = spark.sql(ShipmentLoaderSqlStatements.JOIN_BOOKING.getSql());
         Dataset<Row> modifiedBookingDataFrame = bookingDataFrame.na().fill("null");
         modifiedBookingDataFrame.persist();
         modifiedBookingDataFrame.show(1);
+
+        log.info("----------------------------JOIN COMPLETED------------------------------------");
 
         JavaRDD<Row> javaRDD = modifiedBookingDataFrame.javaRDD();
 
@@ -202,6 +323,7 @@ public class ShipmentLoaderMain implements Serializable {
             }
         });
 
+        log.info("---------------------------------MAP CREATED--------------------------");
 
         createBookingObjectHashMap.keySet().forEach(key -> {
             bookingList.add(createBookingObjectHashMap.get(key));
@@ -209,6 +331,8 @@ public class ShipmentLoaderMain implements Serializable {
 
 
         JavaRDD<Booking> bookingJavaRDD = jsc.parallelize(bookingList);
+
+        log.info("-------------------------------RDD PARALLELIZED----------------------------");
 
         JavaPairRDD<Text, DynamoDBItemWritable> javaBookingPairRDD = bookingJavaRDD.mapToPair(booking -> {
             HashMap<String, AttributeValue> ddbMap = new HashMap<>();
