@@ -55,7 +55,7 @@
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+      "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_cq5j4Drm"
   }, {
@@ -72,7 +72,7 @@
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+      "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }, {
@@ -89,171 +89,61 @@
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+      "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }
   ],
-  "charges": [{
-    "chargeType": "OriginHaulage",
-    "paymentTerm": "Collect",
-    "chargeParty": {
-      "role": "UltimateConsignee",
-      "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_8RgE9",
-      "partyAlias": "PARTYALIAS_htzYGRXG",
-      "partyName": "PARTYNAME_DrKQhxku",
-      "dunsNumber": "DUNSNUMBER_xvCwD2l",
-      "passThroughCode": "PASSTHROUGHCODE_QtUppOgn",
-      "address": {
-        "unstructuredAddress01": "UNSTRUCTUREDADDRESS01_xqFbwB",
-        "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_VrCuJ2",
-        "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_87RlW",
-        "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_mkm1Fk5p",
-        "street01": "STREET01_zRDUm13w",
-        "street02": "STREET02_SVCo17O",
-        "city": "CITY_dY4VxH",
-        "state": "STATE_Uhhln",
-        "postalCode": "POSTALCODE_FY",
-        "country": {
-          "countryCodeType": "ISO",
-          "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
-        }
-      },
-      "contacts": [{
-        "name": "NAME_nvYxbga",
-        "contactType": "AlternateContact",
-        "phones": ["_Pj734", "_7FFmr"],
-        "faxes": ["_AIS3dfQ", "_KMktAWUS"],
-        "emails": ["_2FULAm", "_95MrThZ"]
-      }, {
-        "name": "NAME_6akUXXQ",
-        "contactType": "InformationContact",
-        "phones": ["_JgldpUcg", "_qly7cL"],
-        "faxes": ["_OkDepL", "_GPx5JNx"],
-        "emails": ["_7dTjV", "_PqmGQdGAo"]
-      }
-      ]
-    },
-    "chargeLocation": {
-      "identifierType": "UNLOC",
-      "identifierValue": "IDENTIFIERVALUE_bSnHVWKNs",
-      "city": "CITY_2Cmlg",
-      "subdivision": "SUBDIVISION_AyWtaM",
-      "country": {
-        "countryCodeType": "ISO",
-        "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
-      },
-      "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_9Z9uwObJU",
-      "locationType": "PlaceOfPayment"
-    }
-  }, {
-    "chargeType": "DestinationHaulage",
-    "paymentTerm": "ThirdPartyToPay",
-    "chargeParty": {
-      "role": "MessageRecipient",
-      "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_z8k3MsAp",
-      "partyAlias": "PARTYALIAS_Fuhahm",
-      "partyName": "PARTYNAME_OPyna",
-      "dunsNumber": "DUNSNUMBER_poPJg4i",
-      "passThroughCode": "PASSTHROUGHCODE_FX2hmKN",
-      "address": {
-        "unstructuredAddress01": "UNSTRUCTUREDADDRESS01_ZyIAtk",
-        "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_c4wF5iKe",
-        "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_WV6GpkCT",
-        "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_gO67xcDq",
-        "street01": "STREET01_U2JwLbb6h",
-        "street02": "STREET02_pb1pj2y52",
-        "city": "CITY_T7iDbWHA",
-        "state": "STATE_MZqFElNS",
-        "postalCode": "POSTALCODE_xQ",
-        "country": {
-          "countryCodeType": "ISO",
-          "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
-        }
-      },
-      "contacts": [{
-        "name": "NAME_77QWgiUx",
-        "contactType": "InformationContact",
-        "phones": ["_N5MGyr7r", "_M8BiPFPHf"],
-        "faxes": ["_EXsRZ", "_SQGXQb"],
-        "emails": ["_I8RBSFeN6", "_P0Kyj"]
-      }, {
-        "name": "NAME_xeTLLVJ",
-        "contactType": "AlternateContact",
-        "phones": ["_huNj4ce", "_d6wKPUvd"],
-        "faxes": ["_XroqmkRQP", "_uEkZYDgW4"],
-        "emails": ["_RjfWvG", "_nn6LJP8"]
-      }
-      ]
-    },
-    "chargeLocation": {
-      "identifierType": "UNLOC",
-      "identifierValue": "IDENTIFIERVALUE_gNmHdX",
-      "city": "CITY_BU3KU",
-      "subdivision": "SUBDIVISION_xN8h5pX",
-      "country": {
-        "countryCodeType": "ISO",
-        "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
-      },
-      "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_AQXuTJ",
-      "locationType": "PlaceOfPayment"
-    }
-  }
-  ],
   "references": [{
-      "referenceType": "ShipperReferenceNumber",
-      "referenceValue" : "ShipperReferenceNumber_12345_req",
+    "referenceType": "ShipperReferenceNumber",
+    "referenceValue" : "ShipperReferenceNumber_12345_req",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_TT21Y",
     "expiryDate": "EXPIRYDATE_Ufxux7"
   },
- {
-    "referenceType": "FreightTariffNumber",
+    {
+      "referenceType": "FreightTariffNumber",
       "referenceValue" : "FreightTariffNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
- },
- {
-    "referenceType": "PurchaseOrderNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+    {
+      "referenceType": "PurchaseOrderNumber",
       "referenceValue" : "PurchaseOrderNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
- },
- {
-    "referenceType": "BillOfLadingNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+    {
+      "referenceType": "BillOfLadingNumber",
       "referenceValue" : "BillOfLadingNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
- },
- {
-    "referenceType": "FreightForwarderRefNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+    {
+      "referenceType": "FreightForwarderRefNumber",
       "referenceValue" : "FreightForwarderRefNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
- },
- {
-    "referenceType": "ConsigneeReferenceNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+    {
+      "referenceType": "ConsigneeReferenceNumber",
       "referenceValue" : "ConsigneeReferenceNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
- },
-		 
- {
-    "referenceType": "ContractPartyReferenceNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+
+    {
+      "referenceType": "ContractPartyReferenceNumber",
       "referenceValue" : "ContractPartyReferenceNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
-  }
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    }
   ],
   "parties": [{
     "role": "Carrier",
@@ -400,6 +290,40 @@
       "blStatusType": "NotFreighted",
       "quantity": 4828,
       "houseBillNumber": "HOUSEBILLNUMBER_0K5x300vo"
+    }
+    ],
+    "charges": [{
+      "chargeType": "OriginHaulage",
+      "paymentTerm": "Collect",
+      "chargeLocation": {
+        "identifierType": "UNLOC",
+        "identifierValue": "IDENTIFIERVALUE_bSnHVWKNs",
+        "city": "CITY_2Cmlg",
+        "subdivision": "SUBDIVISION_AyWtaM",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "DE",
+          "countryName": "TEST_CNTRY_NAME"
+        },
+        "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_9Z9uwObJU",
+        "locationType": "PlaceOfPayment"
+      }
+    }, {
+      "chargeType": "DestinationHaulage",
+      "paymentTerm": "ThirdPartyToPay",
+      "chargeLocation": {
+        "identifierType": "UNLOC",
+        "identifierValue": "IDENTIFIERVALUE_gNmHdX",
+        "city": "CITY_BU3KU",
+        "subdivision": "SUBDIVISION_xN8h5pX",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "DE",
+          "countryName": "TEST_CNTRY_NAME"
+        },
+        "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_AQXuTJ",
+        "locationType": "PlaceOfPayment"
+      }
     }
     ]
   }
@@ -629,7 +553,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -678,7 +602,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -785,7 +709,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -834,7 +758,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{

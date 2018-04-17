@@ -134,10 +134,6 @@ public class BookingRequestContract implements Contract {
 
     @Valid
     @JsonProperty
-    private List<BRCharge> charges = new ArrayList<BRCharge>();
-
-    @Valid
-    @JsonProperty
     private List<BRReference> references = new ArrayList<BRReference>();
 
     @Valid
@@ -278,13 +274,6 @@ public class BookingRequestContract implements Contract {
             this.equipments = new ArrayList<Equipment>();
         }
         this.equipments.add(equipment);
-    }
-
-    public void addCharge(BRCharge brCharge) {
-        if (this.charges == null) {
-            this.charges = new ArrayList<BRCharge>();
-        }
-        this.charges.add(brCharge);
     }
 
     public void addTransactionLocation(Location transactionLocation) {

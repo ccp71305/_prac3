@@ -15,6 +15,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.request.artifacts.BRCharge;
 import com.inttra.mercury.booking.validation.ValidationContext;
 
 import lombok.AllArgsConstructor;
@@ -62,6 +63,10 @@ public class TransactionParty implements Party{
 
     @Valid
     private List<Document> requestedDocuments = new ArrayList<Document>();
+
+    @Valid
+    private List<BRCharge> charges = new ArrayList<>();
+
 
     @Min(0)
     private String partyResolvedAlias;

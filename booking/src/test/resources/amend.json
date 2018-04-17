@@ -96,116 +96,6 @@
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }
   ],
-  "charges": [{
-    "chargeType": "OriginHaulage",
-    "paymentTerm": "Collect",
-    "chargeParty": {
-      "role": "UltimateConsignee",
-      "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_8RgE9",
-      "partyAlias": "PARTYALIAS_htzYGRXG",
-      "partyName": "PARTYNAME_DrKQhxku",
-      "dunsNumber": "DUNSNUMBER_xvCwD2l",
-      "passThroughCode": "PASSTHROUGHCODE_QtUppOgn",
-      "address": {
-        "unstructuredAddress01": "UNSTRUCTUREDADDRESS01_xqFbwB",
-        "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_VrCuJ2",
-        "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_87RlW",
-        "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_mkm1Fk5p",
-        "street01": "STREET01_zRDUm13w",
-        "street02": "STREET02_SVCo17O",
-        "city": "CITY_dY4VxH",
-        "state": "STATE_Uhhln",
-        "postalCode": "POSTALCODE_FY",
-        "country": {
-          "countryCodeType": "ISO",
-          "countryCodeValue": "DE",
-          "countryName": "TEST_CNTRY_NAME"
-        }
-      },
-      "contacts": [{
-        "name": "NAME_nvYxbga",
-        "contactType": "AlternateContact",
-        "phones": ["_Pj734", "_7FFmr"],
-        "faxes": ["_AIS3dfQ", "_KMktAWUS"],
-        "emails": ["_2FULAm", "_95MrThZ"]
-      }, {
-        "name": "NAME_6akUXXQ",
-        "contactType": "InformationContact",
-        "phones": ["_JgldpUcg", "_qly7cL"],
-        "faxes": ["_OkDepL", "_GPx5JNx"],
-        "emails": ["_7dTjV", "_PqmGQdGAo"]
-      }
-      ]
-    },
-    "chargeLocation": {
-      "identifierType": "UNLOC",
-      "identifierValue": "IDENTIFIERVALUE_bSnHVWKNs",
-      "city": "CITY_2Cmlg",
-      "subdivision": "SUBDIVISION_AyWtaM",
-      "country": {
-        "countryCodeType": "ISO",
-        "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
-      },
-      "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_9Z9uwObJU",
-      "locationType": "PlaceOfPayment"
-    }
-  }, {
-    "chargeType": "DestinationHaulage",
-    "paymentTerm": "ThirdPartyToPay",
-    "chargeParty": {
-      "role": "MessageRecipient",
-      "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_z8k3MsAp",
-      "partyAlias": "PARTYALIAS_Fuhahm",
-      "partyName": "PARTYNAME_OPyna",
-      "dunsNumber": "DUNSNUMBER_poPJg4i",
-      "passThroughCode": "PASSTHROUGHCODE_FX2hmKN",
-      "address": {
-        "unstructuredAddress01": "UNSTRUCTUREDADDRESS01_ZyIAtk",
-        "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_c4wF5iKe",
-        "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_WV6GpkCT",
-        "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_gO67xcDq",
-        "street01": "STREET01_U2JwLbb6h",
-        "street02": "STREET02_pb1pj2y52",
-        "city": "CITY_T7iDbWHA",
-        "state": "STATE_MZqFElNS",
-        "postalCode": "POSTALCODE_xQ4",
-        "country": {
-          "countryCodeType": "ISO",
-          "countryCodeValue": "DE",
-          "countryName": "TEST_CNTRY_NAME"
-        }
-      },
-      "contacts": [{
-        "name": "NAME_77QWgiUx",
-        "contactType": "InformationContact",
-        "phones": ["_N5MGyr7r", "_M8BiPFPHf"],
-        "faxes": ["_EXsRZ", "_SQGXQb"],
-        "emails": ["_I8RBSFeN6", "_P0Kyj"]
-      }, {
-        "name": "NAME_xeTLLVJ",
-        "contactType": "AlternateContact",
-        "phones": ["_huNj4ce", "_d6wKPUvd"],
-        "faxes": ["_XroqmkRQP", "_uEkZYDgW4"],
-        "emails": ["_RjfWvG", "_nn6LJP8"]
-      }
-      ]
-    },
-    "chargeLocation": {
-      "identifierType": "UNLOC",
-      "identifierValue": "IDENTIFIERVALUE_gNmHdX",
-      "city": "CITY_BU3KU",
-      "subdivision": "SUBDIVISION_xN8h5pX",
-      "country": {
-        "countryCodeType": "ISO",
-        "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
-      },
-      "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_AQXuTJ",
-      "locationType": "PlaceOfPayment"
-    }
-  }
-  ],
   "references": [{
     "referenceType": "ShipperReferenceNumber",
     "dateFormat": "CCYYMMDD",
@@ -319,20 +209,20 @@
   }, {
     "role": "Shipper",
     "partyINTTRACompanyId": "999999",
-
-    "partyName": "QATest-Booking-Shipper",
-    "dunsNumber": "DUNSNUMBER_jxXlxaR",
-    "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
+    "partyAlias": "PARTYALIAS_sHoGxh6",
+    "partyName": "PARTYNAME_eXVJEU",
+    "dunsNumber": "DUNSNUMBER_lD6cYt",
+    "passThroughCode": "PASSTHROUGHCODE_k24uoIqG2",
     "address": {
-      "unstructuredAddress01": "QATest-Booking-Shipper",
-      "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_qUc0sMoX",
-      "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_ELCpA",
-      "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_JyC6Y",
-      "street01": "1 Autobhan",
-      "street02": "S",
-      "city": "Meerbusch",
-      "state": "Berlin",
-      "postalCode": "POSTALCODE_dQ",
+      "unstructuredAddress01": "UNSTRUCTUREDADDRESS01_YQZls0",
+      "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_QPuHulckj",
+      "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_y0RYk",
+      "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_mRtAJGoPj",
+      "street01": "STREET01_pNiJpbn",
+      "street02": "STREET02_BKDIZk",
+      "city": "CITY_dESFc",
+      "state": "STATE_7ZaGO",
+      "postalCode": "POSTALCODE_y49",
       "country": {
         "countryCodeType": "ISO",
         "countryCodeValue": "DE",
@@ -340,29 +230,63 @@
       }
     },
     "contacts": [{
-      "name": "NAME_aJgJohC",
-      "contactType": "NotificationContact",
-      "phones": ["_ZQkqz56a", "_6goVWw8Ps"],
-      "faxes": ["_Dy4yK", "_fe9XCb"],
-      "emails": ["_0zDXa1BQ4", "_5MfAzCy"]
+      "name": "NAME_UxQNu8bP",
+      "contactType": "InformationContact",
+      "phones": ["_rB4Rz0gNQ", "_zkbqW"],
+      "faxes": ["_rrZ2Gsso9", "_RMo5iWo"],
+      "emails": ["_4KszE", "_wFYfc8"]
     }, {
-      "name": "NAME_wKiWVCc",
+      "name": "NAME_XsT0w",
       "contactType": "NotificationContact",
-      "phones": ["_QQL0I", "_c8bc88y6"],
-      "faxes": ["_vZKzHdCk", "_atvAnkAH"],
-      "emails": ["_74fs6bw2D", "_4P1oCu"]
+      "phones": ["_mYrjm9", "_xj3ycJo"],
+      "faxes": ["_FYjwR", "_e7Y9F9"],
+      "emails": ["_6JUMqR3", "_6iHGW"]
     }
     ],
     "requestedDocuments": [{
-      "blType": "SeaWayBill",
-      "blStatusType": "Freighted",
-      "quantity": 6459,
-      "houseBillNumber": "HOUSEBILLNUMBER_sU0oCdZOm"
-    }, {
       "blType": "HouseBill",
       "blStatusType": "Freighted",
-      "quantity": 2796,
-      "houseBillNumber": "HOUSEBILLNUMBER_VzasXO"
+      "quantity": 4603,
+      "houseBillNumber": "HOUSEBILLNUMBER_mvF025N4K"
+    }, {
+      "blType": "BillOfLadingCopy",
+      "blStatusType": "NotFreighted",
+      "quantity": 4828,
+      "houseBillNumber": "HOUSEBILLNUMBER_0K5x300vo"
+    }
+    ],
+    "charges": [{
+      "chargeType": "OriginHaulage",
+      "paymentTerm": "Collect",
+      "chargeLocation": {
+        "identifierType": "UNLOC",
+        "identifierValue": "IDENTIFIERVALUE_bSnHVWKNs",
+        "city": "CITY_2Cmlg",
+        "subdivision": "SUBDIVISION_AyWtaM",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "DE",
+          "countryName": "TEST_CNTRY_NAME"
+        },
+        "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_9Z9uwObJU",
+        "locationType": "PlaceOfPayment"
+      }
+    }, {
+      "chargeType": "DestinationHaulage",
+      "paymentTerm": "ThirdPartyToPay",
+      "chargeLocation": {
+        "identifierType": "UNLOC",
+        "identifierValue": "IDENTIFIERVALUE_gNmHdX",
+        "city": "CITY_BU3KU",
+        "subdivision": "SUBDIVISION_xN8h5pX",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "DE",
+          "countryName": "TEST_CNTRY_NAME"
+        },
+        "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_AQXuTJ",
+        "locationType": "PlaceOfPayment"
+      }
     }
     ]
   }
