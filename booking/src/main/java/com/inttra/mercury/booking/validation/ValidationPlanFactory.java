@@ -125,7 +125,10 @@ public class ValidationPlanFactory {
         rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
         rules.add(confirmPendingPartyValidations::executeConfirmPendingPartyValidations);
         rules.add(confirmPendingReferenceValidations::checkReferencesTypeLimit);
-        rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);
+        if(BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
+            rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);
+        }
+
         return new ValidationPlan(rules);
     }
 
