@@ -117,7 +117,7 @@ public class PartyValidations {
                     && transactionParty.calcPartyRole() != Carrier) {
                 errors.add(ValidationError.builder(messages, ERROR_224102)
                         .partyRole(transactionParty.calcPartyRole().getDescription())
-                        .partyId(transactionParty.getPartyId())
+                        .partyAlias(transactionParty.getPartyAlias())
                         .build());
             }
         }
