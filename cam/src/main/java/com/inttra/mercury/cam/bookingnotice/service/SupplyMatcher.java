@@ -10,6 +10,7 @@ import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import lombok.extern.slf4j.Slf4j;
@@ -78,15 +79,15 @@ public class SupplyMatcher {
         log.info("Supply Matching by Request Params -> FFRef : {} -> {}",
                 bookingNotice.getFreightForwarderReference(),
                 "yearAndWeek: " + yearAndWeek + ", " +
-                "carrierParticipantId: " + carrierParticipantId + ", " +
-                "PoL: " + portOfLoadLocationId + ", " +
-                "PoD: " + portOfDischargeLocationId + ", " +
-                "contractNumber: " + contractNumber + ", " +
-                "carrierServices: " + availableServices.keySet()
+                        "carrierParticipantId: " + carrierParticipantId + ", " +
+                        "PoL: " + portOfLoadLocationId + ", " +
+                        "PoD: " + portOfDischargeLocationId + ", " +
+                        "contractNumber: " + contractNumber + ", " +
+                        "carrierServices: " + availableServices.keySet()
         );
 
         List<Supply> weekSupplies = supplyService.find(inttraCompanyId, yearAndWeek);
-        List<Supply> supplies = filterSupplies(weekSupplies, carrierParticipantId, contractNumber, availableServices.keySet());
+        List<Supply> supplies = filterSupplies(weekSupplies, carrierParticipantId, contractNumber, availableServices.keySet(), portOfLoadLocationId);
 
         log.info("Count of supplies for match  -> FFRef : {} -> {}", supplies.size(), bookingNotice.getFreightForwarderReference());
 
@@ -109,11 +110,16 @@ public class SupplyMatcher {
         return reference.getValue();
     }
 
-    private List<Supply> filterSupplies(List<Supply> supplies, Integer bookingCarrierId, String contractNumber, Set<Integer> serviceIds) {
+    private List<Supply> filterSupplies(List<Supply> supplies, Integer bookingCarrierId, String contractNumber, Set<Integer> serviceIds, int portOfLoadId) {
         return supplies.stream().filter(supply -> {
             SupplyDetails details = supply.getDetails();
             Integer supplyServiceId = details.getServiceId();
             Integer supplyCarrierId = details.getCarrierParticipantId();
+
+            if (supply.getDetails().getSupplyBy() == SupplyBy.PORT &&
+                    supply.getPort().getLocationId() != portOfLoadId) {
+                return false;
+            }
 
             return serviceIds.contains(supplyServiceId) &&
                     bookingCarrierId.equals(supplyCarrierId) &&

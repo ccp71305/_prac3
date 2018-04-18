@@ -8,12 +8,14 @@ import com.inttra.mercury.cam.bookingnotice.model.Reference;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import org.junit.Before;
@@ -127,6 +129,23 @@ public class SupplyMatcherTest {
 
         given(supplyServiceMock.find(INTTRA_COMPANY_ID, YEAR_AND_WEEK)).willReturn(singletonList(supply));
 
+        BookingNotice bookingNotice = createBookingNotice(
+                MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
+
+        //when
+        Optional<Supply> supplyMatches = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice);
+
+        //then
+        assertThat(supplyMatches).isNotPresent();
+    }
+
+    @Test
+    public void shouldFilterSuppliesByPort() {
+        //given
+        Supply supply = createSupply(MAERSK_SERVICE_ID, MAERSK_PARTICIPANT_ID, MAERSK_CONTRACT_NUMBER);
+        supply.getDetails().setSupplyBy(SupplyBy.PORT);
+        supply.setPort(Seaport.builder().locationId(PORT_OF_LOAD_ID + 1).build());
+        given(supplyServiceMock.find(INTTRA_COMPANY_ID, YEAR_AND_WEEK)).willReturn(singletonList(supply));
         BookingNotice bookingNotice = createBookingNotice(
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
