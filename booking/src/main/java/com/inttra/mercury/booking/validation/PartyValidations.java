@@ -1,5 +1,27 @@
 package com.inttra.mercury.booking.validation;
 
+import com.google.common.base.Strings;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.util.MessageSupport;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import javax.inject.Singleton;
+import org.apache.commons.lang.StringUtils;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Consignee;
@@ -11,30 +33,6 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Main
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MessageRecipient;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.SecondAdditionalNotifyParty;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Shipper;
-
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.CancelMessage;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import javax.inject.Singleton;
-
-import org.apache.commons.lang.StringUtils;
-
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.util.MessageSupport;
 
 @Singleton
 public class PartyValidations {
@@ -585,4 +583,59 @@ public class PartyValidations {
     return errors;
   }
 
+  public void verifyBooker(Party bookerParty, Party resolvedParty, BookingState bookingState){
+      String message = "";
+      if(!bookingState.isCarrierStatus()) {
+          if (bookerParty == null) {
+              message = ValidationError.builder(messages, ERROR_221030).build().calcDefaultMessage();
+              throw new ResolutionException(PartyValidations.ERROR_221030, message);
+          }
+          if (Strings.isNullOrEmpty(bookerParty.getPartyId()) && Strings.isNullOrEmpty(bookerParty.getPartyAlias())) {
+              message = ValidationError.builder(messages, ERROR_221033).build().calcDefaultMessage();
+              throw new ResolutionException(ERROR_221033, message);
+          }
+          if (resolvedParty == null) {
+              if (!Strings.isNullOrEmpty(bookerParty.getPartyId())) {
+                  message = ValidationError.builder(messages, ERROR_215067)
+                      .partyId(bookerParty.getPartyId())
+                      .partyRole(Booker.toString()).build().calcDefaultMessage();
+                  throw new ResolutionException(ERROR_215067, message);
+              } else if (!Strings.isNullOrEmpty(bookerParty.getPartyAlias())) {
+                  message = ValidationError.builder(messages, ERROR_221037)
+                      .partyAlias(bookerParty.getPartyAlias())
+                      .partyRole(Booker.toString())
+                      .build().calcDefaultMessage();
+                  throw new ResolutionException(ERROR_221037, message);
+              }
+          }
+      }
+  }
+
+  public void verifyCarrier(Party carrierParty, Party resolvedParty, BookingState bookingState){
+      String message = "";
+      if(carrierParty == null){
+          message = ValidationError.builder(messages,ERROR_215053).build().calcDefaultMessage();
+          throw new ResolutionException(PartyValidations.ERROR_215053, message);
+      }
+      if(bookingState.isCarrierStatus()) {
+          if (Strings.isNullOrEmpty(carrierParty.getPartyId()) && Strings.isNullOrEmpty(carrierParty.getPartyAlias())) {
+              message = ValidationError.builder(messages, ERROR_221032).build().calcDefaultMessage();
+              throw new ResolutionException(ERROR_221032, message);
+          }
+          if (resolvedParty == null) {
+              if (!Strings.isNullOrEmpty(carrierParty.getPartyId())) {
+                  message = ValidationError.builder(messages, ERROR_215067)
+                      .partyId(carrierParty.getPartyId())
+                      .partyRole(Carrier.toString()).build().calcDefaultMessage();
+                  throw new ResolutionException(ERROR_215067, message);
+              } else if (!Strings.isNullOrEmpty(carrierParty.getPartyAlias())) {
+                  message = ValidationError.builder(messages, ERROR_221037)
+                      .partyAlias(carrierParty.getPartyAlias())
+                      .partyRole(Carrier.toString())
+                      .build().calcDefaultMessage();
+                  throw new ResolutionException(ERROR_221037, message);
+              }
+          }
+      }
+  }
 }
