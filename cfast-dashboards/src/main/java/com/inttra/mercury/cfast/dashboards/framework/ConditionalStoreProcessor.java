@@ -51,4 +51,11 @@ public class ConditionalStoreProcessor<K, T extends HasKey<K>> extends StoreProc
             }
         }
     }
+
+    @Override
+    public void onUpdate(T oldItem, T newItem) {
+        if (updatePredicate.test(oldItem, newItem)) {
+            super.onUpdate(oldItem, newItem);
+        }
+    }
 }

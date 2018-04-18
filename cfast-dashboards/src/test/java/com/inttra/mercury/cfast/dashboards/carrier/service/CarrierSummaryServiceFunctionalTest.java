@@ -13,6 +13,7 @@ import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocation;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractAddedEvent;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
+import com.inttra.mercury.cfast.dashboards.core.contract.ContractUpdatedEvent;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAddedEvent;
@@ -177,7 +178,10 @@ public class CarrierSummaryServiceFunctionalTest {
         supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("abcd", 120, 1, 44)));
         supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("efgh", 120, 2, 12)));
         supplyEventHandler.handleEvent(new SupplyAddedEvent(createSupply("ijkl", 124, 2, 77)));
-        contractEventHandler.handleEvent(new ContractAddedEvent(createContract(120, 200)));
+        LightContract contract = createContract(120, 200);
+        contractEventHandler.handleEvent(new ContractAddedEvent(contract));
+        LightContract contractUpdate = createContract(120, 100);
+        contractEventHandler.handleEvent(new ContractUpdatedEvent(contract, contractUpdate)); // will be ignored as version has not changed
         contractEventHandler.handleEvent(new ContractAddedEvent(createContract(124, 500)));
 
         //when
@@ -206,7 +210,6 @@ public class CarrierSummaryServiceFunctionalTest {
                 .build();
         assertThat(carrierSummary).hasSize(2)
                 .contains(carrierSummary120, carrierSummary124);
-
     }
 
     private LightContract createContract(int carrierId, int totalMqc) {
