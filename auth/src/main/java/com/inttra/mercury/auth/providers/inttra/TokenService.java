@@ -12,6 +12,7 @@ import javax.ws.rs.core.Response;
 import java.security.SecureRandom;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 public class TokenService {
@@ -84,8 +85,21 @@ public class TokenService {
         return true;
     }
 
+    public boolean invalidateActiveOTTForUser(Integer userId) {
+        return invalidateTokens(getActiveOneTimeTokensForUser(userId));
+    }
+
     public void deleteTokens(String clientId) {
         tokenDao.delete(clientId);
+    }
+
+    private boolean invalidateTokens(List<Token> tokens) {
+        tokens.forEach(token -> invalidateToken(token.getAccessToken()));
+        return true;
+    }
+
+    private List<Token> getActiveOneTimeTokensForUser(Integer userId){
+        return tokenDao.getActiveOneTimeTokensForUser(userId);
     }
 
     private Token getToken(String access_token) {

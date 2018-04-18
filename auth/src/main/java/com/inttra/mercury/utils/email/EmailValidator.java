@@ -8,9 +8,17 @@ public class EmailValidator {
     private Pattern pattern;
     private Matcher matcher;
 
+    /*
+    Email Pattern
+        Allows Uppercase and lowercase English letters (a-z, A-Z)
+        Allows Digits 0 to 9
+        Allows Characters ! # $ % & ' * + - / = ? ^ _ ` { | } ~ Character.
+        (dot, period, full stop) provided that it is not the first or last character,
+        (dot, period, full stop) does not appear two or more times consecutively.
+        TODO: Need to validate the allowed character set policy for email (user login)
+     */
     private static final String EMAIL_PATTERN =
-            "^[_A-Za-z0-9-\\+]+(\\.[_A-Za-z0-9-]+)*@"
-                    + "[A-Za-z0-9-]+(\\.[A-Za-z0-9]+)*(\\.[A-Za-z]{2,})$";
+            "^[\\w!#$%&'*+/=?`{|}~^-]+(?:\\.[\\w!#$%&'*+-/=?^_`{|}~]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,6}$";
 
     public EmailValidator() {
         pattern = Pattern.compile(EMAIL_PATTERN);

@@ -51,7 +51,7 @@ public class OktaUserService {
                     .loginName(oktaUser.getProfile().getLogin())
                     .emailAddress(oktaUser.getProfile().getEmail())
                     .build();
-        } catch (ResourceException re) {
+        } catch (ResourceException | IllegalArgumentException e) {
             throw new WebApplicationException(MISSING_USER_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
         }
     }
@@ -96,16 +96,18 @@ public class OktaUserService {
         executeRequest(url, body, false);
     }
 
-    public void changePassword(String loginName, String oldPassword, String newPassword) {
+    public boolean changePassword(String loginName, String oldPassword, String newPassword) {
         String url = octaUrl + API_USERS_CHNGPWD_URL.replace("loginName", loginName);
         String body = "{\"oldPassword\": { \"value\": \"" + oldPassword + "\" },\"newPassword\": { \"value\": \"" + newPassword + "\" }}";
         executeRequest(url, body, true);
+        return true;
     }
 
-    public void changePassword(String loginName, String newPassword) {
+    public boolean changePassword(String loginName, String newPassword) {
         String url = octaUrl + API_USERS_SETPWD_URL.replace("loginName", loginName);
         String body = "{\"credentials\": {\"password\" : { \"value\": \"" + newPassword + "\" }}}";
         executeRequest(url, body, true);
+        return true;
     }
 
     private void executeRequest(String url, String body, boolean includeAuthToken) {

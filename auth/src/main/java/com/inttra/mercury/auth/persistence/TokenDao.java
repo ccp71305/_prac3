@@ -4,6 +4,8 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.model.Token;
 
+import java.util.List;
+
 /**
  *
  */
@@ -28,5 +30,9 @@ public class TokenDao {
 
     public int delete(String clientId) {
         return mapper.delete(clientId);
+    }
+
+    public List<Token> getActiveOneTimeTokensForUser(Integer userId) {
+        return mapper.getActiveOneTimeTokensForUser(userId);
     }
 }

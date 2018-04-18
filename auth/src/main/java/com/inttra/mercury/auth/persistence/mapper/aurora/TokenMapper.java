@@ -3,6 +3,8 @@ package com.inttra.mercury.auth.persistence.mapper.aurora;
 import com.inttra.mercury.auth.model.Token;
 import org.apache.ibatis.annotations.*;
 
+import java.util.List;
+
 /**
  *
  */
@@ -38,5 +40,10 @@ public interface TokenMapper {
 
     @Delete("DELETE FROM `Token` WHERE `clientId` = #{clientId}")
     int delete(String clientId);
+
+    @Select("SELECT `accessToken`, `clientId`, `userId`, `grantType`, `tokenExpiryType`, `tokenTTL`, `tokenGeneratedUtc`, `tokenLastAccessUtc`, `userDetails` FROM `Token` " +
+            "WHERE `userId` = #{userId} and `tokenExpiryType` = 'OneTimeUse' and tokenTTL > 0")
+    @ResultMap("AuthResult")
+    List<Token> getActiveOneTimeTokensForUser(Integer userId);
 
 }
