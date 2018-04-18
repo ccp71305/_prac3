@@ -457,14 +457,14 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		List<String> carrierNames = carrierIds.stream().map(x -> x + "_NAME").collect(Collectors.toList());
 		
-		// for each carrier and state create 3 bookings -- one modified in the last 30 days
-		// one modified in 30-60 and one modified over 60 days ago
+		// for each carrier and state create 3 bookings -- one modified in the last 15 days
+		// one modified in 16-30 and one modified over 31-60 days ago
 		
 		for (BookingState state : BookingState.values()) {
 			for (int i = 0, len = carrierIds.size(); i < len; i++) {
-				LocalDateTime mod30 = now.minusDays(TestSupport.genRandomInt(1,29));
-				LocalDateTime mod3060 = now.minusDays(TestSupport.genRandomInt(31,59));
-				LocalDateTime mod60Plus = now.minusDays(TestSupport.genRandomInt(61,100));
+				LocalDateTime mod30 = now.minusDays(TestSupport.genRandomInt(1,15));
+				LocalDateTime mod3060 = now.minusDays(TestSupport.genRandomInt(16,30));
+				LocalDateTime mod60Plus = now.minusDays(TestSupport.genRandomInt(31,60));
 				for (LocalDateTime lastModifiedDateUtc : CollectionSupport.list(mod30, mod3060, mod60Plus)) {
 					String bookingId = TestSupport.genRandomString("BOOKING_");
 					String carrierId = carrierIds.get(i);
@@ -533,8 +533,6 @@ public class SearcherTest extends AbstractIntegrationTest {
 			Assert.assertEquals(entry.getCount(), new Long(BookingState.values().length * 3));
 		}
 		
-		// expect 21 records for each lastModifiedDate (7 states * 3 carriers)
-		
 		io.searchbox.core.search.aggregation.TermsAggregation lastModifiedDateAggregation = aggregationResult.getTermsAggregation(Searcher.LAST_MODIFIED_DATE_FIELD_NAME);
 		Assert.assertNotNull(lastModifiedDateAggregation);
 		//System.out.println(JsonSupport.toJson(lastModifiedDateAggregation));
@@ -543,7 +541,22 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(lastModifiedDateBuckets);
 		Assert.assertEquals(lastModifiedDateBuckets.size(), 3);
 		for (Entry entry : lastModifiedDateBuckets) {
-			Assert.assertEquals(entry.getCount(), new Long(BookingState.values().length * carrierIds.size()));
+			switch (entry.getKey()) {
+			case Searcher.LAST_15_DAYS_BUCKET_NAME:
+				// expect 21 records for each lastModifiedDate (7 states * 3 carriers)
+				Assert.assertEquals(entry.getCount(), new Long(BookingState.values().length * carrierIds.size()));
+				break;
+			case Searcher.LAST_30_DAYS_BUCKET_NAME:
+				// expect twice as many for last 30 as it includes last 15
+				Assert.assertEquals(entry.getCount(), new Long(2 * BookingState.values().length * carrierIds.size()));
+				break;
+			case Searcher.LAST_60_DAYS_BUCKET_NAME:
+				// expect 3x as many again as last 60 includes last 30 and last 15
+				Assert.assertEquals(entry.getCount(), new Long(3 * BookingState.values().length * carrierIds.size()));
+				break;
+			default:
+				throw new IllegalArgumentException(entry.getName());
+			}
 		}
 		
 

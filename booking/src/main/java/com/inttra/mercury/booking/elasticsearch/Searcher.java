@@ -30,11 +30,11 @@ public class Searcher {
 
 	public static final String CARRIER_ID_AND_NAME_FIELD_NAME = "carrierIdAndName";
 	
+	public static final String LAST_15_DAYS_BUCKET_NAME = "last15Days";
+	
 	public static final String LAST_30_DAYS_BUCKET_NAME = "last30Days";
 	
-	public static final String LAST_30_60_DAYS_BUCKET_NAME = "last30To60Days";
-	
-	public static final String OLDER_THAN_60_DAYS_BUCKET_NAME = "olderThan60Days";
+	public static final String LAST_60_DAYS_BUCKET_NAME = "last60Days";
 	
 	public static final String INTTRA_REFERENCE_NUMBER_FIELD_NAME = "inttraReferenceNumber";
 
@@ -51,10 +51,10 @@ public class Searcher {
 	}
 	
 	static final DateRangeAggregation newDateRangeAggregation(String field) {
+		DateRangeAggregationRange last15Days = new DateRangeAggregationRange(LAST_15_DAYS_BUCKET_NAME, "now/d-15d", null);
 		DateRangeAggregationRange last30Days = new DateRangeAggregationRange(LAST_30_DAYS_BUCKET_NAME, "now/d-30d", null);
-		DateRangeAggregationRange last30To60Days = new DateRangeAggregationRange(LAST_30_60_DAYS_BUCKET_NAME, "now/d-60d", "now/d-30d");
-		DateRangeAggregationRange olderThan60Days = new DateRangeAggregationRange(OLDER_THAN_60_DAYS_BUCKET_NAME, null, "now/d-60d");
-		return new DateRangeAggregation(field, CollectionSupport.list(last30Days, last30To60Days, olderThan60Days));
+		DateRangeAggregationRange last60Days = new DateRangeAggregationRange(LAST_60_DAYS_BUCKET_NAME, "now/d-60d", null);
+		return new DateRangeAggregation(field, CollectionSupport.list(last15Days, last30Days, last60Days));
 	}
 
 	static final Map<String, Aggregation> calcDefaultAggregations() {
