@@ -34,6 +34,8 @@ import com.inttra.mercury.util.JsonSupport;
 
 import io.searchbox.client.JestResult;
 import io.searchbox.core.SearchResult;
+import io.searchbox.core.search.aggregation.MetricAggregation;
+import io.searchbox.core.search.aggregation.TermsAggregation.Entry;
 
 public class SearcherTest extends AbstractIntegrationTest {
 	
@@ -420,18 +422,185 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Searcher searcher = getInstance(Searcher.class);
 
 		SearchResult searchResult = searcher.simpleSearch(actor, ElasticsearchSupport.DEFAULT_FROM, ElasticsearchSupport.MAX_RESULT_SET_SIZE, Optional.empty(), query);
-		
+
 		Assert.assertNotNull(searchResult);
-		Assert.assertTrue(searchResult.isSucceeded());
+		Assert.assertTrue(searchResult.isSucceeded(), searchResult.getErrorMessage());
 		Assert.assertTrue(searchResult.getTotal() > 0);
+
+		Optional<IndexedBooking> indexedBooking1 = extractBooking(searchResult, indexedBooking0);
 		
-		List<IndexedBooking> matches = searchResult.getSourceAsStringList()
+		Assert.assertTrue(indexedBooking1.isPresent());
+	}
+	
+	private Optional<IndexedBooking> extractBooking(SearchResult searchResult, IndexedBooking indexedBooking0) {
+
+		return searchResult.getSourceAsStringList()
 				.stream()
 				.map(x -> { try { return JsonSupport.fromJson(x, IndexedBooking.class); } catch (Exception e) { throw new RuntimeException(e); }})
 				.filter(x -> x.equals(indexedBooking0))
-				.collect(Collectors.toList());
+				.findFirst();
+
+	}
+	
+	@Test(groups = { "integration" })
+	public void testDefaultAggregations() throws Exception {
 		
-		Assert.assertTrue(matches.contains(indexedBooking0));
+		LocalDateTime now = LocalDateTime.now();
+
+		String shipperName = TestSupport.genRandomString("SHIPPER_");
+		
+		Indexer indexer = getInstance(Indexer.class);
+		
+		List<String> carrierIds = CollectionSupport.list(TestSupport.genRandomString("CARRIER_"), 
+				TestSupport.genRandomString("CARRIER_"), 
+				TestSupport.genRandomString("CARRIER_"));
+		
+		List<String> carrierNames = carrierIds.stream().map(x -> x + "_NAME").collect(Collectors.toList());
+		
+		// for each carrier and state create 3 bookings -- one modified in the last 15 days
+		// one modified in 16-30 and one modified over 31-60 days ago
+		
+		for (BookingState state : BookingState.values()) {
+			for (int i = 0, len = carrierIds.size(); i < len; i++) {
+				LocalDateTime mod30 = now.minusDays(TestSupport.genRandomInt(1,15));
+				LocalDateTime mod3060 = now.minusDays(TestSupport.genRandomInt(16,30));
+				LocalDateTime mod60Plus = now.minusDays(TestSupport.genRandomInt(31,60));
+				for (LocalDateTime lastModifiedDateUtc : CollectionSupport.list(mod30, mod3060, mod60Plus)) {
+					String bookingId = TestSupport.genRandomString("BOOKING_");
+					String carrierId = carrierIds.get(i);
+					String carrierName = carrierNames.get(i);
+					Booking booking = Mockito.mock(Booking.class);
+					Mockito.when(booking.calcAllParties()).thenReturn(
+							CollectionSupport.set(
+									SimpleParty.builder().partyRole(PartyRole.Carrier).partyId(carrierId).partyName(carrierId).build(),
+									SimpleParty.builder().partyRole(PartyRole.Shipper).partyId("888999").partyName("888999").build()));
+					Mockito.when(booking.getBookingId()).thenReturn(bookingId);
+					Mockito.when(booking.getCarrierId()).thenReturn(carrierId);
+					Mockito.when(booking.getCarrierName()).thenReturn(carrierName);
+					Mockito.when(booking.calcState()).thenReturn(state);
+					Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(new Date(lastModifiedDateUtc));
+					Mockito.when(booking.getShipperName()).thenReturn(shipperName);
+					indexer.index(booking);
+				}
+			}
+		}
+		
+		Thread.sleep(3000);
+		
+		User actor = Mockito.mock(User.class);
+		Mockito.when(actor.getCompanyId()).thenReturn(888999);
+		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+
+		Searcher searcher = getInstance(Searcher.class);
+
+		SearchResult searchResult = searcher.simpleSearch(actor, 
+				ElasticsearchSupport.DEFAULT_FROM, 
+				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
+				Optional.empty(), 
+				shipperName);
+
+		Assert.assertNotNull(searchResult);
+		Assert.assertTrue(searchResult.isSucceeded(), searchResult.getErrorMessage());
+		Assert.assertTrue(searchResult.getTotal() > 0);
+
+		MetricAggregation aggregationResult = searchResult.getAggregations();
+		
+		Assert.assertNotNull(aggregationResult);
+		
+		// expect 9 records for each state (3 carriers * 3 lastModifiedDates)
+
+		io.searchbox.core.search.aggregation.TermsAggregation stateAggregation = aggregationResult.getTermsAggregation(Searcher.STATE_FIELD_NAME);
+		Assert.assertNotNull(stateAggregation);
+		//System.out.println(JsonSupport.toJson(stateAggregation));
+
+		List<Entry> stateBuckets = stateAggregation.getBuckets();
+		Assert.assertNotNull(stateBuckets);
+		Assert.assertEquals(stateBuckets.size(), BookingState.values().length);
+		for (Entry entry : stateBuckets) {
+			Assert.assertEquals(entry.getCount(), new Long(carrierIds.size() * 3));
+		}
+		
+		// expect 21 records for each carrier (7 states * 3 lastModifiedDates)
+
+		io.searchbox.core.search.aggregation.TermsAggregation carrierIdAggregation = aggregationResult.getTermsAggregation(Searcher.CARRIER_ID_AND_NAME_FIELD_NAME);
+		Assert.assertNotNull(carrierIdAggregation);
+		//System.out.println(JsonSupport.toJson(carrierIdAggregation));
+
+		List<Entry> carrierIdBuckets = carrierIdAggregation.getBuckets();
+		Assert.assertNotNull(carrierIdBuckets);
+		Assert.assertEquals(carrierIdBuckets.size(), carrierIds.size());
+		for (Entry entry : carrierIdBuckets) {
+			Assert.assertEquals(entry.getCount(), new Long(BookingState.values().length * 3));
+		}
+		
+		io.searchbox.core.search.aggregation.TermsAggregation lastModifiedDateAggregation = aggregationResult.getTermsAggregation(Searcher.LAST_MODIFIED_DATE_FIELD_NAME);
+		Assert.assertNotNull(lastModifiedDateAggregation);
+		//System.out.println(JsonSupport.toJson(lastModifiedDateAggregation));
+
+		List<Entry> lastModifiedDateBuckets = lastModifiedDateAggregation.getBuckets();
+		Assert.assertNotNull(lastModifiedDateBuckets);
+		Assert.assertEquals(lastModifiedDateBuckets.size(), 3);
+		for (Entry entry : lastModifiedDateBuckets) {
+			switch (entry.getKey()) {
+			case Searcher.LAST_15_DAYS_BUCKET_NAME:
+				// expect 21 records for each lastModifiedDate (7 states * 3 carriers)
+				Assert.assertEquals(entry.getCount(), new Long(BookingState.values().length * carrierIds.size()));
+				break;
+			case Searcher.LAST_30_DAYS_BUCKET_NAME:
+				// expect twice as many for last 30 as it includes last 15
+				Assert.assertEquals(entry.getCount(), new Long(2 * BookingState.values().length * carrierIds.size()));
+				break;
+			case Searcher.LAST_60_DAYS_BUCKET_NAME:
+				// expect 3x as many again as last 60 includes last 30 and last 15
+				Assert.assertEquals(entry.getCount(), new Long(3 * BookingState.values().length * carrierIds.size()));
+				break;
+			default:
+				throw new IllegalArgumentException(entry.getName());
+			}
+		}
+		
+
+	}
+	
+	@Test(groups = { "integration"} )
+	public void testFindByInttraReferenceNumber() throws Exception {
+		
+		String bookingId = TestSupport.genRandomString("BOOKING_");
+		
+		Booking booking = genRandomBooking(bookingId);
+		
+		Indexer indexer = getInstance(Indexer.class);
+
+		IndexedBooking indexedBooking0 = indexer.index(booking);
+		
+		Thread.sleep(3000);
+		
+		Searcher searcher = getInstance(Searcher.class);
+		
+		User actor = Mockito.mock(User.class);
+		Mockito.when(actor.getCompanyId()).thenReturn(888999);
+		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		
+		SearchResult result1 = searcher.findByInttraReferenceNumber(actor, bookingId);
+		Optional<IndexedBooking> indexedBooking1 = extractBooking(result1, indexedBooking0);
+		Assert.assertTrue(indexedBooking1.isPresent());
+		
+		User adminActor = Mockito.mock(User.class);
+		Mockito.when(adminActor.getCompanyId()).thenReturn(1000);
+		Mockito.when(adminActor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_ADMIN"));
+	
+		SearchResult result2 = searcher.findByInttraReferenceNumber(adminActor, bookingId);
+		Optional<IndexedBooking> indexedBooking2 = extractBooking(result2, indexedBooking0);
+		Assert.assertTrue(indexedBooking2.isPresent());
+
+		User unrelatedActor = Mockito.mock(User.class);
+		Mockito.when(unrelatedActor.getCompanyId()).thenReturn(999996);
+		Mockito.when(unrelatedActor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+	
+		SearchResult result3 = searcher.findByInttraReferenceNumber(unrelatedActor, bookingId);
+		Optional<IndexedBooking> indexedBooking3 = extractBooking(result3, indexedBooking0);
+		Assert.assertFalse(indexedBooking3.isPresent());
+
 	}
 
 }
