@@ -115,7 +115,7 @@ public class ValidationService {
         // Booker & Carrier Validation with Booker as Owner
         bookerParty = partyLocator.resolveParty(contract.getBooker(),INTTRA_ALIAS_OWNER);
         partyValidations.verifyBooker(contract.getBooker(),bookerParty,contract.getBookingStateValue());
-        carrierParty = partyLocator.resolveParty(contract.getBooker(),bookerParty.getPartyId());
+        carrierParty = partyLocator.resolveParty(contract.getCarrier(),bookerParty.getPartyId());
         partyValidations.verifyCarrier(contract.getCarrier(),carrierParty,contract.getBookingStateValue());
         ownerResolvedParty = bookerParty;
     }
