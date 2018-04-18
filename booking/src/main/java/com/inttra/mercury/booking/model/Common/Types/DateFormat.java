@@ -9,7 +9,7 @@ public enum DateFormat {
 
     CCYYMMDDHHMMSS(DateTimeFormatter.ofPattern("uuuuMMddHHmmss"),  (formatter, dateValue) -> LocalDateTime.parse(dateValue, formatter)),
     CCYYMMDDHHMM(DateTimeFormatter.ofPattern("uuuuMMddHHmm"), (formatter, dateValue) -> LocalDateTime.parse(dateValue, formatter)),
-    YYMMDDHHMM(DateTimeFormatter.ofPattern("uuuuMMddHHmm"), (formatter, dateValue) -> LocalDateTime.parse(dateValue, formatter)),
+    YYMMDDHHMM(DateTimeFormatter.ofPattern("uuMMddHHmm"), (formatter, dateValue) -> LocalDateTime.parse(dateValue, formatter)),
     CCYYMMDD(DateTimeFormatter.ofPattern("uuuuMMdd"), (formatter, dateValue) -> LocalDate.parse(dateValue, formatter).atTime(0, 0));
 
 	private DateTimeFormatter formatter;
