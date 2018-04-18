@@ -112,6 +112,8 @@ public class IndexedBooking implements Record {
 	
 	private List<String> containerTypes;
 	
+	private String carrierIdAndName;
+
 	private String carrierScac;
 
 	public IndexedBooking(Booking booking, ValidationContext context) {
@@ -164,8 +166,9 @@ public class IndexedBooking implements Record {
 		numContainers = booking.calcNumContainers(); // 40
 		fullContainerDropoffLocationCutoffDate = toLocalDateTime(booking.calcFullContainerDropoffLocationCutoffDate()); // 41
 		containerTypes = booking.calcContainerTypes(); // 42
+		carrierIdAndName = String.format("%s|%s", booking.getCarrierId(), booking.getCarrierName()); // 43
 		Party resolvedCarrier = context.getResolvedParties().get(PartyRole.Carrier);
-		carrierScac = resolvedCarrier != null ? resolvedCarrier.getPartyScac() : null; // 43
+		carrierScac = resolvedCarrier != null ? resolvedCarrier.getPartyScac() : null; // 44
 	}
 	
 	@Override

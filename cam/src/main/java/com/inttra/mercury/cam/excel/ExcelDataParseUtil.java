@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
 
@@ -26,9 +27,10 @@ import static org.apache.commons.lang3.StringUtils.trim;
 
 public final class ExcelDataParseUtil {
 
-    public static final DateTimeFormatter DATE_FORMATTER = new DateTimeFormatterBuilder().parseCaseInsensitive()
+    public static final DateTimeFormatter DATE_FORMATTER = new DateTimeFormatterBuilder()
+            .parseCaseInsensitive()
             .appendPattern("dd-MMM-yyyy")
-            .toFormatter();
+            .toFormatter(Locale.ENGLISH);
 
     public static ContractNumber parseContract(String contract) {
         Matcher matcher = CONTRACT_NUMBER_REGEX.matcher(contract);

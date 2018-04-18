@@ -6,6 +6,7 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import io.restassured.RestAssured;
 import io.restassured.parsing.Parser;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +16,7 @@ import org.junit.Test;
 
 import javax.ws.rs.core.HttpHeaders;
 import java.io.File;
+import java.util.List;
 
 import static java.lang.Math.ceil;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -66,6 +68,56 @@ public class SupplyMatchingBBTest {
         assertThat(theContract[0].getSupplyBookings()).hasSize(1);
         assertThat(theContract[0].getSupplyBookings().get(0).getBookedTeu()).isEqualTo((int) ceil(amendCount * 2.65));
         assertThat(theContract[0].getSupplyBookings().get(0).getFFReferenceNumber()).isEqualTo(bookingNoticeRequest.getFreightForwarderReference());
+    }
+
+    @Test
+    public void shouldSaveMultipleBookingNotices() {
+        //given
+        Contract contract = saveContract();
+        Supply[] supplies = saveSupplies(contract);
+        assertThat(supplies).hasSize(1);
+
+
+        //when
+        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-request.json"));
+
+        File bookingNoticeAmendsFile = new File(PAYLOAD_DIR + "booking-notice-amend.json");
+        BookingNotice[] bookingNoticeAmend = TestUtil.fromJson(bookingNoticeAmendsFile, BookingNotice[].class);
+        submitBookingNotice(bookingNoticeAmendsFile);
+
+        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-confirm.json"));
+        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-request-2.json"));
+
+        File bookingNoticeAmendsFile2 = new File(PAYLOAD_DIR + "booking-notice-amend-2.json");
+        BookingNotice[] bookingNoticeAmend2 = TestUtil.fromJson(bookingNoticeAmendsFile2, BookingNotice[].class);
+        submitBookingNotice(bookingNoticeAmendsFile2);
+
+        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-confirm-2.json"));
+
+        int week = supplies[0].getYearAndWeek();
+        Supply[] matchedSupplies = getSupplies(week, week);
+        assertThat(matchedSupplies).hasSize(1);
+        List<SupplyBooking> bookings = matchedSupplies[0].getBookings();
+        // assert two bookings made
+        assertThat(bookings).hasSize(2);
+
+        // assert supply bookings were amended in supply item
+        assertBookingAmend(bookingNoticeAmend[0], bookings.get(0));
+        assertBookingAmend(bookingNoticeAmend2[0], bookings.get(1));
+
+        Contract[] contracts = getContracts();
+        List<SupplyBooking> supplyBookings = contracts[0].getSupplyBookings();
+        assertThat(supplyBookings).hasSize(2);
+
+        // assert supply bookings were amended in contract item
+        assertBookingAmend(bookingNoticeAmend[0], supplyBookings.get(0));
+        assertBookingAmend(bookingNoticeAmend2[0], supplyBookings.get(1));
+    }
+
+    private void assertBookingAmend(BookingNotice bookingNoticeAmend, SupplyBooking supplyBooking) {
+        assertThat(supplyBooking.getFFReferenceNumber()).isEqualTo(bookingNoticeAmend.getFreightForwarderReference());
+        int amendCount = bookingNoticeAmend.getContainers().get(0).getCount();
+        assertThat(supplyBooking.getBookedTeu()).isEqualTo((int) ceil(amendCount * 2.65));
     }
 
     private Supply[] getSupplies(int weekFrom, int weekTo) {

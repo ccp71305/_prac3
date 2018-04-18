@@ -10,6 +10,7 @@ import io.swagger.models.Model;
 import io.swagger.models.ModelImpl;
 import io.swagger.models.properties.ArrayProperty;
 import io.swagger.models.properties.LongProperty;
+import io.swagger.models.properties.ObjectProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,7 +25,9 @@ public class SearchResponse {
 	
 	private long total = 0;
 	
-	private long size = 0;
+	private long size = 1000;
+	
+	private SearchResultSummary summary;
 	
 	private String results;
 	
@@ -43,6 +46,11 @@ public class SearchResponse {
 		LongProperty total = new LongProperty();
 		total.setDescription("Total number of results found");
 		model.addProperty("total", total);
+		
+		Model summaryModel = context.resolve(SearchResultSummary.class);
+		ObjectProperty summary = new ObjectProperty(summaryModel.getProperties());
+		summary.setDescription("Summary of results");
+		model.addProperty("summary", summary);
 		
 		ArrayProperty results = new ArrayProperty(context.resolveProperty(IndexedBooking.class, new Annotation[0]));
 		results.setDescription("Search results");

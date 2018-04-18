@@ -23,13 +23,12 @@ public class ConditionalStoreProcessorTest {
     public void shouldIgnoreLessOrEqualVersionsOnUpdate() {
         //given
         Contract initialContract = createContract("abc", 10, 20);
-        conditionalStoreProcessor.add(initialContract);
+        conditionalStoreProcessor.onAdd(initialContract);
 
         //when
         Contract olderUpdate = createContract("abc", 4, 50);
         Contract oldUpdate = createContract("abc", 10, 60);
-        conditionalStoreProcessor.update(oldUpdate);
-        conditionalStoreProcessor.update(olderUpdate);
+        conditionalStoreProcessor.onUpdate(oldUpdate, olderUpdate);
 
         // then
         assertThat(contractsStore.getItem("abc"))
@@ -40,13 +39,12 @@ public class ConditionalStoreProcessorTest {
     public void shouldUpdateToHigherVersion() {
         //given
         Contract initialContract = createContract("abc", 1, 20);
-        conditionalStoreProcessor.add(initialContract);
+        conditionalStoreProcessor.onAdd(initialContract);
 
         //when
         Contract recentUpdate = createContract("abc", 3, 50);
         Contract oldUpdate = createContract("abc", 2, 60);
-        conditionalStoreProcessor.update(oldUpdate);
-        conditionalStoreProcessor.update(recentUpdate);
+        conditionalStoreProcessor.onUpdate(oldUpdate, recentUpdate);
 
         // then
         assertThat(contractsStore.getItem("abc"))
@@ -57,11 +55,11 @@ public class ConditionalStoreProcessorTest {
     public void shouldIgnoreOldVersionOnRemove() {
         //given
         Contract initialContract = createContract("xyz", 10, 20);
-        conditionalStoreProcessor.add(initialContract);
+        conditionalStoreProcessor.onAdd(initialContract);
 
         //when
         Contract remove = createContract("xyz", 9, 60);
-        conditionalStoreProcessor.remove(remove);
+        conditionalStoreProcessor.onRemove(remove);
 
         // then
         assertThat(contractsStore.getItem("xyz"))
@@ -72,11 +70,11 @@ public class ConditionalStoreProcessorTest {
     public void shouldRemoveCurrentVersion() {
         //given
         Contract initialContract = createContract("xyz", 10, 20);
-        conditionalStoreProcessor.add(initialContract);
+        conditionalStoreProcessor.onAdd(initialContract);
 
         //when
         Contract remove = createContract("xyz", 10, 100);
-        conditionalStoreProcessor.remove(remove);
+        conditionalStoreProcessor.onRemove(remove);
 
         // then
         assertThat(contractsStore.getItem("xyz"))

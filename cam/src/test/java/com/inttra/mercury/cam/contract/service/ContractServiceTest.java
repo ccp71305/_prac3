@@ -9,6 +9,7 @@ import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
 import com.inttra.mercury.cam.contract.model.Account;
+import com.inttra.mercury.cam.contract.model.Booking;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
@@ -22,6 +23,7 @@ import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
+import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import org.assertj.core.api.ThrowableAssert;
 import org.junit.Before;
 import org.junit.Test;
@@ -242,6 +244,32 @@ public class ContractServiceTest {
     }
 
     @Test
+    public void updateContract_shouldNotOverrideBookings() throws Exception{
+        //given
+        Contract contractFromDb = createTestContract();
+        final Booking booking = Booking.builder().allocationId("54").bookedTeu(123).build();
+        contractFromDb.setBookings(Collections.singletonList(booking));
+        final SupplyBooking supplyBooking = SupplyBooking.builder().bookedTeu(582).supplyId("112").build();
+        contractFromDb.setSupplyBookings(Collections.singletonList(supplyBooking));
+
+        Contract contractToUpdate = createTestContract();
+
+        given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(Optional.of(contractFromDb));
+        given(contractDao.save(any())).will(returnFirstArgument());
+        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+        given(auditService.generateAudit(eq(contractFromDb)))
+                .willReturn(new Audit("creator", DATE_TIME, "updator", DATE_TIME));
+
+        //when
+        Contract actualContract = contractService.updateContract(contractToUpdate, user);
+
+        //then
+        assertThat(actualContract).isNotNull();
+        assertThat(actualContract.getBookings()).containsExactly(booking);
+        assertThat(actualContract.getSupplyBookings()).containsExactly(supplyBooking);
+    }
+
+    @Test
     public void updateContract_shouldThrowException_whenContractNotFound() {
         // given
         final Contract contract = createTestContract();
@@ -264,6 +292,8 @@ public class ContractServiceTest {
         final String exceptionMessage = "Opt lock";
         given(contractDao.save(any())).willThrow(new ConditionalCheckFailedException(exceptionMessage));
         given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+        given(auditService.generateAudit(contractFromDB))
+                .willReturn(Audit.builder().createdBy("test").createdDateUtc(DATE_TIME).build());
 
         // when / then
         assertThatThrownBy(() -> contractService.updateContract(contractToUpdate, user))
@@ -371,6 +401,7 @@ public class ContractServiceTest {
                 .effectiveUntil(EFFECTIVE_UNTIL)
                 .mqcType(MqcType.TERM)
                 .carrierParticipantId(CARRIER_ID)
+                .contractLevelMqcs(0)
                 .commitments(new ArrayList<>())
                 .audit(Audit.builder().createdBy("test").createdDateUtc(DATE_TIME).build())
                 .build();

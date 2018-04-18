@@ -44,14 +44,15 @@ public class CollectionSupport {
 		return s;
 	}
 	
-	public static final Map<String, Object> map(Object... kvs) {
-		Map<String, Object> m = new HashMap<String, Object>();
+	@SuppressWarnings("unchecked")
+	public static final <T> Map<String, T> map(Object... kvs) {
+		Map<String, T> m = new HashMap<String, T>();
 		if (kvs != null) {
 			if (kvs.length % 2 != 0) {
 				throw new IllegalArgumentException("Uneven number of arguments!");
 			}
 			for (int i = 0, len = kvs.length; i < len; i += 2) {
-				m.put(String.valueOf(kvs[i]), kvs[i+1]);
+				m.put(String.valueOf(kvs[i]), (T)kvs[i+1]);
 			}
 		}
 		return m;

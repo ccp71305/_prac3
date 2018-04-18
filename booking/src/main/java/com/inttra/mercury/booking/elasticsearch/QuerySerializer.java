@@ -41,6 +41,17 @@ public class QuerySerializer extends StdSerializer<Query> {
 		if (query.getSort() != null) {
 			jg.writeObjectField("sort", query.getSort());
 		}
+		if (query.getAggs() != null && query.getAggs().size() > 0) {
+			jg.writeFieldName("aggs");
+			jg.writeStartObject();
+			for (Map.Entry<String, Aggregation> me : query.getAggs().entrySet()) {
+				jg.writeFieldName(me.getKey());
+				jg.writeStartObject();
+				jg.writeObjectField(me.getValue().getAggregationType(), me.getValue());
+				jg.writeEndObject();
+			}
+			jg.writeEndObject();
+		}
 		jg.writeFieldName("query");
 		jg.writeStartObject();
 		if (query.getBool() != null) {

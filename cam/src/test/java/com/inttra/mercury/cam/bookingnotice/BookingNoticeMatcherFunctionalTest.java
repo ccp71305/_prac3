@@ -9,6 +9,7 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeMatcher;
 import com.inttra.mercury.cam.contract.model.Booking;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -493,6 +494,7 @@ public class BookingNoticeMatcherFunctionalTest extends TestDataContext {
 
     private Supply storeMaerskSupply(int yearAndWeek, String contractId, String contractNumber, int teuQuantity) {
         Supply supply = new Supply();
+
         SupplyDetails supplyDetails = SupplyDetails.builder()
                 .supplyBy(SupplyBy.PORT)
                 .contractId(contractId)
@@ -501,6 +503,15 @@ public class BookingNoticeMatcherFunctionalTest extends TestDataContext {
                 .carrierParticipantId(MAERSK_PARTICIPANT_ID)
                 .build();
 
+        Seaport portOfLoad = Seaport.builder()
+                .locationId(1)
+                .unlocCode("unlocode1")
+                .locationName("portname1")
+                .countryId(100)
+                .continent("AF")
+                .build();
+
+        supply.setPort(portOfLoad);
         supply.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
         supply.setYearAndWeek(yearAndWeek);
         supply.setDetails(supplyDetails);

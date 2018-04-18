@@ -12,7 +12,6 @@
   "inttraReference": "16282-161441519-358590514",
   "bookingResponseType": "ConditionallyAccepted",
   "carrierReferenceNumber": "CARRIERREFERENCENUMBER_QGQjpmJMj",
-  "shipmentId": "SHIPMENTID_O7gs8xJ8E",
   "siDueDate": {
     "dateValue": "20180126",
     "dateFormat": "CCYYMMDD"
@@ -53,11 +52,11 @@
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_HvbnvTex",
     "locationType": "FirstForeignPortOfAcceptance",
-    "locationDate": {
+    "locationDates": [{
       "dateValue": "201801260000",
       "dateFormat": "CCYYMMDDHHMM",
       "type": "EstimatedArrivalDate"
-    }
+    }]
   }, {
     "identifierType": "UNLOC",
     "identifierValue": "ADEAC",
@@ -70,11 +69,11 @@
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_07aZ7",
     "locationType": "FinalPortForAMSDocumentation",
-    "locationDate": {
+    "locationDates": [{
       "dateValue": "20180126",
       "dateFormat": "CCYYMMDD",
       "type": "EstimatedArrivalDate"
-    }
+    }]
   }
   ],
   "acknowledgedCharges": [{
@@ -86,7 +85,7 @@
   }
   ],
   "references": [{
-    "referenceType": "ExportLicenseNumber",
+    "referenceType": "BookingNumber",
     "referenceValue": "ExportLicenseNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_k46UN",
