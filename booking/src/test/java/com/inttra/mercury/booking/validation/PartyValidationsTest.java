@@ -12,11 +12,16 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Mess
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.SecondAdditionalNotifyParty;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Shipper;
 
+import com.inttra.mercury.booking.exceptions.ResolutionException;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.outbound.OutboundSupport;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.junit.rules.ExpectedException;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
@@ -382,4 +387,106 @@ public class PartyValidationsTest {
     Assert.assertEquals(errors.size(), 1);
     Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200130);
   }
+
+  @Test
+  public void testVerifyBooker_Success() throws Exception {
+      String bookerId = TestSupport.genRandomString("BookerId_");
+      String bookerAlias = TestSupport.genRandomString("BookerAlias_");
+      Party bookerParty = SimpleParty.builder().partyId(bookerId).partyRole(Booker).build();
+      Party bookerResolvedParty = SimpleParty.builder().partyId(bookerId)
+          .partyRole(Booker).partyAlias(bookerAlias).build();
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.REQUEST);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.CANCEL);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.AMEND);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.CONFIRM);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.PENDING);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.DECLINE);
+
+      // booker is optional for Carrier based transactions.
+      bookerParty = null;
+      bookerResolvedParty = null;
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.CONFIRM);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.PENDING);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.DECLINE);
+  }
+
+  @Test
+  public void testVerifyCarrier_Success() throws Exception {
+      String carrierId = TestSupport.genRandomString("carrierId_");
+      String carrierAlias = TestSupport.genRandomString("CarrierAlias_");
+      Party carrierParty = SimpleParty.builder().partyId(carrierId).partyRole(Booker).build();
+      Party carrierResolvedParty = SimpleParty.builder().partyId(carrierId)
+          .partyRole(Booker).partyAlias(carrierAlias).build();
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.REQUEST);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.CANCEL);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.AMEND);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.CONFIRM);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.PENDING);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.DECLINE);
+
+      // carrier resolution failure is not hard stop
+      // for Shipper based status. such failures are handled in business validations.
+      carrierResolvedParty = null;
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.REQUEST);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.CANCEL);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.AMEND);
+  }
+
+    @Test(expectedExceptions=ResolutionException.class,
+    expectedExceptionsMessageRegExp = "Booker must be provided.")
+    public void testVerifyBooker_BookerPartyMissing() throws Exception {
+      validations.verifyBooker(null,null,BookingState.REQUEST);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Booker party is invalid. It must be either a valid INTTRA Company ID or an INTTRA registered Partner Alias.")
+    public void testVerifyBooker_InvalidParty() throws Exception {
+        Party bookerParty = SimpleParty.builder().partyRole(Booker).build();
+        validations.verifyBooker(bookerParty,null,BookingState.REQUEST);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Booker identifier 'BookerPartyID' is an invalid INTTRA Company ID.")
+    public void testVerifyBooker_BookerPartyIDNotResolved() throws Exception {
+        String bookerPartyId = "BookerPartyID";
+        Party bookerParty = SimpleParty.builder().partyId(bookerPartyId).partyRole(Booker).build();
+        validations.verifyBooker(bookerParty,null,BookingState.REQUEST);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Booker identifier 'BookerAlias' is invalid. It must be a valid Partner Alias configured in INTTRA.")
+    public void testVerifyBooker_BookerPartyAliasNotResolved() throws Exception {
+        String bookerAlias = "BookerAlias";
+        Party bookerParty = SimpleParty.builder().partyAlias(bookerAlias).partyRole(Booker).build();
+        validations.verifyBooker(bookerParty,null,BookingState.REQUEST);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Carrier must be provided.")
+    public void testVerifyCarrier_CarrierPartyMissing() throws Exception {
+        validations.verifyCarrier(null,null,BookingState.REQUEST);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Carrier party is invalid. It must be either a valid INTTRA Company ID or an INTTRA registered Partner Alias.")
+    public void testVerifyCarrier_InvalidParty() throws Exception {
+        Party carrierParty = SimpleParty.builder().partyRole(Carrier).build();
+        validations.verifyCarrier(carrierParty,null,BookingState.CONFIRM);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Carrier identifier 'CarrierPartyID' is an invalid INTTRA Company ID.")
+    public void testVerifyCarrier_CarrierPartyIDNotResolved() throws Exception {
+        String carrierPartyId = "CarrierPartyID";
+        Party carrierParty = SimpleParty.builder().partyId(carrierPartyId).partyRole(Carrier).build();
+        validations.verifyCarrier(carrierParty,null,BookingState.CONFIRM);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Carrier identifier 'CarrierAlias' is invalid. It must be a valid Partner Alias configured in INTTRA.")
+    public void testVerifyCarrier_CarrierPartyAliasNotResolved() throws Exception {
+        String carrierAlias = "CarrierAlias";
+        Party carrierParty = SimpleParty.builder().partyAlias(carrierAlias).partyRole(Carrier).build();
+        validations.verifyCarrier(carrierParty,null,BookingState.CONFIRM);
+    }
 }

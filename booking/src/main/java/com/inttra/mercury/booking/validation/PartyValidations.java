@@ -592,24 +592,24 @@ public class PartyValidations {
       String message = "";
       if(!bookingState.isCarrierStatus()) {
           if (bookerParty == null) {
-              message = ValidationError.builder(messages, ERROR_221030).build().getMessage();
+              message = ValidationError.builder(messages, ERROR_221030).build().calcDefaultMessage();
               throw new ResolutionException(PartyValidations.ERROR_221030, message);
           }
-
-          if (resolvedParty == null) {
-              message = ValidationError.builder(messages, ERROR_221033).build().getMessage();
+          if (Strings.isNullOrEmpty(bookerParty.getPartyId()) && Strings.isNullOrEmpty(bookerParty.getPartyAlias())) {
+              message = ValidationError.builder(messages, ERROR_221033).build().calcDefaultMessage();
               throw new ResolutionException(ERROR_221033, message);
-          } else if (Strings.isNullOrEmpty(resolvedParty.getPartyId())) {
+          }
+          if (resolvedParty == null) {
               if (!Strings.isNullOrEmpty(bookerParty.getPartyId())) {
                   message = ValidationError.builder(messages, ERROR_215067)
                       .partyId(bookerParty.getPartyId())
-                      .partyRole(Booker.toString()).build().getMessage();
+                      .partyRole(Booker.toString()).build().calcDefaultMessage();
                   throw new ResolutionException(ERROR_215067, message);
               } else if (!Strings.isNullOrEmpty(bookerParty.getPartyAlias())) {
                   message = ValidationError.builder(messages, ERROR_221037)
                       .partyAlias(bookerParty.getPartyAlias())
                       .partyRole(Booker.toString())
-                      .build().getMessage();
+                      .build().calcDefaultMessage();
                   throw new ResolutionException(ERROR_221037, message);
               }
           }
@@ -619,24 +619,25 @@ public class PartyValidations {
   public void verifyCarrier(Party carrierParty, Party resolvedParty, BookingState bookingState){
       String message = "";
       if(carrierParty == null){
-          message = ValidationError.builder(messages,ERROR_215053).build().getMessage();
+          message = ValidationError.builder(messages,ERROR_215053).build().calcDefaultMessage();
           throw new ResolutionException(PartyValidations.ERROR_215053, message);
       }
       if(bookingState.isCarrierStatus()) {
-          if (resolvedParty == null) {
-              message = ValidationError.builder(messages, ERROR_221032).build().getMessage();
+          if (Strings.isNullOrEmpty(carrierParty.getPartyId()) && Strings.isNullOrEmpty(carrierParty.getPartyAlias())) {
+              message = ValidationError.builder(messages, ERROR_221032).build().calcDefaultMessage();
               throw new ResolutionException(ERROR_221032, message);
-          } else if (Strings.isNullOrEmpty(resolvedParty.getPartyId())) {
+          }
+          if (resolvedParty == null) {
               if (!Strings.isNullOrEmpty(carrierParty.getPartyId())) {
                   message = ValidationError.builder(messages, ERROR_215067)
                       .partyId(carrierParty.getPartyId())
-                      .partyRole(Carrier.toString()).build().getMessage();
+                      .partyRole(Carrier.toString()).build().calcDefaultMessage();
                   throw new ResolutionException(ERROR_215067, message);
               } else if (!Strings.isNullOrEmpty(carrierParty.getPartyAlias())) {
                   message = ValidationError.builder(messages, ERROR_221037)
                       .partyAlias(carrierParty.getPartyAlias())
                       .partyRole(Carrier.toString())
-                      .build().getMessage();
+                      .build().calcDefaultMessage();
                   throw new ResolutionException(ERROR_221037, message);
               }
           }
