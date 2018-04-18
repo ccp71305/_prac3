@@ -68,7 +68,7 @@ public class MultiPartUploader {
      * @return String
      */
     public String getBucket() {
-        return this.bucket;
+        return bucket;
     }
 
     /**
@@ -76,7 +76,7 @@ public class MultiPartUploader {
      * @return String
      */
     public String getObjectName() {
-        return this.objectName;
+        return objectName;
     }
 
     /**
@@ -84,7 +84,7 @@ public class MultiPartUploader {
      * @return InitiateMultipartUploadResult
      */
     public InitiateMultipartUploadResult getInitResponse() {
-        return this.initResponse;
+        return initResponse;
     }
 
     /**
@@ -92,7 +92,7 @@ public class MultiPartUploader {
      * @return int
      */
     public int getTotalParts() {
-        return this.totalParts;
+        return totalParts;
     }
 
     /**
@@ -100,7 +100,7 @@ public class MultiPartUploader {
      * @return
      */
     public List<PartETag> getPartETags() {
-        return this.partETags;
+        return partETags;
     }
 
     /**
@@ -108,7 +108,7 @@ public class MultiPartUploader {
      * @return
      */
     public long getTotalContentSize() {
-        return this.totalContentSize;
+        return totalContentSize;
     }
 
     /**
@@ -118,7 +118,7 @@ public class MultiPartUploader {
     public void initializeRequest() {
         try {
             InitiateMultipartUploadRequest initRequest = new InitiateMultipartUploadRequest(bucket, objectName);
-            this.initResponse = s3Client.initiateMultipartUpload(initRequest);
+            initResponse = s3Client.initiateMultipartUpload(initRequest);
         } catch (SdkClientException e) {
             if (!AWSUtil.isRetryable(e)) {
                 String errorMessage = String.format("Unable to initilize multipart upload to: s3://%s/%s ", bucket, objectName);
