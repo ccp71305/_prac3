@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.Optional;
 import javax.inject.Inject;
@@ -63,7 +64,7 @@ public class LocationEnrichment {
                 if (isLocationDetailsEmpty(location) && locationAdditionalInfo.isResolved()) {
                     location.setCity(locationAdditionalInfo.getGeography().getLocationName());
                     location.setSubdivision(locationAdditionalInfo.getGeography().getSubdivisionName());
-                    location.setCountry(getCountryFromLocationAdditionalInfo(locationAdditionalInfo));
+                    location.setCountry(getCountryFromGeography(locationAdditionalInfo.getGeography()));
                 }
                 String locationAlias = getLocationAlias(locationAdditionalInfo, ownerNetworkParticipantId);
                 location.setLocationResolvedAlias(locationAlias);
@@ -72,23 +73,22 @@ public class LocationEnrichment {
         return location;
     }
 
-    private Country getCountryFromLocationAdditionalInfo( LocationAdditionalInfo locationAdditionalInfo) {
-        if (locationAdditionalInfo.isResolvedCountry()) {
-            Optional<CountryIdentifier> countryIdentifier = locationAdditionalInfo
-                    .getCountry().getIdentifiers().stream()
-                    .filter(countryIdentifier1 -> CountryIdentifierType.ISOAlpha2.equals(countryIdentifier1.getType()))
-                    .findFirst();
+    private Country getCountryFromGeography(Geography geography) {
+        Optional<com.inttra.mercury.booking.networkservices.geography.model.Country> country = geographyService.getCountryById(geography.getCountryId());
+        if(country.isPresent()) {
+            Optional<CountryIdentifier> countryIdentifier = country.get().getIdentifiers()
+                .stream().filter(cIdentifier ->
+                    CountryIdentifierType.ISOAlpha2.equals(cIdentifier.getType())).findFirst();
             if (countryIdentifier.isPresent()) {
                 return Country.builder()
-                        .countryCodeType(CountryCodeType.ISO.toString())
-                        .countryCodeValue(countryIdentifier.get().getValue())
-                        .countryName(locationAdditionalInfo.getCountry().getStandardName())
-                        .build();
+                    .countryCodeType(CountryCodeType.ISO.toString())
+                    .countryCodeValue(countryIdentifier.get().getValue())
+                    .countryName(country.get().getStandardName())
+                    .build();
             }
         }
-
-    return null;
-  }
+        return null;
+    }
 
     private Boolean isLocationDetailsEmpty(Location location) {
         Optional<Country> country = Optional.of(location).map(Location::getCountry);
