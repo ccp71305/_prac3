@@ -141,7 +141,7 @@ public class BookingTest {
     public void testSetContainers() {
         System.out.println("testSetContainers");
         Booking instance = new Booking();
-        instance.setContainers(Lists.newArrayList(new Container()));
+        instance.setContainers(Lists.newArrayList(new BookingContainer()));
         Assert.assertTrue(instance.getContainers().size() == 1);
     }
 

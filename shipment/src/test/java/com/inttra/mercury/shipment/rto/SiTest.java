@@ -141,7 +141,7 @@ public class SiTest {
     public void testSetContainers() {
         System.out.println("testSetContainers");
         Si instance = new Si();
-        instance.setContainers(Lists.newArrayList(new Container()));
+        instance.setContainers(Lists.newArrayList(new SiContainer()));
         Assert.assertTrue(instance.getContainers().size() == 1);
     }
 

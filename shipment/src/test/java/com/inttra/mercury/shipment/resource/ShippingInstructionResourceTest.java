@@ -1,7 +1,6 @@
 package com.inttra.mercury.shipment.resource;
 
 import com.inttra.mercury.shipment.rto.Si;
-import com.inttra.mercury.shipment.source.DataSourceType;
 import static com.inttra.mercury.shipment.source.DataSourceType.INTTRA;
 import javax.ws.rs.core.Response;
 import junit.framework.Assert;
@@ -28,7 +27,7 @@ public class ShippingInstructionResourceTest {
         System.out.println("getShippingInstructionData");
         String billOfLadingNumber = "abcd1234";
         String scac = "sudu";
-        DataSourceType source = INTTRA;
+        String source = INTTRA.getType();
         ShippingInstructionResource instance = new ShippingInstructionResource();
         Response result = instance.getShippingInstructionData(billOfLadingNumber, scac, source);
         Assert.assertEquals(Lists.newArrayList(new Si()).toString(), result.getEntity().toString());

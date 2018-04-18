@@ -32,8 +32,8 @@ public class CargoTest {
     public void testSetPackageCount() {
         System.out.println("testSetPackageCount");
         Cargo instance = new Cargo();
-        instance.setPackageCount(1);
-        Assert.assertTrue(instance.getPackageCount() == 1);
+        instance.setPackageCount("1");
+        Assert.assertTrue(instance.getPackageCount().equals("1"));
     }
 
     /**

@@ -1,13 +1,14 @@
 package com.inttra.mercury.shipment.resource;
 
-import com.google.common.collect.Lists;
 import com.inttra.mercury.shipment.rto.Booking;
-import com.inttra.mercury.shipment.rto.Shipment;
-import com.inttra.mercury.shipment.rto.Si;
-import com.inttra.mercury.shipment.source.DataSourceType;
+import com.inttra.mercury.shipment.service.BookingDataService;
+import com.inttra.mercury.shipment.service.ShipmentDataService;
 import static com.inttra.mercury.shipment.source.DataSourceType.INTTRA;
+import java.util.List;
 import javax.ws.rs.core.Response;
 import junit.framework.Assert;
+import mockit.MockUp;
+import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -26,17 +27,22 @@ public class ShipmentResourceTest {
      * Test of getShipments method, of class ShipmentResource.
      */
     @Test
-    public void testGetShipments() {
+    public void testGetShipments(@Mocked ShipmentDataService shipmentDataService) {
         System.out.println("testGetShipments");
-        ShipmentResource instance = new ShipmentResource();
+        ShipmentResource instance = new ShipmentResource(shipmentDataService);
+
+        new MockUp<BookingDataService>() {
+            List<Booking> searchBookingData(String billOfLadingNumber, String scac, String source) {
+                return jersey.repackaged.com.google.common.collect.Lists.newArrayList(new Booking());
+            }
+        };
+
         String billOfLadingNumber = "1234abcd";
         String scac = "sudu";
-        DataSourceType source = INTTRA;
-        Response result = instance.getShipments(billOfLadingNumber, scac, source);
-        Shipment shipment = new Shipment();
-        shipment.setBooking(new Booking());
-        shipment.setSi(new Si());
-        Assert.assertEquals(Lists.newArrayList(shipment).toString(), result.getEntity().toString());
+        String source = INTTRA.getType();
+
+        Response result = instance.getShipment(billOfLadingNumber, scac, source);
+        Assert.assertTrue(result.getStatus() == 200);
     }
 
 }
