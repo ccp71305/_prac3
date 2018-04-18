@@ -137,7 +137,7 @@ public class BookingServiceTest {
                 confirmPendingPartyValidations, optionalValidations, carrierRuleDao, requestLegValidations,
                 confirmPendingReferenceValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
-                partyLocator, bookingAuthorizer, validationPlanFactory,partyValidations));
+                partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
 
         outboundService = Mockito.mock(OutboundService.class);
         bookingService = new BookingService(
@@ -760,13 +760,13 @@ public class BookingServiceTest {
         locationEnrichment = Mockito.mock(LocationEnrichment.class);
         setup();
 
-        Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
-        Mockito.when(partyLocator.resolveParty(input.getCarrier(),INTTRA_ALIAS_OWNER)).thenReturn(carrier);
-        Mockito.when(partyLocator.resolveParty(input.getBooker(),carrierId)).thenReturn(booker);
-        Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
+        Mockito.when(partyLocator.resolveParty(input.getBooker(), INTTRA_ALIAS_OWNER)).thenReturn(booker);
+        Mockito.when(partyLocator.resolveParty(input.getCarrier(), INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        Mockito.when(partyLocator.resolveParty(input.getBooker(), carrierId)).thenReturn(booker);
+        Mockito.when(partyLocator.resolveParty(input.getCarrier(), bookerId)).thenReturn(carrier);
 
-        doNothing().when(partyValidations).verifyBooker(any(),any(),any());
-        doNothing().when(partyValidations).verifyCarrier(any(),any(),any());
+        doNothing().when(partyValidations).verifyBooker(any(), any(), any());
+        doNothing().when(partyValidations).verifyCarrier(any(), any(), any());
 
         Mockito.when(partyLocator.resolveParty(SimpleParty.builder()
         		.partyRole(PartyRole.Requestor)

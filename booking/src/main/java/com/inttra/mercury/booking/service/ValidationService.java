@@ -105,31 +105,31 @@ public class ValidationService {
     Party carrierParty;
     Party ownerResolvedParty;
 
-    if(contract.getBookingStateValue().isCarrierStatus()){
-        // Carrier Validation
-        carrierParty = partyLocator.resolveParty(contract.getCarrier(),INTTRA_ALIAS_OWNER);
-        partyValidations.verifyCarrier(contract.getCarrier(),carrierParty,contract.getBookingStateValue());
-        ownerResolvedParty = carrierParty;
-    }
-    else {
-        // Booker & Carrier Validation with Booker as Owner
-        bookerParty = partyLocator.resolveParty(contract.getBooker(),INTTRA_ALIAS_OWNER);
-        partyValidations.verifyBooker(contract.getBooker(),bookerParty,contract.getBookingStateValue());
-        carrierParty = partyLocator.resolveParty(contract.getCarrier(),bookerParty.getPartyId());
-        partyValidations.verifyCarrier(contract.getCarrier(),carrierParty,contract.getBookingStateValue());
-        ownerResolvedParty = bookerParty;
-    }
+      if (contract.getBookingStateValue().isCarrierStatus()) {
+          // Carrier Validation
+          carrierParty = partyLocator.resolveParty(contract.getCarrier(), INTTRA_ALIAS_OWNER);
+          partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, contract.getBookingStateValue());
+          ownerResolvedParty = carrierParty;
+      } else {
+          // Booker & Carrier Validation with Booker as Owner
+          bookerParty = partyLocator.resolveParty(contract.getBooker(), INTTRA_ALIAS_OWNER);
+          partyValidations.verifyBooker(contract.getBooker(), bookerParty, contract.getBookingStateValue());
+          carrierParty = partyLocator.resolveParty(contract.getCarrier(), bookerParty.getPartyId());
+          partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, contract.getBookingStateValue());
+          ownerResolvedParty = bookerParty;
+      }
 
     final Set<Party> resolvedParties = this.collectParties(contract,ownerResolvedParty);
     final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment
         .enrichTransactionLocation(contract, ownerResolvedParty.getPartyId());
 
-    String carrierPartyId = resolvedParties.stream()
-        .filter(p -> p.calcPartyRole() == Carrier)
-        .map(Party::getPartyId).findFirst().orElse(null);
+      String carrierPartyId = resolvedParties.stream()
+              .filter(p -> p.calcPartyRole() == Carrier)
+              .map(Party::getPartyId).findFirst().orElse(null);
       String bookerPartyId = resolvedParties.stream()
-          .filter(p -> p.calcPartyRole() == Booker)
-          .map(Party::getPartyId).findFirst().orElse(null);;
+              .filter(p -> p.calcPartyRole() == Booker)
+              .map(Party::getPartyId).findFirst().orElse(null);
+      ;
 
     final Booking booking = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
     return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);
