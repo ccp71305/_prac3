@@ -1,5 +1,6 @@
 package com.inttra.mercury.shipment.rto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.Serializable;
 import java.time.ZonedDateTime;
@@ -19,6 +20,7 @@ public class BookingLocationDetail implements Serializable {
     private String countryName;
 
     @JsonProperty("estimatedTime")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private ZonedDateTime estimatedTime;
 
     public BookingLocationDetail() {

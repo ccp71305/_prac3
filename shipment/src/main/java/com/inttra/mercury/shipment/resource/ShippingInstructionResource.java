@@ -3,7 +3,7 @@ package com.inttra.mercury.shipment.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.shipment.rto.Si;
-import com.inttra.mercury.shipment.source.DataSourceType;
+import com.inttra.mercury.shipment.validation.QueryValidator;
 import java.util.List;
 import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.GET;
@@ -29,12 +29,13 @@ public class ShippingInstructionResource {
     public Response getShippingInstructionData(
             @QueryParam("billOfLadingNumber") String billOfLadingNumber,
             @QueryParam("scac") String scac,
-            @QueryParam("source") DataSourceType source) {
+            @QueryParam("source") String source) {
+        QueryValidator.validateSiParameters(billOfLadingNumber, scac, source);
         List<Si> siData = getStaticSiData(billOfLadingNumber, scac, source);
         return Response.status(Response.Status.OK).entity(siData).build();
     }
 
-    private List<Si> getStaticSiData(String billOfLadingNumber, String scac, DataSourceType source) {
+    private List<Si> getStaticSiData(String billOfLadingNumber, String scac, String source) {
         return Lists.newArrayList(new Si());
     }
 }

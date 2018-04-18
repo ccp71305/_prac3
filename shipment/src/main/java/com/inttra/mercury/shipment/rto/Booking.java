@@ -1,5 +1,6 @@
 package com.inttra.mercury.shipment.rto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.Serializable;
 import java.time.ZonedDateTime;
@@ -14,9 +15,11 @@ public class Booking implements Serializable {
     private String ocbnNumber;
 
     @JsonProperty("creationDate")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private ZonedDateTime creationDate;
 
     @JsonProperty("versionDate")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private ZonedDateTime versionDate;
 
     @JsonProperty("currentStatus")
@@ -26,7 +29,10 @@ public class Booking implements Serializable {
     private List<BookingLeg> legs;
 
     @JsonProperty("containers")
-    private List<Container> containers;
+    private List<BookingContainer> containers;
+
+    @JsonProperty("cargo")
+    private List<Cargo> cargo;
 
     public Booking() {
     }
@@ -71,18 +77,26 @@ public class Booking implements Serializable {
         this.legs = legs;
     }
 
-    public List<Container> getContainers() {
+    public List<BookingContainer> getContainers() {
         return containers;
     }
 
-    public void setContainers(List<Container> containers) {
+    public void setContainers(List<BookingContainer> containers) {
         this.containers = containers;
+    }
+
+    public List<Cargo> getCargo() {
+        return cargo;
+    }
+
+    public void setCargo(List<Cargo> cargo) {
+        this.cargo = cargo;
     }
 
     @Override
     public String toString() {
         return "Booking{" + "ocbnNumber=" + ocbnNumber + ", creationDate=" + creationDate + ", versionDate=" + versionDate + ", currentStatus=" + currentStatus +
-                ", legs=" + legs + ", containers=" + containers + '}';
+                ", legs=" + legs + ", containers=" + containers + ", cargo=" + cargo + '}';
     }
 
 }

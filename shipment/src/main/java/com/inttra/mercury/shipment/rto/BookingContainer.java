@@ -6,25 +6,22 @@ import java.io.Serializable;
 /**
  * Container
  */
-public class Container implements Serializable {
+public class BookingContainer implements Serializable {
 
     @JsonProperty("containerNumber")
-    private Integer containerNumber;
+    private String containerNumber;
 
     @JsonProperty("containerProfileCode")
     private String containerProfileCode;
 
-    @JsonProperty("cargo")
-    private Cargo cargo;
-
-    public Container() {
+    public BookingContainer() {
     }
 
-    public Integer getContainerNumber() {
+    public String getContainerNumber() {
         return containerNumber;
     }
 
-    public void setContainerNumber(Integer containerNumber) {
+    public void setContainerNumber(String containerNumber) {
         this.containerNumber = containerNumber;
     }
 
@@ -35,13 +32,4 @@ public class Container implements Serializable {
     public void setContainerProfileCode(String containerProfileCode) {
         this.containerProfileCode = containerProfileCode;
     }
-
-    public Cargo getCargo() {
-        return cargo;
-    }
-
-    public void setCargo(Cargo cargo) {
-        this.cargo = cargo;
-    }
-
 }
