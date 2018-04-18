@@ -228,6 +228,8 @@ public class ContractService {
         } else {
             Optional<SupplyBooking> existingBooking = contract.getSupplyBookings().stream()
                     .filter(supplyBooking -> Objects.equals(supplyBooking.getSupplyId(), booking.getSupplyId()))
+                    .filter(supplyBooking -> Objects.equals(supplyBooking.getFFReferenceNumber(), booking.getFFReferenceNumber()))
+                    .filter(supplyBooking -> Objects.equals(supplyBooking.getInttraReferenceNumber(), booking.getInttraReferenceNumber()))
                     .findFirst();
             if (existingBooking.isPresent()) {
                 SupplyBooking supplyBooking = existingBooking.get();

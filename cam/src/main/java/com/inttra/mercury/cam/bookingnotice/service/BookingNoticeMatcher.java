@@ -142,6 +142,8 @@ public class BookingNoticeMatcher {
         } else {
             Optional<SupplyBooking> existingBooking = supply.getBookings().stream()
                     .filter(aBooking -> Objects.equals(aBooking.getSupplyId(), booking.getSupplyId()))
+                    .filter(aBooking -> Objects.equals(aBooking.getFFReferenceNumber(), booking.getFFReferenceNumber()))
+                    .filter(aBooking -> Objects.equals(aBooking.getInttraReferenceNumber(), booking.getInttraReferenceNumber()))
                     .findFirst();
             if (existingBooking.isPresent()) {
                 SupplyBooking supplyBooking = existingBooking.get();
