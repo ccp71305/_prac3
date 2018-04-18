@@ -85,20 +85,28 @@ public class ContractService {
 
     public Contract updateContract(final Contract contract,
                                    final User user) throws NetworkParticipantNotFoundException, CannotEditContractException {
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
-        contract.setGlobalParticipantId(globalParticipantId);
-        contract.setUniqueId(contract.constructPrimaryKey());
         final Optional<Contract> contractOptional = contractDao.findOne(contract.getUniqueId());
         Contract existingContract = contractOptional
                 .orElseThrow(() -> new CannotEditContractException("Cannot find contract with id:" + contract.getUniqueId()));
 
-        setUpCarrier(contract, globalParticipantId, contract.getCarrierParticipantId());
-        setUpAccounts(contract.getCommitments());
-        setUpMqc(contract);
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
+        if (existingContract.getGlobalParticipantId() != globalParticipantId) {
+            throw new CannotEditContractException("The contract belongs to another tenant.");
+        }
 
-        contract.setAudit(auditService.generateAudit(existingContract));
+        existingContract.setCommitments(contract.getCommitments());
+        existingContract.setMqcType(contract.getMqcType());
+        existingContract.setContractLevelMqcs(contract.getContractLevelMqcs());
+        existingContract.setComments(contract.getComments());
+        existingContract.setVersion(contract.getVersion());
+        existingContract.setAudit(auditService.generateAudit(existingContract));
+
+        setUpCarrier(existingContract, globalParticipantId, contract.getCarrierParticipantId());
+        setUpAccounts(existingContract.getCommitments());
+        setUpMqc(existingContract);
+
         try {
-            return contractDao.save(contract);
+            return contractDao.save(existingContract);
         } catch (ConditionalCheckFailedException ex) {
             throw new StaleDataException("Contract has been modified in the meantime.");
         }
