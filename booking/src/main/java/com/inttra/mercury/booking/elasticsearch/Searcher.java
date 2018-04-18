@@ -28,13 +28,15 @@ public class Searcher {
 
 	public static final String STATE_FIELD_NAME = "state";
 
-	public static final String CARRIER_ID_FIELD_NAME = "carrierId";
+	public static final String CARRIER_ID_AND_NAME_FIELD_NAME = "carrierIdAndName";
 	
 	public static final String LAST_30_DAYS_BUCKET_NAME = "last30Days";
 	
 	public static final String LAST_30_60_DAYS_BUCKET_NAME = "last30To60Days";
 	
 	public static final String OLDER_THAN_60_DAYS_BUCKET_NAME = "olderThan60Days";
+	
+	public static final String INTTRA_REFERENCE_NUMBER_FIELD_NAME = "inttraReferenceNumber";
 
 	private static final Logger logger = LoggerFactory.getLogger(Searcher.class);
 	
@@ -59,7 +61,9 @@ public class Searcher {
 		Map<String, Aggregation> defaultAggregations = new HashMap<String, Aggregation>();
 		defaultAggregations.put(LAST_MODIFIED_DATE_FIELD_NAME, newDateRangeAggregation(LAST_MODIFIED_DATE_FIELD_NAME));
 		defaultAggregations.put(STATE_FIELD_NAME, new TermsAggregation(STATE_FIELD_NAME));
-		defaultAggregations.put(CARRIER_ID_FIELD_NAME, new TermsAggregation(CARRIER_ID_FIELD_NAME));
+		TermsAggregation carrierIdAggregation = new TermsAggregation(CARRIER_ID_AND_NAME_FIELD_NAME);
+		carrierIdAggregation.setSize(100);
+		defaultAggregations.put(CARRIER_ID_AND_NAME_FIELD_NAME, carrierIdAggregation);
 		return defaultAggregations;
 	}
 	
@@ -96,7 +100,7 @@ public class Searcher {
 		return result;
 	}
 	
-	public SearchResult simpleSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort, String query) throws Exception {
+	private SearchResult doSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort, QueryComponent<?> must) throws Exception {
 		
 		Optional<CompositeQuery> companyIds = buildCompanyIdQuery(actor);
 		
@@ -106,13 +110,13 @@ public class Searcher {
 					from, 
 					size, 
 					companyIds.get(), 
-					new SimpleQueryString(query != null ? query : "", ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
+					must);
 		}
 		else {
 			q = ElasticsearchSupport.booleanQuery(
 					from, 
 					size, 
-					new SimpleQueryString(query != null ? query : "", ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
+					must);
 		}
 
 		q.setAggs(calcDefaultAggregations());
@@ -131,7 +135,13 @@ public class Searcher {
 		return result;
 		
 	}
+	
+	public SearchResult simpleSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort, String query) throws Exception {
+		return doSearch(actor, from, size, sort, new SimpleQueryString(query != null ? query : "", ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
+	}
 
-
+	public SearchResult findByInttraReferenceNumber(InttraPrincipal actor, String inttraReferenceNumber) throws Exception {
+		return doSearch(actor, 0, 1, Optional.empty(), new Term<String>(INTTRA_REFERENCE_NUMBER_FIELD_NAME, inttraReferenceNumber));
+	}
 
 }

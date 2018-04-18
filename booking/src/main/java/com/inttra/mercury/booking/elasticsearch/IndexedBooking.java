@@ -109,7 +109,7 @@ public class IndexedBooking implements Record {
 	
 	private List<String> containerTypes;
 	
-	private String carrierId;
+	private String carrierIdAndName;
 
 	public IndexedBooking(Booking booking) {
 
@@ -161,7 +161,7 @@ public class IndexedBooking implements Record {
 		numContainers = booking.calcNumContainers(); // 40
 		fullContainerDropoffLocationCutoffDate = toLocalDateTime(booking.calcFullContainerDropoffLocationCutoffDate()); // 41
 		containerTypes = booking.calcContainerTypes(); // 42
-		carrierId = booking.getCarrierId(); // 43
+		carrierIdAndName = String.format("%s|%s", booking.getCarrierId(), booking.getCarrierName()); // 43
 	}
 	
 	@Override
