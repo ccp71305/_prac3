@@ -41,7 +41,7 @@ public class MultiPartUploader {
     private final String bucket;
     private final String objectName;
 
-    private int totalParts = 1;
+    private int totalParts = 0;
     private long totalContentSize = 0;
     private List<PartETag> partETags = new ArrayList<PartETag>();
     private InitiateMultipartUploadResult initResponse;
@@ -145,7 +145,8 @@ public class MultiPartUploader {
         try {
             long contentLength = content.length();
             long currentPosition = 0;
-            for (; currentPosition < contentLength; totalParts++) {
+            while(currentPosition < contentLength) {
+                totalParts++;
 
                 // Last part can be less than 5 MB. Adjust part size.
                 partSize = Math.min(partSize, (contentLength - currentPosition));
