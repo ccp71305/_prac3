@@ -95,6 +95,10 @@ public class MultiPartUploaderTest {
 
     /**
      * Test failed getNextPartAsStream -
+     * This scenario should not be possible but ...
+     * Tests the condition where the currentPosition pointer is beyond the end
+     * of the length of the string content.
+     * A StringIndexOutOfBoundsException is expected to be handled by the caller
      */
     @Test(expected = StringIndexOutOfBoundsException.class)
     public void failedGetNextPartAsStream() throws IOException {
@@ -272,8 +276,8 @@ public class MultiPartUploaderTest {
     @Test()
     public void nullPartsListForCompleteUpload()  {
         Deencapsulation.setField(multiPartUploader,
-                "initResponse"
-            , initResult);
+                "initResponse",
+                initResult);
 
         try {
             Deencapsulation.invoke(multiPartUploader,

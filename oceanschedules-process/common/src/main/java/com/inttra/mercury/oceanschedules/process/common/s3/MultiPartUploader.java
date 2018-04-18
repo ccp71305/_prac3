@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * This class will provide access to uploading large files via S3s multipart upload process
- * The intent is to create a new class each time a file upload is needed using a factory method
+ * The intent is to create a new instance of the class each time a file upload is needed using a factory method
  * After instantiation, there are three steps to upload a file
  * 1. Initialize upload
  * 2. Upload parts of a file
