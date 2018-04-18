@@ -72,8 +72,7 @@ public class RebuildIndex extends ConfiguredCommand<BookingConfig> {
     			try {
     				indexer.index(booking, new ValidationContext(null, booking, resolveParties(booking, partyLocator), Collections.emptySet(), booking.getChannel()));
         			count++;
-    			}
-    			catch (Exception e) {
+    			} catch (Exception e) {
     				logger.error(String.format("Unable to reindex booking %s: %s", booking.getBookingId(), e.getMessage()), e);
         			failed++;
     			}
@@ -86,8 +85,7 @@ public class RebuildIndex extends ConfiguredCommand<BookingConfig> {
 			try {
 				indexer.index(booking, new ValidationContext(null, booking, resolveParties(booking, partyLocator), Collections.emptySet(), booking.getChannel()));
 				count++;
-			}
-			catch (Exception e) {
+			} catch (Exception e) {
 				logger.error(String.format("Unable to reindex booking %s: %s", booking.getBookingId(), e.getMessage()), e);
     			failed++;
 			}
