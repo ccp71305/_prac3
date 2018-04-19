@@ -119,7 +119,6 @@ public class ConnectionInvitationServiceTest {
                 .willReturn(Optional.of(managingParticipant));
 
         ParticipantConnection participantConnection = new ParticipantConnection();
-        participantConnection.setManagingParticipantId(11);
         participantConnection.setTargetNetworkParticipantId(1011);
         participantConnection.setModule(ModuleType.ContainerAllocationManagement);
         participantConnection.setType(ConnectionType.CARRIER);
@@ -144,14 +143,6 @@ public class ConnectionInvitationServiceTest {
 
         participantConnection.setTargetNetworkParticipantId(101);
 
-        try {
-            Optional<Connection> connection = connectionInvitationService.connect(participantConnection);
-            Assert.assertTrue(false);
-        } catch (ClientNotFoundException e) {
-            Assert.assertTrue(true);
-        }
-
-        participantConnection.setManagingParticipantId(1);
 
         // when
         Optional<Connection> connection = connectionInvitationService.connect(participantConnection);
@@ -160,7 +151,7 @@ public class ConnectionInvitationServiceTest {
         verify(connectionsDao).insert(detailsCaptor.capture());
         ConnectionDetails savedDetails = detailsCaptor.getValue();
 
-        assertThat(savedDetails.getSourceNetworkParticipantId()).isEqualTo(participantConnection.getManagingParticipantId());
+        assertThat(savedDetails.getSourceNetworkParticipantId()).isEqualTo(loggedInClient.getId());
         int globalParentId = NetworkParticipantService.getGlobalParentId(loggedInClient);
         assertThat(savedDetails.getGlobalNetworkParticipantId()).isEqualTo(globalParentId);
         assertThat(savedDetails.getTargetNetworkParticipantId()).isEqualTo(carrierParticipant.getId());
@@ -168,7 +159,7 @@ public class ConnectionInvitationServiceTest {
         assertThat(savedDetails.isActive()).isTrue();
 
         assertThat(connection).isPresent();
-        assertThat(connection.get().getManagingParticipant().getId()).isEqualTo(managingParticipant.getId());
+        assertThat(connection.get().getManagingParticipant().getId()).isEqualTo(loggedInClient.getId());
         assertThat(connection.get().getParticipant().getId()).isEqualTo(carrierParticipant.getId());
 
     }
