@@ -194,5 +194,16 @@ public class S3WorkspaceService implements WorkspaceService {
         return prefix;
     }
 
+    /**
+     * Create and initialze an S3 multipart upload process
+     * @param destinationBucket - Bucket where the object is to be saced
+     * @param destinationObjectName - Name of objected to be saved
+     * @return MultiPartUploader - Object for managing the upload process (upload, complete, abort)
+     */
+    public MultiPartUploader createMultiPartUploader(String destinationBucket, String destinationObjectName) {
+        MultiPartUploader uploader = new MultiPartUploader(s3Client, destinationBucket, destinationObjectName);
+        uploader.initializeRequest();
+        return uploader;
+    }
 
 }

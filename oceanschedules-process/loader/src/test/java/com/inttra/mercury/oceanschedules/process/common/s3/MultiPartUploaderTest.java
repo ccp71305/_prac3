@@ -53,7 +53,7 @@ public class MultiPartUploaderTest {
     @Before
     public void setUp() throws Exception {
         MockitoAnnotations.initMocks(this);
-        multiPartUploader = MultiPartUploader.create(s3Client, bucket, objectName);
+        multiPartUploader = new MultiPartUploader(s3Client, bucket, objectName);
     }
 
     /**
@@ -204,7 +204,7 @@ public class MultiPartUploaderTest {
             }
         }.getMockInstance();
 
-        MultiPartUploader mpu = MultiPartUploader.create(s3, bucket, objectName);
+        MultiPartUploader mpu = new MultiPartUploader(s3, bucket, objectName);
         Deencapsulation.setField(mpu,
                 "initResponse",
                 result);
@@ -243,7 +243,7 @@ public class MultiPartUploaderTest {
             }
         }.getMockInstance();
 
-        MultiPartUploader mpu = MultiPartUploader.create(s3, bucket, objectName);
+        MultiPartUploader mpu = new MultiPartUploader(s3, bucket, objectName);
         Deencapsulation.setField(mpu,
                 "initResponse",
                 initResult);
@@ -310,7 +310,7 @@ public class MultiPartUploaderTest {
             }
         }.getMockInstance();
 
-        MultiPartUploader mpu = MultiPartUploader.create(s3, bucket, objectName);
+        MultiPartUploader mpu = new MultiPartUploader(s3, bucket, objectName);
         Deencapsulation.setField(mpu,
                 "initResponse",
                 initResult);
@@ -345,7 +345,7 @@ public class MultiPartUploaderTest {
             }
         }.getMockInstance();
 
-        MultiPartUploader mpu = MultiPartUploader.create(s3, bucket, objectName);
+        MultiPartUploader mpu = new MultiPartUploader(s3, bucket, objectName);
         Deencapsulation.setField(mpu,
                 "initResponse",
                 initResult);
@@ -391,7 +391,7 @@ public class MultiPartUploaderTest {
             }
         }.getMockInstance();
 
-        MultiPartUploader mpu = MultiPartUploader.create(s3, bucket, objectName);
+        MultiPartUploader mpu = new MultiPartUploader(s3, bucket, objectName);
         Deencapsulation.setField(mpu,
                 "initResponse",
                 initResult);
@@ -419,7 +419,7 @@ public class MultiPartUploaderTest {
             }
         }.getMockInstance();
 
-        MultiPartUploader mpu = MultiPartUploader.create(s3, bucket, objectName);
+        MultiPartUploader mpu = new MultiPartUploader(s3, bucket, objectName);
         Deencapsulation.setField(mpu,
                 "initResponse",
                 initResult);
