@@ -201,6 +201,20 @@ serviceDiscovery:
         x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
       payload:
       authorizationRequired: false
+    - type: schedule
+      id: 284
+      owner: wecc
+      method: GET
+      protocol: http
+      domain: odyssey.weclines.com
+      port:
+      baseUri: /Odyssey/seam/resource/rest
+      path: /schedules
+      queryParams:
+        pin: 2EDDFBBE?-1AD0-11E8-ACCF?-0ED5F89F718B
+      headers:
+      payload:
+      authorizationRequired: false
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
