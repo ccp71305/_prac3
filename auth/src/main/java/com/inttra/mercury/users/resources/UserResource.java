@@ -201,7 +201,7 @@ public class UserResource {
         }
 
         if (passwordChanged) {
-            emailSender.sendChangePwdConfEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(), oktaUser.getEmailAddress(), senderEmailAddress);
+            emailSender.sendChangePwdConfirmationEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(), oktaUser.getEmailAddress(), senderEmailAddress);
         }
     }
 

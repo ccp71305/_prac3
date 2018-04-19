@@ -33,7 +33,7 @@ public class EmailSender {
         //TODO: Handle Message Send Failure
     }
 
-    public void sendChangePwdConfEmail(String firstName, String lastName, String loginName, String communicationEmail, String fromEmail){
+    public void sendChangePwdConfirmationEmail(String firstName, String lastName, String loginName, String communicationEmail, String fromEmail){
         Map<String, Object> vars = new HashMap<>();
         vars.put("firstName", firstName);
         vars.put("lastName", lastName);
