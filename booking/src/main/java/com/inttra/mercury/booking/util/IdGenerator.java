@@ -1,38 +1,35 @@
 package com.inttra.mercury.booking.util;
 import javax.inject.Singleton;
-import java.math.BigInteger;
 import java.time.Instant;
-import java.util.HashMap;
 
 /**
  * @author Prabhdeep Gill
  */
 @Singleton
 public class IdGenerator {
-    private final int COUNTER_UPPERBOUND = 1024;
+    private final int COUNTER_UPPERBOUND = 1000;
     private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private long counter;
+    private long lastTimestamp;
 
     public synchronized String getUniqueId() {
-        long lastTimestamp ;
         long currentTimestamp = Instant.now().toEpochMilli();
-        if(counter < COUNTER_UPPERBOUND) {
+
+        if (counter < COUNTER_UPPERBOUND) {
             counter++;
-        }
-        else {
+
+            while (counter == COUNTER_UPPERBOUND - 1 &&  lastTimestamp == currentTimestamp) {
+                currentTimestamp = Instant.now().toEpochMilli();
+            }
+        } else {
             counter = 0L;
-        }
-        while (counter == COUNTER_UPPERBOUND - 1 && currentTimestamp == Instant.now().toEpochMilli()) {
-            currentTimestamp = Instant.now().toEpochMilli();
-            System.out.println(currentTimestamp+"Still loop");
         }
         long bits = getEcsTaskDefinitionId()<< 54
             |(currentTimestamp - EPOCH_SEED) << 14
-            |counter << 4
-            ;
-       /* System.out.println(Long.toBinaryString(bits));
-        System.out.println(bits);*/
-        //Long aLong = new BigInteger(bits, 2).longValue();
+            |counter << 4;
+
+        lastTimestamp = Instant.now().toEpochMilli();
+        //System.out.println(calculateCheckDigit(bits).toString());
         return calculateCheckDigit(bits).toString();
     }
 

@@ -66,7 +66,7 @@ public class BookingService {
     }
 
     /**
-     * Generate a new booking ID as a 25 character hex string as "16282-161441519-358590514".
+     * Generate a new unique booking ID.
      */
     public String calcBookingId() {
         return idGenerator.getUniqueId();

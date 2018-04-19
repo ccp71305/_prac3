@@ -555,15 +555,13 @@ public class BookingServiceTest {
 
     @Test
     public void testIdGenerator() throws Exception {
-        int i = 0;
-        int loopTimes = 10000;
+        int loopTimes = 100000;
         Set<String> set = new HashSet<>();
-        for(i=0; i < loopTimes; i++) {
+        for(int i = 0; i < loopTimes; i++) {
             set.add(idGenerator.getUniqueId());
         }
-    System.out.println(set.size());
         Assert.assertTrue(set.size() == loopTimes);
-        System.out.println(set);
+        //System.out.println(set);
     }
 
     @SuppressWarnings("incomplete-switch")
