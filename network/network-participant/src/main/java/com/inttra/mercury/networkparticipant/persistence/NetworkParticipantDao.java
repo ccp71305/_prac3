@@ -75,6 +75,11 @@ public class NetworkParticipantDao {
             }
         }
 
+        if (networkParticipant.getContact() != null) {
+            networkParticipant.getContact().setNetworkParticipantId(networkParticipant.getId());
+            mapper.insertContact(networkParticipant.getContact());
+        }
+
         if (networkParticipant.getIdentifier() != null) {
             for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
                 identifier.setParentId(networkParticipant.getId());
@@ -116,6 +121,11 @@ public class NetworkParticipantDao {
             }
         }
 
+        if (networkParticipant.getContact() != null) {
+            networkParticipant.getContact().setNetworkParticipantId(networkParticipant.getId());
+            mapper.upsertContact(networkParticipant.getContact());
+        }
+
         if (networkParticipant.getIdentifier() != null) {
             for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
                 identifier.setParentId(networkParticipant.getId());
@@ -138,6 +148,7 @@ public class NetworkParticipantDao {
         mapper.deleteIdentifiers(id);
         mapper.deleteAddress(id);
         mapper.deleteNetworkFunction(id);
+        mapper.deleteContact(id);
         return mapper.delete(id);
     }
 }

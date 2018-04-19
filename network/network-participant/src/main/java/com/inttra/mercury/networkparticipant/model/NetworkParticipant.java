@@ -39,6 +39,8 @@ public class NetworkParticipant {
 
     private List<NetworkFunction> networkFunction;
 
+    private Contact contact;
+
     @Size(max = 35)
     private String status;
 

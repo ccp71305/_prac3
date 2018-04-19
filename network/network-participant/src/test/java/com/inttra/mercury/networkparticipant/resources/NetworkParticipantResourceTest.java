@@ -6,6 +6,7 @@ import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
@@ -186,6 +187,10 @@ public class NetworkParticipantResourceTest {
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
 
+        Contact contact = Contact.builder().firstName("firstName").surname("surName").emailAddress("a@b.com").department("Shipping")
+                .fax("+1 111 111 1111").primaryPhone("+1 111 111 1111").mobilePhone("+1 111 111 1111").preferredLanguage("English")
+                .lastModifiedBy("Admin").build();
+
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
         networkParticipantIdentifierTypeIdentifier.setLastModifiedBy("Jeffrey Getzin");
@@ -198,6 +203,7 @@ public class NetworkParticipantResourceTest {
         NetworkParticipant networkParticipant = new NetworkParticipant();
         networkParticipant.setName(name);
         networkParticipant.setAddress(addresses);
+        networkParticipant.setContact(contact);
         networkParticipant.setIdentifier(identifiers);
         networkParticipant.setRegistered(registered);
 

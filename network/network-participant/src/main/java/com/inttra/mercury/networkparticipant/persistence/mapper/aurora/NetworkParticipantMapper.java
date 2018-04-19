@@ -1,22 +1,8 @@
 package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.Address;
-import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
-import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Many;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.ResultMap;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.SelectProvider;
-import org.apache.ibatis.annotations.Update;
+import com.inttra.mercury.networkparticipant.model.*;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -45,7 +31,9 @@ public interface NetworkParticipantMapper {
             @Result(property = "identifier", column = "id", javaType = List.class,
                     many = @Many(select = "getIdentifier")),
             @Result(property = "networkFunction", column = "id", javaType = List.class,
-                    many = @Many(select = "getFunction"))
+                    many = @Many(select = "getFunction")),
+            @Result(property = "contact", column = "id", javaType = Contact.class,
+                    one = @One(select = "getContact"))
     })
     NetworkParticipant selectById(int id);
 
@@ -73,6 +61,13 @@ public interface NetworkParticipantMapper {
             "a.lastModifiedDate as lastModifiedDateUtc, a.lastModifiedBy as lastModifiedBy from Address a " +
           "where a.NetworkParticipantId = #{id}")
     Address getAddress(int id);
+
+    @Select("select a.Id as id, a.NetworkParticipantId as networkParticipantId, a.firstName as firstName, " +
+            "a.surname as surname, a.emailAddress as emailAddress, a.primaryPhone as primaryPhone, a.mobilePhone as mobilePhone," +
+            "a.fax as fax, a.position as position, a.department as department, a.preferredLanguage as preferredLanguage, " +
+            "a.lastModifiedDate as lastModifiedDateUtc, a.lastModifiedBy as lastModifiedBy from ParticipantContact a " +
+            "where a.NetworkParticipantId = #{id}")
+    Contact getContact(int id);
 
     @Select("select i.type, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.value, i.lastModifiedDate as lastModifiedDateUtc, " +
           "i.lastModifiedBy from Identifier i where i.networkParticipantId = #{id}")
@@ -108,6 +103,22 @@ public interface NetworkParticipantMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertAddress(Address address);
 
+    @Insert("INSERT INTO ParticipantContact (Id, networkParticipantId, firstName, surname, emailAddress, primaryPhone, mobilePhone, " +
+            "fax, position, department, preferredLanguage, lastModifiedBy) " +
+            "VALUES (null, #{networkParticipantId, jdbcType=INTEGER}, #{firstName}, #{surname}, #{emailAddress}, #{primaryPhone}, #{mobilePhone}, " +
+            "#{fax}, #{position}, #{department}, #{preferredLanguage}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertContact(Contact contact);
+
+    @Insert("INSERT INTO ParticipantContact (networkParticipantId, firstName, surname, emailAddress, primaryPhone, mobilePhone, " +
+            "fax, position, department, preferredLanguage, lastModifiedBy) " +
+            "VALUES (#{networkParticipantId, jdbcType=INTEGER}, #{firstName}, #{surname}, #{emailAddress}, #{primaryPhone}, #{mobilePhone}, " +
+            "#{fax}, #{position}, #{department}, #{preferredLanguage}, #{lastModifiedBy}) " +
+            "ON DUPLICATE KEY UPDATE firstName = #{firstName}, surname = #{surname}, emailAddress = #{emailAddress}, primaryPhone = #{primaryPhone}, " +
+            "mobilePhone = #{mobilePhone}, fax = #{fax}, position = #{position}, department = #{department}, preferredLanguage = #{preferredLanguage}, " +
+            "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} ")
+    int upsertContact(Contact contact);
+
     @Insert({"INSERT INTO Identifier (NetworkParticipantId, type, effectiveFrom, effectiveUntil, value, lastModifiedBy) ",
           "VALUES (#{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, #{lastModifiedBy})",
           "ON DUPLICATE KEY UPDATE value = #{value},",
@@ -133,6 +144,13 @@ public interface NetworkParticipantMapper {
           "WHERE Id = #{id}")
     int updateAddress(Address address);
 
+    @Update("UPDATE ParticipantContact SET Id = #{id}, NetworkParticipantId = #{networkParticipantId}, firstName = #{firstName}, " +
+            "surname = #{surname}, emailAddress = #{emailAddress}, primaryPhone = #{primaryPhone}, mobilePhone = #{mobilePhone}, " +
+            "fax = #{fax}, position = #{position}, department = #{department}, preferredLanguage = #{preferredLanguage}, " +
+            "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
+            "WHERE Id = #{id}")
+    int updateContact(Contact contact);
+
     @Insert({"INSERT INTO NetworkFunction (networkParticipantId, functionCode, active, lastModifiedDate, lastModifiedBy)",
             "VALUES (#{networkParticipantId}, #{functionCode}, 1, NOW(), #{lastModifiedBy})",
             "ON DUPLICATE KEY UPDATE active = 1, lastModifiedDate = NOW(), lastModifiedBy = #{lastModifiedBy}"})
@@ -145,6 +163,10 @@ public interface NetworkParticipantMapper {
     @Delete("DELETE FROM Address " +
           "WHERE networkParticipantId = #{id}")
     int deleteAddress(int id);
+
+    @Delete("DELETE FROM ParticipantContact " +
+            "WHERE networkParticipantId = #{id}")
+    int deleteContact(int id);
 
     @Delete("DELETE FROM Identifier " +
           "WHERE networkParticipantId = #{id}")
