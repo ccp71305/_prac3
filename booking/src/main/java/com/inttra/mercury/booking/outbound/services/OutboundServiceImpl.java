@@ -1,24 +1,22 @@
 package com.inttra.mercury.booking.outbound.services;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
-
 import com.google.common.base.Strings;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.subscription.SubscriptionProvider;
-
-import com.inttra.mercury.email.service.TemplateEmailSender;
 import lombok.extern.slf4j.Slf4j;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 @Singleton
 @Slf4j
@@ -28,7 +26,7 @@ public class OutboundServiceImpl implements OutboundService {
     private SubscriptionProvider subscriptionProvider;
     private TransformerService transformerService;
     private NetworkParticipantServiceImpl networkParticipantService;
-    private TemplateEmailSender templateEmailSender;
+    private OutboundEmailSender outboundEmailSender;
 
     @Inject
     public OutboundServiceImpl(
@@ -36,13 +34,13 @@ public class OutboundServiceImpl implements OutboundService {
         SubscriptionProvider subscriptionProvider,
         TransformerService transformerService,
         NetworkParticipantServiceImpl networkParticipantService,
-        TemplateEmailSender templateEmailSender) {
+        OutboundEmailSender outboundEmailSender) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionProvider = subscriptionProvider;
         this.transformerService = transformerService;
         this.networkParticipantService = networkParticipantService;
-        this.templateEmailSender = templateEmailSender;
+        this.outboundEmailSender = outboundEmailSender;
     }
 
     @Override
@@ -84,11 +82,11 @@ public class OutboundServiceImpl implements OutboundService {
     		log.info("Send to transformer (if any).");
 
     		// send to email.
-            if (inputContract.getBookingStateValue() == BookingState.REQUEST) {
-                for (Action action : subscription.getEmailActions()) {
-                    templateEmailSender.sendTemplateEmail("RequestTemplate", action.getRefId(), null, null);
-                }
-            }
+            List<String> recipients = subscription.getEmailActions()
+                .stream()
+                .map(Action::getRefId)
+                .collect(Collectors.toList());
+            outboundEmailSender.sendSuccessEmail(inputContract, recipients);
         }
 
 
