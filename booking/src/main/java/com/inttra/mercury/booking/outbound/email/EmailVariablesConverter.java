@@ -8,6 +8,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 
 import java.text.SimpleDateFormat;
 import java.util.HashMap;
@@ -48,6 +50,13 @@ public class EmailVariablesConverter {
                 vars.put("placeOfReceipt", location);
             } else if (location.getLocationType() == LocationType.PlaceOfDelivery) {
                 vars.put("placeOfDelivery", location);
+            }
+        }
+        for (BRReference reference : contract.getReferences()) {
+            if (reference.getReferenceType() == BRReferenceType.UniqueConsignmentNumber) {
+                vars.put("uniqueConsignmentNumber", reference);
+            } else if (reference.getReferenceType() == BRReferenceType.CanadianCargoControlNumber) {
+                vars.put("canadianCargoControlNumber", reference);
             }
         }
 
