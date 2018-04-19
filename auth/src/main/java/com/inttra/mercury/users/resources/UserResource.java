@@ -171,13 +171,10 @@ public class UserResource {
     @Timed
     @Path("/changepassword")
     public void changepassword(ChangePasswordRequest changePasswordRequest){
-        boolean passwordChanged = false;
-
         if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName())
                 || (!(emailValidator.validate(changePasswordRequest.getLoginName())))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-
         User oktaUser = oktaUserService.getUser(changePasswordRequest.getLoginName());
 
         if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) || Strings.isNullOrEmpty(changePasswordRequest.getNewPassword())) {
@@ -190,19 +187,16 @@ public class UserResource {
             } else {
                 Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
                 if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
-                    passwordChanged = oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getNewPassword());
+                    oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getNewPassword());
                     tokenService.invalidateToken(changePasswordRequest.getToken());
                 } else {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
             }
         } else {
-            passwordChanged = oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword(), changePasswordRequest.getNewPassword());
+            oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword(), changePasswordRequest.getNewPassword());
         }
-
-        if (passwordChanged) {
-            emailSender.sendChangePwdConfirmationEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(), oktaUser.getEmailAddress(), senderEmailAddress);
-        }
+        emailSender.sendChangePwdConfirmationEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(), oktaUser.getEmailAddress(), senderEmailAddress);
     }
 
     @PUT
