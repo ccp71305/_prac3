@@ -33,11 +33,12 @@ public class ShipmentBookingDao extends DynamoDBCrudRepository<DynamoDBShipmentB
         );
     }
 
-    public List<DynamoDBShipmentBooking> getByCarrierIdBillOfLading(String carrierId, String billOfLadingNumber) {
+    public List<DynamoDBShipmentBooking> getByInttraCompanyIdBillOfLading(String inttraCompanyId, String billOfLadingNumber) {
         final DynamoDBShipmentBooking booking = new DynamoDBShipmentBooking();
+        booking.setInttraCompanyId(inttraCompanyId);
         booking.setBillOfLading(billOfLadingNumber);
 
-        return query(INTTRA_COMPANY_ID_BL_INDEX_NAME, booking.getBillOfLading(), null, "#myName = :hashKeyValue");
+        return query(INTTRA_COMPANY_ID_BL_INDEX_NAME, booking.getInttraCompanyIdBillOfLadingKey(), null, "#myName = :hashKeyValue");
     }
 
     @Override
@@ -53,7 +54,7 @@ public class ShipmentBookingDao extends DynamoDBCrudRepository<DynamoDBShipmentB
 
         final DynamoDBQueryExpression<DynamoDBShipmentBooking> dynamoDBQueryExpression = new DynamoDBQueryExpression<DynamoDBShipmentBooking>()
                 .withConsistentRead(false)
-                .addExpressionAttributeNamesEntry("#myName", "Bill of Lading Number")
+                .addExpressionAttributeNamesEntry("#myName", "inttraCompanyIdBillOfLading")
                 .withKeyConditionExpression(queryExpression)
                 .withExpressionAttributeValues(expressionAttributeValues);
 

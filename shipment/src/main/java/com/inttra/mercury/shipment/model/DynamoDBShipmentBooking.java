@@ -16,59 +16,58 @@ import lombok.NoArgsConstructor;
 @DynamoDBTable(tableName = "booking")
 public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
 
-    public static final String INTTRA_COMPANY_ID_BL_INDEX_NAME = "billOfLadingNumberIndex";
+    public static final String INTTRA_COMPANY_ID_BL_INDEX_NAME = "inttraCompanyIdBillOfLadingIndex";
 
     @NotNull
-    @DynamoDBAttribute(attributeName = "Carrier ID")
-    private String carrierId; // part of hashKey
+    @DynamoDBAttribute(attributeName = "inttraCompanyId")
+    private String inttraCompanyId; // part of hashKey
 
     @NotNull
-    @DynamoDBAttribute(attributeName = "Bill of Lading Number")
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = INTTRA_COMPANY_ID_BL_INDEX_NAME)
+    @DynamoDBAttribute(attributeName = "billOfLadingNumber")
     private String billOfLading; // part of hashKey
 
     @NotNull
-    @DynamoDBAttribute(attributeName = "Original Booking ID")
+    @DynamoDBAttribute(attributeName = "originalBookingId")
     private String bookingId; // part of hashKey
 
-    @DynamoDBAttribute(attributeName = "Shipment ID")
+    @DynamoDBAttribute(attributeName = "shipmentId")
     private String shipmentId;
 
-    @DynamoDBAttribute(attributeName = "Cargos")
+    @DynamoDBAttribute(attributeName = "cargos")
     private List<BookingCargoModel> cargos;
 
-    @DynamoDBAttribute(attributeName = "Containers")
+    @DynamoDBAttribute(attributeName = "containers")
     private List<BookingContainerModel> containers;
 
-    @DynamoDBAttribute(attributeName = "Legs")
+    @DynamoDBAttribute(attributeName = "legs")
     private List<BookingLegModel> legs;
 
-    @DynamoDBAttribute(attributeName = "Carrier Name")
+    @DynamoDBAttribute(attributeName = "carrierName")
     private String CarrierName;
 
-    @DynamoDBAttribute(attributeName = "Current Status")
+    @DynamoDBAttribute(attributeName = "currentStatus")
     private String currentStatus;
 
-    @DynamoDBAttribute(attributeName = "Creation Date")
+    @DynamoDBAttribute(attributeName = "creationDate")
     private String creationDate;
 
-    @DynamoDBAttribute(attributeName = "Move Type")
+    @DynamoDBAttribute(attributeName = "moveType")
     private String moveType;
 
-    @DynamoDBAttribute(attributeName = "Ocbn Number")
+    @DynamoDBAttribute(attributeName = "ocbnNumber")
     private String ocbnNumber;
 
-    @DynamoDBAttribute(attributeName = "Source")
+    @DynamoDBAttribute(attributeName = "source")
     private String source;
 
-    @DynamoDBAttribute(attributeName = "Version Date")
+    @DynamoDBAttribute(attributeName = "versionDate")
     private String versionDate;
 
     @JsonIgnore
     @DynamoDBHashKey(attributeName = "hashKey")
     @Override
     public String getHashKey() {
-        return Stream.of(carrierId, billOfLading, bookingId)
+        return Stream.of(inttraCompanyId, billOfLading, bookingId)
                 .map(s -> s == null ? "" : s)
                 .collect(joining(KEY_SPLITTER));
     }
@@ -76,30 +75,32 @@ public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
     @Override
     public void setHashKey(String hashKey) {
         final String[] keys = hashKey.split("\\" + KEY_SPLITTER);
-        this.setCarrierId(keys[0]);
+        this.setInttraCompanyId(keys[0]);
         this.setBillOfLading(keys[1]);
         this.setBookingId(keys[2]);
     }
 
-//    @JsonIgnore
-//    @DynamoDBAttribute(attributeName = "carrierIdBl")
-//    @DynamoDBIndexHashKey(globalSecondaryIndexName = INTTRA_COMPANY_ID_BL_INDEX_NAME)
-//    public String getBlScacKey() {
-//        return Stream.of(carrierId, billOfLading)
-//                .map(s -> s == null ? "" : s)
-//                .collect(joining(KEY_SPLITTER));
-//    }
-//    public void setBlScacKey(String hashKey) {
-//        final String[] keys = hashKey.split("\\" + KEY_SPLITTER);
-//        this.setCarrierId(keys[0]);
-//        this.setBillOfLading(keys[1]);
-//    }
-    public String getCarrierId() {
-        return carrierId;
+    @JsonIgnore
+    @DynamoDBAttribute(attributeName = "inttraCompanyIdBillOfLading")
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = INTTRA_COMPANY_ID_BL_INDEX_NAME)
+    public String getInttraCompanyIdBillOfLadingKey() {
+        return Stream.of(inttraCompanyId, billOfLading)
+                .map(s -> s == null ? "" : s)
+                .collect(joining(KEY_SPLITTER));
     }
 
-    public void setCarrierId(String carrierId) {
-        this.carrierId = carrierId;
+    public void setInttraCompanyIdBillOfLadingKey(String inttraCompanyIdBillOfLadingKey) {
+        final String[] keys = inttraCompanyIdBillOfLadingKey.split("\\" + KEY_SPLITTER);
+        this.setInttraCompanyId(keys[0]);
+        this.setBillOfLading(keys[1]);
+    }
+
+    public String getInttraCompanyId() {
+        return inttraCompanyId;
+    }
+
+    public void setInttraCompanyId(String inttraCompanyId) {
+        this.inttraCompanyId = inttraCompanyId;
     }
 
     public String getBillOfLading() {

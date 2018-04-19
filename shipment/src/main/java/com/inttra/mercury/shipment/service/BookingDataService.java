@@ -27,7 +27,7 @@ public class BookingDataService {
     }
 
     public List<Booking> searchBookingData(String billOfLadingNumber, String inttraCompanyId, String source) {
-        List<DynamoDBShipmentBooking> bookingData = shipmentBookingDao.getByCarrierIdBillOfLading(inttraCompanyId, billOfLadingNumber);
+        List<DynamoDBShipmentBooking> bookingData = shipmentBookingDao.getByInttraCompanyIdBillOfLading(inttraCompanyId, billOfLadingNumber);
         return RestMapper.mapBookingData(bookingData);
     }
 }

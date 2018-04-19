@@ -12,13 +12,13 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class BookingCargoModel {
 
-    @DynamoDBAttribute(attributeName = "Description")
+    @DynamoDBAttribute(attributeName = "description")
     private String description;
 
-    @DynamoDBAttribute(attributeName = "Package Count")
+    @DynamoDBAttribute(attributeName = "packageCount")
     private String packageCount;
 
-    @DynamoDBAttribute(attributeName = "Package Type")
+    @DynamoDBAttribute(attributeName = "packageType")
     private String packageType;
 
     public String getDescription() {
