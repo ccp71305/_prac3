@@ -25,6 +25,9 @@ public class Si implements Serializable {
     @JsonProperty("currentStatus")
     private String currentStatus;
 
+    @JsonProperty("moveType")
+    private String moveType;
+
     @JsonProperty("legs")
     private List<SiLeg> legs;
 
@@ -64,6 +67,14 @@ public class Si implements Serializable {
 
     public void setCurrentStatus(String currentStatus) {
         this.currentStatus = currentStatus;
+    }
+
+    public String getMoveType() {
+        return moveType;
+    }
+
+    public void setMoveType(String moveType) {
+        this.moveType = moveType;
     }
 
     public List<SiLeg> getLegs() {

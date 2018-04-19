@@ -124,27 +124,6 @@ public class ShipmentTest {
     }
 
     /**
-     * Test of getMoveType method, of class Shipment.
-     */
-    @Test
-    public void testGetMoveType() {
-        System.out.println("testGetMoveType");
-        Shipment instance = new Shipment();
-        Assert.assertTrue(instance.getMoveType() == null);
-    }
-
-    /**
-     * Test of setMoveType method, of class Shipment.
-     */
-    @Test
-    public void testSetMoveType() {
-        System.out.println("testSetMoveType");
-        Shipment instance = new Shipment();
-        instance.setMoveType("type");
-        Assert.assertTrue(instance.getMoveType().equals("type"));
-    }
-
-    /**
      * Test of getBooking method, of class Shipment.
      */
     @Test

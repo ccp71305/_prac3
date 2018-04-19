@@ -24,9 +24,6 @@ public class Shipment implements Serializable {
     @JsonProperty("carrierName")
     private String carrierName;
 
-    @JsonProperty("moveType")
-    private String moveType;
-
     @JsonProperty("booking")
     private List<Booking> booking;
 
@@ -76,14 +73,6 @@ public class Shipment implements Serializable {
         this.carrierName = carrierName;
     }
 
-    public String getMoveType() {
-        return moveType;
-    }
-
-    public void setMoveType(String moveType) {
-        this.moveType = moveType;
-    }
-
     public List<Booking> getBooking() {
         return booking;
     }
@@ -104,7 +93,7 @@ public class Shipment implements Serializable {
     public String toString() {
         return "Shipment{" + "id=" + id + ", billOfLadingNumber=" + billOfLadingNumber + ", source=" + source + ", scac=" + scac + ", carrierName=" +
                 carrierName +
-                ", moveType=" + moveType + ", booking=" + booking + ", si=" + si + '}';
+                ", booking=" + booking + ", si=" + si + '}';
     }
 
 }

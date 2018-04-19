@@ -12,16 +12,16 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class BookingLocationModel {
 
-    @DynamoDBAttribute(attributeName = "City Name")
+    @DynamoDBAttribute(attributeName = "cityName")
     private String cityName;
 
-    @DynamoDBAttribute(attributeName = "Country Name")
+    @DynamoDBAttribute(attributeName = "countryName")
     private String countryName;
 
-    @DynamoDBAttribute(attributeName = "Estimated Time")
+    @DynamoDBAttribute(attributeName = "estimatedTime")
     private String estimatedTime;
 
-    @DynamoDBAttribute(attributeName = "Unloc Code")
+    @DynamoDBAttribute(attributeName = "unlocCode")
     private String unlocCode;
 
     public String getCityName() {
