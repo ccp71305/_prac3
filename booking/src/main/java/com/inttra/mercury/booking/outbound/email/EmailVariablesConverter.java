@@ -29,35 +29,22 @@ public class EmailVariablesConverter {
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("EEEE, MMM dd, yyyy 'at' HH:mm z");
         simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
         // TODO: need to confirm with prod which date should use
-        vars.put("processedTimeInGMT", simpleDateFormat.format(System.currentTimeMillis()));
-        vars.put("contract", contract);
+        vars.put("ProcessedTimeInGMT", simpleDateFormat.format(System.currentTimeMillis()));
+
+        vars.put("Contract", contract);
+
+        // Convert enum type is the for object for easy access
         for (TransactionParty party : contract.getParties()) {
-            if (PartyRole.Carrier.name().equals(party.getPartyRole())) {
-                vars.put("carrier", party);
-            } else if (PartyRole.BookingOffice.name().equals(party.getPartyRole())) {
-                vars.put("bookingOffice", party);
-            } else if (PartyRole.Booker.name().equals(party.getPartyRole())) {
-                vars.put("booker", party);
-            }
+            vars.put(party.getPartyRole(), party);
         }
         for (Leg leg : contract.getTransportLegs()) {
-            if (leg.getStage() == TransportStageType.MainCarriage) {
-                vars.put("mainCarriageLeg", leg);
-            }
+            vars.put(leg.getStage().name(), leg);
         }
         for (Location location : contract.getTransactionLocations()) {
-            if (location.getLocationType() == LocationType.PlaceOfReceipt) {
-                vars.put("placeOfReceipt", location);
-            } else if (location.getLocationType() == LocationType.PlaceOfDelivery) {
-                vars.put("placeOfDelivery", location);
-            }
+            vars.put(location.getLocationType().name(), location);
         }
         for (BRReference reference : contract.getReferences()) {
-            if (reference.getReferenceType() == BRReferenceType.UniqueConsignmentNumber) {
-                vars.put("uniqueConsignmentNumber", reference);
-            } else if (reference.getReferenceType() == BRReferenceType.CanadianCargoControlNumber) {
-                vars.put("canadianCargoControlNumber", reference);
-            }
+            vars.put(reference.getReferenceType().name(), reference);
         }
 
         return vars;

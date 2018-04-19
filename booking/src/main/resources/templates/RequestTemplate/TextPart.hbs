@@ -1,6 +1,6 @@
 BOOKING REQUEST
 --------------------------------------------------
-The following Booking Request was processed by INTTRA on {{processedTimeInGMT}}{{!-- TODO : system time?? --}}
+The following Booking Request was processed by INTTRA on {{ProcessedTimeInGMT }}{{!-- TODO : system time?? --}}
 
 --------------------------------------------------
 1. BOOKING SUMMARY:
@@ -8,49 +8,55 @@ The following Booking Request was processed by INTTRA on {{processedTimeInGMT}}{
 
 Provided Via:  INTTRA-Link
 
-{{#if contract.shipmentId }}Customer Shipment ID:  {{contract.shipmentId}} {{/if ~}}
-{{#if contract.inttraReference}}INTTRA Reference Number:  {{contract.inttraReference}} {{/if ~}}
-{{#if contract.carrierReferenceNumber}}Carrier Booking Number:  BOOKING NUMBER {{contract.carrierReferenceNumber}} {{/if ~}}
-{{#if carrier}}Carrier/NVOCC/Booking Agent:  {{carrier.partyName}} {{carrier.address.unstructuredAddress01}} {{/if ~}}
-{{#if mainCarriageLeg.vesselName}}First Main Carriage (Vessel):  VESSEL NAME {{mainCarriageLeg.vesselName}} {{/if ~}}
-{{#if mainCarriageLeg.conveyanceNumber}}First Main Carriage (Voyage):  VOYAGENUMBER {{mainCarriageLeg.conveyanceNumber}} {{/if ~}}
+{{#if Contract.shipmentId }}Customer Shipment ID:  {{Contract.shipmentId}}
+{{/if ~}}
+{{#if Contract.inttraReference}}INTTRA Reference Number:  {{Contract.inttraReference}}
+{{/if ~}}
+{{#if Contract.carrierReferenceNumber}}Carrier Booking Number:  BOOKING NUMBER {{Contract.carrierReferenceNumber}}
+{{/if ~}}
+{{#if Carrier}}Carrier/NVOCC/Booking Agent:  {{Carrier.partyName}} {{Carrier.address.unstructuredAddress01}}
+{{/if ~}}
+{{#if MainCarriage.vesselName}}First Main Carriage (Vessel):  VESSEL NAME {{MainCarriage.vesselName}}
+{{/if ~}}
+{{#if MainCarriage.conveyanceNumber}}First Main Carriage (Voyage):  VOYAGENUMBER {{MainCarriage.conveyanceNumber}}
+{{/if ~}}
 
-{{~#if bookingOffice }}
+{{~#if BookingOffice }}
 
 BOOKING OFFICE
-    City:  {{bookingOffice.address.city}}
-    Country:  {{bookingOffice.address.country.countryName}}
+    City:  {{BookingOffice.address.city}}
+    Country:  {{BookingOffice.address.country.countryName}}
 {{~/if ~}}
 
-{{~#if placeOfReceipt }}
+{{~#if PlaceOfReceipt }}
 
 PLACE OF RECEIPT
-    City:  {{placeOfReceipt.city}}
-    Country:  {{placeOfReceipt.country.countryName}}
+    City:  {{PlaceOfReceipt.city}}
+    Country:  {{PlaceOfReceipt.country.countryName}}
 
     EARLIEST DEPARTURE DATE{{!-- TODO : multiple date values ?? --}}
-    {{#each placeOfReceipt.locationDates}}{{#equals 'EarliestDepartureDate' type }}{{dateValue}}{{/equals}}{{/each}}
+    {{#each PlaceOfReceipt.locationDates}}{{#equals 'EarliestDepartureDate' type }}{{dateValue}}{{/equals}}{{/each}}
 {{~/if ~}}
 
-{{~#if placeOfDelivery }}
+{{~#if PlaceOfDelivery }}
 
 PLACE OF DELIVERY
-    City:  {{placeOfDelivery.city}}
-    Country:  {{placeOfDelivery.country.countryName}}
+    City:  {{PlaceOfDelivery.city}}
+    Country:  {{PlaceOfDelivery.country.countryName}}
 
     LATEST DELIVERY DATE{{!-- TODO : multiple date values ?? --}}
-    {{#each placeOfDelivery.locationDates }}{{#equals 'LatestDeliveryDate' type }}{{ dateValue }}{{/equals }}{{/each }}
+    {{#each PlaceOfDelivery.locationDates }}{{#equals 'LatestDeliveryDate' type }}{{ dateValue }}{{/equals }}{{/each }}
 {{~/if ~}}
 
-{{~#if booker }}
+{{~#if Booker }}
 
 BOOKER
-    Company:  {{booker.partyINTTRACompanyId}}/{{booker.partyName}} {{booker.address.unstructuredAddress01}}{{!-- TODO : check exist ??  --}}
-    Postal Code:  {{booker.address.postalCode}}
-    Country Code:  {{booker.address.country.countryCodeValue}}
+    Company:  {{Booker.partyINTTRACompanyId}}/{{booker.partyName}} {{Booker.address.unstructuredAddress01}}{{!-- TODO : check exist ??  --}}
+    Postal Code:  {{Booker.address.postalCode}}
+    Country Code:  {{Booker.address.country.countryCodeValue}}
 
     BOOKER INFORMATION CONTACT
-    {{~#each contacts }}
+    {{~#each Booker.contacts }}
         Name:  {{name}}
         Email Address:  {{#each emails}}{{this}} {{/each}}{{!-- TODO : multple emails ?? --}}
         Phone Number:  {{#each phones}}{{this}} {{/each}}{{!-- TODO : format phone and what if multiple ?? --}}
@@ -67,13 +73,21 @@ MESSAGE CONTACT(S){{!-- TODO : where is this from ?? --}}
 --------------------------------------------------
 2. GENERAL INFORMATION:
 --------------------------------------------------
+{{~#if Contract.moveType }}
 
-{{#if contract.moveType }}Move Type:  {{ contract.moveType }}
+Move Type:  {{ Contract.moveType }}
 {{/if ~}}
-{{#if uniqueConsignmentNumber.referenceValue }}Unique Consignment Number:  {{ uniqueConsignmentNumber.referenceValue }}
+
+{{~#if UniqueConsignmentNumber.referenceValue }}
+
+Unique Consignment Number:  {{ UniqueConsignmentNumber.referenceValue }}
 {{/if ~}}
-{{#if canadianCargoControlNumber.referenceValue}}Cargo Control Number:  {{canadianCargoControlNumber.referenceValue}}
+
+{{~#if CanadianCargoControlNumber.referenceValue}}
+
+Cargo Control Number:  {{CanadianCargoControlNumber.referenceValue}}
 {{/if ~}}
+
 Customer Transaction Assembled Date:  2018-03-20 10:45 NVOCC Filing US Customs AMS:  ABC{{!-- TODO : where is this from ?? --}}
 
 CUSTOMER PREFERENCES{{!-- TODO : where is this from ?? --}}
@@ -84,34 +98,98 @@ NATURE OF CARGO{{!-- TODO : where is this from ?? --}}
    Out of Gauge Cargo
 
 CUSTOMER COMMENTS
-{{#each contract.generalComments }}
-  {{ this }}
-{{/each}}
+{{#each Contract.generalComments }}{{ this }}
+{{/each }}
 
 --------------------------------------------------
 BOOKING OFFICE
-   UNLOC:  {{ bookingOffice.partyScac }}
-   Name:  {{ bookingOffice.partyName }}
-   Country Code:  {{ bookingOffice.address.country.countryCodeValue}}
+   UNLOC:  {{ BookingOffice.partyScac }}
+   Name:  {{ BookingOffice.partyName }}
+   Country Code:  {{ BookingOffice.address.country.countryCodeValue}}
    Subdivision Name:  NETHERLANDS{{!-- TODO : where is this from ?? --}}
 
 --------------------------------------------------
 PLACE OF RECEIPT
-   UNLOC:  {{#equals 'UNLOC' placeOfReceipt.identifierType}}{{placeOfReceipt.identifierValue}}{{/equals}}
-   Name:  {{placeOfReceipt.locationResolvedAlias}}
-   Country Code:  {{placeOfReceipt.country.countryCodeValue}}
-   Subdivision Name:  {{placeOfReceipt.subdivision}}
+   UNLOC:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}
+   Name:  {{PlaceOfReceipt.city}}
+   Country Code:  {{PlaceOfReceipt.country.countryCodeValue}}
+   Subdivision Name:  {{PlaceOfReceipt.subdivision}}
 
    EARLIEST DEPARTURE DATE
-      {{#each placeOfReceipt.locationDates}}{{#equals 'EarliestDepartureDate' type }}{{dateValue}}{{/equals}}{{/each}}
+      {{#each PlaceOfReceipt.locationDates}}{{#equals 'EarliestDepartureDate' type }}{{dateValue}}{{/equals}}{{/each}}
 
 --------------------------------------------------
 PLACE OF DELIVERY
-   UNLOC:  {{#equals 'UNLOC' placeOfDelivery.identifierType}}{{placeOfDelivery.identifierValue}}{{/equals}}
-   Name:  {{placeOfDelivery.locationResolvedAlias}}
-   Country Code:  {{placeOfDelivery.country.countryCodeValue}}
-   Subdivision Name:  {{placeOfDelivery.subdivision}}
+   UNLOC:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}
+   Name:  {{PlaceOfDelivery.city}}
+   Country Code:  {{PlaceOfDelivery.country.countryCodeValue}}
+   Subdivision Name:  {{PlaceOfDelivery.subdivision}}
 
    LATEST DELIVERY DATE
-      {{#each placeOfDelivery.locationDates }}{{#equals 'LatestDeliveryDate' type }}{{ dateValue }}{{/equals }}{{/each }}
+      {{#each PlaceOfDelivery.locationDates }}{{#equals 'LatestDeliveryDate' type }}{{ dateValue }}{{/equals }}{{/each }}
+
+--------------------------------------------------
+3. REFERENCE NUMBERS:
+--------------------------------------------------
+
+{{#if FreightTariffNumber }}Tariff Number:  {{ FreightTariffNumber.referenceValue }}
+{{#if FreightTariffNumber.issueDate }}   Issue Date:  {{ FreightTariffNumber.issueDate }}
+{{/if ~}}
+{{#if FreightTariffNumber.expiryDate }}   Expiry Date:  {{ FreightTariffNumber.expiryDate }}
+{{/if ~}}
+{{/if ~}}
+
+{{~#if ContractNumber }}Contract Number:  {{ ContractNumber.referenceValue }}
+{{#if ContractNumber.issueDate }}   Issue Date:  {{ ContractNumber.issueDate }}
+{{/if ~}}
+{{#if ContractNumber.expiryDate }}   Expiry Date:  {{ ContractNumber.expiryDate }}
+{{/if ~}}
+{{/if ~}}
+
+{{~#if Contract.inttraReference }}INTTRA Reference Number:  {{ Contract.inttraReference }}
+{{/if ~}}
+
+{{~#if OutboundBookingAgentRefNumber.referenceValue }}Agent's Reference Number:  {{ OutboundBookingAgentRefNumber.referenceValue }}
+{{#if OutboundBookingAgentRefNumber.issueDate }}   Issue Date:  {{ OutboundBookingAgentRefNumber.issueDate }}
+{{/if ~}}
+{{#if OutboundBookingAgentRefNumber.expiryDate }}   Expiry Date:  {{ OutboundBookingAgentRefNumber.expiryDate }}
+{{/if ~}}
+{{/if ~}}
+
+{{~#if BookingNumber.referenceValue }}Carrier Booking Number:  {{ BookingNumber.referenceValue }}
+{{#if BookingNumber.issueDate }}   Issue Date:  {{ BookingNumber.issueDate }}
+{{/if ~}}
+{{#if BookingNumber.expiryDate }}   Expiry Date:  {{ BookingNumber.expiryDate }}
+{{/if ~}}
+{{/if ~}}
+
+{{~#if ExportLicenseNumber.referenceValue }}Export License Number:  {{ ExportLicenseNumber.referenceValue }}
+{{#if ExportLicenseNumber.issueDate }}   Issue Date:  {{ ExportLicenseNumber.issueDate }}
+{{/if ~}}
+{{#if ExportLicenseNumber.expiryDate }}   Expiry Date:  {{ ExportLicenseNumber.expiryDate }}
+{{/if ~}}
+{{/if ~}}
+
+
+--------------------------------------------------
+CONTRACT PARTY REFERENCE NUMBER(S)
+{{ ContractPartyReferenceNumber.referenceValue }}
+
+BILL OF LADING NUMBER(S)
+{{ BillOfLadingNumber.referenceValue }}
+
+CONSIGNEE'S REFERENCE NUMBER(S)
+{{ ConsigneeReferenceNumber.referenceValue }}
+
+FREIGHT FORWARDER'S REFERENCE NUMBER(S)
+{{ FreightForwarderRefNumber.referenceValue }}
+
+SHIPPER'S REFERENCE NUMBER(S)
+{{ ShipperReferenceNumber.referenceValue }}
+
+PURCHASE ORDER NUMBER(S)
+{{ PurchaseOrderNumber.referenceValue }}
+
+VEHICLE IDENTIFICATION NUMBER(S)
+{{ VehicleIdentificationNumber.referenceValue }}
 
