@@ -2,6 +2,10 @@ package com.inttra.mercury.booking.service;
 
 import java.util.List;
 
+import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
+import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -29,12 +33,13 @@ public class BookingAuthorizerTest {
     @Test
     public void testBookingRelationshipBetweenPartiesExists() {
 
-        PlatformService platformService = Mockito.mock(PlatformService.class);
+        ConnectionsService connectionsService = Mockito.mock(ConnectionsService.class);
         Mockito.when(
-            platformService.bookingRelationshipExists(Mockito.anyString(), Mockito.anyString()))
+                connectionsService.verify(Mockito.anyString(), Mockito.eq(ConnectionType.CARRIER), Mockito.anyString()))
             .thenReturn(true);
 
-        testBookingRelationshipBetweenParties(platformService);
+        NetworkParticipantServiceImpl service = Mockito.mock(NetworkParticipantServiceImpl.class);
+        testBookingRelationshipBetweenParties(service, connectionsService);
     }
 
     @Test(
@@ -43,12 +48,14 @@ public class BookingAuthorizerTest {
     )
     public void testBookingRelationshipBetweenPartiesDoesNotExist() {
 
-        PlatformService platformService = Mockito.mock(PlatformService.class);
+        ConnectionsService connectionsService = Mockito.mock(ConnectionsService.class);
+        NetworkParticipantServiceImpl service = Mockito.mock(NetworkParticipantServiceImpl.class);
 
-        testBookingRelationshipBetweenParties(platformService);
+        testBookingRelationshipBetweenParties(service, connectionsService);
     }
 
-    private void testBookingRelationshipBetweenParties(PlatformService platformService) {
+    private void testBookingRelationshipBetweenParties(NetworkParticipantServiceImpl networkParticipantService,
+                                                       ConnectionsService connectionsService) {
 
         Party carrier = SimpleParty.builder()
         		.partyRole(PartyRole.Carrier)
@@ -71,14 +78,14 @@ public class BookingAuthorizerTest {
         Contract contract = Mockito.mock(Contract.class);
         Mockito.when(contract.getBookingStateValue()).thenReturn(BookingState.REQUEST);
 
-        BookingAuthorizer authorizer = new BookingAuthorizer(platformService);
+        BookingAuthorizer authorizer = new BookingAuthorizer(networkParticipantService, connectionsService);
 
         authorizer.checkAccess(context, contract);
 
-        Mockito.verify(platformService)
-            .bookingRelationshipExists(carrier.getPartyId(), booker.getPartyId());
+        Mockito.verify(connectionsService)
+            .verify(booker.getPartyId(), ConnectionType.CARRIER, carrier.getPartyId());
 
-        Mockito.verifyNoMoreInteractions(platformService);
+        Mockito.verifyNoMoreInteractions(connectionsService);
     }
 
     private void testAction(InttraPrincipal actor, List<NetworkParticipant> actorOrgs, BookingState action) {
@@ -111,11 +118,12 @@ public class BookingAuthorizerTest {
 
         BookingService bookingService = Mockito.mock(BookingService.class);
 
-        PlatformService platformService = Mockito.mock(PlatformService.class);
+        ConnectionsService connectionsService = Mockito.mock(ConnectionsService.class);
+        NetworkParticipantServiceImpl service = Mockito.mock(NetworkParticipantServiceImpl.class);
         Mockito.when(
-            platformService.bookingRelationshipExists(carrier.getPartyId(), booker.getPartyId()))
+                connectionsService.verify(booker.getPartyId(), ConnectionType.CARRIER, carrier.getPartyId()))
             .thenReturn(true);
-        Mockito.when(platformService.getOrganizations(Mockito.eq(actor))).thenReturn(actorOrgs);
+        Mockito.when(service.getOrganizations(Mockito.eq(actor.getCompanyId().toString()))).thenReturn(actorOrgs);
 
         Booking booking = Mockito.mock(Booking.class);
         Mockito.when(booking.calcValidRequestParties())
@@ -128,7 +136,7 @@ public class BookingAuthorizerTest {
         Contract input = Mockito.mock(Contract.class);
         Mockito.when(input.getBookingStateValue()).thenReturn(action);
 
-        BookingAuthorizer authorizer = new BookingAuthorizer(platformService);
+        BookingAuthorizer authorizer = new BookingAuthorizer(service, connectionsService);
 
         authorizer.checkAccess(context, input);
     }
@@ -274,10 +282,11 @@ public class BookingAuthorizerTest {
                 .thenReturn(CollectionSupport.set(shipper, forwarder, booker));
         Mockito.when(context.getActor()).thenReturn(actor);
 
-        PlatformService platformService = Mockito.mock(PlatformService.class);
-        Mockito.when(platformService.getOrganizations(Mockito.eq(actor))).thenReturn(actorOrgs);
+        ConnectionsService connectionsService = Mockito.mock(ConnectionsService.class);
+        NetworkParticipantServiceImpl service = Mockito.mock(NetworkParticipantServiceImpl.class);
+        Mockito.when(service.getOrganizations(Mockito.eq(actor.getCompanyId().toString()))).thenReturn(actorOrgs);
 
-        BookingAuthorizer authorizer = new BookingAuthorizer(platformService);
+        BookingAuthorizer authorizer = new BookingAuthorizer(service, connectionsService);
 
         return authorizer.isActorAssociatedWithCounterParty(context);
     }

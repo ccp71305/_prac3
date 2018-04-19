@@ -164,9 +164,6 @@ public class PartyLocatorTest {
 
     @Test
     public void testGetPartyWithNoCarrierId() throws Exception {
-
-        PlatformService platformService = Mockito.mock(PlatformService.class);
-
         BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
         Mockito.when(input.getCarrier()).thenReturn(null);
 
