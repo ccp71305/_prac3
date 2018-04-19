@@ -309,7 +309,8 @@ public class BookingServiceTest {
         Mockito.verify(bookingDetailDao)
                 .save(Mockito.eq(res.getBookingDetails().get(0)));
         Mockito.verify(bookingEventRelay)
-                .bookingWasCreated(Mockito.eq(res.getBooking()));
+                .bookingWasCreated(Mockito.eq(res.getBooking()), 
+                		Mockito.eq(context));
         Mockito.verifyNoMoreInteractions(bookingLocator, bookingDetailDao, bookingEventRelay);
     }
 
@@ -711,7 +712,8 @@ public class BookingServiceTest {
         Mockito.verify(bookingDetailDao)
                 .save(Mockito.eq(res.getBookingDetails().get(res.getBookingDetails().size() - 1)));
         Mockito.verify(bookingEventRelay)
-                .bookingWasUpdated(Mockito.eq(res.getBooking()));
+                .bookingWasUpdated(Mockito.eq(res.getBooking()),
+                		Mockito.any(ValidationContext.class));
         Mockito.verifyNoMoreInteractions(bookingDetailDao, bookingEventRelay);
     }
 

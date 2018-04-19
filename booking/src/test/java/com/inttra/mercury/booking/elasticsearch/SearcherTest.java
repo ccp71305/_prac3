@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.mockito.Mockito;
@@ -29,6 +30,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 
@@ -36,6 +38,8 @@ import io.searchbox.client.JestResult;
 import io.searchbox.core.SearchResult;
 import io.searchbox.core.search.aggregation.MetricAggregation;
 import io.searchbox.core.search.aggregation.TermsAggregation.Entry;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 
 public class SearcherTest extends AbstractIntegrationTest {
 	
@@ -157,15 +161,17 @@ public class SearcherTest extends AbstractIntegrationTest {
 		return location;
 	}
 	
-	private Booking genRandomBooking(String bookingId) {
+	private BookingAndValidationContext genRandomBooking(String bookingId) {
 		
 		String carrierName = TestSupport.genRandomString("CARRIER_");
 		String carrierId = "888999";
+		String carrierScac = "SCAC_";
 
 		Party carrierParty = SimpleParty.builder()
 				.partyRole(PartyRole.Carrier)
 				.partyId(carrierId)
 				.partyName(carrierName)
+				.partyScac(carrierScac)
 				.build();
 		
 		User carrierUser = Mockito.mock(User.class);
@@ -189,7 +195,12 @@ public class SearcherTest extends AbstractIntegrationTest {
 		parties.add(bookerParty);
 		parties.add(carrierParty);
 		
-		return genRandomBooking(bookingId, carrierUser, parties); 
+		Booking booking = genRandomBooking(bookingId, carrierUser, parties);
+		
+		ValidationContext validationContext = Mockito.mock(ValidationContext.class);
+		Mockito.when(validationContext.getResolvedParties()).thenReturn(parties.stream().collect(Collectors.toMap(Party::calcPartyRole, Function.identity())));
+		
+		return new BookingAndValidationContext(booking, validationContext);
 
 	}
 
@@ -266,10 +277,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		String bookingId = TestSupport.genRandomString("BOOKING_");
 
-		Booking booking = genRandomBooking(bookingId);
+		BookingAndValidationContext bookingAndValidationContext = genRandomBooking(bookingId);
 		
 		Indexer indexer = getInstance(Indexer.class);
-		IndexedBooking indexedBooking0 = indexer.index(booking);
+		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking(), 
+				bookingAndValidationContext.getValidationContext());
 		
 		Thread.sleep(3000);
 		
@@ -345,6 +357,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(indexedBooking1.getFullContainerDropoffLocationCutoffDate());
 		Assert.assertNotNull(indexedBooking1.getContainerTypes());
 		
+		Assert.assertNotNull(indexedBooking1.getCarrierScac());
+		
 		Assert.assertEquals(indexedBooking1, indexedBooking0);
 		
 	}
@@ -354,10 +368,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		String bookingId = TestSupport.genRandomString("BOOKING_");
 
-		Booking booking = genRandomBooking(bookingId);
+		BookingAndValidationContext bookingAndValidationContext = genRandomBooking(bookingId);
 		
 		Indexer indexer = getInstance(Indexer.class);
-		IndexedBooking indexedBooking0 = indexer.index(booking);
+		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking(),
+				bookingAndValidationContext.getValidationContext());
 		
 		Thread.sleep(3000);
 		
@@ -401,6 +416,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 		assertSimpleSearchFinds(actor, indexedBooking0.getFullContainerDropoffLocation(), indexedBooking0);
 		
 		assertSimpleSearchFinds(actor, indexedBooking0.getContainerTypes(), indexedBooking0);
+		
+		assertSimpleSearchFinds(actor, indexedBooking0.getCarrierScac(), indexedBooking0);
 	}
 	
 	private void assertSimpleSearchFinds(InttraPrincipal actor, IndexedLocation location, IndexedBooking indexedBooking0) throws Exception {
@@ -480,7 +497,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 					Mockito.when(booking.calcState()).thenReturn(state);
 					Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(new Date(lastModifiedDateUtc));
 					Mockito.when(booking.getShipperName()).thenReturn(shipperName);
-					indexer.index(booking);
+					ValidationContext validationContext = Mockito.mock(ValidationContext.class);
+					indexer.index(booking, validationContext);
 				}
 			}
 		}
@@ -567,11 +585,12 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		String bookingId = TestSupport.genRandomString("BOOKING_");
 		
-		Booking booking = genRandomBooking(bookingId);
+		BookingAndValidationContext bookingAndValidationContext = genRandomBooking(bookingId);
 		
 		Indexer indexer = getInstance(Indexer.class);
 
-		IndexedBooking indexedBooking0 = indexer.index(booking);
+		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking(),
+				bookingAndValidationContext.getValidationContext());
 		
 		Thread.sleep(3000);
 		
@@ -601,6 +620,13 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Optional<IndexedBooking> indexedBooking3 = extractBooking(result3, indexedBooking0);
 		Assert.assertFalse(indexedBooking3.isPresent());
 
+	}
+	
+	@Data
+	@AllArgsConstructor
+	private static final class BookingAndValidationContext {
+		private Booking booking;
+		private ValidationContext validationContext;
 	}
 
 }

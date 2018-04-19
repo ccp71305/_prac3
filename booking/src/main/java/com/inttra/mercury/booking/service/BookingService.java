@@ -140,7 +140,7 @@ public class BookingService {
         Audit a = newAudit(context.getActor(), now);
         BookingDetail detail = newBookingDetail(contract, context, to, calcBookingId(), calcExpiresOn(now), a, channel);
         Booking booking = new Booking(detail);
-        relay.bookingWasCreated(booking);
+        relay.bookingWasCreated(booking, context);
         log.info("Created new booking {} in state {}", booking.getBookingId(), to);
 
         return new BookingResult(booking, detail);
@@ -154,7 +154,7 @@ public class BookingService {
         BookingDetail detail =
                 newBookingDetail(contract, context, to, booking.getBookingId(), booking.getExpiresOn(), a, channel);
         booking.addDetail(detail);
-        relay.bookingWasUpdated(booking);
+        relay.bookingWasUpdated(booking, context);
         log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
                 booking.getBookingId(), booking.calcState());
 
