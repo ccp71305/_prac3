@@ -98,6 +98,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                     || "/auth".equals(path)
                     || "/auth/validate".equals(path)
                     || "/auth/token".equals(path)
+                    || "/auth/users/resetpassword".equals(path)
+                    || "/auth/users/changepassword".equals(path)
                     || path.endsWith("swagger.json")) {
                 return true;
             }
