@@ -46,21 +46,10 @@ public class MultiPartUploader {
     private List<PartETag> partETags = new ArrayList<PartETag>();
     private InitiateMultipartUploadResult initResponse;
 
-    private MultiPartUploader(AmazonS3 s3Client, String bucket, String objectName) {
+    public MultiPartUploader(AmazonS3 s3Client, String bucket, String objectName) {
         this.s3Client = s3Client;
         this.bucket = bucket;
         this.objectName = objectName;
-    }
-
-    /**
-     * Create a new instance of MultiPartUploader
-     * @param s3Client - Amazon S3 client
-     * @param destinationBucket - Buckent name where the file contents will be stored
-     * @param destinationObjectName - Object name where contents will be stored
-     * @return
-     */
-    public static MultiPartUploader create(AmazonS3 s3Client, String destinationBucket, String destinationObjectName) {
-        return new MultiPartUploader(s3Client, destinationBucket, destinationObjectName);
     }
 
     /**

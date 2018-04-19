@@ -201,7 +201,7 @@ public class S3WorkspaceService implements WorkspaceService {
      * @return MultiPartUploader - Object for managing the upload process (upload, complete, abort)
      */
     public MultiPartUploader createMultiPartUploader(String destinationBucket, String destinationObjectName) {
-        MultiPartUploader uploader = MultiPartUploader.create(s3Client, destinationBucket, destinationObjectName);
+        MultiPartUploader uploader = new MultiPartUploader(s3Client, destinationBucket, destinationObjectName);
         uploader.initializeRequest();
         return uploader;
     }
