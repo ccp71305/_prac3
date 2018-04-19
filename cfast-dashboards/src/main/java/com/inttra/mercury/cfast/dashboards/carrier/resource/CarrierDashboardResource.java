@@ -36,13 +36,15 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
+import static com.inttra.mercury.cfast.dashboards.util.Regex.TRADE_LANE_PATTERN;
+
 @Path("/carriers")
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Singleton
 public class CarrierDashboardResource {
-    private static final String TRADE_LANE_PATTERN = "((AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA))?";
+
     private final CarrierSummaryService carrierSummaryService;
     private final CarrierDetailsService carrierDetailsService;
     private final CachingCompanyToParticipantResolver networkParticipantServiceClient;
@@ -70,7 +72,7 @@ public class CarrierDashboardResource {
     public List<CarrierSummary> getCarrierSummaries(@Context SecurityContext securityContext,
                                                     @QueryParam("date") LocalDateParam date,
                                                     @Pattern(regexp = TRADE_LANE_PATTERN)
-                                         @QueryParam("tradeLane") String tradeLane,
+                                                    @QueryParam("tradeLane") String tradeLane,
                                                     @QueryParam("contractStatus") ContractStatus contractStatus) {
         final User user = (User) securityContext.getUserPrincipal();
         final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());

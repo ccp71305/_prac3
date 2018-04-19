@@ -1,0 +1,111 @@
+package com.inttra.mercury.cfast.dashboards.carrier.service;
+
+import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregate;
+import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregateKey;
+import com.inttra.mercury.cfast.dashboards.customer.model.CustomerSummary;
+import com.inttra.mercury.cfast.dashboards.customer.service.CustomerSummaryService;
+import com.inttra.mercury.cfast.dashboards.framework.Store;
+import com.inttra.mercury.cfast.dashboards.store.HashMapStore;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import java.util.List;
+
+import static java.util.Arrays.asList;
+import static java.util.Collections.singleton;
+import static java.util.Comparator.comparingInt;
+import static org.assertj.core.api.Assertions.assertThat;
+
+@RunWith(MockitoJUnitRunner.class)
+public class CustomerSummaryServiceTest {
+
+    private static final String TRADE_LANE = "AF-EU";
+    private static final int POD_ID = 1;
+    private static final int POL_ID = 1;
+    private static final int LIMIT = 30;
+    private static final int YEAR_AND_WEEK = 201810;
+    private static final String CUSTOMER_1 = "1";
+    private static final String CUSTOMER_2 = "2";
+
+    private Store<ForecastAggregateKey, ForecastAggregate> forecastStoreMock = new HashMapStore<>();
+
+    private CustomerSummaryService customerSummaryService;
+
+    @Before
+    public void setUp() {
+        customerSummaryService = new CustomerSummaryService(forecastStoreMock);
+    }
+
+    @Test
+    public void shouldReturnTopLoadedCustomerSummaries() {
+        //given
+        forecastAggregatesCollection().forEach(forecastAggregate -> forecastStoreMock.putItem(forecastAggregate));
+
+        //when
+        List<CustomerSummary> topLoadedCustomerSummaries = customerSummaryService
+                .getTopLoadedCustomerSummaries(201810, 201810, TRADE_LANE, POL_ID, POD_ID, LIMIT);
+
+        assertThat(topLoadedCustomerSummaries).hasSize(2);
+        assertThat(topLoadedCustomerSummaries).isSortedAccordingTo(comparingInt(CustomerSummary::getForecastedTeu).reversed());
+        assertThat(topLoadedCustomerSummaries.get(0).getCustomerId()).isEqualTo(CUSTOMER_2);
+        assertThat(topLoadedCustomerSummaries.get(1).getCustomerId()).isEqualTo(CUSTOMER_1);
+    }
+
+    @Test
+    public void shouldCustomerSummariesForSpecifiedCustomers() {
+        //given
+        forecastAggregatesCollection().forEach(forecastAggregate -> forecastStoreMock.putItem(forecastAggregate));
+
+        //when
+        List<CustomerSummary> topLoadedCustomerSummaries = customerSummaryService
+                .getSpecificCustomerSummaries(201810, 201810, TRADE_LANE, POL_ID, POD_ID,
+                        singleton(CUSTOMER_1));
+
+        assertThat(topLoadedCustomerSummaries).hasSize(1);
+        assertThat(topLoadedCustomerSummaries.get(0).getCustomerId()).isEqualTo(CUSTOMER_1);
+    }
+
+    @Test
+    public void shouldRespectTheLimit() {
+        //given
+        int limit = 1;
+        forecastAggregatesCollection().forEach(forecastAggregate -> forecastStoreMock.putItem(forecastAggregate));
+
+        //when
+        List<CustomerSummary> topLoadedCustomerSummaries = customerSummaryService
+                .getTopLoadedCustomerSummaries(201810, 201810, TRADE_LANE, POL_ID, POD_ID, limit);
+
+        assertThat(topLoadedCustomerSummaries).hasSize(1);
+        assertThat(topLoadedCustomerSummaries.get(0).getCustomerId()).isEqualTo(CUSTOMER_2);
+    }
+
+    private List<ForecastAggregate> forecastAggregatesCollection() {
+        return asList(ForecastAggregate.builder()
+                        .key(ForecastAggregateKey.builder()
+                                .customerId(CUSTOMER_1)
+                                .portOfDischargeId(POD_ID)
+                                .portOfLoadId(POL_ID)
+                                .tradeLane(TRADE_LANE)
+                                .yearAndWeek(YEAR_AND_WEEK)
+                                .build())
+                        .totalTeuBooked(0)
+                        .totalTeuFulfilled(0)
+                        .totalTeuForecasted(100)
+                        .build(),
+
+                ForecastAggregate.builder()
+                        .key(ForecastAggregateKey.builder()
+                                .customerId(CUSTOMER_2)
+                                .portOfDischargeId(POD_ID)
+                                .portOfLoadId(POL_ID)
+                                .tradeLane(TRADE_LANE)
+                                .yearAndWeek(YEAR_AND_WEEK)
+                                .build())
+                        .totalTeuBooked(0)
+                        .totalTeuFulfilled(0)
+                        .totalTeuForecasted(200)
+                        .build());
+    }
+}

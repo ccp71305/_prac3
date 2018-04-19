@@ -66,9 +66,9 @@ import static org.mockito.BDDMockito.given;
 
 public class CarrierDashboardFunctionalTest {
 
-    public static final int GLOBAL_PARTICIPANT_ID = 123;
-    public static final String TABLE_NAME_PREFIX = "";
-    public static final int COMPANY_ID = 808080;
+    private static final int GLOBAL_PARTICIPANT_ID = 123;
+    private static final String TABLE_NAME_PREFIX = "";
+    private static final int COMPANY_ID = 808080;
 
     private AmazonDynamoDBLocal amazonDynamoDBLocal = createEmbeddedDynamoDB();
 

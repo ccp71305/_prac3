@@ -7,6 +7,7 @@ import lombok.Value;
 @Value
 @Builder
 public class SupplyAggregate implements HasKey<SupplyAggrKey> {
+
     private final SupplyAggrKey key;
     private final int totalQty;
     private final int totalAllocated;

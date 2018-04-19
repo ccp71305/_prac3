@@ -8,9 +8,11 @@ import io.dropwizard.lifecycle.Managed;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
+
+import static com.inttra.mercury.cfast.dashboards.config.StreamWorkersModule.STREAM_PROCESSING_EXECUTOR;
+import static java.util.Arrays.asList;
 
 @Singleton
 @Slf4j
@@ -22,7 +24,7 @@ public class StreamingStarter implements Managed {
     @Inject
     public StreamingStarter(Environment environment,
                             Reactor reactor,
-                            @Named("streamProcessingExecutor") ExecutorService streamProcessingExecutor,
+                            @Named(STREAM_PROCESSING_EXECUTOR) ExecutorService streamProcessingExecutor,
 
                             @Named("contractTableReader") Runnable contractTableReader,
                             @Named("supplyTableReader") Runnable supplyTableReader,
@@ -34,7 +36,7 @@ public class StreamingStarter implements Managed {
 
         this.streamProcessingExecutor = streamProcessingExecutor;
         this.reactor = reactor;
-        this.runnables = Arrays.asList(
+        this.runnables = asList(
                 new CompoundRunnable(contractTableReader, contractStreamWorker),
                 new CompoundRunnable(supplyTableReader, supplyStreamWorker),
                 new CompoundRunnable(typedEntityReader, typedEntityStreamWorker)

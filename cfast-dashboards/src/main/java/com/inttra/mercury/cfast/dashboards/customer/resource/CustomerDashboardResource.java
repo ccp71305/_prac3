@@ -1,0 +1,66 @@
+package com.inttra.mercury.cfast.dashboards.customer.resource;
+
+import com.codahale.metrics.annotation.Timed;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.cfast.dashboards.customer.model.CustomerSummary;
+import com.inttra.mercury.cfast.dashboards.customer.service.CustomerSummaryService;
+import com.inttra.mercury.cfast.dashboards.util.YearAndWeek;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.validation.constraints.Pattern;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.DefaultValue;
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.MediaType;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+
+import static com.inttra.mercury.cfast.dashboards.util.Regex.TRADE_LANE_PATTERN;
+import static org.apache.commons.lang3.ObjectUtils.defaultIfNull;
+
+@Path("/customers")
+@Slf4j
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+@Singleton
+public class CustomerDashboardResource {
+
+    private final CustomerSummaryService customerSummaryService;
+    private final Clock clock;
+
+    @Inject
+    public CustomerDashboardResource(CustomerSummaryService customerSummaryService, Clock clock) {
+        this.customerSummaryService = customerSummaryService;
+        this.clock = clock;
+    }
+
+    @GET
+    @Timed
+    public List<CustomerSummary> getCustomerSummaries(@QueryParam("yearWeekFrom") Integer yearWeekFrom,
+                                                      @QueryParam("yearWeekUntil") Integer yearWeekUntil,
+                                                      @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane,
+                                                      @QueryParam("portOfLoad") Integer portOfLoad,
+                                                      @QueryParam("portOfDischarge") Integer portOfDischarge,
+                                                      @QueryParam("limit") @DefaultValue("30") Integer limit,
+                                                      @QueryParam("customerKeys") Set<String> customerKeys) {
+
+        int currentYearWeek = new YearAndWeek(LocalDateTime.now(clock)).toInt();
+        yearWeekFrom = defaultIfNull(yearWeekFrom, currentYearWeek);
+        yearWeekUntil = defaultIfNull(yearWeekUntil, currentYearWeek);
+
+        if (customerKeys.isEmpty()) {
+            return customerSummaryService
+                    .getTopLoadedCustomerSummaries(yearWeekFrom, yearWeekUntil, tradeLane, portOfLoad, portOfDischarge, limit);
+        } else {
+            return customerSummaryService
+                    .getSpecificCustomerSummaries(yearWeekFrom, yearWeekUntil, tradeLane, portOfLoad, portOfDischarge, customerKeys);
+        }
+
+    }
+}
