@@ -12,10 +12,10 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class BookingContainerModel {
 
-    @DynamoDBAttribute(attributeName = "Container Number")
+    @DynamoDBAttribute(attributeName = "containerNumber")
     private String containerNumber;
 
-    @DynamoDBAttribute(attributeName = "Container Profile Code")
+    @DynamoDBAttribute(attributeName = "containerProfileCode")
     private String containerProfileCode;
 
     public String getContainerNumber() {

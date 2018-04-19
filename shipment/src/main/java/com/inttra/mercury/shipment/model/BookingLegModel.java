@@ -12,31 +12,31 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class BookingLegModel {
 
-    @DynamoDBAttribute(attributeName = "Sequence Number")
+    @DynamoDBAttribute(attributeName = "sequenceNumber")
     private String sequenceNumber;
 
-    @DynamoDBAttribute(attributeName = "Conveyance Reference Number")
+    @DynamoDBAttribute(attributeName = "sonveyanceReferenceNumber")
     private String converyanceReferenceNumber;
 
-    @DynamoDBAttribute(attributeName = "Lloyds Number")
+    @DynamoDBAttribute(attributeName = "lloydsNumber")
     private String lloydsNumber;
 
-    @DynamoDBAttribute(attributeName = "Means")
+    @DynamoDBAttribute(attributeName = "means")
     private String means;
 
-    @DynamoDBAttribute(attributeName = "Mode")
+    @DynamoDBAttribute(attributeName = "mode")
     private String mode;
 
-    @DynamoDBAttribute(attributeName = "Stage Type")
+    @DynamoDBAttribute(attributeName = "stageType")
     private String stageType;
 
-    @DynamoDBAttribute(attributeName = "Transport Type")
+    @DynamoDBAttribute(attributeName = "transportType")
     private String transportType;
 
-    @DynamoDBAttribute(attributeName = "Departure")
+    @DynamoDBAttribute(attributeName = "departure")
     private BookingLocationModel departure;
 
-    @DynamoDBAttribute(attributeName = "Arrival")
+    @DynamoDBAttribute(attributeName = "arrival")
     private BookingLocationModel arrival;
 
     public String getSequenceNumber() {
