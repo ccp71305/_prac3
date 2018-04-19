@@ -38,6 +38,8 @@ public class AllocationDetails {
 
     private String customerName;
 
+    private String customerAlias;
+
     private Seaport portOfLoad;
 
     private Seaport portOfDischarge;

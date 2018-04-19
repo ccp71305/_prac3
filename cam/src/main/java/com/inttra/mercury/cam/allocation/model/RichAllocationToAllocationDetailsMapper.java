@@ -1,23 +1,40 @@
 package com.inttra.mercury.cam.allocation.model;
 
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
+import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
 @Singleton
 public class RichAllocationToAllocationDetailsMapper implements Function<RichAllocation, AllocationDetails> {
     private final CachingContainerTypeService cachingContainerTypeService;
+    private final LoadingCache<String, Optional<Customer>> customerCache;
+
 
     @Inject
-    public RichAllocationToAllocationDetailsMapper(CachingContainerTypeService cachingContainerTypeService) {
+    public RichAllocationToAllocationDetailsMapper(CachingContainerTypeService cachingContainerTypeService,
+                                                   CustomerService customerService) {
         this.cachingContainerTypeService = cachingContainerTypeService;
+        this.customerCache = CacheBuilder.newBuilder()
+                .expireAfterAccess(10, TimeUnit.SECONDS)
+                .build(new CacheLoader<String, Optional<Customer>>() {
+                    public Optional<Customer> load(String customerKey) {
+                        return customerService.getByKey(customerKey);
+                    }
+                });
     }
 
     @Override
@@ -28,7 +45,7 @@ public class RichAllocationToAllocationDetailsMapper implements Function<RichAll
         SupplyBy supplyBy = supply.getDetails().getSupplyBy();
 
         final String containerType = forecast.getDetails().getContainerType();
-        return AllocationDetails.builder()
+        AllocationDetails allocationDetails = AllocationDetails.builder()
                 .allocationId(allocation.getAllocationId())
                 .supplyId(supply.getUniqueId())
                 .forecastId(forecast.getUniqueId())
@@ -50,6 +67,14 @@ public class RichAllocationToAllocationDetailsMapper implements Function<RichAll
                 .carrierServiceName(supply.getDetails().getServiceName())
                 .audit(allocation.getAudit())
                 .build();
+
+        Optional<Customer> customerOptional = customerCache.getUnchecked(forecast.getDetails().getCustomerKey());
+        customerOptional.ifPresent(customer -> {
+            allocationDetails.setCustomerKey(customer.getCustomerKey());
+            allocationDetails.setCustomerName(customer.getName());
+            allocationDetails.setCustomerAlias(customer.getAlias());
+        });
+        return allocationDetails;
     }
 
     private Optional<Integer> calculateContainerQuantity(int allocatedQty, String containerCode) {
