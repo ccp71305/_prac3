@@ -1,7 +1,9 @@
 package com.inttra.mercury.email.model;
 
 import com.github.jknack.handlebars.Handlebars;
+import com.github.jknack.handlebars.Options;
 import com.github.jknack.handlebars.Template;
+import com.google.common.base.Objects;
 import lombok.Builder;
 import lombok.Value;
 
@@ -39,6 +41,21 @@ public class HandlebarsEmailTemplate {
             this.contentHtml = HANDLEBARS.compileInline(contentHtmlTemplateExpression);
         } else {
             this.contentHtml = null;
+        }
+
+        HANDLEBARS.registerHelpers(new HandlebarsSelfDefinedExpressionHelpers());
+    }
+
+    private static class HandlebarsSelfDefinedExpressionHelpers {
+
+        public CharSequence equals(final Object obj1, final Options options) throws IOException {
+            Object obj2 = options.param(0);
+            if (obj2.getClass().isEnum()) {
+                Enum<?> e = (Enum) obj2;
+                return Objects.equal(obj1, e.name()) ? options.fn() : options.inverse();
+            } else {
+                return Objects.equal(obj1, obj2) ? options.fn() : options.inverse();
+            }
         }
 
     }
