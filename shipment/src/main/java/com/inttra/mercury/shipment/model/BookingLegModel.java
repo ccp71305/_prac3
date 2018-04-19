@@ -15,7 +15,7 @@ public class BookingLegModel {
     @DynamoDBAttribute(attributeName = "sequenceNumber")
     private String sequenceNumber;
 
-    @DynamoDBAttribute(attributeName = "sonveyanceReferenceNumber")
+    @DynamoDBAttribute(attributeName = "conveyanceReferenceNumber")
     private String converyanceReferenceNumber;
 
     @DynamoDBAttribute(attributeName = "lloydsNumber")
