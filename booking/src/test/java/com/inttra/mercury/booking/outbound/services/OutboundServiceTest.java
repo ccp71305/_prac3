@@ -25,6 +25,7 @@ import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerT
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
+import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.enrichment.EquipmentEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
@@ -193,9 +194,9 @@ public class OutboundServiceTest {
 
     @Test
     public void testProcessBookingOutbound() throws Exception {
-        TemplateEmailSender templateEmailSender = Mockito.mock(TemplateEmailSender.class);
+        OutboundEmailSender outboundEmailSender = Mockito.mock(OutboundEmailSender.class);
         OutboundService outboundService =
-            new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService, templateEmailSender);
+            new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService, outboundEmailSender);
         outboundService.process(bookingRequestContract, enrichedAttributes);
 
         Assert.assertNotNull(bookingRequestContract);
