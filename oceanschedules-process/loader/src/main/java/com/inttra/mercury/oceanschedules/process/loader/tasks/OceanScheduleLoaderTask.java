@@ -20,7 +20,6 @@ import java.util.UUID;
  */
 @Slf4j
 public class OceanScheduleLoaderTask {
-    private String messageId = null;
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.defaultMapper();
     private final S3WorkspaceService s3WorkspaceService;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
@@ -39,8 +38,8 @@ public class OceanScheduleLoaderTask {
         try {
             Message message = getMessage(messages);
             MetaData metaData = getMetaData(message);
-            this.messageId = getMessageId(metaData);
-            String scacCode = getScacCode(metaData);
+            String messageId = getMessageId(metaData);
+            String scacCode = getScacCode(metaData, messageId);
             stagedPortPairProcessor.process(scacCode);
 
         } catch (Exception ex) {
@@ -62,7 +61,7 @@ public class OceanScheduleLoaderTask {
     private MetaData getMetaData(Message message) throws IOException {
         String body = message.getBody();
         if (Strings.isNullOrEmpty(body)) {
-            throw new NullPointerException("Meta data content is null or missing. Could not process message " + this.messageId);
+            throw new NullPointerException("Meta data content is null or missing. Could not process SQS message ID " + message.getMessageId());
         }
         return OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
     }
@@ -76,14 +75,14 @@ public class OceanScheduleLoaderTask {
     }
 
 
-    private String getScacCode(MetaData metaData) {
+    private String getScacCode(MetaData metaData, String messageId) {
         Projection projections = metaData.getProjections();
         if (projections == null ) {
-            throw new NullPointerException("Projetion containing a SCAC code is missing from meta data for message " + this.messageId);
+            throw new NullPointerException("Projetion containing a SCAC code is missing from meta data for message " + messageId);
         }
         String scacCode = projections.getScacCode();
         if (Strings.isNullOrEmpty(scacCode)) {
-            throw new NullPointerException("Projetion containing a SCAC code is missing from meta data for message " + this.messageId);
+            throw new NullPointerException("Projetion containing a SCAC code is missing from meta data for message " + messageId);
         }
         return scacCode;
     }
