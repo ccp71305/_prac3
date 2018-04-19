@@ -20,7 +20,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -57,6 +56,7 @@ public class UserResource {
     private final String resetPasswordLink;
     private final String resetPasswordLinkExpiryDays;
     private final String senderEmailAddress;
+    private final int resetTokenTTLSeconds;
 
     @Inject
     public UserResource(ApplicationConfiguration applicationConfiguration,
@@ -71,6 +71,7 @@ public class UserResource {
         this.resetPasswordLink = applicationConfiguration.getSecurityResources().getResetPasswordUri();
         this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
         this.senderEmailAddress = applicationConfiguration.getMailConfig().getSenderEmailAddress();
+        this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
     }
 
     @GET
@@ -79,6 +80,10 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public User getUser(@PathParam("login") String loginName) {
         User user = persistenceLayer.getUserbyLogin(loginName);
+
+        if (user == null) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
 
         List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
         if (entitlements != null) {
@@ -120,14 +125,17 @@ public class UserResource {
     @Path("/resetpassword")
     public void resetPassword(User user){
         String loginName = user.getLoginName();
-        if (Strings.isNullOrEmpty(loginName)) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+
+        if (Strings.isNullOrEmpty(loginName) || (!(emailValidator.validate(user.getLoginName())))) {
+           throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        int resetTokenTTL = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
-
         User oktaUser = oktaUserService.getUser(loginName);
-        Token token = tokenService.generateOneTimeToken(getUser(loginName), resetTokenTTL);
+        User inttraUser = getUser(loginName);
+
+        tokenService.invalidateActiveOTTForUser(inttraUser.getUserId());
+        Token token = tokenService.generateOneTimeToken(inttraUser, resetTokenTTLSeconds);
+
         String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken();
         emailSender.sendResetPwdEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(),
                 oktaUser.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
@@ -139,24 +147,35 @@ public class UserResource {
     @Timed
     @Path("/{login}/unlock")
     public void unlockUser(@PathParam("login") String loginName){
+        if (Strings.isNullOrEmpty(loginName) || (!(emailValidator.validate(loginName)))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         oktaUserService.unlockUser(loginName);
     }
 
     @POST
     @Timed
     @Path("/unlock")
-    public void unlockUserFn(User user){
-        if (Strings.isNullOrEmpty(user.getLoginName())) {
+    public void unlockUser(User user){
+        String loginName = user.getLoginName();
+
+        if (Strings.isNullOrEmpty(loginName) || (!(emailValidator.validate(user.getLoginName())))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        oktaUserService.unlockUser(user.getLoginName());
+        oktaUserService.unlockUser(loginName);
     }
 
     @POST
     @Timed
     @Path("/changepassword")
     public void changepassword(ChangePasswordRequest changePasswordRequest){
+        if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName())
+                || (!(emailValidator.validate(changePasswordRequest.getLoginName())))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+        User oktaUser = oktaUserService.getUser(changePasswordRequest.getLoginName());
 
         if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) || Strings.isNullOrEmpty(changePasswordRequest.getNewPassword())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -177,6 +196,7 @@ public class UserResource {
         } else {
             oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword(), changePasswordRequest.getNewPassword());
         }
+        emailSender.sendChangePwdConfirmationEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(), oktaUser.getEmailAddress(), senderEmailAddress);
     }
 
     @PUT
