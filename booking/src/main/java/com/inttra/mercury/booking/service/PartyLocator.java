@@ -89,7 +89,7 @@ public class PartyLocator {
             .map(aliasOwner -> aliasService.getByAliasName(alias, aliasOwner.getId()).orElse(null))
             .map(a -> networkParticipantService.getByNetworkParticipantId(a.getRefId()).orElse(null))
             .map(x -> SimpleParty.builder()
-            		.partyRole(Carrier)
+            		.partyRole(partyRole)
             		.partyId(x.getInttraCompanyId())
             		.partyName(x.getName())
             		.partyScac(x.getScacCode())
