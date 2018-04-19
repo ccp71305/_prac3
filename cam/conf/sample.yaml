@@ -47,6 +47,8 @@ serviceDefinitions:
     uri: http://mercury-api.local.inttra.com
   - name: carrier-service
     uri: http://mercury-api.local.inttra.com
+  - name: reference-data-service
+    uri: http://mercury-api.local.inttra.com
 
 dynamoDBPrefix: [your_network_id_here]_inttra_dev_cfast_
 

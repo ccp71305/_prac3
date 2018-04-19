@@ -119,6 +119,7 @@ public class GuiceTestModule extends AbstractModule {
                 .put("geography", networkServicesHostPort)
                 .put("carrier-service", networkServicesHostPort)
                 .put("network-participant", networkServicesHostPort)
+                .put("reference-data-service", networkServicesHostPort)
                 .build();
 
         given(serviceLocatorMock.findService(anyString())).willAnswer((Answer<Optional<ServiceDefinition>>) invocation -> {

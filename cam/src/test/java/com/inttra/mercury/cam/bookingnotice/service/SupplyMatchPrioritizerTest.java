@@ -32,8 +32,8 @@ public class SupplyMatchPrioritizerTest {
 
     @Before
     public void beforeEach() {
-        given(cachingContainerTypeService.getContainerType(any())).willReturn(Optional.of(new ContainerType("22G0", 20,
-                8.5f, "SAI", 1, "22G0", 2)));
+        given(cachingContainerTypeService.getContainerType(any())).willReturn(Optional.of(ContainerType.builder().typeCode("22G0").length(20d)
+                .height(8.5d).shortDescription("SAI").teu(1).build()));
     }
 
     @Test

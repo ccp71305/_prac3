@@ -1,15 +1,22 @@
 package com.inttra.mercury.containertype.persistence.mapper.aurora;
 
 import com.inttra.mercury.containertype.model.ContainerType;
-import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectProvider;
 
 import java.util.List;
 
+import static com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeSQLBuilder.TEU;
+
 public interface ContainerTypeMapper {
+
 
     @Select("SELECT `Id`, `typeCode`, `groupCode`, `typeCategory`, `description`, `shortDescription`, `oogFlag`, `listHeight`, `height`, " +
             "`listLength`, `length`, `listWidth`, `width`, `spareIndicator`, `nonStandardType`, `displayFlag`, `displayCategory`, `statusCode`, " +
-            "`lastModifiedDate`, `lastModifiedBy` FROM `ContainerType`")
+            "`lastModifiedDate`, `lastModifiedBy`, `length` / "+TEU+" as `teu` FROM `ContainerType`")
     @Results(id="containerTypeResult", value = {
             @Result(column = "Id", property = "id", id = true),
             @Result(column = "typeCode", property = "typeCode"),
@@ -30,7 +37,8 @@ public interface ContainerTypeMapper {
             @Result(column = "displayCategory", property = "displayCategory"),
             @Result(column = "statusCode", property = "statusCode"),
             @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
-            @Result(column = "lastModifiedBy", property = "lastModifiedBy")
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+            @Result(column = "teu", property = "teu")
     })
     List<ContainerType> selectAll();
 

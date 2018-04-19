@@ -7,7 +7,7 @@ import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.Seaport;
-import com.inttra.mercury.cam.core.service.ContainerTypeService;
+import com.inttra.mercury.cam.core.service.external.ContainerTypeServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.service.CustomerService;
@@ -30,13 +30,13 @@ public class ForecastExternalDataReceiver {
     private final GeographyClient geographyClient;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractService contractService;
-    private final ContainerTypeService containerTypeService;
+    private final ContainerTypeServiceClient containerTypeService;
     private final CustomerService customerService;
 
     @Inject
     public ForecastExternalDataReceiver(final GeographyClient geographyClient,
                                         final NetworkParticipantServiceClient networkParticipantServiceClient,
-                                        final ContractService contractService, ContainerTypeService containerTypeService, CustomerService customerService) {
+                                        final ContractService contractService, ContainerTypeServiceClient containerTypeService, CustomerService customerService) {
         this.geographyClient = geographyClient;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.contractService = contractService;

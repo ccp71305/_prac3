@@ -21,7 +21,7 @@
         "locationName": "portname2"
       },
       "containerType" : "42R1",
-      "containerTypeDescription" : "40 Reefer",
+      "containerTypeDescription" : "40 Reefer (42R1)",
       "containerTypeTeuSize" : 2.0,
       "comments": "comments...",
       "allocationPreferences" : [ {

@@ -49,6 +49,8 @@ serviceDefinitions:
     uri: http://localhost:100002 # to be overridden
   - name: carrier-service
     uri: http://localhost:100002 # to be overridden
+  - name: reference-data-service
+    uri: http://localhost:100002 # to be overridden
 
 dynamoDBPrefix: test_
 

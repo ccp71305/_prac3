@@ -1,7 +1,6 @@
 package com.inttra.mercury.cam;
 
 import com.github.tomakehurst.wiremock.stubbing.StubMapping;
-import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 
 import javax.ws.rs.core.MediaType;
@@ -42,10 +41,6 @@ public class NetworkParticipantResourceStubs {
         NetworkParticipant globalNetworkParticipant = new NetworkParticipant();
         globalNetworkParticipant.setId(GLOBAL_PARTICIPANT_ID);
         globalNetworkParticipant.setName("TEST me");
-
-        ContainerType containerType42R1 = new ContainerType("42R1", 40, 8.5f, "40 Reefer", 1, "", 2);
-        ContainerType containerType22U0 = new ContainerType("22U0", 20, 8.5f, "20 Open Top", 0, "22U1", 1);
-        ContainerType containerType45G0 = new ContainerType("45G0", 40, 9.5f, "40 High Cube", 0, "45G0", 2);
 
         return asList(
                 get(urlEqualTo("/network/reference/participants/" + INTTRA_ID))
@@ -108,11 +103,6 @@ public class NetworkParticipantResourceStubs {
                         .withQueryParam("globalParentId", equalTo(GLOBAL_PARTICIPANT_ID.toString()))
                         .willReturn(aResponse()
                                 .withBody(toJson(singletonList(jasParticipant)))
-                                .withHeader("Content-Type", MediaType.APPLICATION_JSON)).build(),
-
-                get(urlPathEqualTo("/network/containertype/all"))
-                        .willReturn(aResponse()
-                                .withBody(toJson(asList(containerType42R1, containerType22U0, containerType45G0)))
                                 .withHeader("Content-Type", MediaType.APPLICATION_JSON)).build(),
 
                 get(urlPathEqualTo("/network/connections/verify"))

@@ -10,7 +10,7 @@ import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.LocationIdentifier;
 import com.inttra.mercury.cam.core.model.LocationIdentifierAssociation;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
-import com.inttra.mercury.cam.core.service.ContainerTypeService;
+import com.inttra.mercury.cam.core.service.external.ContainerTypeServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -33,13 +33,13 @@ public class AllocationCriteriaBuilder {
 
     private final NetworkParticipantServiceClient networkParticipantClient;
     private final GeographyClient geographyClient;
-    private final ContainerTypeService containerTypeService;
+    private final ContainerTypeServiceClient containerTypeService;
     private final CustomerService customerService;
 
     @Inject
     public AllocationCriteriaBuilder(NetworkParticipantServiceClient networkParticipantClient,
                                      GeographyClient geographyClient,
-                                     ContainerTypeService containerTypeService, CustomerService customerService) {
+                                     ContainerTypeServiceClient containerTypeService, CustomerService customerService) {
 
         this.networkParticipantClient = networkParticipantClient;
         this.geographyClient = geographyClient;

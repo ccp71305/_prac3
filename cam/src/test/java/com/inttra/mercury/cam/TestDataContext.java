@@ -70,6 +70,7 @@ public abstract class TestDataContext {
     private GeographyResourceStubs geographyResourceStubs = new GeographyResourceStubs();
     private CarrierServiceResourceStubs carrierServiceResourceStubs = new CarrierServiceResourceStubs();
     private NetworkParticipantResourceStubs networkParticipantResourceStubs = new NetworkParticipantResourceStubs();
+    private ContainerTypeResourceStubs containerTypeResourceStubs = new ContainerTypeResourceStubs();
 
     private Injector createDependencyInjector() {
         GuiceTestModule mainModule = new GuiceTestModule(user, dbMapper, dynamoDB);
@@ -94,6 +95,7 @@ public abstract class TestDataContext {
         geographyResourceStubs.getStubMappings().forEach(stub -> networkServices.addStubMapping(stub));
         carrierServiceResourceStubs.getStubMappings().forEach(stub -> networkServices.addStubMapping(stub));
         networkParticipantResourceStubs.getStubMappings().forEach(stub -> networkServices.addStubMapping(stub));
+        containerTypeResourceStubs.getStubMappings().forEach(stub -> networkServices.addStubMapping(stub));
     }
 
     @After

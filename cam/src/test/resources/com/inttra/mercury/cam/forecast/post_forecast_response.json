@@ -23,7 +23,7 @@
         "locationName" : "Ningbo Lishe International Apt"
       },
       "containerType": "42R1",
-      "containerTypeDescription": "40 Reefer",
+      "containerTypeDescription": "40 Reefer (42R1)",
       "containerTypeTeuSize" : 2.0,
       "allocationPreferences": [
         {

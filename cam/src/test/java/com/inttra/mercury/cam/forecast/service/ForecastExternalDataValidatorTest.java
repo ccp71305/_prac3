@@ -79,7 +79,7 @@ public class ForecastExternalDataValidatorTest {
                 .build();
         final Geography port = Geography.builder().functions(ImmutableList.of(lf)).build();
         final ContainerType containerType = new ContainerType();
-        containerType.setLength(2);
+        containerType.setTeu(2);
         return ForecastExternalData.builder()
                 .customer(new Customer())
                 .portOfLoad(port)

@@ -49,6 +49,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com
   - name: carrier-service
     uri: https://api-alpha.inttra.com
+  - name: reference-data-service
+    uri: https://api-alpha.inttra.com
 
 dynamoDBPrefix: inttra_int_cfast_
 

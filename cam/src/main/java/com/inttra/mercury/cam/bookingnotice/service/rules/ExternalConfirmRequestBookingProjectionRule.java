@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.bookingnotice.service.rules;
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
-import com.inttra.mercury.cam.core.service.ContainerTypeService;
+import com.inttra.mercury.cam.core.service.external.ContainerTypeServiceClient;
 
 import java.util.List;
 import java.util.Objects;
@@ -13,7 +13,7 @@ import static com.inttra.mercury.cam.bookingnotice.service.BookingAllocationStat
 
 public class ExternalConfirmRequestBookingProjectionRule extends AbstractActivatingStateBookingProjectionRule {
     @Inject
-    public ExternalConfirmRequestBookingProjectionRule(ContainerTypeService containerTypeService) {
+    public ExternalConfirmRequestBookingProjectionRule(ContainerTypeServiceClient containerTypeService) {
         super(containerTypeService);
     }
 

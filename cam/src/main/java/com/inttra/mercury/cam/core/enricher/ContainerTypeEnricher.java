@@ -22,7 +22,7 @@ public class ContainerTypeEnricher implements Enricher<ForecastDetails> {
             containerTypeService.getContainerType(containerType)
                     .ifPresent(containerTypeData -> {
                         forecastDetails.setContainerTypeTeuSize(containerTypeData.getTeu());
-                        forecastDetails.setContainerTypeDescription(containerTypeData.getDescription());
+                        forecastDetails.setContainerTypeDescription(containerTypeData.getShortDescription());
                     });
         }
     }

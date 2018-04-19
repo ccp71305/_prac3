@@ -6,7 +6,7 @@ import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSourceType;
 import com.inttra.mercury.cam.core.TeuUtil;
 import com.inttra.mercury.cam.core.model.ContainerType;
-import com.inttra.mercury.cam.core.service.ContainerTypeService;
+import com.inttra.mercury.cam.core.service.external.ContainerTypeServiceClient;
 import com.inttra.mercury.cam.redshift.model.BookingState;
 
 import java.util.List;
@@ -19,10 +19,10 @@ import static com.inttra.mercury.cam.redshift.model.BookingState.CONFIRM;
 import static com.inttra.mercury.cam.redshift.model.BookingState.REQUEST;
 
 public abstract class AbstractActivatingStateBookingProjectionRule implements BookingProjectionRule {
-    protected ContainerTypeService containerTypeService;
+    protected ContainerTypeServiceClient containerTypeService;
 
     @Inject
-    public AbstractActivatingStateBookingProjectionRule(ContainerTypeService containerTypeService) {
+    public AbstractActivatingStateBookingProjectionRule(ContainerTypeServiceClient containerTypeService) {
         this.containerTypeService = containerTypeService;
     }
 

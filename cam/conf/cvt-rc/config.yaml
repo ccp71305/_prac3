@@ -46,6 +46,8 @@ serviceDefinitions:
     uri: https://api-test.inttra.com
   - name: carrier-service
     uri: https://api-test.inttra.com
+  - name: reference-data-service
+    uri: https://api-test.inttra.com
 
 dynamoDBPrefix: inttra2_test_cfast_
 

@@ -5,7 +5,6 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Alias;
-import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
@@ -32,9 +31,7 @@ public class NetworkParticipantServiceClient {
     private static final String GET_NP_BY_ID_PATH = "/network/reference/participants/{networkParticipantId}";
     private static final String GET_NP_BY_PATH = "/network/reference/participants";
     private static final String VERIFY_CONNECTION_PATH = "/network/connections/verify";
-    private static final String CONTAINER_TYPE_PATH = "/network/containertype/all";
     private static final String GET_ALIAS_PATH = "/network/participants/aliases/{alias}";
-    private static final String GET_ALIAS_BETWEEN_PATH = "/network/participants/{participantId}/aliases";
 
     private final Client jerseyClient;
     private final String npServiceUrl;
@@ -150,21 +147,6 @@ public class NetworkParticipantServiceClient {
         }
     }
 
-    public List<ContainerType> getContainerTypes() {
-        final Token token = authClient.getToken();
-        final Invocation.Builder request = jerseyClient.target(npServiceUrl + CONTAINER_TYPE_PATH)
-                .request(MediaType.APPLICATION_JSON_TYPE)
-                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
-
-        try {
-            return request.get(new GenericType<List<ContainerType>>() {
-            });
-        } catch (NotFoundException ex) {
-            log.error("Cannot retrieve container types", ex);
-            return Collections.emptyList();
-        }
-    }
-
     public Optional<Alias> findAlias(final String aliasName, Integer ownerId) {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(npServiceUrl)
@@ -179,24 +161,6 @@ public class NetworkParticipantServiceClient {
             return Optional.of(alias);
         } catch (NotFoundException ex) {
             log.error(String.format("Cannot get alias with name=%s and ownerId=%s", aliasName, ownerId), ex);
-            return Optional.empty();
-        }
-    }
-
-    public Optional<Alias> getAliasBetween(Integer refId, Integer ownerId) {
-        final Token token = authClient.getToken();
-        final Invocation.Builder request = jerseyClient.target(npServiceUrl)
-                .path(GET_ALIAS_BETWEEN_PATH)
-                .resolveTemplate("participantId", refId)
-                .queryParam("ownerId", ownerId)
-                .request(MediaType.APPLICATION_JSON_TYPE)
-                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
-
-        try {
-            final Alias alias = request.get(Alias.class);
-            return Optional.of(alias);
-        } catch (NotFoundException ex) {
-            log.error(String.format("Cannot get alias between refId=%s and ownerId=%s", refId, ownerId), ex);
             return Optional.empty();
         }
     }

@@ -5,7 +5,7 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.service.rules.INTTRAConfirmBookingProjectionRule;
 import com.inttra.mercury.cam.core.model.ContainerType;
-import com.inttra.mercury.cam.core.service.ContainerTypeService;
+import com.inttra.mercury.cam.core.service.external.ContainerTypeServiceClient;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -50,14 +50,14 @@ public class INTTRAConfirmBookingProjectionRuleTest {
             .state("Confirm")
             .build();
     @Mock
-    private ContainerTypeService containerTypeService;
+    private ContainerTypeServiceClient containerTypeService;
+
     @InjectMocks
     private INTTRAConfirmBookingProjectionRule inttraConfirmBookingAllocationRule;
 
     private void execute(List<BookingNotice> bookingNotices) {
         //given
-        given(containerTypeService.getContainerType(any())).willReturn(Optional.of(new ContainerType("22G0", 20,
-                8.5f, "20 Standard Dry", 1, "22G0", 2)));
+        given(containerTypeService.getContainerType(any())).willReturn(Optional.of(ContainerType.builder().typeCode("22G0").height(8.5d).length(20d).shortDescription("20 Standard Dry").teu(1).build()));
 
         //when
         Optional<BookingProjection> bookingAllocation = inttraConfirmBookingAllocationRule.getBookingProjection(bookingNotices);

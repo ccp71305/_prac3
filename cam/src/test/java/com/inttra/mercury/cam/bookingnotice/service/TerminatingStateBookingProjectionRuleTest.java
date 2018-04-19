@@ -4,11 +4,9 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.service.rules.TerminatingStateBookingProjectionRule;
-import com.inttra.mercury.cam.core.service.ContainerTypeService;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.time.LocalDateTime;
@@ -37,8 +35,7 @@ public class TerminatingStateBookingProjectionRuleTest {
             .source("INTTRA")
             .state("Cancel")
             .build();
-    @Mock
-    private ContainerTypeService containerTypeService;
+
     @InjectMocks
     private TerminatingStateBookingProjectionRule terminatingStateBookingAllocationRule;
 

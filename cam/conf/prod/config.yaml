@@ -46,6 +46,8 @@ serviceDefinitions:
     uri: https://api.inttra.com
   - name: carrier-service
     uri: https://api.inttra.com
+  - name: reference-data-service
+    uri: https://api.inttra.com
 
 redshiftDataSource:
   driverClass: com.amazon.redshift.jdbc42.Driver
