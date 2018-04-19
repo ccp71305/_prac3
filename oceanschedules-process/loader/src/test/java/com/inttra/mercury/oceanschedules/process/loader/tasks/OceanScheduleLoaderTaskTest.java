@@ -221,7 +221,8 @@ public class OceanScheduleLoaderTaskTest {
         Deencapsulation.invoke(
                 task,
                 "getScacCode",
-                metaDataObj
+                metaDataObj,
+                "id"
         );
     }
 
@@ -235,7 +236,8 @@ public class OceanScheduleLoaderTaskTest {
         Deencapsulation.invoke(
                 task,
                 "getScacCode",
-                metaDataObj
+                metaDataObj,
+                "id"
         );
     }
 
@@ -249,7 +251,8 @@ public class OceanScheduleLoaderTaskTest {
         String actualScac = Deencapsulation.invoke(
                 task,
                 "getScacCode",
-                metaDataObj
+                metaDataObj,
+                "id"
         );
         assertEquals(actualScac, metaDataObj.getProjections().getScacCode());
     }
