@@ -157,7 +157,7 @@ public class UserResource {
     @POST
     @Timed
     @Path("/unlock")
-    public void unlockUserFn(User user){
+    public void unlockUser(User user){
         String loginName = user.getLoginName();
 
         if (Strings.isNullOrEmpty(loginName) || (!(emailValidator.validate(user.getLoginName())))) {
