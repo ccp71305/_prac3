@@ -46,7 +46,7 @@ public class HandlebarsEmailTemplate {
         HANDLEBARS.registerHelpers(new HandlebarsSelfDefinedExpressionHelpers());
     }
 
-    private static class HandlebarsSelfDefinedExpressionHelpers {
+    public static class HandlebarsSelfDefinedExpressionHelpers {
 
         public CharSequence equals(final Object obj1, final Options options) throws IOException {
             Object obj2 = options.param(0);

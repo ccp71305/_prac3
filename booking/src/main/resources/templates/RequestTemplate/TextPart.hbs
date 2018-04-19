@@ -19,7 +19,7 @@ Provided Via:  INTTRA-Link
 
 BOOKING OFFICE
     City:  {{bookingOffice.address.city}}
-    Country:  {{bookingOffice.address.country}}
+    Country:  {{bookingOffice.address.country.countryName}}
 {{~/if ~}}
 
 {{~#if placeOfReceipt }}
@@ -29,7 +29,7 @@ PLACE OF RECEIPT
     Country:  {{placeOfReceipt.country.countryName}}
 
     EARLIEST DEPARTURE DATE{{!-- TODO : multiple date values ?? --}}
-    {{#each placeOfReceipt.locationDates}}{{#equals 'EarliestDepartureDate' type}}{{dateValue}}{{/equals}}{{/each}}
+    {{#each placeOfReceipt.locationDates}}{{#equals 'EarliestDepartureDate' type }}{{dateValue}}{{/equals}}{{/each}}
 {{~/if ~}}
 
 {{~#if placeOfDelivery }}
@@ -39,11 +39,7 @@ PLACE OF DELIVERY
     Country:  {{placeOfDelivery.country.countryName}}
 
     LATEST DELIVERY DATE{{!-- TODO : multiple date values ?? --}}
-    {{#each placeOfDelivery.locationDates ~}}
-        {{#equals 'LatestDeliveryDate' type ~}}
-            {{ dateValue ~}}
-        {{/equals ~}}
-    {{/each }}
+    {{#each placeOfDelivery.locationDates }}{{#equals 'LatestDeliveryDate' type }}{{ dateValue }}{{/equals }}{{/each }}
 {{~/if ~}}
 
 {{~#if booker }}
@@ -67,4 +63,55 @@ MESSAGE CONTACT(S){{!-- TODO : where is this from ?? --}}
     Email Address:  johanna.mugavero@inttra.com
     Phone Number:  123 456 7890 123 456 7890
     Fax Number:  123 456 7890 123 456 7890
+
+--------------------------------------------------
+2. GENERAL INFORMATION:
+--------------------------------------------------
+
+{{#if contract.moveType }}Move Type:  {{ contract.moveType }}
+{{/if ~}}
+{{#if uniqueConsignmentNumber.referenceValue }}Unique Consignment Number:  {{ uniqueConsignmentNumber.referenceValue }}
+{{/if ~}}
+{{#if canadianCargoControlNumber.referenceValue}}Cargo Control Number:  {{canadianCargoControlNumber.referenceValue}}
+{{/if ~}}
+Customer Transaction Assembled Date:  2018-03-20 10:45 NVOCC Filing US Customs AMS:  ABC{{!-- TODO : where is this from ?? --}}
+
+CUSTOMER PREFERENCES{{!-- TODO : where is this from ?? --}}
+   Per Container Release Requested
+   Customer to Perform AMS Filing
+
+NATURE OF CARGO{{!-- TODO : where is this from ?? --}}
+   Out of Gauge Cargo
+
+CUSTOMER COMMENTS
+{{#each contract.generalComments }}
+  {{ this }}
+{{/each}}
+
+--------------------------------------------------
+BOOKING OFFICE
+   UNLOC:  {{ bookingOffice.partyScac }}
+   Name:  {{ bookingOffice.partyName }}
+   Country Code:  {{ bookingOffice.address.country.countryCodeValue}}
+   Subdivision Name:  NETHERLANDS{{!-- TODO : where is this from ?? --}}
+
+--------------------------------------------------
+PLACE OF RECEIPT
+   UNLOC:  {{#equals 'UNLOC' placeOfReceipt.identifierType}}{{placeOfReceipt.identifierValue}}{{/equals}}
+   Name:  {{placeOfReceipt.locationResolvedAlias}}
+   Country Code:  {{placeOfReceipt.country.countryCodeValue}}
+   Subdivision Name:  {{placeOfReceipt.subdivision}}
+
+   EARLIEST DEPARTURE DATE
+      {{#each placeOfReceipt.locationDates}}{{#equals 'EarliestDepartureDate' type }}{{dateValue}}{{/equals}}{{/each}}
+
+--------------------------------------------------
+PLACE OF DELIVERY
+   UNLOC:  {{#equals 'UNLOC' placeOfDelivery.identifierType}}{{placeOfDelivery.identifierValue}}{{/equals}}
+   Name:  {{placeOfDelivery.locationResolvedAlias}}
+   Country Code:  {{placeOfDelivery.country.countryCodeValue}}
+   Subdivision Name:  {{placeOfDelivery.subdivision}}
+
+   LATEST DELIVERY DATE
+      {{#each placeOfDelivery.locationDates }}{{#equals 'LatestDeliveryDate' type }}{{ dateValue }}{{/equals }}{{/each }}
 
