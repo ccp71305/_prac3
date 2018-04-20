@@ -32,6 +32,7 @@ public class OutboundEmailSender {
             case REQUEST:
                 BookingRequestContract request = (BookingRequestContract) contract;
                 Map<String, Object> vars = emailVariablesConverter.convert(request);
+                // TODO : send each one same email, evaluate performance later.
                 recipients.forEach(recipient ->
                     templateEmailSender.sendTemplateEmail("RequestTemplate", recipient, null, vars)
                 );
