@@ -1,3 +1,4 @@
+package com.inttra.mercury.shipment.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;

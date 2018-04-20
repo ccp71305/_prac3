@@ -18,7 +18,6 @@ public class BookingDataService {
 
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ShipmentBookingDao shipmentBookingDao;
-    private final static String INTTRA_COMAPANY_ID_TYPE = "inttra";
 
     @Inject
     public BookingDataService(NetworkParticipantServiceClient networkParticipantServiceClient, ShipmentBookingDao shipmentBookingDao) {

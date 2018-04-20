@@ -5,6 +5,7 @@ import com.inttra.mercury.shipment.model.BookingContainerModel;
 import com.inttra.mercury.shipment.model.BookingLegModel;
 import com.inttra.mercury.shipment.model.BookingLocationModel;
 import com.inttra.mercury.shipment.model.DynamoDBShipmentBooking;
+import com.inttra.mercury.shipment.model.DynamoDBShipmentSi;
 import com.inttra.mercury.shipment.rto.Booking;
 import com.inttra.mercury.shipment.rto.BookingContainer;
 import com.inttra.mercury.shipment.rto.BookingLeg;
@@ -35,6 +36,10 @@ public class RestMapper {
                     .collect(Collectors.toList());
         }
         return Collections.emptyList();
+    }
+
+    public static List<Booking> mapSiData(List<DynamoDBShipmentSi> siData) {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     public static Booking mapBooking(DynamoDBShipmentBooking dynamoDBShipmentBooking) {
