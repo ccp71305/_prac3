@@ -40,7 +40,7 @@ public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
     private List<BookingLegModel> legs;
 
     @DynamoDBAttribute(attributeName = "carrierName")
-    private String CarrierName;
+    private String carrierName;
 
     @DynamoDBAttribute(attributeName = "currentStatus")
     private String currentStatus;
@@ -141,11 +141,11 @@ public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
     }
 
     public String getCarrierName() {
-        return CarrierName;
+        return carrierName;
     }
 
-    public void setCarrierName(String CarrierName) {
-        this.CarrierName = CarrierName;
+    public void setCarrierName(String carrierName) {
+        this.carrierName = carrierName;
     }
 
     public String getCurrentStatus() {

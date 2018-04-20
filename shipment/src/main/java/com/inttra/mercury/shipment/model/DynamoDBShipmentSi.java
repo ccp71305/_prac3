@@ -38,7 +38,7 @@ public class DynamoDBShipmentSi implements DynamoHashKey<String> {
     private List<SiLegModel> legs;
 
     @DynamoDBAttribute(attributeName = "carrierName")
-    private String CarrierName;
+    private String carrierName;
 
     @DynamoDBAttribute(attributeName = "currentStatus")
     private String currentStatus;
@@ -131,11 +131,11 @@ public class DynamoDBShipmentSi implements DynamoHashKey<String> {
     }
 
     public String getCarrierName() {
-        return CarrierName;
+        return carrierName;
     }
 
-    public void setCarrierName(String CarrierName) {
-        this.CarrierName = CarrierName;
+    public void setCarrierName(String carrierName) {
+        this.carrierName = carrierName;
     }
 
     public String getCurrentStatus() {
