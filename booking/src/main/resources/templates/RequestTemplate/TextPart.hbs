@@ -73,34 +73,39 @@ MESSAGE CONTACT(S){{!-- TODO : where is this from ?? --}}
 --------------------------------------------------
 2. GENERAL INFORMATION:
 --------------------------------------------------
-{{~#if Contract.moveType }}
 
+{{#if Contract.moveType ~}}
 Move Type:  {{ Contract.moveType }}
 {{/if ~}}
 
-{{~#if UniqueConsignmentNumber.referenceValue }}
-
+{{#if UniqueConsignmentNumber.referenceValue ~}}
 Unique Consignment Number:  {{ UniqueConsignmentNumber.referenceValue }}
 {{/if ~}}
 
-{{~#if CanadianCargoControlNumber.referenceValue}}
-
+{{#if CanadianCargoControlNumber.referenceValue ~}}
 Cargo Control Number:  {{CanadianCargoControlNumber.referenceValue}}
 {{/if ~}}
 
+{{#if true ~}}
 Customer Transaction Assembled Date:  2018-03-20 10:45 NVOCC Filing US Customs AMS:  ABC{{!-- TODO : where is this from ?? --}}
+{{/if ~}}
 
+{{#if true }}
 CUSTOMER PREFERENCES{{!-- TODO : where is this from ?? --}}
    Per Container Release Requested
    Customer to Perform AMS Filing
+{{/if ~}}
 
+{{#if true}}
 NATURE OF CARGO{{!-- TODO : where is this from ?? --}}
    Out of Gauge Cargo
+{{/if ~}}
 
+{{#if true}}
 CUSTOMER COMMENTS
 {{#each Contract.generalComments }}{{ this }}
 {{/each }}
-
+{{/if }}
 --------------------------------------------------
 BOOKING OFFICE
    UNLOC:  {{ BookingOffice.partyScac }}
@@ -168,8 +173,7 @@ PLACE OF DELIVERY
 {{/if ~}}
 {{#if ExportLicenseNumber.expiryDate }}   Expiry Date:  {{ ExportLicenseNumber.expiryDate }}
 {{/if ~}}
-{{/if ~}}
-
+{{/if }}
 
 --------------------------------------------------
 CONTRACT PARTY REFERENCE NUMBER(S)
