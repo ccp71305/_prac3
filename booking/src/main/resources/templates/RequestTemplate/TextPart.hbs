@@ -87,7 +87,11 @@ Cargo Control Number:  {{CanadianCargoControlNumber.referenceValue}}
 {{/if ~}}
 
 {{#if true ~}}
-Customer Transaction Assembled Date:  2018-03-20 10:45 NVOCC Filing US Customs AMS:  ABC{{!-- TODO : where is this from ?? --}}
+Customer Transaction Assembled Date:  2018-03-20 10:45
+{{/if ~}}
+
+{{#if true ~}}
+NVOCC Filing US Customs AMS:  ABC{{!-- TODO : where is this from ?? --}}
 {{/if ~}}
 
 {{#if true }}
@@ -101,18 +105,22 @@ NATURE OF CARGO{{!-- TODO : where is this from ?? --}}
    Out of Gauge Cargo
 {{/if ~}}
 
-{{#if true}}
+{{#if Contract.generalComments.length }}
 CUSTOMER COMMENTS
 {{#each Contract.generalComments }}{{ this }}
 {{/each }}
-{{/if }}
+{{/if ~}}
+
+{{#if BookingOffice }}
 --------------------------------------------------
 BOOKING OFFICE
    UNLOC:  {{ BookingOffice.partyScac }}
    Name:  {{ BookingOffice.partyName }}
    Country Code:  {{ BookingOffice.address.country.countryCodeValue}}
    Subdivision Name:  NETHERLANDS{{!-- TODO : where is this from ?? --}}
+{{/if ~}}
 
+{{#if PlaceOfReceipt }}
 --------------------------------------------------
 PLACE OF RECEIPT
    UNLOC:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}
@@ -122,7 +130,9 @@ PLACE OF RECEIPT
 
    EARLIEST DEPARTURE DATE
       {{#each PlaceOfReceipt.locationDates}}{{#equals 'EarliestDepartureDate' type }}{{dateValue}}{{/equals}}{{/each}}
+{{/if ~}}
 
+{{#if PlaceOfDelivery }}
 --------------------------------------------------
 PLACE OF DELIVERY
    UNLOC:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}
@@ -132,7 +142,7 @@ PLACE OF DELIVERY
 
    LATEST DELIVERY DATE
       {{#each PlaceOfDelivery.locationDates }}{{#equals 'LatestDeliveryDate' type }}{{ dateValue }}{{/equals }}{{/each }}
-
+{{/if }}
 --------------------------------------------------
 3. REFERENCE NUMBERS:
 --------------------------------------------------
@@ -175,7 +185,7 @@ PLACE OF DELIVERY
 {{/if ~}}
 {{/if }}
 
---------------------------------------------------
+--------------------------------------------------{{!-- TODO : why multiple value ?? --}}
 CONTRACT PARTY REFERENCE NUMBER(S)
 {{ ContractPartyReferenceNumber.referenceValue }}
 
