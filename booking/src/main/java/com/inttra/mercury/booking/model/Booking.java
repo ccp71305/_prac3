@@ -91,6 +91,10 @@ public class Booking {
 		return CollectionSupport.firstOrNull(details, BookingDetail::getBookingId);
 	}
 
+	public String getInttraReferenceNumber() {
+		return CollectionSupport.firstOrNull(details, BookingDetail::getInttraReferenceNumber);
+	}
+
 	public java.util.Date getExpiresOn() {
 		return CollectionSupport.firstOrNull(details, BookingDetail::getExpiresOn);
 	}

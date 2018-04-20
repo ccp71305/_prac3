@@ -26,9 +26,9 @@ import com.inttra.mercury.util.CollectionSupport;
 
 public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
-    private BookingDetail newBookingDetail(String bookingId, BookingState state, Contract contract, Date expiresOn) {
+    private BookingDetail newBookingDetail(String bookingId, BookingState state, Contract contract, Date expiresOn, String inttraReferenceNumber) {
 
-        BookingDetail detail = new BookingDetail(bookingId, contract, expiresOn);
+        BookingDetail detail = new BookingDetail(bookingId, contract, expiresOn, inttraReferenceNumber);
         detail.setChannel(Channel.WEB);
         detail.setState(state);
 
@@ -49,7 +49,9 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         BookingDetailDao bookingDetailDao = getInstance(BookingDetailDao.class);
 
-        String inttraReference = TestSupport.genRandomString("BOOKING_");
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+
+        String inttraReference = TestSupport.genRandomString("INTTRARef_");
 
         OffsetDateTime now = OffsetDateTime.now();
 
@@ -57,7 +59,8 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         requestContract.setInttraReference(inttraReference);
         requestContract.setBookingState(BookingRequestStateType.BookingRequest);
 
-        BookingDetail detail0 = newBookingDetail(inttraReference, BookingState.REQUEST, requestContract, BookingService.calcExpiresOn(now));
+        BookingDetail detail0 = newBookingDetail(bookingId, BookingState.REQUEST, requestContract,
+                BookingService.calcExpiresOn(now),inttraReference);
         bookingDetailDao.save(detail0);
 
         List<BookingDetail> bds0 = bookingDetailDao.findByBookingId(inttraReference);

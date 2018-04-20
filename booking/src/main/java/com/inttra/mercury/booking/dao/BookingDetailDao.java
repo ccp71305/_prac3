@@ -37,6 +37,12 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
         return query(bookingId, "bookingId = :hashKeyValue");
     }
 
+    public List<BookingDetail> findByInttraReferenceNumber(String inttraReferenceNumber) {
+        List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
+                null, "inttraReferenceNumber = :hashKeyValue");
+        return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
+    }
+
     public List<BookingDetail> findByCarrierIdAndCarrierReferenceNumber(String carrierId,
                                                                         String carrierReferenceNumber) {
 

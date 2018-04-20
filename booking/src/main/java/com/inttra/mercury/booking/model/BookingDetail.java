@@ -32,6 +32,8 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
 
     public static final String BOOKER_ID_SHIPMENT_ID_INDEX = "bookerId_shipmentId";
 
+    public static final String INTTRA_REFERENCE_NUMBER_INDEX = "inttra_reference_number_index";
+
     @DynamoDBIgnore
     private String bookingId;
 
@@ -102,11 +104,16 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     @DynamoDBTypeConvertedEnum
     private Channel channel;
 
-    public BookingDetail(String bookingId, Contract payload, Date expiresOn) {
+    @DynamoDBAttribute
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = INTTRA_REFERENCE_NUMBER_INDEX)
+    private String inttraReferenceNumber;
+
+    public BookingDetail(String bookingId, Contract payload, Date expiresOn, String inttraReferenceNumber) {
         this.bookingId = bookingId;
         this.payload = payload;
         this.sequenceNumber = String.format("m_%d_%s", System.currentTimeMillis(), payload.getBookingStateValue());
         this.expiresOn = expiresOn;
+        this.inttraReferenceNumber = inttraReferenceNumber;
     }
 
     @Override

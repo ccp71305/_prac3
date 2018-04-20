@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.validation.ValidationContext;
 
 import java.time.Clock;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 
@@ -69,6 +70,14 @@ public class BookingService {
      * Generate a new unique booking ID.
      */
     public String calcBookingId() {
+        return UUID.randomUUID().toString().replaceAll("\\-", "");
+    }
+
+    /**
+     *
+     * Generate Inttra Reference Number using IdGenerator
+     */
+    public String calcInttraReferenceNumber() {
         return idGenerator.getUniqueId();
     }
 
@@ -83,22 +92,22 @@ public class BookingService {
     }
 
     public BookingView getBooking(InttraPrincipal actor, String inttraReference) {
-        Booking booking = bookingLocator.findByBookingId(inttraReference);
+        Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReference);
         if (booking != null) {
-            return new BookingView(booking, bookingDetailDao.findByBookingId(inttraReference));
+            return new BookingView(booking, bookingDetailDao.findByInttraReferenceNumber(inttraReference));
         } else {
             return null;
         }
     }
 
     BookingDetail newBookingDetail(Contract contract, ValidationContext context, BookingState to, String bookingId,
-                                   Date expiresOn, Audit a, Channel channel) {
+                                   String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel) {
 
     	if (channel == null) {
     		throw new IllegalArgumentException("Must specify channel when adding booking detail");
     	}
 
-        BookingDetail detail = new BookingDetail(bookingId, contract, expiresOn);
+        BookingDetail detail = new BookingDetail(bookingId, contract, expiresOn, inttraReferenceNumber);
 
         detail.setAudit(a);
         detail.setState(to);
@@ -142,10 +151,10 @@ public class BookingService {
     	
     	log.debug("Creating booking in state {}", to);
         Audit a = newAudit(context.getActor());
-        BookingDetail detail = newBookingDetail(contract, context, to, calcBookingId(), calcExpiresOn(a.getCreatedDateUtc()), a, channel);
+        BookingDetail detail = newBookingDetail(contract, context, to, calcBookingId(), calcInttraReferenceNumber(), calcExpiresOn(a.getCreatedDateUtc()), a, channel);
         Booking booking = new Booking(detail);
         relay.bookingWasCreated(booking, context);
-        log.info("Created new booking {} in state {}", booking.getBookingId(), to);
+        log.info("Created new booking {} in state {}", booking.getInttraReferenceNumber(), to);
 
         return new BookingResult(booking, detail);
     }
@@ -155,7 +164,8 @@ public class BookingService {
         Audit a = newAudit(context.getActor());
         Booking booking = context.getBooking();
         BookingDetail detail =
-                newBookingDetail(contract, context, to, booking.getBookingId(), booking.getExpiresOn(), a, channel);
+                newBookingDetail(contract, context, to, booking.getBookingId(),
+                        booking.getInttraReferenceNumber(), booking.getExpiresOn(), a, channel);
         booking.addDetail(detail);
         relay.bookingWasUpdated(booking, context);
         log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
