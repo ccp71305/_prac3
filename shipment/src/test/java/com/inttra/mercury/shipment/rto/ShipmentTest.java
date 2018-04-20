@@ -19,27 +19,6 @@ public class ShipmentTest {
     }
 
     /**
-     * Test of getId method, of class Shipment.
-     */
-    @Test
-    public void testGetId() {
-        System.out.println("testGetId");
-        Shipment instance = new Shipment();
-        Assert.assertTrue(instance.getId() == null);
-    }
-
-    /**
-     * Test of setId method, of class Shipment.
-     */
-    @Test
-    public void testSetId() {
-        System.out.println("testSetId");
-        Shipment instance = new Shipment();
-        instance.setId("1");
-        Assert.assertTrue(instance.getId().equals("1"));
-    }
-
-    /**
      * Test of getBillOfLadingNumber method, of class Shipment.
      */
     @Test

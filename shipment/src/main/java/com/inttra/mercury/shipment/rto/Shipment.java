@@ -9,9 +9,6 @@ import java.util.List;
  */
 public class Shipment implements Serializable {
 
-    @JsonProperty("id")
-    private String id;
-
     @JsonProperty("billOfLadingNumber")
     private String billOfLadingNumber;
 
@@ -31,14 +28,6 @@ public class Shipment implements Serializable {
     private List<Si> si;
 
     public Shipment() {
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
     }
 
     public String getBillOfLadingNumber() {
@@ -91,7 +80,7 @@ public class Shipment implements Serializable {
 
     @Override
     public String toString() {
-        return "Shipment{" + "id=" + id + ", billOfLadingNumber=" + billOfLadingNumber + ", source=" + source + ", scac=" + scac + ", carrierName=" +
+        return "Shipment{billOfLadingNumber=" + billOfLadingNumber + ", source=" + source + ", scac=" + scac + ", carrierName=" +
                 carrierName +
                 ", booking=" + booking + ", si=" + si + '}';
     }

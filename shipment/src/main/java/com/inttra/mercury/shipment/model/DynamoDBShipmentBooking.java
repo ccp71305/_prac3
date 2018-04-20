@@ -30,9 +30,6 @@ public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
     @DynamoDBAttribute(attributeName = "originalBookingId")
     private String bookingId; // part of hashKey
 
-    @DynamoDBAttribute(attributeName = "shipmentId")
-    private String shipmentId;
-
     @DynamoDBAttribute(attributeName = "cargos")
     private List<BookingCargoModel> cargos;
 
@@ -117,14 +114,6 @@ public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
 
     public void setBookingId(String bookingId) {
         this.bookingId = bookingId;
-    }
-
-    public String getShipmentId() {
-        return shipmentId;
-    }
-
-    public void setShipmentId(String shipmentId) {
-        this.shipmentId = shipmentId;
     }
 
     public List<BookingCargoModel> getCargos() {

@@ -16,7 +16,7 @@ public class SiLegModel {
     private String sequenceNumber;
 
     @DynamoDBAttribute(attributeName = "conveyanceReferenceNumber")
-    private String converyanceReferenceNumber;
+    private String conveyanceReferenceNumber;
 
     @DynamoDBAttribute(attributeName = "lloydsNumber")
     private String lloydsNumber;
@@ -41,12 +41,12 @@ public class SiLegModel {
         this.sequenceNumber = sequenceNumber;
     }
 
-    public String getConveryanceReferenceNumber() {
-        return converyanceReferenceNumber;
+    public String getConveyanceReferenceNumber() {
+        return conveyanceReferenceNumber;
     }
 
-    public void setConveryanceReferenceNumber(String converyanceReferenceNumber) {
-        this.converyanceReferenceNumber = converyanceReferenceNumber;
+    public void setConveyanceReferenceNumber(String conveyanceReferenceNumber) {
+        this.conveyanceReferenceNumber = conveyanceReferenceNumber;
     }
 
     public String getLloydsNumber() {
