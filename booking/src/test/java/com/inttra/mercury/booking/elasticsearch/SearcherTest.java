@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.elasticsearch;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -165,7 +166,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		String carrierName = TestSupport.genRandomString("CARRIER_");
 		String carrierId = "888999";
-		String carrierScac = "SCAC_";
+		String carrierScac = TestSupport.genRandomString("SCAC_");
 
 		Party carrierParty = SimpleParty.builder()
 				.partyRole(PartyRole.Carrier)
@@ -268,6 +269,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.calcNumContainers()).thenReturn(TestSupport.genRandomInt(1, 5));
 		Mockito.when(booking.calcFullContainerDropoffLocationCutoffDate()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(10, 20))));
 		Mockito.when(booking.calcContainerTypes()).thenReturn(CollectionSupport.list(TestSupport.genRandomString("22G0_")));
+		Mockito.when(booking.getCarrierId()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Carrier).findFirst().map(Party::getPartyId).orElse(null));
 		
 		return booking;
 	}
@@ -438,7 +440,12 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		Searcher searcher = getInstance(Searcher.class);
 
-		SearchResult searchResult = searcher.simpleSearch(actor, ElasticsearchSupport.DEFAULT_FROM, ElasticsearchSupport.MAX_RESULT_SET_SIZE, Optional.empty(), query);
+		SearchResult searchResult = searcher.simpleSearch(actor, 
+				ElasticsearchSupport.DEFAULT_FROM, 
+				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
+				Optional.empty(), 
+				query, 
+				new ArrayList<>());
 
 		Assert.assertNotNull(searchResult);
 		Assert.assertTrue(searchResult.isSucceeded(), searchResult.getErrorMessage());
@@ -515,7 +522,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 				ElasticsearchSupport.DEFAULT_FROM, 
 				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
 				Optional.empty(), 
-				shipperName);
+				shipperName,
+				new ArrayList<>());
 
 		Assert.assertNotNull(searchResult);
 		Assert.assertTrue(searchResult.isSucceeded(), searchResult.getErrorMessage());
@@ -527,7 +535,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		// expect 9 records for each state (3 carriers * 3 lastModifiedDates)
 
-		io.searchbox.core.search.aggregation.TermsAggregation stateAggregation = aggregationResult.getTermsAggregation(Searcher.STATE_FIELD_NAME);
+		io.searchbox.core.search.aggregation.TermsAggregation stateAggregation = aggregationResult.getTermsAggregation(Searcher.STATE_AGGREGATION_NAME);
 		Assert.assertNotNull(stateAggregation);
 		//System.out.println(JsonSupport.toJson(stateAggregation));
 
@@ -540,7 +548,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		// expect 21 records for each carrier (7 states * 3 lastModifiedDates)
 
-		io.searchbox.core.search.aggregation.TermsAggregation carrierIdAggregation = aggregationResult.getTermsAggregation(Searcher.CARRIER_ID_AND_NAME_FIELD_NAME);
+		io.searchbox.core.search.aggregation.TermsAggregation carrierIdAggregation = aggregationResult.getTermsAggregation(Searcher.CARRIER_ID_AGGREGATION_NAME);
 		Assert.assertNotNull(carrierIdAggregation);
 		//System.out.println(JsonSupport.toJson(carrierIdAggregation));
 
@@ -551,7 +559,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 			Assert.assertEquals(entry.getCount(), new Long(BookingState.values().length * 3));
 		}
 		
-		io.searchbox.core.search.aggregation.TermsAggregation lastModifiedDateAggregation = aggregationResult.getTermsAggregation(Searcher.LAST_MODIFIED_DATE_FIELD_NAME);
+		io.searchbox.core.search.aggregation.TermsAggregation lastModifiedDateAggregation = aggregationResult.getTermsAggregation(Searcher.LAST_MODIFIED_DATE_AGGREGATION_NAME);
 		Assert.assertNotNull(lastModifiedDateAggregation);
 		//System.out.println(JsonSupport.toJson(lastModifiedDateAggregation));
 
@@ -576,7 +584,6 @@ public class SearcherTest extends AbstractIntegrationTest {
 				throw new IllegalArgumentException(entry.getName());
 			}
 		}
-		
 
 	}
 	

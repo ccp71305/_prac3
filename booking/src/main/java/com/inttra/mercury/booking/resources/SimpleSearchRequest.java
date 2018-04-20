@@ -30,6 +30,9 @@ public class SimpleSearchRequest {
 	@ApiModelProperty(value = "Sort specifications for results", required = false)
 	private List<FieldSortSpec> sort;
 	
+	@ApiModelProperty(value = "Additional filters", required = false)
+	private SearchFilters filters;
+	
 	@NotNull
 	@NotEmpty
 	@ApiModelProperty(value = "Query string", required = true)
