@@ -20,7 +20,7 @@ public class ConnectionsSQLBuilder {
                 JOIN("NetworkParticipant n ON n.Id = c.targetNetworkParticipantId");
             }
 
-            if (sourceId != null) {
+            if (sourceId == null) {
                 WHERE("active = 1 AND type = #{connectionType} AND module = #{moduleType} AND globalNetworkParticipantId = #{globalParentId}");
             } else {
                 WHERE("active = 1 AND type = #{connectionType} AND module = #{moduleType} AND sourceNetworkParticipantId = #{sourceId}");
