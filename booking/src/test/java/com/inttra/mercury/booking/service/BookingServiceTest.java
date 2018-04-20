@@ -555,7 +555,7 @@ public class BookingServiceTest {
 
     @Test
     public void testIdGenerator() throws Exception {
-        int loopTimes = 100000;
+        int loopTimes = 1000;
         Set<String> set = new HashSet<>();
         for(int i = 0; i < loopTimes; i++) {
             set.add(idGenerator.getUniqueId());

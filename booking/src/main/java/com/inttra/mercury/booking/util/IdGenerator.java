@@ -10,7 +10,7 @@ public class IdGenerator {
     private final int COUNTER_UPPERBOUND = 1000;
     private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private long counter;
-    private long lastTimestamp;
+    //private long lastTimestamp;
 
     public synchronized String getUniqueId() {
         long currentTimestamp = Instant.now().toEpochMilli();
@@ -18,9 +18,9 @@ public class IdGenerator {
         if (counter < COUNTER_UPPERBOUND) {
             counter++;
 
-            while (counter == COUNTER_UPPERBOUND - 1 &&  lastTimestamp == currentTimestamp) {
+/*            while (counter == COUNTER_UPPERBOUND - 1 &&  lastTimestamp == currentTimestamp) {
                 currentTimestamp = Instant.now().toEpochMilli();
-            }
+            }*/
         } else {
             counter = 0L;
         }
@@ -28,7 +28,7 @@ public class IdGenerator {
             |(currentTimestamp - EPOCH_SEED) << 14
             |counter << 4;
 
-        lastTimestamp = Instant.now().toEpochMilli();
+        //lastTimestamp = Instant.now().toEpochMilli();
         //System.out.println(calculateCheckDigit(bits).toString());
         return calculateCheckDigit(bits).toString();
     }
