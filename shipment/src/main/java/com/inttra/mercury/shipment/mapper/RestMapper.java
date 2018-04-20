@@ -46,6 +46,7 @@ public class RestMapper {
         booking.setCreationDate(parseToZonedDateTime(dynamoDBShipmentBooking.getCreationDate(), BOOKING_DATE_PATTERN));
         booking.setOcbnNumber(dynamoDBShipmentBooking.getOcbnNumber());
         booking.setVersionDate(parseToZonedDateTime(dynamoDBShipmentBooking.getVersionDate(), BOOKING_DATE_PATTERN));
+        booking.setMoveType(dynamoDBShipmentBooking.getMoveType());
         booking.setLegs(mapLegs(dynamoDBShipmentBooking.getLegs()));
         booking.setContainers(mapContainers(dynamoDBShipmentBooking.getContainers()));
         booking.setCargo(mapCargo(dynamoDBShipmentBooking.getCargos()));
@@ -106,7 +107,7 @@ public class RestMapper {
         }
         BookingLeg bookingLeg = new BookingLeg();
         bookingLeg.setSequenceNumber(bookingLegModel.getSequenceNumber());
-        bookingLeg.setConveyanceNumber(bookingLegModel.getConveryanceReferenceNumber());
+        bookingLeg.setConveyanceNumber(bookingLegModel.getConveyanceReferenceNumber());
         bookingLeg.setLloydsNumber(bookingLegModel.getLloydsNumber());
         bookingLeg.setMeans(bookingLegModel.getMeans());
         bookingLeg.setMode(bookingLegModel.getMode());

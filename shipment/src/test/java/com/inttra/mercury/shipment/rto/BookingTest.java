@@ -104,6 +104,27 @@ public class BookingTest {
     }
 
     /**
+     * Test of getMoveType method, of class Shipment.
+     */
+    @Test
+    public void testGetMoveType() {
+        System.out.println("testGetMoveType");
+        Booking instance = new Booking();
+        Assert.assertTrue(instance.getMoveType() == null);
+    }
+
+    /**
+     * Test of setMoveType method, of class Shipment.
+     */
+    @Test
+    public void testSetMoveType() {
+        System.out.println("testSetMoveType");
+        Booking instance = new Booking();
+        instance.setMoveType("type");
+        Assert.assertTrue(instance.getMoveType().equals("type"));
+    }
+
+    /**
      * Test of getLegs method, of class Booking.
      */
     @Test

@@ -19,27 +19,6 @@ public class ShipmentTest {
     }
 
     /**
-     * Test of getId method, of class Shipment.
-     */
-    @Test
-    public void testGetId() {
-        System.out.println("testGetId");
-        Shipment instance = new Shipment();
-        Assert.assertTrue(instance.getId() == null);
-    }
-
-    /**
-     * Test of setId method, of class Shipment.
-     */
-    @Test
-    public void testSetId() {
-        System.out.println("testSetId");
-        Shipment instance = new Shipment();
-        instance.setId("1");
-        Assert.assertTrue(instance.getId().equals("1"));
-    }
-
-    /**
      * Test of getBillOfLadingNumber method, of class Shipment.
      */
     @Test
@@ -121,27 +100,6 @@ public class ShipmentTest {
         Shipment instance = new Shipment();
         instance.setCarrierName("carrierName");
         Assert.assertTrue(instance.getCarrierName().equals("carrierName"));
-    }
-
-    /**
-     * Test of getMoveType method, of class Shipment.
-     */
-    @Test
-    public void testGetMoveType() {
-        System.out.println("testGetMoveType");
-        Shipment instance = new Shipment();
-        Assert.assertTrue(instance.getMoveType() == null);
-    }
-
-    /**
-     * Test of setMoveType method, of class Shipment.
-     */
-    @Test
-    public void testSetMoveType() {
-        System.out.println("testSetMoveType");
-        Shipment instance = new Shipment();
-        instance.setMoveType("type");
-        Assert.assertTrue(instance.getMoveType().equals("type"));
     }
 
     /**

@@ -104,6 +104,27 @@ public class SiTest {
     }
 
     /**
+     * Test of getMoveType method, of class Shipment.
+     */
+    @Test
+    public void testGetMoveType() {
+        System.out.println("testGetMoveType");
+        Si instance = new Si();
+        Assert.assertTrue(instance.getMoveType() == null);
+    }
+
+    /**
+     * Test of setMoveType method, of class Shipment.
+     */
+    @Test
+    public void testSetMoveType() {
+        System.out.println("testSetMoveType");
+        Si instance = new Si();
+        instance.setMoveType("type");
+        Assert.assertTrue(instance.getMoveType().equals("type"));
+    }
+
+    /**
      * Test of getLegs method, of class Si.
      */
     @Test
