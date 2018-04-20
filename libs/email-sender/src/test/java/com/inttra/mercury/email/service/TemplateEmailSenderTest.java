@@ -40,7 +40,7 @@ public class TemplateEmailSenderTest {
     public ExpectedException expectedEx = ExpectedException.none();
 
     @Before
-    public void setUp() throws IOException {
+    public void setUp() throws Exception {
         simpleEmailSender = new SimpleEmailSender(amazonSimpleEmailService);
         emailTemplatesLoader = new EmailTemplatesLoader();
         templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader);
