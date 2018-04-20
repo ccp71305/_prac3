@@ -40,7 +40,7 @@ public class RequestLegValidations {
     static final String ERROR_215047 = "215047";
     static final String ERROR_215050 = "215050";
 
-    private static final MessageSupport messages = new MessageSupport("RequestLegValidations");
+    private static final MessageSupport messages = new MessageSupport("LegValidations");
 
     public List<ValidationError> executeRequestLegRules(BookingRequestContract contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
