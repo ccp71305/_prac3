@@ -100,14 +100,14 @@ public class UserResource {
     @POST
     @Timed
     @Path("/{login}/resetpassword")
-    public void resetPassword(@PathParam("login") String loginName){
+    public void resetPassword(String loginName){
         oktaUserService.resetPassword(loginName);
     }
 
     @POST
     @Timed
     @Path("/{login}/unlock")
-    public void unlockUser(@PathParam("login") String loginName){
+    public void unlockUser(String loginName){
         oktaUserService.unlockUser(loginName);
     }
 
@@ -115,7 +115,7 @@ public class UserResource {
     @Timed
     @Path("/{userId}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public User updateUser(User user, @PathParam("userId") int userId) {
+    public User updateUser(@PathParam("userId") int userId, User user) {
         //ToDo: need to encrypt Client Secret
         if (userId == user.getUserId()) {
             return persistenceLayer.updateUser(userId, user);
