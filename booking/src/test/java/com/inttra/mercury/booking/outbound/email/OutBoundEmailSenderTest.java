@@ -1,0 +1,90 @@
+package com.inttra.mercury.booking.outbound.email;
+
+import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
+import com.amazonaws.services.simpleemail.model.Body;
+import com.amazonaws.services.simpleemail.model.Content;
+import com.amazonaws.services.simpleemail.model.Destination;
+import com.amazonaws.services.simpleemail.model.Message;
+import com.amazonaws.services.simpleemail.model.SendEmailRequest;
+import com.amazonaws.services.simpleemail.model.SendEmailResult;
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.email.service.EmailTemplatesLoader;
+import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
+import com.inttra.mercury.email.service.SimpleEmailSender;
+import com.inttra.mercury.email.service.TemplateEmailSender;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.IOUtils;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import java.io.InputStream;
+import java.nio.charset.Charset;
+import java.util.Collections;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@Slf4j
+@RunWith(MockitoJUnitRunner.Silent.class)
+public class OutBoundEmailSenderTest {
+
+    @Mock
+    AmazonSimpleEmailService amazonSimpleEmailService;
+
+    SimpleEmailSender simpleEmailSender;
+
+    EmailTemplatesLoader emailTemplatesLoader;
+
+    TemplateEmailSender templateEmailSender;
+
+    EmailVariablesConverter emailVariablesConverter;
+
+    OutboundEmailSender outboundEmailSender;
+
+    @Before
+    public void setUp() throws Exception {
+        simpleEmailSender = new SimpleEmailSender(amazonSimpleEmailService);
+        emailTemplatesLoader = new EmailTemplatesLoader();
+        templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader);
+        emailVariablesConverter = spy(new EmailVariablesConverter());
+        outboundEmailSender = new OutboundEmailSender(templateEmailSender, emailVariablesConverter);
+
+        when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
+        when(emailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
+    }
+
+    @Test
+    public void send() throws Exception {
+        // expected
+        String expectedEmailContent = getExpectedEmail();
+        SendEmailRequest request = new SendEmailRequest()
+            .withSource("Inttra <no-reply@alpha.inttra.com>")
+            .withDestination(new Destination()
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
+            .withMessage(new Message()
+                .withSubject(new Content().withData("Hazmat Booking Request Carrier Booking Number BOOKING NUMBER ANTEST0323A, Inttra Reference Number 107472"))
+                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+
+        // Send email
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        outboundEmailSender.sendSuccessEmail(requestContract, Collections.singletonList("xin.wang@inttra.com"));
+
+        // verify
+        verify(amazonSimpleEmailService).sendEmail(request);
+    }
+
+    private String getExpectedEmail() throws Exception {
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("expected_request_email.txt")) {
+            return IOUtils.toString(inputStream, Charset.defaultCharset());
+        } catch (Exception e) {
+            log.error("Unable to find template {}", e);
+            throw e;
+        }
+    }
+}

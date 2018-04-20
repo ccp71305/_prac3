@@ -1,0 +1,87 @@
+BOOKING REQUEST
+--------------------------------------------------
+The following Booking Request was processed by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT
+
+--------------------------------------------------
+1. BOOKING SUMMARY:
+--------------------------------------------------
+
+Provided Via:  INTTRA-Link
+
+Carrier/NVOCC/Booking Agent:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0 
+
+PLACE OF RECEIPT
+    City:  CITY_gepRaqP
+    Country:  TEST_CNTRY_NAME
+
+    EARLIEST DEPARTURE DATE
+    
+
+PLACE OF DELIVERY
+    City:  CITY_gepRaqP
+    Country:  TEST_CNTRY_NAME
+
+    LATEST DELIVERY DATE
+    
+
+BOOKER
+    Company:  999999/PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
+    Postal Code:  POSTALCODE_y49
+    Country Code:  DE
+
+    BOOKER INFORMATION CONTACT
+
+MESSAGE CONTACT(S)
+    Name:  BOOKING PRIMARY CONTACT NAME AN35
+    Email Address:  johanna.mugavero@inttra.com
+    Phone Number:  123 456 7890 123 456 7890
+    Fax Number:  123 456 7890 123 456 7890
+
+--------------------------------------------------
+2. GENERAL INFORMATION:
+--------------------------------------------------
+
+Move Type:  DoorToPort
+Customer Transaction Assembled Date:  2018-03-20 10:45 NVOCC Filing US Customs AMS:  ABC
+
+CUSTOMER PREFERENCES
+   Per Container Release Requested
+   Customer to Perform AMS Filing
+
+NATURE OF CARGO
+   Out of Gauge Cargo
+
+CUSTOMER COMMENTS
+
+  _2VpgLla
+
+  _0ep3PAte0
+
+
+--------------------------------------------------
+BOOKING OFFICE
+   UNLOC:  
+   Name:  
+   Country Code:  
+   Subdivision Name:  NETHERLANDS
+
+--------------------------------------------------
+PLACE OF RECEIPT
+   UNLOC:  ADSCO
+   Name:  
+   Country Code:  DE
+   Subdivision Name:  SUBDIVISION_SjKtkVfK
+
+   EARLIEST DEPARTURE DATE
+      
+
+--------------------------------------------------
+PLACE OF DELIVERY
+   UNLOC:  ADSJL
+   Name:  
+   Country Code:  DE
+   Subdivision Name:  SUBDIVISION_SjKtkVfK
+
+   LATEST DELIVERY DATE
+      
+

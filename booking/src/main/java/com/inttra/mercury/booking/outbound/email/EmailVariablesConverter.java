@@ -25,15 +25,8 @@ public class EmailVariablesConverter {
     public Map<String, Object> convert(BookingRequestContract contract) {
         Map<String, Object> vars = new HashMap<>();
 
-        // Summary section
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("EEEE, MMM dd, yyyy 'at' HH:mm z");
-        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-        // TODO: need to confirm with prod which date should use
-        vars.put("ProcessedTimeInGMT", simpleDateFormat.format(System.currentTimeMillis()));
-
+        vars.put("ProcessedTimeInGMT", generateProcessedTime());
         vars.put("Contract", contract);
-
-        // Inject enum type object vars for easy access
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);
         }
@@ -49,5 +42,13 @@ public class EmailVariablesConverter {
 
         return vars;
     }
+
+    public String generateProcessedTime() {
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("EEEE, MMM dd, yyyy 'at' HH:mm z");
+        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
+        // TODO: need to confirm with prod which date should use
+        return simpleDateFormat.format(System.currentTimeMillis());
+    }
+
 
 }
