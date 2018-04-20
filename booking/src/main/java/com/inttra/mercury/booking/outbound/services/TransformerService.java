@@ -86,6 +86,7 @@ public class TransformerService {
                     .messageId(rootWorkflowId)
                     .rootWorkflowId(rootWorkflowId)
                     .parentWorkflowId(rootWorkflowId)
+                    .workflowId(rootWorkflowId)
                     .bucket(s3BucketName)
                     .fileName(workspaceFileName)
                     .component(componentName)
