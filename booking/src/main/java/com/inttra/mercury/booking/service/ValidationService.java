@@ -155,7 +155,7 @@ public class ValidationService {
     Set<Party> resolvedParties = contract.getParties().stream()
         .filter(p -> p != null && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
         .map(p -> partyLocator.resolveParty(p,resolvedOwnerParty.getPartyId()))
-        .filter(p -> p != null)
+        .filter(p -> p != null && p.getPartyId() != null)
         .collect(Collectors.toSet());
     resolvedParties.add(resolvedOwnerParty);
     return resolvedParties;
