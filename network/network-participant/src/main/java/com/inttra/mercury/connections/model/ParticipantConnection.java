@@ -19,8 +19,6 @@ public class ParticipantConnection {
 
     private Integer targetNetworkParticipantId;
 
-    private Integer managingParticipantId;
-
     @Valid
     private ModuleType module;
 

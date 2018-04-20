@@ -71,13 +71,11 @@ public class ConnectionInvitationService {
         Optional<NetworkParticipant> sourceNetworkParticipant = networkParticipantService.getNetworkParticipantById(participantConnection.getSourceNetworkParticipantId());
         if (sourceNetworkParticipant.isPresent()) {
             final NetworkParticipant client = sourceNetworkParticipant.get();
+            final int sourceNetworkparticipantId = client.getId();
             final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
 
             Optional<NetworkParticipant> invitedParticipant = networkParticipantService.getNetworkParticipantById(participantConnection.getTargetNetworkParticipantId());
             final int invitedParticipantId = invitedParticipant.orElseThrow(ParticipantNotFoundException::new).getId();
-
-            Optional<NetworkParticipant> managingParticipant = networkParticipantService.getNetworkParticipantById(participantConnection.getManagingParticipantId());
-            final int managingParticipantId = managingParticipant.orElseThrow(ClientNotFoundException::new).getId();
 
             Optional<NetworkParticipant> newParticipantsGlobalParent = Optional.empty();
 
@@ -87,7 +85,7 @@ public class ConnectionInvitationService {
                 newParticipantsGlobalParent = networkParticipantService.getNetworkParticipantById(invitedParticipant.get().getGlobalParentId());
             }
 
-            saveConnectionDetails(clientParentId, managingParticipantId, invitedParticipantId, participantConnection.getType(), participantConnection.getModule());
+            saveConnectionDetails(clientParentId, sourceNetworkparticipantId, invitedParticipantId, participantConnection.getType(), participantConnection.getModule());
 
             Optional<Alias> newAlias = Optional.empty();
             if (StringUtils.isNotBlank(participantConnection.getAlias())) {
@@ -101,7 +99,7 @@ public class ConnectionInvitationService {
             }
 
             String alias = newAlias.map(Alias::getAlias).orElse(null);
-            return Optional.of(new Connection(managingParticipant.get(), alias, invitedParticipant.get(), newParticipantsGlobalParent.orElse(null)));
+            return Optional.of(new Connection(client, alias, invitedParticipant.get(), newParticipantsGlobalParent.orElse(null)));
         } else {
             throw new ClientNotFoundException();
         }
@@ -124,7 +122,7 @@ public class ConnectionInvitationService {
             final int[] deleteCounter = {0};
 
             connectionDetailsList.forEach(connectionDetails ->
-                            {if (connectionDetails.getSourceNetworkParticipantId() == participantConnection.getManagingParticipantId() &&
+                            {if (connectionDetails.getSourceNetworkParticipantId() == participantConnection.getSourceNetworkParticipantId() &&
                                     connectionDetails.getTargetNetworkParticipantId() == participantConnection.getTargetNetworkParticipantId()) {
                                         connectionDetails.setModule(participantConnection.getModule().toString());
                                         connectionDetails.setType(participantConnection.getType());
@@ -167,9 +165,9 @@ public class ConnectionInvitationService {
         return managingParticipant;
     }
 
-    private void saveConnectionDetails(Integer globalParentId, int managingParticipantId, int invitedParticipantId, ConnectionType type, ModuleType moduleType) {
+    private void saveConnectionDetails(Integer globalParentId, int sourceParticipantId, int invitedParticipantId, ConnectionType type, ModuleType moduleType) {
         ConnectionDetails connectionDetails = new ConnectionDetails();
-        connectionDetails.setSourceNetworkParticipantId(managingParticipantId);
+        connectionDetails.setSourceNetworkParticipantId(sourceParticipantId);
         connectionDetails.setGlobalNetworkParticipantId(globalParentId);
         connectionDetails.setTargetNetworkParticipantId(invitedParticipantId);
         connectionDetails.setActive(true);
