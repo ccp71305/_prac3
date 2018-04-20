@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,7 +47,7 @@ public class Searcher {
 	private JestClient jestClient;
 	
 	@Inject
-	public Searcher(NetworkParticipantService networkParticipantService, JestClient jestClient) {
+	public Searcher(NetworkParticipantServiceImpl networkParticipantService, JestClient jestClient) {
 		this.networkParticipantService = networkParticipantService;
 		this.jestClient = jestClient;
 	}
