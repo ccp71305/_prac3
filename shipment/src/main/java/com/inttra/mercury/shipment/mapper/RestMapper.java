@@ -107,7 +107,7 @@ public class RestMapper {
         }
         BookingLeg bookingLeg = new BookingLeg();
         bookingLeg.setSequenceNumber(bookingLegModel.getSequenceNumber());
-        bookingLeg.setConveyanceNumber(bookingLegModel.getConveryanceReferenceNumber());
+        bookingLeg.setConveyanceNumber(bookingLegModel.getConveyanceReferenceNumber());
         bookingLeg.setLloydsNumber(bookingLegModel.getLloydsNumber());
         bookingLeg.setMeans(bookingLegModel.getMeans());
         bookingLeg.setMode(bookingLegModel.getMode());

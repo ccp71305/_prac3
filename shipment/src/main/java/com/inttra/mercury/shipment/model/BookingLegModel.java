@@ -47,7 +47,7 @@ public class BookingLegModel {
         this.sequenceNumber = sequenceNumber;
     }
 
-    public String getConveryanceReferenceNumber() {
+    public String getConveyanceReferenceNumber() {
         return conveyanceReferenceNumber;
     }
 
