@@ -622,7 +622,7 @@ public class PartyValidations {
               message = ValidationError.builder(messages, ERROR_221032).build().calcDefaultMessage();
               throw new ResolutionException(ERROR_221032, message);
           }
-          if (resolvedParty == null) {
+          if (resolvedParty == null || resolvedParty.getPartyId() == null) {
               if (!Strings.isNullOrEmpty(carrierParty.getPartyId())) {
                   message = ValidationError.builder(messages, ERROR_215067)
                       .partyId(carrierParty.getPartyId())
