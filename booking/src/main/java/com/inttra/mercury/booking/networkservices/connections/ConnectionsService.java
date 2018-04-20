@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
@@ -41,14 +42,31 @@ public class ConnectionsService {
     }
 
     @ExternalCall
-    public boolean verify(String sourceParticipantId, ConnectionType connectionType, String id) {
+    public boolean verify(String sourceCompanyId, ConnectionType connectionType, String targetCompanyId) {
+
+        Optional<NetworkParticipant> source = networkParticipantService.getByInttraCompanyId(sourceCompanyId);
+
+        Optional<NetworkParticipant> target = networkParticipantService.getByInttraCompanyId(targetCompanyId);
+
+        if (source.isPresent() && target.isPresent()) {
+            int sourceId = source.get().getId();
+            int targetId = target.get().getId();
+
+            return verify(sourceId, connectionType, targetId);
+        } else {
+            return false;
+        }
+    }
+
+    @ExternalCall
+    public boolean verify(int sourceParticipantId, ConnectionType connectionType, int targetParticipantId) {
 
         final MultivaluedMap<String, Object> params = new MultivaluedHashMap<>();
         params.add("sourceParticipantId", sourceParticipantId);
         params.add("type", connectionType);
         params.add("module", ModuleType.Booking);
-        params.add("targetId", id);
+        params.add("targetId", targetParticipantId);
         return this.client.get(serviceDefinition.getUri() + "/verify", params, new GenericType<Map<Integer, Boolean>>(){})
-                .getOrDefault(id, false);
+                .getOrDefault(targetParticipantId, false);
     }
 }
