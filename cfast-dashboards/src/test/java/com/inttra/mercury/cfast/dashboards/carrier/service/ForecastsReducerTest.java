@@ -53,7 +53,7 @@ public class ForecastsReducerTest {
                 .build();
 
         //when
-        CustomerSummary customerSummary = reducer.toCustomerSummaries(CUSTOMER_ID, asList(fulfilledForecast, bookedForecast));
+        CustomerSummary customerSummary = reducer.toSummary(CUSTOMER_ID, asList(fulfilledForecast, bookedForecast));
 
         //then
         assertThat(customerSummary.getBookedTeu()).isEqualTo(1);
@@ -61,23 +61,45 @@ public class ForecastsReducerTest {
         assertThat(customerSummary.getForecastedTeu()).isEqualTo(2);
         assertThat(customerSummary.getFulfilledPercentage()).isEqualTo(HALF_REACHED);
         assertThat(customerSummary.getBookedPercentage()).isEqualTo(HALF_REACHED);
+    }
 
-        assertThat(customerSummary.getWeeklySummaries()).hasSize(2);
+    @Test
+    public void shouldReduceForecastsToHalfFulfilledAndHalfBookedWeeklySummary() {
+        //given
+        int week = 1_2018;
+        ForecastAggregate fulfilledForecast = ForecastAggregate.builder()
+                .key(ForecastAggregateKey.builder()
+                        .portOfDischargeId(POD_ID)
+                        .portOfLoadId(POL_ID)
+                        .tradeLane(TRADE_LANE)
+                        .yearAndWeek(week)
+                        .build())
+                .totalTeuBooked(0)
+                .totalTeuFulfilled(1)
+                .totalTeuForecasted(1)
+                .build();
 
-        CustomerWeeklySummary weekSummary1 = customerSummary.getWeeklySummaries().get(0);
-        CustomerWeeklySummary weekSummary2 = customerSummary.getWeeklySummaries().get(1);
+        ForecastAggregate bookedForecast = ForecastAggregate.builder()
+                .key(ForecastAggregateKey.builder()
+                        .portOfDischargeId(POD_ID)
+                        .portOfLoadId(POL_ID)
+                        .tradeLane(TRADE_LANE)
+                        .yearAndWeek(week)
+                        .build())
+                .totalTeuBooked(1)
+                .totalTeuFulfilled(0)
+                .totalTeuForecasted(1)
+                .build();
 
-        assertThat(weekSummary1.getBookedTeu()).isZero();
-        assertThat(weekSummary1.getFulfilledTeu()).isEqualTo(1);
-        assertThat(weekSummary1.getForecastedTeu()).isEqualTo(1);
-        assertThat(weekSummary1.getFulfilledPercentage()).isEqualTo(FULLY_REACHED);
-        assertThat(weekSummary1.getBookedPercentage()).isZero();
+        //when
+        CustomerWeeklySummary weeklySummary = reducer.toWeeklySummary(week, asList(fulfilledForecast, bookedForecast));
 
-        assertThat(weekSummary2.getBookedTeu()).isEqualTo(1);
-        assertThat(weekSummary2.getFulfilledTeu()).isZero();
-        assertThat(weekSummary2.getForecastedTeu()).isEqualTo(1);
-        assertThat(weekSummary2.getFulfilledPercentage()).isZero();
-        assertThat(weekSummary2.getBookedPercentage()).isEqualTo(FULLY_REACHED);
+        //then
+        assertThat(weeklySummary.getBookedTeu()).isEqualTo(1);
+        assertThat(weeklySummary.getFulfilledTeu()).isEqualTo(1);
+        assertThat(weeklySummary.getForecastedTeu()).isEqualTo(2);
+        assertThat(weeklySummary.getFulfilledPercentage()).isEqualTo(HALF_REACHED);
+        assertThat(weeklySummary.getBookedPercentage()).isEqualTo(HALF_REACHED);
     }
 
     @Test
@@ -97,7 +119,7 @@ public class ForecastsReducerTest {
                 .build();
 
         //when
-        CustomerSummary customerSummary = reducer.toCustomerSummaries(CUSTOMER_ID, singletonList(fulfilledForecast));
+        CustomerSummary customerSummary = reducer.toSummary(CUSTOMER_ID, singletonList(fulfilledForecast));
 
         //then
         assertThat(customerSummary.getBookedTeu()).isZero();
@@ -124,7 +146,7 @@ public class ForecastsReducerTest {
                 .build();
 
         //when
-        CustomerSummary customerSummary = reducer.toCustomerSummaries(CUSTOMER_ID, singletonList(fulfilledForecast));
+        CustomerSummary customerSummary = reducer.toSummary(CUSTOMER_ID, singletonList(fulfilledForecast));
 
         //then
         assertThat(customerSummary.getBookedTeu()).isZero();

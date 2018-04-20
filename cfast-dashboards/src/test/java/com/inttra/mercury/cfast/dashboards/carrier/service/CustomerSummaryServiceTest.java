@@ -3,6 +3,7 @@ package com.inttra.mercury.cfast.dashboards.carrier.service;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregate;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregateKey;
 import com.inttra.mercury.cfast.dashboards.customer.model.CustomerSummary;
+import com.inttra.mercury.cfast.dashboards.customer.model.CustomerWeeklySummary;
 import com.inttra.mercury.cfast.dashboards.customer.service.CustomerSummaryService;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import com.inttra.mercury.cfast.dashboards.store.HashMapStore;
@@ -39,13 +40,13 @@ public class CustomerSummaryServiceTest {
     }
 
     @Test
-    public void shouldReturnTopLoadedCustomerSummaries() {
+    public void shouldReturnTopLoadedCustomerSummariesSorted() {
         //given
         forecastAggregatesCollection().forEach(forecastAggregate -> forecastStoreMock.putItem(forecastAggregate));
 
         //when
         List<CustomerSummary> topLoadedCustomerSummaries = customerSummaryService
-                .getTopLoadedCustomerSummaries(201810, 201810, TRADE_LANE, POL_ID, POD_ID, LIMIT);
+                .getTopLoadedCustomerSummaries(201810, 201810, TRADE_LANE, singleton(POL_ID), singleton(POD_ID), LIMIT);
 
         assertThat(topLoadedCustomerSummaries).hasSize(2);
         assertThat(topLoadedCustomerSummaries).isSortedAccordingTo(comparingInt(CustomerSummary::getForecastedTeu).reversed());
@@ -54,31 +55,73 @@ public class CustomerSummaryServiceTest {
     }
 
     @Test
-    public void shouldCustomerSummariesForSpecifiedCustomers() {
+    public void shouldReturnCustomerSummariesForSpecifiedCustomers() {
         //given
         forecastAggregatesCollection().forEach(forecastAggregate -> forecastStoreMock.putItem(forecastAggregate));
 
         //when
-        List<CustomerSummary> topLoadedCustomerSummaries = customerSummaryService
-                .getSpecificCustomerSummaries(201810, 201810, TRADE_LANE, POL_ID, POD_ID,
+        List<CustomerSummary> customerSummaries = customerSummaryService
+                .getSpecificCustomerSummaries(201810, 201810, TRADE_LANE, singleton(POL_ID), singleton(POD_ID),
                         singleton(CUSTOMER_1));
 
-        assertThat(topLoadedCustomerSummaries).hasSize(1);
-        assertThat(topLoadedCustomerSummaries.get(0).getCustomerId()).isEqualTo(CUSTOMER_1);
+        assertThat(customerSummaries).hasSize(1);
+        assertThat(customerSummaries.get(0).getCustomerId()).isEqualTo(CUSTOMER_1);
     }
 
     @Test
-    public void shouldRespectTheLimit() {
+    public void shouldRespectTheLimitWhenReturningTopLoadedCustomerSummaries() {
         //given
         int limit = 1;
         forecastAggregatesCollection().forEach(forecastAggregate -> forecastStoreMock.putItem(forecastAggregate));
 
         //when
         List<CustomerSummary> topLoadedCustomerSummaries = customerSummaryService
-                .getTopLoadedCustomerSummaries(201810, 201810, TRADE_LANE, POL_ID, POD_ID, limit);
+                .getTopLoadedCustomerSummaries(201810, 201810, TRADE_LANE, singleton(POL_ID), singleton(POD_ID), limit);
 
         assertThat(topLoadedCustomerSummaries).hasSize(1);
         assertThat(topLoadedCustomerSummaries.get(0).getCustomerId()).isEqualTo(CUSTOMER_2);
+    }
+
+    @Test
+    public void shouldReturnWeeklySummariesForCustomerSorted() {
+        //given
+        int yearAndWeek_1 = 2018_11;
+        int yearAndWeek_2 = 2018_12;
+        int yearAndWeek_3 = 2018_13;
+        asList(ForecastAggregate.builder()
+                        .key(ForecastAggregateKey.builder()
+                                .customerId(CUSTOMER_1)
+                                .portOfDischargeId(POD_ID)
+                                .portOfLoadId(POL_ID)
+                                .tradeLane(TRADE_LANE)
+                                .yearAndWeek(yearAndWeek_2)
+                                .build())
+                        .build(),
+                ForecastAggregate.builder()
+                        .key(ForecastAggregateKey.builder()
+                                .customerId(CUSTOMER_1)
+                                .portOfDischargeId(POD_ID)
+                                .portOfLoadId(POL_ID)
+                                .tradeLane(TRADE_LANE)
+                                .yearAndWeek(yearAndWeek_3)
+                                .build())
+                        .build(),
+                ForecastAggregate.builder()
+                        .key(ForecastAggregateKey.builder()
+                                .customerId(CUSTOMER_1)
+                                .portOfDischargeId(POD_ID)
+                                .portOfLoadId(POL_ID)
+                                .tradeLane(TRADE_LANE)
+                                .yearAndWeek(yearAndWeek_1)
+                                .build())
+                        .build()).forEach(forecastAggregate -> forecastStoreMock.putItem(forecastAggregate));
+
+        //when
+        List<CustomerWeeklySummary> weeklySummaries = customerSummaryService
+                .getCustomerWeeklySummaries(CUSTOMER_1, 201810, 201830, TRADE_LANE, singleton(POL_ID), singleton(POD_ID));
+
+        assertThat(weeklySummaries).hasSize(3);
+        assertThat(weeklySummaries).isSortedAccordingTo(comparingInt(CustomerWeeklySummary::getYearAndWeek));
     }
 
     private List<ForecastAggregate> forecastAggregatesCollection() {

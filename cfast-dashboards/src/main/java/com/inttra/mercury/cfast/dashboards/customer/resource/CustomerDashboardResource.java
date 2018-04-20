@@ -4,15 +4,18 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cfast.dashboards.customer.model.CustomerSummary;
+import com.inttra.mercury.cfast.dashboards.customer.model.CustomerWeeklySummary;
 import com.inttra.mercury.cfast.dashboards.customer.service.CustomerSummaryService;
 import com.inttra.mercury.cfast.dashboards.util.YearAndWeek;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.validator.constraints.NotBlank;
 
 import javax.validation.constraints.Pattern;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
@@ -45,8 +48,8 @@ public class CustomerDashboardResource {
     public List<CustomerSummary> getCustomerSummaries(@QueryParam("yearWeekFrom") Integer yearWeekFrom,
                                                       @QueryParam("yearWeekUntil") Integer yearWeekUntil,
                                                       @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane,
-                                                      @QueryParam("portOfLoad") Integer portOfLoad,
-                                                      @QueryParam("portOfDischarge") Integer portOfDischarge,
+                                                      @QueryParam("portsOfLoad") Set<Integer> portsOfLoad,
+                                                      @QueryParam("portsOfDischarge") Set<Integer> portsOfDischarge,
                                                       @QueryParam("limit") @DefaultValue("30") Integer limit,
                                                       @QueryParam("customerKeys") Set<String> customerKeys) {
 
@@ -56,11 +59,29 @@ public class CustomerDashboardResource {
 
         if (customerKeys.isEmpty()) {
             return customerSummaryService
-                    .getTopLoadedCustomerSummaries(yearWeekFrom, yearWeekUntil, tradeLane, portOfLoad, portOfDischarge, limit);
+                    .getTopLoadedCustomerSummaries(yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge, limit);
         } else {
             return customerSummaryService
-                    .getSpecificCustomerSummaries(yearWeekFrom, yearWeekUntil, tradeLane, portOfLoad, portOfDischarge, customerKeys);
+                    .getSpecificCustomerSummaries(yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge, customerKeys);
         }
 
     }
+
+    @GET
+    @Path("/{customerId}")
+    @Timed
+    public List<CustomerWeeklySummary> getCustomerSummaries(@PathParam("customerId") @NotBlank String customerKey,
+                                                            @QueryParam("yearWeekFrom") Integer yearWeekFrom,
+                                                            @QueryParam("yearWeekUntil") Integer yearWeekUntil,
+                                                            @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane,
+                                                            @QueryParam("portOfLoad") Set<Integer> portsOfLoad,
+                                                            @QueryParam("portOfDischarge") Set<Integer> portsOfDischarge) {
+
+        int currentYearWeek = new YearAndWeek(LocalDateTime.now(clock)).toInt();
+        yearWeekFrom = defaultIfNull(yearWeekFrom, currentYearWeek);
+        yearWeekUntil = defaultIfNull(yearWeekUntil, currentYearWeek);
+
+        return customerSummaryService.getCustomerWeeklySummaries(customerKey, yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge);
+    }
+
 }

@@ -23,8 +23,8 @@ public class ForecastPredicateTest {
     private ForecastPredicate predicate = new ForecastPredicate(
             YEAR_WEEK, YEAR_WEEK,
             TRADE_LANE,
-            PORT_OF_LOAD,
-            PORT_OF_DISCHARGE,
+            singleton(PORT_OF_LOAD),
+            singleton(PORT_OF_DISCHARGE),
             singleton(CUSTOMER_KEY));
 
     @Test
@@ -153,8 +153,8 @@ public class ForecastPredicateTest {
         ForecastPredicate emptyPredicate = new ForecastPredicate(
                 null, null,
                 null,
-                null,
-                null,
+                emptySet(),
+                emptySet(),
                 emptySet());
 
         ForecastAggregate forecastAggregate = ForecastAggregate.builder()

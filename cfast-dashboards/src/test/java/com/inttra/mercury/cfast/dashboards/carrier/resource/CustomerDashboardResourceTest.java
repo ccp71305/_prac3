@@ -54,10 +54,10 @@ public class CustomerDashboardResourceTest {
     @Test
     public void shouldRetrieveSummariesFilteredByCustomerKey() {
         //given
-        given(customerSummaryServiceMock.getSpecificCustomerSummaries(anyInt(), anyInt(), anyString(), anyInt(), anyInt(), anySet()))
+        given(customerSummaryServiceMock.getSpecificCustomerSummaries(anyInt(), anyInt(), anyString(), anySet(), anySet(), anySet()))
                 .willReturn(singletonList(CustomerSummary.builder().build()));
         //when
-        List<CustomerSummary> customerSummaries = resource.getCustomerSummaries(YEAR_WEEK_FROM, YEAR_WEEK_UNTIL, TRADE_LANE, PORT_OF_LOAD, PORT_OF_DISCHARGE,
+        List<CustomerSummary> customerSummaries = resource.getCustomerSummaries(YEAR_WEEK_FROM, YEAR_WEEK_UNTIL, TRADE_LANE, singleton(PORT_OF_LOAD), singleton(PORT_OF_DISCHARGE),
                 null, singleton(CUSTOMER_KEY));
 
         //then
@@ -67,10 +67,10 @@ public class CustomerDashboardResourceTest {
     @Test
     public void shouldRetrieveLimitedSummariesIfNoCustomerKeysSpecified() {
         //given
-        given(customerSummaryServiceMock.getTopLoadedCustomerSummaries(anyInt(), anyInt(), anyString(), anyInt(), anyInt(), anyInt()))
+        given(customerSummaryServiceMock.getTopLoadedCustomerSummaries(anyInt(), anyInt(), anyString(), anySet(), anySet(), anyInt()))
                 .willReturn(singletonList(CustomerSummary.builder().build()));
         //when
-        List<CustomerSummary> customerSummaries = resource.getCustomerSummaries(YEAR_WEEK_FROM, YEAR_WEEK_UNTIL, TRADE_LANE, PORT_OF_LOAD, PORT_OF_DISCHARGE,
+        List<CustomerSummary> customerSummaries = resource.getCustomerSummaries(YEAR_WEEK_FROM, YEAR_WEEK_UNTIL, TRADE_LANE, singleton(PORT_OF_LOAD), singleton(PORT_OF_DISCHARGE),
                 30, emptySet());
 
         //then
@@ -78,13 +78,28 @@ public class CustomerDashboardResourceTest {
     }
 
     @Test
-    public void shouldFallbackToCurrentYearWeekIfNotSpecified() {
+    public void shouldFallbackToCurrentYearWeekOnSummariesRequest() {
         //when
-        resource.getCustomerSummaries(null, null, TRADE_LANE, PORT_OF_LOAD, PORT_OF_DISCHARGE,
+        resource.getCustomerSummaries(null, null, TRADE_LANE, singleton(PORT_OF_LOAD), singleton(PORT_OF_DISCHARGE),
                 30, emptySet());
 
         verify(customerSummaryServiceMock).getTopLoadedCustomerSummaries(weekYearCaptor.capture(), weekYearCaptor.capture(),
-                anyString(), anyInt(), anyInt(), anyInt());
+                anyString(), anySet(), anySet(), anyInt());
+
+        //then
+        assertThat(weekYearCaptor.getAllValues())
+                .hasSize(2)
+                .containsOnly(201816);
+    }
+
+    @Test
+    public void shouldFallbackToCurrentYearWeekOnWeeklySummariesRequest() {
+        //when
+        resource.getCustomerSummaries(CUSTOMER_KEY, null, null, TRADE_LANE, singleton(PORT_OF_LOAD), singleton(PORT_OF_DISCHARGE));
+
+        verify(customerSummaryServiceMock).getCustomerWeeklySummaries(anyString(),
+                weekYearCaptor.capture(), weekYearCaptor.capture(),
+                anyString(), anySet(), anySet());
 
         //then
         assertThat(weekYearCaptor.getAllValues())

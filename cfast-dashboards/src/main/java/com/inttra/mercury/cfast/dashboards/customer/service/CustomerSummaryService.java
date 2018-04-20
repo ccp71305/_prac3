@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregate;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregateKey;
 import com.inttra.mercury.cfast.dashboards.customer.model.CustomerSummary;
+import com.inttra.mercury.cfast.dashboards.customer.model.CustomerWeeklySummary;
 import com.inttra.mercury.cfast.dashboards.customer.predicate.ForecastPredicate;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static java.util.Collections.emptySet;
+import static java.util.Collections.singleton;
 import static java.util.Comparator.comparingInt;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
@@ -32,37 +34,56 @@ public class CustomerSummaryService {
     }
 
     public List<CustomerSummary> getTopLoadedCustomerSummaries(Integer yearWeekFrom, Integer yearWeekUntil,
-                                                               String tradeLane, Integer portOfLoad, Integer portOfDischarge,
+                                                               String tradeLane, Set<Integer> portsOfLoad, Set<Integer> portsOfDischarge,
                                                                Integer limit) {
         List<ForecastAggregate> forecasts = forecastStore
-                 .query(new ForecastPredicate(yearWeekFrom, yearWeekUntil, tradeLane, portOfLoad, portOfDischarge, emptySet()));
+                .query(new ForecastPredicate(yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge, emptySet()));
 
         Map<String, List<ForecastAggregate>> customerForecasts = groupByCustomerId(forecasts);
 
         return customerForecasts.entrySet().stream()
-                .map(e -> reducer.toCustomerSummaries(e.getKey(), e.getValue()))
+                .map(e -> reducer.toSummary(e.getKey(), e.getValue()))
                 .sorted(comparingInt(CustomerSummary::getForecastedTeu).reversed())
                 .limit(limit)
                 .collect(toList());
     }
 
     public List<CustomerSummary> getSpecificCustomerSummaries(Integer yearWeekFrom, Integer yearWeekUntil,
-                                                              String tradeLane, Integer portOfLoad, Integer portOfDischarge,
+                                                              String tradeLane, Set<Integer> portsOfLoad, Set<Integer> portsOfDischarge,
                                                               Set<String> customerKeys) {
         List<ForecastAggregate> forecasts = forecastStore
-                .query(new ForecastPredicate(yearWeekFrom, yearWeekUntil, tradeLane, portOfLoad, portOfDischarge, customerKeys));
+                .query(new ForecastPredicate(yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge, customerKeys));
 
         Map<String, List<ForecastAggregate>> customerForecasts = groupByCustomerId(forecasts);
 
         return customerForecasts.entrySet().stream()
-                .map(e -> reducer.toCustomerSummaries(e.getKey(), e.getValue()))
+                .map(e -> reducer.toSummary(e.getKey(), e.getValue()))
                 .sorted(comparingInt(CustomerSummary::getForecastedTeu).reversed())
+                .collect(toList());
+    }
+
+    public List<CustomerWeeklySummary> getCustomerWeeklySummaries(String customerKey, Integer yearWeekFrom, Integer yearWeekUntil,
+                                                                  String tradeLane, Set<Integer> portsOfLoad, Set<Integer> portsOfDischarge) {
+
+        List<ForecastAggregate> forecasts = forecastStore
+                .query(new ForecastPredicate(yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge, singleton(customerKey)));
+
+        Map<Integer, List<ForecastAggregate>> weeklyForecasts = groupByWeek(forecasts);
+
+        return weeklyForecasts.entrySet().stream()
+                .map(e -> reducer.toWeeklySummary(e.getKey(), e.getValue()))
+                .sorted(comparingInt(CustomerWeeklySummary::getYearAndWeek))
                 .collect(toList());
     }
 
     private Map<String, List<ForecastAggregate>> groupByCustomerId(List<ForecastAggregate> forecasts) {
         return forecasts.stream()
                 .collect(groupingBy(forecastAggregate -> forecastAggregate.getKey().getCustomerId()));
+    }
+
+    private Map<Integer, List<ForecastAggregate>> groupByWeek(List<ForecastAggregate> forecasts) {
+        return forecasts.stream()
+                .collect(groupingBy(forecastAggregate -> forecastAggregate.getKey().getYearAndWeek()));
     }
 
 }

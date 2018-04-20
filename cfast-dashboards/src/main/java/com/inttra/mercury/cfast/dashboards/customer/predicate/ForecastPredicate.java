@@ -17,8 +17,8 @@ public class ForecastPredicate implements Predicate<ForecastAggregate> {
     private final Integer yearWeekFrom;
     private final Integer yearWeekUntil;
     private final String tradeLane;
-    private final Integer portOfLoad;
-    private final Integer portOfDischarge;
+    private final Set<Integer> portsOfLoad;
+    private final Set<Integer> portsOfDischarge;
     private final Set<String> customerKeys;
 
     @Override
@@ -27,8 +27,8 @@ public class ForecastPredicate implements Predicate<ForecastAggregate> {
         return filterBy(yearWeekFrom, (expected) -> expected <= key.getYearAndWeek())
                 && filterBy(yearWeekUntil, (expected) -> expected >= key.getYearAndWeek())
                 && filterBy(tradeLane, (expected) -> expected.equals(key.getTradeLane()))
-                && filterBy(portOfLoad, (expected) -> expected.equals(key.getPortOfLoadId()))
-                && filterBy(portOfDischarge, (expected) -> expected.equals(key.getPortOfDischargeId()))
+                && filterBy(portsOfLoad, (expected) -> expected.contains(key.getPortOfLoadId()))
+                && filterBy(portsOfDischarge, (expected) -> expected.contains(key.getPortOfDischargeId()))
                 && filterBy(customerKeys, (expected) -> expected.contains(key.getCustomerId()));
     }
 

@@ -3,8 +3,6 @@ package com.inttra.mercury.cfast.dashboards.customer.model;
 import lombok.Builder;
 import lombok.Data;
 
-import java.util.List;
-
 @Data
 @Builder
 public class CustomerSummary {
@@ -18,5 +16,4 @@ public class CustomerSummary {
     private Float fulfilledPercentage;
     private Float bookedPercentage;
 
-    private List<CustomerWeeklySummary> weeklySummaries;
 }
