@@ -33,7 +33,7 @@ public class EmailVariablesConverter {
 
         vars.put("Contract", contract);
 
-        // Convert enum type is the for object for easy access
+        // Inject enum type object vars for easy access
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);
         }
