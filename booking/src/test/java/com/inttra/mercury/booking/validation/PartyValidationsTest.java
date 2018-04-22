@@ -478,7 +478,7 @@ public class PartyValidationsTest {
     }
 
     @Test(expectedExceptions=ResolutionException.class,
-        expectedExceptionsMessageRegExp = "Carrier identifier 'CarrierAlias' is invalid. It must be a valid Partner Alias configured in INTTRA.")
+        expectedExceptionsMessageRegExp = "Carrier identifier 'CarrierAlias' is invalid. It must be a valid SCAC or a valid Partner Alias configured in INTTRA.")
     public void testVerifyCarrier_CarrierPartyAliasNotResolved() throws Exception {
         String carrierAlias = "CarrierAlias";
         Party carrierParty = SimpleParty.builder().partyAlias(carrierAlias).partyRole(Carrier).build();
