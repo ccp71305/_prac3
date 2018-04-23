@@ -16,14 +16,14 @@ PLACE OF RECEIPT
     Country:  TEST_CNTRY_NAME
 
     EARLIEST DEPARTURE DATE
-    
+    20180104
 
 PLACE OF DELIVERY
     City:  CITY_gepRaqP
     Country:  TEST_CNTRY_NAME
 
     LATEST DELIVERY DATE
-    
+    20180104
 
 BOOKER
     Company:  999999/ UNSTRUCTUREDADDRESS01_YQZls0
@@ -71,7 +71,7 @@ PLACE OF RECEIPT
    Subdivision Name:  SUBDIVISION_SjKtkVfK
 
    EARLIEST DEPARTURE DATE
-      
+      20180104
 
 --------------------------------------------------
 PLACE OF DELIVERY
@@ -81,7 +81,7 @@ PLACE OF DELIVERY
    Subdivision Name:  SUBDIVISION_SjKtkVfK
 
    LATEST DELIVERY DATE
-      
+      20180104
 
 --------------------------------------------------
 3. REFERENCE NUMBERS:

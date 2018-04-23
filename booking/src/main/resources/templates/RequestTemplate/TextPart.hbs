@@ -34,8 +34,8 @@ PLACE OF RECEIPT
     City:  {{PlaceOfReceipt.city}}
     Country:  {{PlaceOfReceipt.country.countryName}}
 
-    EARLIEST DEPARTURE DATE{{!-- TODO : multiple date values ?? --}}
-    {{#each PlaceOfReceipt.locationDates}}{{#equals 'EarliestDepartureDate' type }}{{dateValue}}{{/equals}}{{/each}}
+    EARLIEST DEPARTURE DATE
+    {{ PlaceOfReceipt.locationDate.dateValue}}
 {{~/if ~}}
 
 {{~#if PlaceOfDelivery }}
@@ -44,8 +44,8 @@ PLACE OF DELIVERY
     City:  {{PlaceOfDelivery.city}}
     Country:  {{PlaceOfDelivery.country.countryName}}
 
-    LATEST DELIVERY DATE{{!-- TODO : multiple date values ?? --}}
-    {{#each PlaceOfDelivery.locationDates }}{{#equals 'LatestDeliveryDate' type }}{{ dateValue }}{{/equals }}{{/each }}
+    LATEST DELIVERY DATE
+    {{ PlaceOfDelivery.locationDate.dateValue}}
 {{~/if ~}}
 
 {{~#if Booker }}
@@ -101,7 +101,7 @@ CUSTOMER PREFERENCES{{!-- TODO : where is this from ?? --}}
 {{/if ~}}
 
 {{#if true}}
-NATURE OF CARGO{{!-- TODO : where is this from ?? --}}
+NATURE OF CARGO{{!-- TODO : where is this from ?? package detailss..... --}}
    Out of Gauge Cargo
 {{/if ~}}
 
@@ -129,7 +129,7 @@ PLACE OF RECEIPT
    Subdivision Name:  {{PlaceOfReceipt.subdivision}}
 
    EARLIEST DEPARTURE DATE
-      {{#each PlaceOfReceipt.locationDates}}{{#equals 'EarliestDepartureDate' type }}{{dateValue}}{{/equals}}{{/each}}
+      {{ PlaceOfReceipt.locationDate.dateValue}}
 {{/if ~}}
 
 {{#if PlaceOfDelivery }}
@@ -141,7 +141,7 @@ PLACE OF DELIVERY
    Subdivision Name:  {{PlaceOfDelivery.subdivision}}
 
    LATEST DELIVERY DATE
-      {{#each PlaceOfDelivery.locationDates }}{{#equals 'LatestDeliveryDate' type }}{{ dateValue }}{{/equals }}{{/each }}
+      {{ PlaceOfDelivery.locationDate.dateValue}}
 {{/if }}
 --------------------------------------------------
 3. REFERENCE NUMBERS:
