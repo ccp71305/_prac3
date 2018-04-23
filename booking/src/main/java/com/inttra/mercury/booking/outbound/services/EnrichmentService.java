@@ -42,6 +42,9 @@ public class EnrichmentService {
         // Transport leg enrichment
         locationEnrichment.enrichTransportLegLocations(contract,enrichedAttributes,ownerNetworkParticipantId);
 
+        // Charge Location enrichment.
+        locationEnrichment.enrichChargeLocations(contract,enrichedAttributes,ownerNetworkParticipantId);
+
         // set inttraReference
         contract.setInttraReference(enrichedAttributes.getInttraReference());
 

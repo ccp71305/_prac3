@@ -55,6 +55,18 @@ public class LocationEnrichment {
                 });
     }
 
+    public void enrichChargeLocations(Contract contract, EnrichedAttributes enrichedAttributes,
+                                      Integer ownerNetworkParticipantId) {
+        contract.getTransactionParties().forEach(transactionParty -> {
+            if(transactionParty.getCharges() != null){
+                transactionParty.getCharges().forEach(brCharge -> {
+                    enrichLocation(brCharge.getChargeLocation(),enrichedAttributes,ownerNetworkParticipantId);
+                });
+            }
+        });
+
+    }
+
     private Location enrichLocation(
         Location location, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId) {
         if(location != null) {

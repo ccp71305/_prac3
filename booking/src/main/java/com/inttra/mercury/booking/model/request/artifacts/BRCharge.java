@@ -8,12 +8,16 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ChargeLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
+@Builder
+@AllArgsConstructor
 @JsonPropertyOrder({ "chargeType","paymentTerm","chargeLocation"})
 public class BRCharge {
 
