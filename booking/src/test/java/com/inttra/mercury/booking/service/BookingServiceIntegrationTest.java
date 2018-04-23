@@ -575,7 +575,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     public void testAuthorizedAmend() throws Exception {
 
         User booker = Mockito.mock(User.class);
-        Mockito.when(booker.getCompanyId()).thenReturn(999994);
+        Mockito.when(booker.getCompanyId()).thenReturn(999997);
 
         BookingRequestContract request = TestSupport.getJsonResource("request_child.json", BookingRequestContract.class);
 

@@ -11,6 +11,10 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
+import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 
@@ -26,11 +30,13 @@ public class BookingAuthorizer {
 
     static final String CODE_224016 = "224016";
 
-    private PlatformService platformService;
+    private ConnectionsService connectionsService;
+    private NetworkParticipantService networkParticipantService;
 
     @Inject
-    public BookingAuthorizer(PlatformService platformService) {
-        this.platformService = platformService;
+    public BookingAuthorizer(NetworkParticipantServiceImpl networkParticipantService, ConnectionsService connectionsService) {
+        this.connectionsService = connectionsService;
+        this.networkParticipantService = networkParticipantService;
     }
 
     /**
@@ -68,7 +74,7 @@ public class BookingAuthorizer {
 
     boolean isActorAssociatedWithCounterParty(ValidationContext context) {
 
-    	Set<String> actorOrgIds = platformService.getOrganizations(context.getActor())
+    	Set<String> actorOrgIds = networkParticipantService.getOrganizations(context.getActor().getCompanyId().toString())
     			.stream()
     			.map(x -> x.getInttraCompanyId())
     			.collect(Collectors.toSet());
@@ -93,8 +99,9 @@ public class BookingAuthorizer {
             case REQUEST:
 
                 // #285: booker needs to be activated to submit bookings to the carrier
-                if (!platformService.bookingRelationshipExists(
-                    context.getCarrier().getPartyId(), context.getBooker().getPartyId())) {
+                if (!connectionsService.verify(context.getBooker().getPartyId(),
+                        ConnectionType.CARRIER,
+                        context.getCarrier().getPartyId())) {
                 	throw new AuthorizationException(
                 			CODE_285,
                 			messages.resolveMessage(

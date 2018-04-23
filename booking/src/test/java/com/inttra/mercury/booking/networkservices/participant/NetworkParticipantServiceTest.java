@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.networkservices.participant;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
@@ -9,6 +10,7 @@ import com.inttra.mercury.booking.networkservices.connections.ConnectionsService
 import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
 import com.inttra.mercury.booking.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.util.CollectionSupport;
+import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -97,38 +99,11 @@ public class NetworkParticipantServiceTest extends AbstractIntegrationTest {
 
         ConnectionsService connectionsService = getInstance(ConnectionsService.class);
 
-        Map<Integer, Boolean> results =
-            connectionsService.verify(cormorant.get().getId(), ConnectionType.CARRIER,
-                ModuleType.Booking, CollectionSupport.set(beluga.get().getId()));
+        boolean results =
+            connectionsService.verify(cormorant.get().getId(),
+                ConnectionType.CARRIER, beluga.get().getId());
 
-        Assert.assertNotNull(results);
-        Assert.assertTrue(results.get(beluga.get().getId()));
-    }
-
-    @Test(groups = {"integration"})
-    public void testVerifyConnectionsMultiple() throws Exception {
-
-        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
-
-        Optional<NetworkParticipant> beluga = client.getByInttraCompanyId("888999");
-        Assert.assertNotNull(beluga);
-
-        Optional<NetworkParticipant> bowhead = client.getByInttraCompanyId("888998");
-        Assert.assertNotNull(bowhead);
-
-        Optional<NetworkParticipant> cormorant = client.getByInttraCompanyId("999999");
-        Assert.assertNotNull(cormorant);
-
-        ConnectionsService connectionsService = getInstance(ConnectionsService.class);
-
-        Map<Integer, Boolean> results =
-            connectionsService.verify(
-                cormorant.get().getId(), ConnectionType.CARRIER, ModuleType.Booking,
-                CollectionSupport.set(beluga.get().getId(), bowhead.get().getId()));
-
-        Assert.assertNotNull(results);
-        Assert.assertTrue(results.get(beluga.get().getId()));
-        Assert.assertFalse(results.get(bowhead.get().getId()));
+        Assert.assertTrue(results);
     }
 
     @Test(groups = {"integration"})
@@ -139,5 +114,56 @@ public class NetworkParticipantServiceTest extends AbstractIntegrationTest {
 
         Assert.assertNotNull(children);
         Assert.assertFalse(children.isEmpty());
+    }
+
+    @Test(groups = {"integration"})
+    public void testGetOrganizations() {
+
+        NetworkParticipantServiceImpl serviceImpl = getInstance(NetworkParticipantServiceImpl.class);
+
+        List<NetworkParticipant> children = serviceImpl.getOrganizations("999997");
+
+        Assert.assertNotNull(children);
+        Assert.assertEquals(children.size(), 4);
+        Assert.assertEquals(children.get(0).getInttraCompanyId(), "999997");
+        Assert.assertTrue(
+                children
+                        .stream()
+                        .filter(x -> x.getInttraCompanyId().equals("999996"))
+                        .findFirst()
+                        .isPresent());
+        Assert.assertTrue(
+                children
+                        .stream()
+                        .filter(x -> x.getInttraCompanyId().equals("999995"))
+                        .findFirst()
+                        .isPresent());
+        Assert.assertTrue(
+                children
+                        .stream()
+                        .filter(x -> x.getInttraCompanyId().equals("999994"))
+                        .findFirst()
+                        .isPresent());
+    }
+
+    @Test(groups = {"integration"})
+    public void testGetOrganizationsNotFound() {
+        NetworkParticipantServiceImpl serviceImpl = getInstance(NetworkParticipantServiceImpl.class);
+
+        List<NetworkParticipant> children = serviceImpl.getOrganizations("-1239123193");
+
+        Assert.assertNotNull(children);
+        Assert.assertTrue(children.isEmpty());
+    }
+
+    @Test(groups = {"integration"})
+    public void testGetOrganizationsNoChildren() {
+        NetworkParticipantServiceImpl serviceImpl = getInstance(NetworkParticipantServiceImpl.class);
+
+        List<NetworkParticipant> children = serviceImpl.getOrganizations("999999");
+
+        Assert.assertNotNull(children);
+        Assert.assertTrue(children.size() == 1);
+        Assert.assertEquals(children.get(0).getInttraCompanyId(), "999999");
     }
 }
