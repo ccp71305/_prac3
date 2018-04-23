@@ -5,7 +5,6 @@ import com.google.common.collect.Lists;
 import com.inttra.mercury.shipment.rto.Si;
 import com.inttra.mercury.shipment.validation.QueryValidator;
 import java.util.List;
-import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -23,7 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 public class ShippingInstructionResource {
 
     @GET
-    @RolesAllowed({"SHIPMENT_API_USER"})
+    //@RolesAllowed({"SHIPMENT_API_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response getShippingInstructionData(
