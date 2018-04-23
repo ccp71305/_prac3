@@ -123,7 +123,8 @@ CARRIER
    Company ID (Alias):  PARTYALIAS_U01kp2
    Company Name:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
 
-   COMPANY ADDRESSUNSTRUCTUREDADDRESS01_GMlKI0
+   COMPANY ADDRESS
+      UNSTRUCTUREDADDRESS01_GMlKI0
       UNSTRUCTUREDADDRESS02_qUc0sMoX
       UNSTRUCTUREDADDRESS03_ELCpA
       UNSTRUCTUREDADDRESS04_JyC6Y
@@ -150,7 +151,8 @@ BOOKER
    Company ID (Alias):  PARTYALIAS_sHoGxh6
    Company Name:  PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
 
-   COMPANY ADDRESSUNSTRUCTUREDADDRESS01_YQZls0
+   COMPANY ADDRESS
+      UNSTRUCTUREDADDRESS01_YQZls0
       UNSTRUCTUREDADDRESS02_QPuHulckj
       UNSTRUCTUREDADDRESS03_y0RYk
       UNSTRUCTUREDADDRESS04_mRtAJGoPj
@@ -177,7 +179,8 @@ SHIPPER
    Company ID (Alias):  PARTYALIAS_sHoGxh6
    Company Name:  PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
 
-   COMPANY ADDRESSUNSTRUCTUREDADDRESS01_YQZls0
+   COMPANY ADDRESS
+      UNSTRUCTUREDADDRESS01_YQZls0
       UNSTRUCTUREDADDRESS02_QPuHulckj
       UNSTRUCTUREDADDRESS03_y0RYk
       UNSTRUCTUREDADDRESS04_mRtAJGoPj
@@ -210,7 +213,7 @@ vessel(s) with another vessel or vessels, at any time.
    2. Booking response/confirmation is subject to space and equipment availability.
    3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
    4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
-  5. For bookings involving cargo destined for or carried/transshipped via the USA:
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
 Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and
 178 of October 31, 2002.
    6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Terms and Conditions which are accessible on the INTTRA website at www.inttra.com under "Terms and Conditions".
