@@ -14,6 +14,7 @@ There are possibilities to run it as a maven goal or as a java app using main cl
 2) For each project: 
     - Lookup scripts from db/migration/${project_name}/common
     - Lookup scripts from ```db/migration/${project_name}/${env}```
+    - If --local option is specified use local.connection.propeties for target db.
     - If env-specific folder was not found - lookup scripts from ```db/migration/${project_name}/fallback```
     - Execute all scripts incrementally respecting the versions
 
@@ -31,15 +32,15 @@ There are possibilities to run it as a maven goal or as a java app using main cl
 ### How to run
 
 #### Maven Exec
-```mvn clean compile exec:java@migrate -Dcmd="--projects all --env <env>"```
+```mvn clean compile exec:java@migrate -Dcmd="--projects all --env <env> [--local local]"```
 
 #### Main class
-```com.inttra.mercury.db.migration.DbMigration --projects all --env <env>```
+```com.inttra.mercury.db.migration.DbMigration --projects all --env <env> [--local local]```
 
 #### JAR
 Assemble the jar with ```mvn clean package```
 
-```java -jar db-migration-1.0.jar --projects Network-Services,os --env <env>```
+```java -jar db-migration-1.0.jar --projects Network-Services,os --env <env> [--local local]```
 
 ## *projects* option
 **projects** option can have multiple projects (services) separated by comma OR one of the aliases: 
