@@ -194,7 +194,7 @@
         "type": "EstimatedDepartureDate"
       }],
       "identifierType": "UNLOC",
-      "identifierValue": "IDENTIFIERVALUE_SaKY3WH5W",
+      "identifierValue": "ADORD",
       "locationType": "PlaceOfLoad",
       "city": "CITY_N8teIOH",
       "subdivision": "SUBDIVISION_shNbS",
@@ -212,7 +212,7 @@
         "type": "EstimatedArrivalDate"
       }],
       "identifierType": "UNLOC",
-      "identifierValue": "IDENTIFIERVALUE_K1nAmd",
+      "identifierValue": "ADPAS",
       "locationType": "PlaceOfDischarge",
       "city": "CITY_X4OxpUGl",
       "subdivision": "SUBDIVISION_lwq8Bb9",
@@ -243,8 +243,8 @@
         "dateFormat": "CCYYMMDDHHMMSS",
         "type": "EstimatedDepartureDate"
       }],
-      "identifierType": "PartnerAlias",
-      "identifierValue": "IDENTIFIERVALUE_1xQbO0y09",
+      "identifierType": "UNLOC",
+      "identifierValue": "ADPAS",
       "locationType": "PlaceOfLoad",
       "city": "CITY_oJf4OKcoB",
       "subdivision": "SUBDIVISION_bDgBw",
@@ -261,8 +261,8 @@
         "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedArrivalDate"
       }],
-      "identifierType": "PartnerAlias",
-      "identifierValue": "IDENTIFIERVALUE_3fVcpRn",
+      "identifierType": "UNLOC",
+      "identifierValue": "ADORD",
       "locationType": "PlaceOfDischarge",
       "city": "CITY_PycBuWj",
       "subdivision": "SUBDIVISION_uxFfTq",
