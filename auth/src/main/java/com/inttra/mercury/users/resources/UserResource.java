@@ -127,19 +127,23 @@ public class UserResource {
         String loginName = user.getLoginName();
 
         if (Strings.isNullOrEmpty(loginName) || (!(emailValidator.validate(user.getLoginName())))) {
-           throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        User oktaUser = oktaUserService.getUser(loginName);
-        User inttraUser = getUser(loginName);
+        try {
+            User oktaUser = oktaUserService.getUser(loginName);
+            User inttraUser = getUser(loginName);
 
-        tokenService.invalidateActiveOTTForUser(inttraUser.getUserId());
-        Token token = tokenService.generateOneTimeToken(inttraUser, resetTokenTTLSeconds);
+            tokenService.invalidateActiveOTTForUser(inttraUser.getUserId());
+            Token token = tokenService.generateOneTimeToken(inttraUser, resetTokenTTLSeconds);
 
-        String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken();
-        emailSender.sendResetPwdEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(),
-                oktaUser.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
-                senderEmailAddress);
+            String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken();
+            emailSender.sendResetPwdEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(),
+                    oktaUser.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
+                    senderEmailAddress);
+        } catch (Exception e) {
+            log.error("Reset Password Failure for user: " + user.getLoginName(), e);
+        }
     }
 
     //TODO: Sunset below operation (Needs Chatbot Update)
@@ -150,7 +154,6 @@ public class UserResource {
         if (Strings.isNullOrEmpty(loginName) || (!(emailValidator.validate(loginName)))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-
         oktaUserService.unlockUser(loginName);
     }
 
@@ -158,45 +161,45 @@ public class UserResource {
     @Timed
     @Path("/unlock")
     public void unlockUser(User user){
-        String loginName = user.getLoginName();
-
-        if (Strings.isNullOrEmpty(loginName) || (!(emailValidator.validate(user.getLoginName())))) {
+        if (Strings.isNullOrEmpty(user.getLoginName()) || (!(emailValidator.validate(user.getLoginName())))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-
-        oktaUserService.unlockUser(loginName);
+        oktaUserService.unlockUser(user.getLoginName());
     }
 
     @POST
     @Timed
     @Path("/changepassword")
     public void changepassword(ChangePasswordRequest changePasswordRequest){
-        if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName())
-                || (!(emailValidator.validate(changePasswordRequest.getLoginName())))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
-        User oktaUser = oktaUserService.getUser(changePasswordRequest.getLoginName());
+        User user = null;
 
-        if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) || Strings.isNullOrEmpty(changePasswordRequest.getNewPassword())) {
+        if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
         if (Strings.isNullOrEmpty(changePasswordRequest.getOldPassword())) {
             if (Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
             } else {
                 Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
+                user = persistenceLayer.getUserById(tokenObj.getUserId());
+
                 if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
-                    oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getNewPassword());
+                    oktaUserService.changePassword(user.getLoginName(), changePasswordRequest.getNewPassword());
                     tokenService.invalidateToken(changePasswordRequest.getToken());
                 } else {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
             }
         } else {
+            if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName())
+                    || (!(emailValidator.validate(changePasswordRequest.getLoginName())))) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+            user = oktaUserService.getUser(changePasswordRequest.getLoginName());
             oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword(), changePasswordRequest.getNewPassword());
         }
-        emailSender.sendChangePwdConfirmationEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(), oktaUser.getEmailAddress(), senderEmailAddress);
+        emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), senderEmailAddress);
     }
 
     @PUT
