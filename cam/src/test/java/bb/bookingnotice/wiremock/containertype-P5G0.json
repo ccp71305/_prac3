@@ -1,0 +1,45 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/containertype?typeCode=P5G0",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 2815,
+        "typeCode": "P5G0",
+        "groupCode": "P5GP",
+        "typeCategory": "Not Controlled",
+        "description": "53 High Cube Container",
+        "shortDescription": "53 General Purpose (P5G0)",
+        "oogFlag": false,
+        "listHeight": "9ft 6in",
+        "height": 9.5,
+        "listLength": "53ft",
+        "length": 53,
+        "listWidth": "8ft",
+        "width": 8,
+        "spareIndicator": false,
+        "nonStandardType": "9",
+        "displayFlag": true,
+        "displayCategory": "General Purpose",
+        "statusCode": "active",
+        "teu": 2.65,
+        "lastModifiedDateUtc": "2018-03-23 12:00:00",
+        "lastModifiedBy": "Admin"
+      }
+    ]
+  }
+}

@@ -25,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class SupplyMatchingBBTest {
     private static final String PAYLOAD_DIR = "src/test/java/bb/bookingnotice/payload/";
     private static final String ACCESS_TOKEN = "Bearer {{user_access_token}}";
+    private static final double TEU_SIZE_P5G0 = 2.65;
 
     @Rule
     public BlackBoxRule bbRule = new BlackBoxRule("/bookingnotice/wiremock");
@@ -130,18 +131,18 @@ public class SupplyMatchingBBTest {
         //given
         Contract contract = saveContract();
         Supply[] supplies = saveSupplies(contract);
-        BookingNotice bookingNotice = submitBookingNoticeRequest();
+        submitBookingNoticeRequest();
+        int amendCount = submitBookingNoticeAmend();
         submitBookingNoticeConfirm();
 
         //when
-        submitBookingNoticeRequest(); // should change the teu quantity here
+        submitBookingNoticeRequest();
         submitBookingNoticeConfirm();
         Supply[] matchedSupplies = getSupplies(supplies[0].getYearAndWeek(), supplies[0].getYearAndWeek());
 
         //then
         assertThat(matchedSupplies).isNotEmpty();
-        assertThat(matchedSupplies[0].getTeuBooked())
-                .isEqualTo(bookingNotice.getContainers().get(0).getCount());
+        assertThat(matchedSupplies[0].getTeuBooked()).isEqualTo((int) ceil(amendCount * TEU_SIZE_P5G0));
     }
 
     private void submitBookingNoticeConfirm() {
@@ -169,7 +170,7 @@ public class SupplyMatchingBBTest {
     private void assertBookingAmend(BookingNotice bookingNoticeAmend, SupplyBooking supplyBooking) {
         assertThat(supplyBooking.getFFReferenceNumber()).isEqualTo(bookingNoticeAmend.getFreightForwarderReference());
         int amendCount = bookingNoticeAmend.getContainers().get(0).getCount();
-        assertThat(supplyBooking.getBookedTeu()).isEqualTo((int) ceil(amendCount * 2.65));
+        assertThat(supplyBooking.getBookedTeu()).isEqualTo((int) ceil(amendCount * TEU_SIZE_P5G0));
     }
 
     private Supply[] getSupplies(int weekFrom, int weekTo) {

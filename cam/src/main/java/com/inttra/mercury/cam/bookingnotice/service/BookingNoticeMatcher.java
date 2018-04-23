@@ -343,7 +343,8 @@ public class BookingNoticeMatcher {
                 .filter(x -> Objects.nonNull(x.getAllocationId()) || Objects.nonNull(x.getSupplyId()))
                 .collect(Collectors.toMap(BookingNotice::getFreightForwarderReference,
                         bkn -> new BookingIdentifiers(bkn.getFreightForwarderReference(), bkn.getAllocationId(), getAllocation(bkn),
-                                bkn.getSupplyId(), getSupply(bkn))
+                                //merge function for avoiding collisions, should not occur, provided the booking notice freight forwarder reference is unique
+                                bkn.getSupplyId(), getSupply(bkn)), (b1, b2) -> b1
                 ));
     }
 

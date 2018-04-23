@@ -26,8 +26,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @Slf4j
 public class AllocationMatchingBBTest {
-    public static final String PAYLOAD_DIR = "src/test/java/bb/bookingnotice/payload/";
-    public static final String ACCESS_TOKEN = "Bearer {{user_access_token}}";
+    private static final String PAYLOAD_DIR = "src/test/java/bb/bookingnotice/payload/";
+    private static final String ACCESS_TOKEN = "Bearer {{user_access_token}}";
+    private static final double TEU_SIZE_P5G0 = 2.65;
+
     @Rule
     public BlackBoxRule bbRule = new BlackBoxRule("/bookingnotice/wiremock");
 
@@ -126,6 +128,57 @@ public class AllocationMatchingBBTest {
         Contract[] contractsCleanedUp = getContracts();
         assertThat(contractsCleanedUp).hasSize(1);
         assertThat(contractsCleanedUp[0].getBookings()).hasSize(0);
+    }
+
+    @Test
+    public void shouldIgnoreDuplicateBookingNoticeFF() {
+        //given
+        Customer customer = saveConsignorCustomer();
+        Contract contract = saveContract();
+
+        Forecast[] forecasts = saveForecasts(customer);
+        saveSupplies(contract);
+
+        String forecastMatchId = forecasts[0].getUniqueId();
+        MatchedSupply bestMatch = findBestMatch(forecastMatchId);
+
+        String supplyMatchId = bestMatch.getAllocationPreferenceMatches().get(0).get(0).getUniqueId();
+        allocate(forecastMatchId, supplyMatchId, 7);
+
+        submitBookingNoticeRequest();
+        int amendCount = submitBookingNoticeAmend();
+        submitBookingNoticeConfirm();
+
+        //when
+        submitBookingNoticeRequest();
+        submitBookingNoticeConfirm();
+        Allocation[] allocations = allocate(forecastMatchId, supplyMatchId, 7);
+
+        //then
+        assertThat(allocations).isNotEmpty();
+        assertThat(allocations[0].getBookedTeu()).isEqualTo((int) ceil(amendCount * TEU_SIZE_P5G0));
+    }
+
+    private void submitBookingNoticeConfirm() {
+        File bookingNoticeConfirmFile = new File(PAYLOAD_DIR + "booking-notice-confirm.json");
+        submitBookingNotice(bookingNoticeConfirmFile);
+    }
+
+    private int submitBookingNoticeAmend() {
+        File bookingNoticeAmendFile = new File(PAYLOAD_DIR + "booking-notice-amend.json");
+        BookingNotice[] bookingNoticeAmends = TestUtil.fromJson(bookingNoticeAmendFile, BookingNotice[].class);
+        BookingNotice bookingNoticeAmend = bookingNoticeAmends[0];
+        int amendCount = bookingNoticeAmend.getContainers().get(0).getCount();
+        submitBookingNotice(bookingNoticeAmendFile);
+        return amendCount;
+    }
+
+    private BookingNotice submitBookingNoticeRequest() {
+        File bookingNoticeRequestFile = new File(PAYLOAD_DIR + "booking-notice-request.json");
+        BookingNotice[] bookingNoticeRequests = TestUtil.fromJson(bookingNoticeRequestFile, BookingNotice[].class);
+        BookingNotice bookingNoticeRequest = bookingNoticeRequests[0];
+        submitBookingNotice(bookingNoticeRequestFile);
+        return bookingNoticeRequest;
     }
 
     private void submitBookingNotice(File bookingNotice) {
