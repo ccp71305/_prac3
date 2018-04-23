@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
@@ -41,6 +42,7 @@ public class Contact {
 
     String preferredLanguage;
 
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     Date lastModifiedDateUtc;
 
     String lastModifiedBy;
