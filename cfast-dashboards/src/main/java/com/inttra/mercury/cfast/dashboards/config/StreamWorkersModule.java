@@ -17,6 +17,7 @@ import com.google.inject.name.Named;
 import com.google.inject.name.Names;
 import com.inttra.mercury.cfast.dashboards.core.IRateLimiterFactory;
 import com.inttra.mercury.cfast.dashboards.core.ItemConvertingConsumer;
+import com.inttra.mercury.cfast.dashboards.core.LeaseManagerDynamoClientStub;
 import com.inttra.mercury.cfast.dashboards.core.RateLimiterFactory;
 import com.inttra.mercury.cfast.dashboards.core.Reactor;
 import com.inttra.mercury.cfast.dashboards.core.RecordProcessorFactory;
@@ -150,7 +151,7 @@ public class StreamWorkersModule extends AbstractModule {
 
         KinesisClientLibConfiguration kinesisClientConfig = createKinesisClientLibConfig(latestStreamArn, tableName, Contract.TABLE_NAME);
 
-        return new Worker(recordProcessorFactory, kinesisClientConfig, streamsAdapterClient, dynamoDbClient,
+        return new Worker(recordProcessorFactory, kinesisClientConfig, streamsAdapterClient, new LeaseManagerDynamoClientStub(),
                 metricsFactory, executorService);
     }
 
@@ -174,7 +175,7 @@ public class StreamWorkersModule extends AbstractModule {
 
         KinesisClientLibConfiguration kinesisClientConfig = createKinesisClientLibConfig(latestStreamArn, tableName, Supply.TABLE_NAME);
 
-        return new Worker(recordProcessorFactory, kinesisClientConfig, streamsAdapterClient, dynamoDbClient,
+        return new Worker(recordProcessorFactory, kinesisClientConfig, streamsAdapterClient, new LeaseManagerDynamoClientStub(),
                 metricsFactory, executorService);
     }
 
@@ -198,7 +199,7 @@ public class StreamWorkersModule extends AbstractModule {
 
         KinesisClientLibConfiguration kinesisClientConfig = createKinesisClientLibConfig(latestStreamArn, tableName, Forecast.TABLE_NAME);
 
-        return new Worker(recordProcessorFactory, kinesisClientConfig, streamsAdapterClient, dynamoDbClient,
+        return new Worker(recordProcessorFactory, kinesisClientConfig, streamsAdapterClient, new LeaseManagerDynamoClientStub(),
                 metricsFactory, executorService);
     }
 
