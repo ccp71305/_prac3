@@ -20,6 +20,8 @@ logging:
       level: INFO
     "com.amazonaws":
       level: INFO
+    "com.inttra.mercury.cfast.dashboards":
+      level: INFO
 
 jerseyClient:
   minThreads: 16
@@ -48,7 +50,7 @@ securityResources:
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 5 minute                      # Default is 1 second.
   reporters:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport

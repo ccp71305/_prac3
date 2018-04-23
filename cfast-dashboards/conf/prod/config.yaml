@@ -45,7 +45,7 @@ securityResources:
   userPrincipalUri: https://api.inttra.com/auth/principal
 
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 1 minute                       # Default is 1 second.
   reporters:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
