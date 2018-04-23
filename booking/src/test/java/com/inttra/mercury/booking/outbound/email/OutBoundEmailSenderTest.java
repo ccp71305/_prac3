@@ -60,7 +60,7 @@ public class OutBoundEmailSenderTest {
     }
 
     @Test
-    public void send() throws Exception {
+    public void testRequestEmail() throws Exception {
         // expected
         String expectedEmailContent = getExpectedEmail();
         SendEmailRequest request = new SendEmailRequest()
@@ -68,7 +68,7 @@ public class OutBoundEmailSenderTest {
             .withDestination(new Destination()
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
-                .withSubject(new Content().withData("Hazmat Booking Request Carrier Booking Number BOOKING NUMBER ANTEST0323A, Inttra Reference Number 107472"))
+                .withSubject(new Content().withData("Subject part (TO BE IMPLEMENT)"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
