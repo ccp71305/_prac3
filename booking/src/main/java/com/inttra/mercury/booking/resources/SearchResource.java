@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.resources;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
@@ -65,7 +66,12 @@ public class SearchResource {
 
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
 
-		SearchResult result = searcher.simpleSearch(actor, req.getFrom(), req.getSize(), Optional.ofNullable(req.getSort()), req.getQuery());
+		SearchResult result = searcher.simpleSearch(actor, 
+				req.getFrom(), 
+				req.getSize(), 
+				Optional.ofNullable(req.getSort()), 
+				req.getQuery(), 
+				Searcher.calcQueryComponents(req.getFilters()));
 		
 		return newSearchResponse(result, req.getFrom());
 	}
@@ -74,10 +80,25 @@ public class SearchResource {
 
 		MetricAggregation aggregations = result.getAggregations();
 		
-		SearchResultSummary summary = new SearchResultSummary(
-				aggregations.getTermsAggregation(Searcher.CARRIER_ID_AND_NAME_FIELD_NAME).getBuckets(),
-				aggregations.getTermsAggregation(Searcher.STATE_FIELD_NAME).getBuckets(),
-				aggregations.getTermsAggregation(Searcher.LAST_MODIFIED_DATE_FIELD_NAME).getBuckets());
+		SearchResultSummary summary = new SearchResultSummary();
+		
+		summary.setState(aggregations.getTermsAggregation(Searcher.STATE_AGGREGATION_NAME)
+				.getBuckets()
+				.stream()
+				.map(x -> new SearchResultSummaryEntry(x))
+				.collect(Collectors.toList()));
+
+		summary.setCarrierId(aggregations.getTermsAggregation(Searcher.CARRIER_ID_AGGREGATION_NAME)
+				.getBuckets()
+				.stream()
+				.map(x -> { String[] parts = x.getKey().split("\\|", 2); return new SearchResultSummaryEntry(x, parts[0], parts[1]); })
+				.collect(Collectors.toList()));
+
+		summary.setLastModifiedDateUtc(aggregations.getTermsAggregation(Searcher.LAST_MODIFIED_DATE_AGGREGATION_NAME)
+				.getBuckets()
+				.stream()
+				.map(x -> new SearchResultSummaryEntry(x, Searcher.calcDateRangeExpression(x.getKey()), x.getKeyAsString()))
+				.collect(Collectors.toList()));
 		
 		List<String> source = result.getSourceAsStringList();
 		

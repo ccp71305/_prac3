@@ -115,6 +115,8 @@ public class IndexedBooking implements Record {
 	private String carrierIdAndName;
 
 	private String carrierScac;
+	
+	private String carrierId;
 
 	public IndexedBooking(Booking booking, ValidationContext context) {
 
@@ -169,6 +171,7 @@ public class IndexedBooking implements Record {
 		carrierIdAndName = String.format("%s|%s", booking.getCarrierId(), booking.getCarrierName()); // 43
 		Party resolvedCarrier = context.getResolvedParties().get(PartyRole.Carrier);
 		carrierScac = resolvedCarrier != null ? resolvedCarrier.getPartyScac() : null; // 44
+		carrierId = booking.getCarrierId(); // 45
 	}
 	
 	@Override

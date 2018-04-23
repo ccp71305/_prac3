@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.resources;
 
 import java.util.List;
 
-import io.searchbox.core.search.aggregation.TermsAggregation.Entry;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,10 +11,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class SearchResultSummary {
 
-	private List<Entry> carrierIdAndName;
+	private List<SearchResultSummaryEntry> carrierId;
 	
-	private List<Entry> state;
+	private List<SearchResultSummaryEntry> state;
 	
-	private List<Entry> lastModifiedDateUtc;
+	private List<SearchResultSummaryEntry> lastModifiedDateUtc;
 
 }
