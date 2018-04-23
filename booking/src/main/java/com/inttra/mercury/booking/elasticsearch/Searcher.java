@@ -78,9 +78,13 @@ public class Searcher {
 
 		List<QueryComponent<?>> must = new ArrayList<QueryComponent<?>>();
 
+		if (searchFilters == null) {
+			return must;
+		}
+
 		if (searchFilters.getState() != null) {
 			must.add(new CompositeQuery(new Bool(
-					null, 
+					null,
 					searchFilters.getState()
 						.stream()
 						.map(y -> new Term<String>("state", y))
@@ -90,13 +94,13 @@ public class Searcher {
 
 		if (searchFilters.getCarrierId() != null) {
 			must.add(new CompositeQuery(new Bool(
-					null, 
+					null,
 					searchFilters.getCarrierId()
 						.stream()
 						.map(y -> new Term<String>("carrierId", y))
 						.collect(Collectors.toList()),
 					null)));
-			
+
 		}
 
 		if (searchFilters.getLastModifiedDateUtc() != null) {
