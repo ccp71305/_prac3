@@ -1,13 +1,29 @@
 package com.inttra.mercury.booking.dynamodb;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
+import lombok.NoArgsConstructor;
 
+import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
-public class OffsetDateTimeTypeConverter implements DynamoDBTypeConverter<String, OffsetDateTime> {
+public class OffsetDateTimeTypeConverter extends StdDeserializer<OffsetDateTime> implements DynamoDBTypeConverter<String, OffsetDateTime> {
+
+    public OffsetDateTimeTypeConverter() {
+        this(OffsetDateTime.class);
+    }
+
+    protected OffsetDateTimeTypeConverter(Class<OffsetDateTime> vc) {
+        super(vc);
+    }
 
     @Override
     public String convert(OffsetDateTime odt) {
@@ -20,9 +36,13 @@ public class OffsetDateTimeTypeConverter implements DynamoDBTypeConverter<String
             return s != null ? OffsetDateTime.parse(s, DateTimeFormatter.ISO_OFFSET_DATE_TIME) : null;
         } catch (Exception e) {
             //For backward compatibility with existing test data.
-            return OffsetDateTime.of(LocalDate.parse(s, DateTimeFormatter.ISO_DATE).atTime(0, 0), ZoneOffset.UTC);
+            return OffsetDateTime.of(LocalDate.parse(s, DateTimeFormatter.ISO_DATE), LocalTime.MIDNIGHT, ZoneOffset.UTC);
         }
     }
 
 
+    @Override
+    public OffsetDateTime deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JsonProcessingException {
+        return (p != null) ? unconvert(p.getText()) : null;
+    }
 }

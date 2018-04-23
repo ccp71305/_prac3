@@ -181,7 +181,7 @@ public class BookingTest {
 		OffsetDateTime lastModifiedDateUtc = booking.calcLastModifiedDateUtc();
     	
     	Assert.assertNotNull(lastModifiedDateUtc);
-    	Assert.assertEquals(lastModifiedDateUtc, contract2.getMessageDate());
+    	Assert.assertEquals(lastModifiedDateUtc, detail2.getAudit().getCreatedDateUtc());
     	
     	String lastModifiedBy = booking.calcLastModifiedBy();
     	

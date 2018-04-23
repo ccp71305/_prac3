@@ -1,12 +1,14 @@
 package com.inttra.mercury.booking.elasticsearch;
 
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.inttra.mercury.booking.dynamodb.OffsetDateTimeTypeConverter;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Party;
@@ -28,11 +30,11 @@ public class IndexedBooking implements Record {
 	
 	private List<String> companyIds;
 	
-	@JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
-	private LocalDateTime createdDateUtc;
+	@JsonDeserialize(using = OffsetDateTimeTypeConverter.class)
+	private OffsetDateTime createdDateUtc;
 	
-	@JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
-	private LocalDateTime lastModifiedDateUtc;
+	@JsonDeserialize(using = OffsetDateTimeTypeConverter.class)
+	private OffsetDateTime lastModifiedDateUtc;
 	
 	private BookingState state;
 	
@@ -126,8 +128,8 @@ public class IndexedBooking implements Record {
 		// refer to numbered data elements defined at 
 		// https://inttra.atlassian.net/wiki/spaces/TRIR/pages/101155090/Booking+Search
 		
-		createdDateUtc = booking.calcCreatedDateUtc() != null ? booking.calcCreatedDateUtc().toLocalDateTime() : null; // 1
-		lastModifiedDateUtc = booking.calcCreatedDateUtc() != null ? booking.calcCreatedDateUtc().toLocalDateTime() : null; // 2
+		createdDateUtc = booking.calcCreatedDateUtc() != null ? booking.calcCreatedDateUtc() : null; // 1
+		lastModifiedDateUtc = booking.calcCreatedDateUtc() != null ? booking.calcCreatedDateUtc() : null; // 2
 		state = booking.calcState(); // 4
 		bookerName = booking.getBookerName(); // 5
 		shipperName = booking.getShipperName(); // 6
