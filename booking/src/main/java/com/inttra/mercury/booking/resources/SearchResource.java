@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.resources;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -67,7 +66,12 @@ public class SearchResource {
 
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
 
-		SearchResult result = searcher.simpleSearch(actor, req.getFrom(), req.getSize(), Optional.ofNullable(req.getSort()), req.getQuery(), new ArrayList());
+		SearchResult result = searcher.simpleSearch(actor, 
+				req.getFrom(), 
+				req.getSize(), 
+				Optional.ofNullable(req.getSort()), 
+				req.getQuery(), 
+				Searcher.calcQueryComponents(req.getFilters()));
 		
 		return newSearchResponse(result, req.getFrom());
 	}

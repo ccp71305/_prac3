@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.resources.SearchFilters;
 import com.inttra.mercury.booking.service.PlatformService;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
@@ -71,6 +72,39 @@ public class Searcher {
 			throw new IllegalArgumentException(bucketName);
 		}
 	}
+	
+	public static final List<QueryComponent<?>> calcQueryComponents(SearchFilters searchFilters) {
+
+		List<QueryComponent<?>> must = new ArrayList<QueryComponent<?>>();
+
+		if (searchFilters.getState() != null) {
+			must.add(new CompositeQuery(new Bool(
+					null, 
+					searchFilters.getState()
+						.stream()
+						.map(y -> new Term<String>("state", y))
+						.collect(Collectors.toList()),
+					null)));
+		}
+
+		if (searchFilters.getCarrierId() != null) {
+			must.add(new CompositeQuery(new Bool(
+					null, 
+					searchFilters.getCarrierId()
+						.stream()
+						.map(y -> new Term<String>("carrierId", y))
+						.collect(Collectors.toList()),
+					null)));
+			
+		}
+
+		if (searchFilters.getLastModifiedDateUtc() != null) {
+			must.add(new Range<String>("lastModifiedDateUtc", searchFilters.getLastModifiedDateUtc(), null));
+		}
+
+		return must;
+	}
+
 	
 	static final DateRangeAggregation newDateRangeAggregation(String field) {
 		DateRangeAggregationRange last15Days = new DateRangeAggregationRange(LAST_15_DAYS_BUCKET_NAME, LAST_15_DAYS_EXPRESSION, null);
@@ -142,7 +176,7 @@ public class Searcher {
 		
 		String request = JsonSupport.toJson(q);
 		
-		logger.debug(request);
+		logger.info(request);
 
 		SearchResult result = jestClient.execute(new Search.Builder(request)
                 .addIndex(ElasticsearchSupport.INDEX_NAME)
