@@ -8,7 +8,8 @@ The following Booking Request was processed by INTTRA on Friday, Apr 20, 2018 at
 
 Provided Via:  INTTRA-Link
 
-Carrier/NVOCC/Booking Agent:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0 
+Carrier/NVOCC/Booking Agent:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
+
 
 PLACE OF RECEIPT
     City:  CITY_gepRaqP
@@ -25,11 +26,21 @@ PLACE OF DELIVERY
     
 
 BOOKER
-    Company:  999999/PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
+    Company:  999999/ UNSTRUCTUREDADDRESS01_YQZls0
     Postal Code:  POSTALCODE_y49
     Country Code:  DE
 
     BOOKER INFORMATION CONTACT
+        Name:  NAME_UxQNu8bP
+        Email Address:  _4KszE _wFYfc8 
+        Phone Number:  _rB4Rz0gNQ _zkbqW 
+        Fax Number:  _rrZ2Gsso9 _RMo5iWo 
+    
+        Name:  NAME_XsT0w
+        Email Address:  _6JUMqR3 _6iHGW 
+        Phone Number:  _mYrjm9 _xj3ycJo 
+        Fax Number:  _FYjwR _e7Y9F9 
+    
 
 MESSAGE CONTACT(S)
     Name:  BOOKING PRIMARY CONTACT NAME AN35
@@ -42,7 +53,8 @@ MESSAGE CONTACT(S)
 --------------------------------------------------
 
 Move Type:  DoorToPort
-Customer Transaction Assembled Date:  2018-03-20 10:45 NVOCC Filing US Customs AMS:  ABC
+Customer Transaction Assembled Date:  2018-03-20 10:45
+NVOCC Filing US Customs AMS:  ABC
 
 CUSTOMER PREFERENCES
    Per Container Release Requested
@@ -51,24 +63,10 @@ CUSTOMER PREFERENCES
 NATURE OF CARGO
    Out of Gauge Cargo
 
-CUSTOMER COMMENTS
-
-  _2VpgLla
-
-  _0ep3PAte0
-
-
---------------------------------------------------
-BOOKING OFFICE
-   UNLOC:  
-   Name:  
-   Country Code:  
-   Subdivision Name:  NETHERLANDS
-
 --------------------------------------------------
 PLACE OF RECEIPT
    UNLOC:  ADSCO
-   Name:  
+   Name:  CITY_gepRaqP
    Country Code:  DE
    Subdivision Name:  SUBDIVISION_SjKtkVfK
 
@@ -78,10 +76,125 @@ PLACE OF RECEIPT
 --------------------------------------------------
 PLACE OF DELIVERY
    UNLOC:  ADSJL
-   Name:  
+   Name:  CITY_gepRaqP
    Country Code:  DE
    Subdivision Name:  SUBDIVISION_SjKtkVfK
 
    LATEST DELIVERY DATE
       
 
+--------------------------------------------------
+3. REFERENCE NUMBERS:
+--------------------------------------------------
+
+Tariff Number:  FreightTariffNumber_12345_req
+   Issue Date:  ISSUEDATE_rZ9RG0LT
+   Expiry Date:  EXPIRYDATE_n6zxn
+
+
+--------------------------------------------------
+CONTRACT PARTY REFERENCE NUMBER(S)
+ContractPartyReferenceNumber_12345_req
+
+BILL OF LADING NUMBER(S)
+BillOfLadingNumber_12345_req
+
+CONSIGNEE'S REFERENCE NUMBER(S)
+ConsigneeReferenceNumber_12345_req
+
+FREIGHT FORWARDER'S REFERENCE NUMBER(S)
+FreightForwarderRefNumber_12345_req
+
+SHIPPER'S REFERENCE NUMBER(S)
+ShipperReferenceNumber_12345_req
+
+PURCHASE ORDER NUMBER(S)
+PurchaseOrderNumber_12345_req
+
+VEHICLE IDENTIFICATION NUMBER(S)
+
+
+--------------------------------------------------
+7. PARTIES:
+--------------------------------------------------
+
+--------------------------------------------------
+CARRIER
+   Company ID (Alias):  PARTYALIAS_U01kp2
+   Company Name:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
+
+   COMPANY ADDRESSUNSTRUCTUREDADDRESS01_GMlKI0
+      UNSTRUCTUREDADDRESS02_qUc0sMoX
+      UNSTRUCTUREDADDRESS03_ELCpA
+      UNSTRUCTUREDADDRESS04_JyC6Y
+      STREET01_lMX0HjIV
+      STREET02_Hy94vP
+      
+    Postal Code:  POSTALCODE_dQ
+    Country Code:  DE
+
+   CARRIER INFORMATION CONTACT
+        Name:  NAME_aJgJohC
+        Email Address:  _0zDXa1BQ4 _5MfAzCy 
+        Phone Number:  _ZQkqz56a _6goVWw8Ps 
+        Fax Number:  _Dy4yK _fe9XCb 
+   
+        Name:  NAME_wKiWVCc
+        Email Address:  _74fs6bw2D _4P1oCu 
+        Phone Number:  _QQL0I _c8bc88y6 
+        Fax Number:  _vZKzHdCk _atvAnkAH 
+   
+
+--------------------------------------------------
+BOOKER
+   Company ID (Alias):  PARTYALIAS_sHoGxh6
+   Company Name:  PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
+
+   COMPANY ADDRESSUNSTRUCTUREDADDRESS01_YQZls0
+      UNSTRUCTUREDADDRESS02_QPuHulckj
+      UNSTRUCTUREDADDRESS03_y0RYk
+      UNSTRUCTUREDADDRESS04_mRtAJGoPj
+      STREET01_pNiJpbn
+      STREET02_BKDIZk
+      
+    Postal Code:  POSTALCODE_y49
+    Country Code:  DE
+
+   BOOKER INFORMATION CONTACT
+        Name:  NAME_UxQNu8bP
+        Email Address:  _4KszE _wFYfc8 
+        Phone Number:  _rB4Rz0gNQ _zkbqW 
+        Fax Number:  _rrZ2Gsso9 _RMo5iWo 
+   
+        Name:  NAME_XsT0w
+        Email Address:  _6JUMqR3 _6iHGW 
+        Phone Number:  _mYrjm9 _xj3ycJo 
+        Fax Number:  _FYjwR _e7Y9F9 
+   
+
+--------------------------------------------------
+SHIPPER
+   Company ID (Alias):  PARTYALIAS_sHoGxh6
+   Company Name:  PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
+
+   COMPANY ADDRESSUNSTRUCTUREDADDRESS01_YQZls0
+      UNSTRUCTUREDADDRESS02_QPuHulckj
+      UNSTRUCTUREDADDRESS03_y0RYk
+      UNSTRUCTUREDADDRESS04_mRtAJGoPj
+      STREET01_pNiJpbn
+      STREET02_BKDIZk
+      
+    Postal Code:  POSTALCODE_y49
+    Country Code:  DE
+
+   SHIPPER INFORMATION CONTACT
+        Name:  NAME_UxQNu8bP
+        Email Address:  _4KszE _wFYfc8 
+        Phone Number:  _rB4Rz0gNQ _zkbqW 
+        Fax Number:  _rrZ2Gsso9 _RMo5iWo 
+   
+        Name:  NAME_XsT0w
+        Email Address:  _6JUMqR3 _6iHGW 
+        Phone Number:  _mYrjm9 _xj3ycJo 
+        Fax Number:  _FYjwR _e7Y9F9 
+   
