@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -50,6 +51,8 @@ public class ValidationPlanFactory {
 
 	private ReferenceValidations confirmPendingReferenceValidations;
 
+	private LegValidations confirmPendingLegValidations;
+
 	@Inject
 	public ValidationPlanFactory(
 			CarrierValidations carrierValidations,
@@ -61,7 +64,8 @@ public class ValidationPlanFactory {
 			OptionalValidations optionalValidations,
 			CarrierRuleDao carrierRuleDao,
 			RequestLegValidations requestLegValidations,
-            ReferenceValidations confirmPendingReferenceValidations) {
+            ReferenceValidations confirmPendingReferenceValidations,
+            LegValidations confirmPendingLegValidations) {
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
 		this.partyValidations = partyValidations;
@@ -72,6 +76,7 @@ public class ValidationPlanFactory {
 		this.carrierRuleDao = carrierRuleDao;
 		this.requestLegValidations = requestLegValidations;
 		this.confirmPendingReferenceValidations = confirmPendingReferenceValidations;
+		this.confirmPendingLegValidations = confirmPendingLegValidations;
 	}
 
     public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -128,6 +133,7 @@ public class ValidationPlanFactory {
         if(BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
             rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);
         }
+        rules.add(confirmPendingLegValidations::checkTransportLeg);
 
         return new ValidationPlan(rules);
     }

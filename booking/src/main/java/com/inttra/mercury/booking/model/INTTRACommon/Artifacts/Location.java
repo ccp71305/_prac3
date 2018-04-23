@@ -80,7 +80,9 @@ public class Location {
 
     public boolean isResolvedLocation(Location location, ValidationContext context) {
         Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
-                .filter(locaAddInfo -> locaAddInfo.getIdentifierValue() != null && locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()))
+                .filter(locaAddInfo -> locaAddInfo.getIdentifierValue() != null &&
+                    locaAddInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()) &&
+                    locaAddInfo.getLocationType().equals(location.getLocationType()))
                 .findFirst();
         // If LocationAdditionalInfo is found but not resolved.
         return (locationAdditionalInfo.isPresent() && locationAdditionalInfo.get().isResolved());
