@@ -6,6 +6,7 @@ import com.google.inject.Injector;
 import com.inttra.mercury.cfast.dashboards.carrier.model.CarrierSummary;
 import com.inttra.mercury.cfast.dashboards.carrier.model.ContractSummary;
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
+import com.inttra.mercury.cfast.dashboards.config.CustomerDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggrKey;
@@ -47,7 +48,7 @@ public class CarrierSummaryServiceTest {
 
     @Before
     public void beforeEach() {
-        Injector injector = Guice.createInjector(new CarrierDashboardStoreModule());
+        Injector injector = Guice.createInjector(new CustomerDashboardStoreModule(), new CarrierDashboardStoreModule());
         injector.injectMembers(this);
     }
 

@@ -27,6 +27,7 @@ import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationEventHandle
 import com.inttra.mercury.cfast.dashboards.core.allocation.TypedEntityConvertingConsumer;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractsToReactorStreamer;
+import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyToReactorStreamer;
 import com.inttra.mercury.cfast.ddbmodel.Contract;
@@ -73,9 +74,10 @@ public class StreamWorkersModule extends AbstractModule {
                           ContractEventHandler contractEventHandler,
                           SupplyEventHandler supplyEventHandler,
                           AllocationEventHandler allocationEventHandler,
+                          ForecastEventHandler forecastEventHandler,
                           MetricRegistry metricRegistry) {
         Reactor reactor = new Reactor(new ArrayBlockingQueue<>(config.getReactorQueueSize()),
-                contractEventHandler, supplyEventHandler, allocationEventHandler);
+                contractEventHandler, supplyEventHandler, allocationEventHandler, forecastEventHandler);
         metricRegistry.gauge(MetricRegistry.name("reactor", "queueSize"), () -> reactor::getQueueSize);
         metricRegistry.gauge(MetricRegistry.name("reactor", "processedEventsCount"), () -> reactor::getProcessedEventsCount);
         return reactor;

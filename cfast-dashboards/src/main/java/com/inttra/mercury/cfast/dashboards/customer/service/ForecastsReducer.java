@@ -13,14 +13,14 @@ public class ForecastsReducer {
     private static final int PRECISION = 0;
 
     public CustomerSummary toSummary(String customerKey, List<ForecastAggregate> forecastAggregates) {
-        int totalFulfilled = forecastAggregates.stream()
-                .mapToInt(ForecastAggregate::getTotalTeuFulfilled).sum();
+        double totalFulfilled = forecastAggregates.stream()
+                .mapToDouble(ForecastAggregate::getTotalTeuFulfilled).sum();
 
-        int totalBooked = forecastAggregates.stream()
-                .mapToInt(ForecastAggregate::getTotalTeuBooked).sum();
+        double totalBooked = forecastAggregates.stream()
+                .mapToDouble(ForecastAggregate::getTotalTeuBooked).sum();
 
-        int totalForecasted = forecastAggregates.stream()
-                .mapToInt(ForecastAggregate::getTotalTeuForecasted).sum();
+        double totalForecasted = forecastAggregates.stream()
+                .mapToDouble(ForecastAggregate::getTotalTeuForecasted).sum();
 
         return CustomerSummary.builder()
                 .customerId(customerKey)
@@ -33,14 +33,14 @@ public class ForecastsReducer {
     }
 
     public CustomerWeeklySummary toWeeklySummary(Integer yearAndWeek, List<ForecastAggregate> weeklyForecasts) {
-        int totalFulfilledWeekly = weeklyForecasts.stream()
-                .mapToInt(ForecastAggregate::getTotalTeuFulfilled).sum();
+        double totalFulfilledWeekly = weeklyForecasts.stream()
+                .mapToDouble(ForecastAggregate::getTotalTeuFulfilled).sum();
 
-        int totalBookedWeekly = weeklyForecasts.stream()
-                .mapToInt(ForecastAggregate::getTotalTeuBooked).sum();
+        double totalBookedWeekly = weeklyForecasts.stream()
+                .mapToDouble(ForecastAggregate::getTotalTeuBooked).sum();
 
-        int totalForecastedWeekly = weeklyForecasts.stream()
-                .mapToInt(ForecastAggregate::getTotalTeuForecasted).sum();
+        double totalForecastedWeekly = weeklyForecasts.stream()
+                .mapToDouble(ForecastAggregate::getTotalTeuForecasted).sum();
 
         return CustomerWeeklySummary.builder()
                 .yearAndWeek(yearAndWeek)

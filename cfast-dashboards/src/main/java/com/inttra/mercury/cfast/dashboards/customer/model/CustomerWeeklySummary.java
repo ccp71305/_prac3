@@ -9,11 +9,11 @@ public class CustomerWeeklySummary {
 
     private Integer yearAndWeek;
 
-    private Integer forecastedTeu;
-    private Integer bookedTeu;
-    private Integer fulfilledTeu;
+    private Double forecastedTeu;
+    private Double bookedTeu;
+    private Double fulfilledTeu;
 
-    private Float fulfilledPercentage;
-    private Float bookedPercentage;
+    private Double fulfilledPercentage;
+    private Double bookedPercentage;
 
 }

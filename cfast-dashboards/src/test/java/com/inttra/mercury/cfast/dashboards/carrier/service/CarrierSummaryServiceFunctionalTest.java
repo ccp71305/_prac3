@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.google.inject.Injector;
 import com.inttra.mercury.cfast.dashboards.carrier.model.CarrierSummary;
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
+import com.inttra.mercury.cfast.dashboards.config.CustomerDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationAddedEvent;
 import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationRemovedEvent;
@@ -51,7 +52,7 @@ public class CarrierSummaryServiceFunctionalTest {
 
     @Before
     public void setUp() {
-        Injector injector = Guice.createInjector(new CarrierDashboardStoreModule());
+        Injector injector = Guice.createInjector(new CustomerDashboardStoreModule(), new CarrierDashboardStoreModule());
         injector.injectMembers(this);
     }
 
@@ -232,6 +233,7 @@ public class CarrierSummaryServiceFunctionalTest {
                 .lastModified(lastModified)
                 .supplyId(supplyId)
                 .allocationId(allocationId)
+                .forecastId("5648")
                 .build();
     }
 

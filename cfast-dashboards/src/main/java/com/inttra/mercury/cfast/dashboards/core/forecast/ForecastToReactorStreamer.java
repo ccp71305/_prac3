@@ -9,30 +9,30 @@ import com.inttra.mercury.cfast.ddbmodel.Forecast;
 @Singleton
 public class ForecastToReactorStreamer implements Subscriber<Forecast> {
     private final Reactor reactor;
-    private final ForecastToLightForecastConverter converter;
+    private final ForecastLightener lightener;
 
     @Inject
-    public ForecastToReactorStreamer(Reactor reactor, ForecastToLightForecastConverter converter) {
+    public ForecastToReactorStreamer(Reactor reactor, ForecastLightener lightener) {
         this.reactor = reactor;
-        this.converter = converter;
+        this.lightener = lightener;
     }
 
     @Override
     public void onAdd(Forecast item) {
-        LightForecast lightForecast = converter.apply(item);
+        LightForecast lightForecast = lightener.apply(item);
         reactor.pushEvent(new ForecastAddedEvent(lightForecast));
     }
 
     @Override
     public void onUpdate(Forecast oldItem, Forecast newItem) {
-        LightForecast oldLightForecast = converter.apply(oldItem);
-        LightForecast newLightForecast = converter.apply(newItem);
+        LightForecast oldLightForecast = lightener.apply(oldItem);
+        LightForecast newLightForecast = lightener.apply(newItem);
         reactor.pushEvent(new ForecastUpdatedEvent(oldLightForecast, newLightForecast));
     }
 
     @Override
     public void onRemove(Forecast removedItem) {
-        LightForecast lightForecast = converter.apply(removedItem);
+        LightForecast lightForecast = lightener.apply(removedItem);
         reactor.pushEvent(new ForecastRemovedEvent(lightForecast));
     }
 }

@@ -24,6 +24,7 @@ public class CfastDashboardsApplicationModule extends AbstractModule {
         bind(MetricRegistry.class).toInstance(environment.metrics());
         bind(ObjectMapper.class).toInstance(environment.getObjectMapper());
         install(new DynamoDbModule(config, environment));
+        install(new CustomerDashboardStoreModule());
         install(new CarrierDashboardStoreModule());
         install(new StreamWorkersModule(environment));
         install(new CloudWatchMetricsModule());

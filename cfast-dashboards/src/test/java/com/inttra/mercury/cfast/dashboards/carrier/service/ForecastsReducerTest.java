@@ -18,8 +18,8 @@ public class ForecastsReducerTest {
     private static final int POD_ID = 1;
     private static final int POL_ID = 2;
 
-    private static final float FULLY_REACHED = 100f;
-    private static final float HALF_REACHED = 50f;
+    private static final double FULLY_REACHED = 100;
+    private static final double HALF_REACHED = 50;
 
     private ForecastsReducer reducer = new ForecastsReducer();
 

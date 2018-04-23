@@ -8,7 +8,6 @@ import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggrKey;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggregate;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
-import com.inttra.mercury.cfast.dashboards.util.NumberUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 
@@ -18,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.cfast.dashboards.util.NumberUtils.divideToPercentage;
 import static java.util.stream.Collectors.toList;
 
 @Singleton
@@ -83,9 +83,9 @@ public class CarrierSummaryService {
                 .suppliedQty(totalSupplied)
                 .allocatedQty(totalAllocated)
                 .bookedQty(totalBooked)
-                .allocatedPercentage(NumberUtils.divideToPercentage(totalAllocated, totalMqc, PRECISION))
-                .suppliedPercentage(NumberUtils.divideToPercentage(totalSupplied, totalMqc, PRECISION))
-                .bookedPercentage(NumberUtils.divideToPercentage(totalBooked, totalMqc, PRECISION))
+                .allocatedPercentage(divideToPercentage(totalAllocated, totalMqc, PRECISION))
+                .suppliedPercentage(divideToPercentage(totalSupplied, totalMqc, PRECISION))
+                .bookedPercentage(divideToPercentage(totalBooked, totalMqc, PRECISION))
                 .build();
     }
 }

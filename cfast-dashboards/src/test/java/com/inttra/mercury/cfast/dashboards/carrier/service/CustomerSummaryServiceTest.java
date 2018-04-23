@@ -16,7 +16,7 @@ import java.util.List;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.singleton;
-import static java.util.Comparator.comparingInt;
+import static java.util.Comparator.comparingDouble;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -49,7 +49,7 @@ public class CustomerSummaryServiceTest {
                 .getTopLoadedCustomerSummaries(201810, 201810, TRADE_LANE, singleton(POL_ID), singleton(POD_ID), LIMIT);
 
         assertThat(topLoadedCustomerSummaries).hasSize(2);
-        assertThat(topLoadedCustomerSummaries).isSortedAccordingTo(comparingInt(CustomerSummary::getForecastedTeu).reversed());
+        assertThat(topLoadedCustomerSummaries).isSortedAccordingTo(comparingDouble(CustomerSummary::getForecastedTeu).reversed());
         assertThat(topLoadedCustomerSummaries.get(0).getCustomerId()).isEqualTo(CUSTOMER_2);
         assertThat(topLoadedCustomerSummaries.get(1).getCustomerId()).isEqualTo(CUSTOMER_1);
     }
@@ -121,7 +121,7 @@ public class CustomerSummaryServiceTest {
                 .getCustomerWeeklySummaries(CUSTOMER_1, 201810, 201830, TRADE_LANE, singleton(POL_ID), singleton(POD_ID));
 
         assertThat(weeklySummaries).hasSize(3);
-        assertThat(weeklySummaries).isSortedAccordingTo(comparingInt(CustomerWeeklySummary::getYearAndWeek));
+        assertThat(weeklySummaries).isSortedAccordingTo(comparingDouble(CustomerWeeklySummary::getYearAndWeek));
     }
 
     private List<ForecastAggregate> forecastAggregatesCollection() {

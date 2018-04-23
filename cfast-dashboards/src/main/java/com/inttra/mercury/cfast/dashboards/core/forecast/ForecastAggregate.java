@@ -10,9 +10,9 @@ public class ForecastAggregate implements HasKey<ForecastAggregateKey> {
 
     private ForecastAggregateKey key;
 
-    private int totalTeuForecasted;
-    private int totalTeuFulfilled;
-    private int totalTeuBooked;
+    private double totalTeuForecasted;
+    private double totalTeuFulfilled;
+    private double totalTeuBooked;
 
     @Override
     public ForecastAggregateKey getKey() {

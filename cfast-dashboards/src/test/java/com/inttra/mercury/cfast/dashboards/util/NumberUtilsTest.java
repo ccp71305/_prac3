@@ -8,45 +8,45 @@ public class NumberUtilsTest {
     @Test
     public void shouldReturnZero_whenDenominatorZero() {
         //when
-        final float quotient = NumberUtils.divideToPercentage(5, 0, 1);
+        final double quotient = NumberUtils.divideToPercentage(5, 0, 1);
 
         //then
-        assertThat(quotient).isEqualTo(0f);
+        assertThat(quotient).isEqualTo(0);
     }
 
     @Test
     public void shouldReturnZero_whenNominatorZero() {
         //when
-        final float quotient = NumberUtils.divideToPercentage(0, 5, 1);
+        final double quotient = NumberUtils.divideToPercentage(0, 5, 1);
 
         //then
-        assertThat(quotient).isEqualTo(0f);
+        assertThat(quotient).isEqualTo(0);
     }
 
     @Test
     public void shouldReturnWholeNumber_whenPrecisionZero() {
         //when
-        final float quotient = NumberUtils.divideToPercentage(12, 5, 0);
+        final double quotient = NumberUtils.divideToPercentage(12, 5, 0);
 
         //then
-        assertThat(quotient).isEqualTo(240f); // means 240%
+        assertThat(quotient).isEqualTo(240); // means 240%
     }
 
     @Test
     public void shouldLimitPrecision_whenPrecisionTwo() {
         //when
-        final float quotient = NumberUtils.divideToPercentage(2, 3, 2);
+        final double quotient = NumberUtils.divideToPercentage(2, 3, 2);
 
         //then
-        assertThat(quotient).isEqualTo(66.67f); // 0.666666...
+        assertThat(quotient).isEqualTo(66.67); // 0.666666...
     }
 
     @Test
     public void shouldK_whenPrecisionTwo() {
         //when
-        final float quotient = NumberUtils.divideToPercentage(2560, 6, 2);
+        final double quotient = NumberUtils.divideToPercentage(2560, 6, 2);
 
         //then
-        assertThat(quotient).isEqualTo(42666.67f); // 426.666666667
+        assertThat(quotient).isEqualTo(42666.67); // 426.666666667
     }
 }

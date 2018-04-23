@@ -27,6 +27,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cfast.dashboards.carrier.model.CarrierSummary;
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.config.CfastDashboardsConfig;
+import com.inttra.mercury.cfast.dashboards.config.CustomerDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.config.DynamoDbModule;
 import com.inttra.mercury.cfast.dashboards.config.StreamWorkersModule;
 import com.inttra.mercury.cfast.dashboards.core.StreamingStarter;
@@ -219,7 +220,8 @@ public class CarrierDashboardFunctionalTest {
             }
         };
 
-        return Guice.createInjector(abstractModule, dynamoDbModule, new CarrierDashboardStoreModule(), new StreamWorkersModule(environmentMock));
+        return Guice.createInjector(abstractModule, dynamoDbModule, new CustomerDashboardStoreModule(),
+                new CarrierDashboardStoreModule(), new StreamWorkersModule(environmentMock));
     }
 
     private void createTable(Class clz) {

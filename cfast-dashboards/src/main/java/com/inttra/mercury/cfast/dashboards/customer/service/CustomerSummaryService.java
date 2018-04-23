@@ -16,6 +16,7 @@ import java.util.Set;
 
 import static java.util.Collections.emptySet;
 import static java.util.Collections.singleton;
+import static java.util.Comparator.comparingDouble;
 import static java.util.Comparator.comparingInt;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
@@ -43,7 +44,7 @@ public class CustomerSummaryService {
 
         return customerForecasts.entrySet().stream()
                 .map(e -> reducer.toSummary(e.getKey(), e.getValue()))
-                .sorted(comparingInt(CustomerSummary::getForecastedTeu).reversed())
+                .sorted(comparingDouble(CustomerSummary::getForecastedTeu).reversed())
                 .limit(limit)
                 .collect(toList());
     }
@@ -58,7 +59,7 @@ public class CustomerSummaryService {
 
         return customerForecasts.entrySet().stream()
                 .map(e -> reducer.toSummary(e.getKey(), e.getValue()))
-                .sorted(comparingInt(CustomerSummary::getForecastedTeu).reversed())
+                .sorted(comparingDouble(CustomerSummary::getForecastedTeu).reversed())
                 .collect(toList());
     }
 
