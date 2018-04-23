@@ -32,7 +32,7 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
 
     public static final String BOOKER_ID_SHIPMENT_ID_INDEX = "bookerId_shipmentId";
 
-    public static final String INTTRA_REFERENCE_NUMBER_INDEX = "inttra_reference_number_index";
+    public static final String INTTRA_REFERENCE_NUMBER_INDEX = "INTTRA_REFERENCE_NUMBER_INDEX";
 
     @DynamoDBIgnore
     private String bookingId;
