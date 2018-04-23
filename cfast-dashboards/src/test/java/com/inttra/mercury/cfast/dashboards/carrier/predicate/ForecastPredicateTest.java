@@ -3,6 +3,7 @@ package com.inttra.mercury.cfast.dashboards.carrier.predicate;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregate;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregateKey;
 import com.inttra.mercury.cfast.dashboards.customer.predicate.ForecastPredicate;
+import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -15,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class ForecastPredicateTest {
 
     private static final int YEAR_WEEK = 201801;
-    private static final String TRADE_LANE = "AS-EU";
+    private static final TradeLane TRADE_LANE = TradeLane.of("AS-EU").orElse(null);
     private static final int PORT_OF_LOAD = 1;
     private static final int PORT_OF_DISCHARGE = 2;
     private static final String CUSTOMER_KEY = "customer1";
@@ -74,7 +75,7 @@ public class ForecastPredicateTest {
                 .key(ForecastAggregateKey.builder()
                         .customerId(CUSTOMER_KEY)
                         .yearAndWeek(YEAR_WEEK)
-                        .tradeLane("AS-AF")
+                        .tradeLane(TradeLane.of("AS-AF").orElse(null))
                         .portOfLoadId(PORT_OF_LOAD)
                         .portOfDischargeId(PORT_OF_DISCHARGE)
                         .build())

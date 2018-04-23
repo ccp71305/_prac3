@@ -1,24 +1,30 @@
 package com.inttra.mercury.cfast.dashboards.util;
 
-import lombok.Builder;
-import lombok.Data;
+import lombok.Value;
 
-@Builder
-@Data
-public class TradeLane {
-    private static final String KEY_SEPARATOR = "-";
-    private static final String TITLE_SEPARATOR = " - ";
-    private static final String INTRA_PREFIX = "Intra-";
+import java.util.Optional;
 
-    private final String key;
-    private final String title;
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
-    public static TradeLane createFrom(Continent origin, Continent destination) {
-        String title = origin == destination ?
-                INTRA_PREFIX + origin.getTitle() : origin.getTitle() + TITLE_SEPARATOR + destination.getTitle();
-        return TradeLane.builder()
-                .key(origin.name() + KEY_SEPARATOR + destination.name())
-                .title(title)
-                .build();
+@Value
+public final class TradeLane {
+    private static final String SEP = "-";
+    public static final String EMPTY_OR_CORRECT = "((AF|AS|EU|OC|NA|SA)" + SEP + "(AF|AS|EU|OC|NA|SA))?";
+
+    private final Continent origin;
+    private final Continent destination;
+
+    public static Optional<TradeLane> of(String tradeLane) {
+        if (isNotBlank(tradeLane) && tradeLane.matches(EMPTY_OR_CORRECT)) {
+            String[] split = tradeLane.split(SEP);
+            TradeLane tradeLaneObj = new TradeLane(Continent.valueOf(split[0]), Continent.valueOf(split[1]));
+            return Optional.of(tradeLaneObj);
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public String toString() {
+        return origin + "-" + destination;
     }
 }

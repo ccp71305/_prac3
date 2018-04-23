@@ -5,6 +5,7 @@ import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregateKey;
 import com.inttra.mercury.cfast.dashboards.customer.model.CustomerSummary;
 import com.inttra.mercury.cfast.dashboards.customer.model.CustomerWeeklySummary;
 import com.inttra.mercury.cfast.dashboards.customer.service.ForecastsReducer;
+import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import org.junit.Test;
 
 import static java.util.Arrays.asList;
@@ -14,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class ForecastsReducerTest {
 
     private static final String CUSTOMER_ID = "123";
-    private static final String TRADE_LANE = "AF-SA";
+    private static final TradeLane TRADE_LANE = TradeLane.of("AF-SA").orElse(null);
     private static final int POD_ID = 1;
     private static final int POL_ID = 2;
 

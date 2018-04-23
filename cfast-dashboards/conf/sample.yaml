@@ -35,6 +35,8 @@ serviceDefinitions:
     clientSecret: UltraSecretKey
   - name: network-participant
     uri: http://mercury-api.local.inttra.com
+  - name: carrier-service
+    uri: http://mercury-api.local.inttra.com
 
 dynamoDBPrefix: [your_id_here]_cfast_
 reactorQueueSize: 10

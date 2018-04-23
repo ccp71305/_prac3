@@ -7,6 +7,7 @@ import com.inttra.mercury.cfast.dashboards.customer.model.CustomerSummary;
 import com.inttra.mercury.cfast.dashboards.customer.model.CustomerWeeklySummary;
 import com.inttra.mercury.cfast.dashboards.customer.service.CustomerSummaryService;
 import com.inttra.mercury.cfast.dashboards.util.YearAndWeek;
+import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotBlank;
 
@@ -24,7 +25,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
-import static com.inttra.mercury.cfast.dashboards.util.Regex.TRADE_LANE_PATTERN;
 import static org.apache.commons.lang3.ObjectUtils.defaultIfNull;
 
 @Path("/customers")
@@ -47,7 +47,8 @@ public class CustomerDashboardResource {
     @Timed
     public List<CustomerSummary> getCustomerSummaries(@QueryParam("yearWeekFrom") Integer yearWeekFrom,
                                                       @QueryParam("yearWeekUntil") Integer yearWeekUntil,
-                                                      @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane,
+                                                      @Pattern(regexp = TradeLane.EMPTY_OR_CORRECT)
+                                                      @QueryParam("tradeLane") String tradeLaneString,
                                                       @QueryParam("portsOfLoad") Set<Integer> portsOfLoad,
                                                       @QueryParam("portsOfDischarge") Set<Integer> portsOfDischarge,
                                                       @QueryParam("limit") @DefaultValue("30") Integer limit,
@@ -56,6 +57,7 @@ public class CustomerDashboardResource {
         int currentYearWeek = new YearAndWeek(LocalDateTime.now(clock)).toInt();
         yearWeekFrom = defaultIfNull(yearWeekFrom, currentYearWeek);
         yearWeekUntil = defaultIfNull(yearWeekUntil, currentYearWeek);
+        TradeLane tradeLane = TradeLane.of(tradeLaneString).orElse(null);
 
         if (customerKeys.isEmpty()) {
             return customerSummaryService
@@ -73,13 +75,15 @@ public class CustomerDashboardResource {
     public List<CustomerWeeklySummary> getCustomerSummaries(@PathParam("customerId") @NotBlank String customerKey,
                                                             @QueryParam("yearWeekFrom") Integer yearWeekFrom,
                                                             @QueryParam("yearWeekUntil") Integer yearWeekUntil,
-                                                            @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane,
+                                                            @Pattern(regexp = TradeLane.EMPTY_OR_CORRECT)
+                                                            @QueryParam("tradeLane") String tradeLaneString,
                                                             @QueryParam("portOfLoad") Set<Integer> portsOfLoad,
                                                             @QueryParam("portOfDischarge") Set<Integer> portsOfDischarge) {
 
         int currentYearWeek = new YearAndWeek(LocalDateTime.now(clock)).toInt();
         yearWeekFrom = defaultIfNull(yearWeekFrom, currentYearWeek);
         yearWeekUntil = defaultIfNull(yearWeekUntil, currentYearWeek);
+        TradeLane tradeLane = TradeLane.of(tradeLaneString).orElse(null);
 
         return customerSummaryService.getCustomerWeeklySummaries(customerKey, yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge);
     }

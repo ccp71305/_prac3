@@ -8,6 +8,7 @@ import com.inttra.mercury.cfast.dashboards.customer.model.CustomerSummary;
 import com.inttra.mercury.cfast.dashboards.customer.model.CustomerWeeklySummary;
 import com.inttra.mercury.cfast.dashboards.customer.predicate.ForecastPredicate;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
+import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -24,9 +25,7 @@ import static java.util.stream.Collectors.toList;
 @Slf4j
 @Singleton
 public class CustomerSummaryService {
-
     private Store<ForecastAggregateKey, ForecastAggregate> forecastStore;
-
     private ForecastsReducer reducer = new ForecastsReducer();
 
     @Inject
@@ -35,7 +34,7 @@ public class CustomerSummaryService {
     }
 
     public List<CustomerSummary> getTopLoadedCustomerSummaries(Integer yearWeekFrom, Integer yearWeekUntil,
-                                                               String tradeLane, Set<Integer> portsOfLoad, Set<Integer> portsOfDischarge,
+                                                               TradeLane tradeLane, Set<Integer> portsOfLoad, Set<Integer> portsOfDischarge,
                                                                Integer limit) {
         List<ForecastAggregate> forecasts = forecastStore
                 .query(new ForecastPredicate(yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge, emptySet()));
@@ -50,7 +49,7 @@ public class CustomerSummaryService {
     }
 
     public List<CustomerSummary> getSpecificCustomerSummaries(Integer yearWeekFrom, Integer yearWeekUntil,
-                                                              String tradeLane, Set<Integer> portsOfLoad, Set<Integer> portsOfDischarge,
+                                                              TradeLane tradeLane, Set<Integer> portsOfLoad, Set<Integer> portsOfDischarge,
                                                               Set<String> customerKeys) {
         List<ForecastAggregate> forecasts = forecastStore
                 .query(new ForecastPredicate(yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge, customerKeys));
@@ -64,7 +63,7 @@ public class CustomerSummaryService {
     }
 
     public List<CustomerWeeklySummary> getCustomerWeeklySummaries(String customerKey, Integer yearWeekFrom, Integer yearWeekUntil,
-                                                                  String tradeLane, Set<Integer> portsOfLoad, Set<Integer> portsOfDischarge) {
+                                                                  TradeLane tradeLane, Set<Integer> portsOfLoad, Set<Integer> portsOfDischarge) {
 
         List<ForecastAggregate> forecasts = forecastStore
                 .query(new ForecastPredicate(yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge, singleton(customerKey)));

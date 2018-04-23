@@ -13,14 +13,15 @@ public class ForecastsReducer {
     private static final int PRECISION = 0;
 
     public CustomerSummary toSummary(String customerKey, List<ForecastAggregate> forecastAggregates) {
-        double totalFulfilled = forecastAggregates.stream()
-                .mapToDouble(ForecastAggregate::getTotalTeuFulfilled).sum();
-
-        double totalBooked = forecastAggregates.stream()
-                .mapToDouble(ForecastAggregate::getTotalTeuBooked).sum();
-
         double totalForecasted = forecastAggregates.stream()
                 .mapToDouble(ForecastAggregate::getTotalTeuForecasted).sum();
+
+        int totalFulfilled = forecastAggregates.stream()
+                .mapToInt(ForecastAggregate::getTotalTeuFulfilled).sum();
+
+        int totalBooked = forecastAggregates.stream()
+                .mapToInt(ForecastAggregate::getTotalTeuBooked).sum();
+
 
         return CustomerSummary.builder()
                 .customerId(customerKey)
@@ -33,14 +34,14 @@ public class ForecastsReducer {
     }
 
     public CustomerWeeklySummary toWeeklySummary(Integer yearAndWeek, List<ForecastAggregate> weeklyForecasts) {
-        double totalFulfilledWeekly = weeklyForecasts.stream()
-                .mapToDouble(ForecastAggregate::getTotalTeuFulfilled).sum();
-
-        double totalBookedWeekly = weeklyForecasts.stream()
-                .mapToDouble(ForecastAggregate::getTotalTeuBooked).sum();
-
         double totalForecastedWeekly = weeklyForecasts.stream()
                 .mapToDouble(ForecastAggregate::getTotalTeuForecasted).sum();
+
+        int totalFulfilledWeekly = weeklyForecasts.stream()
+                .mapToInt(ForecastAggregate::getTotalTeuFulfilled).sum();
+
+        int totalBookedWeekly = weeklyForecasts.stream()
+                .mapToInt(ForecastAggregate::getTotalTeuBooked).sum();
 
         return CustomerWeeklySummary.builder()
                 .yearAndWeek(yearAndWeek)

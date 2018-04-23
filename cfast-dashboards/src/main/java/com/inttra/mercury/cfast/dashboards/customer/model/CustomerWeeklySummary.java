@@ -6,14 +6,12 @@ import lombok.Data;
 @Data
 @Builder
 public class CustomerWeeklySummary {
+    private int yearAndWeek;
 
-    private Integer yearAndWeek;
+    private double forecastedTeu;
+    private int fulfilledTeu;
+    private int bookedTeu;
 
-    private Double forecastedTeu;
-    private Double bookedTeu;
-    private Double fulfilledTeu;
-
-    private Double fulfilledPercentage;
-    private Double bookedPercentage;
-
+    private double fulfilledPercentage;
+    private double bookedPercentage;
 }

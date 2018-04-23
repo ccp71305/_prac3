@@ -7,6 +7,8 @@ import com.inttra.mercury.cfast.dashboards.customer.model.CustomerWeeklySummary;
 import com.inttra.mercury.cfast.dashboards.customer.service.CustomerSummaryService;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import com.inttra.mercury.cfast.dashboards.store.HashMapStore;
+import com.inttra.mercury.cfast.dashboards.util.Continent;
+import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -22,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @RunWith(MockitoJUnitRunner.class)
 public class CustomerSummaryServiceTest {
 
-    private static final String TRADE_LANE = "AF-EU";
+    private static final TradeLane TRADE_LANE = new TradeLane(Continent.AF, Continent.AF);
     private static final int POD_ID = 1;
     private static final int POL_ID = 1;
     private static final int LIMIT = 30;

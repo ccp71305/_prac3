@@ -2,6 +2,7 @@ package com.inttra.mercury.cfast.dashboards.customer.predicate;
 
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregate;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregateKey;
+import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import lombok.AllArgsConstructor;
 
 import java.util.Collection;
@@ -9,14 +10,11 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static org.apache.commons.lang.StringUtils.isBlank;
-
 @AllArgsConstructor
 public class ForecastPredicate implements Predicate<ForecastAggregate> {
-
     private final Integer yearWeekFrom;
     private final Integer yearWeekUntil;
-    private final String tradeLane;
+    private final TradeLane tradeLane;
     private final Set<Integer> portsOfLoad;
     private final Set<Integer> portsOfDischarge;
     private final Set<String> customerKeys;
@@ -34,10 +32,6 @@ public class ForecastPredicate implements Predicate<ForecastAggregate> {
 
     private <T> boolean filterBy(T expected, Function<T, Boolean> condition) {
         return expected == null || condition.apply(expected);
-    }
-
-    private boolean filterBy(String expected, Function<String, Boolean> condition) {
-        return isBlank(expected) || condition.apply(expected);
     }
 
     private boolean filterBy(Collection<?> expected, Function<Collection<?>, Boolean> condition) {

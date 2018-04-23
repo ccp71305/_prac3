@@ -36,6 +36,7 @@ import com.inttra.mercury.cfast.ddbmodel.Forecast;
 import com.inttra.mercury.cfast.ddbmodel.MqcType;
 import com.inttra.mercury.cfast.ddbmodel.Supply;
 import com.inttra.mercury.cfast.networkclients.AuthClient;
+import com.inttra.mercury.cfast.networkclients.continent.CountryToContinentMapper;
 import com.inttra.mercury.cfast.networkclients.participant.NetworkParticipant;
 import com.inttra.mercury.cfast.networkclients.participant.NetworkParticipantServiceClient;
 import io.dropwizard.auth.AuthValueFactoryProvider;
@@ -80,6 +81,9 @@ public class CarrierDashboardFunctionalTest {
     private AuthClient authClientMock;
     @Mock
     private NetworkParticipantServiceClient networkParticipantServiceClientMock;
+    @Mock
+    private CountryToContinentMapper countryToContinentMapperMock;
+
 
     @Rule
     public final ResourceTestRule resource = ResourceTestRule.builder()
@@ -278,6 +282,7 @@ public class CarrierDashboardFunctionalTest {
             @Override
             protected void configure() {
                 bind(NetworkParticipantServiceClient.class).toInstance(networkParticipantServiceClientMock);
+                bind(CountryToContinentMapper.class).toInstance(countryToContinentMapperMock);
                 bind(AuthClient.class).toInstance(authClientMock);
 
                 bind(Environment.class).toInstance(environmentMock);

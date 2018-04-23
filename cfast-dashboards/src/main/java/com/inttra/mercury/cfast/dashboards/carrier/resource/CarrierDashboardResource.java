@@ -15,6 +15,7 @@ import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocation;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
+import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import com.inttra.mercury.cfast.networkclients.participant.CachingCompanyToParticipantResolver;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import lombok.extern.slf4j.Slf4j;
@@ -35,8 +36,6 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
-
-import static com.inttra.mercury.cfast.dashboards.util.Regex.TRADE_LANE_PATTERN;
 
 @Path("/carriers")
 @Slf4j
@@ -71,7 +70,7 @@ public class CarrierDashboardResource {
     @Timed
     public List<CarrierSummary> getCarrierSummaries(@Context SecurityContext securityContext,
                                                     @QueryParam("date") LocalDateParam date,
-                                                    @Pattern(regexp = TRADE_LANE_PATTERN)
+                                                    @Pattern(regexp = TradeLane.EMPTY_OR_CORRECT)
                                                     @QueryParam("tradeLane") String tradeLane,
                                                     @QueryParam("contractStatus") ContractStatus contractStatus) {
         final User user = (User) securityContext.getUserPrincipal();
@@ -88,7 +87,7 @@ public class CarrierDashboardResource {
     public List<ContractSummary> getContractSummaries(@Context SecurityContext securityContext,
                                                       @PathParam("carrierId") int carrierId,
                                                       @QueryParam("date") LocalDateParam date,
-                                                      @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane,
+                                                      @Pattern(regexp = TradeLane.EMPTY_OR_CORRECT) @QueryParam("tradeLane") String tradeLane,
                                                       @QueryParam("contractStatus") ContractStatus contractStatus) {
         final User user = (User) securityContext.getUserPrincipal();
         final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
@@ -105,7 +104,7 @@ public class CarrierDashboardResource {
     public List<LightSupply> getSupplies(@Context SecurityContext securityContext,
                                                          @PathParam("carrierId") int carrierId,
                                                          @PathParam("contractId") String contractId,
-                                                         @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane) {
+                                                         @Pattern(regexp = TradeLane.EMPTY_OR_CORRECT) @QueryParam("tradeLane") String tradeLane) {
         final User user = (User) securityContext.getUserPrincipal();
         final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
 
@@ -126,7 +125,7 @@ public class CarrierDashboardResource {
                                                 @PathParam("carrierId") int carrierId,
                                                 @PathParam("contractId") String contractId,
                                                 @PathParam("supplyId") String supplyId,
-                                                @Pattern(regexp = TRADE_LANE_PATTERN) @QueryParam("tradeLane") String tradeLane) {
+                                                @Pattern(regexp = TradeLane.EMPTY_OR_CORRECT) @QueryParam("tradeLane") String tradeLane) {
         final User user = (User) securityContext.getUserPrincipal();
         final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
 

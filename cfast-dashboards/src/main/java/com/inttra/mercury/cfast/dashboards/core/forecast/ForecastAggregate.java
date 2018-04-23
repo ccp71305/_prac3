@@ -6,13 +6,12 @@ import lombok.Value;
 
 @Value
 @Builder
-public class ForecastAggregate implements HasKey<ForecastAggregateKey> {
+public final class ForecastAggregate implements HasKey<ForecastAggregateKey> {
+    private final ForecastAggregateKey key;
 
-    private ForecastAggregateKey key;
-
-    private double totalTeuForecasted;
-    private double totalTeuFulfilled;
-    private double totalTeuBooked;
+    private final double totalTeuForecasted;
+    private final int totalTeuFulfilled;
+    private final int totalTeuBooked;
 
     @Override
     public ForecastAggregateKey getKey() {

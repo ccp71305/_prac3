@@ -34,6 +34,8 @@ serviceDefinitions:
     clientSecret: ${awsps:/inttra2/qa/cam/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://api-beta.inttra.com
+  - name: carrier-service
+    uri: https://api-beta.inttra.com
 
 dynamoDBPrefix: inttra2_qa_cfast_
 reactorQueueSize: 1000
