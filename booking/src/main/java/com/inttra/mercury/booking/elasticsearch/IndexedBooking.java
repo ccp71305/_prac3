@@ -132,7 +132,7 @@ public class IndexedBooking implements Record {
 		consigneeName = booking.getConsigneeName(); // 8
 		contractPartyName = booking.getContractPartyName(); // 9
 		carrierName = booking.getCarrierName(); // 10
-		inttraReferenceNumber = booking.getBookingId(); // 11
+		inttraReferenceNumber = booking.getInttraReferenceNumber(); // 11
 		carrierReferenceNumber = booking.getCarrierReferenceNumber(); // 12 
 		contractNumber = booking.calcContractNumber(); // 13
 		shipperReferenceNumbers = booking.calcShipperReferenceNumbers(); // 14
