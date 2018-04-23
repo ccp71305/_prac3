@@ -67,7 +67,7 @@ public class BookingService {
     }
 
     /**
-     * Generate a new unique booking ID.
+     * Generate a new booking ID as a 32 character hex string without dashes.
      */
     public String calcBookingId() {
         return UUID.randomUUID().toString().replaceAll("\\-", "");

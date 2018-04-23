@@ -45,9 +45,7 @@ public class BookingLocator {
         if (details.size() > 0) {
             return new Booking(details);
         }
-        else{
-            return null;
-        }
+        return null;
     }
 
     public List<Booking> findByBookerIdAndShipmentId(String submitterId, String shipmentId) {

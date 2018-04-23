@@ -4,42 +4,46 @@ import java.time.Instant;
 import java.util.Random;
 
 /**
- * @author Prabhdeep Gill
+ * @author Prabhdeep Gill, Xin Wang
+ * Id Generator class is used to generate a unique Id comprising 19 digits. It is generated
+ * based on combination of date Time in millisec which is number of millisec since Jan 1 2018.
+ * A counter value between 0 and 1000 which recycles after hitting max (1000). A random number between
+ * 0 and 255 is picked to represent ECS task id (this would be replaced with integer value from data store
+ * which would map to each active instance in ECS).
+ * Each of the above three section is converted to bit value and shift operators are used to assign a bit wise value
+ * which is exactly 52 bits long, at the end this value is converted to decimal which comes out to be 17 decimal digits
+ *
+ * Explanation:
+ *  11111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx - 8 bits shifted 44 , taken 8/52 - max 8 bits from ECS Task ID
+    111111111001000100110010000101110010100010xxxxxxxxxx - 34 bits shifted 10, taken 42/52 - 34 bits from epoch time since Jan 1 2018
+    1111111110010001001100100001011100101000101010101010 - 10 bits shifted 0,  taken 52/52  - Counter value between 1 and 1000
+    convert to long from binary, 2^52 = 16 decimal digits, last digit (17th) is calculated as check digit based on previous 16 digits
  */
 @Singleton
 public class IdGenerator {
     private final int COUNTER_UPPERBOUND = 1000;
     private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private long counter;
-    private long rand;
-    //private long lastTimestamp;
 
     public synchronized String getUniqueId() {
         long currentTimestamp = Instant.now().toEpochMilli();
 
         if (counter < COUNTER_UPPERBOUND) {
             counter++;
-
-/*            while (counter == COUNTER_UPPERBOUND - 1 &&  lastTimestamp == currentTimestamp) {
-                currentTimestamp = Instant.now().toEpochMilli();
-            }*/
         } else {
             counter = 0L;
         }
-        long bits = getEcsTaskDefinitionId()<< 54
-            |(currentTimestamp - EPOCH_SEED) << 14
-            |counter << 4;
-
-        //lastTimestamp = Instant.now().toEpochMilli();
-        //System.out.println(calculateCheckDigit(bits).toString());
-        return calculateCheckDigit(bits).toString();
+        long bits = getEcsTaskDefinitionId() << 44
+            |(currentTimestamp - EPOCH_SEED) << 10
+            |counter;
+        return String.format("%017d", Long.parseLong(calculateCheckDigit(bits).toString()));
     }
 
     // get ECS instance specific Id from data Store {max value 255}
     private long getEcsTaskDefinitionId() {
         // To do - store unique number per task id, for now random
         Random random = new Random();
-        return random.nextInt(255) + 1;
+        return (random.nextInt(255) + 1);
     }
 
     // write code for check digit using DAMM method

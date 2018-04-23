@@ -129,8 +129,7 @@ public class BookingRequestContract implements Contract {
 
     @Valid
     @JsonProperty
-    private List<Location> transactionLocations
-            = new ArrayList<Location>();
+    private List<Location> transactionLocations = new ArrayList<Location>();
 
     @Valid
     @JsonProperty
