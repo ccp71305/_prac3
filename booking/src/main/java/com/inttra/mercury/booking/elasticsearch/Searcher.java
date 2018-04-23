@@ -9,16 +9,14 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.resources.SearchFilters;
-import com.inttra.mercury.booking.service.PlatformService;
-import com.inttra.mercury.util.CollectionSupport;
-
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.resources.SearchFilters;
+import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 
 import io.searchbox.client.JestClient;
