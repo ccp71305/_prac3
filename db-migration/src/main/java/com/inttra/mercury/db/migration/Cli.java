@@ -24,10 +24,13 @@ public class Cli {
 
     private static final String ENV_OPT = "env";
     private static final String PROJECTS_OPT = "projects";
+    private static final String LOCAL = "local";
+
 
     private Options options = new Options()
             .addOption(Option.builder().longOpt(ENV_OPT).hasArg().desc("Environment").required().build())
-            .addOption(Option.builder().longOpt(PROJECTS_OPT).hasArg().desc("Projects to migrate: (all|network|service1,service2...)").required().build());
+            .addOption(Option.builder().longOpt(PROJECTS_OPT).hasArg().desc("Projects to migrate: (all|network|service1,service2...)").required().build())
+            .addOption(Option.builder().longOpt(LOCAL).hasArg().desc("Allows to run env scripts in local/custom databases via local property file").build());
 
     public MigrationOptions parseCliArguments(String[] args) throws ParseException {
         CommandLineParser parser = new DefaultParser();
@@ -36,10 +39,11 @@ public class Cli {
 
         String projectsArg = commandLine.getOptionValue(PROJECTS_OPT);
         String env = commandLine.getOptionValue(ENV_OPT);
+        String local = commandLine.getOptionValue(LOCAL);
 
         Set<String> projectsToMigrate = getProjectNames(projectsArg);
 
-        return new MigrationOptions(env, projectsToMigrate);
+        return new MigrationOptions(env, local, projectsToMigrate);
     }
 
     private Set<String> getProjectNames(String projectsArg) throws ParseException {

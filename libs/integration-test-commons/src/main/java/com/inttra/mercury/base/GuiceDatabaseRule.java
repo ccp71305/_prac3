@@ -77,7 +77,7 @@ public class GuiceDatabaseRule extends ExternalResource {
         String password = dataSourceFactory.getPassword();
         ConnectionSettings connectionSettings = new ConnectionSettings(url, user, password, false);
 
-        migrationRunner.migrate(connectionSettings, new MigrationOptions("test", new HashSet<>(services)));
+        migrationRunner.migrate(connectionSettings, new MigrationOptions("test", null, new HashSet<>(services)));
 
         final DataSource dataSource = dataSourceFactory.build(new MetricRegistry(), "test");
         Collection<Module> allModules = new ArrayList<Module>();
