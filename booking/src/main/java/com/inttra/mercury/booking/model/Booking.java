@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -154,22 +155,22 @@ public class Booking {
 		return CollectionSupport.firstOrNull(details, BookingDetail::getChannel);
 	}
 
-	public Date calcCreatedDateUtc() {
-		return CollectionSupport.firstOrNull(details.stream().map(BookingDetail::getPayload).collect(Collectors.toList()), Contract::getCreationDate);
-	}
-
-	public Date calcLastModifiedDateUtc() {
-		return CollectionSupport.lastOrNull(details.stream().map(BookingDetail::getPayload).collect(Collectors.toList()), Contract::getMessageDate);
+	public OffsetDateTime calcCreatedDateUtc() {
+		return CollectionSupport.firstOrNull(details, BookingDetail::getAudit).getCreatedDateUtc();
 	}
 
 	public String calcLastModifiedBy() {
 		Audit a = CollectionSupport.lastOrNull(details, BookingDetail::getAudit);
 		if (a != null) {
-			return a.getLastModifiedBy();
+			return a.getCreatedBy();
 		}
 		else {
 			return null;
 		}
+	}
+
+	public OffsetDateTime calcLastModifiedDateUtc() {
+		return CollectionSupport.lastOrNull(details, BookingDetail::getAudit).getCreatedDateUtc();
 	}
 
 	public List<TransportLeg> calcTransportLegs() {

@@ -4,7 +4,15 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.util.FlexibleLocalDateTimeDeserializer;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,16 +23,25 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Audit {
+    private String createdById;
+
+    private String createdByType;
+
     private String createdBy;
 
-    @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    protected LocalDate createdDateUtc;
+    private String createdByChannel;
 
-    protected String lastModifiedBy;
+    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    private OffsetDateTime createdDateUtc;
 
-    @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    protected LocalDate lastModifiedDateUtc;
+    private String lastModifiedBy;
+
+    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    private OffsetDateTime lastModifiedDateUtc;
+
+
 }

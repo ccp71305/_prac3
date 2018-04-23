@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.elasticsearch;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -212,15 +214,17 @@ public class SearcherTest extends AbstractIntegrationTest {
 	
 	private Booking genRandomBooking(String bookingId, InttraPrincipal actor, Set<Party> parties, String parentBookingId, List<String> childBookingIds) {
 
-		LocalDateTime now = LocalDateTime.now();
-		
+		OffsetDateTime nowOffset = OffsetDateTime.now();
+
+		LocalDateTime now = nowOffset.toLocalDateTime();
+
 		Booking booking = Mockito.mock(Booking.class);
 		
-		Mockito.when(booking.getExpiresOn()).thenReturn(java.util.Date.from(now.plusDays(400).toInstant(ZoneOffset.UTC)));
+		Mockito.when(booking.getExpiresOn()).thenReturn(java.util.Date.from(nowOffset.plusDays(400).toInstant()));
 		Mockito.when(booking.calcAllParties()).thenReturn(parties);
 
-		Mockito.when(booking.calcCreatedDateUtc()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(-5, 5))));
-		Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(7, 15))));
+		Mockito.when(booking.calcCreatedDateUtc()).thenReturn(nowOffset.plusDays(TestSupport.genRandomInt(-5, 5)));
+		Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(nowOffset.plusDays(TestSupport.genRandomInt(7, 15)));
 		Mockito.when(booking.calcState()).thenReturn(BookingState.CONFIRM);
 
 		Mockito.when(booking.getBookerName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Booker).findFirst().map(Party::getPartyName).orElse(null));
@@ -495,7 +499,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 					Mockito.when(booking.getCarrierId()).thenReturn(carrierId);
 					Mockito.when(booking.getCarrierName()).thenReturn(carrierName);
 					Mockito.when(booking.calcState()).thenReturn(state);
-					Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(new Date(lastModifiedDateUtc));
+					Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(OffsetDateTime.of(lastModifiedDateUtc, ZoneOffset.UTC));
 					Mockito.when(booking.getShipperName()).thenReturn(shipperName);
 					ValidationContext validationContext = Mockito.mock(ValidationContext.class);
 					indexer.index(booking, validationContext);

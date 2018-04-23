@@ -1,7 +1,10 @@
 package com.inttra.mercury.booking.dynamodb;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
+
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
 public class OffsetDateTimeTypeConverter implements DynamoDBTypeConverter<String, OffsetDateTime> {
@@ -13,7 +16,12 @@ public class OffsetDateTimeTypeConverter implements DynamoDBTypeConverter<String
 
     @Override
     public OffsetDateTime unconvert(String s) {
-        return s != null ? OffsetDateTime.parse(s, DateTimeFormatter.ISO_DATE_TIME) : null;
+        try {
+            return s != null ? OffsetDateTime.parse(s, DateTimeFormatter.ISO_OFFSET_DATE_TIME) : null;
+        } catch (Exception e) {
+            //For backward compatibility with existing test data.
+            return OffsetDateTime.of(LocalDate.parse(s, DateTimeFormatter.ISO_DATE).atTime(0, 0), ZoneOffset.UTC);
+        }
     }
 
 

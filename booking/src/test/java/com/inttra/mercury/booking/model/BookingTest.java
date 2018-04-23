@@ -2,6 +2,8 @@ package com.inttra.mercury.booking.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
 
@@ -135,8 +137,8 @@ public class BookingTest {
     	Mockito.when(contract0.getCreationDate()).thenReturn(new Date(LocalDateTime.parse("2017-12-25T01:23:45")));
     	Mockito.when(contract0.getMessageDate()).thenReturn(new Date(LocalDateTime.parse("2017-12-25T04:56:00")));
     	Audit audit0 = Mockito.mock(Audit.class);
-    	Mockito.when(audit0.getCreatedDateUtc()).thenReturn(LocalDate.parse("2017-12-25"));
-    	Mockito.when(audit0.getLastModifiedDateUtc()).thenReturn(LocalDate.parse("2017-12-25"));
+    	Mockito.when(audit0.getCreatedDateUtc()).thenReturn(OffsetDateTime.of(LocalDateTime.parse("2017-12-25T01:23:45"), ZoneOffset.UTC));
+    	Mockito.when(audit0.getLastModifiedDateUtc()).thenReturn(OffsetDateTime.of(LocalDateTime.parse("2017-12-25T01:23:45"), ZoneOffset.UTC));
     	Mockito.when(audit0.getCreatedBy()).thenReturn("arglebargle");
     	Mockito.when(audit0.getLastModifiedBy()).thenReturn("arglebargle");
     	BookingDetail detail0 = Mockito.mock(BookingDetail.class);
@@ -147,8 +149,8 @@ public class BookingTest {
     	Mockito.when(contract1.getCreationDate()).thenReturn(new Date(LocalDateTime.parse("2017-12-28T01:23:45")));
     	Mockito.when(contract1.getMessageDate()).thenReturn(new Date(LocalDateTime.parse("2017-12-28T04:56:00")));
     	Audit audit1 = Mockito.mock(Audit.class);
-    	Mockito.when(audit1.getCreatedDateUtc()).thenReturn(LocalDate.parse("2017-12-28"));
-    	Mockito.when(audit1.getLastModifiedDateUtc()).thenReturn(LocalDate.parse("2017-12-28"));
+    	Mockito.when(audit1.getCreatedDateUtc()).thenReturn(OffsetDateTime.of(LocalDateTime.parse("2017-12-28T01:23:45"), ZoneOffset.UTC));
+    	Mockito.when(audit1.getLastModifiedDateUtc()).thenReturn(OffsetDateTime.of(LocalDateTime.parse("2017-12-28T01:23:45"), ZoneOffset.UTC));
     	Mockito.when(audit1.getCreatedBy()).thenReturn("charlie");
     	Mockito.when(audit1.getLastModifiedBy()).thenReturn("charlie");
     	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
@@ -159,8 +161,8 @@ public class BookingTest {
     	Mockito.when(contract2.getCreationDate()).thenReturn(new Date(LocalDateTime.parse("2018-01-02T01:23:45")));
     	Mockito.when(contract2.getMessageDate()).thenReturn(new Date(LocalDateTime.parse("2018-01-02T04:56:00")));
     	Audit audit2 = Mockito.mock(Audit.class);
-    	Mockito.when(audit2.getCreatedDateUtc()).thenReturn(LocalDate.parse("2018-01-02"));
-    	Mockito.when(audit2.getLastModifiedDateUtc()).thenReturn(LocalDate.parse("2018-01-02"));
+    	Mockito.when(audit2.getCreatedDateUtc()).thenReturn(OffsetDateTime.of(LocalDateTime.parse("2017-12-28T01:23:45"), ZoneOffset.UTC));
+    	Mockito.when(audit2.getLastModifiedDateUtc()).thenReturn(OffsetDateTime.of(LocalDateTime.parse("2017-12-28T01:23:45"), ZoneOffset.UTC));
     	Mockito.when(audit2.getCreatedBy()).thenReturn("manucher");
     	Mockito.when(audit2.getLastModifiedBy()).thenReturn("manucher");
     	BookingDetail detail2 = Mockito.mock(BookingDetail.class);
@@ -171,12 +173,12 @@ public class BookingTest {
     	
     	Booking booking = new Booking(details);
     			
-    	Date createdDateUtc = booking.calcCreatedDateUtc();
+    	OffsetDateTime createdDateUtc = booking.calcCreatedDateUtc();
     	
     	Assert.assertNotNull(createdDateUtc);
-    	Assert.assertEquals(createdDateUtc, contract0.getCreationDate());
-    	
-    	Date lastModifiedDateUtc = booking.calcLastModifiedDateUtc();
+    	Assert.assertEquals(createdDateUtc, detail0.getAudit().getCreatedDateUtc());
+
+		OffsetDateTime lastModifiedDateUtc = booking.calcLastModifiedDateUtc();
     	
     	Assert.assertNotNull(lastModifiedDateUtc);
     	Assert.assertEquals(lastModifiedDateUtc, contract2.getMessageDate());
