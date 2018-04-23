@@ -60,7 +60,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
                 BookingService.calcExpiresOn(now));
         bookingDetailDao.save(detail0);
 
-        List<BookingDetail> bds0 = bookingDetailDao.findByBookingId(inttraReference);
+        List<BookingDetail> bds0 = bookingDetailDao.findByInttraReferenceNumber(inttraReference);
 
         Assert.assertNotNull(bds0);
         Assert.assertEquals(bds0.size(), 1);
@@ -161,7 +161,8 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         List<BookingDetail> all = new ArrayList<>();
         for (String bookingId : bookingIds) {
-            List<BookingDetail> details = genRequestConfirm(bookingId, "", bookerId, shipmentId, carrierId, carrierReferenceNumber);
+            String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+            List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber);
             details.forEach(detail -> bookingDetailDao.save(detail));
             all.addAll(details);
         }
@@ -219,7 +220,8 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         List<BookingDetail> all = new ArrayList<BookingDetail>();
         for (String bookingId : bookingIds) {
-            List<BookingDetail> details = genRequestConfirm(bookingId, "", bookerId, shipmentId, carrierId, carrierReferenceNumber);
+            String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+            List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber);
             details.forEach(detail -> bookingDetailDao.save(detail));
             all.addAll(details);
         }
@@ -247,7 +249,8 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         List<BookingDetail> all = new ArrayList<>();
         for (String bookingId : bookingIds) {
-            List<BookingDetail> details = genRequestConfirm(bookingId, "", bookerId, shipmentId, carrierId, carrierReferenceNumber);
+            String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+            List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber);
             details.forEach(detail -> bookingDetailDao.save(detail));
             all.addAll(details);
         }
