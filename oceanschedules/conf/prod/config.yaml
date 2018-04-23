@@ -209,7 +209,7 @@ serviceDiscovery:
       baseUri: /Odyssey/seam/resource/rest
       path: /schedules
       queryParams:
-        pin: 2EDDFBBE?-1AD0-11E8-ACCF?-0ED5F89F718B
+        pin: 2EDDFBBE-1AD0-11E8-ACCF-0ED5F89F718B
       headers:
       payload:
       authorizationRequired: false
