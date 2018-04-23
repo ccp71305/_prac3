@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.supply.service;
 
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -29,6 +30,9 @@ public class SupplyServiceTest {
 
     @Mock
     private SupplyDao supplyDao;
+
+    @Mock
+    private ContractService contractService;
 
     @Mock
     private SupplyExternalDataCollector collector;
@@ -60,7 +64,7 @@ public class SupplyServiceTest {
                 new SupplyFactory(auditServiceMock),
                 supplyEnricher,
                 contractTrackerService,
-                auditServiceMock);
+                contractService, auditServiceMock);
     }
 
     @Test

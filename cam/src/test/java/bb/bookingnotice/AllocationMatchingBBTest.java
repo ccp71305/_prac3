@@ -88,6 +88,46 @@ public class AllocationMatchingBBTest {
         assertThat(theContract[0].getBookings().get(0).getFFReferenceNumber()).isEqualTo(bookingNoticeRequest.getFreightForwarderReference());
     }
 
+    @Test
+    public void shouldDeleteAllocationBookingWithContractUpdate() {
+        //given
+        Customer customer = saveConsignorCustomer();
+        Contract contract = saveContract();
+
+        Forecast[] forecasts = saveForecasts(customer);
+        Supply[] supplies = saveSupplies(contract);
+
+        assertThat(forecasts).hasSize(1);
+        assertThat(supplies).hasSize(1);
+
+        final String forecastMatchId = forecasts[0].getUniqueId();
+        MatchedSupply bestMatch = findBestMatch(forecastMatchId);
+
+        assertThat(bestMatch.getAllocationPreferenceMatches()).hasSize(1);
+        assertThat(bestMatch.getAllocationPreferenceMatches().get(0)).hasSize(1);
+        final String supplyMatchId = bestMatch.getAllocationPreferenceMatches().get(0).get(0).getUniqueId();
+
+        assertThat(supplyMatchId).isNotNull();
+
+        Allocation[] allocations = allocate(forecastMatchId, supplyMatchId, 7);
+        assertThat(allocations).hasSize(1);
+
+        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-request.json"));
+        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-confirm.json"));
+
+        //when
+        Contract[] contracts = getContracts();
+        assertThat(contracts).hasSize(1);
+        assertThat(contracts[0].getBookings()).hasSize(1);
+        // remove allocation
+        Allocation[] unAllocate = allocate(forecastMatchId, supplyMatchId, 0);
+        assertThat(unAllocate).isEmpty();
+
+        Contract[] contractsCleanedUp = getContracts();
+        assertThat(contractsCleanedUp).hasSize(1);
+        assertThat(contractsCleanedUp[0].getBookings()).hasSize(0);
+    }
+
     private void submitBookingNotice(File bookingNotice) {
         RestAssured.given()
                 .contentType("application/json")

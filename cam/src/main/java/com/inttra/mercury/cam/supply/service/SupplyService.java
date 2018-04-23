@@ -3,6 +3,8 @@ package com.inttra.mercury.cam.supply.service;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.allocation.service.AllocationService;
+import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -30,6 +32,7 @@ public class SupplyService {
     private final SupplyExternalDataValidator supplyExternalDataValidator;
     private final SupplyFactory supplyFactory;
     private final ContractTrackerService contractTrackerService;
+    private final ContractService contractService;
     private final Enricher<Supply> supplyOutboundEnricher;
     private final AuditService auditService;
 
@@ -41,7 +44,7 @@ public class SupplyService {
                          SupplyFactory supplyFactory,
                          SupplyOutboundEnricher supplyOutboundEnricher,
                          ContractTrackerService contractTrackerService,
-                         AuditService auditService) {
+                         ContractService contractService, AuditService auditService) {
 
         this.supplyDao = supplyDao;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
@@ -50,6 +53,7 @@ public class SupplyService {
         this.supplyFactory = supplyFactory;
         this.supplyOutboundEnricher = supplyOutboundEnricher;
         this.contractTrackerService = contractTrackerService;
+        this.contractService = contractService;
         this.auditService = auditService;
     }
 
@@ -120,8 +124,18 @@ public class SupplyService {
         if (supply.getTeuAllocated() > 0) {
             throw new CannotDeleteSupplyException("Cannot delete supply that has been allocated");
         }
+        removeBookingsFromContract(supply);
         supplyDao.delete(supplyId);
         contractTrackerService.deleteBySupplyId(supply.getUniqueId());
+    }
+
+    private void removeBookingsFromContract(Supply supply) {
+        if (supply.getBookings() != null) {
+            supply.getBookings().forEach(booking -> {
+                booking.setBookedTeu(AllocationService.TERMINATING_INDICATOR);
+                contractService.updateContracts(supply.getDetails().getContractId(), booking);
+            });
+        }
     }
 
     private void validateQuantity(Supply changedSupply, Supply supply) {

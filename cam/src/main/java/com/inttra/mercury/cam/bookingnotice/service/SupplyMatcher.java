@@ -10,6 +10,7 @@ import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import com.inttra.mercury.cam.supply.service.SupplyService;
@@ -17,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -62,7 +64,6 @@ public class SupplyMatcher {
         return Optional.empty();
     }
 
-
     Optional<Supply> findSupply(Integer inttraCompanyId, BookingNotice bookingNotice) {
         String portOfLoadUNLoc = bookingNotice.getFirstMainCarriage().getPortOfLoadUNLoc();
         String portOfDischargeUNLoc = bookingNotice.getLastMainCarriage().getPortOfDischargeUNLoc();
@@ -87,7 +88,8 @@ public class SupplyMatcher {
         );
 
         List<Supply> weekSupplies = supplyService.find(inttraCompanyId, yearAndWeek);
-        List<Supply> supplies = filterSupplies(weekSupplies, carrierParticipantId, contractNumber, availableServices.keySet(), portOfLoadLocationId);
+        List<Supply> supplies = filterSupplies(weekSupplies, carrierParticipantId, bookingNotice.getFreightForwarderReference(),
+                contractNumber, availableServices.keySet(), portOfLoadLocationId);
 
         log.info("Count of supplies for match  -> FFRef : {} -> {}", supplies.size(), bookingNotice.getFreightForwarderReference());
 
@@ -110,7 +112,8 @@ public class SupplyMatcher {
         return reference.getValue();
     }
 
-    private List<Supply> filterSupplies(List<Supply> supplies, Integer bookingCarrierId, String contractNumber, Set<Integer> serviceIds, int portOfLoadId) {
+    private List<Supply> filterSupplies(List<Supply> supplies, Integer bookingCarrierId, String fFReferenceNumber,
+                                        String contractNumber, Set<Integer> serviceIds, int portOfLoadId) {
         return supplies.stream().filter(supply -> {
             SupplyDetails details = supply.getDetails();
             Integer supplyServiceId = details.getServiceId();
@@ -123,8 +126,15 @@ public class SupplyMatcher {
 
             return serviceIds.contains(supplyServiceId) &&
                     bookingCarrierId.equals(supplyCarrierId) &&
-                    contractNumber.equals(details.getContractNumber());
+                    contractNumber.equals(details.getContractNumber()) &&
+                    !supplyContainsBooking(supply, fFReferenceNumber);
         }).collect(toList());
+    }
+
+    private boolean supplyContainsBooking(Supply supply, String fFReferenceNumber) {
+        final List<SupplyBooking> bookings = supply.getBookings();
+        return bookings != null && bookings.stream()
+                .anyMatch(booking -> Objects.equals(booking.getFFReferenceNumber(), fFReferenceNumber));
     }
 
     private int getPortOfDischargeLocationId(String portOfDischargeUNLoc) {

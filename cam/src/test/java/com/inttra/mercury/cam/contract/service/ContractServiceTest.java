@@ -274,7 +274,6 @@ public class ContractServiceTest {
         // given
         final Contract contract = createTestContract();
         given(contractDao.findOne(contract.getUniqueId())).willReturn(Optional.empty());
-        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
 
         // when / then
         assertThatThrownBy(() -> contractService.updateContract(contract, user))
