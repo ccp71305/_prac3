@@ -49,8 +49,8 @@ public class LegValidations {
     List<ValidationError> validationErrorList = new ArrayList<>();
     Arrays.asList(transportLeg.getStartLocation(), transportLeg.getEndLocation()).stream()
         .filter(Objects::nonNull).collect(Collectors.toList())
-        .forEach(
-            location -> {Optional<LocationAdditionalInfo> locationAdditionalInfo = getSpecificLocationAdditionalInfo(location, locationAdditionalInfoList);
+        .forEach(location -> {
+            Optional<LocationAdditionalInfo> locationAdditionalInfo = getSpecificLocationAdditionalInfo(location, locationAdditionalInfoList);
               if (acceptedLocationTypeList.contains(location.getLocationType())) {
                 if (!isLocationValid(locationAdditionalInfo)) {
                   if (LocationIdentifierType.UNLOC.equals(location.getIdentifierType())) {
