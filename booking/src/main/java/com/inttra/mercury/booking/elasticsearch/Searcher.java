@@ -176,7 +176,7 @@ public class Searcher {
 		
 		String request = JsonSupport.toJson(q);
 		
-		logger.info(request);
+		logger.debug(request);
 
 		SearchResult result = jestClient.execute(new Search.Builder(request)
                 .addIndex(ElasticsearchSupport.INDEX_NAME)
