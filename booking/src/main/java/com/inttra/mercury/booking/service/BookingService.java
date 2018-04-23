@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.inbound.cancel.SimpleCancelMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
@@ -268,6 +269,28 @@ public class BookingService {
             BookingResult bookingResult = update(contract, context, to.get(), channel);
             initiateOutbound(contract,context,bookingResult);
             return bookingResult;
+        }
+    }
+
+    public BookingResult cancelByInttraReference(InttraPrincipal actor, SimpleCancelMessage simpleCancelMessage, Channel channel) {
+        final Booking booking = bookingLocator.getBooking(simpleCancelMessage.getInttraReferenceNumber());
+        BookingState state = booking.calcState();
+
+        if (state == BookingState.CANCEL
+                || state == BookingState.DECLINE
+                || state == BookingState.REPLACE) {
+            return ignore(BookingState.CANCEL, booking);
+        } else {
+            ValidationContext context = validationService.validate(actor, simpleCancelMessage, booking, channel);
+
+            Optional<BookingState> to =
+                    BookingState.calcTransition(state, PartyRole.Carrier_CounterParty, BookingState.CANCEL);
+
+            /*//Convert Request Contract to CancelContract
+            BookingResult bookingResult = update(contract, context, to.get(), channel);
+            initiateOutbound(contract,context,bookingResult);
+            return bookingResult;*/
+            return null;
         }
     }
 

@@ -4,27 +4,27 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.inbound.cancel.SimpleCancelMessage;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.*;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
+import io.searchbox.core.Validate;
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import lombok.extern.slf4j.Slf4j;
+
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
@@ -56,6 +56,11 @@ public class ValidationService {
     this.partyValidations = partyValidations;
   }
 
+  public ValidationContext validate(InttraPrincipal actor, SimpleCancelMessage simpleCancelMessage, Booking booking, Channel channel) {
+
+    //Convert  previous booking into cancel payload
+    return validate(actor,requestToCancelPojo(simpleCancelMessage,booking),channel);
+  }
 
   public ValidationContext validate(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel) {
     log.debug("Validating the booking CancelMessage contract from companyId {}", actor.getCompanyId());
@@ -175,4 +180,16 @@ public class ValidationService {
     return context;
   }
 
+  private CancelMessage requestToCancelPojo(SimpleCancelMessage simpleCancelMessage, Booking booking)
+  {
+    BookingDetail detail = booking.getDetails().stream().findFirst().get();
+    CancelMessage  cancelMessage = new CancelMessage();
+    cancelMessage.setBookingState(BookingState.CANCEL.name());
+    cancelMessage.setMessageDate(simpleCancelMessage.getMessageDate());
+    cancelMessage.setCreationDate(booking.calcCreatedDateUtc());
+    cancelMessage.setInttraReference(simpleCancelMessage.getInttraReferenceNumber());
+    cancelMessage.setGeneralComments(simpleCancelMessage.getComments());
+    cancelMessage.setParties(detail.getPayload().getTransactionParties());
+    return  cancelMessage;
+  }
 }

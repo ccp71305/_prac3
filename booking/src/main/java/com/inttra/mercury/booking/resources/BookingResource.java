@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.booking.inbound.cancel.SimpleCancelMessage;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
@@ -158,6 +159,19 @@ public class BookingResource {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         return bookingService.cancel(actor, contract, calcDefaultChannel(actor));
+    }
+
+    @Timed
+    @POST
+    @Path("{inttraReferenceId}/cancelByInttraReference")
+    @ApiOperation(value = "Cancel a submitted booking")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+    public BookingResult cancelByInttraReference(@Context SecurityContext sc,
+                                                 @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
+                                                 SimpleCancelMessage simpleCancelMessage) {
+        simpleCancelMessage.setInttraReferenceNumber(inttraReference);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return bookingService.cancelByInttraReference(actor, simpleCancelMessage, calcDefaultChannel(actor));
     }
 
     @Timed

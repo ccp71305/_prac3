@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
+import org.apache.commons.lang.StringUtils;
 
 /** Logic for deriving booking records from inputs. */
 @Singleton
@@ -134,6 +135,20 @@ public class BookingLocator {
             } else {
                 return null;
             }
+        }
+    }
+
+    public Booking getBooking(String inttraReference) {
+        Booking booking = findByBookingId(inttraReference);
+        if (booking != null) {
+            return booking;
+        } else {
+            // UR-3: INTTRA Ref provided must reference a single booking assigned to the carrier.
+            throw new AuthorizationException(
+                    CODE_206084,
+                    messages.resolveMessage(
+                            CODE_206084,
+                            MessageSupport.newELContext("inttraReference", inttraReference)));
         }
     }
 }
