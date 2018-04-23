@@ -4,21 +4,20 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
-import com.inttra.mercury.booking.inbound.cancel.SimpleCancelMessage;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.*;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
-import io.searchbox.core.Validate;
 import lombok.extern.slf4j.Slf4j;
+import org.joda.time.DateTime;
 
 import java.util.HashSet;
 import java.util.List;
@@ -54,12 +53,6 @@ public class ValidationService {
     this.bookingAuthorizer = bookingAuthorizer;
     this.validationPlanFactory = validationPlanFactory;
     this.partyValidations = partyValidations;
-  }
-
-  public ValidationContext validate(InttraPrincipal actor, SimpleCancelMessage simpleCancelMessage, Booking booking, Channel channel) {
-
-    //Convert  previous booking into cancel payload
-    return validate(actor,requestToCancelPojo(simpleCancelMessage,booking),channel);
   }
 
   public ValidationContext validate(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel) {
@@ -180,15 +173,15 @@ public class ValidationService {
     return context;
   }
 
-  private CancelMessage requestToCancelPojo(SimpleCancelMessage simpleCancelMessage, Booking booking)
+  public CancelMessage requestToCancelPojo(CancelMessage cancelMessage, Booking booking)
   {
     BookingDetail detail = booking.getDetails().stream().findFirst().get();
-    CancelMessage  cancelMessage = new CancelMessage();
+
     cancelMessage.setBookingState(BookingState.CANCEL.name());
-    cancelMessage.setMessageDate(simpleCancelMessage.getMessageDate());
-    cancelMessage.setCreationDate(booking.calcCreatedDateUtc());
-    cancelMessage.setInttraReference(simpleCancelMessage.getInttraReferenceNumber());
-    cancelMessage.setGeneralComments(simpleCancelMessage.getComments());
+    cancelMessage.setMessageDate(new Date(DateTime.now().toString(), DateFormat.CCYYMMDDHHMMSS));
+    cancelMessage.setCreationDate(new Date(DateTime.now().toString(), DateFormat.CCYYMMDDHHMMSS));
+    cancelMessage.setInttraReference(cancelMessage.getInttraReference());
+    cancelMessage.setGeneralComments(cancelMessage.getGeneralComments());
     cancelMessage.setParties(detail.getPayload().getTransactionParties());
     return  cancelMessage;
   }
