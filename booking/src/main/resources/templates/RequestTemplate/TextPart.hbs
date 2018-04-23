@@ -147,65 +147,72 @@ PLACE OF DELIVERY
 3. REFERENCE NUMBERS:
 --------------------------------------------------
 
-{{#if FreightTariffNumber }}Tariff Number:  {{ FreightTariffNumber.referenceValue }}
-{{#if FreightTariffNumber.issueDate }}   Issue Date:  {{ FreightTariffNumber.issueDate }}
+{{#if FreightTariffNumber }}{{#each FreightTariffNumber }}Tariff Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
 {{/if ~}}
-{{#if FreightTariffNumber.expiryDate }}   Expiry Date:  {{ FreightTariffNumber.expiryDate }}
-{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if }}{{/each ~}}
 {{/if ~}}
 
-{{~#if ContractNumber }}Contract Number:  {{ ContractNumber.referenceValue }}
-{{#if ContractNumber.issueDate }}   Issue Date:  {{ ContractNumber.issueDate }}
+{{~#if ContractNumber }}{{#each ContractNumber }}Contract Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
 {{/if ~}}
-{{#if ContractNumber.expiryDate }}   Expiry Date:  {{ ContractNumber.expiryDate }}
-{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each ~}}
 {{/if ~}}
 
 {{~#if Contract.inttraReference }}INTTRA Reference Number:  {{ Contract.inttraReference }}
 {{/if ~}}
 
-{{~#if OutboundBookingAgentRefNumber.referenceValue }}Agent's Reference Number:  {{ OutboundBookingAgentRefNumber.referenceValue }}
-{{#if OutboundBookingAgentRefNumber.issueDate }}   Issue Date:  {{ OutboundBookingAgentRefNumber.issueDate }}
+{{~#if OutboundBookingAgentRefNumber }}{{#each OutboundBookingAgentRefNumber }}Agent's Reference Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
 {{/if ~}}
-{{#if OutboundBookingAgentRefNumber.expiryDate }}   Expiry Date:  {{ OutboundBookingAgentRefNumber.expiryDate }}
-{{/if ~}}
-{{/if ~}}
-
-{{~#if BookingNumber.referenceValue }}Carrier Booking Number:  {{ BookingNumber.referenceValue }}
-{{#if BookingNumber.issueDate }}   Issue Date:  {{ BookingNumber.issueDate }}
-{{/if ~}}
-{{#if BookingNumber.expiryDate }}   Expiry Date:  {{ BookingNumber.expiryDate }}
-{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each ~}}
 {{/if ~}}
 
-{{~#if ExportLicenseNumber.referenceValue }}Export License Number:  {{ ExportLicenseNumber.referenceValue }}
-{{#if ExportLicenseNumber.issueDate }}   Issue Date:  {{ ExportLicenseNumber.issueDate }}
+{{~#if BookingNumber }}{{#each BookingNumber }}Carrier Booking Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
 {{/if ~}}
-{{#if ExportLicenseNumber.expiryDate }}   Expiry Date:  {{ ExportLicenseNumber.expiryDate }}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each ~}}
 {{/if ~}}
+
+{{~#if ExportLicenseNumber }}{{#each ExportLicenseNumber }}Export License Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each ~}}
 {{/if }}
 
 --------------------------------------------------{{!-- TODO : why multiple value ?? --}}
-CONTRACT PARTY REFERENCE NUMBER(S)
-{{ ContractPartyReferenceNumber.referenceValue }}
+{{#if ContractPartyReferenceNumber }}CONTRACT PARTY REFERENCE NUMBER(S)
+{{#each ContractPartyReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
-BILL OF LADING NUMBER(S)
-{{ BillOfLadingNumber.referenceValue }}
+{{#if BillOfLadingNumber }}BILL OF LADING NUMBER(S)
+{{#each BillOfLadingNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
-CONSIGNEE'S REFERENCE NUMBER(S)
-{{ ConsigneeReferenceNumber.referenceValue }}
+{{#if ConsigneeReferenceNumber }}CONSIGNEE'S REFERENCE NUMBER(S)
+{{#each ConsigneeReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
-FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-{{ FreightForwarderRefNumber.referenceValue }}
+{{#if FreightForwarderRefNumber }}FREIGHT FORWARDER'S REFERENCE NUMBER(S)
+{{#each FreightForwarderRefNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
-SHIPPER'S REFERENCE NUMBER(S)
-{{ ShipperReferenceNumber.referenceValue }}
+{{#if ShipperReferenceNumber }}SHIPPER'S REFERENCE NUMBER(S)
+{{#each ShipperReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
-PURCHASE ORDER NUMBER(S)
-{{ PurchaseOrderNumber.referenceValue }}
+{{#if PurchaseOrderNumber }}PURCHASE ORDER NUMBER(S)
+{{#each PurchaseOrderNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
-VEHICLE IDENTIFICATION NUMBER(S)
-{{ VehicleIdentificationNumber.referenceValue }}
+{{#if VehicleIdentificationNumber }}VEHICLE IDENTIFICATION NUMBER(S)
+{{#each VehicleIdentificationNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
 --------------------------------------------------
 7. PARTIES:
