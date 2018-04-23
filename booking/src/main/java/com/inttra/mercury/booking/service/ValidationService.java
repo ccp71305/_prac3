@@ -173,7 +173,7 @@ public class ValidationService {
     return context;
   }
 
-  public CancelMessage requestToCancelPojo(CancelMessage cancelMessage, Booking booking)
+  public CancelMessage requestToCancel(CancelMessage cancelMessage, Booking booking)
   {
     BookingDetail detail = booking.getDetails().stream().findFirst().get();
 

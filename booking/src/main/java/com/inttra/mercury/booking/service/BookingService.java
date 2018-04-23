@@ -272,7 +272,7 @@ public class BookingService {
 
     public BookingResult cancelByInttraReference(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel) {
        final Booking booking = bookingLocator.getBooking(cancelMessage.getInttraReference());
-       return  cancel(actor,validationService.requestToCancelPojo(cancelMessage,booking),channel);
+       return  cancel(actor,validationService.requestToCancel(cancelMessage,booking),channel);
     }
 
     public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
