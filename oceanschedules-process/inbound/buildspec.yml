@@ -1,0 +1,13 @@
+version: 0.2
+
+phases:
+  build:
+    commands:
+      ${INIT}
+      - . oceanschedules-process/inbound/build-package.sh
+      ${POST}
+ 
+artifacts:
+  files:
+    - /app/*.gz
+  discard-paths: yes
