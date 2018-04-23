@@ -56,12 +56,12 @@ BOOKER
     Country Code:  {{Booker.address.country.countryCodeValue}}
 
     BOOKER INFORMATION CONTACT
-    {{~#each Booker.contacts }}
+{{~#each Booker.contacts }}
         Name:  {{name}}
         Email Address:  {{join emails ", " }}
         Phone Number:  {{join phones ", " }}
         Fax Number:  {{join faxes ", " }}
-    {{/each}}
+{{/each}}
 {{~/if }}
 
 MESSAGE CONTACT(S){{!-- TODO : where is this from ?? --}}
@@ -237,18 +237,18 @@ VEHICLE IDENTIFICATION NUMBER(S)
       {{/if ~}}
 
 {{~#if address.postalCode }}
-    Postal Code:  {{ address.postalCode }}{{/if ~}}
+      Postal Code:  {{ address.postalCode }}{{/if ~}}
 
 {{~#if  address.country.countryCodeValue }}
-    Country Code:  {{ address.country.countryCodeValue }}{{/if }}
+      Country Code:  {{ address.country.countryCodeValue }}{{/if }}
 
    {{upper partyRole}} INFORMATION CONTACT
-   {{~#each contacts }}
+{{~#each contacts }}
         Name:  {{name}}
-        Email Address:  {{#each emails}}{{this}} {{/each}}{{!-- TODO : multple emails ?? --}}
-        Phone Number:  {{#each phones}}{{this}} {{/each}}{{!-- TODO : format phone and what if multiple ?? --}}
-        Fax Number:  {{#each faxes}}{{this}} {{/each}}
-   {{/each}}
+        Email Address:  {{join emails ", " }}
+        Phone Number:  {{join phones ", " }}
+        Fax Number:  {{join faxes ", " }}
+{{/each}}
 {{else ~}}
 Not Provided
 {{/each }}

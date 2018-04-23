@@ -40,7 +40,7 @@ BOOKER
         Email Address:  _6JUMqR3, _6iHGW
         Phone Number:  _mYrjm9, _xj3ycJo
         Fax Number:  _FYjwR, _e7Y9F9
-    
+
 
 MESSAGE CONTACT(S)
     Name:  BOOKING PRIMARY CONTACT NAME AN35
@@ -131,20 +131,20 @@ CARRIER
       STREET01_lMX0HjIV
       STREET02_Hy94vP
       
-    Postal Code:  POSTALCODE_dQ
-    Country Code:  DE
+      Postal Code:  POSTALCODE_dQ
+      Country Code:  DE
 
    CARRIER INFORMATION CONTACT
         Name:  NAME_aJgJohC
-        Email Address:  _0zDXa1BQ4 _5MfAzCy 
-        Phone Number:  _ZQkqz56a _6goVWw8Ps 
-        Fax Number:  _Dy4yK _fe9XCb 
-   
+        Email Address:  _0zDXa1BQ4, _5MfAzCy
+        Phone Number:  _ZQkqz56a, _6goVWw8Ps
+        Fax Number:  _Dy4yK, _fe9XCb
+
         Name:  NAME_wKiWVCc
-        Email Address:  _74fs6bw2D _4P1oCu 
-        Phone Number:  _QQL0I _c8bc88y6 
-        Fax Number:  _vZKzHdCk _atvAnkAH 
-   
+        Email Address:  _74fs6bw2D, _4P1oCu
+        Phone Number:  _QQL0I, _c8bc88y6
+        Fax Number:  _vZKzHdCk, _atvAnkAH
+
 
 --------------------------------------------------
 BOOKER
@@ -159,20 +159,20 @@ BOOKER
       STREET01_pNiJpbn
       STREET02_BKDIZk
       
-    Postal Code:  POSTALCODE_y49
-    Country Code:  DE
+      Postal Code:  POSTALCODE_y49
+      Country Code:  DE
 
    BOOKER INFORMATION CONTACT
         Name:  NAME_UxQNu8bP
-        Email Address:  _4KszE _wFYfc8 
-        Phone Number:  _rB4Rz0gNQ _zkbqW 
-        Fax Number:  _rrZ2Gsso9 _RMo5iWo 
-   
+        Email Address:  _4KszE, _wFYfc8
+        Phone Number:  _rB4Rz0gNQ, _zkbqW
+        Fax Number:  _rrZ2Gsso9, _RMo5iWo
+
         Name:  NAME_XsT0w
-        Email Address:  _6JUMqR3 _6iHGW 
-        Phone Number:  _mYrjm9 _xj3ycJo 
-        Fax Number:  _FYjwR _e7Y9F9 
-   
+        Email Address:  _6JUMqR3, _6iHGW
+        Phone Number:  _mYrjm9, _xj3ycJo
+        Fax Number:  _FYjwR, _e7Y9F9
+
 
 --------------------------------------------------
 SHIPPER
@@ -187,20 +187,20 @@ SHIPPER
       STREET01_pNiJpbn
       STREET02_BKDIZk
       
-    Postal Code:  POSTALCODE_y49
-    Country Code:  DE
+      Postal Code:  POSTALCODE_y49
+      Country Code:  DE
 
    SHIPPER INFORMATION CONTACT
         Name:  NAME_UxQNu8bP
-        Email Address:  _4KszE _wFYfc8 
-        Phone Number:  _rB4Rz0gNQ _zkbqW 
-        Fax Number:  _rrZ2Gsso9 _RMo5iWo 
-   
+        Email Address:  _4KszE, _wFYfc8
+        Phone Number:  _rB4Rz0gNQ, _zkbqW
+        Fax Number:  _rrZ2Gsso9, _RMo5iWo
+
         Name:  NAME_XsT0w
-        Email Address:  _6JUMqR3 _6iHGW 
-        Phone Number:  _mYrjm9 _xj3ycJo 
-        Fax Number:  _FYjwR _e7Y9F9 
-   
+        Email Address:  _6JUMqR3, _6iHGW
+        Phone Number:  _mYrjm9, _xj3ycJo
+        Fax Number:  _FYjwR, _e7Y9F9
+
 
 
 INTTRA, INC. TERMS AND CONDITIONS
