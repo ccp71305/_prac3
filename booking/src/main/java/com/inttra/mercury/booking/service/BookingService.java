@@ -107,7 +107,7 @@ public class BookingService {
     		throw new IllegalArgumentException("Must specify channel when adding booking detail");
     	}
 
-        BookingDetail detail = new BookingDetail(bookingId, contract, expiresOn, inttraReferenceNumber);
+        BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, contract, expiresOn);
 
         detail.setAudit(a);
         detail.setState(to);

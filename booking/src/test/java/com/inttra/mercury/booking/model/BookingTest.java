@@ -191,22 +191,22 @@ public class BookingTest {
 
     private Booking newBookingWithLegs(Leg reqLeg, Leg confLeg, Leg amendLeg) {
 
-
-    	String bookingId = TestSupport.genRandomString("BOOKING_");
+		String bookingId = TestSupport.genRandomString("BOOKING_");
+    	String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef");
     	java.util.Date expiresOn = new java.util.Date();
     	
     	BookingRequestContract req = new BookingRequestContract();
     	req.setBookingState(BookingRequestStateType.BookingRequest);
     	req.addTransportLeg(reqLeg);
     	
-    	BookingDetail detail0 = new BookingDetail(bookingId, req, expiresOn);
+    	BookingDetail detail0 = new BookingDetail(bookingId, inttraReferenceNumber, req, expiresOn);
     	detail0.setState(BookingState.REQUEST);
 
     	ConfirmPendingMessage conf = new ConfirmPendingMessage();
     	conf.setBookingState(BookingState.CONFIRM);
     	conf.addTransportLeg(confLeg);
     			
-    	BookingDetail detail1 = new BookingDetail(bookingId, conf, expiresOn);
+    	BookingDetail detail1 = new BookingDetail(bookingId, inttraReferenceNumber, conf, expiresOn);
     	detail1.setState(BookingState.CONFIRM);
 
     	Booking booking;
@@ -219,7 +219,7 @@ public class BookingTest {
         		amend.addTransportLeg(amendLeg);
         	}
         			
-        	BookingDetail detail2 = new BookingDetail(bookingId, amend, expiresOn);
+        	BookingDetail detail2 = new BookingDetail(bookingId, inttraReferenceNumber, amend, expiresOn);
         	detail2.setState(BookingState.AMEND);
         	
         	booking = new Booking(CollectionSupport.list(detail0, detail1, detail2));

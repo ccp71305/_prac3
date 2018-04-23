@@ -20,7 +20,7 @@ public class BookingLocatorTest {
     @Test
     public void testGetBookingWithInttraReference() throws Exception {
 
-        String inttraReference = TestSupport.genRandomString("BOOKING_");
+        String inttraReference = TestSupport.genRandomString("INTTRARef_");
 
         BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
         Mockito.when(input.getInttraReference()).thenReturn(inttraReference);
@@ -49,7 +49,7 @@ public class BookingLocatorTest {
     )
     public void testGetBookingWithInttraReferenceNotFound() throws Exception {
 
-        String inttraReference = TestSupport.genRandomString("BOOKING_");
+        String inttraReference = TestSupport.genRandomString("INTTRARef_");
 
         BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
         Mockito.when(bookingDetailDao.findByBookingId(Mockito.eq(inttraReference))).thenReturn(CollectionSupport.list());

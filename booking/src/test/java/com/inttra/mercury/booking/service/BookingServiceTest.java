@@ -578,7 +578,7 @@ public class BookingServiceTest {
         String bookerId = TestSupport.genRandomString("SHIPPER_");
         Integer requestorId = TestSupport.getRandomNumber();
         Date expiresOn = BookingService.calcExpiresOn(now);
-        String inttraReferenceNumber = TestSupport.genRandomString("INTTRAREF_");
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
 
         // XXX not correct -- the input needs to track to the proposed state
 
@@ -620,7 +620,7 @@ public class BookingServiceTest {
 
 
 
-        BookingDetail detail = new BookingDetail(bookingId, input, expiresOn, inttraReferenceNumber);
+        BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, input, expiresOn);
         detail.setState(currentState);
         detail.setChannel(Channel.WEB);
         Booking booking = new Booking(detail);

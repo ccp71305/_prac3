@@ -108,11 +108,11 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     @DynamoDBIndexHashKey(globalSecondaryIndexName = INTTRA_REFERENCE_NUMBER_INDEX)
     private String inttraReferenceNumber;
 
-    public BookingDetail(String bookingId, Contract payload, Date expiresOn, String inttraReferenceNumber) {
-        this.bookingId = bookingId;
+    public BookingDetail(String bookingId, String inttraReferenceNumber, Contract payload, Date expiresOn) {
         this.payload = payload;
         this.sequenceNumber = String.format("m_%d_%s", System.currentTimeMillis(), payload.getBookingStateValue());
         this.expiresOn = expiresOn;
+        this.bookingId = bookingId;
         this.inttraReferenceNumber = inttraReferenceNumber;
     }
 
