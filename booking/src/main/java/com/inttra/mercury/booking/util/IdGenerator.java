@@ -5,7 +5,7 @@ import java.util.Random;
 
 /**
  * @author Prabhdeep Gill, Xin Wang
- * Id Generator class is used to generate a unique Id comprising 19 digits. It is generated
+ * Id Generator class is used to generate a unique Id comprising 17 digits. It is generated
  * based on combination of date Time in millisec which is number of millisec since Jan 1 2018.
  * A counter value between 0 and 1000 which recycles after hitting max (1000). A random number between
  * 0 and 255 is picked to represent ECS task id (this would be replaced with integer value from data store
