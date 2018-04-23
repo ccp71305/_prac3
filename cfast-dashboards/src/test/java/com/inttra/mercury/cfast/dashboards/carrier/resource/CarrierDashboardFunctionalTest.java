@@ -27,6 +27,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cfast.dashboards.carrier.model.CarrierSummary;
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.config.CfastDashboardsConfig;
+import com.inttra.mercury.cfast.dashboards.config.CustomerDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.config.DynamoDbModule;
 import com.inttra.mercury.cfast.dashboards.config.StreamWorkersModule;
 import com.inttra.mercury.cfast.dashboards.core.StreamingStarter;
@@ -35,6 +36,7 @@ import com.inttra.mercury.cfast.ddbmodel.Forecast;
 import com.inttra.mercury.cfast.ddbmodel.MqcType;
 import com.inttra.mercury.cfast.ddbmodel.Supply;
 import com.inttra.mercury.cfast.networkclients.AuthClient;
+import com.inttra.mercury.cfast.networkclients.continent.CountryToContinentMapper;
 import com.inttra.mercury.cfast.networkclients.participant.NetworkParticipant;
 import com.inttra.mercury.cfast.networkclients.participant.NetworkParticipantServiceClient;
 import io.dropwizard.auth.AuthValueFactoryProvider;
@@ -55,6 +57,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 import static com.inttra.mercury.cfast.dashboards.carrier.resource.TestUtil.executeRequest;
@@ -78,6 +81,9 @@ public class CarrierDashboardFunctionalTest {
     private AuthClient authClientMock;
     @Mock
     private NetworkParticipantServiceClient networkParticipantServiceClientMock;
+    @Mock
+    private CountryToContinentMapper countryToContinentMapperMock;
+
 
     @Rule
     public final ResourceTestRule resource = ResourceTestRule.builder()
@@ -112,7 +118,8 @@ public class CarrierDashboardFunctionalTest {
         streamingStarter.start();
 
         //then: table scan should be complete if this condition was met
-        await().timeout(10, TimeUnit.SECONDS).until(() -> assertSummariesHasQuantity(1));
+        await().timeout(20, TimeUnit.SECONDS).until(() -> assertSummaries(list ->
+                assertThat(list).hasSize(1)));
 
         //when
         await().timeout(10, TimeUnit.SECONDS).until(() -> isStreamEnabled(Contract.TABLE_NAME));
@@ -120,7 +127,77 @@ public class CarrierDashboardFunctionalTest {
         mapper.save(contract2);
 
         //then
-        await().timeout(60, TimeUnit.SECONDS).until(() -> assertSummariesHasQuantity(2));
+        await().timeout(60, TimeUnit.SECONDS).until(() -> assertSummaries(list ->
+                assertThat(list).hasSize(2)));
+    }
+
+    @Test
+    public void shouldReceiveStreamsOfAddition() {
+        //given
+        Contract contract1 = createContract(100);
+
+        //when
+        streamingStarter.start();
+
+        await().timeout(10, TimeUnit.SECONDS).until(() -> assertSummaries(list ->
+                assertThat(list).hasSize(0)));
+
+        mapper.save(contract1);
+
+        //then: table scan should be complete if this condition was met
+        await().timeout(60, TimeUnit.SECONDS).until(() -> assertSummaries(list ->
+                assertThat(list).hasSize(1)));
+    }
+
+    @Test
+    public void shouldReceiveStreamsOfUpdate() {
+        //given
+        Contract contract1 = createContract(100);
+
+        //when
+        mapper.save(contract1);
+        streamingStarter.start();
+
+        //then: table scan should be complete if this condition was met
+        await().timeout(10, TimeUnit.SECONDS).until(() -> assertSummaries(list -> {
+            assertThat(list).hasSize(1);
+            assertThat(list.get(0).getTotalMqc()).isEqualTo(10);
+        }));
+
+        //when
+        contract1.setContractLevelMqcs(100);
+        contract1.setVersion(2);
+        mapper.save(contract1);
+        Contract load = mapper.load(contract1);
+        assertThat(load.getContractLevelMqcs()).isEqualTo(100);
+        assertThat(load.getVersion()).isEqualTo(2);
+
+        //then
+        await().timeout(60, TimeUnit.SECONDS).until(() -> assertSummaries(list -> {
+            assertThat(list).hasSize(1);
+            assertThat(list.get(0).getTotalMqc()).isEqualTo(100);
+        }));
+    }
+
+    @Test
+    public void shouldReceiveStreamsOfDeletion() {
+        //given
+        Contract contract1 = createContract(100);
+
+        //when
+        streamingStarter.start();
+        mapper.save(contract1);
+
+        //then: table scan should be complete if this condition was met
+        await().timeout(10, TimeUnit.SECONDS).until(() -> assertSummaries(list ->
+                assertThat(list).hasSize(1)));
+
+        //when
+        mapper.delete(contract1);
+
+        //then
+        await().timeout(60, TimeUnit.SECONDS).until(() -> assertSummaries(list ->
+                assertThat(list).isEmpty()));
     }
 
     private Boolean isStreamEnabled(String tableName) {
@@ -134,7 +211,7 @@ public class CarrierDashboardFunctionalTest {
                         .getStreamDescription().getStreamStatus().equals(StreamStatus.ENABLED.toString()));
     }
 
-    private void assertSummariesHasQuantity(int quantity) {
+    private void assertSummaries(Consumer<List<CarrierSummary>> assertingConsumer) {
         HttpResponse response = executeRequest(() -> resource.target("/carriers")
                 .queryParam("tradeLane", "AF-AS").request()
                 .header("Authorization", "Bearer TOKEN")
@@ -142,8 +219,7 @@ public class CarrierDashboardFunctionalTest {
 
         List<CarrierSummary> actual = fromJson(response.getBody(), new TypeReference<List<CarrierSummary>>() {
         });
-
-        assertThat(actual).hasSize(quantity);
+        assertingConsumer.accept(actual);
     }
 
     private Contract createContract(int carrierParticipantId) {
@@ -157,6 +233,7 @@ public class CarrierDashboardFunctionalTest {
         contract.setCarrierParticipantId(carrierParticipantId);
         contract.setMqcType(MqcType.CONTRACT);
         contract.setContractLevelMqcs(10);
+        contract.setVersion(1);
         return contract;
     }
 
@@ -205,6 +282,7 @@ public class CarrierDashboardFunctionalTest {
             @Override
             protected void configure() {
                 bind(NetworkParticipantServiceClient.class).toInstance(networkParticipantServiceClientMock);
+                bind(CountryToContinentMapper.class).toInstance(countryToContinentMapperMock);
                 bind(AuthClient.class).toInstance(authClientMock);
 
                 bind(Environment.class).toInstance(environmentMock);
@@ -219,7 +297,8 @@ public class CarrierDashboardFunctionalTest {
             }
         };
 
-        return Guice.createInjector(abstractModule, dynamoDbModule, new CarrierDashboardStoreModule(), new StreamWorkersModule(environmentMock));
+        return Guice.createInjector(abstractModule, dynamoDbModule, new CustomerDashboardStoreModule(),
+                new CarrierDashboardStoreModule(), new StreamWorkersModule(environmentMock));
     }
 
     private void createTable(Class clz) {

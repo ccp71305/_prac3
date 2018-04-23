@@ -3,6 +3,7 @@ package com.inttra.mercury.email.model;
 import com.github.jknack.handlebars.Handlebars;
 import com.github.jknack.handlebars.Options;
 import com.github.jknack.handlebars.Template;
+import com.github.jknack.handlebars.helper.StringHelpers;
 import com.google.common.base.Objects;
 import lombok.Builder;
 import lombok.Value;
@@ -42,7 +43,7 @@ public class HandlebarsEmailTemplate {
         } else {
             this.contentHtml = null;
         }
-
+        HANDLEBARS.registerHelpers(StringHelpers.class);
         HANDLEBARS.registerHelpers(new HandlebarsSelfDefinedExpressionHelpers());
     }
 

@@ -1,14 +1,18 @@
 package com.inttra.mercury.cfast.dashboards.util;
 
-public class NumberUtils {
-    private static final int PERCENTAGE = 100;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
-    public static float divideToPercentage(float numerator, float denominator, int precision) {
+public class NumberUtils {
+    private static final BigDecimal PERCENTAGE = BigDecimal.valueOf(100);
+
+    public static double divideToPercentage(double numerator, double denominator, int precision) {
         if (denominator == 0) {
             return 0;
         }
-        final double quotient = numerator / denominator;
-        final double pow = Math.pow(10, precision);
-        return (float) (Math.round(PERCENTAGE * quotient * pow) / pow);
+        return BigDecimal.valueOf(numerator)
+                .multiply(PERCENTAGE)
+                .divide(BigDecimal.valueOf(denominator), precision, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 }

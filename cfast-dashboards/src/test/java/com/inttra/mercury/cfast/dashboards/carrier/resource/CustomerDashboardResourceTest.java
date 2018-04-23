@@ -3,6 +3,7 @@ package com.inttra.mercury.cfast.dashboards.carrier.resource;
 import com.inttra.mercury.cfast.dashboards.customer.model.CustomerSummary;
 import com.inttra.mercury.cfast.dashboards.customer.resource.CustomerDashboardResource;
 import com.inttra.mercury.cfast.dashboards.customer.service.CustomerSummaryService;
+import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -20,6 +21,7 @@ import static java.util.Collections.emptySet;
 import static java.util.Collections.singleton;
 import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -54,7 +56,7 @@ public class CustomerDashboardResourceTest {
     @Test
     public void shouldRetrieveSummariesFilteredByCustomerKey() {
         //given
-        given(customerSummaryServiceMock.getSpecificCustomerSummaries(anyInt(), anyInt(), anyString(), anySet(), anySet(), anySet()))
+        given(customerSummaryServiceMock.getSpecificCustomerSummaries(anyInt(), anyInt(), any(TradeLane.class), anySet(), anySet(), anySet()))
                 .willReturn(singletonList(CustomerSummary.builder().build()));
         //when
         List<CustomerSummary> customerSummaries = resource.getCustomerSummaries(YEAR_WEEK_FROM, YEAR_WEEK_UNTIL, TRADE_LANE, singleton(PORT_OF_LOAD), singleton(PORT_OF_DISCHARGE),
@@ -67,7 +69,7 @@ public class CustomerDashboardResourceTest {
     @Test
     public void shouldRetrieveLimitedSummariesIfNoCustomerKeysSpecified() {
         //given
-        given(customerSummaryServiceMock.getTopLoadedCustomerSummaries(anyInt(), anyInt(), anyString(), anySet(), anySet(), anyInt()))
+        given(customerSummaryServiceMock.getTopLoadedCustomerSummaries(anyInt(), anyInt(), any(TradeLane.class), anySet(), anySet(), anyInt()))
                 .willReturn(singletonList(CustomerSummary.builder().build()));
         //when
         List<CustomerSummary> customerSummaries = resource.getCustomerSummaries(YEAR_WEEK_FROM, YEAR_WEEK_UNTIL, TRADE_LANE, singleton(PORT_OF_LOAD), singleton(PORT_OF_DISCHARGE),
@@ -84,7 +86,7 @@ public class CustomerDashboardResourceTest {
                 30, emptySet());
 
         verify(customerSummaryServiceMock).getTopLoadedCustomerSummaries(weekYearCaptor.capture(), weekYearCaptor.capture(),
-                anyString(), anySet(), anySet(), anyInt());
+                any(TradeLane.class), anySet(), anySet(), anyInt());
 
         //then
         assertThat(weekYearCaptor.getAllValues())
@@ -99,7 +101,7 @@ public class CustomerDashboardResourceTest {
 
         verify(customerSummaryServiceMock).getCustomerWeeklySummaries(anyString(),
                 weekYearCaptor.capture(), weekYearCaptor.capture(),
-                anyString(), anySet(), anySet());
+                any(TradeLane.class), anySet(), anySet());
 
         //then
         assertThat(weekYearCaptor.getAllValues())

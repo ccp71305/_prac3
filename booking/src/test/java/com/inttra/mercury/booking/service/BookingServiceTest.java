@@ -65,9 +65,6 @@ public class BookingServiceTest {
     public static final String INTTRA_ALIAS_OWNER = "1000";
 
     @Mock
-    private PlatformService platformService;
-
-    @Mock
     private BookingDetailDao bookingDetailDao;
 
     @Mock

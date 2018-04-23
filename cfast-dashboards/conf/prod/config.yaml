@@ -34,6 +34,8 @@ serviceDefinitions:
     clientSecret: ${awsps:/inttra2/prod/cam/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://api.inttra.com
+  - name: carrier-service
+    uri: https://api.inttra.com
 
 dynamoDBPrefix: inttra2_pr_cfast_
 reactorQueueSize: 1000
@@ -45,7 +47,7 @@ securityResources:
   userPrincipalUri: https://api.inttra.com/auth/principal
 
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 1 minute                       # Default is 1 second.
   reporters:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport

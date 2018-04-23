@@ -49,7 +49,7 @@ public class DynamoTableCommand extends ConfiguredCommand<CfastDashboardsConfig>
                     .withCredentials(new DefaultAWSCredentialsProviderChain())
                     .build();
 
-            createResources(config, client);
+            log.info("Placeholder for dynamodb resources creation. In-memory coordination used.");
 
         } catch (Exception e) {
             log.error("Unable to execute Dropwizard command", e);

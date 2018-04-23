@@ -23,4 +23,16 @@ public interface Bindings {
     @Retention(RUNTIME)
     @interface SemiAggrSupplyStore {
     }
+
+    @BindingAnnotation
+    @Target({FIELD, PARAMETER, METHOD})
+    @Retention(RUNTIME)
+    @interface FlatForecastStore {
+    }
+
+    @BindingAnnotation
+    @Target({FIELD, PARAMETER, METHOD})
+    @Retention(RUNTIME)
+    @interface SemiAggrForecastStore {
+    }
 }

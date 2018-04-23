@@ -15,6 +15,7 @@ import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import com.inttra.mercury.cam.supply.service.SupplyService;
@@ -26,6 +27,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -186,6 +188,24 @@ public class SupplyMatcherTest {
 
         //when
         Optional<Supply> matchedSupply = supplyFinder.getBestMatchSupply(INTTRA_COMPANY_ID, bookingNotice);
+
+        //then
+        assertThat(matchedSupply).isNotPresent();
+    }
+
+    @Test
+    public void shouldFilterExistingBooking() {
+        //given
+        BookingNotice bookingNotice = createBookingNotice(
+                MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
+        Supply supply = createSupply(MAERSK_SERVICE_ID, MAERSK_PARTICIPANT_ID, MAERSK_CONTRACT_NUMBER);
+        SupplyBooking supplyBooking = SupplyBooking.builder()
+                .fFReferenceNumber(bookingNotice.getFreightForwarderReference()).build();
+        supply.setBookings(Collections.singletonList(supplyBooking));
+        given(supplyServiceMock.find(INTTRA_COMPANY_ID, YEAR_AND_WEEK)).willReturn(singletonList(supply));
+
+        //when
+        Optional<Supply> matchedSupply = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice);
 
         //then
         assertThat(matchedSupply).isNotPresent();

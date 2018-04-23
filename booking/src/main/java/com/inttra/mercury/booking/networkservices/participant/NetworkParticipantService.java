@@ -17,4 +17,6 @@ public interface NetworkParticipantService {
 
     List<NetworkParticipant> getParticipantsByParentId(Integer networkParticipantId);
 
+    List<NetworkParticipant> getOrganizations(String inttraCompanyId);
+
 }

@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,6 +17,8 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.resources.SearchFilters;
 import com.inttra.mercury.booking.service.PlatformService;
 import com.inttra.mercury.util.CollectionSupport;
+
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.util.JsonSupport;
 
 import io.searchbox.client.JestClient;
@@ -49,14 +52,14 @@ public class Searcher {
 	public static final String INTTRA_REFERENCE_NUMBER_FIELD_NAME = "inttraReferenceNumber";
 
 	private static final Logger logger = LoggerFactory.getLogger(Searcher.class);
-	
-	private PlatformService platformService;
-	
+
+	private NetworkParticipantService networkParticipantService;
+
 	private JestClient jestClient;
 	
 	@Inject
-	public Searcher(PlatformService platformService, JestClient jestClient) {
-		this.platformService = platformService;
+	public Searcher(NetworkParticipantServiceImpl networkParticipantService, JestClient jestClient) {
+		this.networkParticipantService = networkParticipantService;
 		this.jestClient = jestClient;
 	}
 	
@@ -129,8 +132,8 @@ public class Searcher {
 		}
 		else {
 
-			List<String> companyIds = platformService
-					.getOrganizations(actor)
+			List<String> companyIds = networkParticipantService
+					.getOrganizations(actor.getCompanyId().toString())
 					.stream()
 					.map(x -> x.getInttraCompanyId())
 					.collect(Collectors.toList());

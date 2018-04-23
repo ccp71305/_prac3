@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.allocation.service.ForecastToRichAllocationsMapper;
+import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -42,6 +43,9 @@ public class AllocationServiceMatchingTest {
 
     @Mock
     private SupplyDao supplyDao;
+
+    @Mock
+    private ContractService contractService;
 
     @Mock
     private AllocationDao allocationDao;
@@ -80,7 +84,7 @@ public class AllocationServiceMatchingTest {
         given(supplyDao.findOne(any(String.class))).willReturn(Optional.of(supply));
 
         allocationService = new AllocationService(supplyService, forecastService,
-                new ForecastToRichAllocationsMapper(supplyDao), null, auditService, allocationDao, null);
+                contractService, new ForecastToRichAllocationsMapper(supplyDao), null, auditService, allocationDao, null);
     }
 
     private AllocationSearchCriteria createSearchCriteria(int teu) {

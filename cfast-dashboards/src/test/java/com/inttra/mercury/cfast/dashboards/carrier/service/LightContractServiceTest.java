@@ -4,6 +4,7 @@ import com.google.inject.Guice;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
+import com.inttra.mercury.cfast.dashboards.config.CustomerDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import org.junit.Before;
@@ -23,7 +24,7 @@ public class LightContractServiceTest {
 
     @Before
     public void setUp() {
-        Injector injector = Guice.createInjector(new CarrierDashboardStoreModule());
+        Injector injector = Guice.createInjector(new CustomerDashboardStoreModule(), new CarrierDashboardStoreModule());
         injector.injectMembers(this);
     }
 

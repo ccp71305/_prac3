@@ -24,7 +24,6 @@ import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import com.inttra.mercury.booking.service.PlatformService;
 import com.inttra.mercury.util.CollectionSupport;
 
 public class LocationEnrichmentTest extends AbstractIntegrationTest {

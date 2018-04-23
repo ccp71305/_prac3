@@ -59,6 +59,8 @@ public class PartyValidations {
   public static final String ERROR_215067 = "215067";
   public static final String ERROR_221036 = "221036";
   public static final String ERROR_215053 = "215053";
+  public static final String ERROR_224099 = "224099";
+  public static final String ERROR_224101 = "224101";
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
   private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces.
@@ -619,8 +621,8 @@ public class PartyValidations {
       }
       if(bookingState.isCarrierStatus()) {
           if (Strings.isNullOrEmpty(carrierParty.getPartyId()) && Strings.isNullOrEmpty(carrierParty.getPartyAlias())) {
-              message = ValidationError.builder(messages, ERROR_221032).build().calcDefaultMessage();
-              throw new ResolutionException(ERROR_221032, message);
+              message = ValidationError.builder(messages, ERROR_224099).build().calcDefaultMessage();
+              throw new ResolutionException(ERROR_224099, message);
           }
           if (resolvedParty == null || resolvedParty.getPartyId() == null) {
               if (!Strings.isNullOrEmpty(carrierParty.getPartyId())) {
@@ -629,11 +631,11 @@ public class PartyValidations {
                       .partyRole(Carrier.toString()).build().calcDefaultMessage();
                   throw new ResolutionException(ERROR_215067, message);
               } else if (!Strings.isNullOrEmpty(carrierParty.getPartyAlias())) {
-                  message = ValidationError.builder(messages, ERROR_221037)
+                  message = ValidationError.builder(messages, ERROR_224101)
                       .partyAlias(carrierParty.getPartyAlias())
                       .partyRole(Carrier.toString())
                       .build().calcDefaultMessage();
-                  throw new ResolutionException(ERROR_221037, message);
+                  throw new ResolutionException(ERROR_224101, message);
               }
           }
       }

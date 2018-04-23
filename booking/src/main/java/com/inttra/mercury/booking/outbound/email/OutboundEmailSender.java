@@ -4,8 +4,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.networkservices.subscription.model.Action;
-import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import lombok.extern.slf4j.Slf4j;
 
@@ -32,9 +30,7 @@ public class OutboundEmailSender {
             case REQUEST:
                 BookingRequestContract request = (BookingRequestContract) contract;
                 Map<String, Object> vars = emailVariablesConverter.convert(request);
-                recipients.forEach(recipient ->
-                    templateEmailSender.sendTemplateEmail("RequestTemplate", recipient, null, vars)
-                );
+                templateEmailSender.sendTemplateEmail("RequestTemplate", recipients, vars);
                 break;
 
             case PENDING:

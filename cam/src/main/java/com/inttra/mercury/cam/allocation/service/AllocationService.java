@@ -11,6 +11,9 @@ import com.inttra.mercury.cam.allocation.model.RichAllocationToAllocationDetails
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.allocation.search.PortOfDischargePredicate;
 import com.inttra.mercury.cam.allocation.search.PortOfLoadPredicate;
+import com.inttra.mercury.cam.contract.model.Booking;
+import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -22,8 +25,10 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -37,6 +42,7 @@ public class AllocationService {
     public static final int TERMINATING_INDICATOR = -1;
     private final SupplyService supplyService;
     private final ForecastService forecastService;
+    private final ContractService contractService;
     private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper;
     private final RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper;
     private final AuditService auditService;
@@ -46,13 +52,14 @@ public class AllocationService {
     @Inject
     public AllocationService(SupplyService supplyService,
                              ForecastService forecastService,
-                             ForecastToRichAllocationsMapper forecastToRichAllocationsMapper,
+                             ContractService contractService, ForecastToRichAllocationsMapper forecastToRichAllocationsMapper,
                              RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper,
                              AuditService auditService,
                              AllocationDao allocationDao,
                              NetworkParticipantServiceClient networkParticipantServiceClient) {
         this.supplyService = supplyService;
         this.forecastService = forecastService;
+        this.contractService = contractService;
         this.forecastToRichAllocationsMapper = forecastToRichAllocationsMapper;
         this.richAllocationToAllocationDetailsMapper = richAllocationToAllocationDetailsMapper;
         this.auditService = auditService;
@@ -83,7 +90,7 @@ public class AllocationService {
         final Allocation latestAllocation = this.generateOrGetUpdatedAllocation(forecastId, supplyId, quantity,
                 forecast.getGlobalParticipantId(), forecast.getYearAndWeek(), optionalAllocation);
 
-        return saveAllocation(quantity, optionalAllocation, latestAllocation, forecast.getAllocations(), supply.getAllocations());
+        return saveAllocation(quantity, optionalAllocation, latestAllocation, forecast.getAllocations(), supply.getAllocations(), supply.getDetails().getContractId());
     }
 
     public List<Allocation> findAllocations(final String ffRef, final AllocationSearchCriteria searchCriteria) {
@@ -189,7 +196,7 @@ public class AllocationService {
 
     private List<Allocation> saveAllocation(int quantity, Optional<Allocation> optionalAllocation,
                                             Allocation latestAllocation, List<Allocation> forecastAllocations,
-                                            List<Allocation> supplyAllocations) {
+                                            List<Allocation> supplyAllocations, String contractId) {
         // return unique set that contains all allocations from forecast and supply
         final Set<Allocation> allocationsResult = new HashSet<>();
         if (forecastAllocations != null) {
@@ -208,8 +215,21 @@ public class AllocationService {
             allocationDao.save(latestAllocation);
         } else if (quantity == 0) {
             allocationsResult.remove(latestAllocation);
+
+            removeBookingFromContract(latestAllocation, contractId);
             allocationDao.delete(latestAllocation);
         }
         return new ArrayList<>(allocationsResult);
+    }
+
+    private void removeBookingFromContract(Allocation latestAllocation, String contractId) {
+        if (latestAllocation.getFFReferenceNumber() != null || latestAllocation.getInttraReferenceNumber() != null) {
+            contractService.updateContracts(contractId, Booking.builder()
+                    .fFReferenceNumber(latestAllocation.getFFReferenceNumber())
+                    .inttraReferenceNumber(latestAllocation.getInttraReferenceNumber())
+                    .allocationId(latestAllocation.getAllocationId())
+                    .bookedTeu(TERMINATING_INDICATOR)
+                    .build());
+        }
     }
 }

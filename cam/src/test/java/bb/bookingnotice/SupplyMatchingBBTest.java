@@ -23,8 +23,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @Slf4j
 public class SupplyMatchingBBTest {
-    public static final String PAYLOAD_DIR = "src/test/java/bb/bookingnotice/payload/";
-    public static final String ACCESS_TOKEN = "Bearer {{user_access_token}}";
+    private static final String PAYLOAD_DIR = "src/test/java/bb/bookingnotice/payload/";
+    private static final String ACCESS_TOKEN = "Bearer {{user_access_token}}";
+    private static final double TEU_SIZE_P5G0 = 2.65;
+
     @Rule
     public BlackBoxRule bbRule = new BlackBoxRule("/bookingnotice/wiremock");
 
@@ -41,22 +43,12 @@ public class SupplyMatchingBBTest {
         Supply[] supplies = saveSupplies(contract);
         assertThat(supplies).hasSize(1);
 
-
         //when
-        File bookingNoticeRequestFile = new File(PAYLOAD_DIR + "booking-notice-request.json");
-        BookingNotice[] bookingNoticeRequests = TestUtil.fromJson(bookingNoticeRequestFile, BookingNotice[].class);
-        BookingNotice bookingNoticeRequest = bookingNoticeRequests[0];
-        submitBookingNotice(bookingNoticeRequestFile);
+        BookingNotice bookingNoticeRequest = submitBookingNoticeRequest();
+        int amendCount = submitBookingNoticeAmend();
+        submitBookingNoticeConfirm();
 
-        File bookingNoticeAmendFile = new File(PAYLOAD_DIR + "booking-notice-amend.json");
-        BookingNotice[] bookingNoticeAmends = TestUtil.fromJson(bookingNoticeAmendFile, BookingNotice[].class);
-        BookingNotice bookingNoticeAmend = bookingNoticeAmends[0];
-        int amendCount = bookingNoticeAmend.getContainers().get(0).getCount();
-        submitBookingNotice(bookingNoticeAmendFile);
-
-        File bookingNoticeConfirmFile = new File(PAYLOAD_DIR + "booking-notice-confirm.json");
-        submitBookingNotice(bookingNoticeConfirmFile);
-
+        //then
         int week = supplies[0].getYearAndWeek();
         Supply[] matchedSupplies = getSupplies(week, week);
         assertThat(matchedSupplies[0].getBookings()).hasSize(1);
@@ -76,7 +68,6 @@ public class SupplyMatchingBBTest {
         Contract contract = saveContract();
         Supply[] supplies = saveSupplies(contract);
         assertThat(supplies).hasSize(1);
-
 
         //when
         submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-request.json"));
@@ -114,10 +105,72 @@ public class SupplyMatchingBBTest {
         assertBookingAmend(bookingNoticeAmend2[0], supplyBookings.get(1));
     }
 
+    @Test
+    public void shouldRemoveBookingNoticesFromContract() {
+        //given
+        Contract contract = saveContract();
+        Supply[] supplies = saveSupplies(contract);
+        assertThat(supplies).hasSize(1);
+
+        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-request.json"));
+        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-confirm.json"));
+
+        Contract[] contractsBefore = getContracts();
+        assertThat(contractsBefore[0].getSupplyBookings()).hasSize(1);
+
+        //when
+        deleteSupply(supplies[0].getUniqueId());
+
+        //then
+        Contract[] contractsAfter = getContracts();
+        assertThat(contractsAfter[0].getSupplyBookings()).isEmpty();
+    }
+
+    @Test
+    public void shouldIgnoreDuplicateBookingNoticeFF() {
+        //given
+        Contract contract = saveContract();
+        Supply[] supplies = saveSupplies(contract);
+        submitBookingNoticeRequest();
+        int amendCount = submitBookingNoticeAmend();
+        submitBookingNoticeConfirm();
+
+        //when
+        submitBookingNoticeRequest();
+        submitBookingNoticeConfirm();
+        Supply[] matchedSupplies = getSupplies(supplies[0].getYearAndWeek(), supplies[0].getYearAndWeek());
+
+        //then
+        assertThat(matchedSupplies).isNotEmpty();
+        assertThat(matchedSupplies[0].getTeuBooked()).isEqualTo((int) ceil(amendCount * TEU_SIZE_P5G0));
+    }
+
+    private void submitBookingNoticeConfirm() {
+        File bookingNoticeConfirmFile = new File(PAYLOAD_DIR + "booking-notice-confirm.json");
+        submitBookingNotice(bookingNoticeConfirmFile);
+    }
+
+    private int submitBookingNoticeAmend() {
+        File bookingNoticeAmendFile = new File(PAYLOAD_DIR + "booking-notice-amend.json");
+        BookingNotice[] bookingNoticeAmends = TestUtil.fromJson(bookingNoticeAmendFile, BookingNotice[].class);
+        BookingNotice bookingNoticeAmend = bookingNoticeAmends[0];
+        int amendCount = bookingNoticeAmend.getContainers().get(0).getCount();
+        submitBookingNotice(bookingNoticeAmendFile);
+        return amendCount;
+    }
+
+    private BookingNotice submitBookingNoticeRequest() {
+        File bookingNoticeRequestFile = new File(PAYLOAD_DIR + "booking-notice-request.json");
+        BookingNotice[] bookingNoticeRequests = TestUtil.fromJson(bookingNoticeRequestFile, BookingNotice[].class);
+        BookingNotice bookingNoticeRequest = bookingNoticeRequests[0];
+        submitBookingNotice(bookingNoticeRequestFile);
+        return bookingNoticeRequest;
+    }
+
     private void assertBookingAmend(BookingNotice bookingNoticeAmend, SupplyBooking supplyBooking) {
         assertThat(supplyBooking.getFFReferenceNumber()).isEqualTo(bookingNoticeAmend.getFreightForwarderReference());
         int amendCount = bookingNoticeAmend.getContainers().get(0).getCount();
-        assertThat(supplyBooking.getBookedTeu()).isEqualTo((int) ceil(amendCount * 2.65));
+        assertThat(supplyBooking.getBookedTeu()).isEqualTo((int) ceil(amendCount * TEU_SIZE_P5G0));
     }
 
     private Supply[] getSupplies(int weekFrom, int weekTo) {
@@ -155,6 +208,14 @@ public class SupplyMatchingBBTest {
                 .when().post("/cam/supplies")
                 .then().statusCode(200)
                 .extract().body().as(Supply[].class);
+    }
+
+    private void deleteSupply(String supplyId) {
+        RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, ACCESS_TOKEN)
+                .when().delete("/cam/supplies/" + supplyId)
+                .then().statusCode(204);
     }
 
     private Contract saveContract() {

@@ -18,16 +18,21 @@ import com.inttra.mercury.cfast.dashboards.core.allocation.AllocationEventHandle
 import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocation;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
+import com.inttra.mercury.cfast.dashboards.core.forecast.LightForecast;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggrKey;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggregate;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyEventHandler;
+import com.inttra.mercury.cfast.dashboards.customer.converter.AllocationToForecastConverter;
 import com.inttra.mercury.cfast.dashboards.framework.AggregateProcessor;
+import com.inttra.mercury.cfast.dashboards.framework.CompoundSubscriber;
 import com.inttra.mercury.cfast.dashboards.framework.ConditionalStoreProcessor;
 import com.inttra.mercury.cfast.dashboards.framework.ConditionalSubscriber;
 import com.inttra.mercury.cfast.dashboards.framework.ConvertingSubscriber;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import com.inttra.mercury.cfast.dashboards.store.HashMapStore;
+
+import java.util.Arrays;
 
 public class CarrierDashboardStoreModule extends AbstractModule {
     @Override
@@ -61,10 +66,15 @@ public class CarrierDashboardStoreModule extends AbstractModule {
     @Provides
     @Singleton
     AllocationEventHandler allocationEventHandler(Store<String, LightAllocation> store,
-                                                  AggregateProcessor<String, LightSupply> supplySummaryProcessor) {
+                                                  AggregateProcessor<String, LightSupply> supplySummaryProcessor,
+                                                  AggregateProcessor<String, LightForecast> forecastAggregateProcessor) {
         ConditionalStoreProcessor<String, LightAllocation> allocationStoreProcessor = new ConditionalStoreProcessor<>(store, new AuditUpdatePredicate(), new AuditRemovePredicate());
         AllocationEventHandler allocationEventHandler = new AllocationEventHandler(allocationStoreProcessor);
-        allocationStoreProcessor.subscribe(new ConvertingSubscriber<>(new AllocationToSupplyConverter(), supplySummaryProcessor));
+        ConvertingSubscriber<LightAllocation, LightSupply> supplySubscriber =
+                new ConvertingSubscriber<>(new AllocationToSupplyConverter(), supplySummaryProcessor);
+        ConvertingSubscriber<LightAllocation, LightForecast> forecastSubscriber =
+                new ConvertingSubscriber<>(new AllocationToForecastConverter(), forecastAggregateProcessor);
+        allocationStoreProcessor.subscribe(new CompoundSubscriber<>(Arrays.asList(supplySubscriber, forecastSubscriber)));
         return allocationEventHandler;
     }
 

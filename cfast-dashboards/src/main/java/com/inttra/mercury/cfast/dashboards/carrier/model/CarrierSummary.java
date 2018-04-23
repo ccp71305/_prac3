@@ -11,7 +11,7 @@ public class CarrierSummary {
     private int suppliedQty;
     private int allocatedQty;
     private int bookedQty;
-    private float suppliedPercentage;
-    private float allocatedPercentage;
-    private float bookedPercentage;
+    private double suppliedPercentage;
+    private double allocatedPercentage;
+    private double bookedPercentage;
 }

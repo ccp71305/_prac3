@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -88,6 +89,21 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return getNetworkParticipants(query);
     }
 
+    /**
+     * Given an INTTRA ID, return the organization and all children, if any.
+     */
+    public List<NetworkParticipant> getOrganizations(String inttraId) {
+        return getByInttraCompanyId(inttraId)
+                .map(org -> {
+                    final List<NetworkParticipant> orgs = new ArrayList<NetworkParticipant>() {{
+                        add(org);
+                        addAll(getParticipantsByParentId(org.getId()));
+                    }};
+                    return orgs;
+                })
+                .orElse(Collections.emptyList());
+    }
+
     private CacheLoader<String, Optional<NetworkParticipant>> createCacheLoaderForCompanyIdToParticipantCache() {
         final NetworkParticipantServiceImpl service = this;
         return new CacheLoader<String, Optional<NetworkParticipant>>() {
@@ -102,6 +118,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
             }
         };
     }
+
     private Optional<NetworkParticipant> getSingleResult(List<NetworkParticipant> networkParticipants) {
         if (networkParticipants == null || networkParticipants.size() == 0) {
             return Optional.empty();

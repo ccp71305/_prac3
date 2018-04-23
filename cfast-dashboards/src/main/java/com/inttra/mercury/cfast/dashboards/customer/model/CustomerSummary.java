@@ -6,14 +6,13 @@ import lombok.Data;
 @Data
 @Builder
 public class CustomerSummary {
-
     private String customerId;
 
-    private Integer forecastedTeu;
-    private Integer bookedTeu;
-    private Integer fulfilledTeu;
+    private double forecastedTeu;
+    private int bookedTeu;
+    private int fulfilledTeu;
 
-    private Float fulfilledPercentage;
-    private Float bookedPercentage;
+    private double fulfilledPercentage;
+    private double bookedPercentage;
 
 }
