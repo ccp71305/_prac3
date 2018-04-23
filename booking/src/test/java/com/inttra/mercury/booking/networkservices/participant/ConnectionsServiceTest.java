@@ -16,7 +16,7 @@ public class ConnectionsServiceTest extends AbstractIntegrationTest {
 
         ConnectionsService connectionsService = getInstance(ConnectionsService.class);
 
-        Assert.assertTrue(connectionsService.verify("888999", ConnectionType.CARRIER, "999999"));
+        Assert.assertTrue(connectionsService.verify("999999", ConnectionType.CARRIER, "888999"));
     }
 
     @Test(groups = {"integration"})
@@ -24,9 +24,9 @@ public class ConnectionsServiceTest extends AbstractIntegrationTest {
 
         ConnectionsService connectionsService = getInstance(ConnectionsService.class);
 
-        Assert.assertFalse(connectionsService.verify("888999", ConnectionType.CARRIER, "999996"));
-        Assert.assertFalse(connectionsService.verify("888999", ConnectionType.CARRIER,"999995"));
-        Assert.assertFalse(connectionsService.verify("888999", ConnectionType.CARRIER, "999994"));
+        Assert.assertFalse(connectionsService.verify("999996", ConnectionType.CARRIER, "888999"));
+        Assert.assertFalse(connectionsService.verify("999995", ConnectionType.CARRIER,"888999"));
+        Assert.assertFalse(connectionsService.verify("999994", ConnectionType.CARRIER, "888999"));
     }
 
     @Test(groups = {"integration"})
@@ -35,13 +35,13 @@ public class ConnectionsServiceTest extends AbstractIntegrationTest {
         ConnectionsService connectionsService = getInstance(ConnectionsService.class);
 
         // child
-        Assert.assertTrue(connectionsService.verify("888996", ConnectionType.CARRIER, "999996"));
+        Assert.assertTrue(connectionsService.verify("999996", ConnectionType.CARRIER, "888996"));
 
         // siblings
-        Assert.assertFalse(connectionsService.verify("888996", ConnectionType.CARRIER, "999995"));
-        Assert.assertFalse(connectionsService.verify("888996", ConnectionType.CARRIER, "999994"));
+        Assert.assertFalse(connectionsService.verify("999995", ConnectionType.CARRIER, "888996"));
+        Assert.assertFalse(connectionsService.verify("999994", ConnectionType.CARRIER, "888996"));
 
         // parent
-        Assert.assertFalse(connectionsService.verify("888996", ConnectionType.CARRIER, "999997"));
+        Assert.assertFalse(connectionsService.verify("999997", ConnectionType.CARRIER, "888996"));
     }
 }

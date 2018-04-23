@@ -62,7 +62,7 @@ public class ConnectionsService {
     public boolean verify(int sourceParticipantId, ConnectionType connectionType, int targetParticipantId) {
 
         final MultivaluedMap<String, Object> params = new MultivaluedHashMap<>();
-        params.add("sourceParticipantId", sourceParticipantId);
+        params.add("sourceId", sourceParticipantId);
         params.add("type", connectionType);
         params.add("module", ModuleType.Booking);
         params.add("targetId", targetParticipantId);

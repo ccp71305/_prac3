@@ -100,8 +100,8 @@ public class NetworkParticipantServiceTest extends AbstractIntegrationTest {
         ConnectionsService connectionsService = getInstance(ConnectionsService.class);
 
         boolean results =
-            connectionsService.verify(String.valueOf(cormorant.get().getId()),
-                ConnectionType.CARRIER, String.valueOf(beluga.get().getId()));
+            connectionsService.verify(cormorant.get().getId(),
+                ConnectionType.CARRIER, beluga.get().getId());
 
         Assert.assertTrue(results);
     }
