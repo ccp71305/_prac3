@@ -58,9 +58,9 @@ BOOKER
     BOOKER INFORMATION CONTACT
     {{~#each Booker.contacts }}
         Name:  {{name}}
-        Email Address:  {{#each emails}}{{this}} {{/each}}{{!-- TODO : multple emails ?? --}}
-        Phone Number:  {{#each phones}}{{this}} {{/each}}{{!-- TODO : format phone and what if multiple ?? --}}
-        Fax Number:  {{#each faxes}}{{this}} {{/each}}
+        Email Address:  {{join emails ", " }}
+        Phone Number:  {{join phones ", " }}
+        Fax Number:  {{join faxes ", " }}
     {{/each}}
 {{~/if }}
 
