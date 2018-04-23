@@ -52,8 +52,8 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
     // enrich charge locations.
     private List<LocationAdditionalInfo> enrichChargeLocations(Contract contract, Integer ownerId) {
         List<Location> chargeLocationList = contract.getTransactionParties().stream()
-                .map(TransactionParty::getCharges).flatMap(List::stream)
-                .map(BRCharge::getChargeLocation).collect(Collectors.toList());
+                .map(TransactionParty::getCharges).filter(Objects::nonNull)
+                .flatMap(List::stream).map(BRCharge::getChargeLocation).collect(Collectors.toList());
 
         return enrichTransactionLocation(
             chargeLocationList.stream().filter(Objects::nonNull).collect(Collectors.toList()), ownerId);
