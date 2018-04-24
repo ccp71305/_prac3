@@ -178,8 +178,8 @@ public class ValidationService {
     BookingDetail detail = booking.getDetails().stream().findFirst().get();
 
     cancelMessage.setBookingState(BookingState.CANCEL.name());
-    cancelMessage.setMessageDate(new Date(DateTime.now().toString(), DateFormat.CCYYMMDDHHMMSS));
-    cancelMessage.setCreationDate(new Date(DateTime.now().toString(), DateFormat.CCYYMMDDHHMMSS));
+    cancelMessage.setMessageDate(booking.calcLastModifiedDateUtc());
+    cancelMessage.setCreationDate(booking.calcCreatedDateUtc());
     cancelMessage.setInttraReference(cancelMessage.getInttraReference());
     cancelMessage.setGeneralComments(cancelMessage.getGeneralComments());
     cancelMessage.setParties(detail.getPayload().getTransactionParties());
