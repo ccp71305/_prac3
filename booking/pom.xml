@@ -438,6 +438,38 @@
                     </replacementProperties>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>com.github.kongchen</groupId>
+                <artifactId>swagger-maven-plugin</artifactId>
+                <version>3.1.7</version>
+                <configuration>
+                    <apiSources>
+                        <apiSource>
+                            <springmvc>false</springmvc>
+                            <locations>
+                                <location>com.inttra.mercury.booking.carrierrule.resource</location>
+                                <location>com.inttra.mercury.booking.resources</location>
+                            </locations>
+                            <basePath>/booking</basePath>
+                            <info>
+                                <title>Trireme API</title>
+                                <version>1.0</version>
+                            </info>
+                            <swaggerDirectory>${basedir}/generated/swagger-ui</swaggerDirectory>
+                            <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SwaggerReader</swaggerApiReader>
+                            <modelConverters>com.inttra.mercury.booking.resources.BookingModelConverter</modelConverters>
+                        </apiSource>
+                    </apiSources>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
     <repositories>
