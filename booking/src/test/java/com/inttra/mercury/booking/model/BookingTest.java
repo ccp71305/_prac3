@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -761,10 +760,10 @@ public class BookingTest {
     	Mockito.when(detail0.getPayload()).thenReturn(request);
 
     	Equipment e0 = new Equipment();
-    	e0.setEquipmentSizeCode(new EquipmentSizeCode("", "22G0", "22G0"));
+    	e0.setEquipmentSizeCode(new EquipmentSizeCode("", "22G0", "22G0 or Equivalent"));
 
     	Equipment e1 = new Equipment();
-    	e1.setEquipmentSizeCode(new EquipmentSizeCode("", "45H1", "45H1"));
+    	e1.setEquipmentSizeCode(new EquipmentSizeCode("", "45H1", "45H1 or Equivalent"));
 
     	ConfirmPendingMessage confirm = Mockito.mock(ConfirmPendingMessage.class);
     	Mockito.when(confirm.calcEquipment()).thenReturn(CollectionSupport.list(e0, e1));
@@ -777,10 +776,10 @@ public class BookingTest {
     	
     	Assert.assertNotNull(booking.calcContainerTypes());
     	Assert.assertEquals(booking.calcContainerTypes().size(), 2);
-    	Assert.assertTrue(booking.calcContainerTypes().contains("22G0"));
-    	Assert.assertTrue(booking.calcContainerTypes().contains("45H1"));
+    	Assert.assertTrue(booking.calcContainerTypes().contains("22G0 or Equivalent"));
+    	Assert.assertTrue(booking.calcContainerTypes().contains("45H1 or Equivalent"));
 
     }
     
-
+    
 }
