@@ -30,6 +30,8 @@ public class NetworkParticipant {
 
     private String scacCode;
 
+    private Contact contact;
+
     public NetworkParticipant(int id, String name, String inttraCompanyId, Integer globalParentId) {
         this.id = id;
         this.name = name;
