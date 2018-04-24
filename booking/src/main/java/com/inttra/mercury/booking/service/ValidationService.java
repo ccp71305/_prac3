@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
@@ -22,7 +23,9 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import lombok.extern.slf4j.Slf4j;
+import org.joda.time.DateTime;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -182,8 +185,8 @@ public class ValidationService {
     BookingDetail detail = booking.getDetails().stream().findFirst().get();
 
     cancelMessage.setBookingState(BookingState.CANCEL.name());
-    cancelMessage.setMessageDate(booking.calcLastModifiedDateUtc());
-    cancelMessage.setCreationDate(booking.calcCreatedDateUtc());
+    cancelMessage.setMessageDate(new Date(LocalDateTime.now()));
+    cancelMessage.setCreationDate(new Date(LocalDateTime.now()));
     cancelMessage.setInttraReference(cancelMessage.getInttraReference());
     cancelMessage.setGeneralComments(cancelMessage.getGeneralComments());
     cancelMessage.setParties(detail.getPayload().getTransactionParties());
