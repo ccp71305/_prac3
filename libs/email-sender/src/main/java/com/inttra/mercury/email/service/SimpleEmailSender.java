@@ -48,7 +48,7 @@ public class SimpleEmailSender {
 
         try {
             String messageId = amazonSimpleEmailService.sendEmail(request).getMessageId();
-            log.info("Sent email to {} with id {}", content.getToEmail(), messageId);
+            log.info("Sent email to {} from {} with id {}", content.getToEmail(), content.getSource(), messageId);
             return EmailSendResult.builder().messageId(messageId).build();
         } catch (RuntimeException e) {
             // TODO : error handling
