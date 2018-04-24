@@ -17,16 +17,24 @@ import com.inttra.mercury.oceanschedules.process.loader.model.SparkPortPairSched
 import com.inttra.mercury.oceanschedules.process.loader.module.OceanSchedulesLoaderModule;
 import io.dropwizard.setup.Environment;
 import mockit.Deencapsulation;
+import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
+import mockit.Verifications;
+import mockit.integration.junit4.JMockit;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
+import org.apache.spark.api.java.function.MapFunction;
+import org.apache.spark.rdd.RDD;
 import org.apache.spark.sql.Dataset;
+import org.apache.spark.sql.Encoder;
+import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 import javax.xml.parsers.ParserConfigurationException;
 
@@ -39,6 +47,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+@RunWith(JMockit.class)
 public class StagedPortPairProcessorTest {
 
     private final static String mockedExceptionMsg = "Mocked Failure";
@@ -573,18 +582,6 @@ public class StagedPortPairProcessorTest {
     @Test
     public void testFailedCreateStagingToCurrentPortPairs() {
         String scac = "SCAC";
-        new MockUp<SparkSession>() {
-            @Mock
-            Dataset<Row> sql(String sql) {
-                return dataset;
-            }
-        };
-        new MockUp<Dataset>() {
-            @Mock
-            void createOrReplaceTempView(String viewName) {
-                return;
-            }
-        };
 
         StagedPortPairProcessor stagedPortPairProcessor = new MockUp<StagedPortPairProcessor>() {
             @Mock
@@ -622,7 +619,6 @@ public class StagedPortPairProcessorTest {
 
             @Mock
             void saveToS3(Dataset<Row> dataset,
-                          long rowCount,
                           String destinationBucket,
                           String destinationFolder,
                           String scac,
@@ -650,18 +646,6 @@ public class StagedPortPairProcessorTest {
     @Test
     public void testValidCreateStagingToCurrentPortPairs() {
         String scac = "SCAC";
-        new MockUp<SparkSession>() {
-            @Mock
-            Dataset<Row> sql(String sql) {
-                return dataset;
-            }
-        };
-        new MockUp<Dataset>() {
-            @Mock
-            void createOrReplaceTempView(String viewName) {
-                return;
-            }
-        };
 
         StagedPortPairProcessor stagedPortPairProcessor = new MockUp<StagedPortPairProcessor>() {
             @Mock
@@ -699,7 +683,6 @@ public class StagedPortPairProcessorTest {
 
             @Mock
             void saveToS3(Dataset<Row> dataset,
-                          long rowCount,
                           String destinationBucket,
                           String destinationFolder,
                           String scac,
@@ -719,51 +702,151 @@ public class StagedPortPairProcessorTest {
     }
 
     /**
+     * Test createOutputName method - Valid without trailing slash
+     */
+    @Test
+    public void testValidNoTrailingSlashCreateOutputName() {
+        String destinationFolder = "destinationFolder";
+        String scac = "scac";
+        String processDate = "processDate";
+        String suffix = "suffix";
+        String expectedValue = destinationFolder
+                + S3WorkspaceService.S3_PATH_DELIMITER
+                + scac
+                + S3WorkspaceService.S3_PATH_DELIMITER
+                + processDate
+                + S3WorkspaceService.S3_PATH_DELIMITER
+                + suffix;
+
+        StagedPortPairProcessor stagedPortPairProcessor = new StagedPortPairProcessor(oceanSchedulesLoaderConfig, s3WorkspaceService);
+
+        String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
+                "createOutputName",
+                destinationFolder,
+                scac,
+                processDate,
+                suffix);
+        assertEquals(expectedValue, actualResult);
+    }
+
+    /**
+     * Test createOutputName method - Valid with trailing slash
+     */
+    @Test
+    public void testValidTrailingSlashCreateOutputName() {
+        String destinationFolder = "destinationFolder/";
+        String scac = "scac";
+        String processDate = "processDate";
+        String suffix = "suffix";
+        String expectedValue = "destinationFolder"
+                + S3WorkspaceService.S3_PATH_DELIMITER
+                + scac
+                + S3WorkspaceService.S3_PATH_DELIMITER
+                + processDate
+                + S3WorkspaceService.S3_PATH_DELIMITER
+                + suffix;
+
+        StagedPortPairProcessor stagedPortPairProcessor = new StagedPortPairProcessor(oceanSchedulesLoaderConfig, s3WorkspaceService);
+
+        String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
+                "createOutputName",
+                destinationFolder,
+                scac,
+                processDate,
+                suffix);
+        assertEquals(expectedValue, actualResult);
+    }
+
+    /**
+     * Test createS3Afilename method - Valid
+     */
+    @Test
+    public void testValidCreateS3Afilename() {
+        String destinationBucket = "destinationBucket";
+        String filename = "filename";
+        String expectedValue = "s3a://"
+                + destinationBucket
+                + S3WorkspaceService.S3_PATH_DELIMITER
+                + filename;
+
+        StagedPortPairProcessor stagedPortPairProcessor = new StagedPortPairProcessor(oceanSchedulesLoaderConfig, s3WorkspaceService);
+
+        String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
+                "createS3Afilename",
+                destinationBucket,
+                filename);
+        assertEquals(expectedValue, actualResult);
+    }
+
+    /**
+     * Test copySparkOutputToS3 method - Valid
+     */
+    @Test
+    public void testValidCopySparkOutputToS3() {
+
+        String destinationBucket = "destinationBucket";
+        String sparkOutputFilename = "sparkOutputFilename";
+        String s3Filename = "s3Filename";
+
+        StagedPortPairProcessor stagedPortPairProcessor = new StagedPortPairProcessor(oceanSchedulesLoaderConfig, s3WorkspaceService);
+
+        Deencapsulation.invoke(stagedPortPairProcessor,
+                "copySparkOutputToS3",
+                destinationBucket,
+                sparkOutputFilename,
+                s3Filename);
+
+        new Verifications() {{
+            s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString); times = 1;
+            s3WorkspaceService.deleteObject( anyString, anyString); times = 2;
+        }};
+
+    }
+
+    /**
+     * Test copySparkOutputToS3 method - Exception
+     */
+    @Test(expected = SdkClientException.class)
+    public void testFailedCopySparkOutputToS3() {
+
+        new Expectations() {{
+            s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString);
+            result = new SdkClientException(mockedExceptionMsg);
+        }};
+
+        String destinationBucket = "destinationBucket";
+        String sparkOutputFilename = "sparkOutputFilename";
+        String s3Filename = "s3Filename";
+
+        StagedPortPairProcessor stagedPortPairProcessor = new StagedPortPairProcessor(oceanSchedulesLoaderConfig, s3WorkspaceService);
+
+        Deencapsulation.invoke(stagedPortPairProcessor,
+                "copySparkOutputToS3",
+                destinationBucket,
+                sparkOutputFilename,
+                s3Filename);
+
+    }
+
+    /**
      * Test saveToS3 method - Throws exception for full list
      */
     @Test
-    public void testFailedWithRoCount10SaveToS3(@Mocked SparkPortPairSchedule sparkPortPairSchedule) {
-/*
-        String listObjectAsString = "list as string";
-        new MockUp<Dataset>() {
-            @Mock
-            Dataset<SparkPortPairSchedule>[] randomSplit(double weights[]) throws Exception{
-                Dataset<SparkPortPairSchedule>[] array = new Dataset[1];
-                array[0] = sparkPortPairScheduleDataset;
-                return array;
-            }
-
-            @Mock
-            List collectAsList() throws Exception{
-                return Arrays.asList(sparkPortPairSchedule);
-            }
-        };
-
-        new MockUp<ObjectMapper>() {
-            @Mock
-            <T> String writeValueAsString(List<T> listObject) throws Exception{
-                return listObjectAsString;
-            }
-        };
-*/
-        new MockUp<S3WorkspaceService>() {
-            @Mock
-            PutObjectResult putObject(String bucket, String fileName, String content) throws Exception{
-                throw new UnrecoverableAWSException(mockedExceptionMsg, new SdkClientException("root cause"));
-            }
-        };
+    public void testFailedSaveToS3() {
+        new Expectations() {{
+            dataset.map((MapFunction)any, (Encoder)any);
+            result = new Exception(mockedExceptionMsg);
+        }};
 
         StagedPortPairProcessor stagedPortPairProcessor = new StagedPortPairProcessor(oceanSchedulesLoaderConfig, s3WorkspaceService);
         String destinationBucket = "destinationBucket";
         String destinationFolder = "destinationFolder";
         String scac = "scac";
-        long rowCount = 10;
         String processDate = "processDate";
         try {
             Deencapsulation.invoke(stagedPortPairProcessor,
                     "saveToS3",
                     dataset,
-                    rowCount,
                     destinationBucket,
                     destinationFolder,
                     scac,
@@ -774,49 +857,29 @@ public class StagedPortPairProcessorTest {
     }
 
     /**
-     * Test saveToS3 method - Throws exception for split list
+     * Test saveToS3 method - Failed rrd.saveAsTextFile
      */
     @Test
-    public void testFailedWithRowCount1MillionSaveToS3(@Mocked SparkPortPairSchedule sparkPortPairSchedule) {
-        String listObjectAsString = "list as string";
-        new MockUp<Dataset>() {
-            @Mock
-            Dataset<SparkPortPairSchedule>[] randomSplit(double weights[]) throws Exception{
-                Dataset<SparkPortPairSchedule>[] array = new Dataset[1];
-                array[0] = sparkPortPairScheduleDataset;
-                return array;
-            }
-
-            @Mock
-            List collectAsList() throws Exception{
-                return Arrays.asList(sparkPortPairSchedule);
-            }
-        };
-
-        new MockUp<ObjectMapper>() {
-            @Mock
-            <T> String writeValueAsString(List<T> listObject) throws Exception{
-                return listObjectAsString;
-            }
-        };
-        new MockUp<S3WorkspaceService>() {
-            @Mock
-            PutObjectResult putObject(String bucket, String fileName, String content) throws Exception{
-                throw new UnrecoverableAWSException(mockedExceptionMsg, new SdkClientException("root cause"));
-            }
-        };
+    public void testFailedWriteSaveToS3(@Mocked RDD rdd) {
+        new Expectations() {{
+            dataset.map((MapFunction)any, (Encoder)any);
+            result = sparkPortPairScheduleDataset;
+            sparkPortPairScheduleDataset.repartition(anyInt);
+            sparkPortPairScheduleDataset.rdd();
+            result = rdd;
+            rdd.saveAsTextFile(anyString);
+            result = new Exception(mockedExceptionMsg);
+        }};
 
         StagedPortPairProcessor stagedPortPairProcessor = new StagedPortPairProcessor(oceanSchedulesLoaderConfig, s3WorkspaceService);
         String destinationBucket = "destinationBucket";
         String destinationFolder = "destinationFolder";
         String scac = "scac";
-        long rowCount = 1000000;
         String processDate = "processDate";
         try {
             Deencapsulation.invoke(stagedPortPairProcessor,
                     "saveToS3",
                     dataset,
-                    rowCount,
                     destinationBucket,
                     destinationFolder,
                     scac,
@@ -827,60 +890,38 @@ public class StagedPortPairProcessorTest {
     }
 
     /**
-     * Test saveToS3 method - Valid test with 1 million rows
+     * Test saveToS3 method - Valid
      */
     @Test
-    public void testPassedSaveToS3(@Mocked SparkPortPairSchedule sparkPortPairSchedule) {
-        String listObjectAsString = "list as string";
+    public void testValidSaveToS3(@Mocked RDD rdd) {
+        new Expectations() {{
+            dataset.map((MapFunction)any, (Encoder)any);
+            result = sparkPortPairScheduleDataset;
+            sparkPortPairScheduleDataset.repartition(anyInt);
+            sparkPortPairScheduleDataset.rdd();
+            result = rdd;
+            rdd.saveAsTextFile(anyString);
+        }};
+
+        StagedPortPairProcessor stagedPortPairProcessor = new StagedPortPairProcessor(oceanSchedulesLoaderConfig, s3WorkspaceService);
         String destinationBucket = "destinationBucket";
         String destinationFolder = "destinationFolder";
         String scac = "scac";
         String processDate = "processDate";
-        long rowCount = 1000000;
-        new MockUp<Dataset>() {
-            @Mock
-            Dataset<SparkPortPairSchedule>[] randomSplit(double weights[]) throws Exception{
-                Dataset<SparkPortPairSchedule>[] array = new Dataset[1];
-                array[0] = sparkPortPairScheduleDataset;
-                return array;
-            }
-
-            @Mock
-            List collectAsList() throws Exception{
-                return Arrays.asList(sparkPortPairSchedule);
-            }
-        };
-
-        new MockUp<ObjectMapper>() {
-            @Mock
-            <T> String writeValueAsString(List<T> listObject) throws Exception{
-                return listObjectAsString;
-            }
-        };
-
-        new MockUp<S3WorkspaceService>() {
-            @Mock
-            PutObjectResult putObject(String bucket, String fileName, String content) throws Exception{
-                String expectedValue = destinationFolder
-                        + S3WorkspaceService.S3_PATH_DELIMITER
-                        + scac
-                        + S3WorkspaceService.S3_PATH_DELIMITER
-                        + processDate
-                        + S3WorkspaceService.S3_PATH_DELIMITER;
-                assertTrue(fileName.contains(expectedValue));
-                return null;
-            }
-        };
-
-        StagedPortPairProcessor stagedPortPairProcessor = new StagedPortPairProcessor(oceanSchedulesLoaderConfig, s3WorkspaceService);
         Deencapsulation.invoke(stagedPortPairProcessor,
                 "saveToS3",
                 dataset,
-                rowCount,
                 destinationBucket,
                 destinationFolder,
                 scac,
                 processDate);
+
+        new Verifications() {{
+            dataset.map((MapFunction)any, (Encoder)any); times = 1;
+            sparkPortPairScheduleDataset.repartition(anyInt);  times = 1;
+            sparkPortPairScheduleDataset.rdd();  times = 1;
+            rdd.saveAsTextFile(anyString);  times = 1;
+        }};
     }
 
     /**

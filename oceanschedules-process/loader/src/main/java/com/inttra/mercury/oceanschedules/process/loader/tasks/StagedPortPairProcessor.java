@@ -36,6 +36,8 @@ import java.util.UUID;
  */
 @Slf4j
 public class StagedPortPairProcessor {
+
+    private final static String S3A_PREFIX = "s3a://";
     private final static String REMOVE_ACTION_TYPE = "18";
     private final static String SPARK_APP_NAME = "osStageProcessor";
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.defaultMapper();
@@ -249,7 +251,7 @@ public class StagedPortPairProcessor {
     private JavaRDD<SparkPortPairSchedule> createPortPairJavaRDDFromS3(String sourceBucket,
                                                                        String s3CarrierStagingFolder,
                                                                        JavaSparkContext javaSparkContext) throws Exception {
-        String sourceFolder = "s3a://" +
+        String sourceFolder = S3A_PREFIX +
                 removeLastS3PathDelimiter(sourceBucket) +
                 S3WorkspaceService.S3_PATH_DELIMITER +
                 removeLastS3PathDelimiter(s3CarrierStagingFolder) +
@@ -331,7 +333,7 @@ public class StagedPortPairProcessor {
                 Dataset<Row> valid_pp = createDatasetFromSQL(ss, SQL_GET_VALID_PORT_PAIRS, FINAL_VALID_PORT_PAIRS_VIEW);
                 long countOfValidPortPair = valid_pp.count();
                 log.info("Found {} valid port pairs", countOfValidPortPair);
-                saveToS3(valid_pp, countOfValidPortPair, destinationBucket, destinationFolder, scacCode, processDate);
+                saveToS3(valid_pp, destinationBucket, destinationFolder, scacCode, processDate);
 
                 Dataset<Row> invalid_pp = createDatasetFromSQL(ss, SQL_GET_INVALID_PORT_PAIRS, FINAL_INVALID_PORT_PAIRS_VIEW);
                 long countOfInvalidPortPair = invalid_pp.count();
@@ -342,55 +344,57 @@ public class StagedPortPairProcessor {
 
 
     private void saveToS3(Dataset<Row> dataset,
-                          long rowCount,
                           String destinationBucket,
                           String destinationFolder,
                           String scac,
-                          String processDate) throws Exception {
-        if (rowCount > DATASET_ROW_LIMIT) {
-            double weights[] = createWeightsArray(rowCount);
-            log.debug("Splitting {} rows into {} parts", rowCount, weights.length);
-            Dataset<SparkPortPairSchedule>[] datasetSplitArray = dataset.map(sparkPortPairScheduleMap, Encoders.kryo(SparkPortPairSchedule.class)).randomSplit(weights);
-            log.debug("Done with split");
-            for (Dataset<SparkPortPairSchedule> datasetItem : datasetSplitArray) {
-                log.debug("Collecting dataset into a list");
-                List<SparkPortPairSchedule> portPairList = datasetItem.collectAsList();
-                log.debug("Done with collecting");
-                writeListToS3(portPairList, scac, processDate, destinationBucket, destinationFolder);
-            }
-        } else {
-            log.debug("{} rows in dataset, no need to split into array", rowCount);
-            List<SparkPortPairSchedule> portPairList = dataset.map(sparkPortPairScheduleMap, Encoders.kryo(SparkPortPairSchedule.class)).collectAsList();
-            writeListToS3(portPairList, scac, processDate, destinationBucket, destinationFolder);
-        }
+                          String processDate) {
+
+        String baseName = createOutputName(destinationFolder, scac, processDate, UUID.randomUUID().toString());
+        String sparkOutputFilename = baseName + "_tmp";
+        String s3Filename = baseName + ".json";
+        String s3aSparkFilename = createS3Afilename(destinationBucket, sparkOutputFilename);
+
+        Dataset<SparkPortPairSchedule> saprkPortPairDataset = dataset.map(sparkPortPairScheduleMap, Encoders.kryo(SparkPortPairSchedule.class));
+        saprkPortPairDataset.repartition(1).rdd().saveAsTextFile(s3aSparkFilename);
+        copySparkOutputToS3(destinationBucket, sparkOutputFilename, s3Filename);
     }
 
-    private double[] createWeightsArray(long rowCount) {
-        double parts = Math.ceil(rowCount / DATASET_ROW_LIMIT) + 1D;
-        double weights[] = new double[(int) parts];
-        for (int i = 0; i < weights.length; i++) {
-            weights[i] = 1D / parts;
-        }
-        return weights;
-    }
-
-    private void writeListToS3(List<SparkPortPairSchedule> portPairList,
-                               String scac,
-                               String processDate,
-                               String destinationBucket,
-                               String destinationFolder) throws IOException  {
-        log.debug("Mapping {} rows to a string", portPairList.size());
-        String content = OBJECT_MAPPER.writeValueAsString(portPairList);
-        log.debug("Done with mapping");
-        String rddFile = removeLastS3PathDelimiter(destinationFolder)
+    private String createOutputName(String destinationFolder,
+                                    String scac,
+                                    String processDate,
+                                    String suffix) {
+        return removeLastS3PathDelimiter(destinationFolder)
                 + S3WorkspaceService.S3_PATH_DELIMITER
                 + scac
                 + S3WorkspaceService.S3_PATH_DELIMITER
                 + processDate
                 + S3WorkspaceService.S3_PATH_DELIMITER
-                + UUID.randomUUID()
-                + ".json";
-        log.debug("Uploading data to S3 object: {}", rddFile);
-        s3WorkspaceService.putObject(destinationBucket, rddFile, content);
+                + suffix;
     }
+
+    private String createS3Afilename(String destinationBucket,
+                                     String filename) {
+        return S3A_PREFIX + concatenateByS3PathDelimiter(destinationBucket, filename);
+    }
+
+    private void copySparkOutputToS3(String destinationBucket,
+                                     String sparkOutputFilename,
+                                     String s3Filename) {
+
+        String partName = concatenateByS3PathDelimiter(sparkOutputFilename, "part-00000");
+        String successName = concatenateByS3PathDelimiter(sparkOutputFilename,"_SUCCESS");
+
+        s3WorkspaceService.copyObject(destinationBucket, partName, destinationBucket, s3Filename);
+        s3WorkspaceService.deleteObject(destinationBucket, partName);
+        s3WorkspaceService.deleteObject(destinationBucket, successName);
+    }
+
+    private String concatenateByS3PathDelimiter(String folder,
+                                                String filename) {
+        return removeLastS3PathDelimiter(folder)
+                + S3WorkspaceService.S3_PATH_DELIMITER
+                + filename;
+    }
+
+
 }
