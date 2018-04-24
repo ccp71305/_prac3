@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.elasticsearch;
 
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -212,15 +211,15 @@ public class SearcherTest extends AbstractIntegrationTest {
 	
 	private Booking genRandomBooking(String bookingId, InttraPrincipal actor, Set<Party> parties, String parentBookingId, List<String> childBookingIds) {
 
-		LocalDateTime now = LocalDateTime.now();
-		
+		OffsetDateTime now = OffsetDateTime.now();
+
 		Booking booking = Mockito.mock(Booking.class);
 		
-		Mockito.when(booking.getExpiresOn()).thenReturn(java.util.Date.from(now.plusDays(400).toInstant(ZoneOffset.UTC)));
+		Mockito.when(booking.getExpiresOn()).thenReturn(java.util.Date.from(now.plusDays(400).toInstant()));
 		Mockito.when(booking.calcAllParties()).thenReturn(parties);
 
-		Mockito.when(booking.calcCreatedDateUtc()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(-5, 5))));
-		Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(7, 15))));
+		Mockito.when(booking.calcCreatedDateUtc()).thenReturn(now.plusDays(TestSupport.genRandomInt(-5, 5)));
+		Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(now.plusDays(TestSupport.genRandomInt(7, 15)));
 		Mockito.when(booking.calcState()).thenReturn(BookingState.CONFIRM);
 
 		Mockito.when(booking.getBookerName()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Booker).findFirst().map(Party::getPartyName).orElse(null));
@@ -242,20 +241,20 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.calcConsigneeReferenceNumbers()).thenReturn(TestSupport.genRandomStrings("CONSIGNEE_REFERENCE_NUMBERS_", TestSupport.genRandomInt(1,3)));
 
 		Mockito.when(booking.calcPlaceOfReceipt()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PLACE_OF_RECEIPT_"));
-		Mockito.when(booking.calcPlaceOfReceiptEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20))));
-		Mockito.when(booking.calcFirstLegCutoffDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20))));
+		Mockito.when(booking.calcPlaceOfReceiptEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
+		Mockito.when(booking.calcFirstLegCutoffDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 
 		Mockito.when(booking.calcPortOfLoad()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PORT_OF_LOAD_"));
-		Mockito.when(booking.calcPortOfLoadEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20))));
+		Mockito.when(booking.calcPortOfLoadEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		
-		Mockito.when(booking.calcMainCarriageCutoffDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20))));
+		Mockito.when(booking.calcMainCarriageCutoffDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.calcMainCarriageVesselName()).thenReturn(TestSupport.genRandomString("MAIN_CARRIAGE_VESSEL_NAME_"));
 		Mockito.when(booking.calcMainCarriageConveyanceNumber()).thenReturn(TestSupport.genRandomString("MAIN_CARRIAGE_CONVEYANCE_NUMBER_"));
 		Mockito.when(booking.calcFirstLegVesselName()).thenReturn(TestSupport.genRandomString("FIRST_LEG_VESSEL_NAME_"));
 		Mockito.when(booking.calcFirstLegConveyanceNumber()).thenReturn(TestSupport.genRandomString("FIRST_LEG_CONVEYANCE_NUMBER_"));
 
 		Mockito.when(booking.calcPlaceOfDelivery()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PLACE_OF_DELIVERY_"));
-		Mockito.when(booking.calcPlaceOfDeliveryEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, now.plusDays(TestSupport.genRandomInt(10, 20))));
+		Mockito.when(booking.calcPlaceOfDeliveryEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 
 		Mockito.when(booking.getShipmentId()).thenReturn(TestSupport.genRandomString("SHIPMENT_ID_"));
 
@@ -264,11 +263,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		Mockito.when(booking.calcLastModifiedBy()).thenReturn(TestSupport.genRandomString("LAST_MODIFIED_BY_"));
 
-		Mockito.when(booking.calcVgmCutoffDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20))));
-		Mockito.when(booking.calcDocumentationCutoffDate()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(10, 20))));
+		Mockito.when(booking.calcVgmCutoffDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
+		Mockito.when(booking.calcDocumentationCutoffDate()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.calcFullContainerDropoffLocation()).thenReturn(TestSupport.genRandomString("FULL_CONTAINER_DROPOFF_LOCATION_"));
 		Mockito.when(booking.calcNumContainers()).thenReturn(TestSupport.genRandomInt(1, 5));
-		Mockito.when(booking.calcFullContainerDropoffLocationCutoffDate()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(10, 20))));
+		Mockito.when(booking.calcFullContainerDropoffLocationCutoffDate()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.calcContainerTypes()).thenReturn(CollectionSupport.list(TestSupport.genRandomString("22G0_")));
 		Mockito.when(booking.getCarrierId()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Carrier).findFirst().map(Party::getPartyId).orElse(null));
 		
@@ -478,11 +477,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 			String shipperId = spec.getShipperId();
 			String shipperName = spec.getShipperName();
 			for (int i = 0, len = carrierIds.size(); i < len; i++) {
-				LocalDateTime now = spec.getNow();
-				LocalDateTime mod30 = now.minusDays(TestSupport.genRandomInt(1,15));
-				LocalDateTime mod3060 = now.minusDays(TestSupport.genRandomInt(16,30));
-				LocalDateTime mod60Plus = now.minusDays(TestSupport.genRandomInt(31,60));
-				for (LocalDateTime lastModifiedDateUtc : CollectionSupport.list(mod30, mod3060, mod60Plus)) {
+				OffsetDateTime now = spec.getNow();
+				OffsetDateTime mod30 = now.minusDays(TestSupport.genRandomInt(1,15));
+				OffsetDateTime mod3060 = now.minusDays(TestSupport.genRandomInt(16,30));
+				OffsetDateTime mod60Plus = now.minusDays(TestSupport.genRandomInt(31,60));
+				for (OffsetDateTime lastModifiedDateUtc : CollectionSupport.list(mod30, mod3060, mod60Plus)) {
 					String bookingId = TestSupport.genRandomString("BOOKING_");
 					String carrierId = carrierIds.get(i);
 					String carrierName = carrierNames.get(i);
@@ -495,7 +494,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 					Mockito.when(booking.getCarrierId()).thenReturn(carrierId);
 					Mockito.when(booking.getCarrierName()).thenReturn(carrierName);
 					Mockito.when(booking.calcState()).thenReturn(state);
-					Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(new Date(lastModifiedDateUtc));
+					Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(lastModifiedDateUtc);
 					Mockito.when(booking.getShipperName()).thenReturn(shipperName);
 					ValidationContext validationContext = Mockito.mock(ValidationContext.class);
 					indexer.index(booking, validationContext);
@@ -650,7 +649,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 	
 	private FilterRecordsSpec genDefaultFilterRecordsSpec() {
 
-		LocalDateTime now = LocalDateTime.now();
+		OffsetDateTime now = OffsetDateTime.now();
 
 		List<String> carrierIds = CollectionSupport.list(TestSupport.genRandomString("CARRIER_"), 
 				TestSupport.genRandomString("CARRIER_"), 
@@ -843,7 +842,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 	@Data
 	@AllArgsConstructor
 	private static final class FilterRecordsSpec {
-		private LocalDateTime now;
+		private OffsetDateTime now;
 		private List<String> carrierIds;
 		private List<String> carrierNames;
 		private String shipperId;

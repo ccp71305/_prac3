@@ -18,6 +18,8 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.resources.BookingView;
 import com.inttra.mercury.booking.validation.ValidationContext;
+
+import java.time.Clock;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 
@@ -68,12 +70,13 @@ public class BookingService {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
 
-    Audit newAudit(InttraPrincipal actor, OffsetDateTime now) {
+    Audit newAudit(InttraPrincipal actor) {
         Audit a = new Audit();
+        a.setCreatedById(actor.getId());
+        a.setCreatedByType(actor.getPrincipalType());
         a.setCreatedBy(actor.getName());
-        a.setCreatedDateUtc(now.toLocalDate());
-        a.setLastModifiedBy(actor.getName());
-        a.setLastModifiedDateUtc(now.toLocalDate());
+        a.setCreatedByChannel(actor.getChannel());
+        a.setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
         return a;
     }
 
@@ -136,9 +139,8 @@ public class BookingService {
     BookingResult create(Contract contract, ValidationContext context, BookingState to, Channel channel) {
     	
     	log.debug("Creating booking in state {}", to);
-    	OffsetDateTime now = OffsetDateTime.now();
-        Audit a = newAudit(context.getActor(), now);
-        BookingDetail detail = newBookingDetail(contract, context, to, calcBookingId(), calcExpiresOn(now), a, channel);
+        Audit a = newAudit(context.getActor());
+        BookingDetail detail = newBookingDetail(contract, context, to, calcBookingId(), calcExpiresOn(a.getCreatedDateUtc()), a, channel);
         Booking booking = new Booking(detail);
         relay.bookingWasCreated(booking, context);
         log.info("Created new booking {} in state {}", booking.getBookingId(), to);
@@ -148,8 +150,7 @@ public class BookingService {
 
     BookingResult update(Contract contract, ValidationContext context, BookingState to, Channel channel) {
 
-        OffsetDateTime now = OffsetDateTime.now();
-        Audit a = newAudit(context.getActor(), now);
+        Audit a = newAudit(context.getActor());
         Booking booking = context.getBooking();
         BookingDetail detail =
                 newBookingDetail(contract, context, to, booking.getBookingId(), booking.getExpiresOn(), a, channel);

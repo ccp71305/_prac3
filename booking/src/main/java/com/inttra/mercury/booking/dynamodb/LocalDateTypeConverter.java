@@ -7,7 +7,7 @@ import java.time.format.DateTimeFormatter;
 
 public class LocalDateTypeConverter implements DynamoDBTypeConverter<String, LocalDate> {
 
-    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ISO_DATE;
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ISO_DATE_TIME;
 
     @Override
     public String convert(LocalDate localDate) {

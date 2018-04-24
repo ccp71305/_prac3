@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -58,12 +59,13 @@ public class ConfigurationService {
         return carrierRuleDao.findByCarrierId(carrierId);
     }
 
-    Audit newAudit(InttraPrincipal actor, OffsetDateTime now) {
+    Audit newAudit(InttraPrincipal actor) {
         Audit a = new Audit();
+        a.setCreatedById(actor.getId());
+        a.setCreatedByType(actor.getPrincipalType());
         a.setCreatedBy(actor.getName());
-        a.setCreatedDateUtc(now.toLocalDate());
-        a.setLastModifiedBy(actor.getName());
-        a.setLastModifiedDateUtc(now.toLocalDate());
+        a.setCreatedByChannel(actor.getChannel());
+        a.setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
         return a;
     }
 
@@ -95,7 +97,7 @@ public class ConfigurationService {
             throw new IllegalArgumentException(String.format("Duplicate of rule %s for carrier %s", dups.get(0).getRuleId(), configured.getCarrierId()));
         }
 
-        Audit audit = newAudit(actor, OffsetDateTime.now());
+        Audit audit = newAudit(actor);
         configured.setAudit(audit);
         carrierRuleDao.save(configured);
 

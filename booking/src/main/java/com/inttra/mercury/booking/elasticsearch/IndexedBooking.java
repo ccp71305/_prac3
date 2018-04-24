@@ -1,19 +1,18 @@
 package com.inttra.mercury.booking.elasticsearch;
 
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.util.FlexibleLocalDateTimeDeserializer;
 import com.inttra.mercury.booking.validation.ValidationContext;
 
 import lombok.Data;
@@ -28,11 +27,9 @@ public class IndexedBooking implements Record {
 	
 	private List<String> companyIds;
 	
-	@JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
-	private LocalDateTime createdDateUtc;
+	private OffsetDateTime createdDateUtc;
 	
-	@JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
-	private LocalDateTime lastModifiedDateUtc;
+	private OffsetDateTime lastModifiedDateUtc;
 	
 	private BookingState state;
 	
@@ -126,8 +123,8 @@ public class IndexedBooking implements Record {
 		// refer to numbered data elements defined at 
 		// https://inttra.atlassian.net/wiki/spaces/TRIR/pages/101155090/Booking+Search
 		
-		createdDateUtc = booking.calcCreatedDateUtc() != null ? booking.calcCreatedDateUtc().toLocalDateTime() : null; // 1
-		lastModifiedDateUtc = booking.calcLastModifiedDateUtc() != null ? booking.calcLastModifiedDateUtc().toLocalDateTime() : null; // 2
+		createdDateUtc = booking.calcCreatedDateUtc() != null ? booking.calcCreatedDateUtc() : null; // 1
+		lastModifiedDateUtc = booking.calcLastModifiedDateUtc() != null ? booking.calcLastModifiedDateUtc() : null; // 2
 		state = booking.calcState(); // 4
 		bookerName = booking.getBookerName(); // 5
 		shipperName = booking.getShipperName(); // 6

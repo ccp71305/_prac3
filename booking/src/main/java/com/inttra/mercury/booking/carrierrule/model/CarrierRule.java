@@ -9,7 +9,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.dynamodb.Auditable;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import lombok.AllArgsConstructor;
@@ -25,7 +24,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class CarrierRule implements Auditable, DynamoHashAndSortKey<String, String> {
+public class CarrierRule implements DynamoHashAndSortKey<String, String> {
 
 	@DynamoDBIgnore
 	private String carrierId;

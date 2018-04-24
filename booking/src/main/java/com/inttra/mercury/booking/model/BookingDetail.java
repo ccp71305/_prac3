@@ -14,7 +14,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEpoch
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.dynamodb.Auditable;
 import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
 import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
@@ -26,7 +25,7 @@ import java.util.Date;
 @DynamoDBTable(tableName = "BookingDetail")
 @Data
 @NoArgsConstructor
-public class BookingDetail implements Auditable, Expires, DynamoHashAndSortKey<String, String> {
+public class BookingDetail implements Expires, DynamoHashAndSortKey<String, String> {
 
     public static final String CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX =
         "carrierId_carrierReferenceNumber";
