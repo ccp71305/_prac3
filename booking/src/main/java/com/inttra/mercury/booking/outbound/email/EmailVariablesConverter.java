@@ -1,11 +1,13 @@
 package com.inttra.mercury.booking.outbound.email;
 
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -17,12 +19,17 @@ import java.util.stream.Collectors;
 @Singleton
 public class EmailVariablesConverter {
 
-    public EmailVariablesConverter() {
+    private EmailSenderConfig emailSenderConfig;
+
+    @Inject
+    public EmailVariablesConverter(EmailSenderConfig emailSenderConfig) {
+        this.emailSenderConfig = emailSenderConfig;
     }
 
     public Map<String, Object> convert(BookingRequestContract contract) {
         Map<String, Object> vars = new HashMap<>();
 
+        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
         vars.put("ProcessedTimeInGMT", generateProcessedTime());
         vars.put("Contract", contract);
         for (TransactionParty party : contract.getParties()) {

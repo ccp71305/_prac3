@@ -109,3 +109,6 @@ appianWayConfig:
   # uncomment these to disable Appian Way integration
   #listenerEnabled: false
   #outboundEnabled: false
+
+emailSenderConfig:
+  sourceEmail: noreply@alpha.inttra.com

@@ -120,4 +120,7 @@ appianWayConfig:
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
 
+emailSenderConfig:
+  sourceEmail: noreply@booking-beta.inttra.com
+
 

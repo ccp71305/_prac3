@@ -9,6 +9,7 @@ import com.amazonaws.services.simpleemail.model.SendEmailRequest;
 import com.amazonaws.services.simpleemail.model.SendEmailResult;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import com.inttra.mercury.email.service.SimpleEmailSender;
@@ -37,6 +38,9 @@ public class OutBoundEmailSenderTest {
     @Mock
     AmazonSimpleEmailService amazonSimpleEmailService;
 
+    @Mock
+    EmailSenderConfig emailSenderConfig;
+
     SimpleEmailSender simpleEmailSender;
 
     EmailTemplatesLoader emailTemplatesLoader;
@@ -52,11 +56,12 @@ public class OutBoundEmailSenderTest {
         simpleEmailSender = new SimpleEmailSender(amazonSimpleEmailService);
         emailTemplatesLoader = new EmailTemplatesLoader();
         templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader);
-        emailVariablesConverter = spy(new EmailVariablesConverter());
+        emailVariablesConverter = spy(new EmailVariablesConverter(emailSenderConfig));
         outboundEmailSender = new OutboundEmailSender(templateEmailSender, emailVariablesConverter);
 
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
         when(emailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
+        when(emailSenderConfig.getSourceEmail()).thenReturn("no-reply@alpha.inttra.com");
     }
 
     @Test
@@ -64,7 +69,7 @@ public class OutBoundEmailSenderTest {
         // expected
         String expectedEmailContent = getExpectedEmail();
         SendEmailRequest request = new SendEmailRequest()
-            .withSource("Inttra <no-reply@alpha.inttra.com>")
+            .withSource("no-reply@alpha.inttra.com")
             .withDestination(new Destination()
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()

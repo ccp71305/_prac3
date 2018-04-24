@@ -25,6 +25,9 @@ public class OutboundEmailSender {
     }
 
     public void sendSuccessEmail(Contract contract, List<String> recipients) {
+        if (recipients == null || recipients.isEmpty()) {
+            return;
+        }
 
         switch (contract.getBookingStateValue()) {
             case REQUEST:

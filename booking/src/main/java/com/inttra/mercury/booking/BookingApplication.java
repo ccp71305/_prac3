@@ -116,8 +116,8 @@ public class BookingApplication {
     		.bundle(new RedirectBundle(new PathRedirect("/booking/swagger", "/booking/swagger/index.html?url=/booking/swagger.json")))
     		.bundle(new MultiPartBundle()) // Include Asset Bundle
             .exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
-            .configurationClass(BookingConfig.class) // App Config
-            .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
+            .configurationClass(BookingConfig.class)
+            .moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
             .resources(CollectionSupport.list(
             		BookingResource.class, 
             		ConfigurationResource.class,
