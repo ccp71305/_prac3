@@ -28,10 +28,14 @@ public class IdGenerator {
 
     public String getUniqueId() {
         long currentTimestamp = Instant.now().toEpochMilli();
-        if (counter.get() >= COUNTER_UPPERBOUND) {
-            counter.set(1L);
-        }
-        long c = counter.getAndIncrement();
+
+        long c= counter.updateAndGet(x -> {
+            if (x >= COUNTER_UPPERBOUND) {
+                return 1L;
+            } else {
+                return x;
+            }
+        });
         long bits = getEcsTaskDefinitionId() << 44
             |(currentTimestamp - EPOCH_SEED) << 10
             |c;
