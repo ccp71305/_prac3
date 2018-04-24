@@ -378,7 +378,6 @@ public class SearcherTest extends AbstractIntegrationTest {
 				bookingAndValidationContext.getValidationContext());
 		
 		Thread.sleep(3000);
-		
 		User actor = Mockito.mock(User.class);
 		Mockito.when(actor.getCompanyId()).thenReturn(888999);
 		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
