@@ -111,8 +111,6 @@ ShipperReferenceNumber_12345_req
 PURCHASE ORDER NUMBER(S)
 PurchaseOrderNumber_12345_req
 
-
-
 --------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
