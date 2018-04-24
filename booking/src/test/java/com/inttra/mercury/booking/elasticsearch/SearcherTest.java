@@ -373,7 +373,6 @@ public class SearcherTest extends AbstractIntegrationTest {
 		String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
 
 		BookingAndValidationContext bookingAndValidationContext = genRandomBooking(bookingId, inttraReferenceNumber);
-		
 		Indexer indexer = getInstance(Indexer.class);
 		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking(),
 				bookingAndValidationContext.getValidationContext());
