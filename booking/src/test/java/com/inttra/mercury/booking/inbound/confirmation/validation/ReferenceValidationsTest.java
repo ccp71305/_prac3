@@ -103,6 +103,9 @@ public class ReferenceValidationsTest {
     public void testCarrierBookingNumberMustExist_Failure() throws Exception {
         // Clear all the reference at the start
         confirmPendingMessage.getReferences().clear();
+        confirmPendingMessage.getReferences().add(BCReference.builder()
+            .referenceType(BCReferenceType.BookingNumber.toString())
+            .build());
         List<ValidationError> errorList = referenceValidations.carrierBookingNumberMustExist(confirmPendingMessage,validationContext);
 
         Assert.assertNotNull(errorList);
