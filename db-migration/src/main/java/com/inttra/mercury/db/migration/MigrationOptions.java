@@ -9,5 +9,6 @@ import java.util.Set;
 @AllArgsConstructor
 public class MigrationOptions {
     private final String env;
+    private final String local;
     private final Set<String> projectNames;
 }

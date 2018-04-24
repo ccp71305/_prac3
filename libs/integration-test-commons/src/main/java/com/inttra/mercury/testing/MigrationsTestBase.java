@@ -60,7 +60,7 @@ public class MigrationsTestBase {
 
             DbMigrationRunner migrationRunner = new DbMigrationRunner();
             ConnectionSettings settings = new ConnectionSettings(mySqlLauncher.getJdbcUrl(), mySqlLauncher.getLogin(), mySqlLauncher.getPassword(), false);
-            MigrationOptions migrationOptions = new MigrationOptions(env, services);
+            MigrationOptions migrationOptions = new MigrationOptions(env, null, services);
 
             assertThatCode(() -> migrationRunner.migrate(settings, migrationOptions))
                     .doesNotThrowAnyException();
