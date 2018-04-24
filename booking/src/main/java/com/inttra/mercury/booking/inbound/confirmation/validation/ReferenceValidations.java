@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -58,7 +59,7 @@ public class ReferenceValidations {
                                                                ValidationContext validationContext) {
         if(!confirmPendingMessage.getReferences().stream()
             .anyMatch(reference -> BCReferenceType.BookingNumber.toString()
-                .equals(reference.getReferenceType()))) {
+                .equals(reference.getReferenceType()) && !Strings.isNullOrEmpty(reference.getReferenceValue()))) {
             return Arrays.asList(ValidationError.builder(messages,ERROR_224160).build());
         }
         return Collections.emptyList();
