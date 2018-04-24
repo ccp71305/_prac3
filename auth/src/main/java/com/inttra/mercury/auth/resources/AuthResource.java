@@ -136,7 +136,6 @@ public class AuthResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        clientService.validateCredentials(authRequest.getClientId(), authRequest.getClientSecret(), PASSWORD);
         User user = oktaAuthenticator.loginUser(authRequest.getUsername(), authRequest.getPassword());
 
         User inttraUser = userService.getUser(user.getLoginName());

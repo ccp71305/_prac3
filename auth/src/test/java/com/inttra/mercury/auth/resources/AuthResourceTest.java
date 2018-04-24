@@ -122,7 +122,7 @@ public class AuthResourceTest {
 
     @Test
     public void authenticateResourceOwnerGrantAndSessionKeyGrant() throws Exception {
-        Token token = authenticationResource.authenticate(AuthRequest.builder().clientId(client.getClientId()).clientSecret(CLIENT_SECRET).username("devtest@inttra.com").password("Password-1").grantType("password").build());
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build());
         assertTrue(token != null);
 
         if (token != null) {
