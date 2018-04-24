@@ -832,6 +832,42 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 	}
 	
+	@Test(groups={"integration"})
+	public void testSimpleSearchWithDefaultSort() throws Exception {
+	
+		Indexer indexer = getInstance(Indexer.class);
+		
+		FilterRecordsSpec spec = genDefaultFilterRecordsSpec();
+		
+		genFilterRecords(indexer, spec);
+		
+		User actor = Mockito.mock(User.class);
+		Mockito.when(actor.getCompanyId()).thenReturn(new Integer(spec.getShipperId()));
+		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+
+		Searcher searcher = getInstance(Searcher.class);
+
+		SearchResult searchResult0 = searcher.simpleSearch(actor, 
+				ElasticsearchSupport.DEFAULT_FROM, 
+				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
+				Optional.empty(), 
+				spec.getShipperId(),
+				new ArrayList<>());
+
+		Assert.assertNotNull(searchResult0);
+		Assert.assertTrue(searchResult0.isSucceeded(), searchResult0.getErrorMessage());
+
+		OffsetDateTime previousLastModifiedDateUtc = null;
+		for (IndexedBooking indexedBooking : searchResult0.getSourceAsObjectList(IndexedBooking.class, true)) {
+			OffsetDateTime lastModifiedDateUtc = indexedBooking.getLastModifiedDateUtc();
+			if (previousLastModifiedDateUtc != null) {
+				Assert.assertTrue(lastModifiedDateUtc.isEqual(previousLastModifiedDateUtc) || lastModifiedDateUtc.isBefore(previousLastModifiedDateUtc));
+			}
+			previousLastModifiedDateUtc = lastModifiedDateUtc;
+		}
+	}
+	
+	
 	@Data
 	@AllArgsConstructor
 	private static final class BookingAndValidationContext {
