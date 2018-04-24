@@ -563,7 +563,6 @@ public class BookingServiceTest {
             set.add(idGenerator.getUniqueId());
         }
         Assert.assertTrue(set.size() == loopTimes);
-        //System.out.println(set);
     }
 
     @SuppressWarnings("incomplete-switch")

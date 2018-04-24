@@ -22,18 +22,18 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 @Singleton
 public class IdGenerator {
-    private final int COUNTER_UPPERBOUND = 1000;
+    private final int COUNTER_UPPERBOUND = 1024;
     private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
-    private AtomicLong counter = new AtomicLong(1);
+    private AtomicLong counter = new AtomicLong(0);
 
     public String getUniqueId() {
         long currentTimestamp = Instant.now().toEpochMilli();
 
-        long c= counter.updateAndGet(x -> {
-            if (x >= COUNTER_UPPERBOUND) {
-                return 1L;
+        long c = counter.updateAndGet(x -> {
+            if (x > COUNTER_UPPERBOUND) {
+                return 0L;
             } else {
-                return x;
+                return x +1;
             }
         });
         long bits = getEcsTaskDefinitionId() << 44
