@@ -21,28 +21,28 @@ public class OffsetDateTimeTypeConverter extends StdDeserializer<OffsetDateTime>
         this(OffsetDateTime.class);
     }
 
-    protected OffsetDateTimeTypeConverter(Class<OffsetDateTime> vc) {
-        super(vc);
+    protected OffsetDateTimeTypeConverter(Class<OffsetDateTime> clazz) {
+        super(clazz);
     }
 
     @Override
-    public String convert(OffsetDateTime odt) {
-        return odt != null ? odt.format(DateTimeFormatter.ISO_DATE_TIME) : null;
+    public String convert(OffsetDateTime offsetDateTime) {
+        return offsetDateTime != null ? offsetDateTime.format(DateTimeFormatter.ISO_DATE_TIME) : null;
     }
 
     @Override
-    public OffsetDateTime unconvert(String s) {
+    public OffsetDateTime unconvert(String date) {
         try {
-            return s != null ? OffsetDateTime.parse(s, DateTimeFormatter.ISO_OFFSET_DATE_TIME) : null;
+            return date != null ? OffsetDateTime.parse(date, DateTimeFormatter.ISO_OFFSET_DATE_TIME) : null;
         } catch (Exception e) {
             //For backward compatibility with existing test data.
-            return OffsetDateTime.of(LocalDate.parse(s, DateTimeFormatter.ISO_DATE), LocalTime.MIDNIGHT, ZoneOffset.UTC);
+            return OffsetDateTime.of(LocalDate.parse(date, DateTimeFormatter.ISO_DATE), LocalTime.MIDNIGHT, ZoneOffset.UTC);
         }
     }
 
 
     @Override
-    public OffsetDateTime deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JsonProcessingException {
-        return (p != null) ? unconvert(p.getText()) : null;
+    public OffsetDateTime deserialize(JsonParser parser, DeserializationContext context) throws IOException, JsonProcessingException {
+        return (parser != null) ? unconvert(parser.getText()) : null;
     }
 }
