@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.util;
 import javax.inject.Singleton;
 import java.time.Instant;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * @author Prabhdeep Gill, Xin Wang
@@ -23,19 +24,17 @@ import java.util.Random;
 public class IdGenerator {
     private final int COUNTER_UPPERBOUND = 1000;
     private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
-    private long counter;
+    private AtomicLong counter = new AtomicLong(1);
 
-    public synchronized String getUniqueId() {
+    public String getUniqueId() {
         long currentTimestamp = Instant.now().toEpochMilli();
-
-        if (counter < COUNTER_UPPERBOUND) {
-            counter++;
-        } else {
-            counter = 0L;
+        if (counter.get() >= COUNTER_UPPERBOUND) {
+            counter.set(1L);
         }
+        long c = counter.getAndIncrement();
         long bits = getEcsTaskDefinitionId() << 44
             |(currentTimestamp - EPOCH_SEED) << 10
-            |counter;
+            |c;
         return String.format("%017d", Long.parseLong(calculateCheckDigit(bits).toString()));
     }
 

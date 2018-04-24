@@ -815,5 +815,5 @@ public class BookingServiceTest {
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1,tranLocation2));
         return validationService.buildValidationContext(actor, input, Channel.WEB);
     }
-    
+
 }

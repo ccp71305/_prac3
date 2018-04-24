@@ -423,7 +423,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
 
         CancelMessage cancel = TestSupport.getJsonResource("cancel_inttrareference.json", CancelMessage.class);
-        cancel.setInttraReference(res0.getBooking().getBookingId());
+        cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
         BookingResult res2 = bookingService.cancelByInttraReference(booker, cancel, Channel.WEB);
 
         verifyCancelled(bookingService, booker, request, cancel, res2);
