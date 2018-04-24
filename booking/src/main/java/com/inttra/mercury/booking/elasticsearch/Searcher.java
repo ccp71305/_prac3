@@ -48,6 +48,8 @@ public class Searcher {
 	public static final String LAST_60_DAYS_EXPRESSION = "now/d-60d";
 
 	public static final String INTTRA_REFERENCE_NUMBER_FIELD_NAME = "inttraReferenceNumber";
+	
+	public static final Sort DEFAULT_SORT = new Sort(new FieldSortSpec("lastModifiedDateUtc", SortOrder.desc));
 
 	private static final Logger logger = LoggerFactory.getLogger(Searcher.class);
 
@@ -161,7 +163,7 @@ public class Searcher {
 		return result;
 	}
 	
-	private SearchResult doSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort, List<QueryComponent<?>> must) throws Exception {
+	private SearchResult doSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sortFields, List<QueryComponent<?>> must) throws Exception {
 		
 		Optional<CompositeQuery> companyIds = buildCompanyIdQuery(actor);
 		
@@ -177,7 +179,7 @@ public class Searcher {
 
 		q.setAggs(calcDefaultAggregations());
 		
-		sort.ifPresent(x -> q.setSort(new Sort(x)));
+		q.setSort(sortFields.map(x -> new Sort(x)).orElse(DEFAULT_SORT));
 		
 		String request = JsonSupport.toJson(q);
 		
