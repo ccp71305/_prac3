@@ -11,6 +11,7 @@ public class ForecastToForecastAggregateConverter implements Function<LightForec
     public ForecastAggregate apply(LightForecast lightForecast) {
         return ForecastAggregate.builder()
                 .key(ForecastAggregateKey.builder()
+                        .globalParticipantId(lightForecast.getGlobalParticipantId())
                         .customerId(lightForecast.getCustomerKey())
                         .yearAndWeek(lightForecast.getYearAndWeek())
                         .tradeLane(lightForecast.getTradeLane())

@@ -4,14 +4,17 @@ import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregate;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregateKey;
 import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 
 import java.util.Collection;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+@Builder
 @AllArgsConstructor
 public class ForecastPredicate implements Predicate<ForecastAggregate> {
+    private final int globalParticipantId;
     private final Integer yearWeekFrom;
     private final Integer yearWeekUntil;
     private final TradeLane tradeLane;
@@ -22,7 +25,8 @@ public class ForecastPredicate implements Predicate<ForecastAggregate> {
     @Override
     public boolean test(ForecastAggregate forecastAggregate) {
         ForecastAggregateKey key = forecastAggregate.getKey();
-        return filterBy(yearWeekFrom, (expected) -> expected <= key.getYearAndWeek())
+        return globalParticipantId == key.getGlobalParticipantId()
+                && filterBy(yearWeekFrom, (expected) -> expected <= key.getYearAndWeek())
                 && filterBy(yearWeekUntil, (expected) -> expected >= key.getYearAndWeek())
                 && filterBy(tradeLane, (expected) -> expected.equals(key.getTradeLane()))
                 && filterBy(portsOfLoad, (expected) -> expected.contains(key.getPortOfLoadId()))

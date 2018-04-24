@@ -1,10 +1,9 @@
-package com.inttra.mercury.cfast.dashboards.carrier.service;
+package com.inttra.mercury.cfast.dashboards.customer.service;
 
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregate;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregateKey;
 import com.inttra.mercury.cfast.dashboards.customer.model.CustomerSummary;
 import com.inttra.mercury.cfast.dashboards.customer.model.CustomerWeeklySummary;
-import com.inttra.mercury.cfast.dashboards.customer.service.CustomerSummaryService;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import com.inttra.mercury.cfast.dashboards.store.HashMapStore;
 import com.inttra.mercury.cfast.dashboards.util.Continent;
@@ -31,6 +30,7 @@ public class CustomerSummaryServiceTest {
     private static final int YEAR_AND_WEEK = 201810;
     private static final String CUSTOMER_1 = "1";
     private static final String CUSTOMER_2 = "2";
+    private static final int GLOBAL_PARTICIPANT_ID = 119;
 
     private Store<ForecastAggregateKey, ForecastAggregate> forecastStoreMock = new HashMapStore<>();
 
@@ -48,7 +48,7 @@ public class CustomerSummaryServiceTest {
 
         //when
         List<CustomerSummary> topLoadedCustomerSummaries = customerSummaryService
-                .getTopLoadedCustomerSummaries(201810, 201810, TRADE_LANE, singleton(POL_ID), singleton(POD_ID), LIMIT);
+                .getTopLoadedCustomerSummaries(GLOBAL_PARTICIPANT_ID, 201810, 201810, TRADE_LANE, singleton(POL_ID), singleton(POD_ID), LIMIT);
 
         assertThat(topLoadedCustomerSummaries).hasSize(2);
         assertThat(topLoadedCustomerSummaries).isSortedAccordingTo(comparingDouble(CustomerSummary::getForecastedTeu).reversed());
@@ -63,7 +63,7 @@ public class CustomerSummaryServiceTest {
 
         //when
         List<CustomerSummary> customerSummaries = customerSummaryService
-                .getSpecificCustomerSummaries(201810, 201810, TRADE_LANE, singleton(POL_ID), singleton(POD_ID),
+                .getSpecificCustomerSummaries(GLOBAL_PARTICIPANT_ID, 201810, 201810, TRADE_LANE, singleton(POL_ID), singleton(POD_ID),
                         singleton(CUSTOMER_1));
 
         assertThat(customerSummaries).hasSize(1);
@@ -78,7 +78,7 @@ public class CustomerSummaryServiceTest {
 
         //when
         List<CustomerSummary> topLoadedCustomerSummaries = customerSummaryService
-                .getTopLoadedCustomerSummaries(201810, 201810, TRADE_LANE, singleton(POL_ID), singleton(POD_ID), limit);
+                .getTopLoadedCustomerSummaries(GLOBAL_PARTICIPANT_ID, 201810, 201810, TRADE_LANE, singleton(POL_ID), singleton(POD_ID), limit);
 
         assertThat(topLoadedCustomerSummaries).hasSize(1);
         assertThat(topLoadedCustomerSummaries.get(0).getCustomerId()).isEqualTo(CUSTOMER_2);
@@ -92,6 +92,7 @@ public class CustomerSummaryServiceTest {
         int yearAndWeek_3 = 2018_13;
         asList(ForecastAggregate.builder()
                         .key(ForecastAggregateKey.builder()
+                                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                                 .customerId(CUSTOMER_1)
                                 .portOfDischargeId(POD_ID)
                                 .portOfLoadId(POL_ID)
@@ -101,6 +102,7 @@ public class CustomerSummaryServiceTest {
                         .build(),
                 ForecastAggregate.builder()
                         .key(ForecastAggregateKey.builder()
+                                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                                 .customerId(CUSTOMER_1)
                                 .portOfDischargeId(POD_ID)
                                 .portOfLoadId(POL_ID)
@@ -110,6 +112,7 @@ public class CustomerSummaryServiceTest {
                         .build(),
                 ForecastAggregate.builder()
                         .key(ForecastAggregateKey.builder()
+                                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                                 .customerId(CUSTOMER_1)
                                 .portOfDischargeId(POD_ID)
                                 .portOfLoadId(POL_ID)
@@ -120,7 +123,7 @@ public class CustomerSummaryServiceTest {
 
         //when
         List<CustomerWeeklySummary> weeklySummaries = customerSummaryService
-                .getCustomerWeeklySummaries(CUSTOMER_1, 201810, 201830, TRADE_LANE, singleton(POL_ID), singleton(POD_ID));
+                .getCustomerWeeklySummaries(GLOBAL_PARTICIPANT_ID, CUSTOMER_1, 201810, 201830, TRADE_LANE, singleton(POL_ID), singleton(POD_ID));
 
         assertThat(weeklySummaries).hasSize(3);
         assertThat(weeklySummaries).isSortedAccordingTo(comparingDouble(CustomerWeeklySummary::getYearAndWeek));
@@ -129,6 +132,7 @@ public class CustomerSummaryServiceTest {
     private List<ForecastAggregate> forecastAggregatesCollection() {
         return asList(ForecastAggregate.builder()
                         .key(ForecastAggregateKey.builder()
+                                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                                 .customerId(CUSTOMER_1)
                                 .portOfDischargeId(POD_ID)
                                 .portOfLoadId(POL_ID)
@@ -142,6 +146,7 @@ public class CustomerSummaryServiceTest {
 
                 ForecastAggregate.builder()
                         .key(ForecastAggregateKey.builder()
+                                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                                 .customerId(CUSTOMER_2)
                                 .portOfDischargeId(POD_ID)
                                 .portOfLoadId(POL_ID)

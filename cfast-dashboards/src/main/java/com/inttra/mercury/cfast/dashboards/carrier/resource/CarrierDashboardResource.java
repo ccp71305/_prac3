@@ -43,10 +43,9 @@ import java.util.Optional;
 @Produces(MediaType.APPLICATION_JSON)
 @Singleton
 public class CarrierDashboardResource {
-
+    private final CachingCompanyToParticipantResolver networkParticipantServiceClient;
     private final CarrierSummaryService carrierSummaryService;
     private final CarrierDetailsService carrierDetailsService;
-    private final CachingCompanyToParticipantResolver networkParticipantServiceClient;
     private final LightSupplyService lightSupplyService;
     private final LightAllocationService lightAllocationService;
     private final LightContractService lightContractService;
@@ -102,9 +101,9 @@ public class CarrierDashboardResource {
     @Path("/{carrierId}/{contractId}")
     @Timed
     public List<LightSupply> getSupplies(@Context SecurityContext securityContext,
-                                                         @PathParam("carrierId") int carrierId,
-                                                         @PathParam("contractId") String contractId,
-                                                         @Pattern(regexp = TradeLane.EMPTY_OR_CORRECT) @QueryParam("tradeLane") String tradeLane) {
+                                         @PathParam("carrierId") int carrierId,
+                                         @PathParam("contractId") String contractId,
+                                         @Pattern(regexp = TradeLane.EMPTY_OR_CORRECT) @QueryParam("tradeLane") String tradeLane) {
         final User user = (User) securityContext.getUserPrincipal();
         final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
 

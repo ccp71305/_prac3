@@ -7,8 +7,6 @@ import java.util.function.Predicate;
 public class CompleteForecastPredicate implements Predicate<LightForecast> {
     @Override
     public boolean test(LightForecast forecast) {
-        return forecast.getGlobalParticipantId() != 0
-                && forecast.getCustomerKey() != null
-                && forecast.getYearAndWeek() != 0;
+        return forecast.getCustomerKey() != null;
     }
 }

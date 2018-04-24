@@ -33,11 +33,11 @@ public class CustomerSummaryService {
         this.forecastStore = forecastStore;
     }
 
-    public List<CustomerSummary> getTopLoadedCustomerSummaries(Integer yearWeekFrom, Integer yearWeekUntil,
+    public List<CustomerSummary> getTopLoadedCustomerSummaries(int globalParticipantId, Integer yearWeekFrom, Integer yearWeekUntil,
                                                                TradeLane tradeLane, Set<Integer> portsOfLoad, Set<Integer> portsOfDischarge,
                                                                Integer limit) {
         List<ForecastAggregate> forecasts = forecastStore
-                .query(new ForecastPredicate(yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge, emptySet()));
+                .query(new ForecastPredicate(globalParticipantId, yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge, emptySet()));
 
         Map<String, List<ForecastAggregate>> customerForecasts = groupByCustomerId(forecasts);
 
@@ -48,11 +48,19 @@ public class CustomerSummaryService {
                 .collect(toList());
     }
 
-    public List<CustomerSummary> getSpecificCustomerSummaries(Integer yearWeekFrom, Integer yearWeekUntil,
+    public List<CustomerSummary> getSpecificCustomerSummaries(int globalParticipantId, Integer yearWeekFrom, Integer yearWeekUntil,
                                                               TradeLane tradeLane, Set<Integer> portsOfLoad, Set<Integer> portsOfDischarge,
                                                               Set<String> customerKeys) {
         List<ForecastAggregate> forecasts = forecastStore
-                .query(new ForecastPredicate(yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge, customerKeys));
+                .query(ForecastPredicate.builder()
+                        .globalParticipantId(globalParticipantId)
+                        .yearWeekFrom(yearWeekFrom)
+                        .yearWeekUntil(yearWeekUntil)
+                        .tradeLane(tradeLane)
+                        .portsOfLoad(portsOfLoad)
+                        .portsOfDischarge(portsOfDischarge)
+                        .customerKeys(customerKeys)
+                        .build());
 
         Map<String, List<ForecastAggregate>> customerForecasts = groupByCustomerId(forecasts);
 
@@ -62,11 +70,19 @@ public class CustomerSummaryService {
                 .collect(toList());
     }
 
-    public List<CustomerWeeklySummary> getCustomerWeeklySummaries(String customerKey, Integer yearWeekFrom, Integer yearWeekUntil,
+    public List<CustomerWeeklySummary> getCustomerWeeklySummaries(int globalParticipantId, String customerKey, Integer yearWeekFrom, Integer yearWeekUntil,
                                                                   TradeLane tradeLane, Set<Integer> portsOfLoad, Set<Integer> portsOfDischarge) {
 
         List<ForecastAggregate> forecasts = forecastStore
-                .query(new ForecastPredicate(yearWeekFrom, yearWeekUntil, tradeLane, portsOfLoad, portsOfDischarge, singleton(customerKey)));
+                .query(ForecastPredicate.builder()
+                        .globalParticipantId(globalParticipantId)
+                        .yearWeekFrom(yearWeekFrom)
+                        .yearWeekUntil(yearWeekUntil)
+                        .tradeLane(tradeLane)
+                        .portsOfLoad(portsOfLoad)
+                        .portsOfDischarge(portsOfDischarge)
+                        .customerKeys(singleton(customerKey))
+                        .build());
 
         Map<Integer, List<ForecastAggregate>> weeklyForecasts = groupByWeek(forecasts);
 

@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.carrier.resource;
+package com.inttra.mercury.cfast.dashboards.customer.resource;
 
 import org.junit.Test;
 

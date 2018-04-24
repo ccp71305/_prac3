@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.carrier.service;
+package com.inttra.mercury.cfast.dashboards.customer.service;
 
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregate;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregateKey;
@@ -21,6 +21,7 @@ public class ForecastsReducerTest {
 
     private static final double FULLY_REACHED = 100;
     private static final double HALF_REACHED = 50;
+    private static final int GLOBAL_PARTICIPANT_ID = 119;
 
     private ForecastsReducer reducer = new ForecastsReducer();
 
@@ -31,6 +32,7 @@ public class ForecastsReducerTest {
         int week2 = 2_2018;
         ForecastAggregate fulfilledForecast = ForecastAggregate.builder()
                 .key(ForecastAggregateKey.builder()
+                        .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                         .portOfDischargeId(POD_ID)
                         .portOfLoadId(POL_ID)
                         .tradeLane(TRADE_LANE)
@@ -43,6 +45,7 @@ public class ForecastsReducerTest {
 
         ForecastAggregate bookedForecast = ForecastAggregate.builder()
                 .key(ForecastAggregateKey.builder()
+                        .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                         .portOfDischargeId(POD_ID)
                         .portOfLoadId(POL_ID)
                         .tradeLane(TRADE_LANE)
@@ -70,6 +73,7 @@ public class ForecastsReducerTest {
         int week = 1_2018;
         ForecastAggregate fulfilledForecast = ForecastAggregate.builder()
                 .key(ForecastAggregateKey.builder()
+                        .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                         .portOfDischargeId(POD_ID)
                         .portOfLoadId(POL_ID)
                         .tradeLane(TRADE_LANE)
@@ -82,6 +86,7 @@ public class ForecastsReducerTest {
 
         ForecastAggregate bookedForecast = ForecastAggregate.builder()
                 .key(ForecastAggregateKey.builder()
+                        .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                         .portOfDischargeId(POD_ID)
                         .portOfLoadId(POL_ID)
                         .tradeLane(TRADE_LANE)
@@ -109,6 +114,7 @@ public class ForecastsReducerTest {
         int yearAndWeek = 312018;
         ForecastAggregate fulfilledForecast = ForecastAggregate.builder()
                 .key(ForecastAggregateKey.builder()
+                        .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                         .portOfDischargeId(POD_ID)
                         .portOfLoadId(POL_ID)
                         .tradeLane(TRADE_LANE)
@@ -136,6 +142,7 @@ public class ForecastsReducerTest {
         int yearAndWeek = 312018;
         ForecastAggregate fulfilledForecast = ForecastAggregate.builder()
                 .key(ForecastAggregateKey.builder()
+                        .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                         .portOfDischargeId(POD_ID)
                         .portOfLoadId(POL_ID)
                         .tradeLane(TRADE_LANE)

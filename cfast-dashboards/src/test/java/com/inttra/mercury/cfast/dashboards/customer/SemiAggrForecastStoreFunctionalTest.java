@@ -26,7 +26,7 @@ public class SemiAggrForecastStoreFunctionalTest {
     private static final String ALLOCATION_ID_2 = "723";
     private static final String ALLOCATION_ID_3 = "153";
     private static final String FORECAST_ID = "456";
-    public static final int PORT_OF_LOAD = 11;
+    private static final int PORT_OF_LOAD = 11;
 
     @Bindings.SemiAggrForecastStore
     @Inject

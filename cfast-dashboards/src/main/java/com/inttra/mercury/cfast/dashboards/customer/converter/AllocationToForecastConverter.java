@@ -9,9 +9,11 @@ public class AllocationToForecastConverter implements Function<LightAllocation, 
     @Override
     public LightForecast apply(LightAllocation lightAllocation) {
         return LightForecast.builder()
+                .globalParticipantId(lightAllocation.getGlobalParticipantId())
                 .uniqueId(lightAllocation.getForecastId())
                 .allocatedQty(lightAllocation.getQuantity())
                 .allocationBookedQty(lightAllocation.getBookedTeu())
+                .yearAndWeek(lightAllocation.getYearAndWeek())
                 .build();
     }
 }
