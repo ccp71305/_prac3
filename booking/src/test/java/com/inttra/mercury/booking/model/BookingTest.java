@@ -780,6 +780,4 @@ public class BookingTest {
     	Assert.assertTrue(booking.calcContainerTypes().contains("45H1 or Equivalent"));
 
     }
-    
-    
 }
