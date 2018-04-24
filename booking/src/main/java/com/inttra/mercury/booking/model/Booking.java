@@ -521,7 +521,7 @@ public class Booking {
 				.orElse(Collections.emptyList())
 				.stream()
 				.filter(x -> x.getEquipmentSizeCode() != null)
-				.map(x -> x.getEquipmentSizeCode().getSizeCodeValue())
+				.map(x -> x.getEquipmentSizeCode().getSizeCodeDescription())
 				.collect(Collectors.toList());
 	}
 	
