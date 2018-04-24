@@ -383,7 +383,6 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(actor.getCompanyId()).thenReturn(888999);
 		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
 		
-		
 		assertSimpleSearchFinds(actor, indexedBooking0.getCompanyIds(), indexedBooking0);
 		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getState()), indexedBooking0);
 		assertSimpleSearchFinds(actor, indexedBooking0.getBookerName(), indexedBooking0);
