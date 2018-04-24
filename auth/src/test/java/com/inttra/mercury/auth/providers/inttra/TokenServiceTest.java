@@ -115,7 +115,7 @@ public class TokenServiceTest {
 
     @Test
     public void generateToken() throws Exception {
-        Token token = authenticationResource.authenticate(AuthRequest.builder().clientId(client.getClientId()).clientSecret(CLIENT_SECRET).username("devtest@inttra.com").password("Password-1").grantType("password").build());
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build());
         Token token1 = tokenService.validateToken(token.getAccessToken());
 
         assertTrue(token1.isValid());

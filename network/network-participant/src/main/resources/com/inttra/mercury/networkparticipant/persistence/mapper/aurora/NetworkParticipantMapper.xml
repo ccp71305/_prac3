@@ -17,6 +17,8 @@
         <result property="lastModifiedDateUtc" column="np_last_modified_date"/>
         <result property="lastModifiedBy" column="np_last_modified_by"/>
 
+        <association property="contact" resultMap="contactResultMap"/>
+
         <collection property="address" resultMap="addressResultMap"/>
         <collection property="networkFunction" resultMap="networkFunctionResultMap"/>
         <collection property="identifier" resultMap="identifierResultMap"/>
@@ -39,6 +41,22 @@
         <result property="url" column="a_url"/>
         <result property="lastModifiedDateUtc" column="a_last_modified_date"/>
         <result property="lastModifiedBy" column="a_last_modified_by"/>
+    </resultMap>
+
+    <resultMap id="contactResultMap" type="com.inttra.mercury.networkparticipant.model.Contact">
+        <id property="id" column="c_id"/>
+        <result property="networkParticipantId" column="c_np_id"/>
+        <result property="firstName" column="c_firstName"/>
+        <result property="surname" column="c_surname"/>
+        <result property="emailAddress" column="c_emailAddress"/>
+        <result property="primaryPhone" column="c_primaryPhone"/>
+        <result property="mobilePhone" column="c_mobilePhone"/>
+        <result property="fax" column="c_fax"/>
+        <result property="position" column="c_position"/>
+        <result property="department" column="c_department"/>
+        <result property="preferredLanguage" column="c_preferredLanguage"/>
+        <result property="lastModifiedDateUtc" column="c_lastModifiedDate"/>
+        <result property="lastModifiedBy" column="c_lastModifiedBy"/>
     </resultMap>
 
     <resultMap id="networkFunctionResultMap" type="com.inttra.mercury.networkparticipant.model.NetworkFunction">
@@ -106,13 +124,28 @@
         f.lastModifiedBy AS f_last_modified_by,
         f.lastModifiedDate AS f_last_modified_date,
         f.active AS f_active,
-        f.functionCode AS f_function_code
+        f.functionCode AS f_function_code,
+
+        c.Id as c_id,
+        c.NetworkParticipantId as c_np_id,
+        c.firstName as c_firstName,
+        c.surname as c_surname,
+        c.emailAddress as c_emailAddress,
+        c.primaryPhone as c_primaryPhone,
+        c.mobilePhone as c_mobilePhone,
+        c.fax as c_fax,
+        c.position as c_position,
+        c.department as c_department,
+        c.preferredLanguage as c_preferredLanguage,
+        c.lastModifiedDate as c_lastModifiedDateUtc,
+        c.lastModifiedBy as c_lastModifiedBy
 
         FROM NetworkParticipant np
 
         LEFT OUTER JOIN Address a ON a.NetworkParticipantId = np.Id
         LEFT OUTER JOIN Identifier i ON i.NetworkParticipantId = np.Id
         LEFT OUTER JOIN NetworkFunction f ON f.networkParticipantId = np.Id
+        LEFT OUTER JOIN ParticipantContact c ON c.networkParticipantId = np.Id
 
         WHERE np.Id IN
         <foreach item="item" index="index" collection="list"
