@@ -112,12 +112,6 @@ public class ConnectionInvitationServiceTest {
         given(networkParticipantService.getNetworkParticipantById(2))
                 .willReturn(Optional.of(loggedInClient));
 
-/*        NetworkParticipant managingParticipant = new NetworkParticipant();
-        managingParticipant.setId(1);
-        managingParticipant.setName("Jas Global");
-        given(networkParticipantService.getNetworkParticipantById(1))
-                .willReturn(Optional.of(managingParticipant));*/
-
         ParticipantConnection participantConnection = new ParticipantConnection();
         participantConnection.setTargetNetworkParticipantId(1011);
         participantConnection.setModule(ModuleType.ContainerAllocationManagement);
