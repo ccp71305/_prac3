@@ -59,8 +59,7 @@ public class CustomerDashboardResourceTest {
         given(customerSummaryServiceMock.getSpecificCustomerSummaries(anyInt(), anyInt(), any(TradeLane.class), anySet(), anySet(), anySet()))
                 .willReturn(singletonList(CustomerSummary.builder().build()));
         //when
-        List<CustomerSummary> customerSummaries = resource.getCustomerSummaries(YEAR_WEEK_FROM, YEAR_WEEK_UNTIL, TRADE_LANE, singleton(PORT_OF_LOAD), singleton(PORT_OF_DISCHARGE),
-                null, singleton(CUSTOMER_KEY));
+        List<CustomerSummary> customerSummaries = resource.getCustomerSummaries(YEAR_WEEK_FROM, YEAR_WEEK_UNTIL, TRADE_LANE, singleton(PORT_OF_LOAD), singleton(PORT_OF_DISCHARGE), singleton(CUSTOMER_KEY));
 
         //then
         assertThat(customerSummaries).isNotEmpty();
@@ -72,8 +71,7 @@ public class CustomerDashboardResourceTest {
         given(customerSummaryServiceMock.getTopLoadedCustomerSummaries(anyInt(), anyInt(), any(TradeLane.class), anySet(), anySet(), anyInt()))
                 .willReturn(singletonList(CustomerSummary.builder().build()));
         //when
-        List<CustomerSummary> customerSummaries = resource.getCustomerSummaries(YEAR_WEEK_FROM, YEAR_WEEK_UNTIL, TRADE_LANE, singleton(PORT_OF_LOAD), singleton(PORT_OF_DISCHARGE),
-                30, emptySet());
+        List<CustomerSummary> customerSummaries = resource.getCustomerSummaries(YEAR_WEEK_FROM, YEAR_WEEK_UNTIL, TRADE_LANE, singleton(PORT_OF_LOAD), singleton(PORT_OF_DISCHARGE), 30);
 
         //then
         assertThat(customerSummaries).isNotEmpty();
@@ -82,8 +80,7 @@ public class CustomerDashboardResourceTest {
     @Test
     public void shouldFallbackToCurrentYearWeekOnSummariesRequest() {
         //when
-        resource.getCustomerSummaries(null, null, TRADE_LANE, singleton(PORT_OF_LOAD), singleton(PORT_OF_DISCHARGE),
-                30, emptySet());
+        resource.getCustomerSummaries(null, null, TRADE_LANE, singleton(PORT_OF_LOAD), singleton(PORT_OF_DISCHARGE), 30);
 
         verify(customerSummaryServiceMock).getTopLoadedCustomerSummaries(weekYearCaptor.capture(), weekYearCaptor.capture(),
                 any(TradeLane.class), anySet(), anySet(), anyInt());

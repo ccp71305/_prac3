@@ -185,8 +185,8 @@ public class CarrierDashboardFunctionalTest {
         Contract contract1 = createContract(100);
 
         //when
-        streamingStarter.start();
         mapper.save(contract1);
+        streamingStarter.start();
 
         //then: table scan should be complete if this condition was met
         await().timeout(10, TimeUnit.SECONDS).until(() -> assertSummaries(list ->
