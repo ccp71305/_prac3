@@ -292,7 +292,7 @@ public class BookingRequestContract implements Contract {
 
     @DynamoDBIgnore
     @JsonIgnore
-    public Party getParty(PartyRole partyRole) {
+    public TransactionParty getParty(PartyRole partyRole) {
         Optional<TransactionParty> party = getSinglePartyOfType(partyRole);
         if (party.isPresent()) {
             return party.get();

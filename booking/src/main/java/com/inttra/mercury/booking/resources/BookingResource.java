@@ -8,6 +8,13 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.ValidationService;
@@ -32,6 +39,9 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.security.Principal;
+import java.util.Collections;
+import java.util.Optional;
 
 @Path("/")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -45,10 +55,15 @@ public class BookingResource {
 
     private ValidationService validationService;
 
+    private NetworkParticipantService participantService;
+
     @Inject
-    public BookingResource(BookingService bookingService, ValidationService validationService) {
+    public BookingResource(BookingService bookingService,
+                           ValidationService validationService,
+                           NetworkParticipantServiceImpl networkParticipantService) {
         this.bookingService = bookingService;
         this.validationService = validationService;
+        this.participantService = networkParticipantService;
     }
 
     @Timed
@@ -77,6 +92,14 @@ public class BookingResource {
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public BookingResult request(@Context SecurityContext sc, BookingRequestContract contract) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+
+        //Will need to revisit for Amend Cancel etc...
+        TransactionParty party = contract.getParty(PartyRole.Booker);
+        if ( party == null ) {
+            party = new TransactionParty();
+            contract.addTransactionParty(party);
+        }
+        setBooker(actor, party);
         return bookingService.request((InttraPrincipal) actor, contract, calcDefaultChannel(actor));
     }
 
@@ -265,6 +288,23 @@ public class BookingResource {
      */
     public static final Channel calcDefaultChannel(InttraPrincipal actor) {
         return actor instanceof User ? Channel.WEB : Channel.API;
+    }
+
+    private Party setBooker(InttraPrincipal principal, TransactionParty party) {
+        //This exception should never happen.
+        NetworkParticipant participant = participantService.getByNetworkParticipantId(principal.getNetworkParticipantId())
+                .orElseThrow(() -> {
+            return new IllegalStateException("Network Participant not found for User: "
+                        + principal.getId() + " with ParticipantId: " + principal.getNetworkParticipantId() );
+        });
+
+        party.setPartyINTTRACompanyId(principal.getCompanyId().toString());
+        if (participant.getContact() != null) {
+            party.setContacts(Collections.singletonList(participant.getContact()));
+        }
+        party.setAddress(party.getAddress());
+
+        return party;
     }
 
 }
