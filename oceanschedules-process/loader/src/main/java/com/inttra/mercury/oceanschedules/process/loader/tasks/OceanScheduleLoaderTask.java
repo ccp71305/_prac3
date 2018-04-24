@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.RejectedExecutionException;
 
 /**
  * Main task manager for processing a carrier's inbound OS staging data
@@ -35,15 +36,18 @@ public class OceanScheduleLoaderTask {
     }
 
     public void process(List<Message> messages) {
+        String messageId = null;
+        String scacCode = null;
         try {
             Message message = getMessage(messages);
             MetaData metaData = getMetaData(message);
-            String messageId = getMessageId(metaData);
-            String scacCode = getScacCode(metaData, messageId);
+            messageId = getMessageId(metaData);
+            scacCode = getScacCode(metaData, messageId);
             stagedPortPairProcessor.process(scacCode);
 
         } catch (Exception ex) {
             log.error("Exception processing OS loader", ex);
+            throw new RejectedExecutionException(ex);
         }
     }
 
