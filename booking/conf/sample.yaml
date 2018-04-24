@@ -111,4 +111,4 @@ appianWayConfig:
   #outboundEnabled: false
 
 emailSenderConfig:
-  sourceEmail: noreply@alpha.inttra.com
+  sourceEmail: no-reply@booking-alpha.inttra.com

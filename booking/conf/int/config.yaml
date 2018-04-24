@@ -124,5 +124,5 @@ appianWayConfig:
   maxNumberOfMessages: 1
 
 emailSenderConfig:
-  sourceEmail: noreply@booking-alpha.inttra.com
+  sourceEmail: no-reply@booking-alpha.inttra.com
 
