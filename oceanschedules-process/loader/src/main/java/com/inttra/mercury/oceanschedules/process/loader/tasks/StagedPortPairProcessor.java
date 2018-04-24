@@ -36,6 +36,8 @@ import java.util.UUID;
  */
 @Slf4j
 public class StagedPortPairProcessor {
+
+    private final static String S3A_PREFIX = "s3a://";
     private final static String REMOVE_ACTION_TYPE = "18";
     private final static String SPARK_APP_NAME = "osStageProcessor";
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.defaultMapper();
@@ -249,7 +251,7 @@ public class StagedPortPairProcessor {
     private JavaRDD<SparkPortPairSchedule> createPortPairJavaRDDFromS3(String sourceBucket,
                                                                        String s3CarrierStagingFolder,
                                                                        JavaSparkContext javaSparkContext) throws Exception {
-        String sourceFolder = "s3a://" +
+        String sourceFolder = S3A_PREFIX +
                 removeLastS3PathDelimiter(sourceBucket) +
                 S3WorkspaceService.S3_PATH_DELIMITER +
                 removeLastS3PathDelimiter(s3CarrierStagingFolder) +
@@ -372,7 +374,7 @@ public class StagedPortPairProcessor {
 
     private String createS3Afilename(String destinationBucket,
                                      String filename) {
-        return "s3a://" + concatenateByS3PathDelimiter(destinationBucket, filename);
+        return S3A_PREFIX + concatenateByS3PathDelimiter(destinationBucket, filename);
     }
 
     private void copySparkOutputToS3(String destinationBucket,
