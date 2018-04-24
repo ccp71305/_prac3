@@ -1,6 +1,10 @@
 package com.inttra.mercury.email.module;
 
+import lombok.Data;
+
+@Data
 public class EmailSenderConfig {
 
-    // TODO : add config here
+    private String sourceEmail;
+
 }

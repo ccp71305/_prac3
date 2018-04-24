@@ -1,5 +1,5 @@
 {
-  "Source": "Inttra <no-reply@alpha.inttra.com>",
+  "Source": "{{ sourceEmail }}",
   "Template": {
     "TemplateName": "RequestTemplate",
     "SubjectPart": "Subject part (TO BE IMPLEMENT)",

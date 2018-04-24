@@ -6,6 +6,7 @@ import javax.validation.constraints.NotNull;
 import com.inttra.mercury.config.ApplicationConfiguration;
 
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -26,5 +27,8 @@ public class BookingConfig extends ApplicationConfiguration {
 	@Valid
     @NotNull
     private AppianWayConfig appianWayConfig;
+
+	@NotNull
+	private EmailSenderConfig emailSenderConfig;
 
 }
