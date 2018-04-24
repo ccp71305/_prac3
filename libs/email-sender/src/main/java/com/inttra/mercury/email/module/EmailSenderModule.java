@@ -25,6 +25,8 @@ public class EmailSenderModule extends AbstractModule {
         bind(AmazonSimpleEmailService.class).toInstance(amazonSimpleEmailService);
         bind(TemplateEmailSender.class).to(HandlebarsTemplateEmailSender.class);
 
-        bind(EmailSenderConfig.class).toInstance(config);
+        if (config != null) {
+            bind(EmailSenderConfig.class).toInstance(config);
+        }
     }
 }
