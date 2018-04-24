@@ -55,7 +55,7 @@ public class LegValidations {
                 if (!isLocationValid(locationAdditionalInfo)) {
                   if (LocationIdentifierType.UNLOC.equals(location.getIdentifierType())) {
                     validationErrorList.add(ValidationError.builder(messages, ERROR_215047)
-                            .locationDateType(location.getLocationType().toString())
+                            .locationType(location.getLocationType().toString())
                             .identifierValue(location.getIdentifierValue())
                             .transportsequenceNo(transportLeg.getSequenceNumber())
                             .transportstage(transportLeg.getStage().toString())
@@ -63,7 +63,7 @@ public class LegValidations {
                   } else if (LocationIdentifierType.PartnerAlias.equals(
                       location.getIdentifierType())) {
                     validationErrorList.add(ValidationError.builder(messages, ERROR_224091)
-                            .locationDateType(location.getLocationType().toString())
+                            .locationType(location.getLocationType().toString())
                             .identifierValue(location.getIdentifierValue())
                             .transportsequenceNo(transportLeg.getSequenceNumber())
                             .transportstage(transportLeg.getStage().toString())
@@ -72,7 +72,7 @@ public class LegValidations {
                 }
                 if (!isCountryValid(locationAdditionalInfo)) {
                   validationErrorList.add(ValidationError.builder(messages, ERROR_215050)
-                          .locationDateType(location.getLocationType().toString())
+                          .locationType(location.getLocationType().toString())
                           .identifierValue(location.getIdentifierValue())
                           .transportsequenceNo(transportLeg.getSequenceNumber())
                           .transportstage(transportLeg.getStage().toString())
