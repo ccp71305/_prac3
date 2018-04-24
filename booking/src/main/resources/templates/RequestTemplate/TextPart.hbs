@@ -34,8 +34,8 @@ PLACE OF RECEIPT
     City:  {{PlaceOfReceipt.city}}
     Country:  {{PlaceOfReceipt.country.countryName}}
 
-    EARLIEST DEPARTURE DATE{{!-- TODO : multiple date values ?? --}}
-    {{#each PlaceOfReceipt.locationDates}}{{#equals 'EarliestDepartureDate' type }}{{dateValue}}{{/equals}}{{/each}}
+    EARLIEST DEPARTURE DATE
+    {{ PlaceOfReceipt.locationDate.dateValue}}
 {{~/if ~}}
 
 {{~#if PlaceOfDelivery }}
@@ -44,8 +44,8 @@ PLACE OF DELIVERY
     City:  {{PlaceOfDelivery.city}}
     Country:  {{PlaceOfDelivery.country.countryName}}
 
-    LATEST DELIVERY DATE{{!-- TODO : multiple date values ?? --}}
-    {{#each PlaceOfDelivery.locationDates }}{{#equals 'LatestDeliveryDate' type }}{{ dateValue }}{{/equals }}{{/each }}
+    LATEST DELIVERY DATE
+    {{ PlaceOfDelivery.locationDate.dateValue}}
 {{~/if ~}}
 
 {{~#if Booker }}
@@ -56,12 +56,12 @@ BOOKER
     Country Code:  {{Booker.address.country.countryCodeValue}}
 
     BOOKER INFORMATION CONTACT
-    {{~#each Booker.contacts }}
+{{~#each Booker.contacts }}
         Name:  {{name}}
-        Email Address:  {{#each emails}}{{this}} {{/each}}{{!-- TODO : multple emails ?? --}}
-        Phone Number:  {{#each phones}}{{this}} {{/each}}{{!-- TODO : format phone and what if multiple ?? --}}
-        Fax Number:  {{#each faxes}}{{this}} {{/each}}
-    {{/each}}
+        Email Address:  {{join emails ", " }}
+        Phone Number:  {{join phones ", " }}
+        Fax Number:  {{join faxes ", " }}
+{{/each}}
 {{~/if }}
 
 MESSAGE CONTACT(S){{!-- TODO : where is this from ?? --}}
@@ -101,7 +101,7 @@ CUSTOMER PREFERENCES{{!-- TODO : where is this from ?? --}}
 {{/if ~}}
 
 {{#if true}}
-NATURE OF CARGO{{!-- TODO : where is this from ?? --}}
+NATURE OF CARGO{{!-- TODO : where is this from ?? package detailss..... --}}
    Out of Gauge Cargo
 {{/if ~}}
 
@@ -129,7 +129,7 @@ PLACE OF RECEIPT
    Subdivision Name:  {{PlaceOfReceipt.subdivision}}
 
    EARLIEST DEPARTURE DATE
-      {{#each PlaceOfReceipt.locationDates}}{{#equals 'EarliestDepartureDate' type }}{{dateValue}}{{/equals}}{{/each}}
+      {{ PlaceOfReceipt.locationDate.dateValue}}
 {{/if ~}}
 
 {{#if PlaceOfDelivery }}
@@ -141,71 +141,78 @@ PLACE OF DELIVERY
    Subdivision Name:  {{PlaceOfDelivery.subdivision}}
 
    LATEST DELIVERY DATE
-      {{#each PlaceOfDelivery.locationDates }}{{#equals 'LatestDeliveryDate' type }}{{ dateValue }}{{/equals }}{{/each }}
+      {{ PlaceOfDelivery.locationDate.dateValue}}
 {{/if }}
 --------------------------------------------------
 3. REFERENCE NUMBERS:
 --------------------------------------------------
 
-{{#if FreightTariffNumber }}Tariff Number:  {{ FreightTariffNumber.referenceValue }}
-{{#if FreightTariffNumber.issueDate }}   Issue Date:  {{ FreightTariffNumber.issueDate }}
+{{#if FreightTariffNumber }}{{#each FreightTariffNumber }}Tariff Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
 {{/if ~}}
-{{#if FreightTariffNumber.expiryDate }}   Expiry Date:  {{ FreightTariffNumber.expiryDate }}
-{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if }}{{/each ~}}
 {{/if ~}}
 
-{{~#if ContractNumber }}Contract Number:  {{ ContractNumber.referenceValue }}
-{{#if ContractNumber.issueDate }}   Issue Date:  {{ ContractNumber.issueDate }}
+{{~#if ContractNumber }}{{#each ContractNumber }}Contract Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
 {{/if ~}}
-{{#if ContractNumber.expiryDate }}   Expiry Date:  {{ ContractNumber.expiryDate }}
-{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each ~}}
 {{/if ~}}
 
 {{~#if Contract.inttraReference }}INTTRA Reference Number:  {{ Contract.inttraReference }}
 {{/if ~}}
 
-{{~#if OutboundBookingAgentRefNumber.referenceValue }}Agent's Reference Number:  {{ OutboundBookingAgentRefNumber.referenceValue }}
-{{#if OutboundBookingAgentRefNumber.issueDate }}   Issue Date:  {{ OutboundBookingAgentRefNumber.issueDate }}
+{{~#if OutboundBookingAgentRefNumber }}{{#each OutboundBookingAgentRefNumber }}Agent's Reference Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
 {{/if ~}}
-{{#if OutboundBookingAgentRefNumber.expiryDate }}   Expiry Date:  {{ OutboundBookingAgentRefNumber.expiryDate }}
-{{/if ~}}
-{{/if ~}}
-
-{{~#if BookingNumber.referenceValue }}Carrier Booking Number:  {{ BookingNumber.referenceValue }}
-{{#if BookingNumber.issueDate }}   Issue Date:  {{ BookingNumber.issueDate }}
-{{/if ~}}
-{{#if BookingNumber.expiryDate }}   Expiry Date:  {{ BookingNumber.expiryDate }}
-{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each ~}}
 {{/if ~}}
 
-{{~#if ExportLicenseNumber.referenceValue }}Export License Number:  {{ ExportLicenseNumber.referenceValue }}
-{{#if ExportLicenseNumber.issueDate }}   Issue Date:  {{ ExportLicenseNumber.issueDate }}
+{{~#if BookingNumber }}{{#each BookingNumber }}Carrier Booking Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
 {{/if ~}}
-{{#if ExportLicenseNumber.expiryDate }}   Expiry Date:  {{ ExportLicenseNumber.expiryDate }}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each ~}}
 {{/if ~}}
+
+{{~#if ExportLicenseNumber }}{{#each ExportLicenseNumber }}Export License Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each ~}}
 {{/if }}
 
 --------------------------------------------------{{!-- TODO : why multiple value ?? --}}
-CONTRACT PARTY REFERENCE NUMBER(S)
-{{ ContractPartyReferenceNumber.referenceValue }}
+{{#if ContractPartyReferenceNumber }}CONTRACT PARTY REFERENCE NUMBER(S)
+{{#each ContractPartyReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
-BILL OF LADING NUMBER(S)
-{{ BillOfLadingNumber.referenceValue }}
+{{#if BillOfLadingNumber }}BILL OF LADING NUMBER(S)
+{{#each BillOfLadingNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
-CONSIGNEE'S REFERENCE NUMBER(S)
-{{ ConsigneeReferenceNumber.referenceValue }}
+{{#if ConsigneeReferenceNumber }}CONSIGNEE'S REFERENCE NUMBER(S)
+{{#each ConsigneeReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
-FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-{{ FreightForwarderRefNumber.referenceValue }}
+{{#if FreightForwarderRefNumber }}FREIGHT FORWARDER'S REFERENCE NUMBER(S)
+{{#each FreightForwarderRefNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
-SHIPPER'S REFERENCE NUMBER(S)
-{{ ShipperReferenceNumber.referenceValue }}
+{{#if ShipperReferenceNumber }}SHIPPER'S REFERENCE NUMBER(S)
+{{#each ShipperReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
-PURCHASE ORDER NUMBER(S)
-{{ PurchaseOrderNumber.referenceValue }}
+{{#if PurchaseOrderNumber }}PURCHASE ORDER NUMBER(S)
+{{#each PurchaseOrderNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
-VEHICLE IDENTIFICATION NUMBER(S)
-{{ VehicleIdentificationNumber.referenceValue }}
+{{#if VehicleIdentificationNumber }}VEHICLE IDENTIFICATION NUMBER(S)
+{{#each VehicleIdentificationNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each ~}}
+{{/if }}
 
 --------------------------------------------------
 7. PARTIES:
@@ -217,38 +224,65 @@ VEHICLE IDENTIFICATION NUMBER(S)
    Company Name:  {{ partyName }} {{ address.unstructuredAddress01 }}
 
    COMPANY ADDRESS
-      {{~#if address.unstructuredAddress01 ~}}
+      {{#if address.unstructuredAddress01 ~}}
       {{ address.unstructuredAddress01 }}
       {{/if ~}}
-      {{~#if address.unstructuredAddress02 ~}}
+      {{#if address.unstructuredAddress02 ~}}
       {{ address.unstructuredAddress02 }}
       {{/if ~}}
-      {{~#if address.unstructuredAddress03 ~}}
+      {{#if address.unstructuredAddress03 ~}}
       {{ address.unstructuredAddress03 }}
       {{/if ~}}
-      {{~#if address.unstructuredAddress04 ~}}
+      {{#if address.unstructuredAddress04 ~}}
       {{ address.unstructuredAddress04 }}
       {{/if ~}}
-      {{~#if address.street01 ~}}
+      {{#if address.street01 ~}}
       {{ address.street01 }}
       {{/if ~}}
-      {{~#if address.street02 ~}}
+      {{#if address.street02 ~}}
       {{ address.street02 }}
       {{/if ~}}
 
 {{~#if address.postalCode }}
-    Postal Code:  {{ address.postalCode }}{{/if ~}}
+      Postal Code:  {{ address.postalCode }}{{/if ~}}
 
 {{~#if  address.country.countryCodeValue }}
-    Country Code:  {{ address.country.countryCodeValue }}{{/if }}
+      Country Code:  {{ address.country.countryCodeValue }}{{/if }}
 
    {{upper partyRole}} INFORMATION CONTACT
-   {{~#each contacts }}
+{{~#each contacts }}
         Name:  {{name}}
-        Email Address:  {{#each emails}}{{this}} {{/each}}{{!-- TODO : multple emails ?? --}}
-        Phone Number:  {{#each phones}}{{this}} {{/each}}{{!-- TODO : format phone and what if multiple ?? --}}
-        Fax Number:  {{#each faxes}}{{this}} {{/each}}
-   {{/each}}
+        Email Address:  {{join emails ", " }}
+        Phone Number:  {{join phones ", " }}
+        Fax Number:  {{join faxes ", " }}
+{{/each}}
 {{else ~}}
 Not Provided
-{{/each ~}}
+{{/each }}
+
+INTTRA, INC. TERMS AND CONDITIONS
+--------------------------------------------------
+
+This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+
+   1. The carrier reserves the right to substitute the named and/or performing
+vessel(s) with another vessel or vessels, at any time.
+   2. Booking response/confirmation is subject to space and equipment availability.
+   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
+   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and
+178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Terms and Conditions which are accessible on the INTTRA website at www.inttra.com under "Terms and Conditions".
+
+If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
+http://www.inttra.com
+
+Thank you for using INTTRA.
+
+Kind regards,
+
+INTTRA Support Center
+
+For further assistance, please go to:
+http://www.inttra.com/CustomerService/ContactUs.asp

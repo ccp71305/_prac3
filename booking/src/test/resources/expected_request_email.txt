@@ -1,0 +1,230 @@
+BOOKING REQUEST
+--------------------------------------------------
+The following Booking Request was processed by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT
+
+--------------------------------------------------
+1. BOOKING SUMMARY:
+--------------------------------------------------
+
+Provided Via:  INTTRA-Link
+
+Carrier/NVOCC/Booking Agent:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
+
+
+PLACE OF RECEIPT
+    City:  CITY_gepRaqP
+    Country:  TEST_CNTRY_NAME
+
+    EARLIEST DEPARTURE DATE
+    20180104
+
+PLACE OF DELIVERY
+    City:  CITY_gepRaqP
+    Country:  TEST_CNTRY_NAME
+
+    LATEST DELIVERY DATE
+    20180104
+
+BOOKER
+    Company:  999999/ UNSTRUCTUREDADDRESS01_YQZls0
+    Postal Code:  POSTALCODE_y49
+    Country Code:  DE
+
+    BOOKER INFORMATION CONTACT
+        Name:  NAME_UxQNu8bP
+        Email Address:  _4KszE, _wFYfc8
+        Phone Number:  _rB4Rz0gNQ, _zkbqW
+        Fax Number:  _rrZ2Gsso9, _RMo5iWo
+
+        Name:  NAME_XsT0w
+        Email Address:  _6JUMqR3, _6iHGW
+        Phone Number:  _mYrjm9, _xj3ycJo
+        Fax Number:  _FYjwR, _e7Y9F9
+
+
+MESSAGE CONTACT(S)
+    Name:  BOOKING PRIMARY CONTACT NAME AN35
+    Email Address:  johanna.mugavero@inttra.com
+    Phone Number:  123 456 7890 123 456 7890
+    Fax Number:  123 456 7890 123 456 7890
+
+--------------------------------------------------
+2. GENERAL INFORMATION:
+--------------------------------------------------
+
+Move Type:  DoorToPort
+Customer Transaction Assembled Date:  2018-03-20 10:45
+NVOCC Filing US Customs AMS:  ABC
+
+CUSTOMER PREFERENCES
+   Per Container Release Requested
+   Customer to Perform AMS Filing
+
+NATURE OF CARGO
+   Out of Gauge Cargo
+
+--------------------------------------------------
+PLACE OF RECEIPT
+   UNLOC:  ADSCO
+   Name:  CITY_gepRaqP
+   Country Code:  DE
+   Subdivision Name:  SUBDIVISION_SjKtkVfK
+
+   EARLIEST DEPARTURE DATE
+      20180104
+
+--------------------------------------------------
+PLACE OF DELIVERY
+   UNLOC:  ADSJL
+   Name:  CITY_gepRaqP
+   Country Code:  DE
+   Subdivision Name:  SUBDIVISION_SjKtkVfK
+
+   LATEST DELIVERY DATE
+      20180104
+
+--------------------------------------------------
+3. REFERENCE NUMBERS:
+--------------------------------------------------
+
+Tariff Number:  FreightTariffNumber_12345_req
+   Issue Date:  ISSUEDATE_rZ9RG0LT
+   Expiry Date:  EXPIRYDATE_n6zxn
+
+
+--------------------------------------------------
+CONTRACT PARTY REFERENCE NUMBER(S)
+ContractPartyReferenceNumber_12345_req
+
+BILL OF LADING NUMBER(S)
+BillOfLadingNumber_12345_req
+
+CONSIGNEE'S REFERENCE NUMBER(S)
+ConsigneeReferenceNumber_12345_req
+
+FREIGHT FORWARDER'S REFERENCE NUMBER(S)
+FreightForwarderRefNumber_12345_req
+
+SHIPPER'S REFERENCE NUMBER(S)
+ShipperReferenceNumber_12345_req
+
+PURCHASE ORDER NUMBER(S)
+PurchaseOrderNumber_12345_req
+
+
+
+--------------------------------------------------
+7. PARTIES:
+--------------------------------------------------
+
+--------------------------------------------------
+CARRIER
+   Company ID (Alias):  PARTYALIAS_U01kp2
+   Company Name:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
+
+   COMPANY ADDRESS
+      UNSTRUCTUREDADDRESS01_GMlKI0
+      UNSTRUCTUREDADDRESS02_qUc0sMoX
+      UNSTRUCTUREDADDRESS03_ELCpA
+      UNSTRUCTUREDADDRESS04_JyC6Y
+      STREET01_lMX0HjIV
+      STREET02_Hy94vP
+      
+      Postal Code:  POSTALCODE_dQ
+      Country Code:  DE
+
+   CARRIER INFORMATION CONTACT
+        Name:  NAME_aJgJohC
+        Email Address:  _0zDXa1BQ4, _5MfAzCy
+        Phone Number:  _ZQkqz56a, _6goVWw8Ps
+        Fax Number:  _Dy4yK, _fe9XCb
+
+        Name:  NAME_wKiWVCc
+        Email Address:  _74fs6bw2D, _4P1oCu
+        Phone Number:  _QQL0I, _c8bc88y6
+        Fax Number:  _vZKzHdCk, _atvAnkAH
+
+
+--------------------------------------------------
+BOOKER
+   Company ID (Alias):  PARTYALIAS_sHoGxh6
+   Company Name:  PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
+
+   COMPANY ADDRESS
+      UNSTRUCTUREDADDRESS01_YQZls0
+      UNSTRUCTUREDADDRESS02_QPuHulckj
+      UNSTRUCTUREDADDRESS03_y0RYk
+      UNSTRUCTUREDADDRESS04_mRtAJGoPj
+      STREET01_pNiJpbn
+      STREET02_BKDIZk
+      
+      Postal Code:  POSTALCODE_y49
+      Country Code:  DE
+
+   BOOKER INFORMATION CONTACT
+        Name:  NAME_UxQNu8bP
+        Email Address:  _4KszE, _wFYfc8
+        Phone Number:  _rB4Rz0gNQ, _zkbqW
+        Fax Number:  _rrZ2Gsso9, _RMo5iWo
+
+        Name:  NAME_XsT0w
+        Email Address:  _6JUMqR3, _6iHGW
+        Phone Number:  _mYrjm9, _xj3ycJo
+        Fax Number:  _FYjwR, _e7Y9F9
+
+
+--------------------------------------------------
+SHIPPER
+   Company ID (Alias):  PARTYALIAS_sHoGxh6
+   Company Name:  PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
+
+   COMPANY ADDRESS
+      UNSTRUCTUREDADDRESS01_YQZls0
+      UNSTRUCTUREDADDRESS02_QPuHulckj
+      UNSTRUCTUREDADDRESS03_y0RYk
+      UNSTRUCTUREDADDRESS04_mRtAJGoPj
+      STREET01_pNiJpbn
+      STREET02_BKDIZk
+      
+      Postal Code:  POSTALCODE_y49
+      Country Code:  DE
+
+   SHIPPER INFORMATION CONTACT
+        Name:  NAME_UxQNu8bP
+        Email Address:  _4KszE, _wFYfc8
+        Phone Number:  _rB4Rz0gNQ, _zkbqW
+        Fax Number:  _rrZ2Gsso9, _RMo5iWo
+
+        Name:  NAME_XsT0w
+        Email Address:  _6JUMqR3, _6iHGW
+        Phone Number:  _mYrjm9, _xj3ycJo
+        Fax Number:  _FYjwR, _e7Y9F9
+
+
+
+INTTRA, INC. TERMS AND CONDITIONS
+--------------------------------------------------
+
+This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+
+   1. The carrier reserves the right to substitute the named and/or performing
+vessel(s) with another vessel or vessels, at any time.
+   2. Booking response/confirmation is subject to space and equipment availability.
+   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
+   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and
+178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Terms and Conditions which are accessible on the INTTRA website at www.inttra.com under "Terms and Conditions".
+
+If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
+http://www.inttra.com
+
+Thank you for using INTTRA.
+
+Kind regards,
+
+INTTRA Support Center
+
+For further assistance, please go to:
+http://www.inttra.com/CustomerService/ContactUs.asp

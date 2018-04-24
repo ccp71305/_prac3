@@ -5,16 +5,14 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
-import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TimeZone;
+import java.util.stream.Collectors;
 
 @Singleton
 public class EmailVariablesConverter {
@@ -25,15 +23,8 @@ public class EmailVariablesConverter {
     public Map<String, Object> convert(BookingRequestContract contract) {
         Map<String, Object> vars = new HashMap<>();
 
-        // Summary section
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("EEEE, MMM dd, yyyy 'at' HH:mm z");
-        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-        // TODO: need to confirm with prod which date should use
-        vars.put("ProcessedTimeInGMT", simpleDateFormat.format(System.currentTimeMillis()));
-
+        vars.put("ProcessedTimeInGMT", generateProcessedTime());
         vars.put("Contract", contract);
-
-        // Inject enum type object vars for easy access
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);
         }
@@ -43,11 +34,29 @@ public class EmailVariablesConverter {
         for (Location location : contract.getTransactionLocations()) {
             vars.put(location.getLocationType().name(), location);
         }
-        for (BRReference reference : contract.getReferences()) {
-            vars.put(reference.getReferenceType().name(), reference);
-        }
 
+        // convert reference to a map of list in case reference contains multiple values
+        contract.getReferences().stream()
+            .collect(Collectors.toMap(
+                r -> r.getReferenceType().name(), // key mapper
+                r -> new ArrayList<BRReference>() {{ // value mapper
+                    add(r);
+                }},
+                (r1, r2) -> {  // merge if key is same
+                    r1.addAll(r2);
+                    return r1;
+                })
+            )
+            .forEach((k, v) -> vars.put(k, v));
         return vars;
     }
+
+    public String generateProcessedTime() {
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("EEEE, MMM dd, yyyy 'at' HH:mm z");
+        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
+        // TODO: need to confirm with prod which date should use
+        return simpleDateFormat.format(System.currentTimeMillis());
+    }
+
 
 }
