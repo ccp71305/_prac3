@@ -32,7 +32,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
-import java.security.Principal;
 
 @Path("/")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -157,7 +156,7 @@ public class BookingResource {
                                 CancelMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return bookingService.cancel(actor, contract, calcDefaultChannel(actor));
+        return bookingService.cancelByInttraReference(actor, contract, calcDefaultChannel(actor));
     }
 
     @Timed

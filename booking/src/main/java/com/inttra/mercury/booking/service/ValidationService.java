@@ -7,10 +7,12 @@ import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
@@ -20,11 +22,15 @@ import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
+import lombok.extern.slf4j.Slf4j;
+import org.joda.time.DateTime;
+
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import lombok.extern.slf4j.Slf4j;
+
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
@@ -55,7 +61,6 @@ public class ValidationService {
     this.validationPlanFactory = validationPlanFactory;
     this.partyValidations = partyValidations;
   }
-
 
   public ValidationContext validate(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel) {
     log.debug("Validating the booking CancelMessage contract from companyId {}", actor.getCompanyId());
@@ -175,4 +180,16 @@ public class ValidationService {
     return context;
   }
 
+  public CancelMessage requestToCancel(CancelMessage cancelMessage, Booking booking)
+  {
+    BookingDetail detail = booking.getDetails().stream().findFirst().get();
+
+    cancelMessage.setBookingState(BookingState.CANCEL.name());
+    cancelMessage.setMessageDate(new Date(LocalDateTime.now()));
+    cancelMessage.setCreationDate(new Date(LocalDateTime.now()));
+    cancelMessage.setInttraReference(cancelMessage.getInttraReference());
+    cancelMessage.setGeneralComments(cancelMessage.getGeneralComments());
+    cancelMessage.setParties(detail.getPayload().getTransactionParties());
+    return  cancelMessage;
+  }
 }

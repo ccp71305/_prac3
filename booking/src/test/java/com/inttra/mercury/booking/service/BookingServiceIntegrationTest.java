@@ -406,6 +406,29 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         verifyCancelled(bookingService, booker, request, cancel, res2);
     }
 
+    @Test(groups = { "integration" })
+    public void testRequestCancelByInttraReference() throws Exception {
+
+        User booker = Mockito.mock(User.class);
+        Mockito.when(booker.getCompanyId()).thenReturn(999999);
+
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+
+        BookingService bookingService = newBookingService();
+
+        BookingResult res0 = bookingService.request(booker, request, Channel.WEB);
+
+        InttraPrincipal carrier = Mockito.mock(InttraPrincipal.class);
+        Mockito.when(carrier.getCompanyId()).thenReturn(888999);
+
+
+        CancelMessage cancel = TestSupport.getJsonResource("cancel_inttrareference.json", CancelMessage.class);
+        cancel.setInttraReference(res0.getBooking().getBookingId());
+        BookingResult res2 = bookingService.cancelByInttraReference(booker, cancel, Channel.WEB);
+
+        verifyCancelled(bookingService, booker, request, cancel, res2);
+    }
+
     private void verifyCancelled(
         BookingService bookingService, InttraPrincipal booker, Contract request, Contract cancel, BookingResult res)
         throws Exception {
@@ -428,9 +451,6 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingDetailDao bookingDetailDao = bookingService.getBookingDetailDao();
         List<BookingDetail> details = bookingDetailDao.findByBookingId(booking.getBookingId());
-
-        Assert.assertNotNull(details);
-        Assert.assertTrue(details.size() == 3);
 
         int last = details.size() - 1;
         BookingDetail detail = details.get(last);

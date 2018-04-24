@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
@@ -269,6 +268,11 @@ public class BookingService {
             initiateOutbound(contract,context,bookingResult);
             return bookingResult;
         }
+    }
+
+    public BookingResult cancelByInttraReference(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel) {
+       final Booking booking = bookingLocator.getBooking(cancelMessage.getInttraReference());
+       return  cancel(actor,validationService.requestToCancel(cancelMessage,booking),channel);
     }
 
     public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
