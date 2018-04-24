@@ -452,9 +452,6 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingDetailDao bookingDetailDao = bookingService.getBookingDetailDao();
         List<BookingDetail> details = bookingDetailDao.findByBookingId(booking.getBookingId());
 
-        Assert.assertNotNull(details);
-        Assert.assertTrue(details.size() == 2);
-
         int last = details.size() - 1;
         BookingDetail detail = details.get(last);
         Assert.assertNotNull(detail.getBookingId());
