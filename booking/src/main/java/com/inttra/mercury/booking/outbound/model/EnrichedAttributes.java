@@ -20,7 +20,6 @@ public class EnrichedAttributes {
 
     private List<LocationAdditionalInfo> transactionLocationInfoList = new ArrayList<LocationAdditionalInfo>();
     private List<Party> transactionPartyList = new ArrayList<Party>();
-    private String inttraReference;
     private List<PackageType> packageTypeList = new ArrayList<PackageType>();
 
     public void addTransactionLocationInfo(LocationAdditionalInfo locationAdditionalInfo){

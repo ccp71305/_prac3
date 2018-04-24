@@ -100,8 +100,8 @@ public class BookingService {
         }
     }
 
-    BookingDetail newBookingDetail(Contract contract, ValidationContext context, BookingState to, String bookingId,
-                                   String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel) {
+    BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
+                                   BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel) {
 
     	if (channel == null) {
     		throw new IllegalArgumentException("Must specify channel when adding booking detail");
@@ -115,7 +115,7 @@ public class BookingService {
 
         detail.setCarrierId(context.getCarrier().getPartyId());
         detail.setCarrierName(context.getCarrier().getPartyName());
-        detail.setBookerId(context.getBooker() == null ? null : context.getBooker().getPartyId());
+        detail.setBookerId(context.getBooking() == null ? context.getBooker().getPartyId() : context.getBooking().getBookerId());
         detail.setBookerName(context.getBooker() == null ? null : context.getBooker().getPartyName());
         detail.setCarrierReferenceNumber(contract.getCarrierReferenceNumber());
         if (!(to.equals(BookingState.CONFIRM) || to.equals(BookingState.PENDING))) {
@@ -147,11 +147,11 @@ public class BookingService {
         return detail;
     }
 
-    BookingResult create(Contract contract, ValidationContext context, BookingState to, Channel channel) {
+    BookingResult create(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, Channel channel) {
     	
     	log.debug("Creating booking in state {}", to);
         Audit a = newAudit(context.getActor());
-        BookingDetail detail = newBookingDetail(contract, context, to, calcBookingId(),
+        BookingDetail detail = newBookingDetail(contract, attributes, context, to, calcBookingId(),
                 calcInttraReferenceNumber(), calcExpiresOn(a.getCreatedDateUtc()), a, channel);
         Booking booking = new Booking(detail);
         relay.bookingWasCreated(booking, context);
@@ -160,13 +160,12 @@ public class BookingService {
         return new BookingResult(booking, detail);
     }
 
-    BookingResult update(Contract contract, ValidationContext context, BookingState to, Channel channel) {
+    BookingResult update(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, Channel channel) {
 
         Audit a = newAudit(context.getActor());
         Booking booking = context.getBooking();
-        BookingDetail detail =
-                newBookingDetail(contract, context, to, booking.getBookingId(),
-                        booking.getInttraReferenceNumber(), booking.getExpiresOn(), a, channel);
+        BookingDetail detail = newBookingDetail(contract, attributes, context, to, booking.getBookingId(),
+                booking.getInttraReferenceNumber(), booking.getExpiresOn(), a, channel);
         booking.addDetail(detail);
         relay.bookingWasUpdated(booking, context);
         log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
@@ -191,15 +190,16 @@ public class BookingService {
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
-
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
+        
         Booking booking = context.getBooking();
         if (booking != null) {
             Optional<BookingState> to =
                     BookingState.calcTransition(
                             booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
-            return update(contract, context, to.get(), channel);
+            return update(contract, attributes, context, to.get(), channel);
         } else {
-            return create(contract, context, BookingState.CONFIRM, channel); 
+            return create(contract, attributes, context, BookingState.CONFIRM, channel);
         }
     }
     
@@ -209,13 +209,14 @@ public class BookingService {
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         Booking booking = context.getBooking();
         if (booking != null) {
             Optional<BookingState> to =
                     BookingState.calcTransition(
                             booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
-            return update(contract, context, to.get(), channel);
+            return update(contract, attributes, context, to.get(), channel);
         } else {
             return ignore(BookingState.PENDING, booking);
         }
@@ -227,6 +228,7 @@ public class BookingService {
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         Booking booking = context.getBooking();
         if (booking != null) {
@@ -238,7 +240,7 @@ public class BookingService {
             } else {
                 Optional<BookingState> to =
                         BookingState.calcTransition(state, PartyRole.Carrier, contract.getBookingStateValue());
-                return update(contract, context, to.get(), channel);
+                return update(contract, attributes, context, to.get(), channel);
             }
         } else {
             return ignore(BookingState.DECLINE, booking);
@@ -251,13 +253,17 @@ public class BookingService {
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         Booking booking = context.getBooking();
         Optional<BookingState> to =
                 BookingState.calcTransition(
                         booking.calcState(), PartyRole.Carrier_CounterParty, contract.getBookingStateValue());
-        BookingResult bookingResult = update(contract, context, to.get(), channel);
-        initiateOutbound(contract,context,bookingResult);
+        BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
+
+        if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+            initiateOutbound(contract, context, attributes);
+        }
         return bookingResult;
     }
 
@@ -267,6 +273,7 @@ public class BookingService {
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         Booking booking = context.getBooking();
         BookingState state = booking.calcState();
@@ -278,8 +285,12 @@ public class BookingService {
                 || state == BookingState.REPLACE) {
             return ignore(BookingState.CANCEL, booking);
         } else {
-            BookingResult bookingResult = update(contract, context, to.get(), channel);
-            initiateOutbound(contract,context,bookingResult);
+            BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
+
+            if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+                initiateOutbound(contract, context, attributes);
+            }
+
             return bookingResult;
         }
     }
@@ -295,13 +306,14 @@ public class BookingService {
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         Booking booking = context.getBooking();
         if (booking != null) {
             Optional<BookingState> to =
                     BookingState.calcTransition(
                             booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
-            return update(contract, context, to.get(), channel);
+            return update(contract, attributes, context, to.get(), channel);
         } else {
             return ignore(BookingState.REPLACE, booking);
         }
@@ -313,27 +325,30 @@ public class BookingService {
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
-        BookingResult bookingResult =  create(contract, context, BookingState.REQUEST, channel);
-        initiateOutbound(contract, context,bookingResult);
+
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
+        BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST, channel);
+
+        if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+            initiateOutbound(contract, context, attributes);
+        }
         return bookingResult;
     }
 
-    private void initiateOutbound(Contract contract, ValidationContext context,BookingResult bookingResult){
+    private void initiateOutbound(Contract contract, ValidationContext context, EnrichedAttributes enrichedAttributes){
         try {
-            if(bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                outboundService.processBookingOutbound(contract, getEnrichedAttributes(context,bookingResult));
-            }
+            outboundService.processBookingOutbound(contract, enrichedAttributes);
         }
         catch (Exception ex){
+            //TODO Geenrate Internal Error with Outbound Failure.
             log.error(ex.getMessage());
         }
     }
 
-    private EnrichedAttributes getEnrichedAttributes(ValidationContext context,BookingResult bookingResult){
+    private EnrichedAttributes getEnrichedAttributes(ValidationContext context){
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.setTransactionLocationInfoList(context.getTransactionLocationAddInfoList().stream().collect(Collectors.toList()));
         enrichedAttributes.setTransactionPartyList(context.getResolvedParties().entrySet().stream().map(entry -> entry.getValue()).collect(Collectors.toList()));
-        enrichedAttributes.setInttraReference(bookingResult.getBooking().getBookingId());
         return enrichedAttributes;
     }
 

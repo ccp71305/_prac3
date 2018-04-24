@@ -45,9 +45,6 @@ public class EnrichmentService {
         // Charge Location enrichment.
         locationEnrichment.enrichChargeLocations(contract,enrichedAttributes,ownerNetworkParticipantId);
 
-        // set inttraReference
-        contract.setInttraReference(enrichedAttributes.getInttraReference());
-
         // Enrich PackageTypeCode. As the Outbound Format is EDIFACT, PackageTypeCode is set to EDI.
         packageEnrichment.enrichCargoLineOuterPackage(contract, enrichedAttributes, PackageTypeCodeType.EDI);
 
