@@ -1,27 +1,26 @@
 package com.inttra.mercury.booking.enrichment;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.request.artifacts.BRCharge;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
-import org.apache.commons.lang3.StringUtils;
-
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
 public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
 
@@ -40,11 +39,24 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
         Optional<NetworkParticipant> networkParticipantOptional = networkParticipantService
                 .getByInttraCompanyId(ownerInttraCompanyId);
         List<LocationAdditionalInfo> locationAdditionalInfos = new ArrayList<>();
-        locationAdditionalInfos.addAll(networkParticipantOptional.map(networkParticipant ->
-                enrichTransactionLocation(contract.getTransactionLocations(), networkParticipantOptional.get().getId()))
-                .orElse(Collections.emptyList()));
-        locationAdditionalInfos.addAll(enrichLegLocations(contract,networkParticipantOptional.get().getId()));
+        networkParticipantOptional.ifPresent(networkParticipant -> {
+                locationAdditionalInfos.addAll(enrichTransactionLocation(contract.getTransactionLocations(), networkParticipant.getId()));
+                locationAdditionalInfos.addAll(enrichLegLocations(contract, networkParticipant.getId()));
+                locationAdditionalInfos.addAll(enrichChargeLocations(contract, networkParticipant.getId()));
+            });
+
+
         return locationAdditionalInfos;
+    }
+
+    // enrich charge locations.
+    private List<LocationAdditionalInfo> enrichChargeLocations(Contract contract, Integer ownerId) {
+        List<Location> chargeLocationList = contract.getTransactionParties().stream()
+                .map(TransactionParty::getCharges).filter(Objects::nonNull)
+                .flatMap(List::stream).map(BRCharge::getChargeLocation).collect(Collectors.toList());
+
+        return enrichTransactionLocation(chargeLocationList.stream().filter(Objects::nonNull)
+            .collect(Collectors.toList()), ownerId);
     }
 
     private List<LocationAdditionalInfo> enrichLegLocations(Contract contract,Integer ownerId) {
