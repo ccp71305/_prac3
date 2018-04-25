@@ -51,7 +51,7 @@ PLACE OF DELIVERY
 {{~#if Booker }}
 
 BOOKER
-    Company:  {{Booker.partyINTTRACompanyId}}/{{booker.partyName}} {{Booker.address.unstructuredAddress01}}{{!-- TODO : check exist ??  --}}
+    Company:  {{Booker.partyINTTRACompanyId}}/{{booker.partyName}} {{Booker.address.unstructuredAddress01}}
     Postal Code:  {{Booker.address.postalCode}}
     Country Code:  {{Booker.address.country.countryCodeValue}}
 
@@ -63,13 +63,6 @@ BOOKER
         Fax Number:  {{join faxes ", " }}
 {{/each}}
 {{~/if }}
-
-MESSAGE CONTACT(S){{!-- TODO : where is this from ?? --}}
-    Name:  BOOKING PRIMARY CONTACT NAME AN35
-    Email Address:  johanna.mugavero@inttra.com
-    Phone Number:  123 456 7890 123 456 7890
-    Fax Number:  123 456 7890 123 456 7890
-
 --------------------------------------------------
 2. GENERAL INFORMATION:
 --------------------------------------------------
@@ -86,24 +79,23 @@ Unique Consignment Number:  {{ UniqueConsignmentNumber.referenceValue }}
 Cargo Control Number:  {{CanadianCargoControlNumber.referenceValue}}
 {{/if ~}}
 
-{{#if true ~}}
-Customer Transaction Assembled Date:  2018-03-20 10:45
+{{#if Contract.creationDate.dateValue ~}}
+Customer Transaction Assembled Date:  {{ Contract.creationDate.dateValue }}
 {{/if ~}}
 
-{{#if true ~}}
-NVOCC Filing US Customs AMS:  ABC{{!-- TODO : where is this from ?? --}}
+{{#if Contract.complianceDetails.filerId ~}}
+NVOCC Filing US Customs AMS:  {{ Contract.complianceDetails.filerId }}
 {{/if ~}}
 
 {{#if true }}
-CUSTOMER PREFERENCES{{!-- TODO : where is this from ?? --}}
+CUSTOMER PREFERENCES
+{{~#if Contract.perContainerReleaseFlag }}
    Per Container Release Requested
+{{/if ~}}
+{{~#if Contract.complianceDetails.filerId }}
    Customer to Perform AMS Filing
 {{/if ~}}
-
-{{#if true}}
-NATURE OF CARGO{{!-- TODO : where is this from ?? package detailss..... --}}
-   Out of Gauge Cargo
-{{/if ~}}
+{{/if }}
 
 {{#if Contract.generalComments.length }}
 CUSTOMER COMMENTS
@@ -114,10 +106,10 @@ CUSTOMER COMMENTS
 {{#if BookingOffice }}
 --------------------------------------------------
 BOOKING OFFICE
-   UNLOC:  {{ BookingOffice.partyScac }}
-   Name:  {{ BookingOffice.partyName }}
-   Country Code:  {{ BookingOffice.address.country.countryCodeValue}}
-   Subdivision Name:  NETHERLANDS{{!-- TODO : where is this from ?? --}}
+   UNLOC:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}
+   Name:  {{BookingOffice.city}}
+   Country Code:  {{BookingOffice.country.countryCodeValue}}
+   Subdivision Name:  {{BookingOffice.subdivision}}
 {{/if ~}}
 
 {{#if PlaceOfReceipt }}
@@ -185,7 +177,7 @@ PLACE OF DELIVERY
 {{/if ~}}{{/each ~}}
 {{/if }}
 
---------------------------------------------------{{!-- TODO : why multiple value ?? --}}
+--------------------------------------------------
 {{~#if ContractPartyReferenceNumber }}
 CONTRACT PARTY REFERENCE NUMBER(S)
 {{#each ContractPartyReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}

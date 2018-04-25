@@ -41,27 +41,15 @@ BOOKER
         Phone Number:  _mYrjm9, _xj3ycJo
         Fax Number:  _FYjwR, _e7Y9F9
 
-
-MESSAGE CONTACT(S)
-    Name:  BOOKING PRIMARY CONTACT NAME AN35
-    Email Address:  johanna.mugavero@inttra.com
-    Phone Number:  123 456 7890 123 456 7890
-    Fax Number:  123 456 7890 123 456 7890
-
 --------------------------------------------------
 2. GENERAL INFORMATION:
 --------------------------------------------------
 
 Move Type:  DoorToPort
-Customer Transaction Assembled Date:  2018-03-20 10:45
-NVOCC Filing US Customs AMS:  ABC
+Customer Transaction Assembled Date:  201801041234
 
 CUSTOMER PREFERENCES
-   Per Container Release Requested
-   Customer to Perform AMS Filing
 
-NATURE OF CARGO
-   Out of Gauge Cargo
 
 --------------------------------------------------
 PLACE OF RECEIPT
