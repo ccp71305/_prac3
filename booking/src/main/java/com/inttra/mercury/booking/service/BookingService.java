@@ -191,7 +191,7 @@ public class BookingService {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
         EnrichedAttributes attributes = getEnrichedAttributes(context);
-        
+
         Booking booking = context.getBooking();
         if (booking != null) {
             Optional<BookingState> to =
