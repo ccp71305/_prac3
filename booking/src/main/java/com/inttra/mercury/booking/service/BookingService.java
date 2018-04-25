@@ -151,7 +151,8 @@ public class BookingService {
     	
     	log.debug("Creating booking in state {}", to);
         Audit a = newAudit(context.getActor());
-        BookingDetail detail = newBookingDetail(contract, context, to, calcBookingId(), calcInttraReferenceNumber(), calcExpiresOn(a.getCreatedDateUtc()), a, channel);
+        BookingDetail detail = newBookingDetail(contract, context, to, calcBookingId(),
+                calcInttraReferenceNumber(), calcExpiresOn(a.getCreatedDateUtc()), a, channel);
         Booking booking = new Booking(detail);
         relay.bookingWasCreated(booking, context);
         log.info("Created new booking {} in state {}", booking.getInttraReferenceNumber(), to);

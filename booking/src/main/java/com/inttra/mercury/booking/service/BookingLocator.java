@@ -147,7 +147,7 @@ public class BookingLocator {
     }
 
     public Booking getBooking(String inttraReference) {
-        Booking booking = findByBookingId(inttraReference);
+        Booking booking = findByInttraReferenceNumber(inttraReference);
         if (booking != null) {
             return booking;
         } else {
