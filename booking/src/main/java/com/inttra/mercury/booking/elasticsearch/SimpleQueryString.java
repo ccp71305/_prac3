@@ -8,6 +8,10 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * Implements Elasticsearch Simple Query String Query described here:
+ * https://www.elastic.co/guide/en/elasticsearch/reference/6.0/query-dsl-simple-query-string-query.html
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

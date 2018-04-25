@@ -26,6 +26,8 @@ public class SimpleQueryStringSerializer extends StdSerializer<SimpleQueryString
 		jg.writeFieldName("simple_query_string");
 		jg.writeStartObject();
 		jg.writeStringField("query", simpleQueryString.getQuery());
+		jg.writeObjectField("fields", simpleQueryString.getFields());
+		jg.writeBooleanField("analyze_wildcard", true);
 		jg.writeEndObject();
 		jg.writeEndObject();
 	}
