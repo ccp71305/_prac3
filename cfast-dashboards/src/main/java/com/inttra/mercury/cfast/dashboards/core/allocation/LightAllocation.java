@@ -1,5 +1,6 @@
 package com.inttra.mercury.cfast.dashboards.core.allocation;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.cfast.dashboards.framework.HasKey;
 import lombok.Builder;
@@ -17,6 +18,7 @@ public class LightAllocation implements HasKey<String> {
     private final int bookedTeu;
     private final int globalParticipantId;
     private final int yearAndWeek;
+    @JsonFormat(pattern = "yyyy-MM-dd['T']HH:mm:ss")
     private final LocalDateTime lastModified;
 
     @JsonIgnore
