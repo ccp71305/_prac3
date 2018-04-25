@@ -21,4 +21,6 @@ public class SecurityResources {
 
     private String resetPasswordLinkExpiryDays;
 
+    private String userMgmtCommEmailAddress;
+
 }

@@ -59,6 +59,7 @@ securityResources:
   userPrincipalUri: http://localhost:8080/auth/principal
   resetPasswordUri: https://login-alpha.inttra.com
   resetPasswordLinkExpiryDays: 7
+  userMgmtCommEmailAddress: no-reply@login-alpha.inttra.com
 
 oktaConfig:
   oktaUrl: https://dev-369520.oktapreview.com

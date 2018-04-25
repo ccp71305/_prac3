@@ -66,6 +66,8 @@ securityResources:
   userPrincipalUri: https://api-beta.inttra.com/auth/principal
   resetPasswordUri: https://login-beta.inttra.com
   resetPasswordLinkExpiryDays: 7
+  userMgmtCommEmailAddress: no-reply@login-beta.inttra.com
+
 
 oktaConfig:
   oktaUrl: https://dev-291263.oktapreview.com
