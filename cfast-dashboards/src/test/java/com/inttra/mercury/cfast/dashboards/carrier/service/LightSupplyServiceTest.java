@@ -7,6 +7,7 @@ import com.inttra.mercury.cfast.dashboards.config.Bindings;
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.config.CustomerDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
+import com.inttra.mercury.cfast.dashboards.core.supply.LightSupplyService;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import org.junit.Before;
 import org.junit.Test;

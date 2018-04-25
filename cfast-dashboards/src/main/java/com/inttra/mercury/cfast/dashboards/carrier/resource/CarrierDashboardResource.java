@@ -8,9 +8,9 @@ import com.inttra.mercury.cfast.dashboards.carrier.model.CarrierSummary;
 import com.inttra.mercury.cfast.dashboards.carrier.model.ContractSummary;
 import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierDetailsService;
 import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierSummaryService;
-import com.inttra.mercury.cfast.dashboards.carrier.service.LightAllocationService;
-import com.inttra.mercury.cfast.dashboards.carrier.service.LightContractService;
-import com.inttra.mercury.cfast.dashboards.carrier.service.LightSupplyService;
+import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocationService;
+import com.inttra.mercury.cfast.dashboards.core.contract.LightContractService;
+import com.inttra.mercury.cfast.dashboards.core.supply.LightSupplyService;
 import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocation;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
@@ -133,6 +133,6 @@ public class CarrierDashboardResource {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
 
-        return lightAllocationService.getAllocationsBy(globalParticipantId, supplyId);
+        return lightAllocationService.getAllocationsBySupply(globalParticipantId, supplyId);
     }
 }

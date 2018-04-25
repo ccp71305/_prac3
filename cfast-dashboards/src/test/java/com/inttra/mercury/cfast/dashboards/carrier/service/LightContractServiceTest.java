@@ -6,6 +6,7 @@ import com.google.inject.Injector;
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.config.CustomerDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
+import com.inttra.mercury.cfast.dashboards.core.contract.LightContractService;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import org.junit.Before;
 import org.junit.Test;

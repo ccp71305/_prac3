@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.carrier.service;
+package com.inttra.mercury.cfast.dashboards.core.contract;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;

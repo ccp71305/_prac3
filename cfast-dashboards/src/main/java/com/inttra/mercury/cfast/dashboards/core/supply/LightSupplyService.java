@@ -1,12 +1,10 @@
-package com.inttra.mercury.cfast.dashboards.carrier.service;
+package com.inttra.mercury.cfast.dashboards.core.supply;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cfast.dashboards.config.Bindings;
-import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +17,7 @@ public class LightSupplyService {
         this.semiAggrSupplyStore = semiAggrSupplyStore;
     }
 
-    public List<LightSupply> getSuppliesBy(int globalParticipantId, int carrierId, @Nonnull String contractId, String tradeLane) {
+    public List<LightSupply> getSuppliesBy(int globalParticipantId, int carrierId, String contractId, String tradeLane) {
         return semiAggrSupplyStore.query(lightSupply ->
                 lightSupply.getGlobalParticipantId() == globalParticipantId
                         && lightSupply.getCarrierParticipantId() == carrierId
@@ -27,7 +25,7 @@ public class LightSupplyService {
                         && (tradeLane == null || lightSupply.getTradeLane().equals(tradeLane)));
     }
 
-    public Optional<LightSupply> getSupplyBy(int globalParticipantId, int carrierId, @Nonnull String contractId, String tradeLane) {
+    public Optional<LightSupply> getSupplyBy(int globalParticipantId, int carrierId, String contractId, String tradeLane) {
         return getSuppliesBy(globalParticipantId, carrierId, contractId, tradeLane)
                 .stream()
                 .findFirst();

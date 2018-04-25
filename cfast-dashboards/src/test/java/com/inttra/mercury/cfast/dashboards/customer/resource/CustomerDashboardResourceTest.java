@@ -1,6 +1,10 @@
 package com.inttra.mercury.cfast.dashboards.customer.resource;
 
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocation;
+import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocationService;
+import com.inttra.mercury.cfast.dashboards.core.forecast.LightForecast;
+import com.inttra.mercury.cfast.dashboards.core.forecast.LightForecastService;
 import com.inttra.mercury.cfast.dashboards.customer.model.CustomerSummary;
 import com.inttra.mercury.cfast.dashboards.customer.service.CustomerSummaryService;
 import com.inttra.mercury.cfast.dashboards.util.TradeLane;
@@ -13,15 +17,15 @@ import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 
 import static java.util.Collections.singleton;
 import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anySet;
@@ -32,19 +36,23 @@ import static org.mockito.Mockito.mock;
 @RunWith(MockitoJUnitRunner.class)
 public class CustomerDashboardResourceTest {
 
-    private static final int YEAR_WEEK_FROM = 302018;
-    private static final int YEAR_WEEK_UNTIL = 402018;
+    private static final int YEAR_WEEK_FROM = 201830;
+    private static final int YEAR_WEEK_UNTIL = 201840;
     private static final String TRADE_LANE = "AF-SA";
     private static final int PORT_OF_LOAD = 1;
     private static final int PORT_OF_DISCHARGE = 2;
     private static final String CUSTOMER_KEY = "42";
     public static final int GLOBAL_PARTICIPANT_ID = 119;
-
-    @Captor
-    private ArgumentCaptor<Integer> weekYearCaptor;
+    public static final String FORECAST_ID = "abc-xyz";
 
     @Mock
     private CustomerSummaryService customerSummaryServiceMock;
+
+    @Mock
+    private LightForecastService lightForecastServiceMock;
+
+    @Mock
+    private LightAllocationService lightAllocationServiceMock;
 
     @Mock
     private CachingCompanyToParticipantResolver networkParticipantServiceClientMock;
@@ -58,7 +66,7 @@ public class CustomerDashboardResourceTest {
         given(securityContext.getUserPrincipal()).willReturn(User.builder().companyId(1000).build());
         given(networkParticipantServiceClientMock.getGlobalParticipantId(1000))
                 .willReturn(GLOBAL_PARTICIPANT_ID);
-        resource = new CustomerDashboardResource(networkParticipantServiceClientMock, customerSummaryServiceMock);
+        resource = new CustomerDashboardResource(networkParticipantServiceClientMock, customerSummaryServiceMock, lightForecastServiceMock, lightAllocationServiceMock);
     }
 
     @Test
@@ -83,5 +91,48 @@ public class CustomerDashboardResourceTest {
 
         //then
         assertThat(customerSummaries).isNotEmpty();
+    }
+
+    @Test
+    public void shouldRetrieveForecastsByCustomerAndWeek() {
+        //given
+        given(lightForecastServiceMock.getForecastsBy(eq(GLOBAL_PARTICIPANT_ID), eq(CUSTOMER_KEY), anyInt(), any(TradeLane.class), anySet(), anySet()))
+                .willReturn(singletonList(LightForecast.builder().build()));
+        //when
+        List<LightForecast> forecasts = resource.getCustomerForecastsForWeek(securityContext, CUSTOMER_KEY,
+                YEAR_WEEK_FROM, TRADE_LANE, singleton(PORT_OF_LOAD), singleton(PORT_OF_DISCHARGE));
+
+        //then
+        assertThat(forecasts).isNotEmpty();
+    }
+
+    @Test
+    public void shouldRetrieveForecastAllocationsByCustomerAndWeek() {
+        //given
+        given(lightForecastServiceMock.getForecastById(eq(GLOBAL_PARTICIPANT_ID), eq(FORECAST_ID)))
+                .willReturn(Optional.of(LightForecast.builder()
+                        .yearAndWeek(YEAR_WEEK_FROM)
+                        .customerKey(CUSTOMER_KEY)
+                        .build()));
+        given(lightAllocationServiceMock.getAllocationsByForecast(eq(GLOBAL_PARTICIPANT_ID), eq(FORECAST_ID)))
+                .willReturn(singletonList(LightAllocation.builder().build()));
+        //when
+        List<LightAllocation> allocations = resource.getCustomerForecastAllocations(securityContext, CUSTOMER_KEY,
+                YEAR_WEEK_FROM, FORECAST_ID);
+
+        //then
+        assertThat(allocations).isNotEmpty();
+    }
+
+    @Test
+    public void shouldReturn404IfForecastDoesNotMatchWeekOrCustomer() {
+        //given
+        given(lightForecastServiceMock.getForecastById(eq(GLOBAL_PARTICIPANT_ID), eq(FORECAST_ID)))
+                .willReturn(Optional.of(LightForecast.builder().build()));
+
+        //when/then
+        assertThatThrownBy(() -> resource.getCustomerForecastAllocations(securityContext, CUSTOMER_KEY, YEAR_WEEK_FROM, FORECAST_ID))
+                .isInstanceOf(WebApplicationException.class)
+                .hasMessage("HTTP 404 Not Found");
     }
 }

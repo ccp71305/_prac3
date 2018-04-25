@@ -4,9 +4,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierDetailsService;
 import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierSummaryService;
-import com.inttra.mercury.cfast.dashboards.carrier.service.LightAllocationService;
-import com.inttra.mercury.cfast.dashboards.carrier.service.LightContractService;
-import com.inttra.mercury.cfast.dashboards.carrier.service.LightSupplyService;
+import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocationService;
+import com.inttra.mercury.cfast.dashboards.core.contract.LightContractService;
+import com.inttra.mercury.cfast.dashboards.core.supply.LightSupplyService;
 import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocation;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
@@ -125,7 +125,7 @@ public class CarrierDashboardResourceTest {
         final String supplyId = "852";
 
         final LightAllocation allocation = createLightAllocation("1", supplyId);
-        given(lightAllocationService.getAllocationsBy(eq(GLOBAL_PARTICIPANT_ID), eq(supplyId)))
+        given(lightAllocationService.getAllocationsBySupply(eq(GLOBAL_PARTICIPANT_ID), eq(supplyId)))
                 .willReturn(Collections.singletonList(allocation));
 
         final LightSupply supply = createLightSupply("1", carrierId, contractId, tradeLane);
