@@ -19,6 +19,7 @@ import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
@@ -276,6 +277,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.calcFullContainerDropoffLocationCutoffDate()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.calcContainerTypes()).thenReturn(CollectionSupport.list(TestSupport.genRandomString("22G0_")));
 		Mockito.when(booking.getCarrierId()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Carrier).findFirst().map(Party::getPartyId).orElse(null));
+		Channel channels[] = new Channel[] { Channel.WEB, Channel.EDI, Channel.DESKTOP, Channel.API };
+		Mockito.when(booking.getChannel()).thenReturn(channels[TestSupport.genRandomInt(0, channels.length - 1)]);
 		
 		return booking;
 	}
@@ -367,6 +370,10 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(indexedBooking1.getContainerTypes());
 		
 		Assert.assertNotNull(indexedBooking1.getCarrierScac());
+
+		Assert.assertNotNull(indexedBooking1.getCarrierIdAndName());
+		Assert.assertNotNull(indexedBooking1.getCarrierId());
+		Assert.assertNotNull(indexedBooking1.getChannel());
 		
 		Assert.assertEquals(indexedBooking1, indexedBooking0);
 		

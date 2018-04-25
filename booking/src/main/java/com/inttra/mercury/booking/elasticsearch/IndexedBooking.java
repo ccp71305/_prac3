@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -114,6 +115,8 @@ public class IndexedBooking implements Record {
 	private String carrierScac;
 	
 	private String carrierId;
+	
+	private Channel channel;
 
 	public IndexedBooking(Booking booking, ValidationContext context) {
 
@@ -169,6 +172,7 @@ public class IndexedBooking implements Record {
 		Party resolvedCarrier = context.getResolvedParties().get(PartyRole.Carrier);
 		carrierScac = resolvedCarrier != null ? resolvedCarrier.getPartyScac() : null; // 44
 		carrierId = booking.getCarrierId(); // 45
+		channel = booking.getChannel(); // 46
 	}
 	
 	@Override
