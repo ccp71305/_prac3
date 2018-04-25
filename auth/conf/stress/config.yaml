@@ -66,6 +66,7 @@ securityResources:
   userPrincipalUri: https://api-gamma.inttra.com/auth/principal
   resetPasswordUri: https://login-gamma.inttra.com
   resetPasswordLinkExpiryDays: 7
+  userMgmtCommEmailAddress: no-reply@login-gamma.inttra.com
 
 oktaConfig:
   oktaUrl: https://dev-369520.oktapreview.com

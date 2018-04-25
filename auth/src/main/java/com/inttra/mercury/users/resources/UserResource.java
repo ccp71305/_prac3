@@ -55,7 +55,7 @@ public class UserResource {
     private final EmailSender emailSender;
     private final String resetPasswordLink;
     private final String resetPasswordLinkExpiryDays;
-    private final String senderEmailAddress;
+    private final String userMgmtCommEmailAddress;
     private final int resetTokenTTLSeconds;
 
     @Inject
@@ -70,7 +70,7 @@ public class UserResource {
         this.emailSender = emailSender;
         this.resetPasswordLink = applicationConfiguration.getSecurityResources().getResetPasswordUri();
         this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
-        this.senderEmailAddress = applicationConfiguration.getMailConfig().getSenderEmailAddress();
+        this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
     }
 
@@ -140,7 +140,7 @@ public class UserResource {
             String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken();
             emailSender.sendResetPwdEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(),
                     oktaUser.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
-                    senderEmailAddress);
+                    userMgmtCommEmailAddress);
         } catch (Exception e) {
             log.error("Reset Password Failure for user: " + user.getLoginName(), e);
         }
@@ -199,7 +199,7 @@ public class UserResource {
             user = oktaUserService.getUser(changePasswordRequest.getLoginName());
             oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword(), changePasswordRequest.getNewPassword());
         }
-        emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), senderEmailAddress);
+        emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
     }
 
     @PUT
