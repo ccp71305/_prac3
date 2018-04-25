@@ -55,7 +55,7 @@ public class LegValidations {
                 if (!isLocationValid(locationAdditionalInfo)) {
                   if (LocationIdentifierType.UNLOC.equals(location.getIdentifierType())) {
                     validationErrorList.add(ValidationError.builder(messages, ERROR_215047)
-                            .locationType(location.getLocationType().toString())
+                            .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
                             .identifierValue(location.getIdentifierValue())
                             .transportsequenceNo(transportLeg.getSequenceNumber())
                             .transportstage(transportLeg.getStage().toString())
@@ -63,7 +63,7 @@ public class LegValidations {
                   } else if (LocationIdentifierType.PartnerAlias.equals(
                       location.getIdentifierType())) {
                     validationErrorList.add(ValidationError.builder(messages, ERROR_224091)
-                            .locationType(location.getLocationType().toString())
+                            .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
                             .identifierValue(location.getIdentifierValue())
                             .transportsequenceNo(transportLeg.getSequenceNumber())
                             .transportstage(transportLeg.getStage().toString())
@@ -72,7 +72,7 @@ public class LegValidations {
                 }
                 if (!isCountryValid(locationAdditionalInfo)) {
                   validationErrorList.add(ValidationError.builder(messages, ERROR_215050)
-                          .locationType(location.getLocationType().toString())
+                          .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
                           .identifierValue(location.getIdentifierValue())
                           .transportsequenceNo(transportLeg.getSequenceNumber())
                           .transportstage(transportLeg.getStage().toString())
