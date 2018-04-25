@@ -16,6 +16,90 @@
     "dateValue": "20180126",
     "dateFormat": "CCYYMMDD"
   },
+    "transportLegs" : [
+	{
+	    "sequenceNumber" : "1",
+	    "stage" : "PreCarriage",
+	    "vesselName" : "TINY TUGBOAT",
+	    "startLocation" : {
+		"locationDate" : {
+		    "type": "EstimatedDepartureDate",
+		    "dateValue" : "20180425012345",
+		    "dateFormat" : "CCYYMMDDHHMMSS"
+		},
+		"locationType" : "PlaceOfReceipt",
+		"identifierType": "UNLOC",
+		"identifierValue": "CNDAL",
+		"city" : "Dailan",
+		"subdivision" : "Dailan",
+		"country" : {
+		    "countryCodeType" : "ISO",
+		    "countryCodeValue": "CN",
+		    "countryName" : "China"
+		},
+		"locationSystemLiteral" : "confirm.json/transportLegs[0]"
+	    },
+	    "endLocation" : {
+		"locationDate" : {
+		    "type": "EstimatedArrivalDate",
+		    "dateValue" : "20180426184300",
+		    "dateFormat" : "CCYYMMDDHHMMSS"
+		},
+		"locationType" : "PlaceOfLoad",
+		"identifierType": "UNLOC",
+		"identifierValue": "CNSHA",
+		"city" : "Shanghai",
+		"subdivision" : "Shanghai",
+		"country" : {
+		    "countryCodeType" : "ISO",
+		    "countryCodeValue": "CN",
+		    "countryName" : "China"
+		},
+		"locationSystemLiteral" : "confirm.json/transportLegs[0]"
+	    }
+	},
+	{
+	    "sequenceNumber" : "2",
+	    "stage" : "MainCarriage",
+	    "vesselName" : "GROVER CLEVELAND 2",
+	    "startLocation" : {
+		"locationDate" : {
+		    "type": "EstimatedDepartureDate",
+		    "dateValue" : "20180429033000",
+		    "dateFormat" : "CCYYMMDDHHMMSS"
+		},
+		"locationType" : "PlaceOfLoad",
+		"identifierType": "UNLOC",
+		"identifierValue": "CNSHA",
+		"city" : "Shanghai",
+		"subdivision" : "Shanghai",
+		"country" : {
+		    "countryCodeType" : "ISO",
+		    "countryCodeValue": "CN",
+		    "countryName" : "China"
+		},
+		"locationSystemLiteral" : "confirm.json"
+	    },
+	    "endLocation" : {
+		"locationDate" : {
+		    "type": "EstimatedArrivalDate",
+		    "dateValue" : "20180518143000",
+		    "dateFormat" : "CCYYMMDDHHMMSS"
+		},
+		"locationType" : "PlaceOfDischarge",
+		"identifierType": "UNLOC",
+		"identifierValue": "USSAV",
+		"city" : "Savannah",
+		"subdivision" : "GA",
+		"country" : {
+		    "countryCodeType" : "ISO",
+		    "countryCodeValue": "US",
+		    "countryName" : "USA"
+		},
+		"locationSystemLiteral" : "confirm.json/transportLegs[1]"
+	    }
+	}
+  ],
   "transactionContact": {
     "name": "NAME_DXWG4jO",
     "contactType": "ConfirmedWith",
