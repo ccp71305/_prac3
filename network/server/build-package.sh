@@ -22,7 +22,7 @@ jar_s3_key=inttra-deployment/${app}/${RELEASE}/build/${rel_name}.jar.gz
 
 # create release jar.gz
 cd ${app_dir}/target
-mv ${app_dir}-1.0.jar ${rel_name}.jar
+mv network-services-1.0.jar ${rel_name}.jar
 gzip -c ${rel_name}.jar > /app/${rel_name}.jar.gz
 
 # create deployment config in target dir
