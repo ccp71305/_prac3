@@ -18,28 +18,38 @@ import com.inttra.mercury.cfast.dashboards.core.forecast.LightForecast;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.fail;
 
 public class ForecastAggregateStoreFunctionalTest {
 
     private static final String ALLOCATION_ID_1 = "123";
     private static final String ALLOCATION_ID_2 = "523";
     private static final String FORECAST_ID_1 = "456";
+    private static final String FORECAST_ID_2 = "426";
+    private static final String FORECAST_ID_3 = "466";
     private static final int PORT_OF_LOAD_1 = 11;
+    private static final int PORT_OF_LOAD_2 = 12;
     private static final int PORT_OF_DISCHARGE_1 = 11;
     private static final String CUSTOMER_ID_1 = "716";
+    private static final String CUSTOMER_ID_2 = "916";
     private static final TradeLane TRADELANE_1 = TradeLane.of("AS-EU").orElse(null);
-    private static final int GLOBAL_PARTICIPANT_ID = 654;
-    private static final int YEAR_AND_WEEK = 201850;
+    private static final TradeLane TRADELANE_2 = TradeLane.of("AS-AF").orElse(null);
+    private static final int GLOBAL_PARTICIPANT_ID_1 = 654;
+    private static final int GLOBAL_PARTICIPANT_ID_2 = 652;
+    private static final int YEAR_AND_WEEK_1 = 201850;
+    private static final int YEAR_AND_WEEK_2 = 201830;
     private static final LocalDateTime NOW = LocalDateTime.of(2018, 4, 4, 12, 45, 30);
+    private static final String SUPPLY_ID_1 = "777";
+    private static final int FORCASTED_TEU = 100;
+    private static final int BOOKED_TEU = 50;
+    private static final int ALLOCATED_TEU = 50;
 
     @Inject
     private Store<ForecastAggregateKey, ForecastAggregate> forecastAggregateStore;
@@ -57,10 +67,9 @@ public class ForecastAggregateStoreFunctionalTest {
     }
 
     @Test
-    public void shouldNotHaveEntryCauseOfAllocationOnly() {
+    public void shouldNotAggregateWithAllocationEventOnly() {
         //given
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(
-                createAllocation(ALLOCATION_ID_1, FORECAST_ID_1, 5, 5, YEAR_AND_WEEK, NOW)));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(defaultAllocation().build()));
 
         //when
         final List<ForecastAggregate> aggregates = forecastAggregateStore.query(forecastAggregate -> true);
@@ -70,77 +79,254 @@ public class ForecastAggregateStoreFunctionalTest {
     }
 
     @Test
-    @Ignore
-    public void shouldAggregateAllocations() {
+    public void shouldAggregateWithForecastEventFirst() {
         //given
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(
-                createAllocation(ALLOCATION_ID_1, FORECAST_ID_1, 5, 2, YEAR_AND_WEEK, NOW)));
-
-        final LightAllocation allocation = createAllocation(ALLOCATION_ID_2, FORECAST_ID_1, 7, 5, YEAR_AND_WEEK, NOW);
-        allocationEventHandler.handleEvent(new AllocationAddedEvent(allocation));
-
-        allocationEventHandler.handleEvent(new AllocationRemovedEvent(
-                createAllocation(ALLOCATION_ID_1, FORECAST_ID_1, 5, 2, YEAR_AND_WEEK, NOW.plusDays(1))));
-
-        allocationEventHandler.handleEvent(new AllocationUpdatedEvent(allocation,
-                createAllocation(ALLOCATION_ID_2, FORECAST_ID_1, 9, 4, YEAR_AND_WEEK, NOW.plusDays(1))));
-
-        forecastEventHandler.handleEvent(new ForecastAddedEvent(
-                createForecast(FORECAST_ID_1, PORT_OF_LOAD_1, PORT_OF_DISCHARGE_1, YEAR_AND_WEEK, CUSTOMER_ID_1,
-                        TRADELANE_1, 545)));
+        forecastEventHandler.handleEvent(new ForecastAddedEvent(defaultForecast().build()));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(defaultAllocation().build()));
 
         //when
-        final ForecastAggregateKey forecastAggregateKey =
-                createForecastAggregateKey(CUSTOMER_ID_1, PORT_OF_LOAD_1, PORT_OF_DISCHARGE_1, TRADELANE_1, YEAR_AND_WEEK);
+        final ForecastAggregateKey forecastAggregateKey = defaultForecastAggregateKey().build();
         final Optional<ForecastAggregate> aggregate = forecastAggregateStore.getItem(forecastAggregateKey);
 
         //then
         assertThat(aggregate)
                 .hasValue(ForecastAggregate.builder()
                         .key(forecastAggregateKey)
-                        .totalTeuBooked(4)
-                        .totalTeuFulfilled(9)
-                        .totalTeuForecasted(545)
+                        .totalTeuBooked(BOOKED_TEU)
+                        .totalTeuFulfilled(ALLOCATED_TEU)
+                        .totalTeuForecasted(FORCASTED_TEU)
                         .build());
     }
 
-    private ForecastAggregateKey createForecastAggregateKey(String customerId, int portOfLoad, int portOfDischarge,
-                                                            TradeLane tradeLane, int yearAndWeek) {
+    @Test
+    public void shouldAggregateWithAllocationEventFirst() {
+        //given
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(defaultAllocation().build()));
+        forecastEventHandler.handleEvent(new ForecastAddedEvent(defaultForecast().build()));
+
+        //when
+        final ForecastAggregateKey forecastAggregateKey = defaultForecastAggregateKey().build();
+        final Optional<ForecastAggregate> aggregate = forecastAggregateStore.getItem(forecastAggregateKey);
+
+        //then
+        assertThat(aggregate)
+                .hasValue(ForecastAggregate.builder()
+                        .key(forecastAggregateKey)
+                        .totalTeuBooked(BOOKED_TEU)
+                        .totalTeuFulfilled(ALLOCATED_TEU)
+                        .totalTeuForecasted(FORCASTED_TEU)
+                        .build());
+    }
+
+    @Test
+    public void shouldAggregateWithAllocationRemoved() {
+        //given
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(defaultAllocation().quantity(ALLOCATED_TEU + 10).build()));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(defaultAllocation().allocationId(ALLOCATION_ID_2).build()));
+        allocationEventHandler.handleEvent(new AllocationRemovedEvent(defaultAllocation().build()));
+        forecastEventHandler.handleEvent(new ForecastAddedEvent(defaultForecast().build()));
+
+        //when
+        final ForecastAggregateKey forecastAggregateKey = defaultForecastAggregateKey().build();
+        final Optional<ForecastAggregate> aggregate = forecastAggregateStore.getItem(forecastAggregateKey);
+
+        //then
+        assertThat(aggregate)
+                .hasValue(ForecastAggregate.builder()
+                        .key(forecastAggregateKey)
+                        .totalTeuBooked(BOOKED_TEU)
+                        .totalTeuFulfilled(ALLOCATED_TEU)
+                        .totalTeuForecasted(FORCASTED_TEU)
+                        .build());
+    }
+
+    @Test
+    public void shouldAggregateWithAllocationUpdated() {
+        //given
+        final LightAllocation allocation = defaultAllocation().build();
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(allocation));
+        allocationEventHandler.handleEvent(new AllocationUpdatedEvent(allocation,
+                defaultAllocation().lastModified(NOW.plusDays(1)).quantity(ALLOCATED_TEU + 10).bookedTeu(BOOKED_TEU + 10).build()));
+        forecastEventHandler.handleEvent(new ForecastAddedEvent(defaultForecast().build()));
+
+        //when
+        final ForecastAggregateKey forecastAggregateKey = defaultForecastAggregateKey().build();
+        final Optional<ForecastAggregate> aggregate = forecastAggregateStore.getItem(forecastAggregateKey);
+
+        //then
+        assertThat(aggregate)
+                .hasValue(ForecastAggregate.builder()
+                        .key(forecastAggregateKey)
+                        .totalTeuBooked(BOOKED_TEU + 10)
+                        .totalTeuFulfilled(ALLOCATED_TEU + 10)
+                        .totalTeuForecasted(FORCASTED_TEU)
+                        .build());
+    }
+
+    @Test
+    public void shouldAggregateWithAllocationAdded() {
+        //given
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(defaultAllocation().build()));
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(
+                defaultAllocation().allocationId(ALLOCATION_ID_2).quantity(ALLOCATED_TEU + 10).bookedTeu(BOOKED_TEU + 10).build()));
+
+        forecastEventHandler.handleEvent(new ForecastAddedEvent(defaultForecast().build()));
+
+        //when
+        final ForecastAggregateKey forecastAggregateKey = defaultForecastAggregateKey().build();
+        final Optional<ForecastAggregate> aggregate = forecastAggregateStore.getItem(forecastAggregateKey);
+
+        //then
+        assertThat(aggregate)
+                .hasValue(ForecastAggregate.builder()
+                        .key(forecastAggregateKey)
+                        .totalTeuBooked(BOOKED_TEU * 2 + 10)
+                        .totalTeuFulfilled(ALLOCATED_TEU * 2 + 10)
+                        .totalTeuForecasted(FORCASTED_TEU)
+                        .build());
+    }
+
+    @Test
+    public void shouldGroupByCustomer() {
+        //given
+        final LightForecast forecast1 = defaultForecast().build();
+        final LightForecast forecast2 = defaultForecast().uniqueId(FORECAST_ID_2).customerKey(CUSTOMER_ID_2).build();
+        final LightForecast forecast3 = defaultForecast().uniqueId(FORECAST_ID_3).build();
+        Stream.of(forecast1, forecast2, forecast3)
+                .map(ForecastAddedEvent::new)
+                .forEach(forecastEventHandler::handleEvent);
+
+        //when
+        final List<ForecastAggregate> aggregates = forecastAggregateStore.query(forecastAggregate -> true);
+
+        //then
+        assertThat(aggregates).containsExactlyInAnyOrder(
+                createForecastAggregate(defaultForecastAggregateKey().build(), FORCASTED_TEU * 2, 0, 0),
+                createForecastAggregate(defaultForecastAggregateKey().customerId(CUSTOMER_ID_2).build(), FORCASTED_TEU, 0, 0)
+        );
+    }
+
+    @Test
+    public void shouldGroupByYearAndWeek() {
+        //given
+        final LightForecast forecast1 = defaultForecast().build();
+        final LightForecast forecast2 = defaultForecast().uniqueId(FORECAST_ID_2).yearAndWeek(YEAR_AND_WEEK_2).build();
+        final LightForecast forecast3 = defaultForecast().uniqueId(FORECAST_ID_3).build();
+        Stream.of(forecast1, forecast2, forecast3)
+                .map(ForecastAddedEvent::new)
+                .forEach(forecastEventHandler::handleEvent);
+
+        //when
+        final List<ForecastAggregate> aggregates = forecastAggregateStore.query(forecastAggregate -> true);
+
+        //then
+        assertThat(aggregates).containsExactlyInAnyOrder(
+                createForecastAggregate(defaultForecastAggregateKey().build(), FORCASTED_TEU * 2, 0, 0),
+                createForecastAggregate(defaultForecastAggregateKey().yearAndWeek(YEAR_AND_WEEK_2).build(), FORCASTED_TEU, 0, 0)
+        );
+    }
+
+    @Test
+    public void shouldGroupByPorts() {
+        //given
+        final LightForecast forecast1 = defaultForecast().build();
+        final LightForecast forecast2 = defaultForecast().uniqueId(FORECAST_ID_2).portOfLoad(PORT_OF_LOAD_2).build();
+        final LightForecast forecast3 = defaultForecast().uniqueId(FORECAST_ID_3).build();
+        Stream.of(forecast1, forecast2, forecast3)
+                .map(ForecastAddedEvent::new)
+                .forEach(forecastEventHandler::handleEvent);
+
+        //when
+        final List<ForecastAggregate> aggregates = forecastAggregateStore.query(forecastAggregate -> true);
+
+        //then
+        assertThat(aggregates).containsExactlyInAnyOrder(
+                createForecastAggregate(defaultForecastAggregateKey().build(), FORCASTED_TEU * 2, 0, 0),
+                createForecastAggregate(defaultForecastAggregateKey().portOfLoadId(PORT_OF_LOAD_2).build(), FORCASTED_TEU, 0, 0)
+        );
+    }
+
+    @Test
+    public void shouldGroupByTradelane() {
+        //given
+        final LightForecast forecast1 = defaultForecast().build();
+        final LightForecast forecast2 = defaultForecast().uniqueId(FORECAST_ID_2).tradeLane(TRADELANE_2).build();
+        final LightForecast forecast3 = defaultForecast().uniqueId(FORECAST_ID_3).build();
+        Stream.of(forecast1, forecast2, forecast3)
+                .map(ForecastAddedEvent::new)
+                .forEach(forecastEventHandler::handleEvent);
+
+        //when
+        final List<ForecastAggregate> aggregates = forecastAggregateStore.query(forecastAggregate -> true);
+
+        //then
+        assertThat(aggregates).containsExactlyInAnyOrder(
+                createForecastAggregate(defaultForecastAggregateKey().build(), FORCASTED_TEU * 2, 0, 0),
+                createForecastAggregate(defaultForecastAggregateKey().tradeLane(TRADELANE_2).build(), FORCASTED_TEU, 0, 0)
+        );
+    }
+
+    @Test
+    public void shouldGroupByParticipantId() {
+        //given
+        final LightForecast forecast1 = defaultForecast().build();
+        final LightForecast forecast2 = defaultForecast().uniqueId(FORECAST_ID_2).globalParticipantId(GLOBAL_PARTICIPANT_ID_2).build();
+        final LightForecast forecast3 = defaultForecast().uniqueId(FORECAST_ID_3).build();
+        Stream.of(forecast1, forecast2, forecast3)
+                .map(ForecastAddedEvent::new)
+                .forEach(forecastEventHandler::handleEvent);
+
+        //when
+        final List<ForecastAggregate> aggregates = forecastAggregateStore.query(forecastAggregate -> true);
+
+        //then
+        assertThat(aggregates).containsExactlyInAnyOrder(
+                createForecastAggregate(defaultForecastAggregateKey().build(), FORCASTED_TEU * 2, 0, 0),
+                createForecastAggregate(defaultForecastAggregateKey().globalParticipantId(GLOBAL_PARTICIPANT_ID_2).build(), FORCASTED_TEU, 0, 0)
+        );
+    }
+
+    private ForecastAggregate createForecastAggregate(ForecastAggregateKey key, double teuForcasted,
+                                                      int teuFulfilled, int teuBooked) {
+        return ForecastAggregate.builder()
+                .key(key)
+                .totalTeuForecasted(teuForcasted)
+                .totalTeuFulfilled(teuFulfilled)
+                .totalTeuBooked(teuBooked)
+                .build();
+    }
+
+    private ForecastAggregateKey.ForecastAggregateKeyBuilder defaultForecastAggregateKey() {
         return ForecastAggregateKey.builder()
-                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
-                .customerId(customerId)
-                .portOfDischargeId(portOfDischarge)
-                .portOfLoadId(portOfLoad)
-                .tradeLane(tradeLane)
-                .yearAndWeek(yearAndWeek)
-                .build();
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID_1)
+                .customerId(CUSTOMER_ID_1)
+                .portOfDischargeId(PORT_OF_DISCHARGE_1)
+                .portOfLoadId(PORT_OF_LOAD_1)
+                .tradeLane(TRADELANE_1)
+                .yearAndWeek(YEAR_AND_WEEK_1);
     }
 
-    private LightForecast createForecast(String forecastId, int portOfLoad, int portOfDischarge, int yearAndWeek,
-                                         String customerId, TradeLane tradeLane, double teuQuantity) {
+    private LightForecast.LightForecastBuilder defaultForecast() {
         return LightForecast.builder()
-                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
-                .teuQuantity(teuQuantity)
-                .uniqueId(forecastId)
-                .portOfLoad(portOfLoad)
-                .portOfDischarge(portOfDischarge)
-                .yearAndWeek(yearAndWeek)
-                .customerKey(customerId)
-                .tradeLane(tradeLane)
-                .build();
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID_1)
+                .teuQuantity(FORCASTED_TEU)
+                .uniqueId(FORECAST_ID_1)
+                .portOfLoad(PORT_OF_LOAD_1)
+                .portOfDischarge(PORT_OF_DISCHARGE_1)
+                .yearAndWeek(YEAR_AND_WEEK_1)
+                .customerKey(CUSTOMER_ID_1)
+                .tradeLane(TRADELANE_1);
     }
 
-    private LightAllocation createAllocation(String allocationId, String forecastId, int allocatedQty, int bookedQty,
-                                             int yearAndWeek, LocalDateTime lastModified) {
+    private LightAllocation.LightAllocationBuilder defaultAllocation() {
         return LightAllocation.builder()
-                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
-                .allocationId(allocationId)
-                .supplyId("777")
-                .forecastId(forecastId)
-                .bookedTeu(bookedQty)
-                .quantity(allocatedQty)
-                .yearAndWeek(yearAndWeek)
-                .lastModified(lastModified)
-                .build();
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID_1)
+                .allocationId(ALLOCATION_ID_1)
+                .supplyId(SUPPLY_ID_1)
+                .forecastId(FORECAST_ID_1)
+                .bookedTeu(BOOKED_TEU)
+                .quantity(ALLOCATED_TEU)
+                .yearAndWeek(YEAR_AND_WEEK_1)
+                .lastModified(NOW);
     }
 }
