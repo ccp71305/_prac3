@@ -31,7 +31,7 @@ public class LegValidations {
     private static final List<TransportStageType> acceptedTransportTypeList =
         Arrays.asList(TransportStageType.MainCarriage, TransportStageType.OnCarriage, TransportStageType.PreCarriage);
     private static final List<LocationType> acceptedLocationTypeList =
-        Arrays.asList(LocationType.PlaceOfLoad, LocationType.PlaceOfDelivery);
+        Arrays.asList(LocationType.PlaceOfLoad, LocationType.PlaceOfDischarge);
 
 
     public List<ValidationError> checkTransportLeg(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
@@ -55,7 +55,7 @@ public class LegValidations {
                 if (!isLocationValid(locationAdditionalInfo)) {
                   if (LocationIdentifierType.UNLOC.equals(location.getIdentifierType())) {
                     validationErrorList.add(ValidationError.builder(messages, ERROR_215047)
-                            .locationType(location.getLocationType().toString())
+                            .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
                             .identifierValue(location.getIdentifierValue())
                             .transportsequenceNo(transportLeg.getSequenceNumber())
                             .transportstage(transportLeg.getStage().toString())
@@ -63,7 +63,7 @@ public class LegValidations {
                   } else if (LocationIdentifierType.PartnerAlias.equals(
                       location.getIdentifierType())) {
                     validationErrorList.add(ValidationError.builder(messages, ERROR_224091)
-                            .locationType(location.getLocationType().toString())
+                            .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
                             .identifierValue(location.getIdentifierValue())
                             .transportsequenceNo(transportLeg.getSequenceNumber())
                             .transportstage(transportLeg.getStage().toString())
@@ -72,8 +72,8 @@ public class LegValidations {
                 }
                 if (!isCountryValid(locationAdditionalInfo)) {
                   validationErrorList.add(ValidationError.builder(messages, ERROR_215050)
-                          .locationType(location.getLocationType().toString())
-                          .identifierValue(location.getIdentifierValue())
+                          .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
+                          .identifierValue((location.getCountry() == null || location.getCountry().getCountryCodeValue() == null) ? "" : location.getCountry().getCountryCodeValue())
                           .transportsequenceNo(transportLeg.getSequenceNumber())
                           .transportstage(transportLeg.getStage().toString())
                           .build());
