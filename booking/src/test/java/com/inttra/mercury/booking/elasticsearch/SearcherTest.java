@@ -162,7 +162,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		return location;
 	}
 	
-	private BookingAndValidationContext genRandomBooking(String bookingId) {
+	private BookingAndValidationContext genRandomBooking(String bookingId, String inttraReferenceNumber) {
 		
 		String carrierName = TestSupport.genRandomString("CARRIER_");
 		String carrierId = "888999";
@@ -195,8 +195,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Set<Party> parties = genRandomParties(PartyRole.Shipper, PartyRole.Forwarder, PartyRole.Consignee, PartyRole.ContractParty);
 		parties.add(bookerParty);
 		parties.add(carrierParty);
-		
-		Booking booking = genRandomBooking(bookingId, carrierUser, parties);
+
+		Booking booking = genRandomBooking(bookingId, inttraReferenceNumber, carrierUser, parties);
 		
 		ValidationContext validationContext = Mockito.mock(ValidationContext.class);
 		Mockito.when(validationContext.getResolvedParties()).thenReturn(parties.stream().collect(Collectors.toMap(Party::calcPartyRole, Function.identity())));
@@ -205,17 +205,17 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 	}
 
-	private Booking genRandomBooking(String bookingId, InttraPrincipal actor, Set<Party> parties) {
-		return genRandomBooking(bookingId, actor, parties, TestSupport.genRandomString("BOOKING_"), CollectionSupport.list(TestSupport.genRandomString("BOOKING_"), TestSupport.genRandomString("BOOKING_")));
+	private Booking genRandomBooking(String bookingId, String inttraReferenceNumber, InttraPrincipal actor, Set<Party> parties) {
+		return genRandomBooking(bookingId, inttraReferenceNumber, actor, parties, TestSupport.genRandomString("BOOKING_"), CollectionSupport.list(TestSupport.genRandomString("BOOKING_"), TestSupport.genRandomString("BOOKING_")));
 	}
 	
-	private Booking genRandomBooking(String bookingId, InttraPrincipal actor, Set<Party> parties, String parentBookingId, List<String> childBookingIds) {
+	private Booking genRandomBooking(String bookingId, String inttraReferenceNumber, InttraPrincipal actor, Set<Party> parties, String parentBookingId, List<String> childBookingIds) {
 
 		OffsetDateTime now = OffsetDateTime.now();
 
 		Booking booking = Mockito.mock(Booking.class);
-		
 		Mockito.when(booking.getExpiresOn()).thenReturn(java.util.Date.from(now.plusDays(400).toInstant()));
+		Mockito.when(booking.getInttraReferenceNumber()).thenReturn(inttraReferenceNumber);
 		Mockito.when(booking.calcAllParties()).thenReturn(parties);
 
 		Mockito.when(booking.calcCreatedDateUtc()).thenReturn(now.plusDays(TestSupport.genRandomInt(-5, 5)));
@@ -278,8 +278,9 @@ public class SearcherTest extends AbstractIntegrationTest {
 	public void testGet() throws Exception {
 
 		String bookingId = TestSupport.genRandomString("BOOKING_");
+		String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef");
 
-		BookingAndValidationContext bookingAndValidationContext = genRandomBooking(bookingId);
+		BookingAndValidationContext bookingAndValidationContext = genRandomBooking(bookingId, inttraReferenceNumber);
 		
 		Indexer indexer = getInstance(Indexer.class);
 		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking(), 
@@ -369,19 +370,17 @@ public class SearcherTest extends AbstractIntegrationTest {
 	public void testSimpleSearch() throws Exception {
 		
 		String bookingId = TestSupport.genRandomString("BOOKING_");
+		String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
 
-		BookingAndValidationContext bookingAndValidationContext = genRandomBooking(bookingId);
-		
+		BookingAndValidationContext bookingAndValidationContext = genRandomBooking(bookingId, inttraReferenceNumber);
 		Indexer indexer = getInstance(Indexer.class);
 		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking(),
 				bookingAndValidationContext.getValidationContext());
 		
 		Thread.sleep(3000);
-		
 		User actor = Mockito.mock(User.class);
 		Mockito.when(actor.getCompanyId()).thenReturn(888999);
 		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
-		
 		
 		assertSimpleSearchFinds(actor, indexedBooking0.getCompanyIds(), indexedBooking0);
 		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getState()), indexedBooking0);
@@ -483,6 +482,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 				OffsetDateTime mod60Plus = now.minusDays(TestSupport.genRandomInt(31,60));
 				for (OffsetDateTime lastModifiedDateUtc : CollectionSupport.list(mod30, mod3060, mod60Plus)) {
 					String bookingId = TestSupport.genRandomString("BOOKING_");
+					String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
 					String carrierId = carrierIds.get(i);
 					String carrierName = carrierNames.get(i);
 					Booking booking = Mockito.mock(Booking.class);
@@ -491,6 +491,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 									SimpleParty.builder().partyRole(PartyRole.Carrier).partyId(carrierId).partyName(carrierId).build(),
 									SimpleParty.builder().partyRole(PartyRole.Shipper).partyId(shipperId).partyName(shipperName).build()));
 					Mockito.when(booking.getBookingId()).thenReturn(bookingId);
+					Mockito.when(booking.getInttraReferenceNumber()).thenReturn(inttraReferenceNumber);
 					Mockito.when(booking.getCarrierId()).thenReturn(carrierId);
 					Mockito.when(booking.getCarrierName()).thenReturn(carrierName);
 					Mockito.when(booking.calcState()).thenReturn(state);
@@ -594,8 +595,9 @@ public class SearcherTest extends AbstractIntegrationTest {
 	public void testFindByInttraReferenceNumber() throws Exception {
 		
 		String bookingId = TestSupport.genRandomString("BOOKING_");
+		String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
 		
-		BookingAndValidationContext bookingAndValidationContext = genRandomBooking(bookingId);
+		BookingAndValidationContext bookingAndValidationContext = genRandomBooking(bookingId, inttraReferenceNumber);
 		
 		Indexer indexer = getInstance(Indexer.class);
 
@@ -610,7 +612,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(actor.getCompanyId()).thenReturn(888999);
 		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
 		
-		SearchResult result1 = searcher.findByInttraReferenceNumber(actor, bookingId);
+		SearchResult result1 = searcher.findByInttraReferenceNumber(actor, inttraReferenceNumber);
 		Optional<IndexedBooking> indexedBooking1 = extractBooking(result1, indexedBooking0);
 		Assert.assertTrue(indexedBooking1.isPresent());
 		
@@ -618,7 +620,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(adminActor.getCompanyId()).thenReturn(1000);
 		Mockito.when(adminActor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_ADMIN"));
 	
-		SearchResult result2 = searcher.findByInttraReferenceNumber(adminActor, bookingId);
+		SearchResult result2 = searcher.findByInttraReferenceNumber(adminActor, inttraReferenceNumber);
 		Optional<IndexedBooking> indexedBooking2 = extractBooking(result2, indexedBooking0);
 		Assert.assertTrue(indexedBooking2.isPresent());
 
@@ -626,7 +628,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(unrelatedActor.getCompanyId()).thenReturn(999996);
 		Mockito.when(unrelatedActor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
 	
-		SearchResult result3 = searcher.findByInttraReferenceNumber(unrelatedActor, bookingId);
+		SearchResult result3 = searcher.findByInttraReferenceNumber(unrelatedActor, inttraReferenceNumber);
 		Optional<IndexedBooking> indexedBooking3 = extractBooking(result3, indexedBooking0);
 		Assert.assertFalse(indexedBooking3.isPresent());
 

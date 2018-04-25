@@ -26,11 +26,12 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.util.IdGenerator;
+import com.inttra.mercury.booking.validation.BookerValidations;
+import com.inttra.mercury.booking.validation.CarrierValidations;
 import com.inttra.mercury.booking.validation.OptionalValidations;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.RequestLegValidations;
-import com.inttra.mercury.booking.validation.CarrierValidations;
-import com.inttra.mercury.booking.validation.BookerValidations;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
@@ -45,20 +46,18 @@ import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.mockito.stubbing.Answer;
 import org.testng.Assert;
-
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.isA;
-import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doThrow;
 
 @RunWith(MockitoJUnitRunner.Silent.class)
 public class BookingServiceTest {
@@ -127,6 +126,8 @@ public class BookingServiceTest {
 
     private OutboundService outboundService;
 
+    private IdGenerator idGenerator;
+
     @Rule
     public ExpectedException expectedEx = ExpectedException.none();
 
@@ -141,12 +142,14 @@ public class BookingServiceTest {
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
 
         outboundService = Mockito.mock(OutboundService.class);
+        idGenerator = new IdGenerator();
         bookingService = new BookingService(
                 bookingDetailDao,
                 bookingLocator,
                 bookingEventRelay,
                 validationService,
-                outboundService);
+                outboundService,
+                idGenerator);
     }
 
     @Test(expected = NullPointerException.class)
@@ -552,6 +555,16 @@ public class BookingServiceTest {
         testIsIgnored(BookingState.CANCEL, booking);
     }
 
+    @Test
+    public void testIdGenerator() throws Exception {
+        int loopTimes = 1000;
+        Set<String> set = new HashSet<>();
+        for(int i = 0; i < loopTimes; i++) {
+            set.add(idGenerator.getUniqueId());
+        }
+        Assert.assertTrue(set.size() == loopTimes);
+    }
+
     @SuppressWarnings("incomplete-switch")
     void testUpdate(BookingState currentState, BookingState expectedState) throws Exception {
 
@@ -566,6 +579,7 @@ public class BookingServiceTest {
         String bookerId = TestSupport.genRandomString("SHIPPER_");
         Integer requestorId = TestSupport.getRandomNumber();
         Date expiresOn = BookingService.calcExpiresOn(now);
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
 
         // XXX not correct -- the input needs to track to the proposed state
 
@@ -607,7 +621,7 @@ public class BookingServiceTest {
 
 
 
-        BookingDetail detail = new BookingDetail(bookingId, input, expiresOn);
+        BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, input, expiresOn);
         detail.setState(currentState);
         detail.setChannel(Channel.WEB);
         Booking booking = new Booking(detail);
@@ -800,4 +814,5 @@ public class BookingServiceTest {
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1,tranLocation2));
         return validationService.buildValidationContext(actor, input, Channel.WEB);
     }
+
 }

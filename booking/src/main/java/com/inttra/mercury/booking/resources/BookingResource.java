@@ -69,7 +69,7 @@ public class BookingResource {
     @Timed
     @GET
     @Path("/{inttraReferenceId}")
-    @ApiOperation("Retreive a booking given its INTTRA reference ID")
+    @ApiOperation("Retrieve a booking given its INTTRA reference ID")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public BookingResponse<BookingView> getBooking(@Context SecurityContext sc,
                                                    @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference) {

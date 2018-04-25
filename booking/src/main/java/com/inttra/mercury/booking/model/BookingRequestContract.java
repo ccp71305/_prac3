@@ -129,8 +129,7 @@ public class BookingRequestContract implements Contract {
 
     @Valid
     @JsonProperty
-    private List<Location> transactionLocations
-        = new ArrayList<Location>();
+    private List<Location> transactionLocations = new ArrayList<Location>();
 
     @Valid
     @JsonProperty
@@ -299,21 +298,21 @@ public class BookingRequestContract implements Contract {
         }
         return null;
     }
-    
+
     @Override
     public List<TransactionReference> calcTransactionReferences() {
-    	return Optional.ofNullable(references)
-    			.orElse(Collections.emptyList())
-    			.stream()
-    			.collect(Collectors.toList());
+        return Optional.ofNullable(references)
+                .orElse(Collections.emptyList())
+                .stream()
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<TransportLeg> calcTrasnportLegs() {
-    	return Optional.ofNullable(transportLegs)
-    	.orElse(Collections.emptyList())
-    	.stream()
-    	.collect(Collectors.toList());
+        return Optional.ofNullable(transportLegs)
+                .orElse(Collections.emptyList())
+                .stream()
+                .collect(Collectors.toList());
     }
 
     @Override

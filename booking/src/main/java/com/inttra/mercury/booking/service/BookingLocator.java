@@ -40,6 +40,14 @@ public class BookingLocator {
         }
     }
 
+    public Booking findByInttraReferenceNumber(String inttraReferenceNumber) {
+        List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber);
+        if (details.size() > 0) {
+            return new Booking(details);
+        }
+        return null;
+    }
+
     public List<Booking> findByBookerIdAndShipmentId(String submitterId, String shipmentId) {
 
     	List<Booking> bookings = bookingDetailDao.findBySubmitterIdAndShipmentId(submitterId, shipmentId)
@@ -77,7 +85,7 @@ public class BookingLocator {
         String inttraReference = input.getInttraReference();
 
     if (inttraReference != null) {
-      Booking booking = findByBookingId(inttraReference);
+      Booking booking = findByInttraReferenceNumber(inttraReference);
       if (booking != null) {
         return booking;
       } else {
@@ -139,7 +147,7 @@ public class BookingLocator {
     }
 
     public Booking getBooking(String inttraReference) {
-        Booking booking = findByBookingId(inttraReference);
+        Booking booking = findByInttraReferenceNumber(inttraReference);
         if (booking != null) {
             return booking;
         } else {

@@ -20,7 +20,7 @@ public class BookingLocatorTest {
     @Test
     public void testGetBookingWithInttraReference() throws Exception {
 
-        String inttraReference = TestSupport.genRandomString("BOOKING_");
+        String inttraReference = TestSupport.genRandomString("INTTRARef_");
 
         BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
         Mockito.when(input.getInttraReference()).thenReturn(inttraReference);
@@ -29,7 +29,7 @@ public class BookingLocatorTest {
         BookingDetail detail = Mockito.mock(BookingDetail.class);
         
         BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
-        Mockito.when(bookingDetailDao.findByBookingId(Mockito.eq(inttraReference))).thenReturn(CollectionSupport.list(detail));
+        Mockito.when(bookingDetailDao.findByInttraReferenceNumber(Mockito.eq(inttraReference))).thenReturn(CollectionSupport.list(detail));
 
         BookingLocator locator = new BookingLocator(bookingDetailDao);
 
@@ -38,7 +38,7 @@ public class BookingLocatorTest {
         Assert.assertNotNull(booking);
 
         Mockito.verify(input).getInttraReference();
-        Mockito.verify(bookingDetailDao).findByBookingId(Mockito.eq(inttraReference));
+        Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(Mockito.eq(inttraReference));
         Mockito.verifyNoMoreInteractions(bookingDetailDao, input);
     }
 
@@ -49,10 +49,10 @@ public class BookingLocatorTest {
     )
     public void testGetBookingWithInttraReferenceNotFound() throws Exception {
 
-        String inttraReference = TestSupport.genRandomString("BOOKING_");
+        String inttraReference = TestSupport.genRandomString("INTTRARef_");
 
         BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
-        Mockito.when(bookingDetailDao.findByBookingId(Mockito.eq(inttraReference))).thenReturn(CollectionSupport.list());
+        Mockito.when(bookingDetailDao.findByInttraReferenceNumber(Mockito.eq(inttraReference))).thenReturn(CollectionSupport.list());
 
         BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
         Mockito.when(input.getInttraReference()).thenReturn(inttraReference);
