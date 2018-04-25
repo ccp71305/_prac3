@@ -151,8 +151,10 @@ public class BookingService {
     	
     	log.debug("Creating booking in state {}", to);
         Audit a = newAudit(context.getActor());
+        String inttraReferenceNumber = calcInttraReferenceNumber();
+        contract.setInttraReference(inttraReferenceNumber);
         BookingDetail detail = newBookingDetail(contract, attributes, context, to, calcBookingId(),
-                calcInttraReferenceNumber(), calcExpiresOn(a.getCreatedDateUtc()), a, channel);
+                inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, channel);
         Booking booking = new Booking(detail);
         relay.bookingWasCreated(booking, context);
         log.info("Created new booking {} in state {}", booking.getInttraReferenceNumber(), to);
@@ -164,8 +166,10 @@ public class BookingService {
 
         Audit a = newAudit(context.getActor());
         Booking booking = context.getBooking();
+        String inttraReferenceNumber = booking.getInttraReferenceNumber();
+        contract.setInttraReference(inttraReferenceNumber);
         BookingDetail detail = newBookingDetail(contract, attributes, context, to, booking.getBookingId(),
-                booking.getInttraReferenceNumber(), booking.getExpiresOn(), a, channel);
+                inttraReferenceNumber, booking.getExpiresOn(), a, channel);
         booking.addDetail(detail);
         relay.bookingWasUpdated(booking, context);
         log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
@@ -325,7 +329,6 @@ public class BookingService {
         if (context.hasValidationError()) {
             return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
         }
-
         EnrichedAttributes attributes = getEnrichedAttributes(context);
         BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST, channel);
 
