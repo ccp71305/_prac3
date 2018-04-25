@@ -275,6 +275,9 @@
 	"carrierId" : {
 	    "type" : "keyword"
 	},
+	"channel" : {
+	    "type" : "keyword"
+	},
 	"simple" : {
 	    "type" : "text"
  	}	
