@@ -282,6 +282,7 @@ public class BookingServiceTest {
         BookingResult res =
                 bookingService.create(
                         input,
+                        null,
                         context,
                         expectedState == BookingState.REQUEST ? BookingState.REQUEST : BookingState.CONFIRM,
                         Channel.WEB);
@@ -297,24 +298,22 @@ public class BookingServiceTest {
         Assert.assertNotNull(res.getBooking().getChannel());
         Assert.assertEquals(res.getBooking().getChannel(), Channel.WEB);
 
-        Assert.assertNotNull(res.getBookingDetails());
-        Assert.assertEquals(res.getBookingDetails().size(), 1);
+        List<BookingDetail> details = res.getBooking().getDetails();
+
+        Assert.assertNotNull(details);
+        Assert.assertEquals(details.size(), 1);
         Assert.assertEquals(
-                res.getBookingDetails().get(0).getBookingId(), res.getBooking().getBookingId());
-        Assert.assertTrue(res.getBookingDetails().get(0).getSequenceNumber().endsWith(expectedState.toString()));
-        Assert.assertEquals(res.getBookingDetails().get(0).getPayload(), input);
-        Assert.assertEquals(res.getBookingDetails().get(0).getVersion(), new Integer(1));
-        Assert.assertNotNull(res.getBookingDetails().get(0).getAudit());
-        Assert.assertNotNull(res.getBookingDetails().get(0).getExpiresOn());
-        Assert.assertEquals(
-                res.getBookingDetails().get(0).getExpiresOn(), res.getBooking().getExpiresOn());
+                details.get(0).getBookingId(), res.getBooking().getBookingId());
+        Assert.assertTrue(details.get(0).getSequenceNumber().endsWith(expectedState.toString()));
+        Assert.assertEquals(details.get(0).getPayload(), input);
+        Assert.assertEquals(details.get(0).getVersion(), new Integer(1));
+        Assert.assertNotNull(details.get(0).getAudit());
+        Assert.assertNotNull(details.get(0).getExpiresOn());
+        Assert.assertEquals(details.get(0).getExpiresOn(), res.getBooking().getExpiresOn());
 
         Mockito.verify(bookingLocator).getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input));
-        Mockito.verify(bookingDetailDao)
-                .save(Mockito.eq(res.getBookingDetails().get(0)));
-        Mockito.verify(bookingEventRelay)
-                .bookingWasCreated(Mockito.eq(res.getBooking()), 
-                		Mockito.eq(context));
+        Mockito.verify(bookingDetailDao).save(Mockito.eq(details.get(0)));
+        Mockito.verify(bookingEventRelay).bookingWasCreated(Mockito.eq(res.getBooking()), Mockito.eq(context));
         Mockito.verifyNoMoreInteractions(bookingLocator, bookingDetailDao, bookingEventRelay);
     }
 
@@ -701,20 +700,22 @@ public class BookingServiceTest {
         Assert.assertNotNull(res.getBooking().getExpiresOn());
         Assert.assertNotNull(res.getBooking().getChannel());
         Assert.assertEquals(res.getBooking().getChannel(), Channel.WEB);
-        Assert.assertNotNull(res.getBookingDetails());
-        Assert.assertTrue(res.getBookingDetails().size() > 0);
-        int last = res.getBookingDetails().size() - 1;
+        
+        List<BookingDetail> details = res.getBooking().getDetails();
+        Assert.assertNotNull(details);
+        Assert.assertTrue(details.size() > 0);
+        int last = details.size() - 1;
         Assert.assertEquals(
-                res.getBookingDetails().get(last).getBookingId(), res.getBooking().getBookingId());
-        Assert.assertTrue(res.getBookingDetails().get(last).getSequenceNumber().endsWith(expectedState.toString()));
-        Assert.assertEquals(res.getBookingDetails().get(last).getPayload(), input);
-        Assert.assertEquals(res.getBookingDetails().get(last).getVersion(), new Integer(1));
-        Assert.assertNotNull(res.getBookingDetails().get(last).getAudit());
-        Assert.assertNotNull(res.getBookingDetails().get(last).getChannel());
-        Assert.assertTrue(res.getBookingDetails().stream().allMatch(x -> x.getExpiresOn() != null));
+                details.get(last).getBookingId(), res.getBooking().getBookingId());
+        Assert.assertTrue(details.get(last).getSequenceNumber().endsWith(expectedState.toString()));
+        Assert.assertEquals(details.get(last).getPayload(), input);
+        Assert.assertEquals(details.get(last).getVersion(), new Integer(1));
+        Assert.assertNotNull(details.get(last).getAudit());
+        Assert.assertNotNull(details.get(last).getChannel());
+        Assert.assertTrue(details.stream().allMatch(x -> x.getExpiresOn() != null));
         Date bExpiresOn = res.getBooking().getExpiresOn();
         Assert.assertTrue(
-                res.getBookingDetails().stream().allMatch(x -> x.getExpiresOn().equals(bExpiresOn)));
+                details.stream().allMatch(x -> x.getExpiresOn().equals(bExpiresOn)));
 
         if(expectedState.isCarrierStatus()){
             Mockito.verify(bookingLocator, Mockito.times(1))
@@ -725,7 +726,7 @@ public class BookingServiceTest {
                     .getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input));
         }
         Mockito.verify(bookingDetailDao)
-                .save(Mockito.eq(res.getBookingDetails().get(res.getBookingDetails().size() - 1)));
+                .save(Mockito.eq(details.get(details.size() - 1)));
         Mockito.verify(bookingEventRelay)
                 .bookingWasUpdated(Mockito.eq(res.getBooking()),
                 		Mockito.any(ValidationContext.class));

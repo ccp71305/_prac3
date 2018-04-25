@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.model;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
@@ -14,13 +15,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@DynamoDBDocument
 // This class contains list(s) of attributes/enriched resolved during inbound.
 // Will be used during outbound enrichment
 public class EnrichedAttributes {
 
     private List<LocationAdditionalInfo> transactionLocationInfoList = new ArrayList<LocationAdditionalInfo>();
     private List<Party> transactionPartyList = new ArrayList<Party>();
-    private String inttraReference;
     private List<PackageType> packageTypeList = new ArrayList<PackageType>();
 
     public void addTransactionLocationInfo(LocationAdditionalInfo locationAdditionalInfo){

@@ -16,6 +16,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
 import com.inttra.mercury.booking.dynamodb.Expires;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -108,7 +109,11 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     @DynamoDBIndexHashKey(globalSecondaryIndexName = INTTRA_REFERENCE_NUMBER_INDEX)
     private String inttraReferenceNumber;
 
+    @DynamoDBAttribute
+    private EnrichedAttributes enrichedAttributes;
+
     public BookingDetail(String bookingId, String inttraReferenceNumber, Contract payload, Date expiresOn) {
+        this.bookingId = bookingId;
         this.payload = payload;
         this.sequenceNumber = String.format("m_%d_%s", System.currentTimeMillis(), payload.getBookingStateValue());
         this.expiresOn = expiresOn;
