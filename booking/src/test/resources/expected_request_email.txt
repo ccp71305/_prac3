@@ -10,7 +10,6 @@ Provided Via:  INTTRA-Link
 
 Carrier/NVOCC/Booking Agent:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
 
-
 PLACE OF RECEIPT
     City:  CITY_gepRaqP
     Country:  TEST_CNTRY_NAME
@@ -26,7 +25,7 @@ PLACE OF DELIVERY
     20180104
 
 BOOKER
-    Company:  999999/ UNSTRUCTUREDADDRESS01_YQZls0
+    Company:  999999/PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
     Postal Code:  POSTALCODE_y49
     Country Code:  DE
 
@@ -49,6 +48,7 @@ Move Type:  DoorToPort
 Customer Transaction Assembled Date:  201801041234
 
 CUSTOMER PREFERENCES
+   Customer to Perform AMS Filing
 
 
 --------------------------------------------------
@@ -102,8 +102,6 @@ PurchaseOrderNumber_12345_req
 --------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
-
---------------------------------------------------
 CARRIER
    Company ID (Alias):  PARTYALIAS_U01kp2
    Company Name:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
@@ -129,7 +127,6 @@ CARRIER
         Email Address:  _74fs6bw2D, _4P1oCu
         Phone Number:  _QQL0I, _c8bc88y6
         Fax Number:  _vZKzHdCk, _atvAnkAH
-
 
 --------------------------------------------------
 BOOKER
@@ -158,7 +155,6 @@ BOOKER
         Phone Number:  _mYrjm9, _xj3ycJo
         Fax Number:  _FYjwR, _e7Y9F9
 
-
 --------------------------------------------------
 SHIPPER
    Company ID (Alias):  PARTYALIAS_sHoGxh6
@@ -186,8 +182,7 @@ SHIPPER
         Phone Number:  _mYrjm9, _xj3ycJo
         Fax Number:  _FYjwR, _e7Y9F9
 
-
-
+--------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS
 --------------------------------------------------
 

@@ -7,19 +7,24 @@ The following Booking Request was processed by INTTRA on {{ProcessedTimeInGMT }}
 --------------------------------------------------
 
 Provided Via:  INTTRA-Link
-
-{{#if Contract.shipmentId }}Customer Shipment ID:  {{Contract.shipmentId}}
-{{/if ~}}
-{{#if Contract.inttraReference}}INTTRA Reference Number:  {{Contract.inttraReference}}
-{{/if ~}}
-{{#if Contract.carrierReferenceNumber}}Carrier Booking Number:  BOOKING NUMBER {{Contract.carrierReferenceNumber}}
-{{/if ~}}
-{{#if Carrier}}Carrier/NVOCC/Booking Agent:  {{Carrier.partyName}} {{Carrier.address.unstructuredAddress01}}
-{{/if ~}}
-{{#if MainCarriage.vesselName}}First Main Carriage (Vessel):  VESSEL NAME {{MainCarriage.vesselName}}
-{{/if ~}}
-{{#if MainCarriage.conveyanceNumber}}First Main Carriage (Voyage):  VOYAGENUMBER {{MainCarriage.conveyanceNumber}}
-{{/if ~}}
+{{#if Contract.shipmentId }}
+Customer Shipment ID:  {{Contract.shipmentId}}
+{{~/if ~}}
+{{#if Contract.inttraReference}}
+INTTRA Reference Number:  {{Contract.inttraReference}}
+{{~/if ~}}
+{{#if Contract.carrierReferenceNumber}}
+Carrier Booking Number:  BOOKING NUMBER {{Contract.carrierReferenceNumber}}
+{{~/if ~}}
+{{#if Carrier}}
+Carrier/NVOCC/Booking Agent:  {{Carrier.partyName}} {{Carrier.address.unstructuredAddress01}}
+{{~/if ~}}
+{{#if MainCarriage.vesselName}}
+First Main Carriage (Vessel):  VESSEL NAME {{MainCarriage.vesselName}}
+{{~/if ~}}
+{{#if MainCarriage.conveyanceNumber}}
+First Main Carriage (Voyage):  VOYAGENUMBER {{MainCarriage.conveyanceNumber}}
+{{~/if ~}}
 
 {{~#if BookingOffice }}
 
@@ -51,7 +56,7 @@ PLACE OF DELIVERY
 {{~#if Booker }}
 
 BOOKER
-    Company:  {{Booker.partyINTTRACompanyId}}/{{booker.partyName}} {{Booker.address.unstructuredAddress01}}
+    Company:  {{Booker.partyINTTRACompanyId}}/{{Booker.partyName}} {{Booker.address.unstructuredAddress01}}
     Postal Code:  {{Booker.address.postalCode}}
     Country Code:  {{Booker.address.country.countryCodeValue}}
 
@@ -87,16 +92,15 @@ Customer Transaction Assembled Date:  {{ Contract.creationDate.dateValue }}
 NVOCC Filing US Customs AMS:  {{ Contract.complianceDetails.filerId }}
 {{/if ~}}
 
-{{#if true }}
+{{#if ShowCustomerPreference }}
 CUSTOMER PREFERENCES
 {{~#if Contract.perContainerReleaseFlag }}
    Per Container Release Requested
 {{/if ~}}
-{{~#if Contract.complianceDetails.filerId }}
+{{~#if Contract.complianceDetails.filerID }}
    Customer to Perform AMS Filing
 {{/if ~}}
 {{/if }}
-
 {{#if Contract.generalComments.length }}
 CUSTOMER COMMENTS
 {{#each Contract.generalComments }}{{ this }}
@@ -139,6 +143,9 @@ PLACE OF DELIVERY
 3. REFERENCE NUMBERS:
 --------------------------------------------------
 
+{{#if Contract.inttraReference }}INTTRA Reference Number:  {{ Contract.inttraReference }}
+{{/if ~}}
+
 {{#if FreightTariffNumber }}{{#each FreightTariffNumber }}Tariff Number:  {{ referenceValue }}
 {{#if issueDate }}   Issue Date:  {{ issueDate }}
 {{/if ~}}
@@ -151,9 +158,6 @@ PLACE OF DELIVERY
 {{/if ~}}
 {{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
 {{/if ~}}{{/each ~}}
-{{/if ~}}
-
-{{~#if Contract.inttraReference }}INTTRA Reference Number:  {{ Contract.inttraReference }}
 {{/if ~}}
 
 {{~#if OutboundBookingAgentRefNumber }}{{#each OutboundBookingAgentRefNumber }}Agent's Reference Number:  {{ referenceValue }}
@@ -219,8 +223,7 @@ VEHICLE IDENTIFICATION NUMBER(S)
 --------------------------------------------------
 {{/if ~}}
 
-{{#each Contract.parties }}
---------------------------------------------------
+{{#each Contract.parties ~}}
 {{upper partyRole}}
    Company ID (Alias):  {{ partyAlias }}
    Company Name:  {{ partyName }} {{ address.unstructuredAddress01 }}
@@ -258,9 +261,11 @@ VEHICLE IDENTIFICATION NUMBER(S)
         Phone Number:  {{join phones ", " }}
         Fax Number:  {{join faxes ", " }}
 {{/each}}
+--------------------------------------------------
 {{else ~}}
 Not Provided
-{{/each }}
+--------------------------------------------------
+{{/each ~}}
 
 INTTRA, INC. TERMS AND CONDITIONS
 --------------------------------------------------
