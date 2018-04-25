@@ -9,6 +9,9 @@ public enum BCHaulageDateType {
     EarliestDropOffDate,
     ClosingDate,
     EmptyPickupDate,
+    RequestedDoorDeliveryDate,
+    RequestedPositionDateAtStopOff,
+    RequestedEmptyPickUpDate,
     StopOffPositioningDate;
 
     @JsonCreator
