@@ -49,4 +49,22 @@ public class NumberUtilsTest {
         //then
         assertThat(quotient).isEqualTo(42666.67); // 426.666666667
     }
+
+    @Test
+    public void shouldRoundUpToNearestTenth() {
+        //when
+        final double rounded = NumberUtils.formatForecastTeu(23317.199996948242);
+
+        //then
+        assertThat(rounded).isEqualTo(23317.2);
+    }
+
+    @Test
+    public void shouldRoundSmallNumberToZero() {
+        //when
+        final double rounded = NumberUtils.formatForecastTeu(0.00000001);
+
+        //then
+        assertThat(rounded).isEqualTo(0);
+    }
 }

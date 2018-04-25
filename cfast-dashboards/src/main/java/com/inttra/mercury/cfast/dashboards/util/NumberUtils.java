@@ -1,6 +1,7 @@
 package com.inttra.mercury.cfast.dashboards.util;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 
 public class NumberUtils {
@@ -14,5 +15,9 @@ public class NumberUtils {
                 .multiply(PERCENTAGE)
                 .divide(BigDecimal.valueOf(denominator), precision, RoundingMode.HALF_UP)
                 .doubleValue();
+    }
+
+    public static double formatForecastTeu(double teu) {
+        return Math.round(teu * 10) / 10.0d;
     }
 }

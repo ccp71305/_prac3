@@ -3,6 +3,7 @@ package com.inttra.mercury.cfast.dashboards.customer.service;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregate;
 import com.inttra.mercury.cfast.dashboards.customer.model.CustomerSummary;
 import com.inttra.mercury.cfast.dashboards.customer.model.CustomerWeeklySummary;
+import com.inttra.mercury.cfast.dashboards.util.NumberUtils;
 
 import java.util.List;
 
@@ -13,8 +14,9 @@ public class ForecastsReducer {
     private static final int PRECISION = 0;
 
     public CustomerSummary toSummary(String customerKey, List<ForecastAggregate> forecastAggregates) {
-        double totalForecasted = forecastAggregates.stream()
+        double totalForecastedSum = forecastAggregates.stream()
                 .mapToDouble(ForecastAggregate::getTotalTeuForecasted).sum();
+        double totalForecasted = NumberUtils.formatForecastTeu(totalForecastedSum);
 
         int totalFulfilled = forecastAggregates.stream()
                 .mapToInt(ForecastAggregate::getTotalTeuFulfilled).sum();
@@ -34,8 +36,9 @@ public class ForecastsReducer {
     }
 
     public CustomerWeeklySummary toWeeklySummary(Integer yearAndWeek, List<ForecastAggregate> weeklyForecasts) {
-        double totalForecastedWeekly = weeklyForecasts.stream()
+        double totalForecastedWeeklySum = weeklyForecasts.stream()
                 .mapToDouble(ForecastAggregate::getTotalTeuForecasted).sum();
+        double totalForecastedWeekly = NumberUtils.formatForecastTeu(totalForecastedWeeklySum);
 
         int totalFulfilledWeekly = weeklyForecasts.stream()
                 .mapToInt(ForecastAggregate::getTotalTeuFulfilled).sum();
