@@ -30,9 +30,13 @@ public class Geography implements Searchable {
 
     private String locationName;
 
+    private String subdivisionCode;
+
     private String subdivisionName;
 
     private int countryId;
+
+    private String countryCode;
 
     private String countryName;
 
