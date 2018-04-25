@@ -27,6 +27,15 @@ public class ForecastAggregateProcessor implements Accumulator<ForecastAggregate
                 .totalTeuFulfilled(f1.getTotalTeuFulfilled() - f2.getTotalTeuFulfilled())
                 .totalTeuBooked(f1.getTotalTeuBooked() - f2.getTotalTeuBooked())
                 .build();
+        if (isEmpty(forecastAggregate)) {
+            return Optional.empty();
+        }
         return Optional.of(forecastAggregate);
+    }
+
+    private boolean isEmpty(ForecastAggregate forecastAggregate) {
+        return forecastAggregate.getTotalTeuForecasted() == 0
+                && forecastAggregate.getTotalTeuFulfilled() == 0
+                && forecastAggregate.getTotalTeuBooked() == 0;
     }
 }

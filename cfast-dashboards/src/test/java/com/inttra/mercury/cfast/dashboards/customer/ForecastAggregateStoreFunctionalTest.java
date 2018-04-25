@@ -14,6 +14,7 @@ import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAddedEvent;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregate;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastAggregateKey;
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastEventHandler;
+import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastRemovedEvent;
 import com.inttra.mercury.cfast.dashboards.core.forecast.LightForecast;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import com.inttra.mercury.cfast.dashboards.util.TradeLane;
@@ -138,6 +139,25 @@ public class ForecastAggregateStoreFunctionalTest {
                         .totalTeuFulfilled(ALLOCATED_TEU)
                         .totalTeuForecasted(FORCASTED_TEU)
                         .build());
+    }
+
+    @Test
+    public void shouldRemoveEmptyAggregates() {
+        //given
+        LightAllocation lightAllocation = defaultAllocation().build();
+        LightForecast lightForecast = defaultForecast().build();
+        allocationEventHandler.handleEvent(new AllocationAddedEvent(lightAllocation));
+        forecastEventHandler.handleEvent(new ForecastAddedEvent(lightForecast));
+        forecastEventHandler.handleEvent(new ForecastRemovedEvent(lightForecast));
+        allocationEventHandler.handleEvent(new AllocationRemovedEvent(lightAllocation));
+
+        //when
+        final ForecastAggregateKey forecastAggregateKey = defaultForecastAggregateKey().build();
+        final Optional<ForecastAggregate> aggregate = forecastAggregateStore.getItem(forecastAggregateKey);
+
+        //then
+        assertThat(aggregate)
+                .isNotPresent();
     }
 
     @Test

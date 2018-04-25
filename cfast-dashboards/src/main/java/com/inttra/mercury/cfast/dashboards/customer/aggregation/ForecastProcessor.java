@@ -44,7 +44,16 @@ public class ForecastProcessor implements Accumulator<LightForecast>, Reducer<Li
                 .allocatedQty(f1.getAllocatedQty() - f2.getAllocatedQty())
                 .allocationBookedQty(f1.getAllocationBookedQty() - f2.getAllocationBookedQty())
                 .build();
+        if (isEmpty(lightForecast)) {
+            return Optional.empty();
+        }
         return Optional.of(lightForecast);
+    }
+
+    private boolean isEmpty(LightForecast lightForecast) {
+        return lightForecast.getTeuQuantity() == 0
+                && lightForecast.getAllocatedQty() == 0
+                && lightForecast.getAllocationBookedQty() == 0;
     }
 
     private int firstNotZero(int v1, int v2) {
