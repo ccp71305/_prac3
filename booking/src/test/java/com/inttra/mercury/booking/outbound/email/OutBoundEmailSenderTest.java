@@ -8,6 +8,7 @@ import com.amazonaws.services.simpleemail.model.Message;
 import com.amazonaws.services.simpleemail.model.SendEmailRequest;
 import com.amazonaws.services.simpleemail.model.SendEmailResult;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
@@ -36,27 +37,31 @@ import static org.mockito.Mockito.when;
 public class OutBoundEmailSenderTest {
 
     @Mock
-    AmazonSimpleEmailService amazonSimpleEmailService;
+    private AmazonSimpleEmailService amazonSimpleEmailService;
 
     @Mock
-    EmailSenderConfig emailSenderConfig;
+    private EmailSenderConfig emailSenderConfig;
 
-    SimpleEmailSender simpleEmailSender;
+    private BookingConfig bookingConfig;
 
-    EmailTemplatesLoader emailTemplatesLoader;
+    private SimpleEmailSender simpleEmailSender;
 
-    TemplateEmailSender templateEmailSender;
+    private EmailTemplatesLoader emailTemplatesLoader;
 
-    EmailVariablesConverter emailVariablesConverter;
+    private TemplateEmailSender templateEmailSender;
 
-    OutboundEmailSender outboundEmailSender;
+    private EmailVariablesConverter emailVariablesConverter;
+
+    private OutboundEmailSender outboundEmailSender;
 
     @Before
     public void setUp() throws Exception {
         simpleEmailSender = new SimpleEmailSender(amazonSimpleEmailService);
         emailTemplatesLoader = new EmailTemplatesLoader();
         templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader);
-        emailVariablesConverter = spy(new EmailVariablesConverter(emailSenderConfig));
+        bookingConfig = new BookingConfig();
+        bookingConfig.setEmailSenderConfig(emailSenderConfig);
+        emailVariablesConverter = spy(new EmailVariablesConverter(bookingConfig));
         outboundEmailSender = new OutboundEmailSender(templateEmailSender, emailVariablesConverter);
 
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));

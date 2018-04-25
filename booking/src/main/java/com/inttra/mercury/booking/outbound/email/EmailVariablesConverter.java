@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.email;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -22,8 +23,8 @@ public class EmailVariablesConverter {
     private EmailSenderConfig emailSenderConfig;
 
     @Inject
-    public EmailVariablesConverter(EmailSenderConfig emailSenderConfig) {
-        this.emailSenderConfig = emailSenderConfig;
+    public EmailVariablesConverter(BookingConfig bookingConfig) {
+        this.emailSenderConfig = bookingConfig.getEmailSenderConfig();
     }
 
     public Map<String, Object> convert(BookingRequestContract contract) {
