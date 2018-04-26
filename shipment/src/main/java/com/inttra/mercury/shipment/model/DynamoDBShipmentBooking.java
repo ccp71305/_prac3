@@ -13,7 +13,7 @@ import javax.validation.constraints.NotNull;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
-@DynamoDBTable(tableName = "booking")
+@DynamoDBTable(tableName = "si")
 public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
 
     public static final String INTTRA_COMPANY_ID_BL_INDEX_NAME = "inttraCompanyIdBillOfLadingIndex";
@@ -29,6 +29,12 @@ public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
     @NotNull
     @DynamoDBAttribute(attributeName = "originalBookingId")
     private String bookingId; // part of hashKey
+
+    @DynamoDBAttribute(attributeName = "placeOfReceipt")
+    private BookingLocationModel placeOfReceipt;
+
+    @DynamoDBAttribute(attributeName = "placeOfDelivery")
+    private BookingLocationModel placeOfDelivery;
 
     @DynamoDBAttribute(attributeName = "cargos")
     private List<BookingCargoModel> cargos;
@@ -114,6 +120,22 @@ public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
 
     public void setBookingId(String bookingId) {
         this.bookingId = bookingId;
+    }
+
+    public BookingLocationModel getPlaceOfReceipt() {
+        return placeOfReceipt;
+    }
+
+    public void setPlaceOfReceipt(BookingLocationModel placeOfReceipt) {
+        this.placeOfReceipt = placeOfReceipt;
+    }
+
+    public BookingLocationModel getPlaceOfDelivery() {
+        return placeOfDelivery;
+    }
+
+    public void setPlaceOfDelivery(BookingLocationModel placeOfDelivery) {
+        this.placeOfDelivery = placeOfDelivery;
     }
 
     public List<BookingCargoModel> getCargos() {

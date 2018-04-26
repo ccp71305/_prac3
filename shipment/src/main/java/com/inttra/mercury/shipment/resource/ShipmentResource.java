@@ -31,7 +31,6 @@ public class ShipmentResource {
     }
 
     @GET
-    //@RolesAllowed({"SHIPMENT_API_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response getShipment(

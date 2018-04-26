@@ -32,8 +32,8 @@ public class BookingLegTest {
     public void testSetSequenceNumber() {
         System.out.println("testSetSequenceNumber");
         BookingLeg instance = new BookingLeg();
-        instance.setSequenceNumber("1");
-        Assert.assertTrue(instance.getSequenceNumber().equals("1"));
+        instance.setSequenceNumber(1);
+        Assert.assertTrue(instance.getSequenceNumber() == 1);
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.inttra.mercury.shipment.mapper;
 
+import com.inttra.mercury.shipment.client.rto.CarrierData;
 import com.inttra.mercury.shipment.model.BookingCargoModel;
 import com.inttra.mercury.shipment.model.BookingContainerModel;
 import com.inttra.mercury.shipment.model.BookingLegModel;
@@ -28,6 +29,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  *
@@ -38,7 +40,7 @@ public class RestMapper {
     private static final String BOOKING_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss.SSSSSS";
     private static final String SI_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss.SSSSSS";
 
-    public static Shipment mapBaseShipmentAttributes(String billOfLadingNumber, String source, String scac) {
+    public static Shipment mapBaseShipmentAttributes(CarrierData carrierData, String billOfLadingNumber, String source) {
         Shipment shipment = new Shipment();
         shipment.setBillOfLadingNumber(billOfLadingNumber);
         if (source == null) {
@@ -46,7 +48,8 @@ public class RestMapper {
         } else {
             shipment.setSource(source);
         }
-        shipment.setScac(scac);
+        shipment.setScac(carrierData.getScac());
+        shipment.setCarrierName(carrierData.getCarrierName());
         return shipment;
     }
 
@@ -82,6 +85,8 @@ public class RestMapper {
         booking.setOcbnNumber(dynamoDBShipmentBooking.getOcbnNumber());
         booking.setVersionDate(parseToZonedDateTime(dynamoDBShipmentBooking.getVersionDate(), BOOKING_DATE_PATTERN));
         booking.setMoveType(dynamoDBShipmentBooking.getMoveType());
+        booking.setPlaceOfReceipt(mapBookingLocationDetail(dynamoDBShipmentBooking.getPlaceOfReceipt()));
+        booking.setPlaceOfDelivery(mapBookingLocationDetail(dynamoDBShipmentBooking.getPlaceOfDelivery()));
         booking.setLegs(mapBookingLegs(dynamoDBShipmentBooking.getLegs()));
         booking.setContainers(mapBookingContainers(dynamoDBShipmentBooking.getContainers()));
         booking.setCargo(mapBookingCargo(dynamoDBShipmentBooking.getCargos()));
@@ -94,10 +99,11 @@ public class RestMapper {
         }
         Si si = new Si();
         si.setCurrentStatus(dynamoDBShipmentSi.getCurrentStatus());
-        si.setCreationDate(parseToZonedDateTime(dynamoDBShipmentSi.getCreationDate(), SI_DATE_PATTERN));
         si.setOcbnNumber(dynamoDBShipmentSi.getOcbnNumber());
         si.setVersionDate(parseToZonedDateTime(dynamoDBShipmentSi.getVersionDate(), SI_DATE_PATTERN));
         si.setMoveType(dynamoDBShipmentSi.getMoveType());
+        si.setPlaceOfReceipt(mapSiLocationDetail(dynamoDBShipmentSi.getPlaceOfReceipt()));
+        si.setPlaceOfDelivery(mapSiLocationDetail(dynamoDBShipmentSi.getPlaceOfDelivery()));
         si.setLegs(mapSiLegs(dynamoDBShipmentSi.getLegs()));
         si.setContainers(mapSiContainers(dynamoDBShipmentSi.getContainers()));
         return si;
@@ -126,7 +132,7 @@ public class RestMapper {
             return null;
         }
         BookingLeg bookingLeg = new BookingLeg();
-        bookingLeg.setSequenceNumber(bookingLegModel.getSequenceNumber());
+        bookingLeg.setSequenceNumber(mapStringToInteger(bookingLegModel.getSequenceNumber()));
         bookingLeg.setConveyanceNumber(bookingLegModel.getConveyanceReferenceNumber());
         bookingLeg.setLloydsNumber(bookingLegModel.getLloydsNumber());
         bookingLeg.setMeans(bookingLegModel.getMeans());
@@ -142,10 +148,8 @@ public class RestMapper {
             return null;
         }
         SiLeg siLeg = new SiLeg();
-        siLeg.setSequenceNumber(siLegModel.getSequenceNumber());
         siLeg.setConveyanceNumber(siLegModel.getConveyanceReferenceNumber());
         siLeg.setLloydsNumber(siLegModel.getLloydsNumber());
-        siLeg.setStageType(siLegModel.getStageType());
         siLeg.setDeparture(mapSiLocationDetail(siLegModel.getDeparture()));
         siLeg.setArrival(mapSiLocationDetail(siLegModel.getArrival()));
         return siLeg;
@@ -237,7 +241,7 @@ public class RestMapper {
         }
         Cargo cargo = new Cargo();
         cargo.setDescription(bookingCargoModel.getDescription());
-        cargo.setPackageCount(bookingCargoModel.getPackageCount());
+        cargo.setPackageCount(mapStringToInteger(bookingCargoModel.getPackageCount()));
         cargo.setPackageType(bookingCargoModel.getPackageType());
         return cargo;
     }
@@ -248,9 +252,16 @@ public class RestMapper {
         }
         Cargo cargo = new Cargo();
         cargo.setDescription(siCargoModel.getDescription());
-        cargo.setPackageCount(siCargoModel.getPackageCount());
+        cargo.setPackageCount(mapStringToInteger(siCargoModel.getPackageCount()));
         cargo.setPackageType(siCargoModel.getPackageType());
         return cargo;
+    }
+
+    private static Integer mapStringToInteger(String stringToMap) throws NumberFormatException {
+        if (!StringUtils.isBlank(stringToMap)) {
+            return Integer.parseInt(stringToMap);
+        }
+        return null;
     }
 
     private static ZonedDateTime parseToZonedDateTime(String dateString, String datePattern) {

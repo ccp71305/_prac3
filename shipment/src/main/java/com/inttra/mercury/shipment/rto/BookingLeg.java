@@ -9,7 +9,7 @@ import java.io.Serializable;
 public class BookingLeg implements Serializable {
 
     @JsonProperty("sequenceNumber")
-    private String sequenceNumber;
+    private Integer sequenceNumber;
 
     @JsonProperty("transportName")
     private String transportName;
@@ -38,11 +38,11 @@ public class BookingLeg implements Serializable {
     public BookingLeg() {
     }
 
-    public String getSequenceNumber() {
+    public Integer getSequenceNumber() {
         return sequenceNumber;
     }
 
-    public void setSequenceNumber(String sequenceNumber) {
+    public void setSequenceNumber(Integer sequenceNumber) {
         this.sequenceNumber = sequenceNumber;
     }
 

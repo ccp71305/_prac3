@@ -12,17 +12,11 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class SiLegModel {
 
-    @DynamoDBAttribute(attributeName = "sequenceNumber")
-    private String sequenceNumber;
-
     @DynamoDBAttribute(attributeName = "conveyanceReferenceNumber")
     private String conveyanceReferenceNumber;
 
     @DynamoDBAttribute(attributeName = "lloydsNumber")
     private String lloydsNumber;
-
-    @DynamoDBAttribute(attributeName = "stageType")
-    private String stageType;
 
     @DynamoDBAttribute(attributeName = "transportType")
     private String transportType;
@@ -32,14 +26,6 @@ public class SiLegModel {
 
     @DynamoDBAttribute(attributeName = "arrival")
     private SiLocationModel arrival;
-
-    public String getSequenceNumber() {
-        return sequenceNumber;
-    }
-
-    public void setSequenceNumber(String sequenceNumber) {
-        this.sequenceNumber = sequenceNumber;
-    }
 
     public String getConveyanceReferenceNumber() {
         return conveyanceReferenceNumber;
@@ -55,14 +41,6 @@ public class SiLegModel {
 
     public void setLloydsNumber(String lloydsNumber) {
         this.lloydsNumber = lloydsNumber;
-    }
-
-    public String getStageType() {
-        return stageType;
-    }
-
-    public void setStageType(String stageType) {
-        this.stageType = stageType;
     }
 
     public String getTransportType() {

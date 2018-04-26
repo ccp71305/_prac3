@@ -14,7 +14,7 @@ import javax.validation.constraints.NotNull;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
-@DynamoDBTable(tableName = "si")
+@DynamoDBTable(tableName = "booking")
 public class DynamoDBShipmentSi implements DynamoHashKey<String> {
 
     public static final String INTTRA_COMPANY_ID_BL_INDEX_NAME = "inttraCompanyIdBillOfLadingIndex";
@@ -31,6 +31,12 @@ public class DynamoDBShipmentSi implements DynamoHashKey<String> {
     @DynamoDBAttribute(attributeName = "originalSiId")
     private String siId; // part of hashKey
 
+    @DynamoDBAttribute(attributeName = "placeOfReceipt")
+    private SiLocationModel placeOfReceipt;
+
+    @DynamoDBAttribute(attributeName = "placeOfDelivery")
+    private SiLocationModel placeOfDelivery;
+
     @DynamoDBAttribute(attributeName = "containers")
     private List<SiContainerModel> containers;
 
@@ -42,9 +48,6 @@ public class DynamoDBShipmentSi implements DynamoHashKey<String> {
 
     @DynamoDBAttribute(attributeName = "currentStatus")
     private String currentStatus;
-
-    @DynamoDBAttribute(attributeName = "creationDate")
-    private String creationDate;
 
     @DynamoDBAttribute(attributeName = "moveType")
     private String moveType;
@@ -114,6 +117,22 @@ public class DynamoDBShipmentSi implements DynamoHashKey<String> {
         this.siId = siId;
     }
 
+    public SiLocationModel getPlaceOfReceipt() {
+        return placeOfReceipt;
+    }
+
+    public void setPlaceOfReceipt(SiLocationModel placeOfReceipt) {
+        this.placeOfReceipt = placeOfReceipt;
+    }
+
+    public SiLocationModel getPlaceOfDelivery() {
+        return placeOfDelivery;
+    }
+
+    public void setPlaceOfDelivery(SiLocationModel placeOfDelivery) {
+        this.placeOfDelivery = placeOfDelivery;
+    }
+
     public List<SiContainerModel> getContainers() {
         return containers;
     }
@@ -144,14 +163,6 @@ public class DynamoDBShipmentSi implements DynamoHashKey<String> {
 
     public void setCurrentStatus(String currentStatus) {
         this.currentStatus = currentStatus;
-    }
-
-    public String getCreationDate() {
-        return creationDate;
-    }
-
-    public void setCreationDate(String creationDate) {
-        this.creationDate = creationDate;
     }
 
     public String getMoveType() {

@@ -30,7 +30,6 @@ public class BookingDataResource {
     }
 
     @GET
-    //@RolesAllowed({"SHIPMENT_API_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response getBookingData(

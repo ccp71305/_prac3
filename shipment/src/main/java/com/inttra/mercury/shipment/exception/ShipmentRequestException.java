@@ -15,12 +15,14 @@ public class ShipmentRequestException extends MercuryUuidException {
     public static enum SHIPMENT_REQ_EX {
 
         //generic bad request
-        GENERIC_INVALID_REQUEST(5500, "Invalid request."),
-        NO_CARRIER_FOUND_WITH_SCAC(5501, "No carrier found with the provided scac code."),
-        INVALID_SOURCE_PARAM(5502, "Invalid 'source' query parameter. Must be one of " + Arrays.toString(DataSourceType.values())),
-        MISSING_BILL_OF_LADING_NUMBER(5503, "Missing 'billOfLadingNumber' query parameter."),
-        MISSING_SCAC(5504, "Missing 'scac' query parameter."),
-        NO_SHIPMENT_DATA_FOUND(5505, "No shipment data found.");
+        GENERIC_INVALID_REQUEST(800, "Invalid request."),
+        NO_CARRIER_FOUND_WITH_SCAC(801, "No carrier found with the provided scac code."),
+        NO_SHIPMENT_DATA_FOUND(805, "No shipment data found."),
+        MISSING_BILL_OF_LADING_NUMBER_PARAM(810, "Missing query parameter 'billOfLadingNumber'."),
+        MISSING_SCAC_PARAM(811, "Missing query parameter 'scac'."),
+        INVALID_BILL_OF_LADING_PARAM(820, "Invalid value for query parameter 'billOfLadingNumber'. Must contain only alphanumeric characters."),
+        INVALID_SCAC_PARAM(821, "Invalid value for query parameter 'scac'. Must contain only alphanumeric characters."),
+        INVALID_SOURCE_PARAM(822, "Invalid value for query parameter 'source'. Must be one of " + Arrays.toString(DataSourceType.values()));
 
         private final int errorCode;
         private final String errorMessage;

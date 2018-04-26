@@ -8,9 +8,6 @@ import java.io.Serializable;
  */
 public class SiLeg implements Serializable {
 
-    @JsonProperty("sequenceNumber")
-    private String sequenceNumber;
-
     @JsonProperty("transportName")
     private String transportName;
 
@@ -20,9 +17,6 @@ public class SiLeg implements Serializable {
     @JsonProperty("conveyanceNumber")
     private String conveyanceNumber;
 
-    @JsonProperty("stageType")
-    private String stageType;
-
     @JsonProperty("departure")
     private SiLocationDetail departure;
 
@@ -30,14 +24,6 @@ public class SiLeg implements Serializable {
     private SiLocationDetail arrival;
 
     public SiLeg() {
-    }
-
-    public String getSequenceNumber() {
-        return sequenceNumber;
-    }
-
-    public void setSequenceNumber(String sequenceNumber) {
-        this.sequenceNumber = sequenceNumber;
     }
 
     public String getTransportName() {
@@ -64,14 +50,6 @@ public class SiLeg implements Serializable {
         this.conveyanceNumber = conveyanceNumber;
     }
 
-    public String getStageType() {
-        return stageType;
-    }
-
-    public void setStageType(String stageType) {
-        this.stageType = stageType;
-    }
-
     public SiLocationDetail getDeparture() {
         return departure;
     }
@@ -86,6 +64,12 @@ public class SiLeg implements Serializable {
 
     public void setArrival(SiLocationDetail arrival) {
         this.arrival = arrival;
+    }
+
+    @Override
+    public String toString() {
+        return "SiLeg{" + "transportName=" + transportName + ", lloydsNumber=" + lloydsNumber + ", conveyanceNumber=" + conveyanceNumber + ", departure=" +
+                departure + ", arrival=" + arrival + '}';
     }
 
 }
