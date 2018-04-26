@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
@@ -23,6 +24,7 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.transaction.Transaction;
 import org.joda.time.DateTime;
 
 import java.time.LocalDateTime;
@@ -106,9 +108,9 @@ public class ValidationService {
             .build(), null);
     actor.setCompanyName(actorParty.getPartyName());
 
-    Party bookerParty;
-    Party carrierParty;
-    Party ownerResolvedParty;
+    TransactionParty bookerParty;
+    TransactionParty carrierParty;
+    TransactionParty ownerResolvedParty;
 
       if (contract.getBookingStateValue().isCarrierStatus()) {
           // Carrier Validation
@@ -124,7 +126,7 @@ public class ValidationService {
           ownerResolvedParty = bookerParty;
       }
 
-    final Set<Party> resolvedParties = this.collectParties(contract,ownerResolvedParty);
+    final Set<TransactionParty> resolvedParties = this.collectParties(contract,ownerResolvedParty);
     final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment
         .enrichTransactionLocation(contract, ownerResolvedParty.getPartyId());
 
@@ -155,9 +157,9 @@ public class ValidationService {
     return context;
   }
 
-  private Set<Party> collectParties(Contract contract,Party resolvedOwnerParty) {
+  private Set<TransactionParty> collectParties(Contract contract,TransactionParty resolvedOwnerParty) {
     // Get parties in parallel
-    Set<Party> resolvedParties = contract.getParties().stream()
+    Set<TransactionParty> resolvedParties = contract.getParties().stream()
         .filter(p -> p != null && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
         .map(p -> partyLocator.resolveParty(p,resolvedOwnerParty.getPartyId()))
         .filter(p -> p != null && p.getPartyId() != null)

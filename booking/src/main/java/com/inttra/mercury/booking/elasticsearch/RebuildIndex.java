@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -96,8 +97,8 @@ public class RebuildIndex extends ConfiguredCommand<BookingConfig> {
     	
     }
     
-    private Set<Party> resolveParties(Booking booking, PartyLocator partyLocator) {
-    	Optional<Party> carrier = Optional.ofNullable(booking.getCarrierId()).map(x -> partyLocator.resolveInttraCompanyId(PartyRole.Carrier, booking.getCarrierId()));
+    private Set<TransactionParty> resolveParties(Booking booking, PartyLocator partyLocator) {
+    	Optional<TransactionParty> carrier = Optional.ofNullable(booking.getCarrierId()).map(x -> partyLocator.resolveInttraCompanyId(PartyRole.Carrier, booking.getCarrierId()));
     	if (!carrier.isPresent()) {
     		logger.warn(String.format("Didn't resolve carrier for booking %s", booking.getBookingId()));
     	}

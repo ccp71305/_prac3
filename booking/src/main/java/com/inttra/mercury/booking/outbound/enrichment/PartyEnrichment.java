@@ -67,7 +67,7 @@ public class PartyEnrichment {
         TransactionParty party,
         EnrichedAttributes enrichedAttributes,
         Integer ownerNetworkParticipantId) {
-        Optional<Party> resolvedParty = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, party.calcPartyRole());
+        Optional<TransactionParty> resolvedParty = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, party.calcPartyRole());
 
         // Commenting the below since IB resolution is not completed -- hemanth
         /*if (!resolvedParty.isPresent()) {
