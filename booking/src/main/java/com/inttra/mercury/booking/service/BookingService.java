@@ -112,7 +112,7 @@ public class BookingService {
         detail.setAudit(a);
         detail.setState(to);
         detail.setChannel(channel);
-
+        detail.setEnrichedAttributes(enrichedAttributes);
         detail.setCarrierId(context.getCarrier().getPartyId());
         detail.setCarrierName(context.getCarrier().getPartyName());
         detail.setBookerId(context.getBooking() == null ? context.getBooker().getPartyId() : context.getBooking().getBookerId());

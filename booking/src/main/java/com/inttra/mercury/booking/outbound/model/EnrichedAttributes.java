@@ -1,14 +1,18 @@
 package com.inttra.mercury.booking.outbound.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 @Data
@@ -16,11 +20,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 @DynamoDBDocument
+@EqualsAndHashCode(exclude={"transactionPartyList"}) // XXX fix this when the class hierarchy for Party is rationalized
 // This class contains list(s) of attributes/enriched resolved during inbound.
 // Will be used during outbound enrichment
 public class EnrichedAttributes {
 
     private List<LocationAdditionalInfo> transactionLocationInfoList = new ArrayList<LocationAdditionalInfo>();
+    @DynamoDBIgnore
     private List<Party> transactionPartyList = new ArrayList<Party>();
     private List<PackageType> packageTypeList = new ArrayList<PackageType>();
 
