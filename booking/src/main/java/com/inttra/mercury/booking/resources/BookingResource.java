@@ -8,6 +8,8 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
@@ -302,7 +304,20 @@ public class BookingResource {
         if (participant.getContact() != null) {
             party.setContacts(Collections.singletonList(participant.getContact()));
         }
-        party.setAddress(party.getAddress());
+        if (participant.getAddress() != null && participant.getAddress().get(0) != null) {
+            com.inttra.mercury.booking.networkservices.participant.model.Address participantAddress = participant.getAddress().get(0);
+            Address address =
+                    Address.builder()
+                            .unstructuredAddress01(participantAddress.getStreet1())
+                            .unstructuredAddress02(participantAddress.getStreet2())
+                            .unstructuredAddress03(participantAddress.getStreet3())
+                            .city(participantAddress.getCity())
+                            .postalCode(participantAddress.getPostalCode())
+                            .state(participantAddress.getSubdivision())
+                            .country(Country.builder().countryCodeValue(participantAddress.getCountry()).countryCodeType("ISO").build())
+                            .build();
+            party.setAddress(address);
+        }
 
         return party;
     }
