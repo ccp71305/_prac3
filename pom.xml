@@ -17,7 +17,6 @@
         <module>db-migration</module>
         <module>auth</module>
         <module>network/blacklist-email</module>
-        <module>network/auth</module>
         <module>network/network-participant</module>
         <module>network/geography</module>
         <module>network/integration-profile</module>
