@@ -2,16 +2,13 @@ package com.inttra.mercury.base;
 
 import com.wix.mysql.EmbeddedMysql;
 import com.wix.mysql.config.MysqldConfig;
+import com.wix.mysql.distribution.Version;
 import io.dropwizard.db.DataSourceFactory;
 
 import java.io.Closeable;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.util.concurrent.TimeUnit;
-
-import static com.wix.mysql.EmbeddedMysql.anEmbeddedMysql;
-import static com.wix.mysql.config.MysqldConfig.aMysqldConfig;
-import static com.wix.mysql.distribution.Version.v5_7_latest;
 
 public class EmbeddedMySqlLauncher implements Closeable {
     private EmbeddedMysql mysqld;
@@ -27,13 +24,13 @@ public class EmbeddedMySqlLauncher implements Closeable {
     }
 
     public void start() {
-            MysqldConfig config = aMysqldConfig(v5_7_latest)
+            MysqldConfig config = MysqldConfig.aMysqldConfig(Version.v5_7_latest)
                     .withPort(port)
                     .withUser(login, password)
                     .withTimeout(1, TimeUnit.MINUTES)
                     .build();
 
-            mysqld = anEmbeddedMysql(config)
+            mysqld = EmbeddedMysql.anEmbeddedMysql(config)
                     .addSchema("Network")
                     .start();
     }
