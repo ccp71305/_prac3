@@ -538,4 +538,20 @@ public class Booking {
 						EnrichedAttributes::getTransactionLocationInfoList));
 	}
 	
+	public LocationAdditionalInfo calcEnrichedLocation(Location location) {
+		if (location != null) {
+		List<LocationAdditionalInfo> enrichedLocations = calcEnrichedLocations();
+		return Optional.ofNullable(enrichedLocations)
+				.orElse(Collections.emptyList())
+				.stream()
+				.filter(x -> x.getIdentifierValue() != null && 
+				x.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()) &&
+				x.getLocationType() == location.getLocationType())
+				.findFirst()
+				.orElse(null);
+		}
+		else {
+			return null;
+		}
+	}
 }
