@@ -759,4 +759,24 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(confirmResult.getBooking().getCarrierId(), request.getCarrierId());
     }
 
+    @Test(groups = {"integration"})
+    public void testRequestLocationEnrichment() throws Exception {
+
+        User booker = Mockito.mock(User.class);
+        Mockito.when(booker.getCompanyId()).thenReturn(999999);
+
+        BookingRequestContract request = TestSupport.getJsonResource("request_loc.json", BookingRequestContract.class);
+
+        BookingService bookingService = newBookingService();
+
+        BookingResult res = bookingService.request(booker, request, Channel.WEB);
+
+        verifyRequested(bookingService, booker, request, res);
+
+        Assert.assertNotNull(res.getBooking().getBookerId());
+        Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
+        Assert.assertNotNull(res.getBooking().getCarrierId());
+        Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
+    }
+
 }

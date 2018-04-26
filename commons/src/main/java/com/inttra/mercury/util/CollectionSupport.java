@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -93,7 +94,7 @@ public class CollectionSupport {
 	/**
 	 * Apply f to each element in ts in order, returning all non-null values.
 	 */
-	public static final <T,R> List<R> allOrNull(List<T> ts, Function<T, R> f) {
+	public static final <T,R> List<R> allOrEmptyList(List<T> ts, Function<T, R> f) {
 		if (ts != null) {
 			return ts.stream().map(f).filter(x -> x != null).collect(Collectors.toList());
 		}
@@ -108,5 +109,9 @@ public class CollectionSupport {
 		List<T> list = toList(iterable);
 		Collections.reverse(list);
 		return list;
+	}
+	
+	public static <T> List<T> flatten(final List<List<T>> ts) {
+		return Optional.ofNullable(ts).orElse(Collections.emptyList()).stream().flatMap(List::stream).collect(Collectors.toList());
 	}
 }
