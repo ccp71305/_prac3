@@ -22,18 +22,23 @@ import java.util.List;
  */
 public interface GeographyMapper {
 
-    String GEOGRAPHY_PROJECTION = "select l.id as id, c.Id as countryId, c.standardname as countryName, s.standardName as subdivisionName, l.standardName as locationName, " +
-          "l.statusCode as status, li.value as unLocode from Location l " +
-          "Left Join Country c ON l.countryReferenceId = c.Id " +
-          "Left Join Subdivision s ON l.subdivisionReferenceId = s.Id " +
-          "Left Join LocationIdentifier li ON li.locationReferenceId = l.Id and li.type = 'UNLOCODE' and li.effectiveUntil is null";
+    String GEOGRAPHY_PROJECTION = "select l.id as id, c.Id as countryId, ci.value as countryCode, c.standardname as countryName, " +
+            "si.value as subdivisionCode, s.standardName as subdivisionName, l.standardName as locationName, " +
+            "l.statusCode as status, li.value as unLocode from Location l " +
+            "Left Join Country c ON l.countryReferenceId = c.Id " +
+            "Left Join CountryIdentifier ci on l.countryReferenceId = ci.countryReferenceId and ci.type = 'ISOAlpha2' " +
+            "Left Join Subdivision s ON l.subdivisionReferenceId = s.Id " +
+            "Left Join SubdivisionIdentifier si on l.subdivisionReferenceId = si.subdivisionReferenceId and ci.type = 'ISO3166_2' " +
+            "Left Join LocationIdentifier li ON li.locationReferenceId = l.Id and li.type = 'UNLOCODE' and li.effectiveUntil is null";
 
     @Select(GEOGRAPHY_PROJECTION + " where l.Id = #{id} LIMIT 1")
     @Results(id = "GeographyResult", value = {
             @Result(column = "id", property = "locationId", id = true),
             @Result(column = "locationName", property = "locationName"),
+            @Result(column = "subdivisionCode", property = "subdivisionCode"),
             @Result(column = "subdivisionName", property = "subdivisionName"),
             @Result(column = "countryId", property = "countryId"),
+            @Result(column = "countryCode", property = "countryCode"),
             @Result(column = "countryName", property = "countryName"),
             @Result(column = "identifierId", property = "identifiers", javaType = List.class,
                     many = @Many(select = "getIdentifier")),
@@ -50,8 +55,10 @@ public interface GeographyMapper {
     @Results(id = "GeographyResults", value = {
           @Result(column = "id", property = "locationId", id = true),
           @Result(column = "locationName", property = "locationName"),
-          @Result(column = "subdivisionName", property = "subdivisionName"),
-          @Result(column = "countryName", property = "countryName"),
+            @Result(column = "subdivisionCode", property = "subdivisionCode"),
+            @Result(column = "subdivisionName", property = "subdivisionName"),
+            @Result(column = "countryCode", property = "countryCode"),
+            @Result(column = "countryName", property = "countryName"),
           @Result(column = "unLocode", property = "unLocode")
     })
     List<Geography> selectAll();
