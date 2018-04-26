@@ -18,7 +18,6 @@ public class BookingDataService {
 
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ShipmentBookingDao shipmentBookingDao;
-    private final static String INTTRA_COMAPANY_ID_TYPE = "inttra";
 
     @Inject
     public BookingDataService(NetworkParticipantServiceClient networkParticipantServiceClient, ShipmentBookingDao shipmentBookingDao) {
@@ -26,7 +25,12 @@ public class BookingDataService {
         this.shipmentBookingDao = shipmentBookingDao;
     }
 
-    public List<Booking> searchBookingData(String billOfLadingNumber, String inttraCompanyId, String source) {
+    public List<Booking> searchBookingDataByScac(String billOfLadingNumber, String scac, String source) {
+        String inttraCompanyId = networkParticipantServiceClient.getInttraCompanyIdByScac(scac);
+        return searchBookingDataByInttraCompanyId(billOfLadingNumber, inttraCompanyId, source);
+    }
+
+    public List<Booking> searchBookingDataByInttraCompanyId(String billOfLadingNumber, String inttraCompanyId, String source) {
         List<DynamoDBShipmentBooking> bookingData = shipmentBookingDao.getByInttraCompanyIdBillOfLading(inttraCompanyId, billOfLadingNumber);
         return RestMapper.mapBookingData(bookingData);
     }

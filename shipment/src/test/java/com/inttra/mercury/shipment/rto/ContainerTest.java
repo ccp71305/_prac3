@@ -1,5 +1,6 @@
 package com.inttra.mercury.shipment.rto;
 
+import java.util.ArrayList;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Test;
@@ -32,8 +33,8 @@ public class ContainerTest {
     public void testSetContainerNumber() {
         System.out.println("testSetContainerNumber");
         SiContainer instance = new SiContainer();
-        instance.setContainerNumber(1);
-        Assert.assertTrue(instance.getContainerNumber() == 1);
+        instance.setContainerNumber("1");
+        Assert.assertTrue(instance.getContainerNumber().equals("1"));
     }
 
     /**
@@ -75,8 +76,8 @@ public class ContainerTest {
         System.out.println("testSetCargo");
         SiContainer instance = new SiContainer();
         Cargo cargo = new Cargo();
-        instance.setCargo(cargo);
-        Assert.assertTrue(instance.getCargo().equals(cargo));
+        instance.setCargo(new ArrayList<>());
+        Assert.assertTrue(instance.getCargo().isEmpty());
     }
 
 }

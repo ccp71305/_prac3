@@ -7,7 +7,6 @@ import com.inttra.mercury.shipment.exception.ShipmentRequestException.SHIPMENT_R
 import com.inttra.mercury.shipment.rto.Shipment;
 import com.inttra.mercury.shipment.service.ShipmentDataService;
 import com.inttra.mercury.shipment.validation.QueryValidator;
-import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -32,7 +31,7 @@ public class ShipmentResource {
     }
 
     @GET
-    @RolesAllowed({"SHIPMENT_API_USER"})
+    //@RolesAllowed({"SHIPMENT_API_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response getShipment(

@@ -32,8 +32,8 @@ public class SiLegTest {
     public void testSetSequenceNumber() {
         System.out.println("testSetSequenceNumber");
         SiLeg instance = new SiLeg();
-        instance.setSequenceNumber(1);
-        Assert.assertTrue(instance.getSequenceNumber() == 1);
+        instance.setSequenceNumber("1");
+        Assert.assertTrue(instance.getSequenceNumber().equals("1"));
     }
 
     /**

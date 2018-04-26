@@ -6,7 +6,6 @@ import com.inttra.mercury.shipment.rto.Booking;
 import com.inttra.mercury.shipment.service.BookingDataService;
 import com.inttra.mercury.shipment.validation.QueryValidator;
 import java.util.List;
-import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -31,7 +30,7 @@ public class BookingDataResource {
     }
 
     @GET
-    @RolesAllowed({"SHIPMENT_API_USER"})
+    //@RolesAllowed({"SHIPMENT_API_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response getBookingData(
@@ -39,7 +38,7 @@ public class BookingDataResource {
             @QueryParam("scac") String scac,
             @QueryParam("source") String source) {
         QueryValidator.validateBookingParameters(billOfLadingNumber, scac, source);
-        List<Booking> bookings = bookingDataService.searchBookingData(billOfLadingNumber, scac, source);
+        List<Booking> bookings = bookingDataService.searchBookingDataByScac(billOfLadingNumber, scac, source);
         return Response.status(Response.Status.OK).entity(bookings).build();
     }
 }

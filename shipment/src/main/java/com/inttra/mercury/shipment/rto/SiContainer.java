@@ -2,6 +2,7 @@ package com.inttra.mercury.shipment.rto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * SiContainer
@@ -9,22 +10,22 @@ import java.io.Serializable;
 public class SiContainer implements Serializable {
 
     @JsonProperty("containerNumber")
-    private Integer containerNumber;
+    private String containerNumber;
 
     @JsonProperty("containerProfileCode")
     private String containerProfileCode;
 
     @JsonProperty("cargo")
-    private Cargo cargo;
+    private List<Cargo> cargo;
 
     public SiContainer() {
     }
 
-    public Integer getContainerNumber() {
+    public String getContainerNumber() {
         return containerNumber;
     }
 
-    public void setContainerNumber(Integer containerNumber) {
+    public void setContainerNumber(String containerNumber) {
         this.containerNumber = containerNumber;
     }
 
@@ -36,11 +37,11 @@ public class SiContainer implements Serializable {
         this.containerProfileCode = containerProfileCode;
     }
 
-    public Cargo getCargo() {
+    public List<Cargo> getCargo() {
         return cargo;
     }
 
-    public void setCargo(Cargo cargo) {
+    public void setCargo(List<Cargo> cargo) {
         this.cargo = cargo;
     }
 
