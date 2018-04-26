@@ -13,7 +13,7 @@ public class ShipmentServiceException extends MercuryUuidException {
     public static enum SHIPMENT_SVC_EX {
 
         //generic exception
-        GENERIC_SERVICE_EXCEPTION(5000, "An error occurred");
+        GENERIC_SERVICE_EXCEPTION(850, "An internal error has occurred. Please try your request again.");
 
         private final int errorCode;
         private final String errorMessage;

@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
+import com.inttra.mercury.shipment.client.rto.CarrierData;
 import com.inttra.mercury.shipment.client.rto.NetworkParticipant;
 import com.inttra.mercury.shipment.exception.ShipmentRequestException;
 import com.inttra.mercury.shipment.exception.ShipmentRequestException.SHIPMENT_REQ_EX;
@@ -40,11 +41,11 @@ public class NetworkParticipantServiceClient {
         this.authClient = authClient;
     }
 
-    public String getInttraCompanyIdByScac(String scac) {
+    public CarrierData getCarrierDataByScac(String scac) {
         Optional<NetworkParticipant> networkParticipantOptional = findNetworkParticipantByScac(scac);
         if (networkParticipantOptional.isPresent()) {
             NetworkParticipant networkParticipant = networkParticipantOptional.get();
-            return networkParticipant.getInttraCompanyId().toString();
+            return mapToCarrierData(networkParticipant);
         } else {
             throw new ShipmentRequestException(SHIPMENT_REQ_EX.NO_CARRIER_FOUND_WITH_SCAC);
         }
@@ -70,5 +71,13 @@ public class NetworkParticipantServiceClient {
             log.error("Cannot get networkParticipant with scacCode: " + scac, ex);
             return Optional.empty();
         }
+    }
+
+    private CarrierData mapToCarrierData(NetworkParticipant networkParticipant) {
+        CarrierData carrierData = new CarrierData();
+        carrierData.setInttraCompanyId(networkParticipant.getInttraCompanyId().toString());
+        carrierData.setCarrierName(networkParticipant.getName());
+        carrierData.setScac(networkParticipant.getScacCode());
+        return carrierData;
     }
 }

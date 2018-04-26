@@ -39,28 +39,6 @@ public class SiTest {
     }
 
     /**
-     * Test of getCreationDate method, of class Si.
-     */
-    @Test
-    public void testGetCreationDate() {
-        System.out.println("testGetCreationDate");
-        Si instance = new Si();
-        Assert.assertTrue(instance.getCreationDate() == null);
-    }
-
-    /**
-     * Test of setCreationDate method, of class Si.
-     */
-    @Test
-    public void testSetCreationDate() {
-        System.out.println("testSetCreationDate");
-        Si instance = new Si();
-        ZonedDateTime creationDate = ZonedDateTime.now();
-        instance.setCreationDate(creationDate);
-        Assert.assertTrue(instance.getCreationDate().equals(creationDate));
-    }
-
-    /**
      * Test of getVersionDate method, of class Si.
      */
     @Test

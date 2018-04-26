@@ -14,10 +14,6 @@ public class Si implements Serializable {
     @JsonProperty("ocbnNumber")
     private String ocbnNumber;
 
-    @JsonProperty("creationDate")
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private ZonedDateTime creationDate;
-
     @JsonProperty("versionDate")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private ZonedDateTime versionDate;
@@ -27,6 +23,12 @@ public class Si implements Serializable {
 
     @JsonProperty("moveType")
     private String moveType;
+
+    @JsonProperty("placeOfReceipt")
+    private SiLocationDetail placeOfReceipt;
+
+    @JsonProperty("placeOfDelivery")
+    private SiLocationDetail placeOfDelivery;
 
     @JsonProperty("legs")
     private List<SiLeg> legs;
@@ -43,14 +45,6 @@ public class Si implements Serializable {
 
     public void setOcbnNumber(String ocbnNumber) {
         this.ocbnNumber = ocbnNumber;
-    }
-
-    public ZonedDateTime getCreationDate() {
-        return creationDate;
-    }
-
-    public void setCreationDate(ZonedDateTime creationDate) {
-        this.creationDate = creationDate;
     }
 
     public ZonedDateTime getVersionDate() {
@@ -77,6 +71,22 @@ public class Si implements Serializable {
         this.moveType = moveType;
     }
 
+    public SiLocationDetail getPlaceOfReceipt() {
+        return placeOfReceipt;
+    }
+
+    public void setPlaceOfReceipt(SiLocationDetail placeOfReceipt) {
+        this.placeOfReceipt = placeOfReceipt;
+    }
+
+    public SiLocationDetail getPlaceOfDelivery() {
+        return placeOfDelivery;
+    }
+
+    public void setPlaceOfDelivery(SiLocationDetail placeOfDelivery) {
+        this.placeOfDelivery = placeOfDelivery;
+    }
+
     public List<SiLeg> getLegs() {
         return legs;
     }
@@ -95,8 +105,8 @@ public class Si implements Serializable {
 
     @Override
     public String toString() {
-        return "Si{" + "ocbnNumber=" + ocbnNumber + ", creationDate=" + creationDate + ", versionDate=" + versionDate + ", currentStatus=" + currentStatus +
-                ", legs=" + legs + ", containers=" + containers + '}';
+        return "Si{" + "ocbnNumber=" + ocbnNumber + ", versionDate=" + versionDate + ", currentStatus=" + currentStatus + ", moveType=" + moveType +
+                ", placeOfReceipt=" + placeOfReceipt + ", placeOfDelivery=" + placeOfDelivery + ", legs=" + legs + ", containers=" + containers + '}';
     }
 
 }

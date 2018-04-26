@@ -28,6 +28,12 @@ public class Booking implements Serializable {
     @JsonProperty("moveType")
     private String moveType;
 
+    @JsonProperty("placeOfReceipt")
+    private BookingLocationDetail placeOfReceipt;
+
+    @JsonProperty("placeOfDelivery")
+    private BookingLocationDetail placeOfDelivery;
+
     @JsonProperty("legs")
     private List<BookingLeg> legs;
 
@@ -78,6 +84,22 @@ public class Booking implements Serializable {
 
     public void setMoveType(String moveType) {
         this.moveType = moveType;
+    }
+
+    public BookingLocationDetail getPlaceOfReceipt() {
+        return placeOfReceipt;
+    }
+
+    public void setPlaceOfReceipt(BookingLocationDetail placeOfReceipt) {
+        this.placeOfReceipt = placeOfReceipt;
+    }
+
+    public BookingLocationDetail getPlaceOfDelivery() {
+        return placeOfDelivery;
+    }
+
+    public void setPlaceOfDelivery(BookingLocationDetail placeOfDelivery) {
+        this.placeOfDelivery = placeOfDelivery;
     }
 
     public List<BookingLeg> getLegs() {

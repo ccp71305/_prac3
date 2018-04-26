@@ -19,7 +19,7 @@ import lombok.extern.slf4j.Slf4j;
  *
  *
  */
-@Path("/")
+@Path("/summary")
 @Slf4j
 public class ShipmentResource {
 
@@ -31,7 +31,6 @@ public class ShipmentResource {
     }
 
     @GET
-    //@RolesAllowed({"SHIPMENT_API_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response getShipment(

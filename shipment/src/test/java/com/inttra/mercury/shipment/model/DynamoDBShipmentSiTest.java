@@ -206,27 +206,6 @@ public class DynamoDBShipmentSiTest {
     }
 
     /**
-     * Test of getCreationDate method, of class DynamoDBShipmentSi.
-     */
-    @Test
-    public void testGetCreationDate() {
-        System.out.println("testGetCreationDate");
-        DynamoDBShipmentSi instance = new DynamoDBShipmentSi();
-        Assert.assertTrue(instance.getCreationDate() == null);
-    }
-
-    /**
-     * Test of setCreationDate method, of class DynamoDBShipmentSi.
-     */
-    @Test
-    public void testSetCreationDate() {
-        System.out.println("testSetCreationDate");
-        DynamoDBShipmentSi instance = new DynamoDBShipmentSi();
-        instance.setCreationDate("creationDate");
-        Assert.assertTrue(instance.getCreationDate().equals("creationDate"));
-    }
-
-    /**
      * Test of getMoveType method, of class DynamoDBShipmentSi.
      */
     @Test

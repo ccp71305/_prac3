@@ -16,27 +16,6 @@ public class SiLegModelTest {
     }
 
     /**
-     * Test of getSequenceNumber method, of class SiLegModel.
-     */
-    @Test
-    public void testGetSequenceNumber() {
-        System.out.println("testGetSequenceNumber");
-        SiLegModel instance = new SiLegModel();
-        Assert.assertTrue(instance.getSequenceNumber() == null);
-    }
-
-    /**
-     * Test of setSequenceNumber method, of class SiLegModel.
-     */
-    @Test
-    public void testSetSequenceNumber() {
-        System.out.println("testSetSequenceNumber");
-        SiLegModel instance = new SiLegModel();
-        instance.setSequenceNumber("sequenceNumber");
-        Assert.assertTrue(instance.getSequenceNumber().equals("sequenceNumber"));
-    }
-
-    /**
      * Test of getConveryanceReferenceNumber method, of class SiLegModel.
      */
     @Test
@@ -76,27 +55,6 @@ public class SiLegModelTest {
         SiLegModel instance = new SiLegModel();
         instance.setLloydsNumber("lloydsNumber");
         Assert.assertTrue(instance.getLloydsNumber().equals("lloydsNumber"));
-    }
-
-    /**
-     * Test of getStageType method, of class SiLegModel.
-     */
-    @Test
-    public void testGetStageType() {
-        System.out.println("testGetStageType");
-        SiLegModel instance = new SiLegModel();
-        Assert.assertTrue(instance.getStageType() == null);
-    }
-
-    /**
-     * Test of setStageType method, of class SiLegModel.
-     */
-    @Test
-    public void testSetStageType() {
-        System.out.println("testSetStageType");
-        SiLegModel instance = new SiLegModel();
-        instance.setStageType("stageType");
-        Assert.assertTrue(instance.getStageType().equals("stageType"));
     }
 
     /**

@@ -3,6 +3,7 @@ package com.inttra.mercury.shipment.service;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.shipment.client.NetworkParticipantServiceClient;
+import com.inttra.mercury.shipment.client.rto.CarrierData;
 import com.inttra.mercury.shipment.mapper.RestMapper;
 import com.inttra.mercury.shipment.model.DynamoDBShipmentBooking;
 import com.inttra.mercury.shipment.persistence.ShipmentBookingDao;
@@ -26,8 +27,8 @@ public class BookingDataService {
     }
 
     public List<Booking> searchBookingDataByScac(String billOfLadingNumber, String scac, String source) {
-        String inttraCompanyId = networkParticipantServiceClient.getInttraCompanyIdByScac(scac);
-        return searchBookingDataByInttraCompanyId(billOfLadingNumber, inttraCompanyId, source);
+        CarrierData carrierData = networkParticipantServiceClient.getCarrierDataByScac(scac);
+        return searchBookingDataByInttraCompanyId(billOfLadingNumber, carrierData.getInttraCompanyId(), source);
     }
 
     public List<Booking> searchBookingDataByInttraCompanyId(String billOfLadingNumber, String inttraCompanyId, String source) {

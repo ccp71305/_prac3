@@ -18,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
  *
  *
  */
-@Path("/booking")
+@Path("/summary/booking")
 @Slf4j
 public class BookingDataResource {
 
@@ -30,7 +30,6 @@ public class BookingDataResource {
     }
 
     @GET
-    //@RolesAllowed({"SHIPMENT_API_USER"})
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     public Response getBookingData(
