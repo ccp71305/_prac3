@@ -456,6 +456,8 @@
                                 <version>1.0</version>
                             </info>
                             <swaggerDirectory>${basedir}/generated/swagger-ui</swaggerDirectory>
+                            <templatePath>classpath:/META-INF/resources/webjars/swagger-ui/3.0.19/index.html</templatePath>
+                            <outputPath>${basedir}/generated/swagger-ui/document.html</outputPath>
                             <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SwaggerReader</swaggerApiReader>
                             <modelConverters>com.inttra.mercury.booking.resources.BookingModelConverter</modelConverters>
                         </apiSource>
