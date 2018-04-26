@@ -18,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
  *
  *
  */
-@Path("/booking")
+@Path("/summary/booking")
 @Slf4j
 public class BookingDataResource {
 
