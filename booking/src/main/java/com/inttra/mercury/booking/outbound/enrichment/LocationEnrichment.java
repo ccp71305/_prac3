@@ -59,8 +59,8 @@ public class LocationEnrichment {
                                       Integer ownerNetworkParticipantId) {
         contract.getTransactionParties().forEach(transactionParty -> {
             if(transactionParty.getCharges() != null){
-                transactionParty.getCharges().forEach(brCharge -> {
-                    enrichLocation(brCharge.getChargeLocation(),enrichedAttributes,ownerNetworkParticipantId);
+                transactionParty.getCharges().forEach(charge -> {
+                    enrichLocation(charge.getChargeLocation(),enrichedAttributes,ownerNetworkParticipantId);
                 });
             }
         });

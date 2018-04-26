@@ -2,10 +2,10 @@ package com.inttra.mercury.booking.outbound.enrichment;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ChargeLocation;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
@@ -13,7 +13,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
-import com.inttra.mercury.booking.model.request.artifacts.BRCharge;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
@@ -212,14 +211,14 @@ public class LocationEnrichmentTest {
       contract.setBookingState(BookingRequestStateType.BookingRequest);
 
 
-      ChargeLocation paymentLocation = new ChargeLocation();
+      Location paymentLocation = new Location();
       paymentLocation.setIdentifierType(LocationIdentifierType.UNLOC);
       paymentLocation.setIdentifierValue(locationidentifier);
       paymentLocation.setLocationType(LocationType.PlaceOfPayment);
       paymentLocation.setCity(TestSupport.genRandomString("CITY_"));
 
 
-      BRCharge charge = BRCharge.builder().paymentTerm(PaymentTermType.Collect)
+      Charge charge = Charge.builder().paymentTerm(PaymentTermType.Collect)
           .chargeType(ChargeType.OceanFreight).chargeLocation(paymentLocation).build();
       TransactionParty transactionParty = TransactionParty.builder().partyINTTRACompanyId(bookerId)
           .charges(Arrays.asList(charge)).build();

@@ -245,8 +245,8 @@ public class GenerateBookingSampleFiles {
       return party;
   }
 
-  private BRCharge getCharge(String prefix) throws Exception {
-      BRCharge charge = new BRCharge();
+  private Charge getCharge(String prefix) throws Exception {
+      Charge charge = new Charge();
       charge.setChargeType(TestSupport.getRandomEnumValue(ChargeType.class));
       charge.setPaymentTerm(TestSupport.getRandomEnumValue(PaymentTermType.class));
 

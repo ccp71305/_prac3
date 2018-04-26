@@ -8,7 +8,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
-import com.inttra.mercury.booking.model.request.artifacts.BRCharge;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
@@ -53,7 +53,7 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
     private List<LocationAdditionalInfo> enrichChargeLocations(Contract contract, Integer ownerId) {
         List<Location> chargeLocationList = contract.getTransactionParties().stream()
                 .map(TransactionParty::getCharges).filter(Objects::nonNull)
-                .flatMap(List::stream).map(BRCharge::getChargeLocation).collect(Collectors.toList());
+                .flatMap(List::stream).map(Charge::getChargeLocation).collect(Collectors.toList());
 
         return enrichTransactionLocation(chargeLocationList.stream().filter(Objects::nonNull)
             .collect(Collectors.toList()), ownerId);
