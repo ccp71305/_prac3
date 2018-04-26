@@ -64,7 +64,7 @@ securityResources:
   oauthTokenValidationUri: https://api-gamma.inttra.com/auth/validate
   userInfoUri: https://api-gamma.inttra.com/auth/validate-user
   userPrincipalUri: https://api-gamma.inttra.com/auth/principal
-  resetPasswordUri: https://login-gamma.inttra.com
+  resetPasswordUri: https://login-gamma.inttra.com/reset-password
   resetPasswordLinkExpiryDays: 7
   userMgmtCommEmailAddress: no-reply@login-gamma.inttra.com
 
