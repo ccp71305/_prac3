@@ -85,6 +85,8 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       Mockito.when(geographyService.getGeographyById(Mockito.eq(networkLocationID2))).thenReturn(Optional.of(geography2));
       Mockito.when(geographyService.getCountryByISOCode(Mockito.eq(countryCode1))).thenReturn(Optional.of(country1));
       Mockito.when(geographyService.getCountryByISOCode(Mockito.eq(countryCode2))).thenReturn(Optional.of(country2));
+      Mockito.when(geographyService.getCountryById(Mockito.eq(country1.getId()))).thenReturn(Optional.of(country1));
+      Mockito.when(geographyService.getCountryById(Mockito.eq(country2.getId()))).thenReturn(Optional.of(country2));
 
       LocationEnrichment enrichment = new LocationEnrichment(geographyService, participantService);
       List<LocationAdditionalInfo> resultList =  enrichment.enrichTransactionLocation(bookingRequest,partyID);
@@ -100,6 +102,8 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       Mockito.verify(geographyService).getGeographyById(Mockito.eq(networkLocationID2));
       Mockito.verify(geographyService).getCountryByISOCode(countryCode1);
       Mockito.verify(geographyService).getCountryByISOCode(countryCode2);
+      Mockito.verify(geographyService).getCountryById(Mockito.eq(country1.getId()));
+      Mockito.verify(geographyService).getCountryById(Mockito.eq(country2.getId()));
       
       Mockito.verifyNoMoreInteractions(participantService, geographyService);
   }

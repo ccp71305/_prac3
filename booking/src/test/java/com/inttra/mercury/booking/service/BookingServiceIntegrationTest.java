@@ -2,9 +2,9 @@ package com.inttra.mercury.booking.service;
 
 
 
+import java.time.LocalDateTime;
 import java.util.List;
 
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -15,16 +15,25 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
+import com.inttra.mercury.booking.elasticsearch.IndexedLocation;
+import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.resources.BookingView;
+import com.inttra.mercury.util.JsonSupport;
+
+import io.searchbox.core.SearchResult;
 
 public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
@@ -777,6 +786,143 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
         Assert.assertNotNull(res.getBooking().getCarrierId());
         Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
+        
+        Thread.sleep(3000);
+        
+        Searcher searcher = getInstance(Searcher.class);
+        
+        SearchResult searchResult = searcher.findByInttraReferenceNumber(booker, res.getBooking().getInttraReferenceNumber());
+        Assert.assertNotNull(searchResult);
+		Assert.assertTrue(searchResult.isSucceeded(), searchResult.getErrorMessage());
+		Assert.assertTrue(searchResult.getTotal() > 0);
+        
+		IndexedBooking indexedBooking = JsonSupport.fromJson(searchResult.getSourceAsStringList().get(0), IndexedBooking.class);
+		
+		Assert.assertNotNull(indexedBooking);
+		
+		IndexedLocation placeOfCarrierReceipt = indexedBooking.getPlaceOfCarrierReceipt();
+
+		Assert.assertNotNull(placeOfCarrierReceipt);
+		Assert.assertEquals(placeOfCarrierReceipt.getCity(), "Santa Coloma");
+		Assert.assertEquals(placeOfCarrierReceipt.getCountryName(), "ANDORRA");
+		Assert.assertEquals(placeOfCarrierReceipt.getSubdivision(), null);
+		Assert.assertEquals(placeOfCarrierReceipt.getCountryCodeValue(), "AD");
+		Assert.assertEquals(placeOfCarrierReceipt.getCountryCodeType(), CountryIdentifierType.ISOAlpha2.toString());
+		Assert.assertEquals(placeOfCarrierReceipt.getIdentifierValue(), "ADSCO");
+		Assert.assertEquals(placeOfCarrierReceipt.getIdentifierType(), LocationIdentifierType.UNLOC);
+		
+		LocalDateTime estimatedDepartureDate = indexedBooking.getPlaceOfCarrierReceiptEstimatedDepartureDate();
+		Assert.assertNotNull(estimatedDepartureDate);
+		Assert.assertEquals(estimatedDepartureDate, LocalDateTime.parse("2018-01-04T00:00:00"));
+		
+		IndexedLocation placeOfCarrierDelivery = indexedBooking.getPlaceOfCarrierDelivery();
+
+		Assert.assertNotNull(placeOfCarrierDelivery);
+		Assert.assertEquals(placeOfCarrierDelivery.getCity(), "Sant Julia de Loria");
+		Assert.assertEquals(placeOfCarrierDelivery.getCountryName(), "ANDORRA");
+		Assert.assertEquals(placeOfCarrierDelivery.getSubdivision(), null);
+		Assert.assertEquals(placeOfCarrierDelivery.getCountryCodeValue(), "AD");
+		Assert.assertEquals(placeOfCarrierDelivery.getCountryCodeType(), CountryIdentifierType.ISOAlpha2.toString());
+		Assert.assertEquals(placeOfCarrierDelivery.getIdentifierValue(), "ADSJL");
+		Assert.assertEquals(placeOfCarrierDelivery.getIdentifierType(), LocationIdentifierType.UNLOC);
+		
+		LocalDateTime estimatedArrivalDate = indexedBooking.getPlaceOfCarrierDeliveryEstimatedArrivalDate();
+		Assert.assertNotNull(estimatedArrivalDate);
+		Assert.assertEquals(estimatedArrivalDate, LocalDateTime.parse("2018-01-08T00:00:00"));
+
+		Assert.assertNull(indexedBooking.getPortOfLoad());
+		Assert.assertNull(indexedBooking.getPortOfLoadEstimatedDepartureDate());
+		
+
+    }
+    
+    @Test(groups = {"integration"})
+    public void testRequestConfirmLocationEnrichment() throws Exception {
+    	
+        User booker = Mockito.mock(User.class);
+        Mockito.when(booker.getCompanyId()).thenReturn(999999);
+
+        BookingRequestContract request = TestSupport.getJsonResource("request_loc.json", BookingRequestContract.class);
+
+        BookingService bookingService = newBookingService();
+
+        BookingResult res0 = bookingService.request(booker, request, Channel.WEB);
+
+        verifyRequested(bookingService, booker, request, res0);
+        
+        User carrier = Mockito.mock(User.class);
+        Mockito.when(carrier.getCompanyId()).thenReturn(888999);
+
+        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_loc.json", ConfirmPendingMessage.class);
+        confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+        
+        BookingResult res1 = bookingService.confirm(carrier, confirm, Channel.WEB);
+        
+        Assert.assertNotNull(res1.getBooking());
+        Assert.assertNotNull(res1.getBooking().getBookingId());
+        Assert.assertNotNull(res1.getBooking().getBookerId());
+        Assert.assertEquals(res1.getBooking().getBookerId(), request.getBookerId());
+        Assert.assertNotNull(res1.getBooking().getCarrierId());
+        Assert.assertEquals(res1.getBooking().getCarrierId(), request.getCarrierId());
+
+        Thread.sleep(3000);
+        
+        Searcher searcher = getInstance(Searcher.class);
+        
+        SearchResult searchResult = searcher.findByInttraReferenceNumber(booker, res1.getBooking().getInttraReferenceNumber());
+        Assert.assertNotNull(searchResult);
+		Assert.assertTrue(searchResult.isSucceeded(), searchResult.getErrorMessage());
+		Assert.assertTrue(searchResult.getTotal() > 0);
+
+		IndexedBooking indexedBooking = JsonSupport.fromJson(searchResult.getSourceAsStringList().get(0), IndexedBooking.class);
+		
+		Assert.assertNotNull(indexedBooking);
+
+		IndexedLocation placeOfCarrierReceipt = indexedBooking.getPlaceOfCarrierReceipt();
+
+		Assert.assertNotNull(placeOfCarrierReceipt);
+		Assert.assertEquals(placeOfCarrierReceipt.getCity(), "Dalian");
+		Assert.assertEquals(placeOfCarrierReceipt.getCountryName(), "CHINA");
+		Assert.assertEquals(placeOfCarrierReceipt.getSubdivision(), "Liaoning");
+		Assert.assertEquals(placeOfCarrierReceipt.getCountryCodeValue(), "CN");
+		Assert.assertEquals(placeOfCarrierReceipt.getCountryCodeType(), CountryIdentifierType.ISOAlpha2.toString());
+		Assert.assertEquals(placeOfCarrierReceipt.getIdentifierValue(), "CNDAL");
+		Assert.assertEquals(placeOfCarrierReceipt.getIdentifierType(), LocationIdentifierType.UNLOC);
+		
+		LocalDateTime estimatedDepartureDate = indexedBooking.getPlaceOfCarrierReceiptEstimatedDepartureDate();
+		Assert.assertNotNull(estimatedDepartureDate);
+		Assert.assertEquals(estimatedDepartureDate, LocalDateTime.parse("2018-04-25T01:23:45"));
+
+		IndexedLocation placeOfCarrierDelivery = indexedBooking.getPlaceOfCarrierDelivery();
+
+		Assert.assertNotNull(placeOfCarrierDelivery);
+		Assert.assertEquals(placeOfCarrierDelivery.getCity(), "Shanghai Hongqiao International Apt");
+		Assert.assertEquals(placeOfCarrierDelivery.getCountryName(), "CHINA");
+		Assert.assertEquals(placeOfCarrierDelivery.getSubdivision(), "Shanghai");
+		Assert.assertEquals(placeOfCarrierDelivery.getCountryCodeValue(), "CN");
+		Assert.assertEquals(placeOfCarrierDelivery.getCountryCodeType(), CountryIdentifierType.ISOAlpha2.toString());
+		Assert.assertEquals(placeOfCarrierDelivery.getIdentifierValue(), "CNSHA");
+		Assert.assertEquals(placeOfCarrierDelivery.getIdentifierType(), LocationIdentifierType.UNLOC);
+
+		LocalDateTime estimatedArrivalDate = indexedBooking.getPlaceOfCarrierDeliveryEstimatedArrivalDate();
+		Assert.assertNotNull(estimatedArrivalDate);
+		Assert.assertEquals(estimatedArrivalDate, LocalDateTime.parse("2018-04-26T18:43:00"));
+
+		IndexedLocation portOfLoad = indexedBooking.getPortOfLoad();
+		
+		Assert.assertNotNull(portOfLoad);	
+		Assert.assertEquals(portOfLoad.getCity(), "Shanghai Hongqiao International Apt");
+		Assert.assertEquals(portOfLoad.getCountryName(), "CHINA");
+		Assert.assertEquals(portOfLoad.getSubdivision(), "Shanghai");
+		Assert.assertEquals(portOfLoad.getCountryCodeValue(), "CN");
+		Assert.assertEquals(portOfLoad.getCountryCodeType(), CountryIdentifierType.ISOAlpha2.toString());
+		Assert.assertEquals(portOfLoad.getIdentifierValue(), "CNSHA");
+		Assert.assertEquals(portOfLoad.getIdentifierType(), LocationIdentifierType.UNLOC);
+		
+		LocalDateTime portOfLoadEstimatedDepartureDate = indexedBooking.getPortOfLoadEstimatedDepartureDate();
+		Assert.assertNotNull(portOfLoadEstimatedDepartureDate);
+		Assert.assertEquals(portOfLoadEstimatedDepartureDate, LocalDateTime.parse("2018-04-29T03:30:00"));
+		
     }
 
 }

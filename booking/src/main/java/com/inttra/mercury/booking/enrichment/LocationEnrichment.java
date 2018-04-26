@@ -81,10 +81,11 @@ public class LocationEnrichment implements Enrichment<LocationAdditionalInfo> {
         if (locs != null) {
             for (Location loc : locs) {
                 Optional<Geography> geo = getGeography(loc, ownerId);
-                Optional<Country> country = getCountry(loc);
+                Optional<Country> country = geo.map(x -> geographyService.getCountryById(x.getCountryId()))
+                		.orElse(getCountry(loc));
                 String countryCodeValue = null;
                 if (loc.getCountry() != null) {
-                    countryCodeValue = loc.getCountry().getCountryCodeValue();
+                	countryCodeValue = loc.getCountry().getCountryCodeValue();
                 }
                 additional.add(new LocationAdditionalInfo(loc.getLocationType(), geo.orElse(null), country.orElse(null), loc.getIdentifierValue(),countryCodeValue));
             }

@@ -61,18 +61,18 @@
   }, {
     "locationType": "PlaceOfDelivery",
     "locationDate": {
-      "type": "BLReleaseDate",
-      "dateValue": "20180104",
-      "dateFormat": "CCYYMMDDHHMM"
+      "type": "EstimatedArrivalDate",
+      "dateValue": "20180108000000",
+      "dateFormat": "CCYYMMDDHHMMSS"
     },
     "identifierType": "UNLOC",
     "identifierValue": "ADSJL"
   }, {
     "locationType": "PlaceOfReceipt",
     "locationDate": {
-      "type": "BLReleaseDate",
-      "dateValue": "20180104",
-      "dateFormat": "CCYYMMDDHHMM"
+      "type": "EstimatedDepartureDate",
+      "dateValue": "20180104000000",
+      "dateFormat": "CCYYMMDDHHMMSS"
     },
     "identifierType": "UNLOC",
       "identifierValue": "ADSCO"
