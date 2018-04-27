@@ -57,7 +57,7 @@
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
-            <artifactId>embeddedMySql</artifactId>
+            <artifactId>embedded-mysql</artifactId>
             <version>1.0</version>
         </dependency>
     </dependencies>
