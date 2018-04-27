@@ -16,32 +16,33 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 public class Address {
+    public static final String ERROR_999990 = "999990";
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35, message = ERROR_999990)
     private String unstructuredAddress01;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35, message = ERROR_999990)
     private String unstructuredAddress02;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35, message = ERROR_999990)
     private String unstructuredAddress03;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35, message = ERROR_999990)
     private String unstructuredAddress04;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35, message = ERROR_999990)
     private String street01;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35, message = ERROR_999990)
     private String street02;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35, message = ERROR_999990)
     private String city;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35, message = ERROR_999990)
     private String state;
 
-    @Size(min = 1, max = 17)
+    @Size(max = 17, message = ERROR_999990)
     private String postalCode;
 
     @Valid
