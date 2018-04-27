@@ -14,6 +14,7 @@
         <module>libs/email-sender</module>
         <module>libs/dynamo-client</module>
         <module>libs/integration-test-commons</module>
+        <module>libs/embeddedMySql</module>
         <module>db-migration</module>
         <module>auth</module>
         <module>network/blacklist-email</module>
