@@ -1,5 +1,6 @@
 package com.inttra.mercury.carrierservice;
 
+import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.carrierservice.model.CarrierService;
 import com.inttra.mercury.carrierservice.model.Continent;
@@ -16,12 +17,13 @@ import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 
-import java.rmi.server.UID;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -112,12 +114,12 @@ public class CarrierServiceDaoTest {
     @Test
     public void shouldReturnMatchingServicesByPorts() {
         //given
-        final int locationA = 16001;
-        final int locationB = 16002;
-        final int locationC = 16003;
-        final int locationD = 16004;
-        final int locationE = 16005;
-        final int locationF = 16006;
+        final Set<Integer> locationA = ImmutableSet.of(16001);
+        final Set<Integer> locationB = ImmutableSet.of(16002);
+        final Set<Integer> locationC = ImmutableSet.of(16003);
+        final Set<Integer> locationD = ImmutableSet.of(16004);
+        final Set<Integer> locationE = ImmutableSet.of(16005);
+        final Set<Integer> locationF = ImmutableSet.of(16006);
         final int carrierAId = 30292;
         final int carrierBId = 30293;
         final CarrierService carrierServiceA = createCarrierService(7001, carrierAId, locationA, locationC, locationD, locationE);
@@ -126,7 +128,13 @@ public class CarrierServiceDaoTest {
         insertCarrierServiceAndPorts(carrierServiceB);
 
         //when
-        List<CarrierService> services = carrierServiceDao.getCarrierServicesByPorts(locationC, locationD, null);
+        Set<Integer> locationCD = ImmutableSet.<Integer>builder()
+                .addAll(locationC).addAll(locationD)
+                .build();
+        Set<Integer> locationDE = ImmutableSet.<Integer>builder()
+                .addAll(locationD).addAll(locationE)
+                .build();
+        List<CarrierService> services = carrierServiceDao.getCarrierServicesByPorts(locationCD, locationDE, null);
 
         //then
         assertThat(services).containsExactly(
@@ -137,12 +145,12 @@ public class CarrierServiceDaoTest {
     @Test
     public void shouldReturnMatchingServicesByPortsAndCarrier() {
         //given
-        final int locationA = 6001;
-        final int locationB = 6002;
-        final int locationC = 6003;
-        final int locationD = 6004;
-        final int locationE = 6005;
-        final int locationF = 6006;
+        final Set<Integer> locationA = ImmutableSet.of(6001);
+        final Set<Integer> locationB = ImmutableSet.of(6002);
+        final Set<Integer> locationC = ImmutableSet.of(6003);
+        final Set<Integer> locationD = ImmutableSet.of(6004);
+        final Set<Integer> locationE = ImmutableSet.of(6005);
+        final Set<Integer> locationF = ImmutableSet.of(6006);
         final int carrierAId = 40292;
         final int carrierBId = 40293;
         final CarrierService carrierServiceA = createCarrierService(8001, carrierAId, locationA, locationC, locationD, locationE);
@@ -160,9 +168,9 @@ public class CarrierServiceDaoTest {
     @Test
     public void shouldNotReturnDuplicateServices() {
         //given
-        final int locationA = 5001;
-        final int locationB = 5002;
-        final int locationC = 5003;
+        final Set<Integer> locationA = ImmutableSet.of(5001);
+        final Set<Integer> locationB = ImmutableSet.of(5002);
+        final Set<Integer> locationC = ImmutableSet.of(5003);
         final CarrierService carrierService = createCarrierService(9001, 56482, locationA, locationB, locationC, locationB);
         insertCarrierServiceAndPorts(carrierService);
 
@@ -176,9 +184,9 @@ public class CarrierServiceDaoTest {
     @Test
     public void shouldNotReturnServiceOfReverseOrder() {
         //given
-        final int locationA = 5001;
-        final int locationB = 5002;
-        final int locationC = 5003;
+        final Set<Integer> locationA = ImmutableSet.of(5001);
+        final Set<Integer> locationB = ImmutableSet.of(5002);
+        final Set<Integer> locationC = ImmutableSet.of(5003);
         final CarrierService carrierService = createCarrierService(9001, 56482, locationC, locationB, locationA);
         insertCarrierServiceAndPorts(carrierService);
 
@@ -189,12 +197,13 @@ public class CarrierServiceDaoTest {
         assertThat(services).isEmpty();
     }
 
-    private CarrierService createCarrierService(int serviceId, int carrierId, int... locationIds) {
-        CarrierService carrierService = new CarrierService(serviceId, new UID().toString(), carrierId, new ArrayList<>());
-        for (int i = 0; i < locationIds.length; i++) {
-            carrierService.getPorts().add(new ServicePort(serviceId, 1, locationIds[i], Direction.E, i, i, Continent.AF));
-        }
-        return carrierService;
+    @SafeVarargs
+    private final CarrierService createCarrierService(int serviceId, int carrierId, Set<Integer>... locationIds) {
+        final int order[] = {0};
+        List<ServicePort> servicePorts = Stream.of(locationIds).flatMap(Set::stream)
+                .map(locationId -> new ServicePort(serviceId, 1, locationId, Direction.E, order[0]++, -1, Continent.AF))
+                .collect(Collectors.toList());
+        return new CarrierService(serviceId, UUID.randomUUID().toString(), carrierId, servicePorts);
     }
 
     private void insertCarrierServiceAndPorts(CarrierService carrierService) {
@@ -212,8 +221,8 @@ public class CarrierServiceDaoTest {
     private static final String AS_AF_SERVICE_NAME = "Asia To Africa Express #2";
 
     private final static ServicePort servicePortFromAfrica = new ServicePort(AFRICA_ASIA_SERVICE_ID_1, 1, 1234, Direction.E, 1, 1, Continent.AF);
-    private final static ServicePort servicePortToAsia = new ServicePort(AFRICA_ASIA_SERVICE_ID_1, 2,2234, Direction.W, 2, 1, Continent.AS);
-    private final static ServicePort servicePortFromAsia = new ServicePort(ASIA_AFRICA_SERVICE_ID_2, 2,2234, Direction.W, 1, 1, Continent.AS);
+    private final static ServicePort servicePortToAsia = new ServicePort(AFRICA_ASIA_SERVICE_ID_1, 2, 2234, Direction.W, 2, 1, Continent.AS);
+    private final static ServicePort servicePortFromAsia = new ServicePort(ASIA_AFRICA_SERVICE_ID_2, 2, 2234, Direction.W, 1, 1, Continent.AS);
     private final static ServicePort servicePortToAfrica = new ServicePort(ASIA_AFRICA_SERVICE_ID_2, 1, 1234, Direction.E, 2, 1, Continent.AF);
 
     private final static CarrierService carrierService1 = new CarrierService(AFRICA_ASIA_SERVICE_ID_1, AF_AS_SERVICE_NAME, AFRICA_TO_ASIA_CARRIER,

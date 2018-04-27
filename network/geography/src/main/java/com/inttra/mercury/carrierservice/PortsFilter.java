@@ -2,12 +2,10 @@ package com.inttra.mercury.carrierservice;
 
 import com.inttra.mercury.carrierservice.model.Continent;
 import com.inttra.mercury.carrierservice.model.ServicePort;
-import com.inttra.mercury.carrierservice.model.TradeLane;
 
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Function;
 

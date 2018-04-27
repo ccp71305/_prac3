@@ -1,6 +1,7 @@
 package com.inttra.mercury.carrierservice.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.collect.ImmutableSet;
 import com.google.inject.Singleton;
 import com.inttra.mercury.carrierservice.PortsFilter;
 import com.inttra.mercury.carrierservice.model.CarrierService;
@@ -8,6 +9,8 @@ import com.inttra.mercury.carrierservice.model.Continent;
 import com.inttra.mercury.carrierservice.model.ServicePort;
 import com.inttra.mercury.carrierservice.model.TradeLane;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;
+import com.inttra.mercury.geography.model.Geography;
+import com.inttra.mercury.geography.persistence.GeographyDao;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
@@ -25,6 +28,8 @@ import javax.ws.rs.core.Response;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Singleton
 @Path("/carrier/service")
@@ -32,10 +37,12 @@ import java.util.Optional;
 @Consumes(MediaType.APPLICATION_JSON)
 public class CarrierServiceResource {
     private final CarrierServiceDao carrierServiceDao;
+    private final GeographyDao geographyDao;
 
     @Inject
-    public CarrierServiceResource(CarrierServiceDao carrierServiceDao) {
+    public CarrierServiceResource(CarrierServiceDao carrierServiceDao, GeographyDao geographyDao) {
         this.carrierServiceDao = carrierServiceDao;
+        this.geographyDao = geographyDao;
     }
 
     /**
@@ -61,10 +68,29 @@ public class CarrierServiceResource {
         } else if (StringUtils.isNotBlank(serviceName)) {
             return carrierServiceDao.getCarrierServicesByName(carrierParticipantId, serviceName);
         } else if (loadLocationId != null && dischargeLocationId != null) {
-            return carrierServiceDao.getCarrierServicesByPorts(loadLocationId, dischargeLocationId, carrierParticipantId);
+            Set<Integer> loadLocationIds = extendWithPortsOfEquivalence(loadLocationId);
+            Set<Integer> dischargeLocationIds = extendWithPortsOfEquivalence(dischargeLocationId);
+            return carrierServiceDao.getCarrierServicesByPorts(loadLocationIds, dischargeLocationIds, carrierParticipantId);
         } else {
             return carrierServiceDao.getCarrierServices(carrierParticipantId);
         }
+    }
+
+    private Set<Integer> extendWithPortsOfEquivalence(Integer locationId) {
+        Optional<Geography> getById = geographyDao.getById(locationId);
+        if (getById.isPresent()) {
+            Geography geography = getById.get();
+            if (geography.getPortsOfEquivalence() != null) {
+                Set<Integer> portsOfEqIds = geography.getPortsOfEquivalence().stream()
+                        .map(Geography::getLocationId)
+                        .collect(Collectors.toSet());
+                return ImmutableSet.<Integer>builder()
+                        .add(locationId)
+                        .addAll(portsOfEqIds)
+                        .build();
+            }
+        }
+        return ImmutableSet.of(locationId);
     }
 
     private void validateGetServicesParameters(Integer loadLocationId, Integer dischargeLocationId, String tradeLane, String serviceName) {
@@ -101,7 +127,7 @@ public class CarrierServiceResource {
     }
 
     /**
-     * @param serviceId - unique id of carrier service
+     * @param serviceId              - unique id of carrier service
      * @param portsOfLoadByTradeLane - trade-lane, if set then ports of origin are returned only
      * @return ports list of the service
      */

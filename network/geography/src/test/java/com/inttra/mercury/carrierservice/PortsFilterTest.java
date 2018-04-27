@@ -4,11 +4,9 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.carrierservice.model.Continent;
 import com.inttra.mercury.carrierservice.model.Direction;
 import com.inttra.mercury.carrierservice.model.ServicePort;
-import com.inttra.mercury.carrierservice.model.TradeLane;
 import org.junit.Test;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

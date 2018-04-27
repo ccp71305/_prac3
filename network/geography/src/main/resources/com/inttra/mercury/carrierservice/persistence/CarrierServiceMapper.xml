@@ -28,7 +28,7 @@
 
 
     <select id="getCarrierServices" parameterType="int" resultMap="carrierServiceMapLight" resultType="list">
-        SELECT id, name, carrierParticipantId  FROM CarrierService
+        SELECT id, name, carrierParticipantId FROM CarrierService
         WHERE carrierParticipantId = #{carrierParticipantId}
         ORDER BY name ASC
     </select>
@@ -63,10 +63,16 @@
         INNER JOIN
           CarrierServicePort AS csp2
         ON
-          csp1.serviceId = csp2.serviceId
-          AND csp1.locationId = #{loadLocationId}
-          AND csp2.locationId = #{dischargeLocationId}
-          AND csp1.portOrder &lt; csp2.portOrder
+        csp1.serviceId = csp2.serviceId
+        AND csp1.locationId IN
+        <foreach item="item" index="index" collection="loadLocationIds" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        AND csp2.locationId IN
+        <foreach item="item" index="index" collection="dischargeLocationIds" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        AND csp1.portOrder &lt; csp2.portOrder
         INNER JOIN
           CarrierService cs
         ON

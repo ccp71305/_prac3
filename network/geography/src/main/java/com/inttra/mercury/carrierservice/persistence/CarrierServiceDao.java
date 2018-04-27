@@ -2,10 +2,12 @@ package com.inttra.mercury.carrierservice.persistence;
 
 import com.inttra.mercury.carrierservice.model.CarrierService;
 import com.inttra.mercury.carrierservice.model.Continent;
+import com.inttra.mercury.carrierservice.model.ServiceByPortsPredicate;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.List;
+import java.util.Set;
 
 @Singleton
 public class CarrierServiceDao {
@@ -32,7 +34,12 @@ public class CarrierServiceDao {
         return carrierServiceMapper.getCarrierServicesByTradeLane(carrierParticipantId, from, to);
     }
 
-    public List<CarrierService> getCarrierServicesByPorts(int loadLocationId, int dischargeLocationId, Integer carrierParticipantId) {
-        return carrierServiceMapper.getCarrierServicesByPorts(loadLocationId, dischargeLocationId, carrierParticipantId);
+    public List<CarrierService> getCarrierServicesByPorts(Set<Integer> loadLocationIds, Set<Integer> dischargeLocationIds, Integer carrierParticipantId) {
+        return carrierServiceMapper.getCarrierServicesByPorts(
+                ServiceByPortsPredicate.builder()
+                        .loadLocationIds(loadLocationIds)
+                        .dischargeLocationIds(dischargeLocationIds)
+                        .carrierParticipantId(carrierParticipantId)
+                        .build());
     }
 }
