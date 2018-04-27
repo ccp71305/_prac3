@@ -219,6 +219,170 @@ VEHICLE IDENTIFICATION NUMBER(S)
 
 {{~#if true }}
 --------------------------------------------------
+5. CARGO DETAILS:
+--------------------------------------------------
+{{/if ~}}
+{{#each Contract.cargoLines }}
+--------------------------------------------------
+OUTER PACK {{ @index_1 }} DETAILS:
+--------------------------------------------------
+   Cargo Item:  {{ @index_1 }}
+   Number of Packages:  {{ outerPackage.packageDetails.count }}
+   Package Type:  {{ outerPackage.packageDetails.typeValue }}
+   {{#equals 'SchedB' outerPackage.packageDetails.goodsClassificationType }}Schedule B Number:  {{ outerPackage.packageDetails.goodsClassificationValue }}{{/equals }}
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK {{@index_1 }}):
+   --------------------------------------------------
+{{ outerPackage.packageDetails.goodsDescription }}
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  {{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType }}
+   Gross Volume:  {{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType }}
+{{#each outerPackage.packageDetails.goodsReferences }}{{#equals 'StockKeepingUnit' type }}   SKU Number:  {{ value }}{{/equals}}{{/each}}
+
+{{#if outerPackage.packageDetails.outOfGaugeDetails }}   OUT OF GAUGE CARGO DIMENSIONS
+      Cargo Length:  {{ outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}
+      Cargo Width:  {{ outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}
+      Cargo Height:  {{ outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}{{/if}}
+{{!-- TODO : additional cargo demensions?? --}}
+{{#each outerPackage.packageDetails.splitGoodsDetailsList }}
+   --------------------------------------------------
+   {{upper equipmentIdentifier }} (OUTER PACK {{@../index_1 }}):
+   --------------------------------------------------
+      Number of Packages:  {{ packageCount }}
+      Cargo Weight (Excluding Tare):  {{ grossWeight.weightValue }} {{ grossWeight.weightType }}
+      Gross Volume:  {{ grossVolume.volumeValue }} {{ grossVolumn.volumeType }}{{/each}}
+{{/each }}
+
+--------------------------------------------------
+6. CONTAINER DETAILS:
+--------------------------------------------------
+{{#each Contract.equipments }}
+--------------------------------------------------
+Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actual)
+--------------------------------------------------
+   Size/Type Code:  {{ equipmentSizeCode.sizeCodeValue }}
+   Size/Type Description:  {{ equipmentSizeCode.sizeCodeDescription }}
+
+   Number of Containers:  {{ count }}
+   Net Weight:  {{ netWeight.weightValue }} {{ netWeight.weightType }}
+   Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType }}
+   Equipment Supplier:  {{ supplierType }} Supplied
+   Empty/Full:  {{#if fullIndicator }}Full{{/if }}
+   Service Arragement:  {{ serviceType }}
+   Haulage Arragement:  {{ haulage.arrangement }}
+
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Excess Length:  {{ equipmentOutOfGaugeDetails.length.value }} {{ equipmentOutOfGaugeDetails.length.type }}
+      Excess Width:  {{ equipmentOutOfGaugeDetails.width.value }} {{ equipmentOutOfGaugeDetails.width.type }}
+      Excess Height:  {{ equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}
+{{!-- TODO: REEFER SETTINGS: --}}
+   --------------------------------------------------
+{{#if specialServices }}ADDITIONAL CONTAINER PREFERENCES{{!-- TODO : possible values? --}}
+   {{#if specialServices.stowage }}stowage
+   {{else if specialServices.foodGradeEquipmentRequested}}foodGradeEquipmentRequested
+   {{else if specialServices.fumigationRequested}}fumigationRequested
+   {{else if specialServices.garmentOnHangersRequested}}garmentOnHangersRequested
+   {{else if specialServices.heavyWeightTestedRequested}}heavyWeightTestedRequested
+   {{else if specialServices.sweptEquipmentRequested}}sweptEquipmentRequested
+   {{else if specialServices.cleanEquipmentRequested}}cleanEquipmentRequested
+   {{else if specialServices.equipmentSubstituted}}equipmentSubstituted
+{{/if }}{{/if }}
+
+   CONTAINER COMMENTS
+{{#each comments }}{{ this }}{{/each }}
+
+   --------------------------------------------------
+   SHIP FROM
+      Company Pass Thru Code:  HY790
+      Company Name:  SHIP TO NAME1 AN35
+
+      COMPANY ADDRESS
+         SHIP FROM NAME2 AN35
+         SHIP FROM NAME3 AN35
+         SHIP FROM NAME4 AN35
+         SHIP FROM NAME5 AN35
+         STREET NUMBER1 AN35
+         STREET NUMBER2 AN35
+
+      Postal Code:  582037
+      Country Code:  US
+
+      SHIP FROM CONTACT
+         Name:  EQUIPMENT CONTACT AN35
+         Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+
+      EMPTY CONTAINER REQUESTED POSITIONING DATE
+         2018-01-11 00:00
+
+      FULL CONTAINER REQUESTED PICK-UP DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+   INTERMEDIATE EXPORT STOP OFF LOCATION
+      Company Name:  FIRST STOP
+
+      COMPANY ADDRESS
+         FIRT STOP ADDRESS
+         HAMBERG
+
+      INTERMEDIATE EXPORT STOP OFF LOCATION CONTACT
+         Name:  EQUIPMENT CONTACT AN35
+         Email Address:  priya.dilip@inttra.com
+
+      REQUESTED POSITIONING DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+   SHIP TO
+      Company Pass Thru Code:  HY790
+      Company Name:  SHIP TO NAME1 AN35
+
+      COMPANY ADDRESS
+         SHIP TO NAME2 AN35
+         SHIP TO NAME3 AN35
+         SHIP TO NAME4 AN35
+         SHIP TO NAME5 AN35
+         STREET NUMBER1 AN35
+         STREET NUMBER2 AN35
+
+      Postal Code:  582037
+      Country Code:  US
+
+      REQUESTED DELIVERY DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Name:  PICK UP
+
+      COMPANY ADDRESS
+         FIRT STOP ADDRESS
+         HAMBERG
+
+      EMPTY CONTAINER PICK-UP CONTACT
+         Name:  EQUIPMENT CONTACT AN35
+         Email Address:  priya.dilip@inttra.com
+
+      EMPTY CONTAINER REQUESTED PICK-UP DATE
+         2018-01-11 23:45
+
+   --------------------------------------------------
+   REEFER SUB CONTRACTOR
+      Company Name:  PICK UP
+
+      COMPANY ADDRESS
+         FIRT STOP ADDRESS
+         HAMBERG
+
+      REEFER SUB CONTRACTOR CONTACT
+         Name:  EQUIPMENT CONTACT AN35
+         Email Address:  priya.dilip@inttra.com
+{{/each}}
+
+{{~#if true }}
+--------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
 {{/if ~}}
