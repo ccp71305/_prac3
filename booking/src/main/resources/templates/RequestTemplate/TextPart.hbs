@@ -234,7 +234,7 @@ OUTER PACK {{ @index_1 }} DETAILS:
    --------------------------------------------------
    CARGO DESCRIPTION (OUTER PACK {{@index_1 }}):
    --------------------------------------------------
-{{ outerPackage.packageDetails.goodsDescription }}
+   {{ outerPackage.packageDetails.goodsDescription }}
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  {{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType }}
@@ -279,106 +279,71 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
       Excess Height:  {{ equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}
 {{!-- TODO: REEFER SETTINGS: --}}
    --------------------------------------------------
-{{#if specialServices }}ADDITIONAL CONTAINER PREFERENCES{{!-- TODO : possible values? --}}
-   {{#if specialServices.stowage }}stowage
-   {{else if specialServices.foodGradeEquipmentRequested}}foodGradeEquipmentRequested
-   {{else if specialServices.fumigationRequested}}fumigationRequested
-   {{else if specialServices.garmentOnHangersRequested}}garmentOnHangersRequested
-   {{else if specialServices.heavyWeightTestedRequested}}heavyWeightTestedRequested
-   {{else if specialServices.sweptEquipmentRequested}}sweptEquipmentRequested
-   {{else if specialServices.cleanEquipmentRequested}}cleanEquipmentRequested
-   {{else if specialServices.equipmentSubstituted}}equipmentSubstituted
+{{#if specialServices }}   ADDITIONAL CONTAINER PREFERENCES{{!-- TODO : possible values? --}}
+   {{#if specialServices.stowage }}Stowage
+   {{else if specialServices.foodGradeEquipmentRequested}}Food Grade Equipment
+   {{else if specialServices.fumigationRequested}}Fumigation
+   {{else if specialServices.garmentOnHangersRequested}}Garment On Hangers
+   {{else if specialServices.heavyWeightTestedRequested}}Heavy Weight Tested
+   {{else if specialServices.sweptEquipmentRequested}}Swept Equipment
+   {{else if specialServices.cleanEquipmentRequested}}Clean Equipment
+   {{else if specialServices.equipmentSubstituted}}Equipment Substituted
 {{/if }}{{/if }}
 
    CONTAINER COMMENTS
-{{#each comments }}{{ this }}{{/each }}
-
-   --------------------------------------------------
-   SHIP FROM
-      Company Pass Thru Code:  HY790
-      Company Name:  SHIP TO NAME1 AN35
-
-      COMPANY ADDRESS
-         SHIP FROM NAME2 AN35
-         SHIP FROM NAME3 AN35
-         SHIP FROM NAME4 AN35
-         SHIP FROM NAME5 AN35
-         STREET NUMBER1 AN35
-         STREET NUMBER2 AN35
-
-      Postal Code:  582037
-      Country Code:  US
-
-      SHIP FROM CONTACT
-         Name:  EQUIPMENT CONTACT AN35
-         Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
-
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
-         2018-01-11 00:00
-
-      FULL CONTAINER REQUESTED PICK-UP DATE
-         2018-01-11 00:00
-
-   --------------------------------------------------
-   INTERMEDIATE EXPORT STOP OFF LOCATION
-      Company Name:  FIRST STOP
+   {{#each comments }}{{ this }}{{/each }}
+{{#each haulage.points }}   --------------------------------------------------
+   {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP LOCATION{{/equals}}
+      {{#if haulageParty.passThroughCode }}Company Pass Thru Code:  {{ haulageParty.passThroughCode }}
+      {{/if ~}}
+      Company Name:  {{ haulageParty.partyName }}
 
       COMPANY ADDRESS
-         FIRT STOP ADDRESS
-         HAMBERG
+      {{#if haulageParty.address.unstructuredAddress01 ~}}
+      {{ haulageParty.address.unstructuredAddress01 }}
+      {{/if ~}}
+      {{#if haulageParty.address.unstructuredAddress02 ~}}
+      {{ haulageParty.address.unstructuredAddress02 }}
+      {{/if ~}}
+      {{#if haulageParty.address.unstructuredAddress03 ~}}
+      {{ haulageParty.address.unstructuredAddress03 }}
+      {{/if ~}}
+      {{#if haulageParty.address.unstructuredAddress04 ~}}
+      {{ haulageParty.address.unstructuredAddress04 }}
+      {{/if ~}}
+      {{#if haulageParty.address.street01 ~}}
+      {{ haulageParty.address.street01 }}
+      {{/if ~}}
+      {{#if haulageParty.address.street02 ~}}
+      {{ haulageParty.address.street02 }}
+      {{/if ~}}
 
-      INTERMEDIATE EXPORT STOP OFF LOCATION CONTACT
-         Name:  EQUIPMENT CONTACT AN35
-         Email Address:  priya.dilip@inttra.com
+{{~#if haulageParty.address.postalCode }}
+      Postal Code:  {{ haulageParty.address.postalCode }}{{/if ~}}
 
-      REQUESTED POSITIONING DATE
-         2018-01-11 00:00
+{{~#if  haulageParty.address.country.countryCodeValue }}
+      Country Code:  {{ haulageParty.address.country.countryCodeValue }}{{/if }}
 
-   --------------------------------------------------
-   SHIP TO
-      Company Pass Thru Code:  HY790
-      Company Name:  SHIP TO NAME1 AN35
-
-      COMPANY ADDRESS
-         SHIP TO NAME2 AN35
-         SHIP TO NAME3 AN35
-         SHIP TO NAME4 AN35
-         SHIP TO NAME5 AN35
-         STREET NUMBER1 AN35
-         STREET NUMBER2 AN35
-
-      Postal Code:  582037
-      Country Code:  US
-
-      REQUESTED DELIVERY DATE
-         2018-01-11 00:00
-
-   --------------------------------------------------
-   EMPTY CONTAINER PICK-UP LOCATION
-      Company Name:  PICK UP
-
-      COMPANY ADDRESS
-         FIRT STOP ADDRESS
-         HAMBERG
-
-      EMPTY CONTAINER PICK-UP CONTACT
-         Name:  EQUIPMENT CONTACT AN35
-         Email Address:  priya.dilip@inttra.com
-
-      EMPTY CONTAINER REQUESTED PICK-UP DATE
-         2018-01-11 23:45
-
-   --------------------------------------------------
-   REEFER SUB CONTRACTOR
-      Company Name:  PICK UP
-
-      COMPANY ADDRESS
-         FIRT STOP ADDRESS
-         HAMBERG
-
-      REEFER SUB CONTRACTOR CONTACT
-         Name:  EQUIPMENT CONTACT AN35
-         Email Address:  priya.dilip@inttra.com
+      {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM CONTACT{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO CONTACT{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF CONTACT{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP CONTACT{{/equals}}
+{{~#each haulageParty.contacts }}
+         Name:  {{name}}
+         Email Address:  {{join emails ", " }}
+         Phone Number:  {{join phones ", " }}
+         Fax Number:  {{join faxes ", " }}
+{{/each}}
+{{#each dates }}
+      {{#equals 'RequestedDoorDeliveryDate' haulageDateType }}REQUESTED DOOR DELIVERY DATE{{!-- TODO : description?? --}}
+         {{ dateValue }} {{!-- TODO: format?--}}
+      {{/equals}}{{#equals 'EmptyPositioningDate' haulageDateType }}EMPTY CONTAINER REQUESTED POSITIONING DATE
+         {{ dateValue }} {{!-- TODO: format?--}}
+      {{/equals}}{{#equals 'FullPickUpDateTime' haulageDateType }}FULL CONTAINER REQUESTED PICK-UP DATE
+         {{ dateValue }} {{!-- TODO: format?--}}
+      {{/equals}}{{#equals 'RequestedPositionDateAtStopOff' haulageDateType }}REQUESTED POSITION STOP-OFF DATE
+         {{ dateValue }} {{!-- TODO: format?--}}
+      {{/equals}}{{#equals 'RequestedEmptyPickUpDate' haulageDateType }}EMPTY CONTAINER REQUESTED PICK-UP DATE
+         {{ dateValue }} {{!-- TODO: format?--}}
+      {{/equals}}{{/each }}
+{{/each }}
 {{/each}}
 
 {{~#if true }}
