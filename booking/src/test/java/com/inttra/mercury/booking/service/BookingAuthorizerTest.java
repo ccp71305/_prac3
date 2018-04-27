@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.service;
 
 import java.util.List;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
 import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
@@ -90,22 +91,22 @@ public class BookingAuthorizerTest {
 
     private void testAction(InttraPrincipal actor, List<NetworkParticipant> actorOrgs, BookingState action) {
 
-        Party carrier = SimpleParty.builder()
+        TransactionParty carrier = SimpleParty.builder()
         		.partyRole(PartyRole.Carrier)
         		.partyId("888999")
         		.partyName("Beluga Ocean Logistics")
         		.build();
-        Party shipper = SimpleParty.builder()
+        TransactionParty shipper = SimpleParty.builder()
         		.partyRole(PartyRole.Shipper)
         		.partyId("999999")
         		.partyName("Cormorant Inc.")
         		.build();
-        Party forwarder = SimpleParty.builder()
+        TransactionParty forwarder = SimpleParty.builder()
         		.partyRole(PartyRole.Forwarder)
         		.partyId("999994")
         		.partyName("Gannet Services (Panama City)")
         		.build();
-        Party booker = SimpleParty.builder()
+        TransactionParty booker = SimpleParty.builder()
         		.partyRole(PartyRole.Booker)
         		.partyId("999994")
         		.partyName("Gannet Services (Panama City)")
