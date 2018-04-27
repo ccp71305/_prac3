@@ -2,7 +2,7 @@
   "Source": "{{ sourceEmail }}",
   "Template": {
     "TemplateName": "RequestTemplate",
-    "SubjectPart": "Subject part (TO BE IMPLEMENT)",
+    "SubjectPart": "IR={{Contract.inttraReference}}, REV=1, CARR=, BN=, BM=54673657, BPC=CU20A, PLR=USEWR, POL=USEWR, POD=SHANGHAI, PLD=NLRTM, BO=NLRTM, VES=Vess, VOY=voy1, MT=PP, SN=3849494595, FN=2929209202, SH=SHIPPER NAME 1, CN=Test Consignee, BP=TESTqaSHIPPER EDI, FW=Forwarder One, NP=Notify INC.",
     "HtmlPart": null,
     "TextPart": "{{> templates/RequestTemplate/TextPart}}"
   }
