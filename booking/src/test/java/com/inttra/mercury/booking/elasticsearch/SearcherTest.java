@@ -88,9 +88,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		Searcher searcher = getInstance(Searcher.class);
 		
-		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
-		Mockito.when(actor.getCompanyId()).thenReturn(999997);
+		InttraPrincipal actor = TestSupport.genRandomUser(999997, "BOOKING_USER");
 		
 		Optional<CompositeQuery> companyIds = searcher.buildCompanyIdQuery(actor);
 		
@@ -114,9 +112,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		Searcher searcher = getInstance(Searcher.class);
 		
-		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
-		Mockito.when(actor.getCompanyId()).thenReturn(999994);
+		InttraPrincipal actor = TestSupport.genRandomUser(999994, "BOOKING_USER");
 		
 		Optional<CompositeQuery> companyIds = searcher.buildCompanyIdQuery(actor);
 		
@@ -195,13 +191,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 	
 	private BookingAndValidationContext genRandomBookingAndValidationContext(String bookingId, String inttraReferenceNumber, Set<Party> parties) {
 
-		User carrierUser = Mockito.mock(User.class);
-		Mockito.when(carrierUser.getCompanyId()).thenReturn(888999);
-		Mockito.when(carrierUser.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
-		
-		User bookerUser = Mockito.mock(User.class);
-		Mockito.when(bookerUser.getCompanyId()).thenReturn(888999);
-		Mockito.when(bookerUser.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		InttraPrincipal carrierUser = TestSupport.genRandomUser(888999, "BOOKING_USER");
 		
 		Booking booking = genRandomBooking(bookingId, inttraReferenceNumber, carrierUser, parties);
 		
@@ -279,6 +269,9 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.getCarrierId()).thenReturn(parties.stream().filter(x -> x.calcPartyRole() == PartyRole.Carrier).findFirst().map(Party::getPartyId).orElse(null));
 		Channel channels[] = new Channel[] { Channel.WEB, Channel.EDI, Channel.DESKTOP, Channel.API };
 		Mockito.when(booking.getChannel()).thenReturn(channels[TestSupport.genRandomInt(0, channels.length - 1)]);
+		
+		Mockito.when(booking.calcCreatedBy()).thenReturn(actor.getName());
+		Mockito.when(booking.calcCreatedByFullName()).thenReturn(actor instanceof User ? ((User)actor).calcFullName() : actor.getName());
 		
 		return booking;
 	}
@@ -375,6 +368,9 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(indexedBooking1.getCarrierId());
 		Assert.assertNotNull(indexedBooking1.getChannel());
 		
+		Assert.assertNotNull(indexedBooking1.getCreatedBy());
+		Assert.assertNotNull(indexedBooking1.getCreatedByAndFullName());
+		
 		Assert.assertEquals(indexedBooking1, indexedBooking0);
 		
 	}
@@ -391,9 +387,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 				bookingAndValidationContext.getValidationContext());
 		
 		Thread.sleep(3000);
-		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getCompanyId()).thenReturn(888999);
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		
+		InttraPrincipal actor = TestSupport.genRandomUser(888999, "BOOKING_USER");
 		
 		assertSimpleSearchFinds(actor, indexedBooking0.getCompanyIds(), indexedBooking0);
 		assertSimpleSearchFinds(actor, String.valueOf(indexedBooking0.getState()), indexedBooking0);
@@ -526,10 +521,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 		FilterRecordsSpec spec = genDefaultFilterRecordsSpec();
 
 		genFilterRecords(indexer, spec);
-		
-		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getCompanyId()).thenReturn(new Integer(spec.getShipperId()));
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+
+		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(spec.getShipperId()), "BOOKING_USER");
 
 		Searcher searcher = getInstance(Searcher.class);
 
@@ -618,26 +611,20 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Thread.sleep(3000);
 		
 		Searcher searcher = getInstance(Searcher.class);
-		
-		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getCompanyId()).thenReturn(888999);
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+	
+		InttraPrincipal actor = TestSupport.genRandomUser(888999, "BOOKING_USER");
 		
 		SearchResult result1 = searcher.findByInttraReferenceNumber(actor, inttraReferenceNumber);
 		Optional<IndexedBooking> indexedBooking1 = extractBooking(result1, indexedBooking0);
 		Assert.assertTrue(indexedBooking1.isPresent());
 		
-		User adminActor = Mockito.mock(User.class);
-		Mockito.when(adminActor.getCompanyId()).thenReturn(1000);
-		Mockito.when(adminActor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_ADMIN"));
+		InttraPrincipal adminActor = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
 	
 		SearchResult result2 = searcher.findByInttraReferenceNumber(adminActor, inttraReferenceNumber);
 		Optional<IndexedBooking> indexedBooking2 = extractBooking(result2, indexedBooking0);
 		Assert.assertTrue(indexedBooking2.isPresent());
 
-		User unrelatedActor = Mockito.mock(User.class);
-		Mockito.when(unrelatedActor.getCompanyId()).thenReturn(999996);
-		Mockito.when(unrelatedActor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		InttraPrincipal unrelatedActor = TestSupport.genRandomUser(999996, "BOOKING_USER");
 	
 		SearchResult result3 = searcher.findByInttraReferenceNumber(unrelatedActor, inttraReferenceNumber);
 		Optional<IndexedBooking> indexedBooking3 = extractBooking(result3, indexedBooking0);
@@ -686,9 +673,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		genFilterRecords(indexer, spec);
 		
-		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getCompanyId()).thenReturn(new Integer(spec.getShipperId()));
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(spec.getShipperId()), "BOOKING_USER");
 
 		Searcher searcher = getInstance(Searcher.class);
 
@@ -727,9 +712,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		genFilterRecords(indexer, spec);
 		
-		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getCompanyId()).thenReturn(new Integer(spec.getShipperId()));
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(spec.getShipperId()), "BOOKING_USER");
 
 		Searcher searcher = getInstance(Searcher.class);
 		
@@ -768,9 +751,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		genFilterRecords(indexer, spec);
 		
-		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getCompanyId()).thenReturn(new Integer(spec.getShipperId()));
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(spec.getShipperId()), "BOOKING_USER");
 
 		Searcher searcher = getInstance(Searcher.class);
 
@@ -809,9 +790,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		genFilterRecords(indexer, spec);
 		
-		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getCompanyId()).thenReturn(new Integer(spec.getShipperId()));
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(spec.getShipperId()), "BOOKING_USER");
 
 		Searcher searcher = getInstance(Searcher.class);
 
@@ -854,9 +833,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		genFilterRecords(indexer, spec);
 		
-		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getCompanyId()).thenReturn(new Integer(spec.getShipperId()));
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(spec.getShipperId()), "BOOKING_USER");
 
 		Searcher searcher = getInstance(Searcher.class);
 
@@ -897,9 +874,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Party shipper = SimpleParty.builder().partyName(shipperName).partyId("888999").partyRole(PartyRole.Shipper).build();
 		parties.add(shipper);
 
-		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getCompanyId()).thenReturn(new Integer(shipper.getPartyId()));
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(shipper.getPartyId()), "BOOKING_USER");
 
 		BookingAndValidationContext bookingAndValidationContext = genRandomBookingAndValidationContext(bookingId, inttraReferenceNumber, parties);
 		
@@ -932,9 +907,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Party shipper = SimpleParty.builder().partyName(shipperName).partyId("888999").partyRole(PartyRole.Shipper).build();
 		parties.add(shipper);
 
-		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getCompanyId()).thenReturn(new Integer(shipper.getPartyId()));
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(shipper.getPartyId()), "BOOKING_USER");
 
 		BookingAndValidationContext bookingAndValidationContext = genRandomBookingAndValidationContext(bookingId, inttraReferenceNumber, parties);
 		

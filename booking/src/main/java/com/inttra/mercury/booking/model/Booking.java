@@ -529,4 +529,12 @@ public class Booking {
 				.collect(Collectors.toList());
 	}
 	
+	public String calcCreatedBy() {
+		return CollectionSupport.firstOrNull(details, BookingDetail::getAudit).getCreatedBy();
+	}
+	
+	public String calcCreatedByFullName() {
+		return CollectionSupport.firstOrNull(details, BookingDetail::getAudit).getCreatedByFullName();
+		
+	}
 }

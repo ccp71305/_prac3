@@ -1,11 +1,22 @@
 package com.inttra.mercury.booking.service;
 
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.util.Date;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -19,16 +30,7 @@ import com.inttra.mercury.booking.resources.BookingView;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.validation.ValidationContext;
 
-import java.time.Clock;
-import java.util.UUID;
-import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
-import java.time.OffsetDateTime;
-import java.util.Date;
-import java.util.Optional;
 
 
 @Singleton
@@ -86,6 +88,12 @@ public class BookingService {
         a.setCreatedById(actor.getId());
         a.setCreatedByType(actor.getPrincipalType());
         a.setCreatedBy(actor.getName());
+        if (actor instanceof User) {
+        	User user = (User)actor;
+        	a.setCreatedByFullName(user.calcFullName());
+        } else {
+        	a.setCreatedByFullName(actor.getName());
+        }
         a.setCreatedByChannel(actor.getChannel());
         a.setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
         return a;

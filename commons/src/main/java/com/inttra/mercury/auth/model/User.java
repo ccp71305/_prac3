@@ -1,12 +1,14 @@
 package com.inttra.mercury.auth.model;
 
+import java.util.Set;
+
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.inttra.mercury.util.CollectionSupport;
+
 import lombok.Builder;
 import lombok.Data;
-
-import java.util.Set;
 
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 @JsonInclude(JsonInclude.Include.NON_DEFAULT)
@@ -60,5 +62,9 @@ public class User extends InttraPrincipal {
     @JsonIgnore
     public String getName() {
         return loginName;
+    }
+    
+    public String calcFullName() {
+    	return String.join(" ",  CollectionSupport.list(firstName, surName));
     }
 }
