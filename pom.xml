@@ -14,10 +14,10 @@
         <module>libs/email-sender</module>
         <module>libs/dynamo-client</module>
         <module>libs/integration-test-commons</module>
+        <module>libs/embedded-mysql</module>
         <module>db-migration</module>
         <module>auth</module>
         <module>network/blacklist-email</module>
-        <module>network/auth</module>
         <module>network/network-participant</module>
         <module>network/geography</module>
         <module>network/integration-profile</module>

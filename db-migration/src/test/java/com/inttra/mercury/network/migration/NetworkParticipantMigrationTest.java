@@ -1,0 +1,14 @@
+package com.inttra.mercury.networkparticipant.migration;
+
+import com.google.common.collect.ImmutableSet;
+import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.testing.MigrationsTestBase;
+
+public class NetworkParticipantMigrationTest extends MigrationsTestBase {
+
+    public NetworkParticipantMigrationTest() {
+        super(ImmutableSet.of(
+                ServiceName.NETWORK_PARTICIPANT
+        ));
+    }
+}
