@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
@@ -31,7 +32,6 @@ import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.outbound.subscription.SubscriptionProvider;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -55,7 +55,7 @@ public class OutboundServiceTest {
     BookingConfig bookingConfig;
     TransformerService transformerService;
     EnrichmentService enrichmentService;
-    SubscriptionProvider subscriptionProvider;
+    SubscriptionServiceImpl subscriptionProvider;
     SQSClient sqsClient;
     S3WorkspaceService s3Service;
     private BookingRequestContract bookingRequestContract;
@@ -156,9 +156,9 @@ public class OutboundServiceTest {
     }
 
     private void setUpSubscriptionService() throws Exception {
-        subscriptionProvider = Mockito.mock(SubscriptionProvider.class);
+        subscriptionProvider = Mockito.mock(SubscriptionServiceImpl.class);
         List<Subscription> subscriptionList = OutboundSupport.getStubbedSubscription();
-        Mockito.when(subscriptionProvider.getSubscriptions(bookingRequestContract, enrichedAttributes))
+        Mockito.when(subscriptionProvider.getSubscriptions(Mockito.anyList(), Mockito.anyString()))
         .thenReturn(subscriptionList);
     }
 

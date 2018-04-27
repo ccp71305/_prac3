@@ -14,9 +14,9 @@ public class BookingResponse<T> {
     private T data;
 
     private String error;
-    
+
     private String code;
-    
+
     public BookingResponse(T data) {
     	this.data = data;
     }

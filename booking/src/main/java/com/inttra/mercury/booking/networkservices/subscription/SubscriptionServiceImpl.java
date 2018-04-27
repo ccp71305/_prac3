@@ -32,10 +32,10 @@ public class SubscriptionServiceImpl {
     }
 
     @ExternalCall
-    public Optional<Subscription> getSubscription(Integer inttraCompanyId, BookingState bookingState) throws  Exception {
+    public Optional<Subscription> getSubscription(Integer inttraCompanyId, String  contextCode) {
 
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
-        params.add("contextCode",bookingState.getContextCode());
+        params.add("contextCode",contextCode);
 
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + "/" + inttraCompanyId.toString();
 
@@ -45,11 +45,11 @@ public class SubscriptionServiceImpl {
     }
 
     @ExternalCall
-    public List<Subscription> getSubscriptions(List<Integer> inttraCompanyIds, BookingState bookingState) throws Exception {
+    public List<Subscription> getSubscriptions(List<Integer> inttraCompanyIds, String contextCode) {
 
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
         inttraCompanyIds.forEach(inttraCompanyId -> params.add("inttraCompanyIds",inttraCompanyId.toString()));
-        params.add("contextCode",bookingState.getContextCode());
+        params.add("contextCode",contextCode);
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE;
         return client.get(serviceUri,params,new GenericType<List<Subscription>>() {});
     }

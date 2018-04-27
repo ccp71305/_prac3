@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
@@ -42,15 +43,16 @@ public class BookingProcesorTaskTest {
     private BookingService bookingService;
     private PartyLocator partyLocator;
     private BookingProcessorTask processor;
-
+    private OutboundService outboundService;
 
     @BeforeClass
     public void setup() {
         s3WorkspaceService = mock(S3WorkspaceService.class);
         bookingService = mock(BookingService.class);
         partyLocator = mock(PartyLocator.class);
+        outboundService = mock(OutboundService.class);
 
-        processor = new BookingProcessorTask(s3WorkspaceService, bookingService, partyLocator);
+        processor = new BookingProcessorTask(s3WorkspaceService, bookingService, partyLocator,outboundService);
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.inttra.mercury.booking.service.BookingValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,8 +21,13 @@ public class DummyOutboundService implements OutboundService {
 	}
 
 	@Override
-	public void process(Contract inputContract, EnrichedAttributes enrichedAttributes) throws Exception {
+	public void process(Contract inputContract, EnrichedAttributes enrichedAttributes) {
 		logger.info("OutboundService disabled, not handling process()");
+	}
+
+	@Override
+	public void processValidationErrors(BookingValidationException bookingvalidationException) {
+		logger.info("OutboundService disabled, not handling processValidationErrors()");
 	}
 
 

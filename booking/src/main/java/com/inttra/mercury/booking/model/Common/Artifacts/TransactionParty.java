@@ -91,10 +91,11 @@ public class TransactionParty implements Party{
 
     @Override
     public PartyRole calcPartyRole() {
-        return Arrays.stream(PartyRole.values())
-            .filter(value -> value.toString().equalsIgnoreCase(this.partyRole))
-            .findFirst()
-            .orElse(null);
+        try {
+            return PartyRole.valueOf(partyRole);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     @JsonIgnore

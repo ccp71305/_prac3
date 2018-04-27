@@ -31,7 +31,7 @@ public class EnrichmentService {
     public void contractEnrichment(Contract contract,
                                    EnrichedAttributes enrichedAttributes,
                                    Integer ownerNetworkParticipantId,
-                                   boolean convertContainerCodes) throws MethodNotSupportedException {
+                                   boolean convertContainerCodes) {
 
         // transaction party enrichment
         partyEnrichment.enrichTransactionParties(contract, enrichedAttributes, ownerNetworkParticipantId);
