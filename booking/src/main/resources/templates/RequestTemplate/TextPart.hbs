@@ -348,31 +348,24 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
    Company Name:  {{ partyName }} {{ address.unstructuredAddress01 }}
 
    COMPANY ADDRESS
-      {{#if address.unstructuredAddress01 ~}}
-      {{ address.unstructuredAddress01 }}
-      {{/if ~}}
-      {{#if address.unstructuredAddress02 ~}}
-      {{ address.unstructuredAddress02 }}
-      {{/if ~}}
-      {{#if address.unstructuredAddress03 ~}}
-      {{ address.unstructuredAddress03 }}
-      {{/if ~}}
-      {{#if address.unstructuredAddress04 ~}}
-      {{ address.unstructuredAddress04 }}
-      {{/if ~}}
-      {{#if address.street01 ~}}
-      {{ address.street01 }}
-      {{/if ~}}
-      {{#if address.street02 ~}}
-      {{ address.street02 }}
-      {{/if ~}}
+{{#if address.unstructuredAddress01 }}      {{ address.unstructuredAddress01 }}
+{{/if ~}}
+{{#if address.unstructuredAddress02 }}      {{ address.unstructuredAddress02 }}
+{{/if ~}}
+{{#if address.unstructuredAddress03 }}      {{ address.unstructuredAddress03 }}
+{{/if ~}}
+{{#if address.unstructuredAddress04 }}      {{ address.unstructuredAddress04 }}
+{{/if ~}}
+{{#if address.street01 }}      {{ address.street01 }}
+{{/if ~}}
+{{#if address.street02 }}      {{ address.street02 }}
+{{/if ~}}
 
 {{~#if address.postalCode }}
-      Postal Code:  {{ address.postalCode }}{{/if ~}}
-
-{{~#if  address.country.countryCodeValue }}
-      Country Code:  {{ address.country.countryCodeValue }}{{/if }}
-
+      Postal Code:  {{ address.postalCode }}
+{{/if ~}}
+{{~#if  address.country.countryCodeValue }}      Country Code:  {{ address.country.countryCodeValue }}
+{{/if }}
    {{upper partyRole}} INFORMATION CONTACT
 {{~#each contacts }}
         Name:  {{name}}

@@ -382,7 +382,7 @@ CARRIER
       UNSTRUCTUREDADDRESS04_JyC6Y
       STREET01_lMX0HjIV
       STREET02_Hy94vP
-      
+
       Postal Code:  POSTALCODE_dQ
       Country Code:  DE
 
@@ -409,7 +409,7 @@ BOOKER
       UNSTRUCTUREDADDRESS04_mRtAJGoPj
       STREET01_pNiJpbn
       STREET02_BKDIZk
-      
+
       Postal Code:  POSTALCODE_y49
       Country Code:  DE
 
@@ -436,7 +436,7 @@ SHIPPER
       UNSTRUCTUREDADDRESS04_mRtAJGoPj
       STREET01_pNiJpbn
       STREET02_BKDIZk
-      
+
       Postal Code:  POSTALCODE_y49
       Country Code:  DE
 
