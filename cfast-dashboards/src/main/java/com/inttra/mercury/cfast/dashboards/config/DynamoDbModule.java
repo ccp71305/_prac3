@@ -1,9 +1,7 @@
 package com.inttra.mercury.cfast.dashboards.config;
 
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
-import com.amazonaws.regions.Regions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.ConversionSchemas;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
@@ -23,10 +21,12 @@ import io.dropwizard.setup.Environment;
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
 public class DynamoDbModule extends AbstractModule {
+    private AmazonDynamoDB dynamoDbClient;
     private final CfastDashboardsConfig config;
     private final Environment environment;
 
-    public DynamoDbModule(CfastDashboardsConfig config, Environment environment) {
+    public DynamoDbModule(AmazonDynamoDB dynamoDbClient, CfastDashboardsConfig config, Environment environment) {
+        this.dynamoDbClient = dynamoDbClient;
         this.config = config;
         this.environment = environment;
     }
@@ -34,10 +34,6 @@ public class DynamoDbModule extends AbstractModule {
     @Override
     protected void configure() {
         DefaultAWSCredentialsProviderChain credentialsProvider = new DefaultAWSCredentialsProviderChain();
-        final AmazonDynamoDB dynamoDbClient = AmazonDynamoDBClientBuilder.standard()
-                .withRegion(Regions.US_EAST_1)
-                .withCredentials(credentialsProvider)
-                .build();
 
         final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
 
