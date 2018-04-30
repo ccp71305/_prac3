@@ -280,15 +280,25 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{!-- TODO: REEFER SETTINGS: --}}
    --------------------------------------------------
 {{#if specialServices }}   ADDITIONAL CONTAINER PREFERENCES{{!-- TODO : possible values? --}}
-{{#if specialServices.stowage }}   Stowage
-{{else if specialServices.foodGradeEquipmentRequested}}   Food Grade Equipment
-{{else if specialServices.fumigationRequested}}   Fumigation
-{{else if specialServices.garmentOnHangersRequested}}   Garment On Hangers
-{{else if specialServices.heavyWeightTestedRequested}}   Heavy Weight Tested
-{{else if specialServices.sweptEquipmentRequested}}   Swept Equipment
-{{else if specialServices.cleanEquipmentRequested}}   Clean Equipment
-{{else if specialServices.equipmentSubstituted}}   Equipment Substituted
-{{/if }}{{/if }}
+{{#equals 'AboveDeck' specialServices.stowage }}   Above Deck
+{{/equals ~}}
+{{#equals 'BelowDeck' specialServices.stowage }}   Below Deck
+{{/equals ~}}
+{{#if specialServices.foodGradeEquipmentRequested}}   Food Grade Container Requested
+{{/if ~}}
+{{#if specialServices.fumigationRequested}}   Fumigation Requested
+{{/if ~}}
+{{#if specialServices.garmentOnHangersRequested}}   Garment On Hangers Requested
+{{/if ~}}
+{{#if specialServices.heavyWeightTestedRequested}}   Heavy Weight Tested Requested
+{{/if ~}}
+{{#if specialServices.sweptEquipmentRequested}}   Swept Container Requested
+{{/if ~}}
+{{#if specialServices.cleanEquipmentRequested}}   Clean Container Requested
+{{/if ~}}
+{{#if specialServices.equipmentSubstituted}}   Equipment Substituted
+{{/if ~}}
+{{/if }}
    CONTAINER COMMENTS
    {{#each comments }}{{ this }}{{/each }}
 {{#each haulage.points }}

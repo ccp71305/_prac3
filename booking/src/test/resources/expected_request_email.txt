@@ -203,7 +203,14 @@ Container Number:  20A0 (Actual)
 
    --------------------------------------------------
    ADDITIONAL CONTAINER PREFERENCES
-   Stowage
+   Below Deck
+   Food Grade Container Requested
+   Fumigation Requested
+   Garment On Hangers Requested
+   Heavy Weight Tested Requested
+   Swept Container Requested
+   Clean Container Requested
+   Equipment Substituted
 
    CONTAINER COMMENTS
    _ZAzZu2wi_vlt4Soj7D
@@ -296,7 +303,14 @@ Container Number:  20B0 (Actual)
 
    --------------------------------------------------
    ADDITIONAL CONTAINER PREFERENCES
-   Stowage
+   Above Deck
+   Food Grade Container Requested
+   Fumigation Requested
+   Garment On Hangers Requested
+   Heavy Weight Tested Requested
+   Swept Container Requested
+   Clean Container Requested
+   Equipment Substituted
 
    CONTAINER COMMENTS
    _l3gfvC_KIEDx
