@@ -10,13 +10,17 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @DynamoDBDocument
 @Builder
 public class Date {
+    public static final String ERROR_999990 = "999990";
 
+    @Size(max = 35, message = ERROR_999990)
     private String dateValue;
 
     private DateFormat dateFormat;
