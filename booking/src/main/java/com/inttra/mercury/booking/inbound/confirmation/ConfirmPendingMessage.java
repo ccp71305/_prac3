@@ -108,44 +108,44 @@ public class ConfirmPendingMessage implements Contract {
 
     @JsonProperty
     @Valid
-    private List<String> generalComments = new ArrayList<String>();
+    private List<String> generalComments = new ArrayList<>();
 
     @JsonProperty
     @Valid
-    private List<String> carrierCommoditySummary = new ArrayList<String>();
+    private List<String> carrierCommoditySummary = new ArrayList<>();
 
     @JsonProperty
     @Valid
-    private List<String> carrierHazardousSummary = new ArrayList<String>();
+    private List<String> carrierHazardousSummary = new ArrayList<>();
 
     @JsonProperty
     @Valid
-    private List<String> vesselRateOfExchange = new ArrayList<String>();
+    private List<String> vesselRateOfExchange = new ArrayList<>();
 
     @JsonProperty
     @Valid
-    private List<String> carrierTermsAndConditions = new ArrayList<String>();
+    private List<String> carrierTermsAndConditions = new ArrayList<>();
 
     @JsonProperty
     @Valid
-    private List<String> carrierReasonForChange = new ArrayList<String>();
+    private List<String> carrierReasonForChange = new ArrayList<>();
 
     @Valid
     @JsonProperty
     private List<Location> transactionLocations =
-        new ArrayList<Location>();
+        new ArrayList<>();
 
     @Valid
     @JsonProperty
-    private List<BCCharge> acknowledgedCharges = new ArrayList<BCCharge>();
+    private List<BCCharge> acknowledgedCharges = new ArrayList<>();
 
     @Valid
     @JsonProperty
-    private List<BCReference> references = new ArrayList<BCReference>();
+    private List<BCReference> references = new ArrayList<>();
 
     @Valid
     @JsonProperty
-    private List<TransactionParty> parties = new ArrayList<TransactionParty>();
+    private List<TransactionParty> parties = new ArrayList<>();
 
     @Valid
     @JsonProperty
@@ -153,7 +153,7 @@ public class ConfirmPendingMessage implements Contract {
 
     @Valid
     @JsonProperty
-    private List<CargoLine> cargoLines = new ArrayList<CargoLine>();
+    private List<CargoLine> cargoLines = new ArrayList<>();
 
     @Valid
     @JsonProperty
