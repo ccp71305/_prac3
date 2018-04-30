@@ -22,6 +22,7 @@
         <mysql.version>5.1.43</mysql.version>
         <aws-java-sdk.version>1.11.139</aws-java-sdk.version>
 
+        <skipTests>true</skipTests>
         <cmd></cmd>
     </properties>
 
@@ -101,6 +102,9 @@
             </plugin>
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <skipTests>${skipTests}</skipTests>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
