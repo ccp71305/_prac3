@@ -37,8 +37,9 @@ import org.apache.commons.lang3.StringUtils;
  */
 public class RestMapper {
 
-    private static final String BOOKING_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss.SSSSSS";
-    private static final String SI_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss.SSSSSS";
+    private static final String BOOKING_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss";
+    private static final String SI_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss";
+    private static final String DATE_DEFAULT_ZONE = "UTC";
 
     public static Shipment mapBaseShipmentAttributes(CarrierData carrierData, String billOfLadingNumber, String source) {
         Shipment shipment = new Shipment();
@@ -137,6 +138,7 @@ public class RestMapper {
         bookingLeg.setLloydsNumber(bookingLegModel.getLloydsNumber());
         bookingLeg.setMeans(bookingLegModel.getMeans());
         bookingLeg.setMode(bookingLegModel.getMode());
+        bookingLeg.setTransportName(bookingLegModel.getTransportName());
         bookingLeg.setStageType(bookingLegModel.getStageType());
         bookingLeg.setDeparture(mapBookingLocationDetail(bookingLegModel.getDeparture()));
         bookingLeg.setArrival(mapBookingLocationDetail(bookingLegModel.getArrival()));
@@ -150,6 +152,7 @@ public class RestMapper {
         SiLeg siLeg = new SiLeg();
         siLeg.setConveyanceNumber(siLegModel.getConveyanceReferenceNumber());
         siLeg.setLloydsNumber(siLegModel.getLloydsNumber());
+        siLeg.setTransportName(siLegModel.getTransportName());
         siLeg.setDeparture(mapSiLocationDetail(siLegModel.getDeparture()));
         siLeg.setArrival(mapSiLocationDetail(siLegModel.getArrival()));
         return siLeg;
@@ -202,7 +205,7 @@ public class RestMapper {
         }
         BookingContainer bookingContainer = new BookingContainer();
         bookingContainer.setContainerNumber(bookingContainerModel.getContainerNumber());
-        bookingContainer.setContainerProfileCode(bookingContainerModel.getContainerNumber());
+        bookingContainer.setContainerProfileCode(bookingContainerModel.getContainerProfileCode());
         return bookingContainer;
     }
 
@@ -265,6 +268,9 @@ public class RestMapper {
     }
 
     private static ZonedDateTime parseToZonedDateTime(String dateString, String datePattern) {
-        return ZonedDateTime.parse(dateString, DateTimeFormatter.ofPattern(datePattern).withZone(ZoneId.of("UTC")));
+        if (dateString == null || datePattern == null) {
+            return null;
+        }
+        return ZonedDateTime.parse(dateString, DateTimeFormatter.ofPattern(datePattern).withZone(ZoneId.of(DATE_DEFAULT_ZONE)));
     }
 }

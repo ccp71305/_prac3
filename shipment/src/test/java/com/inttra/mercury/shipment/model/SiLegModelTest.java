@@ -62,9 +62,9 @@ public class SiLegModelTest {
      */
     @Test
     public void testGetTransportType() {
-        System.out.println("testGetTransportType");
+        System.out.println("testGetTransportName");
         SiLegModel instance = new SiLegModel();
-        Assert.assertTrue(instance.getTransportType() == null);
+        Assert.assertTrue(instance.getTransportName() == null);
     }
 
     /**
@@ -72,10 +72,10 @@ public class SiLegModelTest {
      */
     @Test
     public void testSetTransportType() {
-        System.out.println("testSetTransportType");
+        System.out.println("testSetTransportName");
         SiLegModel instance = new SiLegModel();
-        instance.setTransportType("transportType");
-        Assert.assertTrue(instance.getTransportType().equals("transportType"));
+        instance.setTransportName("transportName");
+        Assert.assertTrue(instance.getTransportName().equals("transportName"));
     }
 
     /**
