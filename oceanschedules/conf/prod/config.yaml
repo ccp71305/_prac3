@@ -200,7 +200,7 @@ serviceDiscovery:
       payload:
       authorizationRequired: false
     - type: schedule
-      id: 326
+      id: 316
       owner: wecc
       method: GET
       protocol: http
