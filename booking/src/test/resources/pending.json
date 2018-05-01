@@ -48,7 +48,7 @@
     "subdivision": "SUBDIVISION_DBcvtcCJ4",
     "country": {
       "countryCodeType": "ISO",
-      "countryCodeValue": "DE",
+      "countryCodeValue": "AD",
         "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_HvbnvTex",
@@ -65,7 +65,7 @@
     "subdivision": "SUBDIVISION_rEL2l0Hi",
     "country": {
       "countryCodeType": "ISO",
-      "countryCodeValue": "DE",
+      "countryCodeValue": "AD",
         "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_07aZ7",
@@ -200,7 +200,7 @@
       "subdivision": "SUBDIVISION_shNbS",
       "country": {
         "countryCodeType": "ISO",
-        "countryCodeValue": "DE",
+        "countryCodeValue": "AD",
         "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_5ZhsR9"
@@ -218,7 +218,7 @@
       "subdivision": "SUBDIVISION_lwq8Bb9",
       "country": {
         "countryCodeType": "ISO",
-        "countryCodeValue": "DE",
+        "countryCodeValue": "AD",
         "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_8idBBsD"
@@ -250,7 +250,7 @@
       "subdivision": "SUBDIVISION_bDgBw",
       "country": {
         "countryCodeType": "ISO",
-        "countryCodeValue": "DE",
+        "countryCodeValue": "AD",
         "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_h5pyoDU0"
@@ -268,7 +268,7 @@
       "subdivision": "SUBDIVISION_uxFfTq",
       "country": {
         "countryCodeType": "ISO",
-        "countryCodeValue": "DE",
+        "countryCodeValue": "AD",
         "countryName": "TEST_CNTRY_NAME"
       },
       "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_C6JcMR5"

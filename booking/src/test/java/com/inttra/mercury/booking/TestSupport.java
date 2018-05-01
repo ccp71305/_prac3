@@ -26,8 +26,14 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HumidityPercentageType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.util.JsonSupport;
 
 public final class TestSupport {
@@ -237,4 +243,42 @@ public final class TestSupport {
 	public static final List<String> genRandomStrings(String prefix, int num) {
 		return IntStream.range(0, num).mapToObj(x -> genRandomString(prefix)).collect(Collectors.toList());
 	}
+	
+    public static final Geography genRandomGeography(String prefix) {
+    	Geography geography = new Geography();
+    	geography.setCountryId(TestSupport.genRandomInt(10000,20000));
+    	geography.setCountryName(TestSupport.genRandomString(prefix + "COUNTRY_"));
+    	geography.setLocationId(TestSupport.genRandomInt(30000,40000));
+    	geography.setLocationName(TestSupport.genRandomString(prefix + "LOCATION_"));
+    	geography.setSubdivisionName(TestSupport.genRandomString(prefix + "SUBDIVISION_"));
+    	geography.setUnLocode(TestSupport.genRandomString(prefix + "UNLOCODE_"));
+    	return geography;
+    }
+    
+    public static final Country genRandomCountry(String prefix, Geography geography) {
+    	Country country = new Country();
+    	country.setId(TestSupport.genRandomInt(50000,60000));
+    	List<CountryIdentifier> identifiers = new ArrayList<CountryIdentifier>();
+    	identifiers.add(new CountryIdentifier(TestSupport.genRandomInt(70000, 80000),
+    			TestSupport.genRandomString(prefix + "_COUNTRY_IDENTIFIER_"), 
+    			CountryIdentifierType.ISOAlpha3));
+    	country.setIdentifiers(identifiers);
+    	country.setStandardName(TestSupport.genRandomString(prefix + "_STANDARD_NAME_"));
+    	country.setStatus("ACTIVE");
+    	return country;
+    }
+
+    public static final LocationAdditionalInfo genRandomEnrichedLocation(LocationType locationType, String identifierValue) {
+    	LocationAdditionalInfo location = new LocationAdditionalInfo();
+    	location.setIdentifierValue(identifierValue);
+    	location.setLocationType(locationType);
+    	Geography geography = genRandomGeography(identifierValue + "_GEOGRAPHY_");
+    	location.setGeography(geography);
+    	Country country = genRandomCountry(identifierValue + "_LOCATION_", geography);
+    	location.setCountry(country);
+    	location.setCountryIdentifierValue(country.getIdentifiers().get(0).getValue());
+    	return location;
+    }
+    
+
 }

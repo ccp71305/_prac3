@@ -27,6 +27,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
@@ -37,6 +38,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.util.CollectionSupport;
 
 public class BookingTest {
@@ -779,5 +781,48 @@ public class BookingTest {
     	Assert.assertTrue(booking.calcContainerTypes().contains("22G0 or Equivalent"));
     	Assert.assertTrue(booking.calcContainerTypes().contains("45H1 or Equivalent"));
 
+    }
+    
+    @Test
+    public void testCalcEnrichedLocations() {
+
+    	BookingRequestContract request = Mockito.mock(BookingRequestContract.class);
+    	
+    	EnrichedAttributes requestEnrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+    	Mockito.when(requestEnrichedAttributes.getTransactionLocationInfoList()).thenReturn(
+    			CollectionSupport.list(
+    					TestSupport.genRandomEnrichedLocation(LocationType.PlaceOfReceipt, TestSupport.genRandomString("PLOR_")),
+    					TestSupport.genRandomEnrichedLocation(LocationType.PlaceOfDelivery, TestSupport.genRandomString("PLOD_"))));
+
+    	BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
+    	Mockito.when(detail0.getPayload()).thenReturn(request);
+    	Mockito.when(detail0.getEnrichedAttributes()).thenReturn(requestEnrichedAttributes);
+
+    	ConfirmPendingMessage confirm = Mockito.mock(ConfirmPendingMessage.class);
+
+    	EnrichedAttributes confirmEnrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+    	Mockito.when(confirmEnrichedAttributes.getTransactionLocationInfoList()).thenReturn(
+    			CollectionSupport.list(
+    					TestSupport.genRandomEnrichedLocation(LocationType.PlaceOfLoad, TestSupport.genRandomString("POL_")),
+    					TestSupport.genRandomEnrichedLocation(LocationType.PlaceOfDischarge, TestSupport.genRandomString("POD_"))));
+
+    	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail1.getState()).thenReturn(BookingState.CONFIRM);
+    	Mockito.when(detail1.getPayload()).thenReturn(confirm);
+    	Mockito.when(detail1.getEnrichedAttributes()).thenReturn(confirmEnrichedAttributes);
+
+    	BookingRequestContract amend = Mockito.mock(BookingRequestContract.class);
+    	
+    	BookingDetail detail2 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail2.getState()).thenReturn(BookingState.AMEND);
+    	Mockito.when(detail2.getPayload()).thenReturn(amend);
+
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1, detail2));
+    	
+    	List<LocationAdditionalInfo> enrichedLocations = booking.calcEnrichedLocations();
+    	
+    	Assert.assertNotNull(enrichedLocations);
+    	Assert.assertEquals(enrichedLocations.size(), 4);
     }
 }

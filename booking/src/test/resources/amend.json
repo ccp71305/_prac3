@@ -86,12 +86,12 @@
     },
     "identifierType": "UNLOC",
     "identifierValue": "AEDAS",
-    "city": "CITY_gepRaqP",
-    "subdivision": "SUBDIVISION_SjKtkVfK",
+    "city": "AEDAS_CITY_gepRaqP",
+    "subdivision": "AEDAS_SUBDIVISION_SjKtkVfK",
     "country": {
       "countryCodeType": "ISO",
-      "countryCodeValue": "DE",
-      "countryName": "TEST_CNTRY_NAME"
+      "countryCodeValue": "AE",
+      "countryName": "AEDAS_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }
