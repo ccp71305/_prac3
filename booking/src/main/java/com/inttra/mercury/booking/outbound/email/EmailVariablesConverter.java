@@ -118,9 +118,13 @@ public class EmailVariablesConverter {
         if (placeOfDelivery != null) {
             subjectDetails.add("PLD=" + placeOfDelivery.getIdentifierValue());
         }
-        TransactionParty bookingOffice = (TransactionParty) vars.get("BookingOffice");
+        Object bookingOffice = vars.get("BookingOffice");
         if (bookingOffice != null) {
-            subjectDetails.add("BO=" + bookingOffice.getPartyScac());
+            if (bookingOffice instanceof Location) {
+                subjectDetails.add("BO=" + ((Location)bookingOffice).getIdentifierValue());
+            } else if (bookingOffice instanceof TransactionParty) {
+                subjectDetails.add("BO=" + ((TransactionParty)bookingOffice).getPartyScac());
+            }
         }
         Leg mainCarriage = (Leg) vars.get("MainCarriage");
         if (mainCarriage != null) {
