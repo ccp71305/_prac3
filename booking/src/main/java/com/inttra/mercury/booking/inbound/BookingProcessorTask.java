@@ -128,7 +128,7 @@ public class BookingProcessorTask {
         }
     }
 
-    protected static  <T> T convertFromJson(String json, Class<T> type) {
+    protected <T> T convertFromJson(String json, Class<T> type) {
     	return Json.fromJsonString(json, type);
     }
 
