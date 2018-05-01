@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import javax.inject.Inject;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import org.apache.commons.lang3.StringUtils;
 
 import com.inttra.mercury.booking.model.Party;
@@ -29,7 +30,7 @@ public class PartyLocator {
     this.aliasService = aliasService;
   }
 
-  public Party resolveParty(Party party, String ownerId) {
+  public TransactionParty resolveParty(Party party, String ownerId) {
     if (party == null) {
       return null;
     }
@@ -38,7 +39,7 @@ public class PartyLocator {
       return resolveInttraCompanyId(party.calcPartyRole(), party.getPartyId());
     } else if (StringUtils.isNotBlank(party.getPartyAlias())) { // added if missed condition.
       if (party.calcPartyRole() == Carrier) {
-        Party resolvedParty = resolveCarrierScac(party.getPartyAlias());
+        TransactionParty resolvedParty = resolveCarrierScac(party.getPartyAlias());
         if (resolvedParty == null) {
           resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, PartyValidations.ERROR_221036);
         }
@@ -51,26 +52,26 @@ public class PartyLocator {
   }
 
   // if party inttra company id is present, validate if the id is valid inttra company id or not
-  public Party resolveInttraCompanyId(PartyRole partyRole, String inttraCompanyId) {
+  public TransactionParty resolveInttraCompanyId(PartyRole partyRole, String inttraCompanyId) {
     final Optional<NetworkParticipant> networkParticipantOptional = networkParticipantService.getByInttraCompanyId(inttraCompanyId);
     return networkParticipantOptional
         .map(networkParticipant ->
-            SimpleParty.builder()
-            .partyRole(partyRole)
-            .partyId(networkParticipant.getInttraCompanyId())
+            TransactionParty.builder()
+            .partyRole(partyRole.toString())
+            .partyINTTRACompanyId(networkParticipant.getInttraCompanyId())
             .partyName(networkParticipant.getName())
             .partyScac(networkParticipant.getScacCode())
             .build())
-        .orElse(SimpleParty.builder().partyRole(partyRole).build());
+        .orElse(TransactionParty.builder().partyRole(partyRole.toString()).build());
   }
 
   // resolve carrier by scac if alias is provided
-  private Party resolveCarrierScac(String scac) {
+  private TransactionParty resolveCarrierScac(String scac) {
     final Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByScacCode(scac);
 
-    return networkParticipant.map(x -> SimpleParty.builder()
-    		  .partyRole(Carrier)
-    		  .partyId(x.getInttraCompanyId())
+    return networkParticipant.map(x -> TransactionParty.builder()
+    		  .partyRole(Carrier.toString())
+    		  .partyINTTRACompanyId(x.getInttraCompanyId())
     		  .partyName(x.getName())
     		  .partyScac(x.getScacCode())
     		  .build())
@@ -78,19 +79,19 @@ public class PartyLocator {
   }
 
   // if party alias is present, resolve the alias to valid inttra company ID
-  private Party resolveAlias(PartyRole partyRole, String alias, String ownerId, String messageKey) {
+  private TransactionParty resolveAlias(PartyRole partyRole, String alias, String ownerId, String messageKey) {
     //Need to revisit this, returning an empty party to capture missing PartyRole for later validations makes this an
     //implicit contract bound to cause bugs.
-    final SimpleParty emptyParty = SimpleParty.builder().partyRole(partyRole).build();
+    final TransactionParty emptyParty = TransactionParty.builder().partyRole(partyRole.toString()).build();
     final Optional<NetworkParticipant> networkParticipant = networkParticipantService
             .getByInttraCompanyId(ownerId);
 
     return networkParticipant
             .map(aliasOwner -> aliasService.getByAliasName(alias, aliasOwner.getId()).orElse(null))
             .map(a -> networkParticipantService.getByNetworkParticipantId(a.getRefId()).orElse(null))
-            .map(x -> SimpleParty.builder()
-            		.partyRole(partyRole)
-            		.partyId(x.getInttraCompanyId())
+            .map(x -> TransactionParty.builder()
+            		.partyRole(partyRole.toString())
+            		.partyINTTRACompanyId(x.getInttraCompanyId())
             		.partyName(x.getName())
             		.partyScac(x.getScacCode())
             		.build())

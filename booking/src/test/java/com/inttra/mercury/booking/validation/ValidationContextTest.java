@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -31,17 +32,17 @@ public class ValidationContextTest {
 		return newValidationContextWithMocks(booking, Collections.emptySet(), Collections.emptySet());
 	}
 	
-	private ValidationContext newValidationContextWithMocks(Set<Party> resolvedParties) {
+	private ValidationContext newValidationContextWithMocks(Set<TransactionParty> resolvedParties) {
 		Booking booking = Mockito.mock(Booking.class);
 		return newValidationContextWithMocks(booking, resolvedParties, Collections.emptySet());
 	}
 	
-	private ValidationContext newValidationContextWithMocks(Set<Party> resolvedParties, Set<LocationAdditionalInfo> resolvedLocations) {
+	private ValidationContext newValidationContextWithMocks(Set<TransactionParty> resolvedParties, Set<LocationAdditionalInfo> resolvedLocations) {
 		Booking booking = Mockito.mock(Booking.class);
 		return newValidationContextWithMocks(booking, resolvedParties, resolvedLocations);
 	}
 
-	private ValidationContext newValidationContextWithMocks(Booking booking, Set<Party> resolvedParties, Set<LocationAdditionalInfo> resolvedLocations) {
+	private ValidationContext newValidationContextWithMocks(Booking booking, Set<TransactionParty> resolvedParties, Set<LocationAdditionalInfo> resolvedLocations) {
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		return new ValidationContext(actor, booking, resolvedParties, resolvedLocations, Channel.WEB);
 	}
@@ -436,7 +437,6 @@ public class ValidationContextTest {
 						"304030",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context3.isActivated(conditions));
-
 	}
 
 }

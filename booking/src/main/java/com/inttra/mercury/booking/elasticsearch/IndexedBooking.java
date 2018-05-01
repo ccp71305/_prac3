@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.elasticsearch;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -13,6 +12,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.validation.ValidationContext;
 
@@ -123,7 +123,7 @@ public class IndexedBooking implements Record {
 	private String createdByAndFullName;
 
 	public IndexedBooking(Booking booking, ValidationContext context) {
-
+		
 		expiresOn = booking.getExpiresOn();
 		companyIds = booking.calcAllParties().stream().map(x -> x.getPartyId()).collect(Collectors.toList());
 
@@ -149,18 +149,29 @@ public class IndexedBooking implements Record {
 		tariffNumber = booking.calcTariffNumber(); // 18
 		contractPartyReferenceNumbers = booking.calcContractPartyReferenceNumbers(); // 19
 		consigneeReferenceNumbers = booking.calcConsigneeReferenceNumbers(); // 20
-		placeOfCarrierReceipt = Optional.ofNullable(booking.calcPlaceOfReceipt()).map(IndexedLocation::new).orElse(null); // 21
+		
+		Location placeOfCarrierReceiptLocation = booking.calcPlaceOfReceipt();
+		LocationAdditionalInfo enrichedPlaceOfCarrierReceiptLocation = booking.calcEnrichedLocation(placeOfCarrierReceiptLocation);
+		placeOfCarrierReceipt = placeOfCarrierReceiptLocation != null || enrichedPlaceOfCarrierReceiptLocation != null ? new IndexedLocation(placeOfCarrierReceiptLocation, enrichedPlaceOfCarrierReceiptLocation) : null; // 21
+
 		placeOfCarrierReceiptEstimatedDepartureDate = toLocalDateTime(booking.calcPlaceOfReceiptEstimatedDepartureDate()); // 22
 		firstLegCutoffDate = toLocalDateTime(booking.calcFirstLegCutoffDate()); // 23
+
 		Location portOfLoadLocation = booking.calcPortOfLoad(); 
-		portOfLoad = portOfLoadLocation != null ? new IndexedLocation(portOfLoadLocation) : null; // 24
+		LocationAdditionalInfo enrichedPortOfLoadLocation = booking.calcEnrichedLocation(portOfLoadLocation);
+		portOfLoad = portOfLoadLocation != null || enrichedPortOfLoadLocation != null ? new IndexedLocation(portOfLoadLocation, enrichedPortOfLoadLocation) : null; // 24
+
 		portOfLoadEstimatedDepartureDate = toLocalDateTime(booking.calcPortOfLoadEstimatedDepartureDate()); // 25
 		mainCarriageCutoffDate = toLocalDateTime(booking.calcMainCarriageCutoffDate()); // 26
 		mainCarriageVesselName = booking.calcMainCarriageVesselName(); // 27
 		mainCarriageConveyanceNumber = booking.calcMainCarriageConveyanceNumber(); // 28
 		firstLegVesselName = booking.calcFirstLegVesselName(); // 29
 		firstLegConveyanceNumber = booking.calcFirstLegConveyanceNumber(); // 30
-		placeOfCarrierDelivery = Optional.ofNullable(booking.calcPlaceOfDelivery()).map(IndexedLocation::new).orElse(null); // 31
+
+		Location placeOfCarrierDeliveryLocation = booking.calcPlaceOfDelivery();
+		LocationAdditionalInfo enrichedPlaceOfCarrierDeliveryLocation = booking.calcEnrichedLocation(placeOfCarrierDeliveryLocation);
+		placeOfCarrierDelivery = placeOfCarrierDeliveryLocation != null || enrichedPlaceOfCarrierDeliveryLocation != null ? new IndexedLocation(placeOfCarrierDeliveryLocation, enrichedPlaceOfCarrierDeliveryLocation) : null; // 31
+
 		placeOfCarrierDeliveryEstimatedArrivalDate = toLocalDateTime(booking.calcPlaceOfDeliveryEstimatedArrivalDate()); // 32
 		shipmentId = booking.getShipmentId(); // 33
 		parentInttraReferenceNumber = booking.calcParentInttraReferenceNumber(); // 34

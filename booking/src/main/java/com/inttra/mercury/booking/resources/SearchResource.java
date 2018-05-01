@@ -77,28 +77,34 @@ public class SearchResource {
 	}
 	
 	private SearchResponse newSearchResponse(SearchResult result, long from) {
-
-		MetricAggregation aggregations = result.getAggregations();
 		
-		SearchResultSummary summary = new SearchResultSummary();
-		
-		summary.setState(aggregations.getTermsAggregation(Searcher.STATE_AGGREGATION_NAME)
-				.getBuckets()
-				.stream()
-				.map(x -> new SearchResultSummaryEntry(x))
-				.collect(Collectors.toList()));
+		SearchResultSummary summary = null;
 
-		summary.setCarrierId(aggregations.getTermsAggregation(Searcher.CARRIER_ID_AGGREGATION_NAME)
-				.getBuckets()
-				.stream()
-				.map(x -> { String[] parts = x.getKey().split("\\|", 2); return new SearchResultSummaryEntry(x, parts[0], parts[1]); })
-				.collect(Collectors.toList()));
+		if (result.getTotal() > 0) {
+			
+			summary = new SearchResultSummary(); // only return when results found
 
-		summary.setLastModifiedDateUtc(aggregations.getTermsAggregation(Searcher.LAST_MODIFIED_DATE_AGGREGATION_NAME)
-				.getBuckets()
-				.stream()
-				.map(x -> new SearchResultSummaryEntry(x, Searcher.calcDateRangeExpression(x.getKey()), x.getKeyAsString()))
-				.collect(Collectors.toList()));
+			MetricAggregation aggregations = result.getAggregations();
+
+			summary.setState(aggregations.getTermsAggregation(Searcher.STATE_AGGREGATION_NAME)
+					.getBuckets()
+					.stream()
+					.map(x -> new SearchResultSummaryEntry(x))
+					.collect(Collectors.toList()));
+
+			summary.setCarrierId(aggregations.getTermsAggregation(Searcher.CARRIER_ID_AGGREGATION_NAME)
+					.getBuckets()
+					.stream()
+					.map(x -> { String[] parts = x.getKey().split("\\|", 2); return new SearchResultSummaryEntry(x, parts[0], parts[1]); })
+					.collect(Collectors.toList()));
+
+			summary.setLastModifiedDateUtc(aggregations.getTermsAggregation(Searcher.LAST_MODIFIED_DATE_AGGREGATION_NAME)
+					.getBuckets()
+					.stream()
+					.map(x -> new SearchResultSummaryEntry(x, Searcher.calcDateRangeExpression(x.getKey()), x.getKeyAsString()))
+					.collect(Collectors.toList()));
+
+		}
 		
 		List<String> source = result.getSourceAsStringList();
 		

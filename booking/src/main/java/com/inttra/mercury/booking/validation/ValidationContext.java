@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionOperator;
 import com.inttra.mercury.booking.model.ConditionTarget;
@@ -36,7 +37,7 @@ public class ValidationContext {
 	private Booking booking;
 
 	@Getter
-	private Map<PartyRole, Party> resolvedParties = new HashMap<>();
+	private Map<PartyRole, TransactionParty> resolvedParties = new HashMap<>();
 
 	@Getter
 	private Set<LocationAdditionalInfo> transactionLocationAddInfoList = new HashSet<>();
@@ -53,7 +54,7 @@ public class ValidationContext {
 	public ValidationContext(
 			final InttraPrincipal actor,
 			final Booking booking,
-			final Set<Party> resolvedParties,
+			final Set<TransactionParty> resolvedParties,
 			final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
 			final Channel channel) {
 		this.actor = actor;

@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.elasticsearch;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -9,6 +10,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -128,12 +130,12 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 	}
 	
-	private Set<Party> genRandomParties(PartyRole... roles) {
+	private Set<SimpleParty> genRandomParties(PartyRole... roles) {
 		
-		Set<Party> parties = new HashSet<Party>();
+		Set<SimpleParty> parties = new HashSet<>();
 		
 		for (PartyRole role : roles) {
-			Party party = SimpleParty.builder()
+			SimpleParty party = SimpleParty.builder()
 					.partyRole(role) 
 					.partyId(String.format("%06d", TestSupport.genRandomInt(700000, 799999))) 
 					.partyName(TestSupport.genRandomString(String.format("PARTY_%s_", role), 5))
@@ -165,7 +167,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		String carrierId = "888999";
 		String carrierScac = TestSupport.genRandomString("SCAC_");
 
-		Party carrierParty = SimpleParty.builder()
+		SimpleParty carrierParty = SimpleParty.builder()
 				.partyRole(PartyRole.Carrier)
 				.partyId(carrierId)
 				.partyName(carrierName)
@@ -175,13 +177,13 @@ public class SearcherTest extends AbstractIntegrationTest {
 		String bookerName = TestSupport.genRandomString("BOOKER_");
 		String bookerId = "999999";
 
-		Party bookerParty = SimpleParty.builder()
+		SimpleParty bookerParty = SimpleParty.builder()
 				.partyRole(PartyRole.Booker)
 				.partyId(bookerId)
 				.partyName(bookerName)
 				.build();
 		
-		Set<Party> parties = genRandomParties(PartyRole.Shipper, PartyRole.Forwarder, PartyRole.Consignee, PartyRole.ContractParty);
+		Set<SimpleParty> parties = genRandomParties(PartyRole.Shipper, PartyRole.Forwarder, PartyRole.Consignee, PartyRole.ContractParty);
 		parties.add(bookerParty);
 		parties.add(carrierParty);
 		
@@ -189,7 +191,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 	}
 	
-	private BookingAndValidationContext genRandomBookingAndValidationContext(String bookingId, String inttraReferenceNumber, Set<Party> parties) {
+	private BookingAndValidationContext genRandomBookingAndValidationContext(String bookingId, String inttraReferenceNumber, Set<SimpleParty> parties) {
 
 		InttraPrincipal carrierUser = TestSupport.genRandomUser(888999, "BOOKING_USER");
 		
@@ -202,18 +204,19 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 	}
 
-	private Booking genRandomBooking(String bookingId, String inttraReferenceNumber, InttraPrincipal actor, Set<Party> parties) {
+	private Booking genRandomBooking(String bookingId, String inttraReferenceNumber, InttraPrincipal actor, Set<SimpleParty> parties) {
 		return genRandomBooking(bookingId, inttraReferenceNumber, actor, parties, TestSupport.genRandomString("BOOKING_"), CollectionSupport.list(TestSupport.genRandomString("BOOKING_"), TestSupport.genRandomString("BOOKING_")));
 	}
 	
-	private Booking genRandomBooking(String bookingId, String inttraReferenceNumber, InttraPrincipal actor, Set<Party> parties, String parentBookingId, List<String> childBookingIds) {
+	private Booking genRandomBooking(String bookingId, String inttraReferenceNumber, InttraPrincipal actor, Set<SimpleParty> parties, String parentBookingId, List<String> childBookingIds) {
 
 		OffsetDateTime now = OffsetDateTime.now();
+
 
 		Booking booking = Mockito.mock(Booking.class);
 		Mockito.when(booking.getExpiresOn()).thenReturn(java.util.Date.from(now.plusDays(400).toInstant()));
 		Mockito.when(booking.getInttraReferenceNumber()).thenReturn(inttraReferenceNumber);
-		Mockito.when(booking.calcAllParties()).thenReturn(parties);
+		Mockito.when(booking.calcAllParties()).thenReturn(Collections.unmodifiableSet(parties));
 
 		Mockito.when(booking.calcCreatedDateUtc()).thenReturn(now.plusDays(TestSupport.genRandomInt(-5, 5)));
 		Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(now.plusDays(TestSupport.genRandomInt(7, 15)));
@@ -865,13 +868,13 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
 		
-		Set<Party> parties = genRandomParties(PartyRole.Carrier, PartyRole.Booker);
+		Set<SimpleParty> parties = genRandomParties(PartyRole.Carrier, PartyRole.Booker);
 
 		String shipperName = String.format("%s %s %s", TestSupport.genRandomString("yankee_"),
 				TestSupport.genRandomString("hotel_"),
 				TestSupport.genRandomString("foxtrot_"));
-		
-		Party shipper = SimpleParty.builder().partyName(shipperName).partyId("888999").partyRole(PartyRole.Shipper).build();
+
+		SimpleParty shipper = SimpleParty.builder().partyName(shipperName).partyId("888999").partyRole(PartyRole.Shipper).build();
 		parties.add(shipper);
 
 		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(shipper.getPartyId()), "BOOKING_USER");
@@ -900,11 +903,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
 		
-		Set<Party> parties = genRandomParties(PartyRole.Carrier, PartyRole.Booker);
+		Set<SimpleParty> parties = genRandomParties(PartyRole.Carrier, PartyRole.Booker);
 
 		String shipperName = String.format(TestSupport.genRandomString("QATest-Booking-Booker1-"));
-		
-		Party shipper = SimpleParty.builder().partyName(shipperName).partyId("888999").partyRole(PartyRole.Shipper).build();
+
+		SimpleParty shipper = SimpleParty.builder().partyName(shipperName).partyId("888999").partyRole(PartyRole.Shipper).build();
 		parties.add(shipper);
 
 		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(shipper.getPartyId()), "BOOKING_USER");

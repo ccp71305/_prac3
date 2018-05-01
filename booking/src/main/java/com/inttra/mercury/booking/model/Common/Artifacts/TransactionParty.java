@@ -1,32 +1,28 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.validation.ValidationContext;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.Valid;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-import javax.validation.Valid;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Size;
-
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.validation.ValidationContext;
-
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
 @Data
 @DynamoDBDocument
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class TransactionParty implements Party{
 
     @JsonProperty
@@ -72,7 +68,11 @@ public class TransactionParty implements Party{
     
     @JsonIgnore
     private String partyScac;
-    
+
+    public static TransactionPartyBuilder builder() {
+        return new TransactionPartyBuilder();
+    }
+
     public void addRequestedDocument(Document document) {
         if (this.requestedDocuments == null) {
             this.requestedDocuments = new ArrayList<Document>();
@@ -105,11 +105,101 @@ public class TransactionParty implements Party{
         this.partyRole = partyRole.toString();
     }
 
+    public void setPartyId(String id) {
+        this.partyINTTRACompanyId = id;
+    }
+
     @JsonIgnore
     public boolean isResolvedParty(TransactionParty transactionParty, ValidationContext context) {
-        Optional<Party> resolvedParty = context.getResolvedParties().values().stream()
+        Optional<TransactionParty> resolvedParty = context.getResolvedParties().values().stream()
                 .filter(party -> party.calcPartyRole() != null && party.calcPartyRole() == transactionParty.calcPartyRole())
                 .findFirst();
         return (resolvedParty.isPresent() && resolvedParty.get().getPartyId() != null);
+    }
+
+    public static class TransactionPartyBuilder {
+        protected String partyRole;
+        protected String partyINTTRACompanyId;
+        protected String partyAlias;
+        protected String partyName;
+        protected String dunsNumber;
+        protected String passThroughCode;
+        protected Address address;
+        protected List<Contact> contacts = new ArrayList<>();;
+        protected List<Document> requestedDocuments = new ArrayList<>();;
+        protected List<Charge> charges = new ArrayList<>();;
+        protected String partyResolvedAlias;
+        protected String partyScac;
+
+        protected TransactionPartyBuilder() {
+        }
+
+        public TransactionParty.TransactionPartyBuilder partyRole(String partyRole) {
+            this.partyRole = partyRole;
+            return this;
+        }
+
+        public TransactionParty.TransactionPartyBuilder partyINTTRACompanyId(String partyINTTRACompanyId) {
+            this.partyINTTRACompanyId = partyINTTRACompanyId;
+            return this;
+        }
+
+        public TransactionParty.TransactionPartyBuilder partyAlias(String partyAlias) {
+            this.partyAlias = partyAlias;
+            return this;
+        }
+
+        public TransactionParty.TransactionPartyBuilder partyName(String partyName) {
+            this.partyName = partyName;
+            return this;
+        }
+
+        public TransactionParty.TransactionPartyBuilder dunsNumber(String dunsNumber) {
+            this.dunsNumber = dunsNumber;
+            return this;
+        }
+
+        public TransactionParty.TransactionPartyBuilder passThroughCode(String passThroughCode) {
+            this.passThroughCode = passThroughCode;
+            return this;
+        }
+
+        public TransactionParty.TransactionPartyBuilder address(Address address) {
+            this.address = address;
+            return this;
+        }
+
+        public TransactionParty.TransactionPartyBuilder contacts(List<Contact> contacts) {
+            this.contacts = contacts;
+            return this;
+        }
+
+        public TransactionParty.TransactionPartyBuilder requestedDocuments(List<Document> requestedDocuments) {
+            this.requestedDocuments = requestedDocuments;
+            return this;
+        }
+
+        public TransactionParty.TransactionPartyBuilder charges(List<Charge> charges) {
+            this.charges = charges;
+            return this;
+        }
+
+        public TransactionParty.TransactionPartyBuilder partyResolvedAlias(String partyResolvedAlias) {
+            this.partyResolvedAlias = partyResolvedAlias;
+            return this;
+        }
+
+        public TransactionParty.TransactionPartyBuilder partyScac(String partyScac) {
+            this.partyScac = partyScac;
+            return this;
+        }
+
+        public TransactionParty build() {
+            return new TransactionParty(partyRole, partyINTTRACompanyId, partyAlias, partyName, dunsNumber, passThroughCode, address, contacts, requestedDocuments, charges, partyResolvedAlias, partyScac);
+        }
+
+        public String toString() {
+            return "com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty.TransactionPartyBuilder(partyRole=" + this.partyRole + ", partyINTTRACompanyId=" + this.partyINTTRACompanyId + ", partyAlias=" + this.partyAlias + ", partyName=" + this.partyName + ", dunsNumber=" + this.dunsNumber + ", passThroughCode=" + this.passThroughCode + ", address=" + this.address + ", contacts=" + this.contacts + ", requestedDocuments=" + this.requestedDocuments + ", charges=" + this.charges + ", partyResolvedAlias=" + this.partyResolvedAlias + ", partyScac=" + this.partyScac + ")";
+        }
     }
 }

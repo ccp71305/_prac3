@@ -158,7 +158,7 @@ public class PartyValidations {
   public List<ValidationError> checkPartyIdAliasForCancel(
       CancelMessage contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
-    Optional<Party> resolvedParties =
+    Optional<TransactionParty> resolvedParties =
         context
             .getResolvedParties()
             .values()

@@ -1,5 +1,9 @@
 package com.inttra.mercury.cfast.dashboards.config;
 
+import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
+import com.amazonaws.regions.Regions;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.codahale.metrics.MetricRegistry;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
@@ -23,7 +27,13 @@ public class CfastDashboardsApplicationModule extends AbstractModule {
         bind(Environment.class).toInstance(environment);
         bind(MetricRegistry.class).toInstance(environment.metrics());
         bind(ObjectMapper.class).toInstance(environment.getObjectMapper());
-        install(new DynamoDbModule(config, environment));
+
+        final AmazonDynamoDB dynamoDbClient = AmazonDynamoDBClientBuilder.standard()
+                .withRegion(Regions.US_EAST_1)
+                .withCredentials(new DefaultAWSCredentialsProviderChain())
+                .build();
+        
+        install(new DynamoDbModule(dynamoDbClient, config, environment));
         install(new CustomerDashboardStoreModule());
         install(new CarrierDashboardStoreModule());
         install(new StreamWorkersModule(environment));

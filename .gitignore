@@ -74,3 +74,8 @@ booking/native-libs
 /oceanschedules - Copy/nbproject/
 /shipment/nbproject/
 /shipment/nbactions.xml
+oceanschedules-process/common/native-libs/sqlite4java-win32-x86-1.0.392.dll
+oceanschedules-process/common/native-libs/sqlite4java-win32-x64-1.0.392.dll
+oceanschedules-process/common/native-libs/libsqlite4java-osx-1.0.392.dylib
+oceanschedules-process/common/native-libs/libsqlite4java-linux-i386-1.0.392.so
+oceanschedules-process/common/native-libs/libsqlite4java-linux-amd64-1.0.392.so

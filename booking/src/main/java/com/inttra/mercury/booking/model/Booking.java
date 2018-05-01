@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
@@ -28,6 +29,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.util.CollectionSupport;
 
 import lombok.Data;
@@ -535,6 +537,29 @@ public class Booking {
 	
 	public String calcCreatedByFullName() {
 		return CollectionSupport.firstOrNull(details, BookingDetail::getAudit).getCreatedByFullName();
+	}
 		
+	public List<LocationAdditionalInfo> calcEnrichedLocations() {
+		return CollectionSupport.flatten(
+				CollectionSupport.allOrEmptyList(
+						CollectionSupport.allOrEmptyList(details, BookingDetail::getEnrichedAttributes),
+						EnrichedAttributes::getTransactionLocationInfoList));
+	}
+	
+	public LocationAdditionalInfo calcEnrichedLocation(Location location) {
+		if (location != null) {
+		List<LocationAdditionalInfo> enrichedLocations = calcEnrichedLocations();
+		return Optional.ofNullable(enrichedLocations)
+				.orElse(Collections.emptyList())
+				.stream()
+				.filter(x -> x.getIdentifierValue() != null && 
+				x.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()) &&
+				x.getLocationType() == location.getLocationType())
+				.findFirst()
+				.orElse(null);
+		}
+		else {
+			return null;
+		}
 	}
 }
