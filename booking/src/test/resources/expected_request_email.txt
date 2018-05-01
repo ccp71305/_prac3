@@ -11,15 +11,15 @@ Provided Via:  INTTRA-Link
 Carrier/NVOCC/Booking Agent:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
 
 PLACE OF RECEIPT
-    City:  CITY_gepRaqP
-    Country:  TEST_CNTRY_NAME
+    City:  ADSCO_CITY_gepRaqP
+    Country:  ADSCO_CNTRY_NAME
 
     EARLIEST DEPARTURE DATE
     20180104
 
 PLACE OF DELIVERY
-    City:  CITY_gepRaqP
-    Country:  TEST_CNTRY_NAME
+    City:  ADSJL_CITY_gepRaqP
+    Country:  ADSJL_CNTRY_NAME
 
     LATEST DELIVERY DATE
     20180104
@@ -54,9 +54,9 @@ CUSTOMER PREFERENCES
 --------------------------------------------------
 PLACE OF RECEIPT
    UNLOC:  ADSCO
-   Name:  CITY_gepRaqP
+   Name:  ADSCO_CITY_gepRaqP
    Country Code:  AD
-   Subdivision Name:  SUBDIVISION_SjKtkVfK
+   Subdivision Name:  ADSCO_SUBDIVISION_SjKtkVfK
 
    EARLIEST DEPARTURE DATE
       20180104
@@ -64,9 +64,9 @@ PLACE OF RECEIPT
 --------------------------------------------------
 PLACE OF DELIVERY
    UNLOC:  ADSJL
-   Name:  CITY_gepRaqP
+   Name:  ADSJL_CITY_gepRaqP
    Country Code:  AD
-   Subdivision Name:  SUBDIVISION_SjKtkVfK
+   Subdivision Name:  ADSJL_SUBDIVISION_SjKtkVfK
 
    LATEST DELIVERY DATE
       20180104
