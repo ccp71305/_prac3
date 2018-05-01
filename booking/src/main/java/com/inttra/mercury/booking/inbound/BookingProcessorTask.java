@@ -139,8 +139,7 @@ public class BookingProcessorTask {
         BookingResult accept(InttraPrincipal t, T u, Channel v) throws Exception;
     }
 
-    private DeclineMessage convertToDeclineMessage(String responseString)
-    {
+    private DeclineMessage convertToDeclineMessage(String responseString) {
         ConfirmPendingMessage confirmPendingMessage = convertFromJson(responseString, ConfirmPendingMessage.class);
         DeclineMessage declineMessage = new DeclineMessage();
 
@@ -154,7 +153,7 @@ public class BookingProcessorTask {
         declineMessage.setCarrierReferenceNumber(confirmPendingMessage.getCarrierReferenceNumber());
         declineMessage.setCarrierComments(confirmPendingMessage.getGeneralComments());
         declineMessage.setParties(confirmPendingMessage.getParties());
-        return  declineMessage;
+        return declineMessage;
     }
 
 }
