@@ -312,9 +312,9 @@ public class BookingResource {
             com.inttra.mercury.booking.networkservices.participant.model.Address participantAddress = participant.getAddress().get(0);
             Address address =
                     Address.builder()
-                            .unstructuredAddress01(participantAddress.getStreet1())
-                            .unstructuredAddress02(participantAddress.getStreet2())
-                            .unstructuredAddress03(participantAddress.getStreet3())
+                            .unstructuredAddress01(participantAddress.getStreet1().substring(0,35))
+                            .unstructuredAddress02(participantAddress.getStreet2().substring(0,35))
+                            .unstructuredAddress03(participantAddress.getStreet3().substring(0,35))
                             .city(participantAddress.getCity())
                             .postalCode(participantAddress.getPostalCode())
                             .state(participantAddress.getSubdivision())
