@@ -10,7 +10,8 @@ public enum LocationDateType {
     BLReleaseDate,
     EstimatedArrivalDate,
     AMSFilingDueDate,
-    EstimatedDepartureDate;
+    EstimatedDepartureDate,
+    ClosingDate;
 
     private static final MessageSupport descriptions = new MessageSupport("LocationDateType");
 
