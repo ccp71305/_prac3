@@ -24,6 +24,7 @@ import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -91,9 +92,9 @@ public class BookingProcessorTask {
                                 applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM);
                                 applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING);
                             } else {
-                                DeclineMessage carrierDecline = convertFromJson(responseString, DeclineMessage.class);
+                                DeclineMessage carrierDecline = convertToDeclineMessage(responseString);
                                 if (carrierRequest != null) {
-                                    applyService(carrierDecline, PartyRole.Carrier, bookingService::decline, BookingState.PENDING);
+                                    applyService(carrierDecline, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE);
                                 } else {
                                     log.error(("Unrecognized message: " + responseString));
                                     //TODO auditing and internal error processing.
@@ -116,7 +117,7 @@ public class BookingProcessorTask {
 
         if (message.getBookingStateValue() == validState) {
             Party party = partyLocator.resolveParty(message.getParty(role), INTTRA_ID);
-            if (party == null) {
+            if (party == null || StringUtils.isBlank(party.getPartyId()) ) {
                 log.error("Party not found");
                 throw new Exception("Party not found");
             }
@@ -137,6 +138,24 @@ public class BookingProcessorTask {
     @FunctionalInterface
     public interface BookingServiceFunction<T extends Contract> {
         BookingResult accept(InttraPrincipal t, T u, Channel v) throws Exception;
+    }
+
+    private DeclineMessage convertToDeclineMessage(String responseString)
+    {
+        ConfirmPendingMessage confirmPendingMessage = convertFromJson(responseString, ConfirmPendingMessage.class);
+        DeclineMessage declineMessage = new DeclineMessage();
+
+        declineMessage.setBookingState(confirmPendingMessage.getBookingState());
+        declineMessage.setSenderID(confirmPendingMessage.getSenderID());
+        declineMessage.setPayloadID(confirmPendingMessage.getPayloadID());
+        declineMessage.setMessageDate(confirmPendingMessage.getMessageDate());
+        declineMessage.setCreationDate(confirmPendingMessage.getCreationDate());
+        declineMessage.setInttraReference(confirmPendingMessage.getInttraReference());
+        declineMessage.setTransactionContact(confirmPendingMessage.getTransactionContact());
+        declineMessage.setCarrierReferenceNumber(confirmPendingMessage.getCarrierReferenceNumber());
+        declineMessage.setCarrierComments(confirmPendingMessage.getGeneralComments());
+        declineMessage.setParties(confirmPendingMessage.getParties());
+        return  declineMessage;
     }
 
 }

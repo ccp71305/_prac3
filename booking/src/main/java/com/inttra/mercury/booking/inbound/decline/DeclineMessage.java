@@ -30,7 +30,7 @@ public class DeclineMessage implements Contract {
     @DynamoDBTypeConvertedEnum
     @JsonProperty
     @Valid
-    private BookingConfirmationStateType bookingState;
+    private BookingState bookingState;
 
     @JsonProperty
     private String senderID;
@@ -62,21 +62,6 @@ public class DeclineMessage implements Contract {
     @Valid
     private List<String> carrierComments = new ArrayList<>();
 
-    @JsonProperty
-    private Boolean splitIndicator;
-
-    @JsonProperty
-    private String splitParentInttraReference;
-
-    @JsonProperty
-    private String splitReason;
-
-    @JsonProperty
-    private String splitDescription;
-
-    @JsonProperty
-    private String splitSpecifics;
-
   @JsonIgnore
   @DynamoDBIgnore
   private TransactionParty getSingleParty(PartyRole partyRole) {
@@ -87,15 +72,15 @@ public class DeclineMessage implements Contract {
         .orElse(null);
   }
 
-  @DynamoDBIgnore
-  @JsonIgnore
-  public BookingState getBookingStateValue() {
-    if (bookingState != null) {
-      return bookingState.getValue();
-    } else {
-      return null;
+    @DynamoDBIgnore
+    @JsonIgnore
+    public BookingState getBookingStateValue() {
+        if (bookingState != null) {
+            return bookingState;
+        } else {
+            return null;
+        }
     }
-  }
 
   @Override
   @JsonIgnore
