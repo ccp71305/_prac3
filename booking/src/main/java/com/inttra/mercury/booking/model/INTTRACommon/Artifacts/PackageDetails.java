@@ -11,20 +11,28 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @DynamoDBDocument
 @Builder
 public class PackageDetails {
+    public static final String ERROR_999990 = "999990";
 
     private Integer count;
 
+    @Size(max = 6, message = ERROR_999990)
     private String typeCode;
+
+    @Size(max = 17, message = ERROR_999990)
     private String typeValue;
 
+    @Size(max = 35, message = ERROR_999990)
     private String typeDescription;
 
+    @Size(max = 35, message = ERROR_999990)
     private String goodsDescription;
 
     private GoodsClassificationType goodsClassificationType;

@@ -24,27 +24,28 @@ import java.util.Optional;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TransactionParty implements Party{
+    public static final String ERROR_999990 = "999990";
 
     @JsonProperty
     private String partyRole;
 
-    @Size(min = 1, max = 35)
+    @Size(max = 35, message = ERROR_999990)
     @JsonProperty
     private String partyINTTRACompanyId;
 
-    @Size(max = 35)
+    @Size(max = 35, message = ERROR_999990)
     @JsonProperty
     private String partyAlias;
 
-    @Size(max = 35)
+    @Size(max = 35, message = ERROR_999990)
     @JsonProperty
     private String partyName;
 
-    @Size(max = 35)
+    @Size(max = 35, message = ERROR_999990)
     @JsonProperty
     private String dunsNumber;
 
-    @Size(max = 35)
+    @Size(max = 35, message = ERROR_999990)
     @JsonProperty
     private String passThroughCode;
 

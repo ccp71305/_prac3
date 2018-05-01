@@ -10,21 +10,27 @@ import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
+
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
 @JsonPropertyOrder({"referenceType", "dateFormat", "issueDate", "expiryDate"})
 public class BRReference implements TransactionReference {
+    public static final String ERROR_999990 = "999990";
 
     @DynamoDBTypeConvertedEnum 
     private BRReferenceType referenceType;
 
+    @Size(max = 35, message = ERROR_999990)
     private String referenceValue;
 
     private DateFormat dateFormat;
 
+    @Size(max = 35, message = ERROR_999990)
     private String issueDate;
 
+    @Size(max = 35, message = ERROR_999990)
     private String expiryDate;
     
     public BRReference(BRReferenceType referenceType, String referenceValue) {

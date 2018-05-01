@@ -10,21 +10,27 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
+
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
 @Builder
 @AllArgsConstructor
 public class BCReference implements TransactionReference {
+    public static final String ERROR_999990 = "999990";
 
     private String referenceType;
 
+    @Size(max = 35, message = ERROR_999990)
     private String referenceValue;
 
     private DateFormat dateFormat;
 
+    @Size(max = 35, message = ERROR_999990)
     private String issueDate;
 
+    @Size(max = 35, message = ERROR_999990)
     private String expiryDate;
     
     public BCReference(BCReferenceType referenceType, String referenceValue) {
