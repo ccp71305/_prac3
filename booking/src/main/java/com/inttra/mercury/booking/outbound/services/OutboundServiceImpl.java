@@ -123,7 +123,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private List<Subscription> getSubscriptions(List<? extends Party> parties,
-                                                             List<Party> resolvedParties,
+                                                             List<? extends Party> resolvedParties,
                                                              BookingState bookingState) {
 
         List<Integer> inttraCompanyIdList = new ArrayList<>();

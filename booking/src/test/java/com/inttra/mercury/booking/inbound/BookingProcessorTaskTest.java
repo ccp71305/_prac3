@@ -11,13 +11,20 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.service.BookingDisposition;
+import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.rules.ExpectedException;
 import org.mockito.Mockito;
 import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.BeforeTest;
+import org.testng.annotations.ExpectedExceptions;
 import org.testng.annotations.Test;
 import org.testng.collections.Maps;
 
@@ -29,7 +36,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.verifyZeroInteractions;
 import static org.mockito.Mockito.when;
 import static org.testng.Assert.fail;
 
@@ -37,7 +48,7 @@ import static org.testng.Assert.fail;
  *
  */
 @Slf4j
-public class BookingProcesorTaskTest {
+public class BookingProcessorTaskTest {
 
     private S3WorkspaceService s3WorkspaceService;
     private BookingService bookingService;
@@ -53,6 +64,15 @@ public class BookingProcesorTaskTest {
         outboundService = mock(OutboundService.class);
 
         processor = new BookingProcessorTask(s3WorkspaceService, bookingService, partyLocator,outboundService);
+    }
+
+    @BeforeMethod
+    public void reset() {
+        Mockito.reset(s3WorkspaceService);
+        Mockito.reset(bookingService);
+        Mockito.reset(partyLocator);
+        Mockito.reset(outboundService);
+
     }
 
     @Test
@@ -75,6 +95,7 @@ public class BookingProcesorTaskTest {
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        when(bookingService.request(any(), eq(contract), eq(Channel.EDI))).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
         processor.process(Collections.singletonList(message));
 
         //Then
@@ -145,4 +166,63 @@ public class BookingProcesorTaskTest {
             fail();
         }
     }
+
+    @Test
+    public void testInvalidRequestExternalError() {
+        //Given
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
+
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        contract.setBookingState(BookingRequestStateType.BookingRequest);
+
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        log.error(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+
+        //External Error call Outbound Service process validation errors test.
+        when(bookingService.request(any(), any(), any())).thenThrow(BookingValidationException.class);
+        processor.process(Collections.singletonList(message));
+
+        verify(outboundService).processValidationErrors(any(BookingValidationException.class));
+
+    }
+
+
+    @Test
+    public void testInvalidRequestInternalError() {
+        //Given
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
+
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        contract.setBookingState(BookingRequestStateType.BookingRequest);
+
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        log.error(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+
+        //Internal error no outbound service calls.
+        when(bookingService.request(any(), any(), any())).thenThrow(NumberFormatException.class);
+        processor.process(Collections.singletonList(message));
+
+        verify(outboundService, never()).processValidationErrors(any());
+
+    }
+
+
 }

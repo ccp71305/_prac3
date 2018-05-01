@@ -104,10 +104,10 @@ public class BookingProcessorTask {
                             //TODO auditing and internal error processing.
                     }
                 } catch (BookingValidationException e) {
-                    log.error("Exception occurred in processing messages: ", e);
+                    log.error("Validation Exception occurred in processing messages: ", e);
                     outboundService.processValidationErrors(e);
                 } catch (Exception e) {
-                    log.error("Exception occurred in processing messages: ", e);
+                    log.error("Internal Exception occurred in processing messages: ", e);
                 }
             }
         }
