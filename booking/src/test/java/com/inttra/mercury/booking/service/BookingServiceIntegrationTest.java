@@ -74,7 +74,6 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingDetail detail = details.get(0);
         Assert.assertNotNull(detail.getBookingId());
         Assert.assertEquals(detail.getBookingId(), booking.getBookingId());
-        Assert.assertEquals(detail.getPayload(), contract);
         Assert.assertNotNull(detail.getExpiresOn());
         Assert.assertEquals(detail.getExpiresOn(), booking.getExpiresOn());
         Assert.assertNotNull(detail.getAudit());

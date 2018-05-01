@@ -211,7 +211,7 @@
  },
  {
     "referenceType": "FreightForwarderRefNumber",
-      "referenceValue" : "FreightForwarderRefNumber_12345_conf",
+      "referenceValue" : "Number_12345_conf",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_rZ9RG0LT",
     "expiryDate": "EXPIRYDATE_n6zxn"
@@ -226,7 +226,7 @@
 		 
  {
     "referenceType": "ContractPartyReferenceNumber",
-      "referenceValue" : "ContractPartyReferenceNumber_12345_conf",
+      "referenceValue" : "ReferenceNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_rZ9RG0LT",
     "expiryDate": "EXPIRYDATE_n6zxn"
