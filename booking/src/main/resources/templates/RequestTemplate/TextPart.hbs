@@ -219,6 +219,135 @@ VEHICLE IDENTIFICATION NUMBER(S)
 
 {{~#if true }}
 --------------------------------------------------
+5. CARGO DETAILS:
+--------------------------------------------------
+{{/if ~}}
+{{#each Contract.cargoLines }}
+--------------------------------------------------
+OUTER PACK {{ @index_1 }} DETAILS:
+--------------------------------------------------
+   Cargo Item:  {{ @index_1 }}
+   Number of Packages:  {{ outerPackage.packageDetails.count }}
+   Package Type:  {{ outerPackage.packageDetails.typeValue }}
+   {{#equals 'SchedB' outerPackage.packageDetails.goodsClassificationType }}Schedule B Number:  {{ outerPackage.packageDetails.goodsClassificationValue }}{{/equals }}
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK {{@index_1 }}):
+   --------------------------------------------------
+   {{ outerPackage.packageDetails.goodsDescription }}
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  {{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType }}
+   Gross Volume:  {{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType }}
+{{#each outerPackage.packageDetails.goodsReferences }}{{#equals 'StockKeepingUnit' type }}   SKU Number:  {{ value }}{{/equals}}{{/each}}
+
+{{#if outerPackage.packageDetails.outOfGaugeDetails }}   OUT OF GAUGE CARGO DIMENSIONS
+      Cargo Length:  {{ outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}
+      Cargo Width:  {{ outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}
+      Cargo Height:  {{ outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}{{/if}}
+{{!-- TODO : additional cargo demensions?? --}}
+{{#each outerPackage.packageDetails.splitGoodsDetailsList }}
+   --------------------------------------------------
+   {{upper equipmentIdentifier }} (OUTER PACK {{@../index_1 }}):
+   --------------------------------------------------
+      Number of Packages:  {{ packageCount }}
+      Cargo Weight (Excluding Tare):  {{ grossWeight.weightValue }} {{ grossWeight.weightType }}
+      Gross Volume:  {{ grossVolume.volumeValue }} {{ grossVolume.volumeType }}{{/each}}
+{{/each }}
+
+--------------------------------------------------
+6. CONTAINER DETAILS:
+--------------------------------------------------
+{{#each Contract.equipments }}
+--------------------------------------------------
+Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actual)
+--------------------------------------------------
+   Size/Type Code:  {{ equipmentSizeCode.sizeCodeValue }}
+   Size/Type Description:  {{ equipmentSizeCode.sizeCodeDescription }}
+
+   Number of Containers:  {{ count }}
+   Net Weight:  {{ netWeight.weightValue }} {{ netWeight.weightType }}
+   Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType }}
+   Equipment Supplier:  {{ supplierType }} Supplied
+   Empty/Full:  {{#if fullIndicator }}Full{{/if }}
+   Service Arragement:  {{ serviceType }}
+   Haulage Arragement:  {{ haulage.arrangement }}
+
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Excess Length:  {{ equipmentOutOfGaugeDetails.length.value }} {{ equipmentOutOfGaugeDetails.length.type }}
+      Excess Width:  {{ equipmentOutOfGaugeDetails.width.value }} {{ equipmentOutOfGaugeDetails.width.type }}
+      Excess Height:  {{ equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}
+{{!-- TODO: REEFER SETTINGS: --}}
+   --------------------------------------------------
+{{#if specialServices }}   ADDITIONAL CONTAINER PREFERENCES{{!-- TODO : possible values? --}}
+{{#equals 'AboveDeck' specialServices.stowage }}   Above Deck
+{{/equals ~}}
+{{#equals 'BelowDeck' specialServices.stowage }}   Below Deck
+{{/equals ~}}
+{{#if specialServices.foodGradeEquipmentRequested}}   Food Grade Container Requested
+{{/if ~}}
+{{#if specialServices.fumigationRequested}}   Fumigation Requested
+{{/if ~}}
+{{#if specialServices.garmentOnHangersRequested}}   Garment On Hangers Requested
+{{/if ~}}
+{{#if specialServices.heavyWeightTestedRequested}}   Heavy Weight Tested Requested
+{{/if ~}}
+{{#if specialServices.sweptEquipmentRequested}}   Swept Container Requested
+{{/if ~}}
+{{#if specialServices.cleanEquipmentRequested}}   Clean Container Requested
+{{/if ~}}
+{{#if specialServices.equipmentSubstituted}}   Equipment Substituted
+{{/if ~}}
+{{/if }}
+   CONTAINER COMMENTS
+   {{#each comments }}{{ this }}{{/each }}
+{{#each haulage.points }}
+   --------------------------------------------------
+   {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP LOCATION{{/equals}}
+      {{#if haulageParty.passThroughCode }}Company Pass Thru Code:  {{ haulageParty.passThroughCode }}
+      {{/if ~}}
+      Company Name:  {{ haulageParty.partyName }}
+
+      COMPANY ADDRESS
+{{#if haulageParty.address.unstructuredAddress01 }}      {{ haulageParty.address.unstructuredAddress01 }}
+{{/if ~}}
+{{#if haulageParty.address.unstructuredAddress02 }}      {{ haulageParty.address.unstructuredAddress02 }}
+{{/if ~}}
+{{#if haulageParty.address.unstructuredAddress03 }}      {{ haulageParty.address.unstructuredAddress03 }}
+{{/if ~}}
+{{#if haulageParty.address.unstructuredAddress04 }}      {{ haulageParty.address.unstructuredAddress04 }}
+{{/if ~}}
+{{#if haulageParty.address.street01 }}      {{ haulageParty.address.street01 }}
+{{/if ~}}
+{{#if haulageParty.address.street02 }}      {{ haulageParty.address.street02 }}
+{{/if ~}}
+
+{{~#if haulageParty.address.postalCode }}
+      Postal Code:  {{ haulageParty.address.postalCode }}
+{{/if ~}}
+{{~#if  haulageParty.address.country.countryCodeValue }}      Country Code:  {{ haulageParty.address.country.countryCodeValue }}
+{{/if }}
+      {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM CONTACT{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO CONTACT{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF CONTACT{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP CONTACT{{/equals}}
+{{~#each haulageParty.contacts }}
+         Name:  {{name}}
+         Email Address:  {{join emails ", " }}
+         Phone Number:  {{join phones ", " }}
+         Fax Number:  {{join faxes ", " }}
+{{/each ~}}
+{{~#each dates }}
+{{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE{{!-- TODO : description?? --}}
+{{/equals}}{{#equals 'EmptyPositioningDate' haulageDateType }}      EMPTY CONTAINER REQUESTED POSITIONING DATE
+{{/equals}}{{#equals 'FullPickUpDateTime' haulageDateType }}      FULL CONTAINER REQUESTED PICK-UP DATE
+{{/equals}}{{#equals 'RequestedPositionDateAtStopOff' haulageDateType }}      REQUESTED POSITION STOP-OFF DATE
+{{/equals}}{{#equals 'RequestedEmptyPickUpDate' haulageDateType }}      EMPTY CONTAINER REQUESTED PICK-UP DATE
+{{/equals}}         {{ dateValue }}{{!-- TODO: format?--}}
+{{/each ~}}
+{{/each }}
+{{/each}}
+
+
+{{~#if true }}
+--------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
 {{/if ~}}
@@ -229,31 +358,24 @@ VEHICLE IDENTIFICATION NUMBER(S)
    Company Name:  {{ partyName }} {{ address.unstructuredAddress01 }}
 
    COMPANY ADDRESS
-      {{#if address.unstructuredAddress01 ~}}
-      {{ address.unstructuredAddress01 }}
-      {{/if ~}}
-      {{#if address.unstructuredAddress02 ~}}
-      {{ address.unstructuredAddress02 }}
-      {{/if ~}}
-      {{#if address.unstructuredAddress03 ~}}
-      {{ address.unstructuredAddress03 }}
-      {{/if ~}}
-      {{#if address.unstructuredAddress04 ~}}
-      {{ address.unstructuredAddress04 }}
-      {{/if ~}}
-      {{#if address.street01 ~}}
-      {{ address.street01 }}
-      {{/if ~}}
-      {{#if address.street02 ~}}
-      {{ address.street02 }}
-      {{/if ~}}
+{{#if address.unstructuredAddress01 }}      {{ address.unstructuredAddress01 }}
+{{/if ~}}
+{{#if address.unstructuredAddress02 }}      {{ address.unstructuredAddress02 }}
+{{/if ~}}
+{{#if address.unstructuredAddress03 }}      {{ address.unstructuredAddress03 }}
+{{/if ~}}
+{{#if address.unstructuredAddress04 }}      {{ address.unstructuredAddress04 }}
+{{/if ~}}
+{{#if address.street01 }}      {{ address.street01 }}
+{{/if ~}}
+{{#if address.street02 }}      {{ address.street02 }}
+{{/if ~}}
 
 {{~#if address.postalCode }}
-      Postal Code:  {{ address.postalCode }}{{/if ~}}
-
-{{~#if  address.country.countryCodeValue }}
-      Country Code:  {{ address.country.countryCodeValue }}{{/if }}
-
+      Postal Code:  {{ address.postalCode }}
+{{/if ~}}
+{{~#if  address.country.countryCodeValue }}      Country Code:  {{ address.country.countryCodeValue }}
+{{/if }}
    {{upper partyRole}} INFORMATION CONTACT
 {{~#each contacts }}
         Name:  {{name}}

@@ -100,6 +100,289 @@ PURCHASE ORDER NUMBER(S)
 PurchaseOrderNumber_12345_req
 
 --------------------------------------------------
+5. CARGO DETAILS:
+--------------------------------------------------
+
+--------------------------------------------------
+OUTER PACK 1 DETAILS:
+--------------------------------------------------
+   Cargo Item:  1
+   Number of Packages:  2888
+   Package Type:  Aerosol
+   Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 1):
+   --------------------------------------------------
+   GOODSDESCRIPTION_kh4oRzSpo
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  617.0940752162867 LBR
+   Gross Volume:  504.3678477581147 FTQ
+   SKU Number:  VALUE_KBwOD9uFR
+
+   OUT OF GAUGE CARGO DIMENSIONS
+      Cargo Length:  863.6104689785201 Feet
+      Cargo Width:  545.7694034812208 Feet
+      Cargo Height:  348.7288698273936 Feet
+
+
+   --------------------------------------------------
+   EQUIPMENTIDENTIFIER_F7YV48WSZ (OUTER PACK 1):
+   --------------------------------------------------
+      Number of Packages:  4601
+      Cargo Weight (Excluding Tare):  669.5268073524294 LBR
+      Gross Volume:  45.34543322430651 FTQ
+   --------------------------------------------------
+   EQUIPMENTIDENTIFIER_TXTY7 (OUTER PACK 1):
+   --------------------------------------------------
+      Number of Packages:  3334
+      Cargo Weight (Excluding Tare):  752.2345275438463 LBR
+      Gross Volume:  489.6932730102699 FTQ
+
+--------------------------------------------------
+OUTER PACK 2 DETAILS:
+--------------------------------------------------
+   Cargo Item:  2
+   Number of Packages:  5690
+   Package Type:  Aerosol
+   Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 2):
+   --------------------------------------------------
+   GOODSDESCRIPTION_myKOrRPX
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  152.3198766200835 LBR
+   Gross Volume:  208.0530115233691 FTQ
+
+
+   OUT OF GAUGE CARGO DIMENSIONS
+      Cargo Length:  232.3198989213573 Meter
+      Cargo Width:  251.21209229183629 Feet
+      Cargo Height:  334.1230978323838 Meter
+
+
+   --------------------------------------------------
+   EQUIPMENTIDENTIFIER_DVAGNI (OUTER PACK 2):
+   --------------------------------------------------
+      Number of Packages:  1957
+      Cargo Weight (Excluding Tare):  273.43631493751195 KGM
+      Gross Volume:  216.7213551470115 MTQ
+   --------------------------------------------------
+   EQUIPMENTIDENTIFIER_RRPS2HBN (OUTER PACK 2):
+   --------------------------------------------------
+      Number of Packages:  4984
+      Cargo Weight (Excluding Tare):  772.7853445591506 LBR
+      Gross Volume:  506.9144997476226 FTQ
+
+
+--------------------------------------------------
+6. CONTAINER DETAILS:
+--------------------------------------------------
+
+--------------------------------------------------
+Container Number:  20A0 (Actual)
+--------------------------------------------------
+   Size/Type Code:  20A0
+   Size/Type Description:  SIZECODEDESCRIPTION_QobDG6
+
+   Number of Containers:  7702
+   Net Weight:  17.913112586156576 LBR
+   Net Volume:  294.0516239134917 MTQ
+   Equipment Supplier:  ShipperSupplied Supplied
+   Empty/Full:  Full
+   Service Arragement:  FCLFCL
+   Haulage Arragement:  CarrierMerchant
+
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Excess Length:  278.6471695821601 Feet
+      Excess Width:  579.2909363711426 Meter
+      Excess Height:  267.8947399774795 Meter
+
+   --------------------------------------------------
+   ADDITIONAL CONTAINER PREFERENCES
+   Below Deck
+   Food Grade Container Requested
+   Fumigation Requested
+   Garment On Hangers Requested
+   Heavy Weight Tested Requested
+   Swept Container Requested
+   Clean Container Requested
+   Equipment Substituted
+
+   CONTAINER COMMENTS
+   _ZAzZu2wi_vlt4Soj7D
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  PASSTHROUGHCODE_NgZSK
+      Company Name:  PARTYNAME_4IrvOi8
+
+      COMPANY ADDRESS
+      UNSTRUCTUREDADDRESS01_8YPULpAkf
+      UNSTRUCTUREDADDRESS02_IeDmlAF5
+      UNSTRUCTUREDADDRESS03_4iVfuiY
+      UNSTRUCTUREDADDRESS04_iEkPO
+      STREET01_C6gPwU
+      STREET02_2GlDr
+
+      Postal Code:  POSTALCODE_BM
+      Country Code:  DE
+
+      EMPTY CONTAINER PICK-UP CONTACT
+         Name:  NAME_z65nmmAG
+         Email Address:  _amVdttF, _zl5XVKNlt
+         Phone Number:  _skuDMJ, _HpVTvKP
+         Fax Number:  _GTyOzSLj, _N0xPbX0hB
+
+         Name:  NAME_MdHbR9hD8
+         Email Address:  _HUGTAmai, _e5XZLo8A
+         Phone Number:  _byTUbap, _gZGPhAvP
+         Fax Number:  _xdGA4XP, _LwfA6
+
+      EMPTY CONTAINER REQUESTED PICK-UP DATE
+         20180104
+
+      EMPTY CONTAINER REQUESTED POSITIONING DATE
+         20180104
+
+   --------------------------------------------------
+   SHIP TO
+      Company Pass Thru Code:  PASSTHROUGHCODE_AfWHYpWal
+      Company Name:  PARTYNAME_YcXlO
+
+      COMPANY ADDRESS
+      UNSTRUCTUREDADDRESS01_AiS1p
+      UNSTRUCTUREDADDRESS02_xhdf9L0
+      UNSTRUCTUREDADDRESS03_s3T26jfrX
+      UNSTRUCTUREDADDRESS04_OrKyWP3w
+      STREET01_9quBFY
+      STREET02_f7Hfs
+
+      Postal Code:  POSTALCODE_7n
+      Country Code:  DE
+
+      SHIP TO CONTACT
+         Name:  NAME_2acp1h
+         Email Address:  _wqYrD3c, _HQ4GF
+         Phone Number:  _RdhzVR8, _GrHa3Nh
+         Fax Number:  _Q6CtHKeip, _aWwQWs
+
+         Name:  NAME_zx0GM
+         Email Address:  _wxCpBMn, _8TsPHzp6O
+         Phone Number:  _w8wEn, _ccg914
+         Fax Number:  _BOFKgr5Mg, _tDpwmXw
+
+      REQUESTED POSITION STOP-OFF DATE
+         20180104
+
+      EMPTY CONTAINER REQUESTED POSITIONING DATE
+         20180104
+
+
+--------------------------------------------------
+Container Number:  20B0 (Actual)
+--------------------------------------------------
+   Size/Type Code:  20A0
+   Size/Type Description:  SIZECODEDESCRIPTION_1ldOaX
+
+   Number of Containers:  6891
+   Net Weight:  477.28358673794344 KGM
+   Net Volume:  7.338955590763696 MTQ
+   Equipment Supplier:  CarrierSupplied Supplied
+   Empty/Full:  Full
+   Service Arragement:  FCLFCL
+   Haulage Arragement:  MerchantCarrier
+
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Excess Length:  6.789741123906845 Meter
+      Excess Width:  650.2739325307285 Feet
+      Excess Height:  229.548552589414 Feet
+
+   --------------------------------------------------
+   ADDITIONAL CONTAINER PREFERENCES
+   Above Deck
+   Food Grade Container Requested
+   Fumigation Requested
+   Garment On Hangers Requested
+   Heavy Weight Tested Requested
+   Swept Container Requested
+   Clean Container Requested
+   Equipment Substituted
+
+   CONTAINER COMMENTS
+   _l3gfvC_KIEDx
+
+   --------------------------------------------------
+   INTERMEDIATE EXPORT STOP OFF LOCATION
+      Company Pass Thru Code:  PASSTHROUGHCODE_9up5u
+      Company Name:  PARTYNAME_E84XkXW
+
+      COMPANY ADDRESS
+      UNSTRUCTUREDADDRESS01_PI9Dhh
+      UNSTRUCTUREDADDRESS02_PP1qNjuz
+      UNSTRUCTUREDADDRESS03_7qz03pJ
+      UNSTRUCTUREDADDRESS04_8hWeKu4R
+      STREET01_ZusooFJ
+      STREET02_EoVgW04
+
+      Postal Code:  POSTALCODE_5W
+      Country Code:  DE
+
+      INTERMEDIATE EXPORT STOP OFF CONTACT
+         Name:  NAME_r5zKu0vt
+         Email Address:  _Zee1pxeQ, _zTNwPuUvR
+         Phone Number:  _W8JoQkp, _DCMLGLbx
+         Fax Number:  _xJHCr, _nE86WIva
+
+         Name:  NAME_QjBHSTQ
+         Email Address:  _OmSSAwL, _wz5tBYVJe
+         Phone Number:  _2WcSKA, _l7qlf
+         Fax Number:  _p3eN1Xqx, _4TSOL
+
+      FULL CONTAINER REQUESTED PICK-UP DATE
+         20180104
+
+      EMPTY CONTAINER REQUESTED POSITIONING DATE
+         20180104
+
+   --------------------------------------------------
+   SHIP FROM
+      Company Pass Thru Code:  PASSTHROUGHCODE_iaIEj4
+      Company Name:  PARTYNAME_3vl7fXvCO
+
+      COMPANY ADDRESS
+      UNSTRUCTUREDADDRESS01_RZXRfaP
+      UNSTRUCTUREDADDRESS02_1Mfw7
+      UNSTRUCTUREDADDRESS03_JESStJQ
+      UNSTRUCTUREDADDRESS04_zX7l4
+      STREET01_o5xL80
+      STREET02_VTRfNrIz
+
+      Postal Code:  POSTALCODE_IC
+      Country Code:  DE
+
+      SHIP FROM CONTACT
+         Name:  NAME_FfpSyH
+         Email Address:  _f6OwP, _FRLH43N8
+         Phone Number:  _CFHWUhI, _9ilZgg
+         Fax Number:  _r5RZs87VW, _F0tz9aH
+
+         Name:  NAME_1z6NQu
+         Email Address:  _n7ACRA, _2O5g41uQ
+         Phone Number:  _DIF9ziA, _Lvl6ok
+         Fax Number:  _tF2dCi9, _DrBZQrRm
+
+      EMPTY CONTAINER REQUESTED POSITIONING DATE
+         20180104
+
+      REQUESTED DOOR DELIVERY DATE
+         20180104
+
+
+--------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
 CARRIER
@@ -113,7 +396,7 @@ CARRIER
       UNSTRUCTUREDADDRESS04_JyC6Y
       STREET01_lMX0HjIV
       STREET02_Hy94vP
-      
+
       Postal Code:  POSTALCODE_dQ
       Country Code:  DE
 
@@ -140,7 +423,7 @@ BOOKER
       UNSTRUCTUREDADDRESS04_mRtAJGoPj
       STREET01_pNiJpbn
       STREET02_BKDIZk
-      
+
       Postal Code:  POSTALCODE_y49
       Country Code:  DE
 
@@ -167,7 +450,7 @@ SHIPPER
       UNSTRUCTUREDADDRESS04_mRtAJGoPj
       STREET01_pNiJpbn
       STREET02_BKDIZk
-      
+
       Postal Code:  POSTALCODE_y49
       Country Code:  DE
 

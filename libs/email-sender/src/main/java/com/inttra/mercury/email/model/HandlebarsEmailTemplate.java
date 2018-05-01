@@ -51,7 +51,7 @@ public class HandlebarsEmailTemplate {
 
         public CharSequence equals(final Object obj1, final Options options) throws IOException {
             Object obj2 = options.param(0);
-            if (obj2.getClass().isEnum()) {
+            if (obj2 != null && obj2.getClass().isEnum()) {
                 Enum<?> e = (Enum) obj2;
                 return Objects.equal(obj1, e.name()) ? options.fn() : options.inverse();
             } else {

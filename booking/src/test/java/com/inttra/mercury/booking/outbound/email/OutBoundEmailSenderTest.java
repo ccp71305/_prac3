@@ -72,7 +72,7 @@ public class OutBoundEmailSenderTest {
     @Test
     public void testRequestEmail() throws Exception {
         // expected
-        String expectedEmailContent = getExpectedEmail();
+        String expectedEmailContent = loadExpectedEmailContent("expected_request_email.txt");
         SendEmailRequest request = new SendEmailRequest()
             .withSource("no-reply@alpha.inttra.com")
             .withDestination(new Destination()
@@ -89,8 +89,8 @@ public class OutBoundEmailSenderTest {
         verify(amazonSimpleEmailService).sendEmail(request);
     }
 
-    private String getExpectedEmail() throws Exception {
-        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("expected_request_email.txt")) {
+    private String loadExpectedEmailContent(String fileName) throws Exception {
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(fileName)) {
             return IOUtils.toString(inputStream, Charset.defaultCharset());
         } catch (Exception e) {
             log.error("Unable to find template {}", e);
