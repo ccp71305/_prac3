@@ -88,12 +88,7 @@ public class BookingService {
         a.setCreatedById(actor.getId());
         a.setCreatedByType(actor.getPrincipalType());
         a.setCreatedBy(actor.getName());
-        if (actor instanceof User) {
-        	User user = (User)actor;
-        	a.setCreatedByFullName(user.calcFullName());
-        } else {
-        	a.setCreatedByFullName(actor.getName());
-        }
+        a.setCreatedByFullName(actor.calcFullName());
         a.setCreatedByChannel(actor.getChannel());
         a.setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
         return a;

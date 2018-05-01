@@ -64,6 +64,7 @@ public class User extends InttraPrincipal {
         return loginName;
     }
     
+    @Override
     public String calcFullName() {
     	return String.join(" ",  CollectionSupport.list(firstName, surName));
     }
