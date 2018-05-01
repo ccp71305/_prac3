@@ -41,6 +41,16 @@ public class EmailVariablesConverter {
         vars.put("ShowCustomerPreference", contract.isPerContainerReleaseFlag()
             || (contract.getComplianceDetails() != null && StringUtils.isNotEmpty(contract.getComplianceDetails().getFilerID()))
         );
+
+        generateEnumTypeVariables(vars);
+        generateSubjectVariables(vars);
+
+        return vars;
+    }
+
+    private void generateEnumTypeVariables(Map<String, Object> vars) {
+        BookingRequestContract contract = (BookingRequestContract) vars.get("Contract");
+
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);
         }
@@ -63,13 +73,10 @@ public class EmailVariablesConverter {
                     return r1;
                 })
             )
-            .forEach((k, v) -> vars.put(k, v));
-
-        generateSubjectVariables(vars);
-
-        return vars;
+            .forEach(vars::put);
     }
 
+    @SuppressWarnings("unchecked")
     private void generateSubjectVariables(Map<String, Object> vars) {
         BookingRequestContract contract = (BookingRequestContract) vars.get("Contract");
         List<String> subjectDetails = new ArrayList<>();
@@ -120,7 +127,7 @@ public class EmailVariablesConverter {
             subjectDetails.add("VES=" + mainCarriage.getVesselName());
             subjectDetails.add("VOY=" + mainCarriage.getConveyanceNumber());
         }
-        if (contract != null && contract.getMoveType() != null) {
+        if (contract.getMoveType() != null) {
             if (contract.getMoveType() == MoveType.DoorToDoor) {
                 subjectDetails.add("MT=DD");
             } else if (contract.getMoveType() == MoveType.DoorToPort) {
