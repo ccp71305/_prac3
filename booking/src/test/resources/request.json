@@ -67,12 +67,12 @@
     },
     "identifierType": "UNLOC",
     "identifierValue": "ADSJL",
-    "city": "ADSJL_CITY_gepRaqP",
-    "subdivision": "ADSJL_SUBDIVISION_SjKtkVfK",
+    "city": "CITY_gepRaqP",
+    "subdivision": "SUBDIVISION_SjKtkVfK",
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "AD",
-        "countryName": "ADSJL_CNTRY_NAME"
+        "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }, {
@@ -84,12 +84,12 @@
     },
     "identifierType": "UNLOC",
     "identifierValue": "ADSCO",
-    "city": "ADSCO_CITY_gepRaqP",
-    "subdivision": "ADSCO_SUBDIVISION_SjKtkVfK",
+    "city": "CITY_gepRaqP",
+    "subdivision": "SUBDIVISION_SjKtkVfK",
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "AD",
-        "countryName": "ADSCO_CNTRY_NAME"
+        "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }

@@ -113,6 +113,9 @@ public class ValidationError<T> {
 	private Exception exception;
 
 	@JsonIgnore
+	private long cargoLineNumber;
+	
+	@JsonIgnore
 	private ValidationRule rule;
 
 	@JsonIgnore
@@ -248,7 +251,9 @@ public class ValidationError<T> {
 								"transportsequenceNo",
 								transportsequenceNo,
 								"transportstage",
-								transportstage),
+								transportstage,
+								"cargoLineNumber",
+								cargoLineNumber),
 						context.getLocale());
 	}
 

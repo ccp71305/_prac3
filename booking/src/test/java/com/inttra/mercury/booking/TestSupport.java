@@ -72,6 +72,10 @@ public final class TestSupport {
     public static final int genRandomInt(int min, int max) {
     	return random.nextInt((max - min) + 1) + min;
     }
+    
+    public static final double genRandomDouble() {
+    	return random.nextDouble();
+    }
 
     public static final InputStream getResource(String resource) {
         return TestSupport.class.getClassLoader().getResourceAsStream(resource);

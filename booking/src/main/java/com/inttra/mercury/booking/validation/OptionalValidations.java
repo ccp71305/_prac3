@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -7,6 +8,12 @@ import java.util.stream.Collectors;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -16,10 +23,13 @@ public class OptionalValidations {
 	
 	static final String ERROR_201202 = "201202";
 	
+	static final String ERROR_201229 = "201229";
+	
 	private static final MessageSupport messages = new MessageSupport("OptionalValidations");
 
+	@SuppressWarnings("unchecked")
 	@ValidationRuleInfo(ruleName = "contractOrTariffNumberRequired")
-	public List<ValidationError> contractOrTariffNumberRequired(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> contractOrTariffNumberRequired(Contract contract, ValidationContext context) {
 
 		// XXX once activation is implemented, ensure this rule is only activated for 
 		// requests or amendments to avoid this test
@@ -43,4 +53,69 @@ public class OptionalValidations {
 		return Collections.emptyList();
 
 	}
+	
+	@SuppressWarnings("unchecked")
+	@ValidationRuleInfo(ruleName = "cargoWeightRequired")
+	public List<ValidationError<BookingRequestContract>> cargoWeightRequired(Contract contract, ValidationContext context) {
+
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+
+		if (contract instanceof BookingRequestContract) {
+			
+			BookingRequestContract request = (BookingRequestContract)contract;
+			
+			List<CargoLine> cargoLines = request.getCargoLines();
+			if (cargoLines != null) {
+				for (CargoLine cargoLine : cargoLines) {
+					if (!check(cargoLine)) {
+						errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(cargoLine.getLineNumber()).build());
+					}
+				}
+			}
+			
+		}
+		
+		return errors;
+
+	}
+	
+	boolean check(CargoLine cargoLine) {
+		return check(cargoLine.getOuterPackage()); // XXX inner package and inner-inner package are not implemented yet
+	}
+	
+	static boolean check(OuterPackage outerPackage) {
+		
+		Optional<PackageDetails> packageDetails = Optional.ofNullable(outerPackage)
+				.map(OuterPackage::getPackageDetails);
+		
+		return check(packageDetails.map(PackageDetails::getGoodsGrossWeight)) && 
+				check(packageDetails.map(PackageDetails::getSplitGoodsDetailsList).orElse(Collections.emptyList()));
+	}
+	
+	static boolean check(List<SplitGoodsDetails> splitGoodsDetailsList) {
+		if (splitGoodsDetailsList != null && !splitGoodsDetailsList.isEmpty()) {
+			return Optional.of(splitGoodsDetailsList)
+					.flatMap(x -> x.stream()
+							.map(y -> check(y))
+							.filter(z -> z)
+							.findFirst())
+					.orElse(false);
+		}
+		else {
+			return true;
+		}
+	}
+	
+	static boolean check(SplitGoodsDetails splitGoodsDetails) {
+		return check(Optional.ofNullable(splitGoodsDetails).map(SplitGoodsDetails::getGrossWeight));
+	}
+	
+	static boolean check(Equipment equipment) {
+		return check(Optional.ofNullable(equipment).map(Equipment::getNetWeight));
+	}
+	
+	static boolean check(Optional<Weight> weight) {
+		return weight != null && weight.map(x -> x.getWeightValue() != null).orElse(false);
+	}
+
 }
