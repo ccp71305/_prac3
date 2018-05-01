@@ -164,8 +164,8 @@ public class EmailVariablesConverter {
             subjectDetails.add("NP=" + notifyParty.getPartyName());
         }
 
-        // TODO : maximum 256 chars for subject
-        vars.put("Subject", subjectDetails.stream().collect(Collectors.joining(", ")));
+        String subject = subjectDetails.stream().collect(Collectors.joining(", "));
+        vars.put("Subject", StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH));
     }
 
     public String generateProcessedTime() {
