@@ -27,6 +27,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.annotation.security.RolesAllowed;
@@ -310,11 +311,34 @@ public class BookingResource {
         }
         if (participant.getAddress() != null && participant.getAddress().get(0) != null) {
             com.inttra.mercury.booking.networkservices.participant.model.Address participantAddress = participant.getAddress().get(0);
+            String street1 = null;
+            String street2 = null;
+            String street3 = null;
+
+            if (StringUtils.isNotBlank(participantAddress.getStreet1())) {
+                street1 = participantAddress.getStreet1();
+                if(street1.length() > 35) {
+                    street1 = street1.substring(0,35);
+                }
+            }
+            if (StringUtils.isNotBlank(participantAddress.getStreet2())) {
+                street2 = participantAddress.getStreet2();
+                if(street2.length() > 35) {
+                    street2 = street2.substring(0,35);
+                }
+            }
+            if (StringUtils.isNotBlank(participantAddress.getStreet3())) {
+                street3 = participantAddress.getStreet3();
+                if(street3.length() > 35) {
+                    street3 = street3.substring(0,35);
+                }
+            }
+
             Address address =
                     Address.builder()
-                            .unstructuredAddress01(participantAddress.getStreet1().substring(0,35))
-                            .unstructuredAddress02(participantAddress.getStreet2().substring(0,35))
-                            .unstructuredAddress03(participantAddress.getStreet3().substring(0,35))
+                            .unstructuredAddress01(street1)
+                            .unstructuredAddress02(street2)
+                            .unstructuredAddress03(street3)
                             .city(participantAddress.getCity())
                             .postalCode(participantAddress.getPostalCode())
                             .state(participantAddress.getSubdivision())
