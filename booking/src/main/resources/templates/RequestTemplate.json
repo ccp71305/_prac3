@@ -2,7 +2,7 @@
   "Source": "{{ sourceEmail }}",
   "Template": {
     "TemplateName": "RequestTemplate",
-    "SubjectPart": "IR={{Contract.inttraReference}}, REV=1, CARR=XXXXXX, {{#if BN }}{{BN}}, {{/if}}{{#if BM}}BM={{ BM }}, {{/if}}BPC=XXXXXX, PLR={{ PlaceOfReceipt.identifierValue }}, {{#if PlaceOfLoad }}POL={{PlaceOfLoad.identifierValue}}, {{/if}}{{#if PlaceOfDischarge }}POD={{PlaceOfDischarge.identifierValue}}, {{/if}}PLD={{ PlaceOfDelivery.identifierValue }}, {{#if BookingOffice }}BO={{ BookingOffice.partyScac }}, {{/if }}{{#if MainCarriage.vesselName}}VES={{ MainCarriage.vesselName }}, {{/if }}{{#if MainCarriage.conveyanceNumber}}VOY={{MainCarriage.conveyanceNumber}}, {{/if }}{{#if MT }}MT={{ MT }}, {{/if }}{{#if SN }}SN={{ SN }}, {{/if }}{{#if FN }}FN={{ FN }}, {{/if }}{{#if SH }}SH={{ SH }}, {{/if }}{{#if CN }}CN={{ CN }}, {{/if }}{{#if BP }}BP={{ BP }}, {{/if }}{{#if FW }}FW={{ FW }}, {{/if }}{{#if NP }}NP={{ NP }}, {{/if }}",
+    "SubjectPart": "{{{ Subject }}}",
     "HtmlPart": null,
     "TextPart": "{{> templates/RequestTemplate/TextPart}}"
   }
