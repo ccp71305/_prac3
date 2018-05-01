@@ -46,6 +46,7 @@ public class Location {
 
     private LocationIdentifierType identifierType;
 
+    @Size(max = 25, message = ERROR_999990)
     private String identifierValue;
 
     @Size(max = 256, message = ERROR_999990)

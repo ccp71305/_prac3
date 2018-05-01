@@ -14,6 +14,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
+import javax.validation.constraints.Size;
 import java.util.Arrays;
 
 @Data
@@ -36,19 +37,23 @@ import java.util.Arrays;
         "endLocation"
 })
 public class Leg implements TransportLeg {
+    public static final String ERROR_999990 = "999990";
 
     private String sequenceNumber;
 
     private TransportStageType stage;
 
+    @Size(max = 17, message = ERROR_999990)
     private String carrierScac;
 
     private TransportModeType mode;
 
     private TransportMeansType means;
 
+    @Size(max = 9, message = ERROR_999990)
     private String vesselName;
 
+    @Size(max = 9, message = ERROR_999990)
     private String lloydsCode;
 
     @Valid
@@ -56,6 +61,7 @@ public class Leg implements TransportLeg {
 
     private String serviceName;
 
+    @Size(max = 17, message = ERROR_999990)
     private String conveyanceNumber;
 
     private String SequenceNumber;
