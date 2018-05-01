@@ -2,7 +2,7 @@
   "Source": "{{ sourceEmail }}",
   "Template": {
     "TemplateName": "RequestTemplate",
-    "SubjectPart": "IR={{Contract.inttraReference}}, REV=1, CARR=, BN=, BM=54673657, BPC=CU20A, PLR=USEWR, POL=USEWR, POD=SHANGHAI, PLD=NLRTM, BO=NLRTM, VES=Vess, VOY=voy1, MT=PP, SN=3849494595, FN=2929209202, SH=SHIPPER NAME 1, CN=Test Consignee, BP=TESTqaSHIPPER EDI, FW=Forwarder One, NP=Notify INC.",
+    "SubjectPart": "IR={{Contract.inttraReference}}, REV=1, CARR=XXXXXX, {{#if BN }}{{BN}}, {{/if}}{{#if BM}}BM={{ BM }}, {{/if}}BPC=XXXXXX, PLR={{ PlaceOfReceipt.identifierValue }}, {{#if PlaceOfLoad }}POL={{PlaceOfLoad.identifierValue}}, {{/if}}{{#if PlaceOfDischarge }}POD={{PlaceOfDischarge.identifierValue}}, {{/if}}PLD={{ PlaceOfDelivery.identifierValue }}, {{#if BookingOffice }}BO={{ BookingOffice.partyScac }}, {{/if }}{{#if MainCarriage.vesselName}}VES={{ MainCarriage.vesselName }}, {{/if }}{{#if MainCarriage.conveyanceNumber}}VOY={{MainCarriage.conveyanceNumber}}, {{/if }}{{#if MT }}MT={{ MT }}, {{/if }}{{#if SN }}SN={{ SN }}, {{/if }}{{#if FN }}FN={{ FN }}, {{/if }}{{#if SH }}SH={{ SH }}, {{/if }}{{#if CN }}CN={{ CN }}, {{/if }}{{#if BP }}BP={{ BP }}, {{/if }}{{#if FW }}FW={{ FW }}, {{/if }}{{#if NP }}NP={{ NP }}, {{/if }}",
     "HtmlPart": null,
     "TextPart": "{{> templates/RequestTemplate/TextPart}}"
   }
