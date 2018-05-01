@@ -108,13 +108,7 @@ public class BookingApplication {
                 new BookingExceptionMapper<BookingValidationException>() {
                     @Override
                     public Response toResponse(BookingValidationException e) {
-                        List<String> errors = Collections.singletonList(e.getMessage());
-                        if (e.getErrors() != null) {
-                            errors = e.getErrors().stream().map(x -> x.getMessage()).collect(Collectors.toList());
-                        }
-
-                        return Response.status(Response.Status.BAD_REQUEST)
-                                .type(MediaType.APPLICATION_JSON_TYPE).entity(errors).build();
+                        return genericToResponse(e, Response.Status.BAD_REQUEST);
                     }
                 });
         return exceptionMappers;
