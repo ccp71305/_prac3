@@ -82,7 +82,7 @@ Tariff Number:  FreightTariffNumber_12345_req
 
 --------------------------------------------------
 CONTRACT PARTY REFERENCE NUMBER(S)
-ContractPartyReferenceNumber_12345_req
+ReferenceNumber_12345_req
 
 BILL OF LADING NUMBER(S)
 BillOfLadingNumber_12345_req
@@ -91,7 +91,7 @@ CONSIGNEE'S REFERENCE NUMBER(S)
 ConsigneeReferenceNumber_12345_req
 
 FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-FreightForwarderRefNumber_12345_req
+Number_12345_req
 
 SHIPPER'S REFERENCE NUMBER(S)
 ShipperReferenceNumber_12345_req
