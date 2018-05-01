@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -43,6 +44,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Path("/")
@@ -302,7 +304,9 @@ public class BookingResource {
 
         party.setPartyINTTRACompanyId(principal.getCompanyId().toString());
         if (participant.getContact() != null) {
-            party.setContacts(Collections.singletonList(participant.getContact()));
+            List<Contact> allContacts = party.getContacts();
+            allContacts.addAll(Collections.singletonList(participant.getContact()));
+            party.setContacts(allContacts);
         }
         if (participant.getAddress() != null && participant.getAddress().get(0) != null) {
             com.inttra.mercury.booking.networkservices.participant.model.Address participantAddress = participant.getAddress().get(0);
