@@ -316,17 +316,20 @@ public class BookingResource {
             String street3 = null;
 
             if (StringUtils.isNotBlank(participantAddress.getStreet1())) {
-                if(participantAddress.getStreet1().length() > 35) {
+                street1 = participantAddress.getStreet1();
+                if(street1.length() > 35) {
                     street1 = street1.substring(0,35);
                 }
             }
             if (StringUtils.isNotBlank(participantAddress.getStreet2())) {
-                if(participantAddress.getStreet2().length() > 35) {
+                street2 = participantAddress.getStreet2();
+                if(street2.length() > 35) {
                     street2 = street2.substring(0,35);
                 }
             }
             if (StringUtils.isNotBlank(participantAddress.getStreet3())) {
-                if(participantAddress.getStreet3().length() > 35) {
+                street3 = participantAddress.getStreet3();
+                if(street3.length() > 35) {
                     street3 = street3.substring(0,35);
                 }
             }
