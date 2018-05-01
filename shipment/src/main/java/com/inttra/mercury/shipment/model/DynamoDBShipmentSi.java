@@ -5,7 +5,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import static com.inttra.mercury.dynamo.respository.id.DynamoDBId.KEY_SPLITTER;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import java.util.List;
 import static java.util.stream.Collectors.joining;
@@ -14,7 +13,7 @@ import javax.validation.constraints.NotNull;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
-@DynamoDBTable(tableName = "booking")
+@DynamoDBTable(tableName = "si")
 public class DynamoDBShipmentSi implements DynamoHashKey<String> {
 
     public static final String INTTRA_COMPANY_ID_BL_INDEX_NAME = "inttraCompanyIdBillOfLadingIndex";

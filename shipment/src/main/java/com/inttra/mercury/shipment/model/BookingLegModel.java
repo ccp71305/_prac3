@@ -30,8 +30,8 @@ public class BookingLegModel {
     @DynamoDBAttribute(attributeName = "stageType")
     private String stageType;
 
-    @DynamoDBAttribute(attributeName = "transportType")
-    private String transportType;
+    @DynamoDBAttribute(attributeName = "transportName")
+    private String transportName;
 
     @DynamoDBAttribute(attributeName = "departure")
     private BookingLocationModel departure;
@@ -87,12 +87,12 @@ public class BookingLegModel {
         this.stageType = stageType;
     }
 
-    public String getTransportType() {
-        return transportType;
+    public String getTransportName() {
+        return transportName;
     }
 
-    public void setTransportType(String transportType) {
-        this.transportType = transportType;
+    public void setTransportName(String transportName) {
+        this.transportName = transportName;
     }
 
     public BookingLocationModel getDeparture() {

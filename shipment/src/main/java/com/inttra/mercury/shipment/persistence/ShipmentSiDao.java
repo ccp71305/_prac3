@@ -6,7 +6,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
-import com.inttra.mercury.shipment.model.DynamoDBShipmentBooking;
 import static com.inttra.mercury.shipment.model.DynamoDBShipmentBooking.INTTRA_COMPANY_ID_BL_INDEX_NAME;
 import com.inttra.mercury.shipment.model.DynamoDBShipmentSi;
 import java.util.Collections;
@@ -21,7 +20,7 @@ public class ShipmentSiDao extends DynamoDBCrudRepository<DynamoDBShipmentSi, Dy
                 dynamoDBMapperConfig,
                 DynamoRepositoryConfig
                         .builder()
-                        .domainType(DynamoDBShipmentBooking.class)
+                        .domainType(DynamoDBShipmentSi.class)
                         .build()
         );
     }

@@ -27,7 +27,7 @@ public class RequestExceptionMapper implements ExceptionMapper<ShipmentRequestEx
         String requestId = ExceptionMapperHelper.extractRequestId(httpServletRequest);
         Locale locale = ExceptionMapperHelper.extractRequestLocale(httpServletRequest);
         return Response.status(Response.Status.BAD_REQUEST).entity(
-                new ExceptionResponse(requestId, 0, Sets.newHashSet(exception.getLocalizedMessage(
+                new ExceptionResponse(requestId, exception.getErrorCode(), Sets.newHashSet(exception.getLocalizedMessage(
                         locale)))).build();
     }
 }
