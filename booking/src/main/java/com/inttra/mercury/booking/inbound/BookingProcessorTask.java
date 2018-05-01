@@ -92,9 +92,8 @@ public class BookingProcessorTask {
                                 applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM);
                                 applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING);
                             } else {
-                                DeclineMessage carrierDecline = convertToDeclineMessage(responseString);
-                                if (carrierRequest != null) {
-                                    applyService(carrierDecline, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE);
+                               if (carrierRequest != null) {
+                                    applyService(convertToDeclineMessage(responseString), PartyRole.Carrier, bookingService::decline, BookingState.DECLINE);
                                 } else {
                                     log.error(("Unrecognized message: " + responseString));
                                     //TODO auditing and internal error processing.
