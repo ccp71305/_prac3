@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.*;
@@ -25,6 +26,7 @@ import java.util.List;
 @DynamoDBDocument
 @Data
 @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class DeclineMessage implements Contract {
 
     @DynamoDBTypeConvertedEnum
@@ -58,7 +60,7 @@ public class DeclineMessage implements Contract {
     @JsonProperty
     private Contact transactionContact;
 
-    @JsonProperty
+    @JsonProperty("generalComments")
     @Valid
     private List<String> carrierComments = new ArrayList<>();
 

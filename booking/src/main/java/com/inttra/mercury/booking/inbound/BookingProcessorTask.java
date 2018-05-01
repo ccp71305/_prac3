@@ -1,8 +1,6 @@
 package com.inttra.mercury.booking.inbound;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
@@ -26,7 +24,6 @@ import com.inttra.mercury.booking.util.Json;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import java.io.UncheckedIOException;
 import java.util.List;
 
 /**
@@ -92,8 +89,9 @@ public class BookingProcessorTask {
                                 applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM);
                                 applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING);
                             } else {
+                                DeclineMessage declineMessage = convertFromJson(responseString, DeclineMessage.class);
                                if (carrierRequest != null) {
-                                    applyService(convertToDeclineMessage(responseString), PartyRole.Carrier, bookingService::decline, BookingState.DECLINE);
+                                    applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE);
                                 } else {
                                     log.error(("Unrecognized message: " + responseString));
                                     //TODO auditing and internal error processing.
@@ -130,7 +128,7 @@ public class BookingProcessorTask {
         }
     }
 
-    protected <T> T convertFromJson(String json, Class<T> type) {
+    protected static  <T> T convertFromJson(String json, Class<T> type) {
     	return Json.fromJsonString(json, type);
     }
 
@@ -138,22 +136,4 @@ public class BookingProcessorTask {
     public interface BookingServiceFunction<T extends Contract> {
         BookingResult accept(InttraPrincipal t, T u, Channel v) throws Exception;
     }
-
-    private DeclineMessage convertToDeclineMessage(String responseString) {
-        ConfirmPendingMessage confirmPendingMessage = convertFromJson(responseString, ConfirmPendingMessage.class);
-        DeclineMessage declineMessage = new DeclineMessage();
-
-        declineMessage.setBookingState(confirmPendingMessage.getBookingState());
-        declineMessage.setSenderID(confirmPendingMessage.getSenderID());
-        declineMessage.setPayloadID(confirmPendingMessage.getPayloadID());
-        declineMessage.setMessageDate(confirmPendingMessage.getMessageDate());
-        declineMessage.setCreationDate(confirmPendingMessage.getCreationDate());
-        declineMessage.setInttraReference(confirmPendingMessage.getInttraReference());
-        declineMessage.setTransactionContact(confirmPendingMessage.getTransactionContact());
-        declineMessage.setCarrierReferenceNumber(confirmPendingMessage.getCarrierReferenceNumber());
-        declineMessage.setCarrierComments(confirmPendingMessage.getGeneralComments());
-        declineMessage.setParties(confirmPendingMessage.getParties());
-        return declineMessage;
-    }
-
 }
