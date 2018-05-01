@@ -311,11 +311,31 @@ public class BookingResource {
         }
         if (participant.getAddress() != null && participant.getAddress().get(0) != null) {
             com.inttra.mercury.booking.networkservices.participant.model.Address participantAddress = participant.getAddress().get(0);
+            String street1 = null;
+            String street2 = null;
+            String street3 = null;
+
+            if (StringUtils.isNotBlank(participantAddress.getStreet1())) {
+                if(participantAddress.getStreet1().length() > 35) {
+                    street1 = street1.substring(0,35);
+                }
+            }
+            if (StringUtils.isNotBlank(participantAddress.getStreet2())) {
+                if(participantAddress.getStreet2().length() > 35) {
+                    street2 = street2.substring(0,35);
+                }
+            }
+            if (StringUtils.isNotBlank(participantAddress.getStreet3())) {
+                if(participantAddress.getStreet3().length() > 35) {
+                    street3 = street3.substring(0,35);
+                }
+            }
+
             Address address =
                     Address.builder()
-                            .unstructuredAddress01(StringUtils.isBlank(participantAddress.getStreet1()) ? null : participantAddress.getStreet1().substring(0,35))
-                            .unstructuredAddress02(StringUtils.isBlank(participantAddress.getStreet2()) ? null : participantAddress.getStreet2().substring(0,35))
-                            .unstructuredAddress03(StringUtils.isBlank(participantAddress.getStreet3()) ? null : participantAddress.getStreet3().substring(0,35))
+                            .unstructuredAddress01(street1)
+                            .unstructuredAddress02(street2)
+                            .unstructuredAddress03(street3)
                             .city(participantAddress.getCity())
                             .postalCode(participantAddress.getPostalCode())
                             .state(participantAddress.getSubdivision())
