@@ -27,6 +27,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.annotation.security.RolesAllowed;
@@ -312,9 +313,9 @@ public class BookingResource {
             com.inttra.mercury.booking.networkservices.participant.model.Address participantAddress = participant.getAddress().get(0);
             Address address =
                     Address.builder()
-                            .unstructuredAddress01(participantAddress.getStreet1().substring(0,35))
-                            .unstructuredAddress02(participantAddress.getStreet2().substring(0,35))
-                            .unstructuredAddress03(participantAddress.getStreet3().substring(0,35))
+                            .unstructuredAddress01(StringUtils.isBlank(participantAddress.getStreet1()) ? null : participantAddress.getStreet1().substring(0,35))
+                            .unstructuredAddress02(StringUtils.isBlank(participantAddress.getStreet2()) ? null : participantAddress.getStreet2().substring(0,35))
+                            .unstructuredAddress03(StringUtils.isBlank(participantAddress.getStreet3()) ? null : participantAddress.getStreet3().substring(0,35))
                             .city(participantAddress.getCity())
                             .postalCode(participantAddress.getPostalCode())
                             .state(participantAddress.getSubdivision())
