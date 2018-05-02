@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.elasticsearch;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -713,6 +714,15 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters3, new Long(45));
 
+		// expect 0 records 
+		
+		SearchFilters searchFilters4 = SearchFilters.builder()
+				.state(Arrays.stream(BookingState.values()).map(x -> x.toString()).collect(Collectors.toList()))
+				.stateMode(FilterMode.NOT_IN)
+				.build();
+
+		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters4, new Long(0));
+
 	}
 	
 	@Test(groups = { "integration" })
@@ -760,6 +770,16 @@ public class SearcherTest extends AbstractIntegrationTest {
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters3, new Long(42));
+		
+		// expect 0 records
+		
+		SearchFilters searchFilters4 = SearchFilters.builder()
+				.carrierId(spec.getCarrierIds())
+				.carrierIdMode(FilterMode.NOT_IN)
+				.build();
+		
+		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters4, new Long(0));
+		
 
 	}
 	
