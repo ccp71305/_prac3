@@ -1,21 +1,17 @@
 package com.inttra.mercury.txtracking.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+
+import javax.ws.rs.core.MultivaluedMap;
 
 
 @Data
 @Builder
+@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetWorkflowsRequest {
-    private String fromDateTime;
-    private String toDateTime;
-    private String status;
-    private String format;
-    private String context;
-    private String carrierScac;
-    private String bookingNumber;
-    private String blNumber;
-    private String rootWorkflowId;
+    private MultivaluedMap<String, String> queryParams;
 }
