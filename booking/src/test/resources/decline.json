@@ -1,5 +1,5 @@
 {
-  "bookingState": "BookingDecline",
+  "bookingState": "DECLINE",
   "senderID": "SENDERID_QzDswVXl",
   "payloadID": "PAYLOADID_IJ8U7J1q",
   "messageDate": {
@@ -57,10 +57,5 @@
     "faxes": ["_lfaZKHA9", "_Woh3bbM5H"],
     "emails": ["_gj0QyGQ59", "_akFW2ZyxF"]
   },
-  "carrierComments": ["_Hac1T", "_Og6ngzAbv"],
-  "splitIndicator":"true",
-  "splitParentInttraReference":"_yud9MJP",
-  "splitReason":"_yud9MJP",
-  "splitDescription":"_yud9MJP",
-  "splitSpecifics":"_yud9MJP"
+  "carrierComments": ["_Hac1T", "_Og6ngzAbv"]
 }

@@ -2,7 +2,7 @@
   "Source": "{{ sourceEmail }}",
   "Template": {
     "TemplateName": "RequestTemplate",
-    "SubjectPart": "Subject part (TO BE IMPLEMENT)",
+    "SubjectPart": "{{{ Subject }}}",
     "HtmlPart": null,
     "TextPart": "{{> templates/RequestTemplate/TextPart}}"
   }
