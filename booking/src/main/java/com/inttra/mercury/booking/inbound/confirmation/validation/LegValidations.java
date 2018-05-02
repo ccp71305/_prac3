@@ -67,31 +67,31 @@ public class LegValidations {
         Arrays.asList(transportLeg.getStartLocation(), transportLeg.getEndLocation()).stream()
             .filter(Objects::nonNull).collect(Collectors.toList())
             .forEach(location -> {
-                validationErrorList.addAll(checkForEstimatedArrivalDate(location, transportLeg.getSequenceNumber(), transportLeg.getStage() ));
-                validationErrorList.addAll(checkForEstimatedDepartureDate(location, transportLeg.getSequenceNumber(), transportLeg.getStage() ));
-                validationErrorList.addAll(checkForClosingDate(location, transportLeg.getSequenceNumber(), transportLeg.getStage() ));
+                validationErrorList.addAll(checkForEstimatedArrivalDate(location, transportLeg.getSequenceNumber(), transportLeg.getStage()));
+                validationErrorList.addAll(checkForEstimatedDepartureDate(location, transportLeg.getSequenceNumber(), transportLeg.getStage()));
+                validationErrorList.addAll(checkForClosingDate(location, transportLeg.getSequenceNumber(), transportLeg.getStage()));
             });
         return validationErrorList;
     }
 
-    private List<ValidationError> checkForEstimatedArrivalDate(Location location, String transportSequenceNumber, TransportStageType transportStageType) {
+    private List<ValidationError> checkForEstimatedArrivalDate(Location location, String transportSequenceNumber,
+                                                               TransportStageType transportStageType) {
         List<ValidationError> validationErrorList = new ArrayList<>();
         Optional<LocationDate> locationDate = getLocationDateForType(location, LocationDateType.EstimatedArrivalDate);
         if(locationDate.isPresent()){
             if (!LocationType.PlaceOfDischarge.equals(location.getLocationType())) {
-                validationErrorList.add(
-                    ValidationError.builder(messages, ERROR_215327)
+                validationErrorList.add(ValidationError.builder(messages, ERROR_215327)
                         .datevalue(locationDate.get().formatDate(ERROR_DATE_FORMAT))
-                        .transportstage(transportStageType.toString())
-                        .build());
+                        .transportstage(transportStageType.toString()).build());
             }
-            validationErrorList.addAll(checkForDateFormat(locationDate.get(), location.getLocationType(), transportSequenceNumber,transportStageType));
+            validationErrorList.addAll(checkForDateFormat(locationDate.get(),
+                location.getLocationType(), transportSequenceNumber,transportStageType));
         }
-
         return validationErrorList;
     }
 
-    private List<ValidationError> checkForEstimatedDepartureDate(Location location, String transportSequenceNumber, TransportStageType transportStageType) {
+    private List<ValidationError> checkForEstimatedDepartureDate(Location location, String transportSequenceNumber,
+                                                                 TransportStageType transportStageType) {
         List<ValidationError> validationErrorList = new ArrayList<>();
         Optional<LocationDate> locationDate = getLocationDateForType(location, LocationDateType.EstimatedDepartureDate);
         if(locationDate.isPresent()){
@@ -106,7 +106,8 @@ public class LegValidations {
         return validationErrorList;
     }
 
-    private List<ValidationError> checkForClosingDate(Location location, String transportSequenceNumber, TransportStageType transportStageType) {
+    private List<ValidationError> checkForClosingDate(Location location, String transportSequenceNumber,
+                                                      TransportStageType transportStageType) {
         List<ValidationError> validationErrorList = new ArrayList<>();
         Optional<LocationDate> locationDate = getLocationDateForType(location, LocationDateType.ClosingDate);
         if(locationDate.isPresent()){

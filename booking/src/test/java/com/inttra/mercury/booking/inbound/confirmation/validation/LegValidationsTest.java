@@ -160,23 +160,23 @@ public class LegValidationsTest {
     @Test
     public void testForDateFormat_Success() throws Exception {
         TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
-            "215051", false, "20180430",DateFormat.CCYYMMDD);
+            "215051", false, "20180430", DateFormat.CCYYMMDD);
 
         TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
-            "215052", false, "201804301402",DateFormat.CCYYMMDDHHMM);
+            "215052", false, "201804301402", DateFormat.CCYYMMDDHHMM);
     }
 
 
     @Test
     public void testForDateFormat_Failure() throws Exception {
         TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
-            "215051", true, "201804301402",DateFormat.CCYYMMDD);
+            "215051", true, "201804301402", DateFormat.CCYYMMDD);
 
         TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
-            "215052", true, "2018043014",DateFormat.CCYYMMDDHHMM);
+            "215052", true, "2018043014", DateFormat.CCYYMMDDHHMM);
 
         TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
-            "215052", true, "20180430140244",DateFormat.CCYYMMDDHHMM);
+            "215052", true, "20180430140244", DateFormat.CCYYMMDDHHMM);
     }
 
     private void TestForDate(LocationDateType locationDateType, LocationType locationType, String errorKey, boolean shouldhaveError) {
@@ -191,7 +191,6 @@ public class LegValidationsTest {
         leg.setStartLocation(location);
         confirmPendingMessage.getTransportLegs().clear();
         confirmPendingMessage.getTransportLegs().add(leg);
-
         List<ValidationError> validationErrorList = legValidations.checkTransportLeg(confirmPendingMessage,context);
         Assert.assertNotNull(validationErrorList);
         boolean condition = validationErrorList.stream().anyMatch(validationError -> validationError.getKey().equals(errorKey));
