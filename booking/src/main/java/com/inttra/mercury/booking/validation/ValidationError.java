@@ -116,6 +116,9 @@ public class ValidationError<T> {
 	private ValidationRule rule;
 
 	@JsonIgnore
+    private String locationname;
+
+	@JsonIgnore
 	@Getter
 	private ConstraintViolation<?> constraintViolation;
 
@@ -248,7 +251,9 @@ public class ValidationError<T> {
 								"transportsequenceNo",
 								transportsequenceNo,
 								"transportstage",
-								transportstage),
+								transportstage,
+						        "locationname",
+						        locationname),
 						context.getLocale());
 	}
 
