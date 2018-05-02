@@ -39,7 +39,7 @@ public class LegValidations {
     static final String ERROR_224092 = "224092";
     static final String ERROR_215051 = "215051";
     static final String ERROR_215052 = "215052";
-    static final String ERROR_DATE_FORMAT = "dd-mmm-yyyy";
+    static final String ERROR_DATE_FORMAT = "dd-MMM-yyyy";
 
     private static final MessageSupport messages = new MessageSupport("LegValidations");
     private static final Logger logger = LoggerFactory.getLogger(LegValidations.class);
@@ -94,24 +94,30 @@ public class LegValidations {
     private List<ValidationError> checkForEstimatedDepartureDate(Location location, String transportSequenceNumber, TransportStageType transportStageType) {
         List<ValidationError> validationErrorList = new ArrayList<>();
         Optional<LocationDate> locationDate = getLocationDateForType(location, LocationDateType.EstimatedDepartureDate);
-        if(locationDate.isPresent() && !LocationType.PlaceOfLoad.equals(location.getLocationType())){
-            validationErrorList.add(ValidationError.builder(messages,ERROR_215328)
-                .datevalue(locationDate.get().formatDate(ERROR_DATE_FORMAT))
-                .transportstage(transportStageType.toString()).build());
+        if(locationDate.isPresent()){
+            if(!LocationType.PlaceOfLoad.equals(location.getLocationType())) {
+                validationErrorList.add(ValidationError.builder(messages,ERROR_215328)
+                    .datevalue(locationDate.get().formatDate(ERROR_DATE_FORMAT))
+                    .transportstage(transportStageType.toString()).build());
+            }
+            validationErrorList.addAll(checkForDateFormat(locationDate.get(), location.getLocationType(),
+                transportSequenceNumber,transportStageType));
         }
-        validationErrorList.addAll(checkForDateFormat(locationDate.get(), location.getLocationType(), transportSequenceNumber,transportStageType));
         return validationErrorList;
     }
 
     private List<ValidationError> checkForClosingDate(Location location, String transportSequenceNumber, TransportStageType transportStageType) {
         List<ValidationError> validationErrorList = new ArrayList<>();
         Optional<LocationDate> locationDate = getLocationDateForType(location, LocationDateType.ClosingDate);
-        if(locationDate.isPresent() && !LocationType.PlaceOfLoad.equals(location.getLocationType())){
-            validationErrorList.add(ValidationError.builder(messages,ERROR_224092)
-                .datevalue(locationDate.get().formatDate(ERROR_DATE_FORMAT))
-                .transportstage(transportStageType.toString()).build());
+        if(locationDate.isPresent()){
+            if(!LocationType.PlaceOfLoad.equals(location.getLocationType())) {
+                validationErrorList.add(ValidationError.builder(messages,ERROR_224092)
+                    .datevalue(locationDate.get().formatDate(ERROR_DATE_FORMAT))
+                    .transportstage(transportStageType.toString()).build());
+            }
+            validationErrorList.addAll(checkForDateFormat(locationDate.get(), location.getLocationType(),
+                transportSequenceNumber,transportStageType));
         }
-        validationErrorList.addAll(checkForDateFormat(locationDate.get(), location.getLocationType(), transportSequenceNumber,transportStageType));
         return validationErrorList;
     }
 
@@ -139,18 +145,21 @@ public class LegValidations {
     private boolean isValidDateValue(LocationDate locationDate) {
         LocalDateTime localDateTime = null;
         try{
-            localDateTime = locationDate.getDateFormat().toLocalDateTime(locationDate.getDateValue());
+            localDateTime = locationDate.toLocalDateTime();
         }
         catch (DateTimeParseException ex){
-            logger.error("DateTimeParseException: {}",ex.getParsedString());
+            logger.error("DateTimeParseException: {}",ex.getLocalizedMessage());
         }
         return localDateTime != null;
     }
 
     private Optional<LocationDate> getLocationDateForType(Location location, LocationDateType locationDateType) {
-        return location.getLocationDates().stream().filter(Objects::nonNull)
-            .filter(locationDate -> locationDateType.equals(locationDate.getType()))
-            .findFirst();
+        if(location != null && location.getLocationDates() != null){
+            return  location.getLocationDates().stream().filter(Objects::nonNull)
+                .filter(locationDate -> locationDateType.equals(locationDate.getType()))
+                .findFirst();
+        }
+        return Optional.empty();
     }
 
     private List<ValidationError> checkTransportLeg(TransportLeg transportLeg, Set<LocationAdditionalInfo> locationAdditionalInfoList) {

@@ -3,14 +3,18 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
+import java.util.Arrays;
 import java.util.List;
 import org.junit.Assert;
 import org.testng.annotations.BeforeMethod;
@@ -112,4 +116,94 @@ public class LegValidationsTest {
         Assert.assertNotNull(errorList);
         Assert.assertEquals(0, errorList.size());
     }
+
+    @Test
+    public void testForEstimatedArrivalDate_Success() throws  Exception{
+        TestForDate(LocationDateType.EstimatedArrivalDate, LocationType.PlaceOfDischarge,
+            "215327", false);
+    }
+
+    @Test
+    public void testForEstimatedArrivalDate_Failure() throws  Exception{
+        TestForDate(LocationDateType.EstimatedArrivalDate, LocationType.PlaceOfDelivery,
+            "215327", true);
+    }
+
+    @Test
+    public void testForEstimatedDepartureDate_Success() throws  Exception{
+        TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
+            "215328", false);
+
+    }
+
+    @Test
+    public void testForEstimatedDepartureDate_Failure() throws  Exception{
+        TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfDelivery,
+            "215328", true);
+
+    }
+
+    @Test
+    public void testForEstimatedClosingDate_Success() throws  Exception{
+        TestForDate(LocationDateType.ClosingDate, LocationType.PlaceOfLoad,
+            "224092", false);
+
+    }
+
+    @Test
+    public void testForEstimatedClosingDate_Failure() throws  Exception{
+        TestForDate(LocationDateType.ClosingDate, LocationType.PlaceOfReceipt,
+            "224092", true);
+
+    }
+
+    @Test
+    public void testForDateFormat_Success() throws Exception {
+        TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
+            "215051", false, "20180430",DateFormat.CCYYMMDD);
+
+        TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
+            "215052", false, "201804301402",DateFormat.CCYYMMDDHHMM);
+    }
+
+
+    @Test
+    public void testForDateFormat_Failure() throws Exception {
+        TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
+            "215051", true, "201804301402",DateFormat.CCYYMMDD);
+
+        TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
+            "215052", true, "2018043014",DateFormat.CCYYMMDDHHMM);
+
+        TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
+            "215052", true, "20180430140244",DateFormat.CCYYMMDDHHMM);
+    }
+
+    private void TestForDate(LocationDateType locationDateType, LocationType locationType, String errorKey, boolean shouldhaveError) {
+        TestForDate(locationDateType, locationType, errorKey, shouldhaveError, "20180430", DateFormat.CCYYMMDD);
+    }
+
+    private void TestForDate(LocationDateType locationDateType, LocationType locationType, String errorKey, boolean shouldhaveError,
+                             String dateValue, DateFormat dateFormat) {
+        LocationDate locationDate = new LocationDate(locationDateType, dateValue, dateFormat);
+        Location location = Location.builder().locationType(locationType)
+            .locationDates(Arrays.asList(locationDate)).build();
+        leg.setStartLocation(location);
+        confirmPendingMessage.getTransportLegs().clear();
+        confirmPendingMessage.getTransportLegs().add(leg);
+
+        List<ValidationError> validationErrorList = legValidations.checkTransportLeg(confirmPendingMessage,context);
+        Assert.assertNotNull(validationErrorList);
+        boolean condition = validationErrorList.stream().anyMatch(validationError -> validationError.getKey().equals(errorKey));
+        if(shouldhaveError) {
+            Assert.assertTrue(condition);
+        }
+        else {
+            Assert.assertFalse(condition);
+        }
+
+
+    }
+
+
 }

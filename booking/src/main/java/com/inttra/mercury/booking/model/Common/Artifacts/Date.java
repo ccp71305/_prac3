@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 
+import java.time.format.DateTimeFormatter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -35,8 +36,8 @@ public class Date {
     	return dateFormat.toLocalDateTime(dateValue);
     }
 
-    public String formatDate(String dateFormat) {
-        return new SimpleDateFormat(dateFormat).format(toLocalDateTime());
+    public String formatDate(String newDateFormat) {
+        return this.toLocalDateTime().format(DateTimeFormatter.ofPattern(newDateFormat));
     }
     
 }
