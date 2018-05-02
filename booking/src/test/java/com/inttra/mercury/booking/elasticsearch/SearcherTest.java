@@ -758,7 +758,15 @@ public class SearcherTest extends AbstractIntegrationTest {
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters0, new Long(records.size()));
-}
+
+		SearchFilters searchFilters1 = SearchFilters.builder()
+				.createdBy(CollectionSupport.list(spec.getCreatedBy().getName()))
+				.createdByMode(FilterMode.NOT_IN)
+				.build();
+		
+		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters1, new Long(0));
+
+	}
 	
 	@Test(groups = { "integration" })
 	public void testSimpleSearchWithCarrierIdFilter() throws Exception {

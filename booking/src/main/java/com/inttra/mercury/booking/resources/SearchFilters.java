@@ -27,4 +27,7 @@ public class SearchFilters {
 	
 	private List<String> createdBy;
 	
+	@Builder.Default 
+	private FilterMode createdByMode = FilterMode.IN;
+	
 }

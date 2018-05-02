@@ -139,14 +139,25 @@ public class Searcher {
 		}
 
 		if (searchFilters.getCreatedBy() != null) {
-			must.add(new CompositeQuery(new Bool(
-					null,
-					searchFilters.getCreatedBy()
+			if (searchFilters.getCreatedByMode() == FilterMode.NOT_IN) {
+				must.add(new CompositeQuery(new Bool(
+						null,
+						null,
+						null,
+						searchFilters.getCreatedBy()
+						.stream()
+						.map(y -> new Term<String>("createdBy", y))
+						.collect(Collectors.toList()))));
+			}
+			else {
+				must.add(new CompositeQuery(new Bool(
+						null,
+						searchFilters.getCreatedBy()
 						.stream()
 						.map(y -> new Term<String>("createdBy", y))
 						.collect(Collectors.toList()),
-					null)));
-
+						null)));
+			}
 		}
 
 		return must;
