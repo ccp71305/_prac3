@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.elasticsearch;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -32,6 +33,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.resources.FilterMode;
 import com.inttra.mercury.booking.resources.SearchFilters;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
@@ -701,7 +703,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters0, new Long(18));
-
+		
 		// expect 0 records for this state (0 valid * 3 carriers * 3 lastModifiedDate)
 
 		SearchFilters searchFilters1 = SearchFilters.builder()
@@ -717,6 +719,24 @@ public class SearcherTest extends AbstractIntegrationTest {
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters2, new Long(9));
+		
+		// expect 54 records for this state (3 carriers * 5 states * 3 lastModifiedDate)
+		
+		SearchFilters searchFilters3 = SearchFilters.builder()
+				.state(CollectionSupport.list(BookingState.CONFIRM.toString(), BookingState.AMEND.toString()))
+				.stateMode(FilterMode.NOT_IN)
+				.build();
+
+		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters3, new Long(45));
+
+		// expect 0 records 
+		
+		SearchFilters searchFilters4 = SearchFilters.builder()
+				.state(Arrays.stream(BookingState.values()).map(x -> x.toString()).collect(Collectors.toList()))
+				.stateMode(FilterMode.NOT_IN)
+				.build();
+
+		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters4, new Long(0));
 
 	}
 	
@@ -776,7 +796,26 @@ public class SearcherTest extends AbstractIntegrationTest {
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters2, new Long(21));
+
+		// expect 42 records for this carrier (2 valid * 7 states * 3 last modifiedDate)
 		
+		SearchFilters searchFilters3 = SearchFilters.builder()
+				.carrierId(CollectionSupport.list(spec.getCarrierIds().get(0)))
+				.carrierIdMode(FilterMode.NOT_IN)
+				.build();
+		
+		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters3, new Long(42));
+		
+		// expect 0 records
+		
+		SearchFilters searchFilters4 = SearchFilters.builder()
+				.carrierId(spec.getCarrierIds())
+				.carrierIdMode(FilterMode.NOT_IN)
+				.build();
+		
+		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters4, new Long(0));
+		
+
 	}
 	
 	@Test(groups = { "integration"})
