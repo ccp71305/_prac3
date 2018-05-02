@@ -5,8 +5,22 @@
       "must": [
         {
           "match": {
-            "format.keyword": {
-              "query": "format",
+            "integrationProfileName.keyword": {
+              "query": "aaa",
+              "operator": "OR",
+              "prefix_length": 0,
+              "max_expansions": 50,
+              "fuzzy_transpositions": true,
+              "lenient": false,
+              "zero_terms_query": "NONE",
+              "boost": 1.0
+            }
+          }
+        },
+        {
+          "match": {
+            "ediId.keyword": {
+              "query": "bbb",
               "operator": "OR",
               "prefix_length": 0,
               "max_expansions": 50,
@@ -24,16 +38,12 @@
     }
   },
   "_source": {
-    "includes": [
-      "rootWorkflowId",
-      "parentWorkflowId",
-      "workflowId",
-      "direction",
-      "startTimestamp",
-      "format",
-      "context"
-    ],
-    "excludes": []
+    "includes": [],
+    "excludes": [
+      "es_metadata_id",
+      "dropOffQueue",
+      "nextRetry"
+    ]
   },
   "sort": [
     {

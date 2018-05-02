@@ -1,6 +1,6 @@
 package com.inttra.mercury.txtracking.service;
 
-import com.inttra.mercury.txtracking.model.GetRootWorkflowsRequest;
+import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -12,20 +12,19 @@ import java.nio.file.Paths;
 import java.util.stream.Collectors;
 
 @RunWith(MockitoJUnitRunner.class)
-public class GetRootWorkflowsResolverTest {
+public class GetWorkflowDetailsResolverTest {
 
     @Test
-    public void shouldIncludeInboundFileNameinESRequest() throws Exception {
+    public void shouldIncludeWorkflowInESRequest() throws Exception {
         //given
-        GetRootWorkflowsRequest request = GetRootWorkflowsRequest.builder().inboundFilename("TestFileName")
-                .build();
-        GetRootWorkflowsResolver resolver = new GetRootWorkflowsResolver();
+        GetWorkflowDetailsRequest request = new GetWorkflowDetailsRequest("workflowId");
+        GetWorkflowDetailsResolver resolver = new GetWorkflowDetailsResolver();
 
         //when
-        SearchSourceBuilder searchSourceBuilder = resolver.buildESRequest(request);
+        SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetWorkflowDetails(request);
 
         //then
-        JSONAssert.assertEquals(getFileContents("GetRootWorkflowRequest.json"), searchSourceBuilder.toString(), true);
+        JSONAssert.assertEquals(getFileContents("GetWorkflowDetails.json"), searchSourceBuilder.toString(), true);
     }
 
     private String getFileContents(String fileName) throws Exception {

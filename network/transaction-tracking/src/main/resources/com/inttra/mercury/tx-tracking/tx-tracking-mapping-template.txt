@@ -17,7 +17,7 @@ PUT _template/event_store_template
 			"endTimestamp":{
                "type":"date",
 			   "format":"yyyy-MM-dd HH:mm:ss.SS"
-            },
+            }
          }
       },
       "event":{

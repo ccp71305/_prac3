@@ -7,17 +7,24 @@ import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.skyscreamer.jsonassert.JSONAssert;
 
+import javax.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.MultivaluedMap;
 import java.net.URI;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.stream.Collectors;
 
 @RunWith(MockitoJUnitRunner.class)
 public class GetWorkflowsResolverTest {
 
     @Test
-    public void shouldIncludeFormatInESRequest() throws Exception {
+    public void shouldIncludeSearchParamsInESRequest() throws Exception {
         //given
-        GetWorkflowsRequest request = GetWorkflowsRequest.builder().format("format").build();
+        MultivaluedMap<String, String> queryParams = new MultivaluedHashMap<>();
+        queryParams.put("integrationProfileName", Arrays.asList("aaa"));
+        queryParams.put("ediId", Arrays.asList("bbb"));
+
+        GetWorkflowsRequest request = GetWorkflowsRequest.builder().queryParams(queryParams).build();
         GetWorkflowsResolver resolver = new GetWorkflowsResolver();
 
         //when
@@ -27,18 +34,32 @@ public class GetWorkflowsResolverTest {
         JSONAssert.assertEquals(getFileContents("GetWorkflowsRequest.json"), searchSourceBuilder.toString(), true);
     }
 
+
     @Test
-    public void shouldIncludeRootWorkflowInESRequest() throws Exception {
+    public void shouldIncludeWorkflowIdInESRequest() throws Exception {
         //given
-        GetWorkflowsRequest request = GetWorkflowsRequest.builder().rootWorkflowId("rootWorkflowId")
-                .build();
+        MultivaluedMap<String, String> queryParams = new MultivaluedHashMap<>();
+        queryParams.put("workflowId", Arrays.asList("12345"));
+        GetWorkflowsRequest request = GetWorkflowsRequest.builder().queryParams(queryParams).build();
         GetWorkflowsResolver resolver = new GetWorkflowsResolver();
 
         //when
         SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetWorkflowList(request);
 
         //then
-        JSONAssert.assertEquals(getFileContents("GetChildWorkflowRequest.json"), searchSourceBuilder.toString(), true);
+        JSONAssert.assertEquals(getFileContents("GetWorkflowRequest.json"), searchSourceBuilder.toString(), true);
+    }
+
+    @Test
+    public void shouldIncludeFullTextParams() throws Exception {
+        //given
+        GetWorkflowsResolver resolver = new GetWorkflowsResolver();
+
+        //when
+        SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetWorkflowListFullTextSearch("test");
+
+        //then
+        JSONAssert.assertEquals(getFileContents("GetWorkflowRequestForFullTextSearch.json"), searchSourceBuilder.toString(), true);
     }
 
 
