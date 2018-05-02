@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
@@ -14,12 +15,15 @@ import org.apache.commons.lang3.StringUtils;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.stream.Collectors;
 
 @Singleton
 public class EmailVariablesConverter {
+
+    private static int MAX_SUBJECT_LENGTH = 256;
 
     private EmailSenderConfig emailSenderConfig;
 
@@ -37,6 +41,16 @@ public class EmailVariablesConverter {
         vars.put("ShowCustomerPreference", contract.isPerContainerReleaseFlag()
             || (contract.getComplianceDetails() != null && StringUtils.isNotEmpty(contract.getComplianceDetails().getFilerID()))
         );
+
+        generateEnumTypeVariables(vars);
+        generateSubjectVariables(vars);
+
+        return vars;
+    }
+
+    private void generateEnumTypeVariables(Map<String, Object> vars) {
+        BookingRequestContract contract = (BookingRequestContract) vars.get("Contract");
+
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);
         }
@@ -59,8 +73,110 @@ public class EmailVariablesConverter {
                     return r1;
                 })
             )
-            .forEach((k, v) -> vars.put(k, v));
-        return vars;
+            .forEach(vars::put);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void generateSubjectVariables(Map<String, Object> vars) {
+        BookingRequestContract contract = (BookingRequestContract) vars.get("Contract");
+        List<String> subjectDetails = new ArrayList<>();
+        subjectDetails.add("IR=" + contract.getInttraReference());
+        subjectDetails.add("REV=1");
+        //TODO : Subscriber owned alias if available, else display the Carrier SCAC. If Carrier SCAC is also not available, then display the INTTRA Company ID of the Carrier.
+        TransactionParty carrierParty = (TransactionParty) vars.get("Carrier");
+        if (carrierParty != null && carrierParty.getPartyAlias() != null) {
+            subjectDetails.add("CARR=" + carrierParty.getPartyAlias());
+        }
+        List<BRReference> carrierBookingNumber = (List<BRReference>) vars.get("BookingNumber");
+        if (carrierBookingNumber != null && carrierBookingNumber.size() == 1) {
+            subjectDetails.add("BN=" + carrierBookingNumber.get(0).getReferenceValue());
+        }
+        List<BRReference> billOfLadingNumbers = (List<BRReference>) vars.get("BillOfLadingNumber");
+        if (billOfLadingNumbers != null && billOfLadingNumbers.size() == 1) {
+            subjectDetails.add("BM=" + billOfLadingNumbers.get(0).getReferenceValue());
+        }
+        //TODO : Booker Party Code, display alias owned by the subscriber, if present. if alias is not present then display INTTRA Company ID.
+        TransactionParty bookerParty = (TransactionParty) vars.get("Booker");
+        if (bookerParty != null && bookerParty.getPartyAlias() != null) {
+            subjectDetails.add("BPC=" + bookerParty.getPartyAlias());
+        }
+
+        Location placeOfReceipt = (Location) vars.get("PlaceOfReceipt");
+        if (placeOfReceipt != null) {
+            subjectDetails.add("PLR=" + placeOfReceipt.getIdentifierValue());
+        }
+        // TODO : city name?
+        Location placeOfLoad = (Location) vars.get("PlaceOfLoad");
+        if (placeOfLoad != null) {
+            subjectDetails.add("POL=" + placeOfLoad.getIdentifierValue());
+        }
+        Location placeOfDischarge = (Location) vars.get("PlaceOfDischarge");
+        if (placeOfDischarge != null) {
+            subjectDetails.add("POD=" + placeOfDischarge.getIdentifierValue());
+        }
+        Location placeOfDelivery = (Location) vars.get("PlaceOfDischarge");
+        if (placeOfDelivery != null) {
+            subjectDetails.add("PLD=" + placeOfDelivery.getIdentifierValue());
+        }
+        Object bookingOffice = vars.get("BookingOffice");
+        if (bookingOffice != null) {
+            if (bookingOffice instanceof Location) {
+                subjectDetails.add("BO=" + ((Location)bookingOffice).getIdentifierValue());
+            } else if (bookingOffice instanceof TransactionParty) {
+                subjectDetails.add("BO=" + ((TransactionParty)bookingOffice).getPartyScac());
+            }
+        }
+        Leg mainCarriage = (Leg) vars.get("MainCarriage");
+        if (mainCarriage != null) {
+            subjectDetails.add("VES=" + mainCarriage.getVesselName());
+            subjectDetails.add("VOY=" + mainCarriage.getConveyanceNumber());
+        }
+        if (contract.getMoveType() != null) {
+            if (contract.getMoveType() == MoveType.DoorToDoor) {
+                subjectDetails.add("MT=DD");
+            } else if (contract.getMoveType() == MoveType.DoorToPort) {
+                subjectDetails.add("MT=DP");
+            } else if (contract.getMoveType() == MoveType.PortToDoor) {
+                subjectDetails.add("MT=PD");
+            } else if (contract.getMoveType() == MoveType.PortToPort) {
+                subjectDetails.add("MT=PP");
+            }
+        }
+
+        // show the first shipper reference number
+        List<BRReference> shipperReferenceNumber = (List<BRReference>) vars.get("ShipperReferenceNumber");
+        if (shipperReferenceNumber != null && shipperReferenceNumber.size() > 0) {
+            subjectDetails.add("SN=" + shipperReferenceNumber.get(0).getReferenceValue());
+        }
+        List<BRReference> forwardReferenceNumber = (List<BRReference>) vars.get("FFReferenceNumber");
+        if (forwardReferenceNumber != null && forwardReferenceNumber.size() > 0) {
+            subjectDetails.add("FN=" + forwardReferenceNumber.get(0).getReferenceValue());
+        }
+
+        // TODO : Party Name, if party is coded and company name is not available then resolve registered company name. If company name text is provided, then display company name text provided in the transaction whether party is coded or not.
+        TransactionParty shipperParty = (TransactionParty) vars.get("Shipper");
+        if (shipperParty != null) {
+            subjectDetails.add("SH=" + shipperParty.getPartyName());
+        }
+        TransactionParty consigneeParty = (TransactionParty) vars.get("Consignee");
+        if (consigneeParty != null) {
+            subjectDetails.add("CN=" + consigneeParty.getPartyName());
+        }
+        if (bookerParty != null) {
+            subjectDetails.add("BP=" + bookerParty.getPartyName());
+        }
+        TransactionParty forwarderParty = (TransactionParty) vars.get("Forwarder");
+        if (forwarderParty != null) {
+            subjectDetails.add("FW=" + forwarderParty.getPartyName());
+        }
+
+        TransactionParty notifyParty = (TransactionParty) vars.get("MainNotifyParty");
+        if (notifyParty != null) {
+            subjectDetails.add("NP=" + notifyParty.getPartyName());
+        }
+
+        String subject = subjectDetails.stream().collect(Collectors.joining(", "));
+        vars.put("Subject", StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH));
     }
 
     public String generateProcessedTime() {

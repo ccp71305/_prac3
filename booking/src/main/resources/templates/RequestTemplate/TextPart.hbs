@@ -14,16 +14,16 @@ Customer Shipment ID:  {{Contract.shipmentId}}
 INTTRA Reference Number:  {{Contract.inttraReference}}
 {{~/if ~}}
 {{#if Contract.carrierReferenceNumber}}
-Carrier Booking Number:  BOOKING NUMBER {{Contract.carrierReferenceNumber}}
+Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
 {{~/if ~}}
 {{#if Carrier}}
 Carrier/NVOCC/Booking Agent:  {{Carrier.partyName}} {{Carrier.address.unstructuredAddress01}}
 {{~/if ~}}
 {{#if MainCarriage.vesselName}}
-First Main Carriage (Vessel):  VESSEL NAME {{MainCarriage.vesselName}}
+First Main Carriage (Vessel):   {{MainCarriage.vesselName}}
 {{~/if ~}}
 {{#if MainCarriage.conveyanceNumber}}
-First Main Carriage (Voyage):  VOYAGENUMBER {{MainCarriage.conveyanceNumber}}
+First Main Carriage (Voyage):  {{MainCarriage.conveyanceNumber}}
 {{~/if ~}}
 
 {{~#if BookingOffice }}

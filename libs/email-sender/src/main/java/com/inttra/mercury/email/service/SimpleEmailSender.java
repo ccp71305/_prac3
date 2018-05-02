@@ -30,7 +30,7 @@ public class SimpleEmailSender {
     }
 
     public EmailSendResult sendEmail(EmailContent content) {
-
+        log.info("Subject Line: {}", content.getSubject());
         Body body = new Body();
         if (content.getContentHtml() != null) {
             body.withHtml(new Content().withData(content.getContentHtml()));
