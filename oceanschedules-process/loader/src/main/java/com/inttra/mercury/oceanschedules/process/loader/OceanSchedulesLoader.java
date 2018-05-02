@@ -21,8 +21,8 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 
 /**
- * This application will listen to an SQS listener for inbond messages
- * A message represents a carrier to be processes.
+ * This application will listen to an SQS listener for inbound messages
+ * A message represents a carrier to be processed.
  * When a message is read off of the SQS the following tasks will be performed
  * 1. Process staged port-pairs
  * 2. Save current port pair
@@ -33,27 +33,32 @@ import java.nio.file.Paths;
 @Slf4j
 public class OceanSchedulesLoader {
 
-    private static InttraServer<OceanSchedulesLoaderConfig> newServer() {
-        return InttraServer.<OceanSchedulesLoaderConfig>builder()
-                .moduleGenerator(OceanSchedulesLoaderModule::new)
-                .configurationClass(OceanSchedulesLoaderConfig.class) // App Config
-                .build();
-    }
-
-    private static void startListener(OceanSchedulesLoaderConfig config, Environment env, Injector injector)
-            throws Exception {
-        final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class));
-        env.lifecycle().manage(listenerManager);
-
-        listenerManager.start();
-
+    private static OceanSchedulesLoaderConfig loadConfig(String configPath) throws IOException {
+        log.info("Mapping YAML to Config Object");
+        if (Files.exists(Paths.get(configPath))) {
+            final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
+            return mapper.readValue(new File(configPath), OceanSchedulesLoaderConfig.class);
+        } else {
+            throw new FileNotFoundException("Could not find file :" + configPath);
+        }
     }
 
     public static void main(final String[] args) throws Exception {
-        InttraServer<OceanSchedulesLoaderConfig> server = newServer();
-        server.run(args);
+        if (args == null || args.length != 1 || Strings.isNullOrEmpty(args[0])) {
+            throw new IllegalArgumentException("Must provide at most one configuration file");
+        }
+        OceanSchedulesLoaderConfig osLoaderConfig = loadConfig(args[0]);
+        Listener sqsListener = null;
+        try {
+            final Injector injector = Guice.createInjector(new OceanSchedulesLoaderModule(osLoaderConfig));
+            sqsListener  = injector.getInstance(Listener.class);
+            sqsListener.startup();
+        } finally {
+            if (sqsListener != null ) {
+                sqsListener.shutdown();
+            }
+        }
 
-        startListener(server.getConfiguration(), server.getEnvironment(), server.getInjector());
     }
 
 }

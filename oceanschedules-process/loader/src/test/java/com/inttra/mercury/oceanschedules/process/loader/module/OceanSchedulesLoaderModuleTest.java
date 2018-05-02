@@ -62,7 +62,7 @@ public class OceanSchedulesLoaderModuleTest {
      */
     @Test
     public void newInstance() throws  Exception {
-        OceanSchedulesLoaderModule oceanSchedulesLoaderModule = new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig, environment);
+        OceanSchedulesLoaderModule oceanSchedulesLoaderModule = new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig);
         OceanSchedulesLoaderConfig config = Deencapsulation.getField(oceanSchedulesLoaderModule, "configuration");
         assertEquals(oceanSchedulesLoaderConfig, config);
     }
@@ -80,7 +80,7 @@ public class OceanSchedulesLoaderModuleTest {
             }
         };
 
-        final Injector injector =  Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig, environment));
+        final Injector injector =  Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
         OceanSchedulesLoaderConfig config = injector.getBinding(OceanSchedulesLoaderConfig.class).getProvider().get();
         assertEquals(esNode, config.getEsConfig().getEsNode());
 
@@ -99,7 +99,7 @@ public class OceanSchedulesLoaderModuleTest {
             }
         };
 
-        OceanSchedulesLoaderModule oceanSchedulesLoaderModule = new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig, environment);
+        OceanSchedulesLoaderModule oceanSchedulesLoaderModule = new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig);
 
         SQSListener sqsListener = oceanSchedulesLoaderModule.sqsListener(sqsClient, processorTask);
         String expectedQueueUrl = Deencapsulation.getField(sqsListener, "queueUrl");
