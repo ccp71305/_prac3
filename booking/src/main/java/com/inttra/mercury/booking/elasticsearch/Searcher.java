@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.resources.FilterMode;
 import com.inttra.mercury.booking.resources.SearchFilters;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
@@ -85,23 +86,47 @@ public class Searcher {
 		}
 
 		if (searchFilters.getState() != null) {
-			must.add(new CompositeQuery(new Bool(
-					null,
-					searchFilters.getState()
+			if (searchFilters.getStateMode() == FilterMode.NOT_IN) {
+				must.add(new CompositeQuery(new Bool(
+						null,						
+						null,
+						null,
+						searchFilters.getState()
+						.stream()
+						.map(y -> new Term<String>("state", y))
+						.collect(Collectors.toList()))));
+			}
+			else {
+				must.add(new CompositeQuery(new Bool(
+						null,
+						searchFilters.getState()
 						.stream()
 						.map(y -> new Term<String>("state", y))
 						.collect(Collectors.toList()),
-					null)));
+						null)));
+			}
 		}
 
 		if (searchFilters.getCarrierId() != null) {
-			must.add(new CompositeQuery(new Bool(
-					null,
-					searchFilters.getCarrierId()
+			if (searchFilters.getCarrierIdMode() == FilterMode.NOT_IN) {
+				must.add(new CompositeQuery(new Bool(
+						null,
+						null,
+						null,
+						searchFilters.getCarrierId()
+						.stream()
+						.map(y -> new Term<String>("carrierId", y))
+						.collect(Collectors.toList()))));
+			}
+			else {
+				must.add(new CompositeQuery(new Bool(
+						null,
+						searchFilters.getCarrierId()
 						.stream()
 						.map(y -> new Term<String>("carrierId", y))
 						.collect(Collectors.toList()),
-					null)));
+						null)));
+			}
 
 		}
 
