@@ -30,6 +30,7 @@ import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.util.CollectionSupport;
 
 public class OptionalValidationsTest extends AbstractIntegrationTest {
@@ -237,57 +238,93 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		Assert.assertTrue(errors.get(0).getMessage().contains("12345"));
 	}
 	
+	private void createCargoWeightRequiredRuleIfNecessary() throws Exception {
+
+		User admin = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
+		
+		ConfigurationService configService = getInstance(ConfigurationService.class);
+		
+		Optional<CarrierRule> rule = configService.getCarrierRules("888999")
+				.stream()
+				.filter(x -> x.getRuleName().equals("cargoWeightRequired"))
+				.findFirst();
+
+		if (!rule.isPresent()) {
+			
+			configService.createCarrierRule(admin, 
+					"888999", 
+					"cargoWeightRequired", 
+					CollectionSupport.list(
+							Condition.builder()
+							.target(ConditionTarget.CHANNEL)
+							.operator(ConditionOperator.IN)
+							.value(String.valueOf(Channel.WEB))
+							.build(),
+							Condition.builder()
+							.target(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID)
+							.operator(ConditionOperator.IN)
+							.value("1844")
+							.build()));
+		}
+		
+	}	
+	
+	private void deleteCargoWeightRequiredRuleIfNecessary() throws Exception {
+		
+		User admin = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
+		
+		ConfigurationService configService = getInstance(ConfigurationService.class);
+		
+		Optional<CarrierRule> rule = configService.getCarrierRules("888999")
+				.stream()
+				.filter(x -> x.getRuleName().equals("cargoWeightRequired"))
+				.findFirst();
+
+		if (rule.isPresent()) {
+			configService.deleteCarrierRule(admin, "888999", rule.get().getRuleId());
+		}
+		
+	}
+	
 	@Test(groups = {"integration"})
 	public void testRequestWithCheckWeight() throws Exception {
 		
-		User admin = Mockito.mock(User.class);
-		Mockito.when(admin.getRoles()).thenReturn(CollectionSupport.set("BOOKING_ADMIN"));
-		Mockito.when(admin.getUserId()).thenReturn(1000);
-		
-		ConfigurationService configService = getInstance(ConfigurationService.class);
-		CarrierRule rule = configService.createCarrierRule(admin, 
-				"888999", 
-				"cargoWeightRequired", 
-				CollectionSupport.list(
-						Condition.builder()
-						.target(ConditionTarget.CHANNEL)
-						.operator(ConditionOperator.IN)
-						.value(String.valueOf(Channel.WEB))
-						.build(),
-						Condition.builder()
-						.target(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID)
-						.operator(ConditionOperator.IN)
-						.value("1844")
-						.build()));
-		
-		Assert.assertNotNull(rule);
-		
-        User booker = Mockito.mock(User.class);
-        Mockito.when(booker.getCompanyId()).thenReturn(999999);
+		try {
+			
+			createCargoWeightRequiredRuleIfNecessary();
+			
+			User booker = Mockito.mock(User.class);
+			Mockito.when(booker.getCompanyId()).thenReturn(999999);
 
-        BookingService bookingService = getInstance(BookingService.class);
+			BookingService bookingService = getInstance(BookingService.class);
 
-        // valid request; rule is triggered and passes as each cargo line has a weight
-        BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+			// valid request; rule is triggered and passes as each cargo line has a weight
+			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
-        BookingResult res0 = bookingService.request(booker, req0, Channel.WEB);
-        Assert.assertNotNull(res0);
-        Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
+			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB);
+			Assert.assertNotNull(res0);
+			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
 
-        // invalid request; rule is triggered and fails
-        BookingRequestContract req1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        req1.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().getGoodsGrossWeight().setWeightValue(null));
+			// invalid request; rule is triggered and fails
+			BookingRequestContract req1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+			req1.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().getGoodsGrossWeight().setWeightValue(null));
 
-        BookingResult res1 = bookingService.request(booker, req1, Channel.WEB);
-        
-        Assert.assertNotNull(res1);
-        Assert.assertEquals(res1.getDisposition(), BookingDisposition.REJECTED);
-        List<ValidationError> errors = res1.getErrors();
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 2);
+			try {
+				bookingService.request(booker, req1, Channel.WEB);
+				Assert.fail();
+			}
+			catch (BookingValidationException e) {
+				List<ValidationError> errors = e.getErrors();
+				Assert.assertNotNull(errors);
+				Assert.assertEquals(errors.size(), 2);
+			}
+
+		}
+		finally {
+			
+			deleteCargoWeightRequiredRuleIfNecessary();
+		}
  
-        configService.deleteCarrierRule(admin, "888999", rule.getRuleId());
-
 	}
 	
 }
