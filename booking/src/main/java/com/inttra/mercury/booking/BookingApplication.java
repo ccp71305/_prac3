@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -8,9 +9,13 @@ import java.util.stream.Collectors;
 
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
+import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 
+import com.inttra.mercury.booking.exceptions.CodedException;
+import com.inttra.mercury.booking.resources.BookingResponse;
+import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.slf4j.Logger;
@@ -97,6 +102,13 @@ public class BookingApplication {
                     @Override
                     public Response toResponse(AuthorizationException e) {
                         return genericToResponse(e, javax.ws.rs.core.Response.Status.FORBIDDEN);
+                    }
+                });
+        exceptionMappers.add(
+                new BookingExceptionMapper<BookingValidationException>() {
+                    @Override
+                    public Response toResponse(BookingValidationException e) {
+                        return genericToResponse(e, Response.Status.BAD_REQUEST);
                     }
                 });
         return exceptionMappers;

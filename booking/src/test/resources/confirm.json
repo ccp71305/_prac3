@@ -20,7 +20,7 @@
 	{
 	    "sequenceNumber" : "1",
 	    "stage" : "PreCarriage",
-	    "vesselName" : "TINY TUGBOAT",
+	    "vesselName" : "TUGBOAT",
 	    "startLocation" : {
 		"locationDate" : {
 		    "type": "EstimatedDepartureDate",
@@ -61,7 +61,7 @@
 	{
 	    "sequenceNumber" : "2",
 	    "stage" : "MainCarriage",
-	    "vesselName" : "GROVER CLEVELAND 2",
+	    "vesselName" : "CLEVEL",
 	    "startLocation" : {
 		"locationDate" : {
 		    "type": "EstimatedDepartureDate",
@@ -176,7 +176,7 @@
     "expiryDate": "EXPIRYDATE_MOjBoFxDw"
   }, {
       "referenceType": "VehicleIdentificationNumber",
-      "referenceValue" : "VehicleIdentificationNumber_12345_conf",
+      "referenceValue" : "Number_12345_conf",
     "dateFormat": "CCYYMMDDHHMM",
     "issueDate": "ISSUEDATE_fgD4DR4HY",
     "expiryDate": "EXPIRYDATE_W1WYq"
@@ -190,28 +190,28 @@
   },
  {
     "referenceType": "FreightTariffNumber",
-      "referenceValue" : "FreightTariffNumber_12345_conf",
+      "referenceValue" : "Number_12345_conf",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_rZ9RG0LT",
     "expiryDate": "EXPIRYDATE_n6zxn"
  },
  {
     "referenceType": "PurchaseOrderNumber",
-      "referenceValue" : "PurchaseOrderNumber_12345_conf",
+      "referenceValue" : "Number_12345_conf",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_rZ9RG0LT",
     "expiryDate": "EXPIRYDATE_n6zxn"
  },
  {
     "referenceType": "BillOfLadingNumber",
-      "referenceValue" : "BillOfLadingNumber_12345_conf",
+      "referenceValue" : "LadingNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_rZ9RG0LT",
     "expiryDate": "EXPIRYDATE_n6zxn"
  },
  {
     "referenceType": "FreightForwarderRefNumber",
-      "referenceValue" : "FreightForwarderRefNumber_12345_conf",
+      "referenceValue" : "Number_12345_conf",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_rZ9RG0LT",
     "expiryDate": "EXPIRYDATE_n6zxn"
@@ -226,7 +226,7 @@
 		 
  {
     "referenceType": "ContractPartyReferenceNumber",
-      "referenceValue" : "ContractPartyReferenceNumber_12345_conf",
+      "referenceValue" : "ReferenceNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_rZ9RG0LT",
     "expiryDate": "EXPIRYDATE_n6zxn"

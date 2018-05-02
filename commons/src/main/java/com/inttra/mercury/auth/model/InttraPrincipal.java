@@ -31,4 +31,8 @@ public class InttraPrincipal implements Principal {
     public String getName() {
         return null;
     }
+    
+    public String calcFullName() {
+    	return getName();
+    }
 }

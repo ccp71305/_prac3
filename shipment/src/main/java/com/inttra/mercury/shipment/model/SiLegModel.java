@@ -18,8 +18,8 @@ public class SiLegModel {
     @DynamoDBAttribute(attributeName = "lloydsNumber")
     private String lloydsNumber;
 
-    @DynamoDBAttribute(attributeName = "transportType")
-    private String transportType;
+    @DynamoDBAttribute(attributeName = "transportName")
+    private String transportName;
 
     @DynamoDBAttribute(attributeName = "departure")
     private SiLocationModel departure;
@@ -43,12 +43,12 @@ public class SiLegModel {
         this.lloydsNumber = lloydsNumber;
     }
 
-    public String getTransportType() {
-        return transportType;
+    public String getTransportName() {
+        return transportName;
     }
 
-    public void setTransportType(String transportType) {
-        this.transportType = transportType;
+    public void setTransportName(String transportName) {
+        this.transportName = transportName;
     }
 
     public SiLocationModel getDeparture() {

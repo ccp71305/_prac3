@@ -1,23 +1,8 @@
 package com.inttra.mercury.booking;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
-import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Random;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
+import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
 import com.inttra.mercury.booking.model.Common.Artifacts.HumidityPercentage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
@@ -35,6 +20,23 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.util.JsonSupport;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Random;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public final class TestSupport {
 
@@ -246,6 +248,29 @@ public final class TestSupport {
 
 	public static final List<String> genRandomStrings(String prefix, int num) {
 		return IntStream.range(0, num).mapToObj(x -> genRandomString(prefix)).collect(Collectors.toList());
+	}
+
+	public static final User genRandomUser(int companyId, String... role) {
+		User user = new User();
+		user.setUserId(genRandomInt(1500,30000));
+		user.setCompanyId(companyId);
+		user.setFirstName(genRandomString("FIRST_"));
+		user.setSurName(genRandomString("LAST_"));
+		user.setUserId(genRandomInt(10000,20000));
+		user.setId(String.valueOf(user.getUserId()));
+		user.setLoginName(TestSupport.genRandomString("USER_"));
+		user.setRoles(Arrays.stream(role).collect(Collectors.toSet()));
+		user.setChannel(String.valueOf(Channel.WEB));
+		return user;
+	}
+	
+	public static final Client genRandomClient(int companyId, String... role) {
+		Client client = new Client();
+		client.setClientId(genRandomString("CLIENT_"));
+		client.setClientName(client.getClientId());
+		client.setId(client.getClientId());
+		client.setRoles(Arrays.stream(role).collect(Collectors.toSet()));
+		return client;
 	}
 	
     public static final Geography genRandomGeography(String prefix) {

@@ -1,14 +1,18 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 
+import java.time.format.DateTimeFormatter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import javax.validation.constraints.Size;
 
 @Data
 @NoArgsConstructor
@@ -16,7 +20,9 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 @Builder
 public class Date {
+    public static final String ERROR_999990 = "999990";
 
+    @Size(max = 35, message = ERROR_999990)
     private String dateValue;
 
     private DateFormat dateFormat;
@@ -28,6 +34,10 @@ public class Date {
     
     public LocalDateTime toLocalDateTime() {
     	return dateFormat.toLocalDateTime(dateValue);
+    }
+
+    public String formatDate(String newDateFormat) {
+        return this.toLocalDateTime().format(DateTimeFormatter.ofPattern(newDateFormat));
     }
     
 }

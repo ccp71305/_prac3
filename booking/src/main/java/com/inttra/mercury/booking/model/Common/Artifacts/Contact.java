@@ -15,9 +15,10 @@ import javax.validation.constraints.Size;
 @NoArgsConstructor
 @DynamoDBDocument
 public class Contact {
+    public static final String ERROR_999990 = "999990";
 
     @NotNull
-    @Size(min = 1, max = 35)
+    @Size(max = 35, message = ERROR_999990)
     private String name;
 
     @NotNull

@@ -8,6 +8,9 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
@@ -24,6 +27,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.annotation.security.RolesAllowed;
@@ -41,6 +45,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Path("/")
@@ -300,9 +305,47 @@ public class BookingResource {
 
         party.setPartyINTTRACompanyId(principal.getCompanyId().toString());
         if (participant.getContact() != null) {
-            party.setContacts(Collections.singletonList(participant.getContact()));
+            List<Contact> allContacts = party.getContacts();
+            allContacts.addAll(Collections.singletonList(participant.getContact()));
+            party.setContacts(allContacts);
         }
-        party.setAddress(party.getAddress());
+        if (participant.getAddress() != null && !participant.getAddress().isEmpty()) {
+            com.inttra.mercury.booking.networkservices.participant.model.Address participantAddress = participant.getAddress().get(0);
+            String street1 = null;
+            String street2 = null;
+            String street3 = null;
+
+            if (StringUtils.isNotBlank(participantAddress.getStreet1())) {
+                street1 = participantAddress.getStreet1();
+                if(street1.length() > 35) {
+                    street1 = street1.substring(0,35);
+                }
+            }
+            if (StringUtils.isNotBlank(participantAddress.getStreet2())) {
+                street2 = participantAddress.getStreet2();
+                if(street2.length() > 35) {
+                    street2 = street2.substring(0,35);
+                }
+            }
+            if (StringUtils.isNotBlank(participantAddress.getStreet3())) {
+                street3 = participantAddress.getStreet3();
+                if(street3.length() > 35) {
+                    street3 = street3.substring(0,35);
+                }
+            }
+
+            Address address =
+                    Address.builder()
+                            .unstructuredAddress01(street1)
+                            .unstructuredAddress02(street2)
+                            .unstructuredAddress03(street3)
+                            .city(participantAddress.getCity())
+                            .postalCode(participantAddress.getPostalCode())
+                            .state(participantAddress.getSubdivision())
+                            .country(Country.builder().countryCodeValue(participantAddress.getCountry()).countryCodeType("ISO").build())
+                            .build();
+            party.setAddress(address);
+        }
 
         return party;
     }

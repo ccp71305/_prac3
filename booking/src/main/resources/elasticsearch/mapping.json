@@ -278,6 +278,12 @@
 	"channel" : {
 	    "type" : "keyword"
 	},
+	"createdByAndFullName" : {
+	    "type" : "keyword"
+	},
+	"createdBy" : {
+	    "type" : "keyword"
+	},
 	"simple" : {
 	    "type" : "text"
  	}	

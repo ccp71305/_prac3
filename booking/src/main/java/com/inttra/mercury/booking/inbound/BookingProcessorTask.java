@@ -1,8 +1,6 @@
 package com.inttra.mercury.booking.inbound;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
@@ -18,14 +16,15 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import lombok.extern.slf4j.Slf4j;
-
-import java.io.UncheckedIOException;
+import org.apache.commons.lang3.StringUtils;
 import java.util.List;
 
 /**
@@ -44,13 +43,15 @@ public class BookingProcessorTask {
     private S3WorkspaceService s3WorkspaceService;
     private BookingService bookingService;
     private PartyLocator partyLocator;
+    private OutboundService outboundService;
 
     @Inject
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
-                                PartyLocator partyLocator) {
+                                PartyLocator partyLocator, OutboundService outboundService) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.bookingService = bookingService;
         this.partyLocator = partyLocator;
+        this.outboundService = outboundService;
     }
 
     public boolean process(List<Message> messages) {
@@ -91,9 +92,9 @@ public class BookingProcessorTask {
                                 applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM);
                                 applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING);
                             } else {
-                                DeclineMessage carrierDecline = convertFromJson(responseString, DeclineMessage.class);
-                                if (carrierRequest != null) {
-                                    applyService(carrierDecline, PartyRole.Carrier, bookingService::decline, BookingState.PENDING);
+                                DeclineMessage declineMessage = convertFromJson(responseString, DeclineMessage.class);
+                               if (carrierRequest != null) {
+                                    applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE);
                                 } else {
                                     log.error(("Unrecognized message: " + responseString));
                                     //TODO auditing and internal error processing.
@@ -102,8 +103,11 @@ public class BookingProcessorTask {
                         default:
                             //TODO auditing and internal error processing.
                     }
+                } catch (BookingValidationException e) {
+                    log.error("Validation Exception occurred in processing messages: ", e);
+                    outboundService.processValidationErrors(e);
                 } catch (Exception e) {
-                    log.error("Exception occurred in processing messages: ", e);
+                    log.error("Internal Exception occurred in processing messages: ", e);
                 }
             }
         }
@@ -111,14 +115,14 @@ public class BookingProcessorTask {
     }
 
     private <T extends Contract> void applyService(T message, PartyRole role,
-                                                      BookingServiceFunction<T> service, BookingState validState) throws Exception {
+                                                      BookingServiceFunction<T> service, BookingState validState)  {
         InttraPrincipal principal = Client.builder().clientId(EDI_CLIENT).build();
 
         if (message.getBookingStateValue() == validState) {
             Party party = partyLocator.resolveParty(message.getParty(role), INTTRA_ID);
-            if (party == null) {
+            if (party == null || StringUtils.isBlank(party.getPartyId()) ) {
                 log.error("Party not found");
-                throw new Exception("Party not found");
+                throw new RuntimeException("Party not found");
             }
             principal.setCompanyId(Integer.parseInt(party.getPartyId()));
             final BookingResult result = service.accept(principal, message, Channel.EDI);
@@ -136,7 +140,6 @@ public class BookingProcessorTask {
 
     @FunctionalInterface
     public interface BookingServiceFunction<T extends Contract> {
-        BookingResult accept(InttraPrincipal t, T u, Channel v) throws Exception;
+        BookingResult accept(InttraPrincipal t, T u, Channel v);
     }
-
 }

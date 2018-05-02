@@ -72,13 +72,13 @@ public class OutBoundEmailSenderTest {
     @Test
     public void testRequestEmail() throws Exception {
         // expected
-        String expectedEmailContent = getExpectedEmail();
+        String expectedEmailContent = loadExpectedEmailContent("expected_request_email.txt");
         SendEmailRequest request = new SendEmailRequest()
             .withSource("no-reply@alpha.inttra.com")
             .withDestination(new Destination()
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
-                .withSubject(new Content().withData("Subject part (TO BE IMPLEMENT)"))
+                .withSubject(new Content().withData("IR=null, REV=1, CARR=PARTYALIAS_U01kp2, BM=BillOfLadingNumber_12345_req, BPC=PARTYALIAS_sHoGxh6, PLR=ADSCO, MT=DP, SN=ShipperReferenceNumber_12345_req, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
@@ -89,8 +89,8 @@ public class OutBoundEmailSenderTest {
         verify(amazonSimpleEmailService).sendEmail(request);
     }
 
-    private String getExpectedEmail() throws Exception {
-        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("expected_request_email.txt")) {
+    private String loadExpectedEmailContent(String fileName) throws Exception {
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(fileName)) {
             return IOUtils.toString(inputStream, Charset.defaultCharset());
         } catch (Exception e) {
             log.error("Unable to find template {}", e);

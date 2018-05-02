@@ -176,17 +176,17 @@
   "transportLegs": [{
     "sequenceNumber": "SEQUENCENUMBER_QMUDRx",
     "stage": "MainCarriage",
-    "carrierScac": "CARRIERSCAC_Ev0yrZVOe",
+    "carrierScac": "Ev0yrZVOe",
     "mode": "Road_WaterTransport",
     "means": "BulkCarrier",
-    "vesselName": "VESSELNAME_O2rXl1",
-    "lloydsCode": "LLOYDSCODE_GvA5Qhs",
+    "vesselName": "LNAME",
+    "lloydsCode": "GvA5Qhs",
     "vesselFlagCountry": {
       "countryCodeType": "ISO",
       "countryCodeValue": "DE",
         "countryName": "TEST_CNTRY_NAME"
     },
-    "conveyanceNumber": "CONVEYANCENUMBER_Byd9hX",
+    "conveyanceNumber": "Byd9hX",
     "startLocation": {
       "locationDates": [{
         "dateValue": "20180126",
@@ -229,14 +229,14 @@
     "carrierScac": "CARRIERSCAC_xJRn6",
     "mode": "RailTransport",
     "means": "OceanVessel",
-    "vesselName": "VESSELNAME_PwKaj",
-    "lloydsCode": "LLOYDSCODE_Ajqlv",
+    "vesselName": "PwKaj",
+    "lloydsCode": "Ajqlv",
     "vesselFlagCountry": {
       "countryCodeType": "ISO",
       "countryCodeValue": "DE",
         "countryName": "TEST_CNTRY_NAME"
     },
-    "conveyanceNumber": "CONVEYANCENUMBER_Uzvsm2",
+    "conveyanceNumber": "Uzvsm2",
     "startLocation": {
       "locationDates": [{
         "dateValue": "20180126000000",

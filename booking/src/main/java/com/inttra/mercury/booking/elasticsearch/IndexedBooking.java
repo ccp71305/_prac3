@@ -117,6 +117,10 @@ public class IndexedBooking implements Record {
 	private String carrierId;
 	
 	private Channel channel;
+	
+	private String createdBy;
+	
+	private String createdByAndFullName;
 
 	public IndexedBooking(Booking booking, ValidationContext context) {
 		
@@ -184,6 +188,8 @@ public class IndexedBooking implements Record {
 		carrierScac = resolvedCarrier != null ? resolvedCarrier.getPartyScac() : null; // 44
 		carrierId = booking.getCarrierId(); // 45
 		channel = booking.getChannel(); // 46
+		createdBy = booking.calcCreatedBy(); 
+		createdByAndFullName = String.format("%s|%s", createdBy, booking.calcCreatedByFullName());
 	}
 	
 	@Override

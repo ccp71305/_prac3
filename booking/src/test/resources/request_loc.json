@@ -123,7 +123,7 @@
 		 
  {
     "referenceType": "ContractPartyReferenceNumber",
-      "referenceValue" : "ContractPartyReferenceNumber_12345_req",
+      "referenceValue" : "Number_12345_req",
     "dateFormat": "CCYYMMDD",
     "issueDate": "ISSUEDATE_rZ9RG0LT",
     "expiryDate": "EXPIRYDATE_n6zxn"

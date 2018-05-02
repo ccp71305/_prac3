@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -23,16 +24,13 @@ import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.transaction.Transaction;
-import org.joda.time.DateTime;
-
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-
+import lombok.extern.slf4j.Slf4j;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
@@ -165,6 +163,20 @@ public class ValidationService {
         .filter(p -> p != null && p.getPartyId() != null)
         .collect(Collectors.toSet());
     resolvedParties.add(resolvedOwnerParty);
+
+    //Get HaulageParty
+      contract.calcEquipment().stream().filter(Objects::nonNull)
+          .forEach(equipment -> {
+              if(equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
+                  equipment.getHaulage().getPoints().stream().filter(Objects::nonNull)
+                      .forEach(haulagePoint -> {
+                          TransactionParty resolvedParty = partyLocator.resolveParty(haulagePoint.getHaulageParty(), resolvedOwnerParty.getPartyId());
+                          if(resolvedParty != null && !Strings.isNullOrEmpty(resolvedParty.getPartyId())) {
+                              resolvedParties.add(resolvedParty);
+                          }
+                      });
+              }
+          });
     return resolvedParties;
   }
 

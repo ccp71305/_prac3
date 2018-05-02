@@ -30,6 +30,8 @@ public class Audit {
     private String createdByType;
 
     private String createdBy;
+    
+    private String createdByFullName;
 
     private String createdByChannel;
 
