@@ -16,5 +16,7 @@ public class SearchResultSummary {
 	private List<SearchResultSummaryEntry> state;
 	
 	private List<SearchResultSummaryEntry> lastModifiedDateUtc;
+	
+	private List<SearchResultSummaryEntry> createdBy;
 
 }

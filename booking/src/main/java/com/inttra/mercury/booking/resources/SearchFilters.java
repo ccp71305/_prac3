@@ -19,4 +19,6 @@ public class SearchFilters {
 	
 	private String lastModifiedDateUtc;
 	
+	private List<String> createdBy;
+	
 }

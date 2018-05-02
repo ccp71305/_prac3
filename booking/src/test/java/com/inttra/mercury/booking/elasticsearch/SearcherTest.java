@@ -10,7 +10,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -474,7 +473,9 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 	}
 	
-	private void genFilterRecords(Indexer indexer, FilterRecordsSpec spec) throws Exception {
+	private List<IndexedBooking> genFilterRecords(Indexer indexer, FilterRecordsSpec spec) throws Exception {
+		
+		List<IndexedBooking> records = new ArrayList<IndexedBooking>();
 		
 		// for each carrier and state create 3 bookings -- one modified in the last 15 days
 		// one modified in 16-30 and one modified over 31-60 days ago
@@ -506,14 +507,17 @@ public class SearcherTest extends AbstractIntegrationTest {
 					Mockito.when(booking.calcState()).thenReturn(state);
 					Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(lastModifiedDateUtc);
 					Mockito.when(booking.getShipperName()).thenReturn(shipperName);
+					Mockito.when(booking.calcCreatedBy()).thenReturn(spec.getCreatedBy().getName());
+					Mockito.when(booking.calcCreatedByFullName()).thenReturn(spec.getCreatedBy().calcFullName());
 					ValidationContext validationContext = Mockito.mock(ValidationContext.class);
-					indexer.index(booking, validationContext);
+					records.add(indexer.index(booking, validationContext));
 				}
 			}
 		}
 
 		Thread.sleep(3000);
 
+		return records;
 	}
 	
 	@Test(groups = { "integration" })
@@ -523,7 +527,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		FilterRecordsSpec spec = genDefaultFilterRecordsSpec();
 
-		genFilterRecords(indexer, spec);
+		List<IndexedBooking> records = genFilterRecords(indexer, spec);
 
 		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(spec.getShipperId()), "BOOKING_USER");
 
@@ -596,6 +600,14 @@ public class SearcherTest extends AbstractIntegrationTest {
 			}
 		}
 
+		io.searchbox.core.search.aggregation.TermsAggregation createdByAggregation = aggregationResult.getTermsAggregation(Searcher.CREATED_BY_AGGREGATION_NAME);
+		Assert.assertNotNull(createdByAggregation);
+
+		List<Entry> createdByBuckets = createdByAggregation.getBuckets();
+		Assert.assertNotNull(createdByBuckets);
+		Assert.assertEquals(createdByBuckets.size(), 1);
+		Assert.assertEquals(createdByBuckets.get(0).getCount(), new Long(records.size()));
+
 	}
 	
 	@Test(groups = { "integration"} )
@@ -664,7 +676,9 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		String shipperName = TestSupport.genRandomString("SHIPPER_");
 		
-		return new FilterRecordsSpec(now, carrierIds, carrierNames, shipperId, shipperName);
+		User createdBy = TestSupport.genRandomUser(888999, "BOOKING_USER");
+		
+		return new FilterRecordsSpec(now, carrierIds, carrierNames, shipperId, shipperName, createdBy);
 	}
 	
 	@Test(groups = { "integration" })
@@ -705,6 +719,26 @@ public class SearcherTest extends AbstractIntegrationTest {
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters2, new Long(9));
 
 	}
+	
+	@Test(groups = { "integration" })
+	public void testSimpleSearchWithCreatedByFilter() throws Exception {
+		
+		Indexer indexer = getInstance(Indexer.class);
+		
+		FilterRecordsSpec spec = genDefaultFilterRecordsSpec();
+		
+		List<IndexedBooking> records = genFilterRecords(indexer, spec);
+		
+		User actor = TestSupport.genRandomUser(Integer.parseInt(spec.getShipperId()), "BOOKING_USER");
+
+		Searcher searcher = getInstance(Searcher.class);
+
+		SearchFilters searchFilters0 = SearchFilters.builder()
+				.createdBy(CollectionSupport.list(spec.getCreatedBy().getName()))
+				.build();
+		
+		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters0, new Long(records.size()));
+}
 	
 	@Test(groups = { "integration" })
 	public void testSimpleSearchWithCarrierIdFilter() throws Exception {
@@ -945,6 +979,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		private List<String> carrierNames;
 		private String shipperId;
 		private String shipperName;
+		private User createdBy;
 	}
 
 }

@@ -35,6 +35,10 @@ public class Searcher {
 
 	public static final String CARRIER_ID_AGGREGATION_NAME = "carrierId";
 	
+	public static final String CREATED_BY_FIELD_NAME = "createdByAndFullName";
+	
+	public static final String CREATED_BY_AGGREGATION_NAME = "createdBy";
+	
 	public static final String LAST_15_DAYS_BUCKET_NAME = "last15Days";
 	
 	public static final String LAST_15_DAYS_EXPRESSION = "now/d-15d";
@@ -109,6 +113,17 @@ public class Searcher {
 			must.add(new Range<String>("lastModifiedDateUtc", searchFilters.getLastModifiedDateUtc(), null));
 		}
 
+		if (searchFilters.getCreatedBy() != null) {
+			must.add(new CompositeQuery(new Bool(
+					null,
+					searchFilters.getCreatedBy()
+						.stream()
+						.map(y -> new Term<String>("createdBy", y))
+						.collect(Collectors.toList()),
+					null)));
+
+		}
+
 		return must;
 	}
 
@@ -127,6 +142,8 @@ public class Searcher {
 		TermsAggregation carrierIdAggregation = new TermsAggregation(CARRIER_ID_FIELD_NAME);
 		carrierIdAggregation.setSize(100);
 		defaultAggregations.put(CARRIER_ID_AGGREGATION_NAME, carrierIdAggregation);
+		TermsAggregation createdByAggregation = new TermsAggregation(CREATED_BY_FIELD_NAME);
+		defaultAggregations.put(CREATED_BY_AGGREGATION_NAME, createdByAggregation);
 		return defaultAggregations;
 	}
 	
