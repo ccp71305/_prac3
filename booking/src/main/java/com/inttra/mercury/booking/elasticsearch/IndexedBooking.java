@@ -68,8 +68,10 @@ public class IndexedBooking implements Record {
 	
 	private IndexedLocation placeOfCarrierReceipt;
 	
-	private LocalDateTime placeOfCarrierReceiptEstimatedDepartureDate;
+	private LocalDateTime placeOfCarrierReceiptEarliestDepartureDate;
 	
+	private LocalDateTime placeOfCarrierReceiptEstimatedDepartureDate;
+
 	private LocalDateTime firstLegCutoffDate;
 	
 	private IndexedLocation portOfLoad;
@@ -89,6 +91,8 @@ public class IndexedBooking implements Record {
 	private IndexedLocation placeOfCarrierDelivery;
 	
 	private LocalDateTime placeOfCarrierDeliveryEstimatedArrivalDate;
+
+	private LocalDateTime placeOfCarrierDeliveryLatestDeliveryDate;
 	
 	private String shipmentId;
 	
@@ -154,7 +158,9 @@ public class IndexedBooking implements Record {
 		LocationAdditionalInfo enrichedPlaceOfCarrierReceiptLocation = booking.calcEnrichedLocation(placeOfCarrierReceiptLocation);
 		placeOfCarrierReceipt = placeOfCarrierReceiptLocation != null || enrichedPlaceOfCarrierReceiptLocation != null ? new IndexedLocation(placeOfCarrierReceiptLocation, enrichedPlaceOfCarrierReceiptLocation) : null; // 21
 
+		placeOfCarrierReceiptEarliestDepartureDate = toLocalDateTime(booking.calcPlaceOfReceiptEarliestDepartureDate()); // 22
 		placeOfCarrierReceiptEstimatedDepartureDate = toLocalDateTime(booking.calcPlaceOfReceiptEstimatedDepartureDate()); // 22
+		
 		firstLegCutoffDate = toLocalDateTime(booking.calcFirstLegCutoffDate()); // 23
 
 		Location portOfLoadLocation = booking.calcPortOfLoad(); 
@@ -173,6 +179,8 @@ public class IndexedBooking implements Record {
 		placeOfCarrierDelivery = placeOfCarrierDeliveryLocation != null || enrichedPlaceOfCarrierDeliveryLocation != null ? new IndexedLocation(placeOfCarrierDeliveryLocation, enrichedPlaceOfCarrierDeliveryLocation) : null; // 31
 
 		placeOfCarrierDeliveryEstimatedArrivalDate = toLocalDateTime(booking.calcPlaceOfDeliveryEstimatedArrivalDate()); // 32
+		placeOfCarrierDeliveryLatestDeliveryDate = toLocalDateTime(booking.calcPlaceOfDeliveryLatestDeliveryDate()); // 32
+		
 		shipmentId = booking.getShipmentId(); // 33
 		parentInttraReferenceNumber = booking.calcParentInttraReferenceNumber(); // 34
 		childInttraReferenceNumbers = booking.calcChildInttraReferenceNumbers(); // 35
