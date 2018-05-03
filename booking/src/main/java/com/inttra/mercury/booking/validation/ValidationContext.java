@@ -1,5 +1,9 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.LocationNetworkInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -51,12 +55,16 @@ public class ValidationContext {
 	@Getter
 	private Channel channel;
 
+    @Getter
+    private LocationNetworkInfo locationNetworkInfo = new LocationNetworkInfo();
+
 	public ValidationContext(
 			final InttraPrincipal actor,
 			final Booking booking,
 			final Set<TransactionParty> resolvedParties,
 			final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
-			final Channel channel) {
+			final Channel channel,
+            final LocationNetworkInfo locationNetworkInfo) {
 		this.actor = actor;
 		this.booking = booking;
 		this.resolvedParties =
@@ -65,8 +73,26 @@ public class ValidationContext {
 				.stream()
 				.collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
 		this.transactionLocationAddInfoList = transactionLocationAddInfoList;
+		this.locationNetworkInfo = locationNetworkInfo;
 		this.channel = channel;
 	}
+
+    public ValidationContext(
+        final InttraPrincipal actor,
+        final Booking booking,
+        final Set<TransactionParty> resolvedParties,
+        final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
+        final Channel channel) {
+        this.actor = actor;
+        this.booking = booking;
+        this.resolvedParties =
+            Optional.ofNullable(resolvedParties)
+                .orElse(Collections.emptySet())
+                .stream()
+                .collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
+        this.transactionLocationAddInfoList = transactionLocationAddInfoList;
+        this.channel = channel;
+    }
 
 	public Party getCarrier() {
 		return resolvedParties.getOrDefault(PartyRole.Carrier, null);
@@ -184,4 +210,18 @@ public class ValidationContext {
 		// XXX obtain correct locale for actor for message resolution
 		return Locale.getDefault();
 	}
+
+    public Optional<Geography> getResolvedGeography(Location location){
+        if(locationNetworkInfo != null){
+            return this.locationNetworkInfo.getResolvedGeographyForLocation(location);
+        }
+        return Optional.empty();
+    }
+
+    public Optional<Country> getResolvedCountry(Location location){
+        if(locationNetworkInfo != null){
+            return this.locationNetworkInfo.getResolvedCountryForLocation(location);
+        }
+        return Optional.empty();
+    }
 }
