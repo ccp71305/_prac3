@@ -60,7 +60,7 @@ public class LockUtilTest {
         }};
 
         LockUtil lockUtil = new LockUtil(dynamoDbConfig);
-        AmazonDynamoDB  lockDb = Deencapsulation.getField(lockUtil, "dynamoDbClient");
+        AmazonDynamoDB  lockDb = Deencapsulation.getField(lockUtil, "amazonDynamoDB");
         assertSame(dynamoDB.getAmazonDynamoDB(), lockDb);
 
     }

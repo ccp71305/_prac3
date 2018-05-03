@@ -228,15 +228,20 @@ public class StagedPortPairProcessor {
                 .setAppName(appName)
                 .setMaster("local[*]");
 
-        conf.set("spark.debug.maxToStringFields", "200");
+        conf.set("spark.debug.maxToStringFields", oceanSchedulesLoaderConfig.getSparkConfig().getDebugMaxToStringFields());
+        conf.set("spark.driver.maxResultSize", oceanSchedulesLoaderConfig.getSparkConfig().getDriverMaxResultSize());
+        conf.set("spark.driver.memory", oceanSchedulesLoaderConfig.getSparkConfig().getDriverMemory());
+        conf.set("spark.executor.memory", oceanSchedulesLoaderConfig.getSparkConfig().getExecutorMemory());
+        conf.set("spark.hadoop.fs.s3a.attempts.maximum", oceanSchedulesLoaderConfig.getSparkConfig().getHadoopFsS3aAttemptsMaximum());
+        conf.set("spark.hadoop.fs.s3a.fast.upload", oceanSchedulesLoaderConfig.getSparkConfig().getHadoopFsS3aFastUpload());
+        conf.set("spark.hadoop.validateOutputSpecs", oceanSchedulesLoaderConfig.getSparkConfig().getHadoopValidateOutputSpecs());
+        conf.set("spark.kryoserializer.buffer", oceanSchedulesLoaderConfig.getSparkConfig().getKryoserializerBuffer());
+
+        // Non configurable
         conf.set("spark.hadoop.fs.s3a.aws.credentials.provider", "org.apache.hadoop.fs.s3a.SimpleAWSCredentialsProvider," +
                 "com.amazonaws.auth.DefaultAWSCredentialsProviderChain");
-        conf.set("spark.hadoop.fs.s3a.attempts.maximum", "5");
         conf.set("spark.serializer", "org.apache.spark.serializer.KryoSerializer");
-        conf.set("spark.driver.maxResultSize", "5g");
-        conf.set("spark.hadoop.validateOutputSpecs", "false");
-        conf.set("spark.executor.memory", "15g");
-        conf.set("spark.driver.memory", "15g");
+        conf.registerKryoClasses(new Class[]{SparkPortPairSchedule.class});
         return conf;
     }
 

@@ -21,4 +21,8 @@ public class OceanSchedulesLoaderConfig {
     @Valid
     @NotNull
     private AwsConfig awsConfig;
+
+    @Valid
+    @NotNull
+    private SparkConfig sparkConfig;
 }

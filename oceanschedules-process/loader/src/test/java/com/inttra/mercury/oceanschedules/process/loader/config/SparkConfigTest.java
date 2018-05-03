@@ -1,0 +1,108 @@
+package com.inttra.mercury.oceanschedules.process.loader.config;
+
+import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
+import org.junit.Before;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+
+public class SparkConfigTest {
+
+    private SparkConfig config = new SparkConfig();
+
+    @Test
+    public void testSetHadoopFsS3aAttemptsMaximum() {
+        String fieldName = "hadoopFsS3aAttemptsMaximum";
+        Integer expectedValue = 5;
+        assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
+    }
+    @Test
+    public void testGetHadoopFsS3aAttemptsMaximum() {
+        String fieldName = "hadoopFsS3aAttemptsMaximum";
+        Integer expectedValue = 5;
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
+    @Test
+    public void testSetDriverMaxResultSize() {
+        String expectedValue = "driverMaxResultSize";
+        assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
+    }
+    @Test
+    public void testGetDriverMaxResultSize() {
+        String expectedValue = "driverMaxResultSize";
+        assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
+    }
+
+    @Test
+    public void testSetHadoopValidateOutputSpecs() {
+        String fieldName = "hadoopValidateOutputSpecs";
+        Boolean expectedValue = Boolean.TRUE;
+        assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
+    }
+    @Test
+    public void testGetHadoopValidateOutputSpecs() {
+        String fieldName = "hadoopValidateOutputSpecs";
+        Boolean expectedValue = Boolean.TRUE;
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
+    @Test
+    public void testSetExecutorMemory() {
+        String expectedValue = "executorMemory";
+        assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
+    }
+    @Test
+    public void testGetExecutorMemory() {
+        String expectedValue = "executorMemory";
+        assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
+    }
+
+    @Test
+    public void testSetDriverMemory() {
+        String expectedValue = "driverMemory";
+        assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
+    }
+    @Test
+    public void testGetDriverMemory() {
+        String expectedValue = "driverMemory";
+        assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
+    }
+
+    @Test
+    public void testSetDebugMaxToStringFields() {
+        String fieldName = "debugMaxToStringFields";
+        Integer expectedValue = 5;
+        assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
+    }
+    @Test
+    public void testGetDebugMaxToStringFields() {
+        String fieldName = "debugMaxToStringFields";
+        Integer expectedValue = 5;
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
+    @Test
+    public void testSetHadoopFsS3aFastUpload() {
+        String fieldName = "hadoopFsS3aFastUpload";
+        Boolean expectedValue = Boolean.TRUE;
+        assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
+    }
+    @Test
+    public void testGetHadoopFsS3aFastUpload() {
+        String fieldName = "hadoopFsS3aFastUpload";
+        Boolean expectedValue = Boolean.TRUE;
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
+    @Test
+    public void testSetKryoserializerBuffer() {
+        String expectedValue = "kryoserializerBuffer";
+        assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
+    }
+    @Test
+    public void testGetKryoserializerBuffer() {
+        String expectedValue = "kryoserializerBuffer";
+        assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
+    }
+}
