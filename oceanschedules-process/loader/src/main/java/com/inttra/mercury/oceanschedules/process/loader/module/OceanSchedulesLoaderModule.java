@@ -23,12 +23,9 @@ import io.dropwizard.setup.Environment;
  */
 public class OceanSchedulesLoaderModule extends AbstractModule {
     private final OceanSchedulesLoaderConfig configuration;
-    private final Environment environment;
 
-    public OceanSchedulesLoaderModule(OceanSchedulesLoaderConfig config,
-                                      Environment environment) {
+    public OceanSchedulesLoaderModule(OceanSchedulesLoaderConfig config) {
         this.configuration = config;
-        this.environment = environment;
     }
 
     @Override
