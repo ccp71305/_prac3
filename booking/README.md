@@ -110,3 +110,4 @@ The integration tests can be run with the command:
 
 `mvn -DbookingConfig=conf/local.yaml -pl booking -am clean verify`
 
+

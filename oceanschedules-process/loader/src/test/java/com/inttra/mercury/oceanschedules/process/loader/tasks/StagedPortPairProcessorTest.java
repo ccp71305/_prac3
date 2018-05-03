@@ -105,7 +105,7 @@ public class StagedPortPairProcessorTest {
             @Mocked AmazonSNSClientBuilder amazonSNSClientBuilder,
             @Mocked Environment environment
     ) throws Exception{
-        final Injector injector = Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig, environment));
+        final Injector injector = Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
         StagedPortPairProcessor processor = injector.getInstance(StagedPortPairProcessor.class);
 
         OceanSchedulesLoaderConfig actualConfig = Deencapsulation.getField(

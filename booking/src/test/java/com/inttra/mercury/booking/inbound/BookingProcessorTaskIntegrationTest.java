@@ -7,6 +7,8 @@ import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.outbound.services.DummyOutboundService;
+import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
@@ -39,6 +41,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
     private BookingProcessorTask processor;
     private S3WorkspaceService s3WorkspaceService;
     private PartyLocator partyLocator;
+    private OutboundService outboundService;
 
     @Test(groups = {"integration"})
     public void testConfirmBooking() {
@@ -46,8 +49,9 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             s3WorkspaceService = mock(S3WorkspaceService.class);
             partyLocator = mock(PartyLocator.class);
             service = getInstance(BookingService.class);
+            outboundService = getInstance(DummyOutboundService.class);
 
-            processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator);
+            processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService);
 
             //Given
             Map<String, String> projections = new HashMap<>();

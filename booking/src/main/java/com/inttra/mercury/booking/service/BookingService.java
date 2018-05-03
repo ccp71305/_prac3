@@ -329,10 +329,12 @@ public class BookingService {
     public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel) {
         final ValidationContext context = validationService.validate(actor, contract, channel);
 
-        if (context.hasValidationError()) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
-        }
         EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in request.", context.getValidationErrors(),
+                    contract, attributes);
+        }
         BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST, channel);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {

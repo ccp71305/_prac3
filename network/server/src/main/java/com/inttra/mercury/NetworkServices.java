@@ -5,11 +5,15 @@ import com.inttra.mercury.alias.persistence.LocationAliasMapper;
 import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
 import com.inttra.mercury.alias.resource.LocationAliasResource;
 import com.inttra.mercury.alias.resource.ParticipantAliasResource;
+import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.auth.resources.AuthResourceCopy;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
@@ -19,6 +23,8 @@ import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.dynamodb.DynamoTableCommand;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
+import com.inttra.mercury.email.module.EmailSenderModule;
+import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.exception.InputValidationExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
@@ -50,6 +56,7 @@ import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.servlets.tasks.Task;
 
@@ -89,7 +96,12 @@ public class NetworkServices {
                 ContainerTypeMapper.class,
                 PackageTypeMapper.class,
                 PartnershipMapper.class,
-                HSCodeMapper.class));
+                HSCodeMapper.class,
+                ClientMapper.class,
+                UserMapper.class,
+                TokenMapper.class,
+                EntitlementsMapper.class,
+                RolesMapper.class));
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
@@ -112,7 +124,8 @@ public class NetworkServices {
                 CountryContinentResource.class,
                 PackageTypeResource.class,
                 PartnershipResource.class,
-                HSCodeResource.class));
+                HSCodeResource.class,
+                AuthResourceCopy.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
@@ -127,6 +140,7 @@ public class NetworkServices {
                 .moduleGenerator(JestModule::generator)
                 .moduleGenerator((c, e) -> new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
+                .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .bundle(new AssetsBundle("/auth/login", "/login", "login.html"))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
                 .build();

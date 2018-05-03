@@ -5,8 +5,8 @@
       "must": [
         {
           "match": {
-            "rootWorkflowId": {
-              "query": "rootWorkflowId",
+            "workflowId": {
+              "query": "12345",
               "operator": "OR",
               "prefix_length": 0,
               "max_expansions": 50,
@@ -24,16 +24,12 @@
     }
   },
   "_source": {
-    "includes": [
-      "rootWorkflowId",
-      "parentWorkflowId",
-      "workflowId",
-      "direction",
-      "startTimestamp",
-      "format",
-      "context"
-    ],
-    "excludes": []
+    "includes": [],
+    "excludes": [
+      "es_metadata_id",
+      "dropOffQueue",
+      "nextRetry"
+    ]
   },
   "sort": [
     {

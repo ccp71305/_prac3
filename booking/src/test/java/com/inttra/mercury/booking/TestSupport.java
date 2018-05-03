@@ -1,23 +1,5 @@
 package com.inttra.mercury.booking;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
-import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Random;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.model.Channel;
@@ -38,12 +20,32 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.util.JsonSupport;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Random;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public final class TestSupport {
 
     public static final String ALPHABET =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final Random random = new Random();
+    private static final String DATE_FORMAT = "uuuuMMdd";
 
     public static final String genRandomString(String prefix) {
         return genRandomString(prefix, 5 + random.nextInt(5));
@@ -74,6 +76,10 @@ public final class TestSupport {
     
     public static final int genRandomInt(int min, int max) {
     	return random.nextInt((max - min) + 1) + min;
+    }
+    
+    public static final double genRandomDouble() {
+    	return random.nextDouble();
     }
 
     public static final InputStream getResource(String resource) {
@@ -305,6 +311,20 @@ public final class TestSupport {
     	location.setCountryIdentifierValue(country.getIdentifiers().get(0).getValue());
     	return location;
     }
+
+    public static String getSystemDate(){
+        return LocalDate.now().format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+    }
+
+    public static String getFutureDate(){
+        return LocalDate.now().plusDays(410).format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+    }
+
+    public static String getPastDate(){
+        return LocalDate.now().minusDays(410).format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+    }
+
+
     
 
 }

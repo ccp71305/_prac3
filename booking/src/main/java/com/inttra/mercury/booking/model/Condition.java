@@ -12,8 +12,10 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.inttra.mercury.util.CollectionSupport;
 
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.Singular;
 
 /**
  * Conditions for activating a CarrierRule.
@@ -21,6 +23,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
+@Builder
 public class Condition {
 
 	@NotNull
@@ -36,6 +39,7 @@ public class Condition {
 	@NotNull
 	@NotEmpty
 	@DynamoDBAttribute
+	@Singular
 	private Set<String> values = new HashSet<String>();
 	
 	public Condition(ConditionTarget target, String value) {

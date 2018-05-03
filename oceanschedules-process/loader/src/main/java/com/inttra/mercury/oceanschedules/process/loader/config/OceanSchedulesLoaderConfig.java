@@ -9,7 +9,7 @@ import javax.validation.constraints.NotNull;
 
 @Setter
 @Getter
-public class OceanSchedulesLoaderConfig extends ApplicationConfiguration {
+public class OceanSchedulesLoaderConfig {
     @Valid
     @NotNull
     private ElasticSearchConfig esConfig;
