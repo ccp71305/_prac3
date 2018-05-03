@@ -30,6 +30,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.validation.Valid;
+
+import com.inttra.mercury.booking.util.StringListPattern;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -37,6 +39,9 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class ConfirmPendingMessage implements Contract {
+
+    @JsonIgnore
+    public static final String ERROR_999990 = "999990";
 
     @DynamoDBTypeConvertedEnum
     @JsonProperty
@@ -68,6 +73,7 @@ public class ConfirmPendingMessage implements Contract {
     @Valid
     private BookingResponseType bookingResponseType;
 
+    @Valid
     @JsonProperty
     private String carrierReferenceNumber;
 
@@ -79,15 +85,19 @@ public class ConfirmPendingMessage implements Contract {
     @JsonProperty
     private Contact transactionContact;
 
+    @Valid
     @JsonProperty
     private Boolean cargoHazardousIndicator;
 
+    @Valid
     @JsonProperty
     private Boolean cargoControlledEnvironmentIndicator;
 
+    @Valid
     @JsonProperty
     private Boolean cargoEnvironmentalPollutantIndicator;
 
+    @Valid
     @JsonProperty
     private Boolean cargoOutofGaugeIndicator;
 
@@ -108,26 +118,32 @@ public class ConfirmPendingMessage implements Contract {
 
     @JsonProperty
     @Valid
+    @StringListPattern(max = 512 , message = ERROR_999990)
     private List<String> generalComments = new ArrayList<>();
 
     @JsonProperty
     @Valid
+    @StringListPattern(max = 512 , message = ERROR_999990)
     private List<String> carrierCommoditySummary = new ArrayList<>();
 
     @JsonProperty
     @Valid
+    @StringListPattern(max = 512 , message = ERROR_999990)
     private List<String> carrierHazardousSummary = new ArrayList<>();
 
     @JsonProperty
     @Valid
+    @StringListPattern(max = 512 , message = ERROR_999990)
     private List<String> vesselRateOfExchange = new ArrayList<>();
 
     @JsonProperty
     @Valid
+    @StringListPattern(max = 512 , message = ERROR_999990)
     private List<String> carrierTermsAndConditions = new ArrayList<>();
 
     @JsonProperty
     @Valid
+    @StringListPattern(max = 512 , message = ERROR_999990)
     private List<String> carrierReasonForChange = new ArrayList<>();
 
     @Valid

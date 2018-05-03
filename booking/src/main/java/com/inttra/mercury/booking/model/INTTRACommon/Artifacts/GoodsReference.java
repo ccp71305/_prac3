@@ -7,10 +7,13 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsReferenceType;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
+
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
 public class GoodsReference {
+    public static final String ERROR_999990 = "999990";
 
     @DynamoDBTypeConvertedEnum 
     private GoodsReferenceType type;
@@ -18,9 +21,12 @@ public class GoodsReference {
     @DynamoDBTypeConvertedEnum 
     private DateFormat dateFormat;
 
+    @Size(max = 35, message = ERROR_999990)
     private String value;
 
+    @Size(max = 35, message = ERROR_999990)
     private String issueDate;
 
+    @Size(max = 35, message = ERROR_999990)
     private String expiryDate;
 }

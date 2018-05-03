@@ -13,6 +13,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.Valid;
+import javax.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -21,16 +23,21 @@ import java.util.List;
 @NoArgsConstructor
 @DynamoDBDocument
 public class Equipment {
+    public static final String ERROR_999990 = "999990";
+
     private Integer count;
 
     private Boolean identifierIsActual;
 
+    @Size(max = 35, message = ERROR_999990)
     private String identifierValue;
 
     private EquipmentSizeCode equipmentSizeCode;
 
+    @Size(max = 35, message = ERROR_999990)
     private String supplierType;
 
+    @Size(max = 35, message = ERROR_999990)
     private String serviceType;
 
     private Boolean fullIndicator;
@@ -43,10 +50,13 @@ public class Equipment {
 
     private List<String> comments = new ArrayList<>();
 
+    @Valid
     private SpecialServices specialServices;
 
+    @Valid
     private OutOfGaugeDetails equipmentOutOfGaugeDetails;
 
+    @Valid
     private EquipmentHaulage haulage;
 
     @JsonIgnore

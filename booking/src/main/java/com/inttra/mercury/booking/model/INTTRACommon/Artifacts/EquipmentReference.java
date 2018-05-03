@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
 import java.util.Arrays;
 
 @Data
@@ -18,9 +19,11 @@ import java.util.Arrays;
 @AllArgsConstructor
 @JsonPropertyOrder({"equipmentReferenceType", "equipmentReferenceValue"})
 public class EquipmentReference {
+    public static final String ERROR_999990 = "999990";
 
     private String equipmentReferenceType;
 
+    @Size(max = 35, message = ERROR_999990)
     private String equipmentReferenceValue;
 
     @JsonIgnore

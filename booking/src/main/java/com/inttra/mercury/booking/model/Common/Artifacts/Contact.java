@@ -4,6 +4,8 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.inttra.mercury.booking.util.StringListPattern;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -24,29 +26,32 @@ public class Contact {
     @NotNull
     private ContactType contactType;
 
-    private List<String> phones = new ArrayList<String>();
+    @StringListPattern(max = 512 , message = ERROR_999990)
+    private List<String> phones = new ArrayList<>();
 
-    private List<String> faxes = new ArrayList<String>();
+    @StringListPattern(max = 512 , message = ERROR_999990)
+    private List<String> faxes = new ArrayList<>();
 
-    private List<String> emails = new ArrayList<String>();
+    @StringListPattern(max = 512 , message = ERROR_999990)
+    private List<String> emails = new ArrayList<>();
 
     public void addPhone(String phone) {
         if (this.phones == null) {
-            this.phones = new ArrayList<String>();
+            this.phones = new ArrayList<>();
         }
         phones.add(phone);
     }
 
     public void addFax(String fax) {
         if (this.faxes == null) {
-            this.faxes = new ArrayList<String>();
+            this.faxes = new ArrayList<>();
         }
         faxes.add(fax);
     }
 
     public void addEmail(String email) {
         if (emails == null) {
-            this.emails = new ArrayList<String>();
+            this.emails = new ArrayList<>();
         }
         emails.add(email);
     }
