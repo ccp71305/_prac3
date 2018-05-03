@@ -44,7 +44,7 @@ import java.util.Set;
  * {@inheritDoc}
  */
 @Singleton
-@Path("/auth")
+@Path("/")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j

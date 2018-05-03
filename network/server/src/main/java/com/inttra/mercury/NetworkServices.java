@@ -7,14 +7,13 @@ import com.inttra.mercury.alias.resource.LocationAliasResource;
 import com.inttra.mercury.alias.resource.ParticipantAliasResource;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
-import com.inttra.mercury.auth.resources.AuthResource;
+import com.inttra.mercury.auth.resources.AuthResourceCopy;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
-import com.inttra.mercury.clients.resources.ClientResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
@@ -58,7 +57,6 @@ import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
-import com.inttra.mercury.users.resources.UserResource;
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.servlets.tasks.Task;
 
@@ -127,9 +125,7 @@ public class NetworkServices {
                 PackageTypeResource.class,
                 PartnershipResource.class,
                 HSCodeResource.class,
-                ClientResource.class,
-                UserResource.class,
-                AuthResource.class));
+                AuthResourceCopy.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
