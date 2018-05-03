@@ -29,8 +29,10 @@ public class Contact {
     @StringListPattern(max = 512 , message = ERROR_999990)
     private List<String> phones = new ArrayList<>();
 
+    @StringListPattern(max = 512 , message = ERROR_999990)
     private List<String> faxes = new ArrayList<>();
 
+    @StringListPattern(max = 512 , message = ERROR_999990)
     private List<String> emails = new ArrayList<>();
 
     public void addPhone(String phone) {

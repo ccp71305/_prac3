@@ -6,11 +6,14 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.inttra.mercury.booking.util.StringListPattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.Valid;
 import javax.validation.constraints.Size;
 
 @Data
@@ -42,12 +45,16 @@ public class PackageDetails {
 
     private Volume goodsGrossVolume;
 
+    @Valid
     private List<GoodsReference> goodsReferences = new ArrayList<GoodsReference>();
 
+    @StringListPattern(max = 512 , message = ERROR_999990)
     private List<String> marks = new ArrayList<String>();
 
+    @Valid
     private OutOfGaugeDetails outOfGaugeDetails;
 
+    @Valid
     private List<SplitGoodsDetails> splitGoodsDetailsList = new ArrayList<SplitGoodsDetails>();
 
     public void addSplitGoodsDetail(SplitGoodsDetails splitGoodsDetails) {
