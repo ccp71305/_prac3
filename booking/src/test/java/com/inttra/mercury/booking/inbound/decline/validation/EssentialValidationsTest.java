@@ -39,6 +39,6 @@ public class EssentialValidationsTest {
         List<ValidationError> errorList = essentialValidations.carrierCommentsMustExist(declineMessage, context);
         Assert.assertNotNull(errorList);
         Assert.assertEquals(1, errorList.size());
-        Assert.assertEquals("ERROR_206800",errorList.get(0).getKey());
+        Assert.assertEquals(EssentialValidations.ERROR_206800,errorList.get(0).getKey());
     }
 }

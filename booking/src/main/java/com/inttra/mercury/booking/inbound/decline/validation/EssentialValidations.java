@@ -21,7 +21,7 @@ public class EssentialValidations {
         List<ValidationError> validationErrorList = new ArrayList<>();
         if(declineMessage.getCarrierComments() == null ||
             (declineMessage.getCarrierComments() != null && declineMessage.getCarrierComments().isEmpty())) {
-            validationErrorList.add(ValidationError.builder(messages, "ERROR_206800").build());
+            validationErrorList.add(ValidationError.builder(messages, ERROR_206800).build());
         }
         return validationErrorList;
     }
