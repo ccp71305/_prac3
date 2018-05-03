@@ -1,14 +1,18 @@
 package com.inttra.mercury.users.persistence.mapper.aurora;
 
-import com.inttra.mercury.auth.providers.ptui.model.UserDetails;
+import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import org.apache.ibatis.annotations.Select;
 
 public interface PTUIUserMapper {
 
-    @Select("SELECT USER_ID as userId, PW_STATUS_CODE as , LOGIN_NAME, USER_ACCOUNT_STATUS, PASSWORD, EXPIRATION_DATE, CREATION_DATE, " +
-            "DATE_SET, LAST_ACCESS, LOGIN_FAILURE, FIRST_FAILURE, DELETED_DATE, LAST_LEGAL_AGREEMENT_ID, " +
-            "FIRST_NAME, SURNAME, MIDDLE_NAME, EMAIL_ADDRESS, PRIMARY_PHONE, MOBILE_PHONE, ALTERNATE_PHONE, " +
-            "FAX, `POSITION`, DEPARTMENT, PREFERRED_LANGUAGE, COMPANY_ID " +
+    @Select("SELECT USER_ID as userId, PW_STATUS_CODE as pwStatus, LOGIN_NAME as loginName, " +
+            "USER_ACCOUNT_STATUS as userAccountStatus, PASSWORD as password, EXPIRATION_DATE as expirationDate, " +
+            "CREATION_DATE as creationDate, LAST_ACCESS as lastAccess, LOGIN_FAILURE as loginFailure, " +
+            "FIRST_FAILURE firstFailure, LAST_LEGAL_AGREEMENT_ID as , lastLegalAgreementId" +
+            "FIRST_NAME firstName, SURNAME as surname, MIDDLE_NAME as middleName, EMAIL_ADDRESS as emailAddress, " +
+            "PRIMARY_PHONE as primaryPhone, MOBILE_PHONE as mobilePhone, FAX as fax, `POSITION` as position, " +
+            "DEPARTMENT as department, PREFERRED_LANGUAGE as preferredLanguage, COMPANY_ID as inttraCompanyId" +
             "FROM Network.LEGACY_USERS where LOGIN_NAME = #{loginName}")
-    UserDetails getUserDetails(String loginName);
+    PTUIUserDetails getUserDetails(String loginName);
+
 }
