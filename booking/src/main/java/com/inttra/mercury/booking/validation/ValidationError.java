@@ -134,6 +134,7 @@ public class ValidationError<T> {
 		case "{javax.validation.constraints.Size.message}":
 		case "{javax.validation.constraints.Min.message}":
 		case "{javax.validation.constraints.Max.message}":
+		case "com.inttra.mercury.booking.util.StringListPattern" :
 			return "999990";
 		default:
 			return key;
