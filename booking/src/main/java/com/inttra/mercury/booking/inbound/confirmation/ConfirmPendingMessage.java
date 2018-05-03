@@ -108,12 +108,11 @@ public class ConfirmPendingMessage implements Contract {
 
     @JsonProperty
     @Valid
-    @Size(max = 512, message = ERROR_999990)
     private BCPendingReasonType pendingReason;
 
     @JsonProperty
     @Valid
-    @Size(max = 512, message = ERROR_999990)
+    @Size(max = 1024, message = ERROR_999990)
     private String pendingDescription;
 
     @Valid
