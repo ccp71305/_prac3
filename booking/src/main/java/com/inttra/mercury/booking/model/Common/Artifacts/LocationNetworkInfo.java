@@ -34,16 +34,19 @@ public class LocationNetworkInfo {
     public void addToResolvedCountryList(String identifierType, String identifierValue, Country country) {
         String key = String.format(KEY_STR, identifierType, identifierValue);
         resolvedCountryList.put(key, country);
+
     }
 
-    private Optional<Country> getResolvedCountry(String identifierType, String identifierValue) {
+    public Optional<Country> getResolvedCountry(String identifierType, String identifierValue) {
         String key = String.format(KEY_STR, identifierType, identifierValue);
         return Optional.ofNullable(resolvedCountryList.get(key));
+
     }
 
     private Optional<Geography> getResolvedGeography(String identifierType, String identifierValue) {
         String key = String.format(KEY_STR, identifierType, identifierValue);
         return Optional.ofNullable(resolvedGeographyList.get(key));
+
     }
 
     public Optional<Country> getResolvedCountryForLocation(Location location) {

@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.enrichment;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Artifacts.LocationNetworkInfo;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -110,9 +111,22 @@ public class LocationEnrichment {
                     .stream().filter(Objects::nonNull).forEach(location -> {
                     enrichTransactionLocation(Arrays.asList(location), ownerId, locationNetworkInfo);
                 });
+
+                // enrich Leg Vessel Flag Country
+                if(transportLeg.getVesselFlagCountry() != null){
+                    Optional<Country> countryOptional = getCountry(transportLeg.getVesselFlagCountry().getCountryCodeType(),
+                        transportLeg.getVesselFlagCountry().getCountryCodeValue());
+                    countryOptional.ifPresent(country -> {
+                        locationNetworkInfo.getResolvedCountryList()
+                            .putIfAbsent(String.format(KEY_STR, transportLeg.getVesselFlagCountry().getCountryCodeType(),
+                                transportLeg.getVesselFlagCountry().getCountryCodeValue()), country);
+                    });
+                }
             });
 
     }
+
+
 
     // Todo : Will be removed in future.
     List<LocationAdditionalInfo> enrichTransactionLocation(List<Location> locs, Integer ownerId) {
@@ -159,6 +173,13 @@ public class LocationEnrichment {
                 });
             }
         }
+    }
+
+    private Optional<Country> getCountry(String countryCodeType, String countryCodeValue) {
+        if(!Strings.isNullOrEmpty(countryCodeValue) && CountryCodeType.ISO.toString().equalsIgnoreCase(countryCodeType)) {
+            return geographyService.getCountryByISOCode(countryCodeValue);
+        }
+        return Optional.empty();
     }
 
     private Optional<Country> getCountry(Location location){

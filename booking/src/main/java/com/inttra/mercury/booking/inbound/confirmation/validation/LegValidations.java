@@ -1,7 +1,9 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
+import com.google.common.base.Strings;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.LocationNetworkInfo;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -15,8 +17,6 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -43,6 +43,7 @@ public class LegValidations extends DateValidations {
     static final String ERROR_206106 = "206106";
     static final String ERROR_206108 = "206108";
     static final String ERROR_206117 = "206117";
+    static final String ERROR_215042 = "215042";
     static final String ERROR_DATE_FORMAT = "dd-MMM-yyyy";
 
     private static final MessageSupport messages = new MessageSupport("LegValidations");
@@ -62,9 +63,28 @@ public class LegValidations extends DateValidations {
             .forEach(transportLeg -> {
                 errorList.addAll(checkTransportLeg(transportLeg, context.getTransactionLocationAddInfoList()));
                 errorList.addAll(checkTransportLegDates(transportLeg));
+                errorList.addAll(checkTransportVesselFlagCountry(transportLeg, context.getLocationNetworkInfo()));
             });
         return errorList;
     }
+
+    private List<ValidationError> checkTransportVesselFlagCountry(TransportLeg transportLeg, LocationNetworkInfo locationNetworkInfo) {
+        List<ValidationError> validationErrorList = new ArrayList<>();
+        if(transportLeg.getVesselFlagCountry() != null &&
+            !Strings.isNullOrEmpty(transportLeg.getVesselFlagCountry().getCountryCodeType()) &&
+            !Strings.isNullOrEmpty(transportLeg.getVesselFlagCountry().getCountryCodeValue())){
+            if(!locationNetworkInfo.getResolvedCountry(transportLeg.getVesselFlagCountry().getCountryCodeType()
+                ,transportLeg.getVesselFlagCountry().getCountryCodeValue()).isPresent()) {
+                validationErrorList.add(ValidationError.builder(messages, ERROR_215042)
+                    .identifierValue(transportLeg.getVesselFlagCountry().getCountryCodeValue())
+                    .transportsequenceNo(transportLeg.getSequenceNumber())
+                    .transportstage(transportLeg.getStage().toString()).build());
+            }
+        }
+        return validationErrorList;
+    }
+
+
 
     private List<ValidationError> checkTransportLegDates(TransportLeg transportLeg) {
         List<ValidationError> validationErrorList = new ArrayList<>();

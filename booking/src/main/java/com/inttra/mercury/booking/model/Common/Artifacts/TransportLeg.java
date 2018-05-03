@@ -17,4 +17,6 @@ public interface TransportLeg {
     
     public Location getEndLocation();
 
+    public Country getVesselFlagCountry();
+
 }

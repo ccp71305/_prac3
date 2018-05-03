@@ -3,6 +3,8 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
+import com.inttra.mercury.booking.model.Common.Artifacts.LocationNetworkInfo;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -229,6 +231,35 @@ public class LegValidationsTest {
         // more than 400 days in future
         TestForDate(LocationDateType.EstimatedArrivalDate, LocationType.PlaceOfLoad,
             "206117", true, TestSupport.getFutureDate(), DateFormat.CCYYMMDD);
+    }
+
+    @Test
+    public void testForTransportVesselFlagValidCountry() throws Exception {
+        Country country = TestSupport.genRandomCountry();
+        String countryIdentifierValue = country.getIdentifiers().get(0).getValue();
+        LocationNetworkInfo locationNetworkInfo = new LocationNetworkInfo();
+        locationNetworkInfo.addToResolvedCountryList(CountryCodeType.ISO.toString(),countryIdentifierValue,country);
+        context = new ValidationContext(null, null, null, null, null, locationNetworkInfo);
+
+        leg.setVesselFlagCountry(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
+            .countryCodeType(CountryCodeType.ISO.toString()).countryCodeValue(countryIdentifierValue).build());
+        confirmPendingMessage.getTransportLegs().clear();
+        confirmPendingMessage.getTransportLegs().add(leg);
+        List<ValidationError> validationErrorList = legValidations.checkTransportLeg(confirmPendingMessage,context);
+        Assert.assertNotNull(validationErrorList);
+        Assert.assertFalse(validationErrorList.stream().anyMatch(validationError -> validationError.getKey().equals("215042")));
+  }
+
+    @Test
+    public void testForTransportVesselFlagInvalidCountry() throws Exception {
+        context = new ValidationContext(null, null, null, null, null, LocationNetworkInfo.builder().build());
+        leg.setVesselFlagCountry(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
+            .countryCodeType(CountryCodeType.ISO.toString()).countryCodeValue(TestSupport.genRandomString("ID_")).build());
+        confirmPendingMessage.getTransportLegs().clear();
+        confirmPendingMessage.getTransportLegs().add(leg);
+        List<ValidationError> validationErrorList = legValidations.checkTransportLeg(confirmPendingMessage,context);
+        Assert.assertNotNull(validationErrorList);
+        Assert.assertTrue(validationErrorList.stream().anyMatch(validationError -> validationError.getKey().equals("215042")));
     }
 
     private void TestForDate(LocationDateType locationDateType, LocationType locationType, String errorKey, boolean shouldhaveError) {
