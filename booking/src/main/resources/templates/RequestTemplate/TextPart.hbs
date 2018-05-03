@@ -258,8 +258,23 @@ VEHICLE IDENTIFICATION NUMBER(S)
 Not Provided
 {{/each ~}}
 
-{{!-- TODO : PROHIBITED TRANSSHIPMENT PORT --}}
-{{!-- TODO : PROHIBITED TRANSSHIPMENT PORT --}}
+{{~#if ProhibitedTransshipmentLocation }}
+--------------------------------------------------
+PROHIBITED TRANSSHIPMENT PORT
+   UNLOC:  {{#equals 'UNLOC' ProhibitedTransshipmentLocation.identifierType}}{{ProhibitedTransshipmentLocation.identifierValue}}{{/equals}}
+   Name:  {{ProhibitedTransshipmentLocation.city}}
+   Country Code:  {{ProhibitedTransshipmentLocation.country.countryCodeValue}}
+   Subdivision Name:  {{ProhibitedTransshipmentLocation.subdivision}}
+{{/if ~}}
+
+{{~#if RequestedTransshipmentLocation }}
+--------------------------------------------------
+REQUESTED TRANSSHIPMENT PORT
+   UNLOC:  {{#equals 'UNLOC' RequestedTransshipmentLocation.identifierType}}{{RequestedTransshipmentLocation.identifierValue}}{{/equals}}
+   Name:  {{RequestedTransshipmentLocation.city}}
+   Country Code:  {{RequestedTransshipmentLocation.country.countryCodeValue}}
+   Subdivision Name:  {{RequestedTransshipmentLocation.subdivision}}
+{{/if ~}}
 
 {{~#if true }}
 --------------------------------------------------
