@@ -652,10 +652,28 @@ public class BookingTest {
     	Assert.assertNotNull(booking.calcMainCarriageCutoffDate());
     }
     
-    @Test(enabled = false)
+    @Test
     public void testCalcVgmCutoffDate() {
-    	Booking booking = new Booking();
+
+    	BookingRequestContract request = Mockito.mock(BookingRequestContract.class);
+    	
+    	BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
+    	Mockito.when(detail0.getPayload()).thenReturn(request);
+    	
+    	Date vgmDueDate = new Date(LocalDateTime.now());
+    	
+    	ConfirmPendingMessage confirm = Mockito.mock(ConfirmPendingMessage.class);
+    	Mockito.when(confirm.calcVgmDueDate()).thenReturn(vgmDueDate);
+    	
+    	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail1.getState()).thenReturn(BookingState.CONFIRM);
+    	Mockito.when(detail1.getPayload()).thenReturn(confirm);
+
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	
     	Assert.assertNotNull(booking.calcVgmCutoffDate());
+    	Assert.assertEquals(booking.calcVgmCutoffDate(), vgmDueDate);
     }
 
     @Test
