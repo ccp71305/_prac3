@@ -240,7 +240,9 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.calcConsigneeReferenceNumbers()).thenReturn(TestSupport.genRandomStrings("CONSIGNEE_REFERENCE_NUMBERS_", TestSupport.genRandomInt(1,3)));
 
 		Mockito.when(booking.calcPlaceOfReceipt()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PLACE_OF_RECEIPT_"));
+		Mockito.when(booking.calcPlaceOfReceiptEarliestDepartureDate()).thenReturn(new LocationDate(LocationDateType.EarliestDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.calcPlaceOfReceiptEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
+		
 		Mockito.when(booking.calcFirstLegCutoffDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 
 		Mockito.when(booking.calcPortOfLoad()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PORT_OF_LOAD_"));
@@ -254,6 +256,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		Mockito.when(booking.calcPlaceOfDelivery()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PLACE_OF_DELIVERY_"));
 		Mockito.when(booking.calcPlaceOfDeliveryEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
+		Mockito.when(booking.calcPlaceOfDeliveryLatestDeliveryDate()).thenReturn(new LocationDate(LocationDateType.LatestDeliveryDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 
 		Mockito.when(booking.getShipmentId()).thenReturn(TestSupport.genRandomString("SHIPMENT_ID_"));
 
@@ -334,6 +337,10 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertFalse(indexedBooking1.getConsigneeReferenceNumbers().isEmpty());
 		
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceipt());
+		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEarliestDepartureDate());
+		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEarliestDepartureDateAsSubmitted());
+		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat());
+		
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEstimatedDepartureDate());
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmitted());
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat());
@@ -361,6 +368,10 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryEstimatedArrivalDate());
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryEstimatedArrivalDateAsSubmitted());
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat());
+
+		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryLatestDeliveryDate());
+		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryLatestDeliveryDateAsSubmitted());
+		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat());
 
 		Assert.assertNotNull(indexedBooking1.getShipmentId());
 

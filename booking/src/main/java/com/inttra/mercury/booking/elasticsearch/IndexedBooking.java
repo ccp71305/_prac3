@@ -75,7 +75,13 @@ public class IndexedBooking implements Record {
 	private String placeOfCarrierReceiptEstimatedDepartureDateAsSubmitted;
 
 	private DateFormat placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat;
-	
+
+	private LocalDateTime placeOfCarrierReceiptEarliestDepartureDate;
+
+	private String placeOfCarrierReceiptEarliestDepartureDateAsSubmitted;
+
+	private DateFormat placeOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat;
+
 	private LocalDateTime firstLegCutoffDate;
 
 	private String firstLegCutoffDateAsSubmitted;
@@ -107,10 +113,16 @@ public class IndexedBooking implements Record {
 	private IndexedLocation placeOfCarrierDelivery;
 	
 	private LocalDateTime placeOfCarrierDeliveryEstimatedArrivalDate;
-	
+
 	private String placeOfCarrierDeliveryEstimatedArrivalDateAsSubmitted;
 
 	private DateFormat placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat;
+
+	private LocalDateTime placeOfCarrierDeliveryLatestDeliveryDate;
+	
+	private String placeOfCarrierDeliveryLatestDeliveryDateAsSubmitted;
+
+	private DateFormat placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat;
 	
 	private String shipmentId;
 	
@@ -194,7 +206,14 @@ public class IndexedBooking implements Record {
 			placeOfCarrierReceiptEstimatedDepartureDateAsSubmitted = plorEstimatedDeparture.getDateValue();
 			placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat = plorEstimatedDeparture.getDateFormat();
 		}
-		
+
+		LocationDate plorEarliestDeparture = booking.calcPlaceOfReceiptEarliestDepartureDate();
+		if (plorEarliestDeparture != null) {
+			placeOfCarrierReceiptEarliestDepartureDate = toLocalDateTime(plorEarliestDeparture);
+			placeOfCarrierReceiptEarliestDepartureDateAsSubmitted = plorEarliestDeparture.getDateValue();
+			placeOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat = plorEarliestDeparture.getDateFormat();
+		}
+
 		LocationDate firstLegCutoff = booking.calcFirstLegCutoffDate();
 		if (firstLegCutoff != null) {
 			firstLegCutoffDate = toLocalDateTime(firstLegCutoff); // 23
@@ -235,13 +254,20 @@ public class IndexedBooking implements Record {
 			placeOfCarrierDeliveryEstimatedArrivalDateAsSubmitted = plodEstimatedArrivalDate.getDateValue();
 			placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat = plodEstimatedArrivalDate.getDateFormat();
 		}
-		
+
+		LocationDate plodLatestDeliveryDate = booking.calcPlaceOfDeliveryLatestDeliveryDate();
+		if (plodLatestDeliveryDate != null) {
+			placeOfCarrierDeliveryLatestDeliveryDate = toLocalDateTime(plodLatestDeliveryDate); // 32
+			placeOfCarrierDeliveryLatestDeliveryDateAsSubmitted = plodLatestDeliveryDate.getDateValue();
+			placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat = plodLatestDeliveryDate.getDateFormat();
+		}
+
 		shipmentId = booking.getShipmentId(); // 33
 		parentInttraReferenceNumber = booking.calcParentInttraReferenceNumber(); // 34
 		childInttraReferenceNumbers = booking.calcChildInttraReferenceNumbers(); // 35
 		lastModifiedBy = booking.calcLastModifiedBy(); // 36
 
-		LocationDate vgmCutoff = booking.calcVgmCutoffDate();
+		Date vgmCutoff = booking.calcVgmCutoffDate();
 		if (vgmCutoff != null) {
 			vgmCutoffDate = toLocalDateTime(vgmCutoff); // 37
 			vgmCutoffDateAsSubmitted = vgmCutoff.getDateValue();

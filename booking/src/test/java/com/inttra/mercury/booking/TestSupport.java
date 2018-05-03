@@ -30,6 +30,8 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -43,6 +45,7 @@ public final class TestSupport {
     public static final String ALPHABET =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final Random random = new Random();
+    private static final String DATE_FORMAT = "uuuuMMdd";
 
     public static final String genRandomString(String prefix) {
         return genRandomString(prefix, 5 + random.nextInt(5));
@@ -304,6 +307,20 @@ public final class TestSupport {
     	location.setCountryIdentifierValue(country.getIdentifiers().get(0).getValue());
     	return location;
     }
+
+    public static String getSystemDate(){
+        return LocalDate.now().format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+    }
+
+    public static String getFutureDate(){
+        return LocalDate.now().plusDays(410).format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+    }
+
+    public static String getPastDate(){
+        return LocalDate.now().minusDays(410).format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+    }
+
+
     
 
 }

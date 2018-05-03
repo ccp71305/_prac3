@@ -130,6 +130,15 @@
 	"placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat" : {
 	    "type" : "keyword"
 	},
+	"placeOfCarrierReceiptEarliestDepartureDate" : {
+	    "type" : "date"
+	},
+	"placeOfCarrierReceiptEarliestDepartureDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
 	"firstLegCutoffDate" : {
 	    "type" : "date"
 	},
@@ -258,6 +267,15 @@
 	    "type" : "keyword"
 	},
 	"placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierDeliveryLatestDeliveryDate" : {
+	    "type" : "date"
+	},
+	"placeOfCarrierDeliveryLatestDeliveryDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat" : {
 	    "type" : "keyword"
 	},
 	"shipmentId" : {
