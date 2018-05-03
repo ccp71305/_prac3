@@ -179,6 +179,58 @@ public class LegValidationsTest {
             "215052", true, "20180430140244", DateFormat.CCYYMMDDHHMM);
     }
 
+    @Test
+    public void testForEstimatedDepartureDateIsInRange() throws  Exception {
+        TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
+            "206106", false, TestSupport.getSystemDate(), DateFormat.CCYYMMDD);
+    }
+
+    @Test
+    public void testForEstimatedDepartureDateIsNotInRange() throws  Exception {
+        //older than 400 days
+        TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
+            "206106", true, TestSupport.getPastDate(), DateFormat.CCYYMMDD);
+
+        // more than 400 days in future
+        TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
+            "206106", true, TestSupport.getFutureDate(), DateFormat.CCYYMMDD);
+    }
+
+    @Test
+    public void testForClosingDateIsInRange() throws  Exception {
+        TestForDate(LocationDateType.EstimatedDepartureDate, LocationType.PlaceOfLoad,
+            "206108", false, TestSupport.getSystemDate(), DateFormat.CCYYMMDD);
+    }
+
+    @Test
+    public void testForClosingDateIsNotInRange() throws  Exception {
+        //older than 400 days
+        TestForDate(LocationDateType.ClosingDate, LocationType.PlaceOfLoad,
+            "206108", true, TestSupport.getPastDate(), DateFormat.CCYYMMDD);
+
+        // more than 400 days in future
+        TestForDate(LocationDateType.ClosingDate, LocationType.PlaceOfLoad,
+            "206108", true, TestSupport.getFutureDate(), DateFormat.CCYYMMDD);
+    }
+
+
+    @Test
+    public void testForEstimatedArrivalDateIsInRange() throws  Exception {
+        TestForDate(LocationDateType.EstimatedArrivalDate, LocationType.PlaceOfLoad,
+            "206117", false, TestSupport.getSystemDate(), DateFormat.CCYYMMDD);
+    }
+
+    @Test
+    public void testForEstimatedArrivalDateIsNotInRange() throws  Exception {
+        //older than 400 days
+        TestForDate(LocationDateType.EstimatedArrivalDate, LocationType.PlaceOfLoad,
+            "206117", true, TestSupport.getPastDate(), DateFormat.CCYYMMDD);
+
+        // more than 400 days in future
+        TestForDate(LocationDateType.EstimatedArrivalDate, LocationType.PlaceOfLoad,
+            "206117", true, TestSupport.getFutureDate(), DateFormat.CCYYMMDD);
+    }
+
     private void TestForDate(LocationDateType locationDateType, LocationType locationType, String errorKey, boolean shouldhaveError) {
         TestForDate(locationDateType, locationType, errorKey, shouldhaveError, "20180430", DateFormat.CCYYMMDD);
     }
@@ -189,6 +241,7 @@ public class LegValidationsTest {
         Location location = Location.builder().locationType(locationType)
             .locationDates(Arrays.asList(locationDate)).build();
         leg.setStartLocation(location);
+        leg.setEndLocation(location);
         confirmPendingMessage.getTransportLegs().clear();
         confirmPendingMessage.getTransportLegs().add(leg);
         List<ValidationError> validationErrorList = legValidations.checkTransportLeg(confirmPendingMessage,context);
