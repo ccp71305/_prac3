@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
  * Resource for User Management
  */
 @Singleton
-@Path("/auth/users")
+@Path("/users")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j

@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
  * Client Resource - Supports managing a client for a network participant
  */
 @Singleton
-@Path("/auth/clients")
+@Path("/clients")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
