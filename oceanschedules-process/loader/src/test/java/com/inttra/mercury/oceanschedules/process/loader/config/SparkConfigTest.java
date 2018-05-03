@@ -13,13 +13,13 @@ public class SparkConfigTest {
     @Test
     public void testSetHadoopFsS3aAttemptsMaximum() {
         String fieldName = "hadoopFsS3aAttemptsMaximum";
-        Integer expectedValue = 5;
+        String expectedValue = "5";
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
     @Test
     public void testGetHadoopFsS3aAttemptsMaximum() {
         String fieldName = "hadoopFsS3aAttemptsMaximum";
-        Integer expectedValue = 5;
+        String expectedValue = "5";
         assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
     }
 
@@ -37,13 +37,13 @@ public class SparkConfigTest {
     @Test
     public void testSetHadoopValidateOutputSpecs() {
         String fieldName = "hadoopValidateOutputSpecs";
-        Boolean expectedValue = Boolean.TRUE;
+        String expectedValue = Boolean.TRUE.toString();
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
     @Test
     public void testGetHadoopValidateOutputSpecs() {
         String fieldName = "hadoopValidateOutputSpecs";
-        Boolean expectedValue = Boolean.TRUE;
+        String expectedValue = Boolean.TRUE.toString();
         assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
     }
 
@@ -72,26 +72,26 @@ public class SparkConfigTest {
     @Test
     public void testSetDebugMaxToStringFields() {
         String fieldName = "debugMaxToStringFields";
-        Integer expectedValue = 5;
+        String expectedValue = "5";
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
     @Test
     public void testGetDebugMaxToStringFields() {
         String fieldName = "debugMaxToStringFields";
-        Integer expectedValue = 5;
+        String expectedValue = "5";
         assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
     }
 
     @Test
     public void testSetHadoopFsS3aFastUpload() {
         String fieldName = "hadoopFsS3aFastUpload";
-        Boolean expectedValue = Boolean.TRUE;
+        String expectedValue = Boolean.TRUE.toString();
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
     @Test
     public void testGetHadoopFsS3aFastUpload() {
         String fieldName = "hadoopFsS3aFastUpload";
-        Boolean expectedValue = Boolean.TRUE;
+        String expectedValue = Boolean.TRUE.toString();
         assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
     }
 
