@@ -12,5 +12,5 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class Weight {
     private WeightType weightType;
-    private double weightValue;
+    private Double weightValue;
 }

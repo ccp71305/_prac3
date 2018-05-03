@@ -107,9 +107,10 @@ public class ValidationPlanFactoryTest {
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
     	
     	Assert.assertNotNull(ruleNames);
-    	Assert.assertEquals(ruleNames.size(), 2);
+    	Assert.assertEquals(ruleNames.size(), 3);
     	Assert.assertTrue(ruleNames.contains("contractOrTariffNumberRequired"));
     	Assert.assertTrue(ruleNames.contains("testLookupValidationRule"));
+    	Assert.assertTrue(ruleNames.contains("cargoWeightRequired"));
     }
     
     @Test
