@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.validation.Valid;
+import javax.validation.constraints.Size;
 
 import com.inttra.mercury.booking.util.StringListPattern;
 import lombok.Data;
@@ -107,9 +108,12 @@ public class ConfirmPendingMessage implements Contract {
 
     @JsonProperty
     @Valid
+    @Size(max = 512, message = ERROR_999990)
     private BCPendingReasonType pendingReason;
 
     @JsonProperty
+    @Valid
+    @Size(max = 512, message = ERROR_999990)
     private String pendingDescription;
 
     @Valid
@@ -118,32 +122,32 @@ public class ConfirmPendingMessage implements Contract {
 
     @JsonProperty
     @Valid
-    @StringListPattern(max = 512 , message = ERROR_999990)
+    @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> generalComments = new ArrayList<>();
 
     @JsonProperty
     @Valid
-    @StringListPattern(max = 512 , message = ERROR_999990)
+    @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> carrierCommoditySummary = new ArrayList<>();
 
     @JsonProperty
     @Valid
-    @StringListPattern(max = 512 , message = ERROR_999990)
+    @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> carrierHazardousSummary = new ArrayList<>();
 
     @JsonProperty
     @Valid
-    @StringListPattern(max = 512 , message = ERROR_999990)
+    @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> vesselRateOfExchange = new ArrayList<>();
 
     @JsonProperty
     @Valid
-    @StringListPattern(max = 512 , message = ERROR_999990)
+    @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> carrierTermsAndConditions = new ArrayList<>();
 
     @JsonProperty
     @Valid
-    @StringListPattern(max = 512 , message = ERROR_999990)
+    @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> carrierReasonForChange = new ArrayList<>();
 
     @Valid
