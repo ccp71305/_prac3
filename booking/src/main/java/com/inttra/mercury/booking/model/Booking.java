@@ -453,8 +453,10 @@ public class Booking {
 		return null; // XXX
 	}
 	
-	public LocationDate calcVgmCutoffDate() {
-		return null; // XXX
+	public Date calcVgmCutoffDate() {
+		return CollectionSupport.lastOrNull(details.stream().
+				map(BookingDetail::getPayload)
+				.collect(Collectors.toList()), Contract::calcVgmDueDate);
 	}
 	
 	public Date calcDocumentationCutoffDate() {

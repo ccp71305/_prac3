@@ -97,10 +97,10 @@ public interface Contract {
     }
     
     /**
-     * If this message expresses a VGM cutoff date, return it.
+     * If this message expresses a VGM due date, return it.
      * Otherwise return null.
      */
-    public default Date calcVgmCutoffDate() {
+    public default Date calcVgmDueDate() {
     	return null;
     }
     

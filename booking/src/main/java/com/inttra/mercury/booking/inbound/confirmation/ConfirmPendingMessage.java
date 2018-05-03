@@ -344,4 +344,9 @@ public class ConfirmPendingMessage implements Contract {
     	return siDueDate;
     }
     
+    @Override
+    public Date calcVgmDueDate() {
+    	return vgmDueDate;
+    }
+    
 }
