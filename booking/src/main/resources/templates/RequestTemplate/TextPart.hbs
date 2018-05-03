@@ -219,6 +219,50 @@ VEHICLE IDENTIFICATION NUMBER(S)
 
 {{~#if true }}
 --------------------------------------------------
+4. TRANSPORT PLAN DETAILS:
+--------------------------------------------------
+{{/if ~}}
+
+{{~#each Contract.transportLegs }}
+--------------------------------------------------
+{{#equals 'PreCarriage' stage }}PRE CARRIAGE:{{/equals}}{{#equals 'MainCarriage' stage }}MAIN CARRIAGE:{{/equals}}{{#equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
+--------------------------------------------------
+   Transport Mode:  {{ mode }}{{!-- TODO: code to description --}}
+   Conveyance Type:  {{ means }}{{!-- TODO: code to description --}}{{!-- TODO: Conveyance Type Description --}}
+   Carrier:  {{ carrierScac }}
+   Lloyds Code:  {{ lloydsCode }}
+   Vessel Name:  {{ vesselName }}
+   Vessel Flag Country Code:  {{ vesselFlagCountry.countryCodeValue }}
+   Voyage Number:  {{ conveyanceNumber }}
+
+   START LOCATION
+      UNLOC:  {{ startLocation.identifierValue }}
+      Name:  {{ startLocation.city }}
+      Country Code:  {{ startLocation.country.countryCodeValue }}
+      Country Name:  {{ startLocation.country.countryName }}
+      Subdivision Name:  {{ startLocation.subdivision }}
+
+      ESTIMATED DEPARTURE DATE
+         {{ startLocation.locationDate.dateValue }}
+
+   END LOCATION
+      UNLOC:  {{ endLocation.identifierValue }}
+      Name:  {{ endLocation.city }}
+      Country Code:  {{ endLocation.country.countryCodeValue }}
+      Country Name:  {{ endLocation.country.countryName }}
+      Subdivision Name:  {{ endLocation.subdivision }}
+
+      ESTIMATED ARRIVAL DATE
+         {{ endLocation.locationDate.dateValue }}
+{{else ~}}
+Not Provided
+{{/each ~}}
+
+{{!-- TODO : PROHIBITED TRANSSHIPMENT PORT --}}
+{{!-- TODO : PROHIBITED TRANSSHIPMENT PORT --}}
+
+{{~#if true }}
+--------------------------------------------------
 5. CARGO DETAILS:
 --------------------------------------------------
 {{/if ~}}
