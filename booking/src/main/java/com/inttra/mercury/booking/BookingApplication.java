@@ -174,7 +174,7 @@ public class BookingApplication {
                         public Set<Class<?>> classes() {
                             return rc.getInstances().stream()
                                     .map(Object::getClass)
-                                    .peek(x -> logger.info(String.valueOf(x)))
+//                                    .peek(x -> logger.info(String.valueOf(x)))
                                     .collect(Collectors.toSet());
                         }
 

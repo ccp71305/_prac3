@@ -26,4 +26,11 @@ public class SearchResultSummaryEntry {
 		this.keyAsString = keyAsString;
 		this.count = entry.getCount();
 	}
+	
+	public SearchResultSummaryEntry(String name, String key, String keyAsString, long count) {
+		this.name = name;
+		this.key = key;
+		this.keyAsString = keyAsString;
+		this.count = count;
+	}
 }

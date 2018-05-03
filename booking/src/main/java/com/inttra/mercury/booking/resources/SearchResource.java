@@ -103,7 +103,13 @@ public class SearchResource {
 					.stream()
 					.map(x -> new SearchResultSummaryEntry(x, Searcher.calcDateRangeExpression(x.getKey()), x.getKeyAsString()))
 					.collect(Collectors.toList()));
-
+			
+			summary.setCreatedBy(aggregations.getTermsAggregation(Searcher.CREATED_BY_AGGREGATION_NAME)
+					.getBuckets()
+					.stream()
+					.map(x -> { String[] parts = x.getKey().split("\\|", 2); return new SearchResultSummaryEntry(x, parts[0], parts[1]); })
+					.collect(Collectors.toList()));
+			
 		}
 		
 		List<String> source = result.getSourceAsStringList();

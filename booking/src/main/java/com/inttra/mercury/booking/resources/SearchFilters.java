@@ -15,8 +15,19 @@ public class SearchFilters {
 
 	private List<String> state;
 	
+	@Builder.Default
+	private FilterMode stateMode = FilterMode.IN;
+	
 	private List<String> carrierId;
 	
+	@Builder.Default
+	private FilterMode carrierIdMode = FilterMode.IN;
+	
 	private String lastModifiedDateUtc;
+	
+	private List<String> createdBy;
+	
+	@Builder.Default 
+	private FilterMode createdByMode = FilterMode.IN;
 	
 }

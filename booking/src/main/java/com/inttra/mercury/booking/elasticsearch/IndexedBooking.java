@@ -292,13 +292,13 @@ public class IndexedBooking implements Record {
 		}
 		
 		containerTypes = booking.calcContainerTypes(); // 42
-		carrierIdAndName = String.format("%s|%s", booking.getCarrierId(), booking.getCarrierName()); // 43
+		carrierIdAndName = calcNameAndDisplayName(booking.getCarrierId(), booking.getCarrierName()); // 43
 		Party resolvedCarrier = context.getResolvedParties().get(PartyRole.Carrier);
 		carrierScac = resolvedCarrier != null ? resolvedCarrier.getPartyScac() : null; // 44
 		carrierId = booking.getCarrierId(); // 45
 		channel = booking.getChannel(); // 46
 		createdBy = booking.calcCreatedBy(); 
-		createdByAndFullName = String.format("%s|%s", createdBy, booking.calcCreatedByFullName());
+		createdByAndFullName = calcNameAndDisplayName(createdBy, booking.calcCreatedByFullName());
 	}
 	
 	@Override
@@ -308,6 +308,10 @@ public class IndexedBooking implements Record {
 	
 	static LocalDateTime toLocalDateTime(Date date) {
 		return date != null ? date.toLocalDateTime() : null;
+	}
+	
+	public static final String calcNameAndDisplayName(String name, String displayName) {
+		return String.format("%s|%s", name, displayName);
 	}
 	
 }

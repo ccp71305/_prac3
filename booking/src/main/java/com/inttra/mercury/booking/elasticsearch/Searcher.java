@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.resources.FilterMode;
 import com.inttra.mercury.booking.resources.SearchFilters;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
@@ -34,6 +35,10 @@ public class Searcher {
 	public static final String CARRIER_ID_FIELD_NAME = "carrierIdAndName";
 
 	public static final String CARRIER_ID_AGGREGATION_NAME = "carrierId";
+	
+	public static final String CREATED_BY_FIELD_NAME = "createdByAndFullName";
+	
+	public static final String CREATED_BY_AGGREGATION_NAME = "createdBy";
 	
 	public static final String LAST_15_DAYS_BUCKET_NAME = "last15Days";
 	
@@ -85,28 +90,74 @@ public class Searcher {
 		}
 
 		if (searchFilters.getState() != null) {
-			must.add(new CompositeQuery(new Bool(
-					null,
-					searchFilters.getState()
+			if (searchFilters.getStateMode() == FilterMode.NOT_IN) {
+				must.add(new CompositeQuery(new Bool(
+						null,						
+						null,
+						null,
+						searchFilters.getState()
+						.stream()
+						.map(y -> new Term<String>("state", y))
+						.collect(Collectors.toList()))));
+			}
+			else {
+				must.add(new CompositeQuery(new Bool(
+						null,
+						searchFilters.getState()
 						.stream()
 						.map(y -> new Term<String>("state", y))
 						.collect(Collectors.toList()),
-					null)));
+						null)));
+			}
 		}
 
 		if (searchFilters.getCarrierId() != null) {
-			must.add(new CompositeQuery(new Bool(
-					null,
-					searchFilters.getCarrierId()
+			if (searchFilters.getCarrierIdMode() == FilterMode.NOT_IN) {
+				must.add(new CompositeQuery(new Bool(
+						null,
+						null,
+						null,
+						searchFilters.getCarrierId()
+						.stream()
+						.map(y -> new Term<String>("carrierId", y))
+						.collect(Collectors.toList()))));
+			}
+			else {
+				must.add(new CompositeQuery(new Bool(
+						null,
+						searchFilters.getCarrierId()
 						.stream()
 						.map(y -> new Term<String>("carrierId", y))
 						.collect(Collectors.toList()),
-					null)));
+						null)));
+			}
 
 		}
 
 		if (searchFilters.getLastModifiedDateUtc() != null) {
 			must.add(new Range<String>("lastModifiedDateUtc", searchFilters.getLastModifiedDateUtc(), null));
+		}
+
+		if (searchFilters.getCreatedBy() != null) {
+			if (searchFilters.getCreatedByMode() == FilterMode.NOT_IN) {
+				must.add(new CompositeQuery(new Bool(
+						null,
+						null,
+						null,
+						searchFilters.getCreatedBy()
+						.stream()
+						.map(y -> new Term<String>("createdBy", y))
+						.collect(Collectors.toList()))));
+			}
+			else {
+				must.add(new CompositeQuery(new Bool(
+						null,
+						searchFilters.getCreatedBy()
+						.stream()
+						.map(y -> new Term<String>("createdBy", y))
+						.collect(Collectors.toList()),
+						null)));
+			}
 		}
 
 		return must;
@@ -127,6 +178,8 @@ public class Searcher {
 		TermsAggregation carrierIdAggregation = new TermsAggregation(CARRIER_ID_FIELD_NAME);
 		carrierIdAggregation.setSize(100);
 		defaultAggregations.put(CARRIER_ID_AGGREGATION_NAME, carrierIdAggregation);
+		TermsAggregation createdByAggregation = new TermsAggregation(CREATED_BY_FIELD_NAME);
+		defaultAggregations.put(CREATED_BY_AGGREGATION_NAME, createdByAggregation);
 		return defaultAggregations;
 	}
 	
