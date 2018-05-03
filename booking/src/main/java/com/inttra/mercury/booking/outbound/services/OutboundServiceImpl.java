@@ -126,10 +126,8 @@ public class OutboundServiceImpl implements OutboundService {
                                                              List<? extends Party> resolvedParties,
                                                              BookingState bookingState) {
 
-        List<Integer> inttraCompanyIdList = new ArrayList<>();
-
         final Set<PartyRole> transactionRoles = parties.stream().map(x -> x.calcPartyRole()).collect(Collectors.toSet());
-        List<Integer> inttraCopanyIdList = resolvedParties.stream()
+        List<Integer> inttraCompanyIdList = resolvedParties.stream()
                 .filter(x -> transactionRoles.contains(x.calcPartyRole()))
                 .map(resolvedParty -> Integer.valueOf(resolvedParty.getPartyId()))
                 .collect(Collectors.toList());
