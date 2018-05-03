@@ -2,7 +2,7 @@
 #  hardNofileLimit: 1000
 server:
   type: default
-  rootPath: /auth
+  rootPath: /
   applicationContextPath: /
   adminContextPath: /auth/admin
   applicationConnectors:
