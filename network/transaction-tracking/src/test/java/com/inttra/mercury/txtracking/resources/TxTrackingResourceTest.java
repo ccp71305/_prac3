@@ -18,19 +18,6 @@ public class TxTrackingResourceTest {
     private TxTrackingResource resource;
 
     @Test
-    public void shouldInvokeServiceOnGetRootWorkflow() {
-        resource.getRootWorkflowsByBatchCriterion("inboundFileName",
-                "integrationProfileName",
-                "ediId",
-                "interchangeControlNumber",
-                "fromDateTime",
-                "toDateTime",
-                "status"
-        );
-        Mockito.verify(service).getRootWorkflows(any());
-    }
-
-    @Test
     public void shouldInvokeServiceOnGetWorkflowDetails() {
         resource.getWorkflowDetails("test");
         Mockito.verify(service).getWorkflowDetails(any(GetWorkflowDetailsRequest.class));

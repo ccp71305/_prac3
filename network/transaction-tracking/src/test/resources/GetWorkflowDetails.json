@@ -1,44 +1,40 @@
 {
-  "size":1000,
-  "query":{
-    "bool":{
-      "must":[
+  "size": 1000,
+  "query": {
+    "bool": {
+      "must": [
         {
-          "match":{
-            "workflowId":{
-              "query":"workflowId",
-              "operator":"OR",
-              "prefix_length":0,
-              "max_expansions":50,
-              "fuzzy_transpositions":true,
-              "lenient":false,
-              "zero_terms_query":"NONE",
-              "boost":1.0
+          "match": {
+            "workflowId": {
+              "query": "workflowId",
+              "operator": "OR",
+              "prefix_length": 0,
+              "max_expansions": 50,
+              "fuzzy_transpositions": true,
+              "lenient": false,
+              "zero_terms_query": "NONE",
+              "boost": 1.0
             }
           }
         }
       ],
-      "disable_coord":false,
-      "adjust_pure_negative":true,
-      "boost":1.0
+      "disable_coord": false,
+      "adjust_pure_negative": true,
+      "boost": 1.0
     }
   },
-  "_source":{
-    "includes":[
+  "_source": {
+    "includes": [
+      "eventId",
       "runId",
       "workflowId",
       "component",
       "startTimestamp",
       "endTimestamp",
       "type",
-      "eventContent.exitStatus",
-      "eventContent.bucket",
-      "eventContent.fileName",
-      "tokens.deliveryFileName"
+      "eventContent.exitStatus"
     ],
-    "excludes":[
-    ]
+    "excludes": []
   },
-  "ext":{
-  }
+  "ext": {}
 }

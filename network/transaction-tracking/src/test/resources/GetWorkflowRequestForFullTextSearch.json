@@ -1,0 +1,20 @@
+{
+  "size": 10,
+  "query": {
+    "multi_match": {
+      "query": "test",
+      "fields": [
+        "_all^1.0"
+      ],
+      "type": "best_fields",
+      "operator": "OR",
+      "slop": 0,
+      "prefix_length": 0,
+      "max_expansions": 50,
+      "lenient": false,
+      "zero_terms_query": "NONE",
+      "boost": 1.0
+    }
+  },
+  "ext": {}
+}

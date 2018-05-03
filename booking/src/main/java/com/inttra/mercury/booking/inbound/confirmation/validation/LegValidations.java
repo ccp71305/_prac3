@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import java.time.LocalDateTime;
@@ -30,7 +31,7 @@ import org.slf4j.LoggerFactory;
 
 @Singleton
 @NoArgsConstructor
-public class LegValidations {
+public class LegValidations extends DateValidations {
     static final String ERROR_215047 = "215047";
     static final String ERROR_224091 = "224091";
     static final String ERROR_215050 = "215050";
@@ -39,6 +40,9 @@ public class LegValidations {
     static final String ERROR_224092 = "224092";
     static final String ERROR_215051 = "215051";
     static final String ERROR_215052 = "215052";
+    static final String ERROR_206106 = "206106";
+    static final String ERROR_206108 = "206108";
+    static final String ERROR_206117 = "206117";
     static final String ERROR_DATE_FORMAT = "dd-MMM-yyyy";
 
     private static final MessageSupport messages = new MessageSupport("LegValidations");
@@ -71,6 +75,40 @@ public class LegValidations {
                 validationErrorList.addAll(checkForEstimatedDepartureDate(location, transportLeg.getSequenceNumber(), transportLeg.getStage()));
                 validationErrorList.addAll(checkForClosingDate(location, transportLeg.getSequenceNumber(), transportLeg.getStage()));
             });
+
+        if(transportLeg.getStartLocation() != null) {
+            validationErrorList.addAll(checkIfEstimatedDepatureDateIsInRange(transportLeg.getStartLocation(), transportLeg.getStage()));
+            validationErrorList.addAll(checkIfClosingDateIsInRange(transportLeg.getStartLocation(), transportLeg.getStage()));
+        }
+
+        if(transportLeg.getEndLocation() != null) {
+            validationErrorList.addAll(checkIfEstimatedArrivalDateIsInRange(transportLeg.getEndLocation(), transportLeg.getStage()));
+        }
+        return validationErrorList;
+    }
+
+    private  List<ValidationError> checkIfEstimatedDepatureDateIsInRange(Location location, TransportStageType transportStageType) {
+        return checkIfLocationDateIsInRange(location, LocationDateType.EstimatedDepartureDate, ERROR_206106,transportStageType);
+    }
+
+    private  List<ValidationError> checkIfClosingDateIsInRange(Location location, TransportStageType transportStageType) {
+        return checkIfLocationDateIsInRange(location, LocationDateType.ClosingDate, ERROR_206108,transportStageType);
+    }
+
+    private  List<ValidationError> checkIfEstimatedArrivalDateIsInRange(Location location, TransportStageType transportStageType) {
+        return checkIfLocationDateIsInRange(location, LocationDateType.EstimatedArrivalDate, ERROR_206117,transportStageType);
+    }
+
+    private List<ValidationError> checkIfLocationDateIsInRange(Location location ,LocationDateType locationDateType,
+                                                               String errorKey, TransportStageType transportStageType) {
+        List<ValidationError> validationErrorList = new ArrayList<>();
+        Optional<LocationDate> locationDate = getLocationDateForType(location, locationDateType);
+        if(locationDate.isPresent() && !isDateWithinRange(locationDate.get())) {
+            validationErrorList.add(ValidationError.builder(messages, errorKey)
+                .datevalue(locationDate.get().getDateValue()).systemdate(getSystemDate())
+                .transportstage(transportStageType.toString()).identifierValue(location.getIdentifierValue())
+                .locationname(location.getCity()).build());
+        }
         return validationErrorList;
     }
 
@@ -141,17 +179,6 @@ public class LegValidations {
             }
         }
         return Collections.emptyList();
-    }
-
-    private boolean isValidDateValue(LocationDate locationDate) {
-        LocalDateTime localDateTime = null;
-        try{
-            localDateTime = locationDate.toLocalDateTime();
-        }
-        catch (DateTimeParseException ex){
-            logger.error("DateTimeParseException: {}",ex.getLocalizedMessage());
-        }
-        return localDateTime != null;
     }
 
     private Optional<LocationDate> getLocationDateForType(Location location, LocationDateType locationDateType) {

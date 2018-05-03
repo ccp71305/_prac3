@@ -4,8 +4,6 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.txtracking.exception.TxTrackingException;
-import com.inttra.mercury.txtracking.model.GetRootWorkflowsRequest;
-import com.inttra.mercury.txtracking.model.GetRootWorkflowsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
@@ -19,8 +17,11 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
-
+import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.UriInfo;
+import java.util.Map;
 
 @Singleton
 @Path("/utility/tx-tracking")
@@ -37,70 +38,33 @@ public class TxTrackingResource {
 
     @GET
     @Timed
-    @Path("/rootworkflow")
-    public GetRootWorkflowsResult getRootWorkflowsByBatchCriterion(
-            @QueryParam("inboundFileName") String inboundFilename,
-            @QueryParam("integrationProfileName") String integrationProfileName,
-            @QueryParam("ediId") String ediId,
-            @QueryParam("interchangeControlNumber") String interchangeControlNumber,
-            @QueryParam("fromDateTime") String fromDateTime,
-            @QueryParam("toDateTime") String toDateTime,
-            @QueryParam("status") String status) {
-
-        GetRootWorkflowsResult response;
+    @Path("/workflow")
+    public GetWorkflowsResult getWorkflows(@Context UriInfo uriInfo) {
+        MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
+        GetWorkflowsRequest getWorkflowsRequest = new GetWorkflowsRequest(queryParams);
+        GetWorkflowsResult response;
         try {
-            GetRootWorkflowsRequest request = GetRootWorkflowsRequest.builder()
-                    .inboundFilename(inboundFilename)
-                    .interchangeControlNumber(interchangeControlNumber)
-                    .ediId(ediId)
-                    .fromDateTime(fromDateTime)
-                    .toDateTime(toDateTime)
-                    .integrationProfileName(integrationProfileName)
-                    .status(status)
-                    .build();
-            response = service.getRootWorkflows(request);
+            response = service.getWorkflows(getWorkflowsRequest);
         } catch (Exception e) {
             throw new TxTrackingException(e);
         }
         return response;
     }
-
 
     @GET
     @Timed
-    @Path("/workflow")
-    public GetWorkflowsResult getWorkflowsByTransactionCriterion(
-            @QueryParam("format") String format,
-            @QueryParam("context") String context,
-            @QueryParam("carrierScac") String carrierScac,
-            @QueryParam("bookingNumber") String bookingNumber,
-            @QueryParam("blNumber") String blNumber,
-            @QueryParam("fromDateTime") String fromDateTime,
-            @QueryParam("toDateTime") String toDateTime,
-            @QueryParam("status") String status,
-            @QueryParam("rootWorkflowId") String rootWorkflowId
-    ) {
-
+    @Path("/workflow/search")
+    public GetWorkflowsResult getWorkflowsByText(@QueryParam("q") String search,
+                                                 @QueryParam("fromDateTime") String fromDateTime,
+                                                 @QueryParam("toDateTime") String toDateTime) {
         GetWorkflowsResult response;
         try {
-            GetWorkflowsRequest request = GetWorkflowsRequest.builder()
-                    .rootWorkflowId(rootWorkflowId)
-                    .format(format)
-                    .context(context)
-                    .carrierScac(carrierScac)
-                    .bookingNumber(bookingNumber)
-                    .blNumber(blNumber)
-                    .fromDateTime(fromDateTime)
-                    .toDateTime(toDateTime)
-                    .status(status)
-                    .build();
-            response = service.getWorkflows(request);
+            response = service.getWorkflowsByFullText(search);
         } catch (Exception e) {
             throw new TxTrackingException(e);
         }
         return response;
     }
-
 
     @GET
     @Timed
@@ -110,6 +74,19 @@ public class TxTrackingResource {
         try {
             GetWorkflowDetailsRequest request = new GetWorkflowDetailsRequest(id);
             response = service.getWorkflowDetails(request);
+        } catch (Exception e) {
+            throw new TxTrackingException(e);
+        }
+        return response;
+    }
+
+    @GET
+    @Timed
+    @Path("/event/{id}")
+    public Map getEventDetails(@PathParam("id") String id) {
+        Map response;
+        try {
+            response = service.getEventDetails(id);
         } catch (Exception e) {
             throw new TxTrackingException(e);
         }
