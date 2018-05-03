@@ -10,7 +10,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -336,19 +335,32 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceipt());
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEstimatedDepartureDate());
+		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmitted());
+		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat());
+		
 		Assert.assertNotNull(indexedBooking1.getFirstLegCutoffDate());
+		Assert.assertNotNull(indexedBooking1.getFirstLegCutoffDateAsSubmitted());
+		Assert.assertNotNull(indexedBooking1.getFirstLegCutoffDateAsSubmittedFormat());
 
 		Assert.assertNotNull(indexedBooking1.getPortOfLoad());
 		Assert.assertNotNull(indexedBooking1.getPortOfLoadEstimatedDepartureDate());
+		Assert.assertNotNull(indexedBooking1.getPortOfLoadEstimatedDepartureDateAsSubmitted());
+		Assert.assertNotNull(indexedBooking1.getPortOfLoadEstimatedDepartureDateAsSubmittedFormat());
 
 		Assert.assertNotNull(indexedBooking1.getMainCarriageCutoffDate());
+		Assert.assertNotNull(indexedBooking1.getMainCarriageCutoffDateAsSubmitted());
+		Assert.assertNotNull(indexedBooking1.getMainCarriageCutoffDateAsSubmittedFormat());
+		
 		Assert.assertNotNull(indexedBooking1.getMainCarriageVesselName());
 		Assert.assertNotNull(indexedBooking1.getMainCarriageConveyanceNumber());
 		Assert.assertNotNull(indexedBooking1.getFirstLegVesselName());
 		Assert.assertNotNull(indexedBooking1.getFirstLegConveyanceNumber());
 
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDelivery());
+
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryEstimatedArrivalDate());
+		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryEstimatedArrivalDateAsSubmitted());
+		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat());
 
 		Assert.assertNotNull(indexedBooking1.getShipmentId());
 
@@ -359,10 +371,20 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(indexedBooking1.getLastModifiedBy());
 
 		Assert.assertNotNull(indexedBooking1.getVgmCutoffDate());
+		Assert.assertNotNull(indexedBooking1.getVgmCutoffDateAsSubmitted());
+		Assert.assertNotNull(indexedBooking1.getVgmCutoffDateAsSubmittedFormat());
+		
 		Assert.assertNotNull(indexedBooking1.getDocumentationCutoffDate());
+		Assert.assertNotNull(indexedBooking1.getDocumentationCutoffDateAsSubmitted());
+		Assert.assertNotNull(indexedBooking1.getDocumentationCutoffDateAsSubmittedFormat());
+		
 		Assert.assertNotNull(indexedBooking1.getFullContainerDropoffLocation());
 		Assert.assertNotNull(indexedBooking1.getNumContainers());
+		
 		Assert.assertNotNull(indexedBooking1.getFullContainerDropoffLocationCutoffDate());
+		Assert.assertNotNull(indexedBooking1.getFullContainerDropoffLocationCutoffDateAsSubmitted());
+		Assert.assertNotNull(indexedBooking1.getFullContainerDropoffLocationCutoffDateAsSubmittedFormat());
+		
 		Assert.assertNotNull(indexedBooking1.getContainerTypes());
 		
 		Assert.assertNotNull(indexedBooking1.getCarrierScac());
