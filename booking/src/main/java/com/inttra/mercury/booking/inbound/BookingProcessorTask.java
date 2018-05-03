@@ -89,16 +89,31 @@ public class BookingProcessorTask {
                         case CPD:
                             ConfirmPendingMessage carrierRequest = convertFromJson(responseString, ConfirmPendingMessage.class);
                             if (carrierRequest != null) {
-                                applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM);
-                                applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING);
-                            } else {
-                                DeclineMessage declineMessage = convertFromJson(responseString, DeclineMessage.class);
-                               if (carrierRequest != null) {
-                                    applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE);
-                                } else {
-                                    log.error(("Unrecognized message: " + responseString));
-                                    //TODO auditing and internal error processing.
+                                switch (carrierRequest.getBookingState()) {
+                                    case CONFIRM:
+                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM);
+                                        break;
+                                    case PENDING:
+                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING);
+                                        break;
+                                    case REPLACE:
+                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE);
+                                        break;
+                                    case DECLINE:
+                                        DeclineMessage declineMessage = convertFromJson(responseString, DeclineMessage.class);
+                                        if (carrierRequest != null) {
+                                            applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE);
+                                        } else {
+                                            log.error(("Unrecognized message: " + responseString));
+                                            //TODO auditing and internal error processing.
+                                        }
+                                        break;
+                                    default:
+                                        //TODO auditing and internal error processing.
                                 }
+                            } else {
+                                log.error(("Unrecognized message: " + responseString));
+                                //TODO auditing and internal error processing.
                             }
                         default:
                             //TODO auditing and internal error processing.
