@@ -8,8 +8,10 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
@@ -72,12 +74,10 @@ public class BookingProcessorTaskTest {
         Mockito.reset(bookingService);
         Mockito.reset(partyLocator);
         Mockito.reset(outboundService);
-
     }
 
     @Test
     public void testValidRequest() {
-
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
@@ -187,11 +187,14 @@ public class BookingProcessorTaskTest {
         when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
+        BookingValidationException ex = new BookingValidationException("Error", Collections.emptyList(), contract, new EnrichedAttributes());
+
         //External Error call Outbound Service process validation errors test.
-        when(bookingService.request(any(), any(), any())).thenThrow(BookingValidationException.class);
+        when(bookingService.request(any(), any(), any())).thenThrow(ex);
         processor.process(Collections.singletonList(message));
 
-        verify(outboundService).processValidationErrors(any(BookingValidationException.class));
+        verify(outboundService).processValidationErrors(eq(contract), any(),
+                any(), eq(metaData));
 
     }
 
@@ -220,9 +223,8 @@ public class BookingProcessorTaskTest {
         when(bookingService.request(any(), any(), any())).thenThrow(NumberFormatException.class);
         processor.process(Collections.singletonList(message));
 
-        verify(outboundService, never()).processValidationErrors(any());
+        verify(outboundService, never()).processValidationErrors(any(Contract.class), any(EnrichedAttributes.class),
+                any(), any(MetaData.class));
 
     }
-
-
 }

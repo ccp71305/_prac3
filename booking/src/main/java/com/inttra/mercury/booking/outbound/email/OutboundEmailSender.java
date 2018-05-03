@@ -4,6 +4,8 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import lombok.extern.slf4j.Slf4j;
 
@@ -60,7 +62,41 @@ public class OutboundEmailSender {
         }
     }
 
-    public void sendValidationErrorEmail(Contract contract, List<String> recipients) {
+    public void sendValidationErrorEmail(Contract contract, List<ValidationError> errors,
+                                                              List<String> recipients, MetaData metaData) {
+        if (recipients == null || recipients.isEmpty()) {
+            return;
+        }
+
+        switch (contract.getBookingStateValue()) {
+            case REQUEST:
+                BookingRequestContract request = (BookingRequestContract) contract;
+                Map<String, Object> vars = emailVariablesConverter.convert(request);
+                vars.put("ValidationErrors", errors);
+                templateEmailSender.sendTemplateEmail("ValidationError", recipients, vars);
+                break;
+            case PENDING:
+                break;
+
+            case CONFIRM:
+                break;
+
+            case AMEND:
+                break;
+
+            case DECLINE:
+                break;
+
+            case CANCEL:
+                break;
+
+            case REPLACE:
+                break;
+
+            default:
+                log.error("No Booking state matched when sending email");
+                break;
+        }
     }
 
     public void sendInternalErrorEmail(Contract contract, List<String> recipients) {

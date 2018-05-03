@@ -5,7 +5,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.common.listener.model.MetaData;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
@@ -23,6 +22,7 @@ import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MetaData;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import java.util.List;
@@ -33,8 +33,6 @@ import java.util.List;
 @Singleton
 @Slf4j
 public class BookingProcessorTask {
-
-
     protected static final String RAC = "requestBooking";
     protected static final String CPD = "confirmBooking";
     protected static final String EDI_CLIENT = "BOOKING_ADMIN";
@@ -58,8 +56,9 @@ public class BookingProcessorTask {
         log.debug("Processing Messages: " );
         if (messages != null && !messages.isEmpty()) {
             for (Message message : messages) {
+                MetaData metaData = null;
                 try {
-                    MetaData metaData = convertFromJson(message.getBody(), MetaData.class);
+                    metaData = convertFromJson(message.getBody(), MetaData.class);
                     String bucketName = metaData.getBucket();
                     String fileName = metaData.getFileName();
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
@@ -120,7 +119,7 @@ public class BookingProcessorTask {
                     }
                 } catch (BookingValidationException e) {
                     log.error("Validation Exception occurred in processing messages: ", e);
-                    outboundService.processValidationErrors(e);
+                    outboundService.processValidationErrors(e.getContract(), e.getEnrichedAttributes(), e.getErrors(), metaData);
                 } catch (Exception e) {
                     log.error("Internal Exception occurred in processing messages: ", e);
                 }

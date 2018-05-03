@@ -72,22 +72,27 @@ public class OutboundSupport {
     }
 
     public static List<Subscription> getStubbedSubscription() {
-        return Arrays.asList(getStubbedSubscription("10",999999));
-    }
-
-
-    public static Subscription getStubbedSubscription(String refId, Integer inttraCompanyId) {
         Action action =  Action.builder()
-                        .refId(refId)
+                        .refId("10")
                         .actionType(ActionType.EDI)
                         .build();
 
-        return Subscription.builder()
-                .actions(Arrays.asList(action))
+        Action email_action = Action.builder()
+                .refId("pritesh.motipara+bkint@inttra.com")
+                .actionType(ActionType.EMAIL)
+                .build();
+
+        Action error_email = Action.builder()
+                .refId("pritesh.motipara+bkint@inttra.com")
+                .actionType(ActionType.ERROR_EMAIL)
+                .build();
+
+        return Arrays.asList(Subscription.builder()
+                .actions(Arrays.asList(action, error_email, email_action))
                 .contextCode(BookingState.REQUEST.getContextCode())
-                .inttraCompanyId(inttraCompanyId)
+                .inttraCompanyId(999999)
             .moduleType("Booking")
-            .build();
+            .build());
     }
 
 }
