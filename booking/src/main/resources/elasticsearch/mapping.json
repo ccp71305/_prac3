@@ -124,11 +124,29 @@
 	"placeOfCarrierReceiptEstimatedDepartureDate" : {
 	    "type" : "date"
 	},
+	"placeOfCarrierReceiptEstimatedDepartureDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
 	"placeOfCarrierReceiptEarliestDepartureDate" : {
 	    "type" : "date"
 	},
+	"placeOfCarrierReceiptEarliestDepartureDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
 	"firstLegCutoffDate" : {
 	    "type" : "date"
+	},
+	"firstLegCutoffDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"firstLegCutoffDateAsSubmittedFormat" : {
+	    "type" : "keyword"
 	},
 	"portOfLoad" : {
 	    "type" : "nested",
@@ -173,8 +191,20 @@
 	"portOfLoadEstimatedDepartureDate" : {
 	    "type" : "date"
 	},
+	"portOfLoadEstimatedDepartureDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"portOfLoadEstimatedDepartureDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
 	"mainCarriageCutoffDate" : {
 	    "type" : "date"
+	},
+	"mainCarriageCutoffDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"mainCarriageCutoffDateAsSubmittedFormat" : {
+	    "type" : "keyword"
 	},
 	"mainCarriageVesselName" : {
 	    "type" : "text",
@@ -233,8 +263,20 @@
 	"placeOfCarrierDeliveryEstimatedArrivalDate" : {
 	    "type" : "date"
 	},
+	"placeOfCarrierDeliveryEstimatedArrivalDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
 	"placeOfCarrierDeliveryLatestDeliveryDate" : {
 	    "type" : "date"
+	},
+	"placeOfCarrierDeliveryLatestDeliveryDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat" : {
+	    "type" : "keyword"
 	},
 	"shipmentId" : {
 	    "type" : "keyword",
@@ -255,8 +297,20 @@
 	"vgmCutoffDate" : {
 	    "type" : "date"
 	},
+	"vgmCutoffDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"vgmCutoffDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
 	"documentationCutoffDate" : {
 	    "type" : "date"
+	},
+	"documentationCutoffDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"documentationCutoffDateAsSubmittedFormat" : {
+	    "type" : "keyword"
 	},
 	"fullContainerDropoffLocation" : {
 	    "type" : "text",
@@ -267,6 +321,12 @@
 	},
 	"fullContainerDropoffLocationCutoffDate" : {
 	    "type" : "date"
+	},
+	"fullContainerDropoffLocationCutoffDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"fullContainerDropoffLocationCutoffDateAsSubmittedFormat" : {
+	    "type" : "keyword"
 	},
 	"containerTypes" : {
 	    "type" : "keyword"
