@@ -226,14 +226,7 @@ public class Booking {
 	}
 
 	public LocationDate calcPortOfLoadEstimatedDepartureDate() {
-		Location portOfLoad = calcPortOfLoad();
-		if (portOfLoad != null) {
-			LocationDate date = portOfLoad.getLocationDate();
-			if (date != null && date.getType() == LocationDateType.EstimatedDepartureDate) {
-				return date;
-			}
-		}
-		return null;
+		return calcLocationDate(calcPortOfLoad(), LocationDateType.EstimatedDepartureDate);
 	}
 
 	public Location calcPortOfDischarge() {
@@ -245,14 +238,7 @@ public class Booking {
 	}  
 
 	public LocationDate calcPortOfDischargeEstimatedArrivalDate() {
-		Location portOfDischarge = calcPortOfDischarge();
-		if (portOfDischarge != null) {
-			LocationDate date = portOfDischarge.getLocationDate();
-			if (date != null && date.getType() == LocationDateType.EstimatedArrivalDate) {
-				return date;
-			}
-		}
-		return null;
+		return calcLocationDate(calcPortOfDischarge(), LocationDateType.EstimatedArrivalDate);
 	}
 	
 	public Optional<TransportLeg> calcFirstTransportLeg() {
@@ -328,17 +314,13 @@ public class Booking {
 		}
 	}
 
-	public LocationDate calcPlaceOfReceiptEstimatedDepartureDate() {
-		Location placeOfReceipt = calcPlaceOfReceipt();
-		if (placeOfReceipt != null) {
-			LocationDate date = placeOfReceipt.getLocationDate();
-			if (date != null && date.getType() == LocationDateType.EstimatedDepartureDate) {
-				return date; // 36
-			}
-		}
-		return null;
+	public LocationDate calcPlaceOfReceiptEarliestDepartureDate() {
+		return calcLocationDate(calcPlaceOfReceipt(), LocationDateType.EarliestDepartureDate);
 	}
-
+	
+	public LocationDate calcPlaceOfReceiptEstimatedDepartureDate() {
+		return calcLocationDate(calcPlaceOfReceipt(), LocationDateType.EstimatedDepartureDate);
+	}
 
 	public Location calcPlaceOfDelivery() {
 		BookingState state = calcState();
@@ -383,11 +365,23 @@ public class Booking {
 	}
 
 	public LocationDate calcPlaceOfDeliveryEstimatedArrivalDate() {
-		Location placeOfDelivery = calcPlaceOfDelivery();
-		if (placeOfDelivery != null) {
-			LocationDate date = placeOfDelivery.getLocationDate();
-			if (date != null && date.getType() == LocationDateType.EstimatedArrivalDate) {
-				return date;
+		return calcLocationDate(calcPlaceOfDelivery(), LocationDateType.EstimatedArrivalDate);
+	}
+
+	public LocationDate calcPlaceOfDeliveryLatestDeliveryDate() {
+		return calcLocationDate(calcPlaceOfDelivery(), LocationDateType.LatestDeliveryDate);
+	}
+	
+	private LocationDate calcLocationDate(Location location, LocationDateType locationDateType) {
+		if (location != null) {
+			List<LocationDate> locationDates = CollectionSupport.mutableList(location.getLocationDate());
+			if (location.getLocationDates() != null) {
+				locationDates.addAll(location.getLocationDates());
+			}
+			for (LocationDate locationDate : locationDates) {
+				if (locationDate != null && locationDate.getType() == locationDateType) {
+					return locationDate;
+				}
 			}
 		}
 		return null;

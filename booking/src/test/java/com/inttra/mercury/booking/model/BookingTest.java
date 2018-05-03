@@ -479,7 +479,7 @@ public class BookingTest {
 
     
     @Test
-    public void testCalcPlaceOfReceiptConfirm() {
+    public void testCalcPlaceOfReceiptConfirmEstimatedDepartureDate() {
 
     	Location placeOfReceipt0 = newLocation(LocationType.PlaceOfReceipt, new LocationDate(LocationDateType.EstimatedDepartureDate, "20180401", DateFormat.CCYYMMDD), "USSAV");
     	Location placeOfDelivery0 = newLocation(LocationType.PlaceOfDelivery, new LocationDate(LocationDateType.EstimatedArrivalDate, "20180402", DateFormat.CCYYMMDD), "USSAV");
@@ -504,9 +504,36 @@ public class BookingTest {
 
 
     }
-    
+
     @Test
-    public void testCalcPlaceOfDeliveryConfirm() {
+    public void testCalcPlaceOfReceiptConfirmEarliestDepartureDate() {
+
+    	Location placeOfReceipt0 = newLocation(LocationType.PlaceOfReceipt, new LocationDate(LocationDateType.EarliestDepartureDate, "20180401", DateFormat.CCYYMMDD), "USSAV");
+    	Location placeOfDelivery0 = newLocation(LocationType.PlaceOfDelivery, new LocationDate(LocationDateType.EstimatedArrivalDate, "20180402", DateFormat.CCYYMMDD), "USSAV");
+    	BookingDetail detail0 = newBookingDetailWithLocation(BookingState.REQUEST, placeOfReceipt0, placeOfDelivery0, null);
+
+    	Location placeOfReceipt1 = newLocation(LocationType.PlaceOfReceipt, new LocationDate(LocationDateType.EarliestDepartureDate, "20180413", DateFormat.CCYYMMDD), "USSAV2");
+    	Location placeOfDelivery1 = newLocation(LocationType.PlaceOfDelivery, new LocationDate(LocationDateType.EstimatedArrivalDate, "20180415", DateFormat.CCYYMMDD), "USSAV");
+    	TransportLeg leg1 = newTransportLeg(BookingState.CONFIRM, TransportStageType.MainCarriage, placeOfReceipt1, placeOfDelivery1);
+    	BookingDetail detail1 = newBookingDetailWithLocation(BookingState.CONFIRM, null, null, leg1);
+
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	
+    	Location placeOfReceipt = booking.calcPlaceOfReceipt();
+    	
+    	Assert.assertNotNull(placeOfReceipt);
+    	Assert.assertEquals(placeOfReceipt, leg1.getStartLocation());
+    	
+    	LocationDate earliestDepartureDate = booking.calcPlaceOfReceiptEarliestDepartureDate();
+    	
+    	Assert.assertNotNull(earliestDepartureDate);
+    	Assert.assertEquals(earliestDepartureDate, placeOfReceipt1.getLocationDate());
+
+
+    }
+
+    @Test
+    public void testCalcPlaceOfDeliveryConfirmEstimatedArrivalDate() {
     	
     	Location placeOfReceipt0 = newLocation(LocationType.PlaceOfReceipt, new LocationDate(LocationDateType.EstimatedDepartureDate, "20180401", DateFormat.CCYYMMDD), "USSAV");
     	Location placeOfDelivery0 = newLocation(LocationType.PlaceOfDelivery, new LocationDate(LocationDateType.EstimatedArrivalDate, "20180402", DateFormat.CCYYMMDD), "USSAV");
@@ -530,7 +557,33 @@ public class BookingTest {
     	Assert.assertEquals(estimatedArrivalDate, placeOfDelivery1.getLocationDate());
 
     }
-    
+
+    @Test
+    public void testCalcPlaceOfDeliveryConfirmEarliestLatestDeliveryDate() {
+    	
+    	Location placeOfReceipt0 = newLocation(LocationType.PlaceOfReceipt, new LocationDate(LocationDateType.EarliestDepartureDate, "20180401", DateFormat.CCYYMMDD), "USSAV");
+    	Location placeOfDelivery0 = newLocation(LocationType.PlaceOfDelivery, new LocationDate(LocationDateType.LatestDeliveryDate, "20180402", DateFormat.CCYYMMDD), "USSAV");
+    	BookingDetail detail0 = newBookingDetailWithLocation(BookingState.REQUEST, placeOfReceipt0, placeOfDelivery0, null);
+
+    	Location placeOfReceipt1 = newLocation(LocationType.PlaceOfReceipt, new LocationDate(LocationDateType.EarliestDepartureDate, "20180413", DateFormat.CCYYMMDD), "USSAV2");
+    	Location placeOfDelivery1 = newLocation(LocationType.PlaceOfDelivery, new LocationDate(LocationDateType.LatestDeliveryDate, "20180415", DateFormat.CCYYMMDD), "USSAV");
+    	TransportLeg leg1 = newTransportLeg(BookingState.CONFIRM, TransportStageType.MainCarriage, placeOfReceipt1, placeOfDelivery1);
+    	BookingDetail detail1 = newBookingDetailWithLocation(BookingState.CONFIRM, null, null, leg1);
+
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	
+    	Location placeOfDelivery = booking.calcPlaceOfDelivery();
+    	
+    	Assert.assertNotNull(placeOfDelivery);
+    	Assert.assertEquals(placeOfDelivery, leg1.getEndLocation());
+    	
+    	LocationDate latestDeliveryDate = booking.calcPlaceOfDeliveryLatestDeliveryDate();
+    	
+    	Assert.assertNotNull(latestDeliveryDate);
+    	Assert.assertEquals(latestDeliveryDate, placeOfDelivery1.getLocationDate());
+
+    }
+
     @Test
     public void testCalcPlaceOfReceiptCancel() {
     	

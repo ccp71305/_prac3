@@ -124,6 +124,9 @@
 	"placeOfCarrierReceiptEstimatedDepartureDate" : {
 	    "type" : "date"
 	},
+	"placeOfCarrierReceiptEarliestDepartureDate" : {
+	    "type" : "date"
+	},
 	"firstLegCutoffDate" : {
 	    "type" : "date"
 	},
@@ -228,6 +231,9 @@
 	    }
 	},
 	"placeOfCarrierDeliveryEstimatedArrivalDate" : {
+	    "type" : "date"
+	},
+	"placeOfCarrierDeliveryLatestDeliveryDate" : {
 	    "type" : "date"
 	},
 	"shipmentId" : {
