@@ -56,8 +56,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     }
 
     @Override
-	public void processOutbound (
-        T inputContract, EnrichedAttributes enrichedAttributes) {
+	public void processOutbound (T inputContract, EnrichedAttributes enrichedAttributes) {
         CompletableFuture.runAsync(() -> {
             try {
                 process(inputContract,enrichedAttributes);

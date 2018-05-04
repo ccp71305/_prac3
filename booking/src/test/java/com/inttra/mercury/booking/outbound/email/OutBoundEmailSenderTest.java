@@ -82,11 +82,12 @@ public class OutBoundEmailSenderTest {
         // expected
         String expectedEmailContent = loadExpectedEmailContent("expected_request_email.txt");
         SendEmailRequest request = new SendEmailRequest()
-                .withSource("no-reply@alpha.inttra.com")
+                .withSource("no-reply@booking-alpha.inttra.com")
                 .withDestination(new Destination()
                         .withToAddresses(new String[]{"xin.wang@inttra.com"}))
                 .withMessage(new Message()
-                        .withSubject(new Content().withData("IR=null, REV=1, CARR=PARTYALIAS_U01kp2, BM=BillOfLadingNumber_12345_req, BPC=PARTYALIAS_sHoGxh6, PLR=ADSCO, MT=DP, SN=ShipperReferenceNumber_12345_req, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
+                        .withSubject(new Content().withData("IR=null, REV=1, CARR=PARTYALIAS_U01kp2, BM=BillOfLadingNumber_12345_req, " +
+                                "BPC=PARTYALIAS_sHoGxh6, PLR=ADSCO, MT=DP, SN=ShipperReferenceNumber_12345_req, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
                         .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
@@ -102,7 +103,7 @@ public class OutBoundEmailSenderTest {
         String expectedEmailContent = loadExpectedEmailContent("expected_error_email.txt");
 
         SendEmailRequest request = new SendEmailRequest()
-                .withSource("no-reply@alpha.inttra.com")
+                .withSource("no-reply@booking-alpha.inttra.com")
                 .withDestination(new Destination()
                         .withToAddresses(new String[]{"test@test.com"}))
                 .withMessage(new Message()
