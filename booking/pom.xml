@@ -30,6 +30,7 @@
         <jest.version>5.3.3</jest.version>
         <vc.inreach.aws.version>0.0.20</vc.inreach.aws.version>
         <swagger.version>1.5.15</swagger.version>
+        <swagger.compile.version>3.1.7</swagger.compile.version>
     </properties>
     <dependencies>
         <dependency>
@@ -441,7 +442,7 @@
             <plugin>
                 <groupId>com.github.kongchen</groupId>
                 <artifactId>swagger-maven-plugin</artifactId>
-                <version>3.1.7</version>
+                <version>${swagger.compile.version}</version>
                 <configuration>
                     <apiSources>
                         <apiSource>
@@ -456,8 +457,7 @@
                                 <version>1.0</version>
                             </info>
                             <swaggerDirectory>${basedir}/generated/swagger-ui</swaggerDirectory>
-                            <templatePath>classpath:/META-INF/resources/webjars/swagger-ui/3.0.19/index.html</templatePath>
-                            <outputPath>${basedir}/generated/swagger-ui/document.html</outputPath>
+                            <swaggerFileName>booking-2.0</swaggerFileName>
                             <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SwaggerReader</swaggerApiReader>
                             <modelConverters>com.inttra.mercury.booking.resources.BookingModelConverter</modelConverters>
                         </apiSource>
