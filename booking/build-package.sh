@@ -22,9 +22,7 @@ $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfi
 jar_s3_key=inttra-deployment/${app}/${ReleaseNumber}.${BuildNumber}/build/${rel_name}.jar.gz
 
 # copy swagger json
-ls
 cp ${app_dir}/generated/swagger-ui/booking-2.0.json /app/booking-2.0.json
-ls
 
 # create release jar.gz
 cd ${app_dir}/target
