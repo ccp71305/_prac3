@@ -43,7 +43,7 @@ securityResources:
   oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
   userInfoUri: https://api-alpha.inttra.com/auth/validate-user
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal
-  
+
 serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com

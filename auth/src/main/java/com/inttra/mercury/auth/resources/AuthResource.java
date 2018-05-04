@@ -22,6 +22,9 @@ import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.PartnerDetail;
+import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.constraints.NotNull;
@@ -71,13 +74,16 @@ public class AuthResource {
     private final OktaAuthenticator oktaAuthenticator;
     private final EntitlementsService entitlementsService;
     private final UserService userService;
+    private final PTUIUserService ptuiUserService;
     private final RolesDao rolesDao;
+    private final EmailValidator emailValidator;
 
     @Inject
     public AuthResource(ApplicationConfiguration applicationConfiguration,
                         ClientService clientService, TokenService tokenService,
                         PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator,
-                        EntitlementsService entitlementsService, UserService userService, RolesDao rolesDao) {
+                        EntitlementsService entitlementsService, UserService userService, RolesDao rolesDao,
+                        PTUIUserService ptuiUserService, EmailValidator emailValidator) {
         this.clientService = clientService;
         this.tokenService = tokenService;
         this.ptuiAuthenticator = ptuiAuthenticator;
@@ -86,6 +92,8 @@ public class AuthResource {
         this.userService = userService;
         this.partnerDetails = applicationConfiguration.getPartnerDetails();
         this.rolesDao = rolesDao;
+        this.ptuiUserService = ptuiUserService;
+        this.emailValidator = emailValidator;
     }
 
     @GET
@@ -136,12 +144,26 @@ public class AuthResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        User user = oktaAuthenticator.loginUser(authRequest.getUsername(), authRequest.getPassword());
+        if (emailValidator.validate(authRequest.getUsername())) {
+            User user = oktaAuthenticator.loginUser(authRequest.getUsername(), authRequest.getPassword());
 
-        User inttraUser = userService.getUser(user.getLoginName());
-        Token token = tokenService.generateToken(inttraUser, PASSWORD, getUserJson(user));
-        token.setScope(Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements()));
-        return token;
+            User inttraUser = userService.getUser(user.getLoginName());
+            Token token = tokenService.generateToken(inttraUser, PASSWORD, getUserJson(user));
+            token.setScope(Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements()));
+            return token;
+        } else {
+            PTUIUserDetails ptuiUserDetails = ptuiUserService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
+
+            User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
+                    .userId(ptuiUserDetails.getUserId())
+                    .emailAddress(ptuiUserDetails.getEmailAddress())
+                    .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname())
+                    .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId()))
+                    .networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
+                    .build();
+            Token token = tokenService.generateToken(inttraUser, PASSWORD, getUserJson(inttraUser));
+            return token;
+        }
     }
 
     @GET
