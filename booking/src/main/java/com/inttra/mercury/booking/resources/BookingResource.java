@@ -342,7 +342,7 @@ public class BookingResource {
                             .city(participantAddress.getCity())
                             .postalCode(participantAddress.getPostalCode())
                             .state(participantAddress.getSubdivision())
-                            .country(Country.builder().countryCodeValue(participantAddress.getCountry()).countryCodeType("ISO").build())
+                            .country(Country.builder().countryName(participantAddress.getCountry()).build())
                             .build();
             party.setAddress(address);
         }
