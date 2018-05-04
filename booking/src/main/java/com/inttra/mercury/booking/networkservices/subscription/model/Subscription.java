@@ -37,4 +37,10 @@ public class Subscription {
             .filter(action -> action.getActionType().equals(ActionType.EMAIL))
             .collect(Collectors.toList());
     }
+
+    public List<Action> getErrorEmailActions(){
+        return  actions.stream()
+                .filter(action -> action.getActionType().equals(ActionType.ERROR_EMAIL))
+                .collect(Collectors.toList());
+    }
 }

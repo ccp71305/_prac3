@@ -1,25 +1,21 @@
 package com.inttra.mercury.booking.validation;
 
-import java.util.Optional;
-import java.util.Set;
-
-import javax.validation.ConstraintViolation;
-import javax.validation.Payload;
-import javax.validation.metadata.ConstraintDescriptor;
-
-import org.hibernate.validator.internal.engine.path.PathImpl;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
-
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
+import org.hibernate.validator.internal.engine.path.PathImpl;
 
-@Builder
+import javax.validation.ConstraintViolation;
+import javax.validation.Payload;
+import javax.validation.metadata.ConstraintDescriptor;
+import java.util.Optional;
+import java.util.Set;
+
 @ToString
+@Builder(builderMethodName = "privateBuilder")
 public class ValidationError<T> {
 	
 	private static final MessageSupport friendlyNames = new MessageSupport("friendlynames");
@@ -128,10 +124,10 @@ public class ValidationError<T> {
 	public static ValidationErrorBuilder builder(MessageSupport messages, ConstraintViolation<?> cv) {
 		// message code is specified on the annotation via the "message" property or defaulted
 		// message key is defaulted to the name of the annotation class
-		ConstraintDescriptor<?> desc = cv.getConstraintDescriptor(); 
+		ConstraintDescriptor<?> desc = cv.getConstraintDescriptor();
 		String key = desc.getAnnotation().annotationType().getName();
 		String code = calcCodeForKey(desc.getMessageTemplate());
-		return new ValidationErrorBuilder().messages(messages).key(key).code(code).constraintViolation(cv);
+		return privateBuilder().messages(messages).key(key).code(code).constraintViolation(cv);
 	}
 
 	private static String calcCodeForKey(String key) {
@@ -149,7 +145,11 @@ public class ValidationError<T> {
 
 	public static ValidationErrorBuilder builder(MessageSupport messages, String code) {
 		// message key is the same as code
-		return new ValidationErrorBuilder().messages(messages).key(code).code(code);
+		return privateBuilder().messages(messages).key(code).code(code);
+	}
+
+	public static ValidationErrorBuilder builder() {
+		return privateBuilder();
 	}
 
 	/** 
@@ -318,4 +318,5 @@ public class ValidationError<T> {
                 "transportstage",
                 transportstage));
     }
+
 }

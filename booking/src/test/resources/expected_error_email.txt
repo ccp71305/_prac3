@@ -1,0 +1,187 @@
+Greetings,
+
+Thank you for using INTTRA's Booking 2.0 product.
+
+The following error(s) occurred when processing a Booking 2.0 transaction received by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT.
+
+--------------------------------------------------
+ERROR MESSAGES:  (LOG ID: )
+--------------------------------------------------
+    Error testResolveMessage:
+
+
+--------------------------------------------------
+TRANSACTION SUMMARY:
+--------------------------------------------------
+
+Status:  Amended
+
+Format:  IFTMBF D99B 2.0 / IFTMBC2_D99B_IN
+
+
+    Bill of Lading Numbers: BillOfLadingNumber_12345_req
+
+    Shipper's Reference Numbers: ShipperReferenceNumber_12345_req
+
+    Freight Forwarders Reference Numbers: Number_12345_req
+EDI Details:
+
+
+Message Contacts:
+    --------------------------------------------------
+    PARTIES:
+    --------------------------------------------------
+CARRIER
+    Company ID (Alias):  PARTYALIAS_U01kp2
+    Company Name:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
+
+    COMPANY ADDRESS
+          UNSTRUCTUREDADDRESS01_GMlKI0
+          UNSTRUCTUREDADDRESS02_qUc0sMoX
+          UNSTRUCTUREDADDRESS03_ELCpA
+          UNSTRUCTUREDADDRESS04_JyC6Y
+          STREET01_lMX0HjIV
+          STREET02_Hy94vP
+    
+        Postal Code:  POSTALCODE_dQ
+        Country Code:  DE
+    
+    CARRIER INFORMATION CONTACT
+        Name:  NAME_aJgJohC
+        Email Address:  _0zDXa1BQ4, _5MfAzCy
+        Phone Number:  _ZQkqz56a, _6goVWw8Ps
+        Fax Number:  _Dy4yK, _fe9XCb
+    
+        Name:  NAME_wKiWVCc
+        Email Address:  _74fs6bw2D, _4P1oCu
+        Phone Number:  _QQL0I, _c8bc88y6
+        Fax Number:  _vZKzHdCk, _atvAnkAH
+    
+    --------------------------------------------------
+BOOKER
+    Company ID (Alias):  PARTYALIAS_sHoGxh6
+    Company Name:  PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
+
+    COMPANY ADDRESS
+          UNSTRUCTUREDADDRESS01_YQZls0
+          UNSTRUCTUREDADDRESS02_QPuHulckj
+          UNSTRUCTUREDADDRESS03_y0RYk
+          UNSTRUCTUREDADDRESS04_mRtAJGoPj
+          STREET01_pNiJpbn
+          STREET02_BKDIZk
+    
+        Postal Code:  POSTALCODE_y49
+        Country Code:  DE
+    
+    BOOKER INFORMATION CONTACT
+        Name:  NAME_UxQNu8bP
+        Email Address:  _4KszE, _wFYfc8
+        Phone Number:  _rB4Rz0gNQ, _zkbqW
+        Fax Number:  _rrZ2Gsso9, _RMo5iWo
+    
+        Name:  NAME_XsT0w
+        Email Address:  _6JUMqR3, _6iHGW
+        Phone Number:  _mYrjm9, _xj3ycJo
+        Fax Number:  _FYjwR, _e7Y9F9
+    
+    --------------------------------------------------
+SHIPPER
+    Company ID (Alias):  PARTYALIAS_sHoGxh6
+    Company Name:  PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
+
+    COMPANY ADDRESS
+          UNSTRUCTUREDADDRESS01_YQZls0
+          UNSTRUCTUREDADDRESS02_QPuHulckj
+          UNSTRUCTUREDADDRESS03_y0RYk
+          UNSTRUCTUREDADDRESS04_mRtAJGoPj
+          STREET01_pNiJpbn
+          STREET02_BKDIZk
+    
+        Postal Code:  POSTALCODE_y49
+        Country Code:  DE
+    
+    SHIPPER INFORMATION CONTACT
+        Name:  NAME_UxQNu8bP
+        Email Address:  _4KszE, _wFYfc8
+        Phone Number:  _rB4Rz0gNQ, _zkbqW
+        Fax Number:  _rrZ2Gsso9, _RMo5iWo
+    
+        Name:  NAME_XsT0w
+        Email Address:  _6JUMqR3, _6iHGW
+        Phone Number:  _mYrjm9, _xj3ycJo
+        Fax Number:  _FYjwR, _e7Y9F9
+    
+    --------------------------------------------------
+Please make any necessary updates and resend your transaction to INTTRA. If you have additional questions, please Email us at service@inttra.com.
+Thank you for using INTTRA.
+
+Kind regards,
+INTTRA Support Center
+
+For further assistance, please go to:
+http://www.inttra.com/CustomerService/ContactUs.asp
+
+Shipper's Reference Number:  4748339393
+
+Freight Forwarder's Reference Number:  4736373832
+
+INTTRA Reference Number:  8494949403
+
+
+
+EDI DETAILS
+
+EDI Message Creation Date:  2007-02-08 12:24
+
+Sender EDI ID:  8494838373
+
+Sender Company Name:  ABC Company
+
+Interchange Control Number:  7373827272
+
+Document Control Number:  3738393933
+
+
+
+FTP ID:  hlcu5169
+
+Actual File Name:  Actual File Name.txt
+
+
+
+MESSAGE CONTACT(S)
+
+Name:  Jane Smith
+
+Email Address:  jsmith1@customer.com, jsmith2@customer.com
+
+Phone Number:  111-111-1111, 129-292-1029
+
+Fax Number:  111-222-2222
+
+INTTRA, INC. TERMS AND CONDITIONS
+--------------------------------------------------
+
+This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+
+1. The carrier reserves the right to substitute the named and/or performing
+vessel(s) with another vessel or vessels, at any time.
+2. Booking response/confirmation is subject to space and equipment availability.
+3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
+4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
+5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and
+178 of October 31, 2002.
+6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Terms and Conditions which are accessible on the INTTRA website at www.inttra.com under "Terms and Conditions".
+
+If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
+http://www.inttra.com
+
+Thank you for using INTTRA.
+
+Kind regards,
+
+INTTRA Support Center
+
+For further assistance, please go to:
+http://www.inttra.com/CustomerService/ContactUs.asp

@@ -3,13 +3,16 @@ package com.inttra.mercury.booking.outbound.services;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.service.BookingValidationException;
+import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.validation.ValidationError;
 
-public interface OutboundService {
+import java.util.List;
 
-	public void processBookingOutbound(Contract inputContract, EnrichedAttributes enrichedAttributes);
+public interface OutboundService<T extends Contract> {
 
-	public void process(Contract inputContract, EnrichedAttributes enrichedAttributes);
+	public void processOutbound(T inputContract, EnrichedAttributes enrichedAttributes);
 
-	public void processValidationErrors(BookingValidationException bookingvalidationException);
+	public void processValidationErrors(T inputContract, EnrichedAttributes enrichedAttributes,
+										List<ValidationError> errors, MetaData metaData);
 
 }

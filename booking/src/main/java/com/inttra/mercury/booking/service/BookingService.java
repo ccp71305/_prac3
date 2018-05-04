@@ -345,7 +345,7 @@ public class BookingService {
 
     private void initiateOutbound(Contract contract, ValidationContext context, EnrichedAttributes enrichedAttributes){
         try {
-            outboundService.processBookingOutbound(contract, enrichedAttributes);
+            outboundService.processOutbound(contract, enrichedAttributes);
         }
         catch (Exception ex){
             //TODO Geenrate Internal Error with Outbound Failure.

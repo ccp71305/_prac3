@@ -32,6 +32,6 @@ public class OutboundResource {
     @ManagedAsync
     void ProcessBookingOutbound(Contract inputContract, EnrichedAttributes enrichedAttributes, @Suspended final AsyncResponse asyncResponse){
         asyncResponse.resume(Response.ok().build());
-        outboundService.processBookingOutbound(inputContract, enrichedAttributes);
+        outboundService.processOutbound(inputContract, enrichedAttributes);
     }
 }

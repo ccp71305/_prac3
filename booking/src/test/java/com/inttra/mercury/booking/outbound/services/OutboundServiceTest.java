@@ -11,9 +11,11 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -36,12 +38,21 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
+import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import org.junit.Assert;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 
 public class OutboundServiceTest {
 
@@ -63,10 +74,10 @@ public class OutboundServiceTest {
     ReferenceDataService referenceDataService;
     String equipmentSizeCodeValue;
     String equipmentGroupCodeValue;
+    List<Subscription> subscriptionList;
 
     @BeforeTest
     private void setUp() throws  Exception {
-
         setUpBookingRequest();
         setUpEnrichedAttributes();
         setUpEnrichmentService();
@@ -117,9 +128,9 @@ public class OutboundServiceTest {
         equipmentSizeCodeValue = TestSupport.genRandomString("TYPECODE_");
         equipmentGroupCodeValue = TestSupport.genRandomString("GROUP_CODE");
 
-        GeographyService geographyService = Mockito.mock(GeographyService.class);
+        GeographyService geographyService = mock(GeographyService.class);
         NetworkParticipantServiceImpl networkParticipantService =
-            Mockito.mock(NetworkParticipantServiceImpl.class);
+            mock(NetworkParticipantServiceImpl.class);
 
         Mockito.when(networkParticipantService.getByInttraCompanyId(bookerID))
             .thenReturn(Optional.ofNullable(OutboundSupport.getNetworkParticipant(bookerID)));
@@ -140,7 +151,7 @@ public class OutboundServiceTest {
             .typeCode(equipmentSizeCodeValue)
             .groupCode(equipmentGroupCodeValue)
             .build();
-        referenceDataService = Mockito.mock(ReferenceDataService.class);
+        referenceDataService = mock(ReferenceDataService.class);
         Mockito.when(referenceDataService.getContainerGroupType(equipmentSizeCodeValue))
             .thenReturn(Optional.ofNullable(containerType));
 
@@ -156,8 +167,8 @@ public class OutboundServiceTest {
     }
 
     private void setUpSubscriptionService() throws Exception {
-        subscriptionProvider = Mockito.mock(SubscriptionServiceImpl.class);
-        List<Subscription> subscriptionList = OutboundSupport.getStubbedSubscription();
+        subscriptionProvider = mock(SubscriptionServiceImpl.class);
+        subscriptionList = OutboundSupport.getStubbedSubscription();
         Mockito.when(subscriptionProvider.getSubscriptions(Mockito.anyList(), Mockito.anyString()))
         .thenReturn(subscriptionList);
     }
@@ -167,56 +178,73 @@ public class OutboundServiceTest {
             .inttraCompanyId(carrierID)
             .id(10)
             .build();
-        networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+        networkParticipantService = mock(NetworkParticipantServiceImpl.class);
         Mockito.when(networkParticipantService.getByInttraCompanyId(carrierID)).thenReturn(Optional.of(networkParticipant));
     }
 
     private void setUpTransformerRouterService() {
-        bookingConfig = Mockito.mock(BookingConfig.class);
-        AppianWayConfig appianWayConfig = new AppianWayConfig();
-        appianWayConfig.setS3WorkSpaceLocation(TestSupport.genRandomString("S3_BUCKET_"));
-        appianWayConfig.setTransformerSQSUrl(TestSupport.genRandomString("SQS_URL_"));
-        Mockito.when(bookingConfig.getAppianWayConfig()).thenReturn(appianWayConfig);
-
-        sqsClient = Mockito.mock(SQSClient.class);
-        s3Service = Mockito.mock(S3WorkspaceService.class);
-
-        PutObjectResult putObjectResult = new PutObjectResult();
-        SendMessageResult sendMessageResult = new SendMessageResult();
-
-        Mockito.when(
-            s3Service.putObject(Mockito.anyString(), Mockito.anyString(), Mockito.anyString()))
-            .thenReturn(putObjectResult);
-        Mockito.doNothing().when(sqsClient).sendMessage(Mockito.anyString(), Mockito.anyString());
-
-        transformerService = new TransformerService(bookingConfig, sqsClient, s3Service);
+        transformerService = mock(TransformerService.class);
     }
 
     @Test
     public void testProcessBookingOutbound() throws Exception {
-        OutboundEmailSender outboundEmailSender = Mockito.mock(OutboundEmailSender.class);
-        OutboundService outboundService =
+        OutboundEmailSender outboundEmailSender = mock(OutboundEmailSender.class);
+        OutboundServiceImpl outboundService =
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService, outboundEmailSender);
         outboundService.process(bookingRequestContract, enrichedAttributes);
 
-        Assert.assertNotNull(bookingRequestContract);
-        Assert.assertNotNull(bookingRequestContract.getTransactionParties());
-        Assert.assertEquals(2, bookingRequestContract.getTransactionParties().size());
-        Assert.assertNotNull(
-            bookingRequestContract.getTransactionParties().get(0).getPartyResolvedAlias());
-        Assert.assertNotNull(
-            bookingRequestContract.getTransactionParties().get(1).getPartyResolvedAlias());
 
-        Assert.assertNotNull(bookingRequestContract.getTransactionLocations());
-        Assert.assertEquals(1, bookingRequestContract.getTransactionLocations().size());
-        Assert.assertNotNull(
-            bookingRequestContract.getTransactionLocations().get(0).getLocationResolvedAlias());
+        subscriptionList.forEach(
+                s -> {
+                    ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
+
+                    List<String> emails = s.getErrorEmailActions().stream().map(Action::getRefId).collect(Collectors.toList());
+                    Mockito.verify(transformerService).sendToTransformer(contractArgumentCaptor.capture(),
+                            any(), any());
+
+                    Contract contract = contractArgumentCaptor.getValue();
+
+                    Assert.assertNotNull(contract);
+                    Assert.assertNotNull(contract.getTransactionParties());
+                    Assert.assertEquals(2, contract.getTransactionParties().size());
+                    Assert.assertNotNull(
+                            contract.getTransactionParties().get(0).getPartyResolvedAlias());
+                    Assert.assertNotNull(
+                            contract.getTransactionParties().get(1).getPartyResolvedAlias());
+
+                    Assert.assertNotNull(contract.getTransactionLocations());
+                    Assert.assertEquals(1, contract.getTransactionLocations().size());
+                    Assert.assertNotNull(
+                            contract.getTransactionLocations().get(0).getLocationResolvedAlias());
+                }
+        );
+    }
+
+    @Test
+    public void testProcessValidationErrorOutbound() throws Exception {
+        OutboundEmailSender outboundEmailSender = mock(OutboundEmailSender.class);
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService, outboundEmailSender);
+
+        MessageSupport messages = new MessageSupport("MessageSupportTest");
+
+        List<ValidationError> errors = new ArrayList<>();
+
+        ValidationError error = ValidationError.builder(messages, "testResolveMessage").build();
+        errors.add(error);
 
 
-        Mockito.verify(sqsClient).sendMessage(Mockito.anyString(), Mockito.anyString());
-        Mockito.verify(s3Service)
-            .putObject(Mockito.anyString(), Mockito.anyString(), Mockito.anyString());
-        Mockito.verifyNoMoreInteractions(sqsClient);
-        Mockito.verifyNoMoreInteractions(s3Service);
+        MetaData metadata = mock(MetaData.class);
+        outboundService.processValidationErrors(bookingRequestContract, enrichedAttributes, errors, metadata);
+
+        subscriptionList.forEach(
+                s -> {
+                    List<String> emails = s.getErrorEmailActions().stream().map(Action::getRefId).collect(Collectors.toList());
+                    Mockito.verify(outboundEmailSender).sendValidationErrorEmail(any(BookingRequestContract.class),
+                            eq(errors), eq(emails), eq(metadata));
+
+                }
+        );
+
     }
 }
