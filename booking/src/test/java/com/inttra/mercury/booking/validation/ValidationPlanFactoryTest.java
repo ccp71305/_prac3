@@ -2,7 +2,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
-import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
+import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
 import java.util.List;
 import java.util.Set;
 
@@ -42,13 +42,15 @@ public class ValidationPlanFactoryTest {
         ReferenceValidations confirmPendingReferenceValidations =
             Mockito.mock(ReferenceValidations.class);
         LegValidations confirmPendingLegValidations = Mockito.mock(LegValidations.class);
+        CommentValidations declineCommentValidations = Mockito.mock(CommentValidations.class);
 
         
         ValidationPlanFactory factory =
             new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations,
                 headerLocationValidations, confirmPendingHeaderLocationValidations,
                 confirmPendingPartyValidations, optionalValidations, carrierRuleDao,
-                requestLegValidations, confirmPendingReferenceValidations, confirmPendingLegValidations);
+                requestLegValidations, confirmPendingReferenceValidations, confirmPendingLegValidations,
+                declineCommentValidations);
 
         TestJsr303Rule input = new TestJsr303Rule();
         ValidationContext context = new ValidationContext();
@@ -91,6 +93,7 @@ public class ValidationPlanFactoryTest {
     	RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
         ReferenceValidations confirmPendingReferenceValidations = Mockito.mock(ReferenceValidations.class);
         LegValidations confirmPendingLegValidations = Mockito.mock(LegValidations.class);
+        CommentValidations declineCommentValidations = Mockito.mock(CommentValidations.class);
     	
     	OptionalValidations optionalValidations = new OptionalValidations() {
     		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
@@ -102,7 +105,8 @@ public class ValidationPlanFactoryTest {
     	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations,
             partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
             confirmPendingPartyValidations, optionalValidations,carrierRuleDao,
-            requestLegValidations, confirmPendingReferenceValidations, confirmPendingLegValidations);
+            requestLegValidations, confirmPendingReferenceValidations, confirmPendingLegValidations,
+            declineCommentValidations);
     	
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
     	
@@ -136,11 +140,12 @@ public class ValidationPlanFactoryTest {
     	};
         ReferenceValidations confirmPendingReferenceValidations = Mockito.mock(ReferenceValidations.class);
         LegValidations confirmPendingLegValidations = Mockito.mock(LegValidations.class);
+        CommentValidations declineCommentValidations = Mockito.mock(CommentValidations.class);
 
     	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations,
 				headerLocationValidations, confirmPendingHeaderLocationValidations, confirmPendingPartyValidations,
 				optionalValidations, carrierRuleDao, requestLegValidations, confirmPendingReferenceValidations,
-                confirmPendingLegValidations);
+                confirmPendingLegValidations, declineCommentValidations);
 
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
 

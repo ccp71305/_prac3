@@ -3,6 +3,7 @@ package com.inttra.mercury.booking;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
@@ -39,6 +40,9 @@ public class GenerateBookingSampleFiles {
 
         filePath = System.getProperty("user.dir") + "\\BookingCancelSample.json";
         WriteToFile((CancelMessage) TestSupport.getObject(CancelMessage.class), filePath);
+
+        filePath = System.getProperty("user.dir") + "\\BookingDecline.json";
+        WriteToFile((DeclineMessage) TestSupport.getObject(DeclineMessage.class), filePath);
     }
 
     private void WriteToFile(Contract contract, String filePath) throws Exception {
