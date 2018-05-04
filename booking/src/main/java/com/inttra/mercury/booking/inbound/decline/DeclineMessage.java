@@ -21,6 +21,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import javax.validation.Valid;
+
+import com.inttra.mercury.booking.util.StringListPattern;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -29,6 +31,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class DeclineMessage implements Contract {
+    @JsonIgnore
+    public static final String ERROR_999990 = "999990";
 
     @DynamoDBTypeConvertedEnum
     @JsonProperty
@@ -42,9 +46,11 @@ public class DeclineMessage implements Contract {
     private String payloadID;
 
     @JsonProperty
+    @Valid
     private Date messageDate;
 
     @JsonProperty
+    @Valid
     private Date creationDate;
 
     @JsonProperty
@@ -63,6 +69,7 @@ public class DeclineMessage implements Contract {
 
     @JsonProperty("generalComments")
     @Valid
+    @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> carrierComments = new ArrayList<>();
 
   @JsonIgnore
