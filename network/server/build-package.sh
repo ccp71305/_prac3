@@ -14,11 +14,11 @@ app_dir=network/server
 
 src_dir=$(pwd)
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make
-
 # maven compile and package
 rel_name=${app}-${RELEASE}
 jar_s3_key=inttra-deployment/${app}/${RELEASE}/build/${rel_name}.jar.gz
+
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 # create release jar.gz
 cd ${app_dir}/target
@@ -39,7 +39,7 @@ echo -e \
 "cp /tmp/${config_name}/config.yaml ${app_home}/\n"\
 "rm -rf /tmp/${config_name}*\n"\
 "cd ${app_home}/\n"\
-"java -Xms128m -Xmx192m -jar ${rel_name}.jar server ./config.yaml\n"\
+"java -Xms512m -Xmx1024m -jar ${rel_name}.jar server ./config.yaml\n"\
 > ${config_name}/install.sh
 
 for i in int qa stress cvt prod
@@ -51,8 +51,3 @@ do
     tar -czf /app/${rel_name}-${i}.tar.gz ${config_name}
   fi
 done
-
-
-
-
-
