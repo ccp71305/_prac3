@@ -103,7 +103,7 @@ public class LegValidations extends DateValidations {
                                                                String errorKey, TransportStageType transportStageType) {
         List<ValidationError> validationErrorList = new ArrayList<>();
         Optional<LocationDate> locationDate = getLocationDateForType(location, locationDateType);
-        if(locationDate.isPresent() && !isDateWithinRange(locationDate.get())) {
+        if(locationDate.isPresent() && isValidDateValue(locationDate.get()) && !isDateWithinRange(locationDate.get())) {
             validationErrorList.add(ValidationError.builder(messages, errorKey)
                 .datevalue(locationDate.get().getDateValue()).systemdate(getSystemDate())
                 .transportstage(transportStageType.toString()).identifierValue(location.getIdentifierValue())
