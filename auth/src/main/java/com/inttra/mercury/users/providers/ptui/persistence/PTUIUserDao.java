@@ -1,7 +1,7 @@
-package com.inttra.mercury.users.persistence;
+package com.inttra.mercury.users.providers.ptui.persistence;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.users.persistence.mapper.aurora.PTUIUserMapper;
+import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 
 public class PTUIUserDao {

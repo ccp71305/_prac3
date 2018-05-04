@@ -3,6 +3,7 @@ package com.inttra.mercury.users.providers.ptui.model;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,6 +15,7 @@ import java.util.Date;
 @Data
 @Builder
 @NoArgsConstructor
+@AllArgsConstructor
 public class PTUIUserDetails {
 
     private int userId;
@@ -62,4 +64,6 @@ public class PTUIUserDetails {
     private String preferredLanguage;
 
     private String inttraCompanyId;
+
+    private int networkParticipantId;
 }

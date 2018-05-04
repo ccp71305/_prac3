@@ -42,6 +42,7 @@ public class TokenService {
     }
 
     public Token generateToken(User user, String grantType, String userDetailsJSON) {
+        System.out.println(user);
         Token token = Token.builder().userId(user.getUserId()).grantType(grantType)
                 .tokenExpiryType(INACTIVITY_TIMEOUT).tokenTtl(RESOURCE_OWNER_GRANT_TOKEN_TTL).tokenType(TOKEN_TYPE_BEARER)
                 .accessToken(generateRandomToken()).tokenGeneratedUtc(new Date())
