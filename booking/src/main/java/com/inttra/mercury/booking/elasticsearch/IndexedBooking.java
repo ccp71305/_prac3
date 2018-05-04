@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.elasticsearch;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -11,7 +12,6 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
@@ -74,19 +74,25 @@ public class IndexedBooking implements Record {
 
 	private String placeOfCarrierReceiptEstimatedDepartureDateAsSubmitted;
 
-	private DateFormat placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat;
+	private String placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat;
+
+	private boolean placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedHasTimeComponent;
 
 	private LocalDateTime placeOfCarrierReceiptEarliestDepartureDate;
 
 	private String placeOfCarrierReceiptEarliestDepartureDateAsSubmitted;
 
-	private DateFormat placeOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat;
+	private String placeOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat;
+
+	private boolean placeOfCarrierReceiptEarliestDepartureDateAsSubmittedHasTimeComponent;
 
 	private LocalDateTime firstLegCutoffDate;
 
 	private String firstLegCutoffDateAsSubmitted;
 
-	private DateFormat firstLegCutoffDateAsSubmittedFormat;
+	private String firstLegCutoffDateAsSubmittedFormat;
+
+	private boolean firstLegCutoffDateAsSubmittedHasTimeComponent;
 
 	private IndexedLocation portOfLoad;
 	
@@ -94,14 +100,18 @@ public class IndexedBooking implements Record {
 	
 	private String portOfLoadEstimatedDepartureDateAsSubmitted;
 
-	private DateFormat portOfLoadEstimatedDepartureDateAsSubmittedFormat;
+	private String portOfLoadEstimatedDepartureDateAsSubmittedFormat;
+	
+	private boolean portOfLoadEstimatedDepartureDateAsSubmittedHasTimeComponent;
 	
 	private LocalDateTime mainCarriageCutoffDate;
 	
 	private String mainCarriageCutoffDateAsSubmitted;
 
-	private DateFormat mainCarriageCutoffDateAsSubmittedFormat;
-	
+	private String mainCarriageCutoffDateAsSubmittedFormat;
+
+	private boolean mainCarriageCutoffDateAsSubmittedHasTimeComponent;
+
 	private String mainCarriageVesselName;
 	
 	private String mainCarriageConveyanceNumber;
@@ -116,14 +126,18 @@ public class IndexedBooking implements Record {
 
 	private String placeOfCarrierDeliveryEstimatedArrivalDateAsSubmitted;
 
-	private DateFormat placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat;
+	private String placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat;
+
+	private boolean placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedHasTimeComponent;
 
 	private LocalDateTime placeOfCarrierDeliveryLatestDeliveryDate;
 	
 	private String placeOfCarrierDeliveryLatestDeliveryDateAsSubmitted;
 
-	private DateFormat placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat;
+	private String placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat;
 	
+	private boolean placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedHasTimeComponent;
+
 	private String shipmentId;
 	
 	private String parentInttraReferenceNumber;
@@ -136,13 +150,17 @@ public class IndexedBooking implements Record {
 	
 	private String vgmCutoffDateAsSubmitted;
 
-	private DateFormat vgmCutoffDateAsSubmittedFormat;
+	private String vgmCutoffDateAsSubmittedFormat;
+	
+	private boolean vgmCutoffDateAsSubmittedHasTimeComponent;
 	
 	private LocalDateTime documentationCutoffDate;
 	
 	private String documentationCutoffDateAsSubmitted;
 
-	private DateFormat documentationCutoffDateAsSubmittedFormat;
+	private String documentationCutoffDateAsSubmittedFormat;
+	
+	private boolean documentationCutoffDateAsSubmittedHasTimeComponent;
 	
 	private String fullContainerDropoffLocation;
 	
@@ -152,7 +170,9 @@ public class IndexedBooking implements Record {
 	
 	private String fullContainerDropoffLocationCutoffDateAsSubmitted;
 
-	private DateFormat fullContainerDropoffLocationCutoffDateAsSubmittedFormat;
+	private String fullContainerDropoffLocationCutoffDateAsSubmittedFormat;
+	
+	private boolean fullContainerDropoffLocationCutoffDateAsSubmittedHasTimeComponent;
 	
 	private List<String> containerTypes;
 	
@@ -204,21 +224,27 @@ public class IndexedBooking implements Record {
 		if (plorEstimatedDeparture != null) {
 			placeOfCarrierReceiptEstimatedDepartureDate = toLocalDateTime(plorEstimatedDeparture); // 22
 			placeOfCarrierReceiptEstimatedDepartureDateAsSubmitted = plorEstimatedDeparture.getDateValue();
-			placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat = plorEstimatedDeparture.getDateFormat();
+			placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat = String.valueOf(plorEstimatedDeparture.getDateFormat());
+			placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedHasTimeComponent = 
+					Optional.ofNullable(plorEstimatedDeparture.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
 		}
 
 		LocationDate plorEarliestDeparture = booking.calcPlaceOfReceiptEarliestDepartureDate();
 		if (plorEarliestDeparture != null) {
 			placeOfCarrierReceiptEarliestDepartureDate = toLocalDateTime(plorEarliestDeparture);
 			placeOfCarrierReceiptEarliestDepartureDateAsSubmitted = plorEarliestDeparture.getDateValue();
-			placeOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat = plorEarliestDeparture.getDateFormat();
+			placeOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat = String.valueOf(plorEarliestDeparture.getDateFormat());
+			placeOfCarrierReceiptEarliestDepartureDateAsSubmittedHasTimeComponent = 
+					Optional.ofNullable(plorEarliestDeparture.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
 		}
 
 		LocationDate firstLegCutoff = booking.calcFirstLegCutoffDate();
 		if (firstLegCutoff != null) {
 			firstLegCutoffDate = toLocalDateTime(firstLegCutoff); // 23
 			firstLegCutoffDateAsSubmitted = firstLegCutoff.getDateValue();
-			firstLegCutoffDateAsSubmittedFormat = firstLegCutoff.getDateFormat();
+			firstLegCutoffDateAsSubmittedFormat = String.valueOf(firstLegCutoff.getDateFormat());
+			firstLegCutoffDateAsSubmittedHasTimeComponent = 
+					Optional.ofNullable(firstLegCutoff.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
 		}
 
 		Location portOfLoadLocation = booking.calcPortOfLoad(); 
@@ -229,14 +255,18 @@ public class IndexedBooking implements Record {
 		if (polEstimatedDeparture != null) {
 			portOfLoadEstimatedDepartureDate = toLocalDateTime(polEstimatedDeparture); // 25
 			portOfLoadEstimatedDepartureDateAsSubmitted = polEstimatedDeparture.getDateValue();
-			portOfLoadEstimatedDepartureDateAsSubmittedFormat = polEstimatedDeparture.getDateFormat();
+			portOfLoadEstimatedDepartureDateAsSubmittedFormat = String.valueOf(polEstimatedDeparture.getDateFormat());
+			portOfLoadEstimatedDepartureDateAsSubmittedHasTimeComponent = 
+					Optional.ofNullable(polEstimatedDeparture.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
 		}
 		
 		LocationDate mainCarriageCutoff = booking.calcMainCarriageCutoffDate();
 		if (mainCarriageCutoff != null) {
 			mainCarriageCutoffDate = toLocalDateTime(mainCarriageCutoff); // 26
 			mainCarriageCutoffDateAsSubmitted = mainCarriageCutoff.getDateValue();
-			mainCarriageCutoffDateAsSubmittedFormat = mainCarriageCutoff.getDateFormat();
+			mainCarriageCutoffDateAsSubmittedFormat = String.valueOf(mainCarriageCutoff.getDateFormat());
+			mainCarriageCutoffDateAsSubmittedHasTimeComponent = 
+					Optional.ofNullable(mainCarriageCutoff.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
 		}
 		
 		mainCarriageVesselName = booking.calcMainCarriageVesselName(); // 27
@@ -252,14 +282,18 @@ public class IndexedBooking implements Record {
 		if (plodEstimatedArrivalDate != null) {
 			placeOfCarrierDeliveryEstimatedArrivalDate = toLocalDateTime(plodEstimatedArrivalDate); // 32
 			placeOfCarrierDeliveryEstimatedArrivalDateAsSubmitted = plodEstimatedArrivalDate.getDateValue();
-			placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat = plodEstimatedArrivalDate.getDateFormat();
+			placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat = String.valueOf(plodEstimatedArrivalDate.getDateFormat());
+			placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedHasTimeComponent = 
+					Optional.ofNullable(plodEstimatedArrivalDate.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
 		}
 
 		LocationDate plodLatestDeliveryDate = booking.calcPlaceOfDeliveryLatestDeliveryDate();
 		if (plodLatestDeliveryDate != null) {
 			placeOfCarrierDeliveryLatestDeliveryDate = toLocalDateTime(plodLatestDeliveryDate); // 32
 			placeOfCarrierDeliveryLatestDeliveryDateAsSubmitted = plodLatestDeliveryDate.getDateValue();
-			placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat = plodLatestDeliveryDate.getDateFormat();
+			placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat = String.valueOf(plodLatestDeliveryDate.getDateFormat());
+			placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedHasTimeComponent = 
+					Optional.ofNullable(plodLatestDeliveryDate.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
 		}
 
 		shipmentId = booking.getShipmentId(); // 33
@@ -271,14 +305,18 @@ public class IndexedBooking implements Record {
 		if (vgmCutoff != null) {
 			vgmCutoffDate = toLocalDateTime(vgmCutoff); // 37
 			vgmCutoffDateAsSubmitted = vgmCutoff.getDateValue();
-			vgmCutoffDateAsSubmittedFormat = vgmCutoff.getDateFormat();
+			vgmCutoffDateAsSubmittedFormat = String.valueOf(vgmCutoff.getDateFormat());
+			vgmCutoffDateAsSubmittedHasTimeComponent = 
+					Optional.ofNullable(vgmCutoff.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
 		}
 
 		Date documentationCutoff = booking.calcDocumentationCutoffDate();
 		if (documentationCutoff != null) {
 			documentationCutoffDate = toLocalDateTime(booking.calcDocumentationCutoffDate()); // 38
 			documentationCutoffDateAsSubmitted = documentationCutoff.getDateValue();
-			documentationCutoffDateAsSubmittedFormat = documentationCutoff.getDateFormat();
+			documentationCutoffDateAsSubmittedFormat = String.valueOf(documentationCutoff.getDateFormat());
+			documentationCutoffDateAsSubmittedHasTimeComponent = 
+					Optional.ofNullable(documentationCutoff.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
 		}
 
 		fullContainerDropoffLocation = booking.calcFullContainerDropoffLocation(); // 39
@@ -288,7 +326,9 @@ public class IndexedBooking implements Record {
 		if (fullContainerDropoffLocationCutoff != null) {
 			fullContainerDropoffLocationCutoffDate = toLocalDateTime(fullContainerDropoffLocationCutoff); // 41
 			fullContainerDropoffLocationCutoffDateAsSubmitted = fullContainerDropoffLocationCutoff.getDateValue();
-			fullContainerDropoffLocationCutoffDateAsSubmittedFormat = fullContainerDropoffLocationCutoff.getDateFormat();
+			fullContainerDropoffLocationCutoffDateAsSubmittedFormat = String.valueOf(fullContainerDropoffLocationCutoff.getDateFormat());
+			fullContainerDropoffLocationCutoffDateAsSubmittedHasTimeComponent = 
+					Optional.ofNullable(fullContainerDropoffLocationCutoff.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
 		}
 		
 		containerTypes = booking.calcContainerTypes(); // 42
