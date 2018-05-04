@@ -6,7 +6,7 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
-import com.inttra.mercury.booking.inbound.decline.validation.EssentialValidations;
+import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
@@ -54,7 +54,7 @@ public class ValidationPlanFactory {
 
 	private LegValidations confirmPendingLegValidations;
 
-	private EssentialValidations declineEssentialValidations;
+	private CommentValidations declineCommentValidations;
 
 	@Inject
 	public ValidationPlanFactory(
@@ -69,7 +69,7 @@ public class ValidationPlanFactory {
 			RequestLegValidations requestLegValidations,
             ReferenceValidations confirmPendingReferenceValidations,
             LegValidations confirmPendingLegValidations,
-            EssentialValidations declineEssentialValidations) {
+            CommentValidations declineCommentValidations) {
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
 		this.partyValidations = partyValidations;
@@ -81,7 +81,7 @@ public class ValidationPlanFactory {
 		this.requestLegValidations = requestLegValidations;
 		this.confirmPendingReferenceValidations = confirmPendingReferenceValidations;
 		this.confirmPendingLegValidations = confirmPendingLegValidations;
-		this.declineEssentialValidations = declineEssentialValidations;
+		this.declineCommentValidations = declineCommentValidations;
 	}
 
     public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -147,7 +147,7 @@ public class ValidationPlanFactory {
 	public ValidationPlan newValidationPlan(DeclineMessage declineMessage, ValidationContext validationContext)	{
 		List<ValidationRule<DeclineMessage>> rules = new ArrayList<>();
 		rules.add(ValidationSupport::mustBeJsr303Valid);
-        rules.add(declineEssentialValidations::carrierCommentsMustExist);
+        rules.add(declineCommentValidations::carrierCommentsMustExist);
 
 		return new ValidationPlan(rules);
 	}

@@ -11,34 +11,34 @@ import org.junit.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
-public class EssentialValidationsTest {
+public class CommentValidationsTest {
 
     private ValidationContext context;
     private DeclineMessage declineMessage;
-    private EssentialValidations essentialValidations;
+    private CommentValidations commentValidations;
 
     @BeforeMethod
     public void setUp() {
         context = new ValidationContext();
         declineMessage = new DeclineMessage();
         declineMessage.setBookingState(BookingState.DECLINE);
-        essentialValidations = new EssentialValidations();
+        commentValidations = new CommentValidations();
     }
 
     @Test
     public void testCarrierCommentsExists() {
         declineMessage.setCarrierComments(Arrays.asList(TestSupport.genRandomString("COMMENT1_"),
             TestSupport.genRandomString("COMMENT2_")));
-        List<ValidationError> errorList = essentialValidations.carrierCommentsMustExist(declineMessage, context);
+        List<ValidationError> errorList = commentValidations.carrierCommentsMustExist(declineMessage, context);
         Assert.assertNotNull(errorList);
         Assert.assertTrue(errorList.isEmpty());
     }
 
     @Test
     public void testCarrierCommentsDoesNotExists() {
-        List<ValidationError> errorList = essentialValidations.carrierCommentsMustExist(declineMessage, context);
+        List<ValidationError> errorList = commentValidations.carrierCommentsMustExist(declineMessage, context);
         Assert.assertNotNull(errorList);
         Assert.assertEquals(1, errorList.size());
-        Assert.assertEquals(EssentialValidations.ERROR_206800,errorList.get(0).getKey());
+        Assert.assertEquals(CommentValidations.ERROR_206800,errorList.get(0).getKey());
     }
 }
