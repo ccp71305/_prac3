@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.util.MessageSupport;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
@@ -14,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 
 @ToString
+@Builder(builderMethodName = "privateBuilder")
 public class ValidationError<T> {
 	
 	private static final MessageSupport friendlyNames = new MessageSupport("friendlynames");
@@ -119,47 +121,13 @@ public class ValidationError<T> {
 	@Getter
 	private ConstraintViolation<?> constraintViolation;
 
-	@java.beans.ConstructorProperties({"messages", "key", "code", "message", "friendlyName", "partyRole", "partyId", "partyAlias", "phoneNumber", "name", "actualLength", "contactName", "emailAddress", "faxNumber", "placeOfReceipt", "placeOfDelivery", "placeOfDischarge", "placeOfLoad", "locationType", "locationDateType", "datevalue", "datevalue1", "datevalue2", "systemdate", "transportsequenceNo", "transportstage", "identifierValue", "exception", "rule", "constraintViolation"})
-	ValidationError(MessageSupport messages, String key, String code, String message, String friendlyName, String partyRole, String partyId, String partyAlias, String phoneNumber, String name, int actualLength, String contactName, String emailAddress, String faxNumber, Integer placeOfReceipt, Integer placeOfDelivery, String placeOfDischarge, String placeOfLoad, String locationType, String locationDateType, String datevalue, String datevalue1, String datevalue2, String systemdate, String transportsequenceNo, String transportstage, String identifierValue, Exception exception, ValidationRule rule, ConstraintViolation<?> constraintViolation) {
-		this.messages = messages;
-		this.key = key;
-		this.code = code;
-		this.message = message;
-		this.friendlyName = friendlyName;
-		this.partyRole = partyRole;
-		this.partyId = partyId;
-		this.partyAlias = partyAlias;
-		this.phoneNumber = phoneNumber;
-		this.name = name;
-		this.actualLength = actualLength;
-		this.contactName = contactName;
-		this.emailAddress = emailAddress;
-		this.faxNumber = faxNumber;
-		this.placeOfReceipt = placeOfReceipt;
-		this.placeOfDelivery = placeOfDelivery;
-		this.placeOfDischarge = placeOfDischarge;
-		this.placeOfLoad = placeOfLoad;
-		this.locationType = locationType;
-		this.locationDateType = locationDateType;
-		this.datevalue = datevalue;
-		this.datevalue1 = datevalue1;
-		this.datevalue2 = datevalue2;
-		this.systemdate = systemdate;
-		this.transportsequenceNo = transportsequenceNo;
-		this.transportstage = transportstage;
-		this.identifierValue = identifierValue;
-		this.exception = exception;
-		this.rule = rule;
-		this.constraintViolation = constraintViolation;
-	}
-
 	public static ValidationErrorBuilder builder(MessageSupport messages, ConstraintViolation<?> cv) {
 		// message code is specified on the annotation via the "message" property or defaulted
 		// message key is defaulted to the name of the annotation class
-		ConstraintDescriptor<?> desc = cv.getConstraintDescriptor(); 
+		ConstraintDescriptor<?> desc = cv.getConstraintDescriptor();
 		String key = desc.getAnnotation().annotationType().getName();
 		String code = calcCodeForKey(desc.getMessageTemplate());
-		return new ValidationErrorBuilder().messages(messages).key(key).code(code).constraintViolation(cv);
+		return privateBuilder().messages(messages).key(key).code(code).constraintViolation(cv);
 	}
 
 	private static String calcCodeForKey(String key) {
@@ -177,7 +145,11 @@ public class ValidationError<T> {
 
 	public static ValidationErrorBuilder builder(MessageSupport messages, String code) {
 		// message key is the same as code
-		return new ValidationErrorBuilder().messages(messages).key(code).code(code);
+		return privateBuilder().messages(messages).key(code).code(code);
+	}
+
+	public static ValidationErrorBuilder builder() {
+		return privateBuilder();
 	}
 
 	/** 
@@ -347,197 +319,4 @@ public class ValidationError<T> {
                 transportstage));
     }
 
-	public static class ValidationErrorBuilder<T> {
-		private MessageSupport messages;
-		private String key;
-		private String code;
-		private String message;
-		private String friendlyName;
-		private String partyRole;
-		private String partyId;
-		private String partyAlias;
-		private String phoneNumber;
-		private String name;
-		private int actualLength;
-		private String contactName;
-		private String emailAddress;
-		private String faxNumber;
-		private Integer placeOfReceipt;
-		private Integer placeOfDelivery;
-		private String placeOfDischarge;
-		private String placeOfLoad;
-		private String locationType;
-		private String locationDateType;
-		private String datevalue;
-		private String datevalue1;
-		private String datevalue2;
-		private String systemdate;
-		private String transportsequenceNo;
-		private String transportstage;
-		private String identifierValue;
-		private Exception exception;
-		private ValidationRule rule;
-		private ConstraintViolation<?> constraintViolation;
-
-		public ValidationErrorBuilder() {
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> messages(MessageSupport messages) {
-			this.messages = messages;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> key(String key) {
-			this.key = key;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> code(String code) {
-			this.code = code;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> message(String message) {
-			this.message = message;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> friendlyName(String friendlyName) {
-			this.friendlyName = friendlyName;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> partyRole(String partyRole) {
-			this.partyRole = partyRole;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> partyId(String partyId) {
-			this.partyId = partyId;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> partyAlias(String partyAlias) {
-			this.partyAlias = partyAlias;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> phoneNumber(String phoneNumber) {
-			this.phoneNumber = phoneNumber;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> name(String name) {
-			this.name = name;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> actualLength(int actualLength) {
-			this.actualLength = actualLength;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> contactName(String contactName) {
-			this.contactName = contactName;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> emailAddress(String emailAddress) {
-			this.emailAddress = emailAddress;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> faxNumber(String faxNumber) {
-			this.faxNumber = faxNumber;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> placeOfReceipt(Integer placeOfReceipt) {
-			this.placeOfReceipt = placeOfReceipt;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> placeOfDelivery(Integer placeOfDelivery) {
-			this.placeOfDelivery = placeOfDelivery;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> placeOfDischarge(String placeOfDischarge) {
-			this.placeOfDischarge = placeOfDischarge;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> placeOfLoad(String placeOfLoad) {
-			this.placeOfLoad = placeOfLoad;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> locationType(String locationType) {
-			this.locationType = locationType;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> locationDateType(String locationDateType) {
-			this.locationDateType = locationDateType;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> datevalue(String datevalue) {
-			this.datevalue = datevalue;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> datevalue1(String datevalue1) {
-			this.datevalue1 = datevalue1;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> datevalue2(String datevalue2) {
-			this.datevalue2 = datevalue2;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> systemdate(String systemdate) {
-			this.systemdate = systemdate;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> transportsequenceNo(String transportsequenceNo) {
-			this.transportsequenceNo = transportsequenceNo;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> transportstage(String transportstage) {
-			this.transportstage = transportstage;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> identifierValue(String identifierValue) {
-			this.identifierValue = identifierValue;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> exception(Exception exception) {
-			this.exception = exception;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> rule(ValidationRule rule) {
-			this.rule = rule;
-			return this;
-		}
-
-		public ValidationError.ValidationErrorBuilder<T> constraintViolation(ConstraintViolation<?> constraintViolation) {
-			this.constraintViolation = constraintViolation;
-			return this;
-		}
-
-		public ValidationError<T> build() {
-			return new ValidationError<T>(messages, key, code, message, friendlyName, partyRole, partyId, partyAlias, phoneNumber, name, actualLength, contactName, emailAddress, faxNumber, placeOfReceipt, placeOfDelivery, placeOfDischarge, placeOfLoad, locationType, locationDateType, datevalue, datevalue1, datevalue2, systemdate, transportsequenceNo, transportstage, identifierValue, exception, rule, constraintViolation);
-		}
-
-		public String toString() {
-			return "com.inttra.mercury.booking.validation.ValidationError.ValidationErrorBuilder(messages=" + this.messages + ", key=" + this.key + ", code=" + this.code + ", message=" + this.message + ", friendlyName=" + this.friendlyName + ", partyRole=" + this.partyRole + ", partyId=" + this.partyId + ", partyAlias=" + this.partyAlias + ", phoneNumber=" + this.phoneNumber + ", name=" + this.name + ", actualLength=" + this.actualLength + ", contactName=" + this.contactName + ", emailAddress=" + this.emailAddress + ", faxNumber=" + this.faxNumber + ", placeOfReceipt=" + this.placeOfReceipt + ", placeOfDelivery=" + this.placeOfDelivery + ", placeOfDischarge=" + this.placeOfDischarge + ", placeOfLoad=" + this.placeOfLoad + ", locationType=" + this.locationType + ", locationDateType=" + this.locationDateType + ", datevalue=" + this.datevalue + ", datevalue1=" + this.datevalue1 + ", datevalue2=" + this.datevalue2 + ", systemdate=" + this.systemdate + ", transportsequenceNo=" + this.transportsequenceNo + ", transportstage=" + this.transportstage + ", identifierValue=" + this.identifierValue + ", exception=" + this.exception + ", rule=" + this.rule + ", constraintViolation=" + this.constraintViolation + ")";
-		}
-	}
 }

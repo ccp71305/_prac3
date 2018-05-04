@@ -73,7 +73,8 @@ public class OutboundEmailSender {
                 BookingRequestContract request = (BookingRequestContract) contract;
                 Map<String, Object> vars = emailVariablesConverter.convert(request);
                 vars.put("ValidationErrors", errors);
-                templateEmailSender.sendTemplateEmail("ValidationError", recipients, vars);
+                vars.put("subject", getValidationErrorEmailSubject(metaData));
+                templateEmailSender.sendTemplateEmail("ValidationErrorTemplate", recipients, vars);
                 break;
             case PENDING:
                 break;
@@ -103,5 +104,9 @@ public class OutboundEmailSender {
     }
 
     public void sendAlertEmail(Contract contract, List<String> recipients) {
+    }
+
+    private String getValidationErrorEmailSubject(MetaData metaData) {
+        return "To be implemented";
     }
 }

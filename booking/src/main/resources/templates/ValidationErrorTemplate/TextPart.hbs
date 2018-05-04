@@ -9,7 +9,7 @@ ERROR MESSAGES:  (LOG ID: {{ Contract.logId }})
 --------------------------------------------------
 
 {{~#each ValidationErrors }}
-    Error {{ code }}:  {{ message }}
+    Error {{code}}:{{message}}
 {{/each}}
 
 --------------------------------------------------
@@ -72,7 +72,7 @@ Message Contacts:
     {{~#if address.postalCode }}
         Postal Code:  {{ address.postalCode }}
     {{/if ~}}
-    {{~#if  address.country.countryCodeValue }}      Country Code:  {{ address.country.countryCodeValue }}
+    {{~#if  address.country.countryCodeValue }}    Country Code:  {{ address.country.countryCodeValue }}
     {{/if }}
     {{upper partyRole}} INFORMATION CONTACT
     {{~#each contacts }}

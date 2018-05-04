@@ -227,11 +227,11 @@ public class OutboundServiceTest {
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService, outboundEmailSender);
 
-        MessageSupport messages = new MessageSupport("OutboundServiceTestMessages");
+        MessageSupport messages = new MessageSupport("MessageSupportTest");
 
         List<ValidationError> errors = new ArrayList<>();
 
-        ValidationError error = (new ValidationError.ValidationErrorBuilder()).messages(messages).code("224160").build();
+        ValidationError error = ValidationError.builder(messages, "testResolveMessage").build();
         errors.add(error);
 
 
