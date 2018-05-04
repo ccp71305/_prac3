@@ -41,7 +41,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @Slf4j
-//@RunWith(MockitoJUnitRunner.Silent.class)
 public class OutBoundEmailSenderTest {
 
     private AmazonSimpleEmailService amazonSimpleEmailService;
@@ -74,7 +73,7 @@ public class OutBoundEmailSenderTest {
 
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
         when(emailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
-        when(emailSenderConfig.getSourceEmail()).thenReturn("no-reply@alpha.inttra.com");
+        when(emailSenderConfig.getSourceEmail()).thenReturn("no-reply@booking-alpha.inttra.com");
     }
 
     @Test
