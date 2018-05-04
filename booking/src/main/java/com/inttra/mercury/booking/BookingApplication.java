@@ -17,6 +17,7 @@ import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.resources.BookingResponse;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.email.module.EmailSenderModule;
+import org.eclipse.jetty.http.HttpStatus;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -108,7 +109,13 @@ public class BookingApplication {
                 new BookingExceptionMapper<BookingValidationException>() {
                     @Override
                     public Response toResponse(BookingValidationException e) {
-                        return genericToResponse(e, Response.Status.BAD_REQUEST);
+                        List<String> errors = Collections.singletonList(e.getMessage());
+                        if (e.getErrors() != null) {
+                            errors = e.getErrors().stream().map(x -> x.getMessage()).collect(Collectors.toList());
+                        }
+
+                        return Response.status(HttpStatus.UNPROCESSABLE_ENTITY_422)
+                                .type(MediaType.APPLICATION_JSON_TYPE).entity(errors).build();
                     }
                 });
         return exceptionMappers;
