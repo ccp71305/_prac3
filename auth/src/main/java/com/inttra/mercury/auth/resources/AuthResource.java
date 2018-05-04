@@ -78,7 +78,6 @@ public class AuthResource {
     private final RolesDao rolesDao;
     private final EmailValidator emailValidator;
 
-
     @Inject
     public AuthResource(ApplicationConfiguration applicationConfiguration,
                         ClientService clientService, TokenService tokenService,
