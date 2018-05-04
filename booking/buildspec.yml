@@ -15,6 +15,5 @@ phases:
 artifacts:
   files:
     - /app/*.gz
-    - /app/booking-2.0.json
   discard-paths: yes
 
