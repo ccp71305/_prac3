@@ -26,8 +26,8 @@ cd ${app_dir}/target
 mv ${app_dir}-1.0.jar ${rel_name}.jar
 gzip -c ${rel_name}.jar > /app/${rel_name}.jar.gz
 
-# create swagger json
-gzip -c ${app_dir}/generated/swagger-ui/booking-2.0.json /app/booking-2.0.json.gz
+# copy swagger json
+cp ${app_dir}/generated/swagger-ui/booking-2.0.json /app/booking-2.0.json
 
 # create deployment config in target dir
 config_name=${app}-latest
