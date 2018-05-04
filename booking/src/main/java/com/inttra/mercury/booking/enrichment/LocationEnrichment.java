@@ -27,7 +27,6 @@ import org.apache.commons.lang3.StringUtils;
 
 public class LocationEnrichment {
 
-    private static final String KEY_STR = "%s_%s";
     private GeographyService geographyService;
     private NetworkParticipantService networkParticipantService;
 
@@ -151,12 +150,12 @@ public class LocationEnrichment {
                 Optional<Geography> geo = getGeography(loc, ownerId);
                 Optional<Country> country = getCountry(loc);
                 geo.ifPresent(geography -> {
-                    locationNetworkInfo.getResolvedGeographyList()
-                        .putIfAbsent(String.format(KEY_STR, loc.getIdentifierType().toString(), loc.getIdentifierValue()), geography);
+                    locationNetworkInfo.addToResolvedGeographyList(loc.getIdentifierType().toString(),
+                        loc.getIdentifierValue(), geography);
                 });
                 country.ifPresent(cntry -> {
-                    locationNetworkInfo.getResolvedCountryList()
-                        .putIfAbsent(String.format(KEY_STR, loc.getCountry().getCountryCodeType(), loc.getCountry().getCountryCodeValue()), cntry);
+                    locationNetworkInfo.addToResolvedCountryList(loc.getCountry().getCountryCodeType(),
+                        loc.getCountry().getCountryCodeValue(), cntry);
                 });
             }
         }

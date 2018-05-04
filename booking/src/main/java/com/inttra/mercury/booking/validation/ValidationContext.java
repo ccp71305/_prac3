@@ -58,38 +58,25 @@ public class ValidationContext {
     @Getter
     private LocationNetworkInfo locationNetworkInfo = new LocationNetworkInfo();
 
-	public ValidationContext(
-			final InttraPrincipal actor,
-			final Booking booking,
-			final Set<TransactionParty> resolvedParties,
-			final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
-			final Channel channel,
-            final LocationNetworkInfo locationNetworkInfo) {
+	public ValidationContext(final InttraPrincipal actor, final Booking booking,
+			final Set<TransactionParty> resolvedParties, final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
+			final Channel channel, final LocationNetworkInfo locationNetworkInfo) {
 		this.actor = actor;
 		this.booking = booking;
-		this.resolvedParties =
-				Optional.ofNullable(resolvedParties)
-				.orElse(Collections.emptySet())
-				.stream()
-				.collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
+		this.resolvedParties = Optional.ofNullable(resolvedParties).orElse(Collections.emptySet())
+				.stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
 		this.transactionLocationAddInfoList = transactionLocationAddInfoList;
 		this.locationNetworkInfo = locationNetworkInfo;
 		this.channel = channel;
 	}
 
-    public ValidationContext(
-        final InttraPrincipal actor,
-        final Booking booking,
-        final Set<TransactionParty> resolvedParties,
-        final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
+    public ValidationContext(final InttraPrincipal actor, final Booking booking,
+        final Set<TransactionParty> resolvedParties, final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
         final Channel channel) {
         this.actor = actor;
         this.booking = booking;
-        this.resolvedParties =
-            Optional.ofNullable(resolvedParties)
-                .orElse(Collections.emptySet())
-                .stream()
-                .collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
+        this.resolvedParties = Optional.ofNullable(resolvedParties).orElse(Collections.emptySet())
+                .stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
         this.transactionLocationAddInfoList = transactionLocationAddInfoList;
         this.channel = channel;
     }
@@ -211,14 +198,14 @@ public class ValidationContext {
 		return Locale.getDefault();
 	}
 
-    public Optional<Geography> getResolvedGeography(Location location){
+    public Optional<Geography> getResolvedGeography(Location location) {
         if(locationNetworkInfo != null){
             return this.locationNetworkInfo.getResolvedGeographyForLocation(location);
         }
         return Optional.empty();
     }
 
-    public Optional<Country> getResolvedCountry(Location location){
+    public Optional<Country> getResolvedCountry(Location location) {
         if(locationNetworkInfo != null){
             return this.locationNetworkInfo.getResolvedCountryForLocation(location);
         }

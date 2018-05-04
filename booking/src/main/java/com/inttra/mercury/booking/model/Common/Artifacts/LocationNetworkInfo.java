@@ -26,29 +26,24 @@ public class LocationNetworkInfo {
 
     private Map<String, Country> resolvedCountryList = new HashMap<>();
 
-
     public void addToResolvedGeographyList(String identifierType, String identifierValue,Geography geography){
         String key = String.format(KEY_STR, identifierType,identifierValue);
-        resolvedGeographyList.putIfAbsent(key, geography);
+        resolvedGeographyList.put(key, geography);
     }
 
     public void addToResolvedCountryList(String identifierType, String identifierValue, Country country) {
         String key = String.format(KEY_STR, identifierType, identifierValue);
-        resolvedCountryList.putIfAbsent(key, country);
+        resolvedCountryList.put(key, country);
     }
 
     private Optional<Country> getResolvedCountry(String identifierType, String identifierValue) {
         String key = String.format(KEY_STR, identifierType, identifierValue);
-        return resolvedCountryList.containsKey(key)
-            ? Optional.ofNullable(resolvedCountryList.get(key))
-            : Optional.empty();
+        return Optional.ofNullable(resolvedCountryList.get(key));
     }
 
     private Optional<Geography> getResolvedGeography(String identifierType, String identifierValue) {
         String key = String.format(KEY_STR, identifierType, identifierValue);
-        return resolvedGeographyList.containsKey(key)
-            ? Optional.ofNullable(resolvedGeographyList.get(key))
-            : Optional.empty();
+        return Optional.ofNullable(resolvedGeographyList.get(key));
     }
 
     public Optional<Country> getResolvedCountryForLocation(Location location) {
