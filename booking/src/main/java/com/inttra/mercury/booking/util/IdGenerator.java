@@ -1,4 +1,6 @@
 package com.inttra.mercury.booking.util;
+import org.apache.commons.lang3.StringUtils;
+
 import javax.inject.Singleton;
 import java.time.Instant;
 import java.util.Random;
@@ -25,6 +27,7 @@ public class IdGenerator {
     private final int COUNTER_UPPERBOUND = 1024;
     private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private AtomicLong counter = new AtomicLong(0);
+    private UniqueIdDao uniqueIdDao;
 
     public String getUniqueId() {
         long currentTimestamp = Instant.now().toEpochMilli();
@@ -39,19 +42,17 @@ public class IdGenerator {
         long bits = getEcsTaskDefinitionId() << 44
             |(currentTimestamp - EPOCH_SEED) << 10
             |c;
-        return String.format("%017d", Long.parseLong(calculateCheckDigit(bits).toString()));
+        return String.format("%016d", bits);
     }
 
     // get ECS instance specific Id from data Store {max value 255}
     private long getEcsTaskDefinitionId() {
         // To do - store unique number per task id, for now random
         Random random = new Random();
-        return (random.nextInt(255) + 1);
-    }
-
-    // write code for check digit using DAMM method
-    private Long calculateCheckDigit(Long longID) {
-        // To do
-        return longID;
+        Integer id = random.nextInt(255) + 1;
+        while (!uniqueIdDao.findById(id.toString()).isEmpty()) {
+            id = random.nextInt(255) + 1;
+        }
+        return (id);
     }
 }

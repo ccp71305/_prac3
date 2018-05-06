@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.dynamodb;
 import java.util.List;
 import java.util.Optional;
 
+import com.inttra.mercury.booking.util.UniqueId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,7 +47,7 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
 
-        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class);
+        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class, UniqueId.class);
 
         for (Class<?> table : tables) {
         	DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
