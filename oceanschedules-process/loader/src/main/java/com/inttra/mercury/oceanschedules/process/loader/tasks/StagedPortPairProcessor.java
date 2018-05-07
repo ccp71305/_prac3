@@ -18,6 +18,7 @@ import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
+import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
 import java.io.IOException;
@@ -40,9 +41,7 @@ public class StagedPortPairProcessor {
     private final static String S3A_PREFIX = "s3a://";
     private final static String REMOVE_ACTION_TYPE = "18";
     private final static String SPARK_APP_NAME = "osStageProcessor";
-    private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.defaultMapper();
     private final static StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
-    private final static double DATASET_ROW_LIMIT = 500000;
 
     private final static String PORT_PAIR_VIEW = "portPairs";
     private final static String MAX_DATES_VIEW = "maxDates";
@@ -114,6 +113,7 @@ public class StagedPortPairProcessor {
             "  and depnum = 1 " +
             "  and dupnum2 = 1 )";
     private final static String FINAL_INVALID_PORT_PAIRS_VIEW  = "finalInvalidPortPairs";
+    private final static StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
 
     private final MapFunction sparkPortPairScheduleMap = (MapFunction<Row, SparkPortPairSchedule>) row -> {
         return new SparkPortPairSchedule(
@@ -149,8 +149,6 @@ public class StagedPortPairProcessor {
                 row.getAs("destinationPortArrivalDate"),
                 row.getAs("destinationPortActualArrivalIndicator"));
     };
-
-
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final S3WorkspaceService s3WorkspaceService;
 
@@ -254,28 +252,22 @@ public class StagedPortPairProcessor {
         }
     }
 
-    private JavaRDD<SparkPortPairSchedule> createPortPairJavaRDDFromS3(String sourceBucket,
-                                                                       String s3CarrierStagingFolder,
-                                                                       JavaSparkContext javaSparkContext) throws Exception {
+    private Dataset<Row> createDatasetFromCarrierFiles(SparkSession sparkSession,
+                                                       String sourceBucket,
+                                                       String carrierSourceFolder) {
         String sourceFolder = S3A_PREFIX +
                 removeLastS3PathDelimiter(sourceBucket) +
                 S3WorkspaceService.S3_PATH_DELIMITER +
-                removeLastS3PathDelimiter(s3CarrierStagingFolder) +
+                removeLastS3PathDelimiter(carrierSourceFolder) +
                 S3WorkspaceService.S3_PATH_DELIMITER +
                 "*" +
                 S3WorkspaceService.S3_PATH_DELIMITER;
-        return javaSparkContext.textFile(sourceFolder).flatMap(line -> {
-            List<SparkPortPairSchedule> objectList = OBJECT_MAPPER.readValue(line, OBJECT_MAPPER.getTypeFactory().constructCollectionType(List.class, SparkPortPairSchedule.class));
-            return objectList.iterator();
-        });
-    }
 
-    private Dataset<Row> createPortPairDatasetFromJavaRDD(SparkSession sparkSession,
-                                                          JavaRDD<SparkPortPairSchedule> javaRDD) throws Exception {
-        Dataset<Row> dataset = sparkSession.createDataFrame(javaRDD, SparkPortPairSchedule.class);
+        Dataset<Row> dataset =  sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(sourceFolder);
         dataset.persist(STORAGE_LEVEL);
         dataset.createOrReplaceTempView(PORT_PAIR_VIEW);
         dataset.show(1);
+        log.info("Original port pair count from source folder {}: {}", sourceFolder, dataset.count());
         return dataset;
     }
 
@@ -311,35 +303,33 @@ public class StagedPortPairProcessor {
         log.info("Converting staged port pairs to current port pair for Carrier {}", scacCode);
         SparkConf conf = createSparkConf(scacCode);
         try (JavaSparkContext jsc = new JavaSparkContext(conf)) {
-            JavaRDD<SparkPortPairSchedule> portPairFile = createPortPairJavaRDDFromS3(sourceBucket, s3CarrierStagingFolder, jsc);
+            try (SparkSession sparkSession = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
 
-            try (SparkSession ss = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
+                // Assumes files are in JSON format
+                Dataset<Row> portPairs = createDatasetFromCarrierFiles(sparkSession, sourceBucket, s3CarrierStagingFolder);
 
-                // Convert JavaRDD to Dataset
-                Dataset<Row> portPairs = createPortPairDatasetFromJavaRDD(ss, portPairFile);
-
-                Dataset<Row> maxDates = createDatasetFromSQL(ss, SQL_GET_MAX_REPROCESS_DATE, MAX_DATES_VIEW);
+                Dataset<Row> maxDates = createDatasetFromSQL(sparkSession, SQL_GET_MAX_REPROCESS_DATE, MAX_DATES_VIEW);
 
                 // Get port pairs to be used in this process.
-                createUsablePortPairDataset(ss, maxDates, portPairs);
+                createUsablePortPairDataset(sparkSession, maxDates, portPairs);
 
                 // Get port pairs with valid location ID (not null)
-                createDatasetFromSQL(ss, SQL_REMOVE_INVALID_LOCATIONS, VALID_LOCATIONS_VIEW);
+                createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_LOCATIONS, VALID_LOCATIONS_VIEW);
 
                 // Get port pairs within valid date range
-                createDatasetFromSQL(ss, SQL_REMOVE_INVALID_DATE_RANGES,VALID_DATES_VIEW);
+                createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_DATE_RANGES,VALID_DATES_VIEW);
 
                 // Get port pairs that do not have the same origin and destination
-                createDatasetFromSQL(ss,SQL_REMOVE_MATCHING_LOCATIONS, VALID_PORTS_VIEW);
+                createDatasetFromSQL(sparkSession,SQL_REMOVE_MATCHING_LOCATIONS, VALID_PORTS_VIEW);
 
-                createDatasetFromSQL(ss, SQL_APPLY_BUSINESS_RULES, CATEGORIZED_PORTS_VIEW);
+                createDatasetFromSQL(sparkSession, SQL_APPLY_BUSINESS_RULES, CATEGORIZED_PORTS_VIEW);
 
-                Dataset<Row> valid_pp = createDatasetFromSQL(ss, SQL_GET_VALID_PORT_PAIRS, FINAL_VALID_PORT_PAIRS_VIEW);
+                Dataset<Row> valid_pp = createDatasetFromSQL(sparkSession, SQL_GET_VALID_PORT_PAIRS, FINAL_VALID_PORT_PAIRS_VIEW);
                 long countOfValidPortPair = valid_pp.count();
                 log.info("Found {} valid port pairs", countOfValidPortPair);
                 saveToS3(valid_pp, destinationBucket, destinationFolder, scacCode, processDate);
 
-                Dataset<Row> invalid_pp = createDatasetFromSQL(ss, SQL_GET_INVALID_PORT_PAIRS, FINAL_INVALID_PORT_PAIRS_VIEW);
+                Dataset<Row> invalid_pp = createDatasetFromSQL(sparkSession, SQL_GET_INVALID_PORT_PAIRS, FINAL_INVALID_PORT_PAIRS_VIEW);
                 long countOfInvalidPortPair = invalid_pp.count();
                 log.info("Found {} invalid port pairs", countOfInvalidPortPair);
             }

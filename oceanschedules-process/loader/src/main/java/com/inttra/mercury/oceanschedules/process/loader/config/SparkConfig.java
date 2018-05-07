@@ -16,4 +16,5 @@ public class SparkConfig {
     private String kryoserializerBuffer;
     private String executorInstance;
     private String executorCores;
+    private Integer outputPartitionCount;
 }
