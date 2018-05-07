@@ -18,7 +18,7 @@ public interface LegalAgreementMapper {
     @Select("SELECT legalAgreementId, version, creationDate FROM Network.LegalAgreement where creationDate = (select max(creationDate) from Network.LegalAgreement)")
     LegalAgreement getLatestLegalAgreement();
 
-    @Insert("INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate) VALUES(#{legalAgreementId}, #{version}, #{creationDate}")
+    @Insert("INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate) VALUES(#{legalAgreementId}, #{version}, #{creationDate})")
     void addLegalAgreement(LegalAgreement legalAgreement);
 
     @Delete("DELETE FROM  Network.LegalAgreement WHERE legalAgreementId = #{legalAgreementId}")
