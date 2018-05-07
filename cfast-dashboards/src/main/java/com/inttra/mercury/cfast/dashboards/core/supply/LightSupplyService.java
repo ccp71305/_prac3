@@ -5,8 +5,11 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cfast.dashboards.config.Bindings;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+
+import static java.util.stream.Collectors.toList;
 
 @Singleton
 public class LightSupplyService {
@@ -17,16 +20,21 @@ public class LightSupplyService {
         this.semiAggrSupplyStore = semiAggrSupplyStore;
     }
 
-    public List<LightSupply> getSuppliesBy(int globalParticipantId, int carrierId, String contractId, String tradeLane) {
-        return semiAggrSupplyStore.query(lightSupply ->
-                lightSupply.getGlobalParticipantId() == globalParticipantId
-                        && lightSupply.getCarrierParticipantId() == carrierId
-                        && lightSupply.getContractId().equals(contractId)
-                        && (tradeLane == null || lightSupply.getTradeLane().equals(tradeLane)));
+    public List<LightSupply> getSuppliesBy(int globalParticipantId, int carrierId, String contractId, String tradeLane, Integer serviceId) {
+        return semiAggrSupplyStore
+                .query(lightSupply ->
+                        lightSupply.getGlobalParticipantId() == globalParticipantId
+                                && lightSupply.getCarrierParticipantId() == carrierId
+                                && lightSupply.getContractId().equals(contractId)
+                                && (serviceId == null || serviceId == lightSupply.getServiceId())
+                                && (tradeLane == null || lightSupply.getTradeLane().equals(tradeLane)))
+                .stream()
+                .sorted(Comparator.comparingInt(LightSupply::getQty).reversed())
+                .collect(toList());
     }
 
     public Optional<LightSupply> getSupplyBy(int globalParticipantId, int carrierId, String contractId, String tradeLane) {
-        return getSuppliesBy(globalParticipantId, carrierId, contractId, tradeLane)
+        return getSuppliesBy(globalParticipantId, carrierId, contractId, tradeLane, null)
                 .stream()
                 .findFirst();
     }

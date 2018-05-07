@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.carrier.predicate;
+package com.inttra.mercury.cfast.dashboards.carrier.predicate.details;
 
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
@@ -8,13 +8,13 @@ import java.time.LocalDate;
 import java.util.function.Predicate;
 
 @EqualsAndHashCode
-public class ContractSummaryContractPredicate implements Predicate<LightContract> {
+public class ContractPredicate implements Predicate<LightContract> {
     private final int globalParticipantId;
     private final int carrierId;
     private final LocalDate date;
     private final ContractStatus contractStatus;
 
-    public ContractSummaryContractPredicate(int globalParticipantId, int carrierId, LocalDate date, ContractStatus contractStatus) {
+    public ContractPredicate(int globalParticipantId, int carrierId, LocalDate date, ContractStatus contractStatus) {
         this.globalParticipantId = globalParticipantId;
         this.carrierId = carrierId;
         this.date = date;

@@ -4,12 +4,13 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierDetailsService;
 import com.inttra.mercury.cfast.dashboards.carrier.service.CarrierSummaryService;
-import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocationService;
-import com.inttra.mercury.cfast.dashboards.core.contract.LightContractService;
-import com.inttra.mercury.cfast.dashboards.core.supply.LightSupplyService;
+import com.inttra.mercury.cfast.dashboards.core.MutableClock;
 import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocation;
+import com.inttra.mercury.cfast.dashboards.core.allocation.LightAllocationService;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
+import com.inttra.mercury.cfast.dashboards.core.contract.LightContractService;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
+import com.inttra.mercury.cfast.dashboards.core.supply.LightSupplyService;
 import com.inttra.mercury.cfast.networkclients.participant.CachingCompanyToParticipantResolver;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
@@ -21,6 +22,9 @@ import org.junit.runner.RunWith;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -49,9 +53,11 @@ public class CarrierDashboardResourceTest {
 
     private LightContractService lightContractService = Mockito.mock(LightContractService.class);
 
+    private Clock clock = new MutableClock(Clock.fixed(Instant.parse("2017-10-09T10:15:30.00Z"), ZoneOffset.UTC));
+
     private CarrierDashboardResource carrierDashboardResource =
             new CarrierDashboardResource(carrierSummaryService, carrierDetailsService, cachingCompanyToParticipantResolver,
-                    lightSupplyService, lightAllocationService, lightContractService);
+                    lightSupplyService, lightAllocationService, lightContractService, clock);
 
     @Rule
     public final ResourceTestRule resource = ResourceTestRule.builder()
@@ -81,7 +87,7 @@ public class CarrierDashboardResourceTest {
                 .willReturn(Optional.of(contract));
 
         final LightSupply supply = createLightSupply("1", carrierId, contractId, tradeLane);
-        given(lightSupplyService.getSuppliesBy(eq(GLOBAL_PARTICIPANT_ID), eq(carrierId), eq(contractId), isNull()))
+        given(lightSupplyService.getSuppliesBy(eq(GLOBAL_PARTICIPANT_ID), eq(carrierId), eq(contractId), isNull(), isNull()))
                 .willReturn(Collections.singletonList(supply));
 
         //when
@@ -164,6 +170,20 @@ public class CarrierDashboardResourceTest {
 
         //then
         assertThat(response.getStatus()).isEqualTo(404);
+    }
+
+    @Test
+    public void shouldFailWhenGivenServiceIdWithoutCarrierId() {
+        //when
+        final HttpResponse response = executeRequest(() ->
+                resource.target("/carriers")
+                        .queryParam("serviceId", 123)
+                        .request()
+                        .header("Authorization", "Bearer TOKEN")
+                        .get());
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(400);
     }
 
     private LightSupply createLightSupply(String supplyId, int carrierId, String contractId, String tradeLane) {

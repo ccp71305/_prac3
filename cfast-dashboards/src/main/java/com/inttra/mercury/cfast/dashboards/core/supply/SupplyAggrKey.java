@@ -11,5 +11,6 @@ public class SupplyAggrKey {
     private final String contractId;
     private final String tradeLane;
     private final int carrierId;
+    private final int serviceId;
 
 }

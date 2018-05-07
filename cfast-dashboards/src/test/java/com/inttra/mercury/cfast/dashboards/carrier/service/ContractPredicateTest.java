@@ -1,6 +1,6 @@
 package com.inttra.mercury.cfast.dashboards.carrier.service;
 
-import com.inttra.mercury.cfast.dashboards.carrier.predicate.ContractSummaryContractPredicate;
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.details.ContractPredicate;
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import org.junit.Test;
@@ -9,7 +9,7 @@ import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class ContractSummaryContractPredicateTest {
+public class ContractPredicateTest {
     private static final LocalDate NOW = LocalDate.of(2018, 4, 4);
     private static final int CARRIER_ID = 123;
     private static final int GLOBAL_PARTICIPANT_ID = 119;
@@ -19,8 +19,8 @@ public class ContractSummaryContractPredicateTest {
         //given
         final LightContract lightContract =
                 createLightContract(CARRIER_ID, NOW.minusYears(1), NOW.plusYears(1));
-        final ContractSummaryContractPredicate predicate =
-                new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE);
+        final ContractPredicate predicate =
+                new ContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE);
 
         //when
         final boolean test = predicate.test(lightContract);
@@ -34,8 +34,8 @@ public class ContractSummaryContractPredicateTest {
         //given
         final LightContract lightContract =
                 createLightContract(CARRIER_ID + 1, NOW.minusYears(1), NOW.plusYears(1));
-        final ContractSummaryContractPredicate predicate =
-                new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE);
+        final ContractPredicate predicate =
+                new ContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE);
 
         //when
         final boolean test = predicate.test(lightContract);
@@ -49,8 +49,8 @@ public class ContractSummaryContractPredicateTest {
         //given
         final LightContract lightContract =
                 createLightContract(CARRIER_ID, NOW.minusYears(1), NOW.plusYears(1));
-        final ContractSummaryContractPredicate predicate =
-                new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE);
+        final ContractPredicate predicate =
+                new ContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE);
 
         //when
         final boolean test = predicate.test(lightContract);
@@ -64,8 +64,8 @@ public class ContractSummaryContractPredicateTest {
         //given
         final LightContract lightContract =
                 createLightContract(CARRIER_ID, NOW.plusYears(1), NOW.plusYears(2));
-        final ContractSummaryContractPredicate predicate =
-                new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE);
+        final ContractPredicate predicate =
+                new ContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.ACTIVE);
 
         //when
         final boolean test = predicate.test(lightContract);
@@ -79,8 +79,8 @@ public class ContractSummaryContractPredicateTest {
         //given
         final LightContract lightContract =
                 createLightContract(CARRIER_ID, NOW.plusYears(1), NOW.plusYears(2));
-        final ContractSummaryContractPredicate predicate =
-                new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.FUTURE);
+        final ContractPredicate predicate =
+                new ContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.FUTURE);
 
         //when
         final boolean test = predicate.test(lightContract);
@@ -94,8 +94,8 @@ public class ContractSummaryContractPredicateTest {
         //given
         final LightContract lightContract =
                 createLightContract(CARRIER_ID, NOW.minusYears(2), NOW.minusYears(1));
-        final ContractSummaryContractPredicate predicate =
-                new ContractSummaryContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.FUTURE);
+        final ContractPredicate predicate =
+                new ContractPredicate(GLOBAL_PARTICIPANT_ID, CARRIER_ID, NOW, ContractStatus.FUTURE);
 
         //when
         final boolean test = predicate.test(lightContract);

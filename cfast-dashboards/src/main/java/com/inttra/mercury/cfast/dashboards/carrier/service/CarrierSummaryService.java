@@ -2,17 +2,18 @@ package com.inttra.mercury.cfast.dashboards.carrier.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.cfast.dashboards.carrier.arguments.CarrierSummaryArguments;
 import com.inttra.mercury.cfast.dashboards.carrier.model.CarrierSummary;
-import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.summary.ContractPredicate;
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.summary.SupplyAggregatePredicate;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggrKey;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggregate;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 
-import java.time.LocalDate;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -34,25 +35,22 @@ public class CarrierSummaryService {
         this.supplyAggregateStore = supplyAggregateStore;
     }
 
-    public List<CarrierSummary> getCarrierSummaries(int globalParticipantId, LocalDate date, ContractStatus contractStatus, String tradeLane) {
-        List<LightContract> contracts = contractStore.query(contract ->
-                globalParticipantId == contract.getGlobalParticipantId() &&
-                        (contractStatus == ContractStatus.ACTIVE ? contract.isActive(date) : contract.isFuture(date)));
+    public List<CarrierSummary> getCarrierSummaries(CarrierSummaryArguments arguments) {
+        List<LightContract> contracts = contractStore.query(
+                new ContractPredicate(arguments.getContractStatus(), arguments.getDate(), arguments.getGlobalParticipantId()));
 
         Map<Integer, List<LightContract>> carrierIdToContracts = contracts.stream()
                 .collect(Collectors.groupingBy(LightContract::getCarrierParticipantId));
 
-        List<SupplyAggregate> supplyAggregates = supplyAggregateStore.query(supplyAggregate -> {
-            SupplyAggrKey key = supplyAggregate.getKey();
-            return key.getGlobalParticipantId() == globalParticipantId
-                    && (StringUtils.isBlank(tradeLane) || key.getTradeLane().equals(tradeLane));
-        });
+        List<SupplyAggregate> supplyAggregates = supplyAggregateStore.query(
+                new SupplyAggregatePredicate(arguments.getServiceId(), arguments.getCarrierId(), arguments.getTradeLane(), arguments.getGlobalParticipantId()));
 
         Map<String, List<SupplyAggregate>> suppliesByContract = supplyAggregates.stream()
                 .collect(Collectors.groupingBy(supplyAggregate -> supplyAggregate.getKey().getContractId()));
 
         return carrierIdToContracts.entrySet().stream()
                 .map(entry -> createCarrierSummary(entry.getKey(), entry.getValue(), suppliesByContract))
+                .sorted(Comparator.comparingInt(CarrierSummary::getTotalMqc).reversed())
                 .collect(toList());
     }
 

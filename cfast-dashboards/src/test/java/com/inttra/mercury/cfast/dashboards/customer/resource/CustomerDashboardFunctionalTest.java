@@ -70,7 +70,7 @@ public class CustomerDashboardFunctionalTest extends TestFixture {
                 createAllocation(forecast, 1.5, 1),
                 createAllocation(forecast, 1.0, 1));
 
-        streamingStarter.start();
+        processEvents(3);
 
         //when
         HttpResponse response = executeRequest(() -> resource.target("/customers")
@@ -106,7 +106,7 @@ public class CustomerDashboardFunctionalTest extends TestFixture {
                 createForecast(ARMENIA_SEAPORT, ANGOLA_SEAPORT, CUSTOMER_KEY_2, YEAR_AND_WEEK_1, 10),
                 createForecast(ARMENIA_SEAPORT, ANGOLA_SEAPORT, CUSTOMER_KEY_3, YEAR_AND_WEEK_1, 20));
 
-        streamingStarter.start();
+        processEvents(3);
 
         //when
         HttpResponse response = executeRequest(() -> resource.target("/customers/top")
@@ -161,7 +161,7 @@ public class CustomerDashboardFunctionalTest extends TestFixture {
                 createAllocation(forecast2, 1, 1),
                 createAllocation(forecast3, 1, 1));
 
-        streamingStarter.start();
+        processEvents(6);
 
         //when
         HttpResponse response = executeRequest(() -> resource.target("/customers/details/")
