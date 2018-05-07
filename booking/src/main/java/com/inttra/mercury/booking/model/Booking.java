@@ -271,13 +271,17 @@ public class Booking {
 	public String calcFirstLegConveyanceNumber() {
 		return calcFirstTransportLeg().map(TransportLeg::getConveyanceNumber).orElse(null);
 	}
-	
+
 	public Location calcPlaceOfReceipt() {
 		BookingState state = calcState();
+		return calcPlaceOfReceipt(state);
+	}
+	
+	public Location calcPlaceOfReceipt(BookingState state) {
 		switch (state) {
 		case REQUEST:
 		case AMEND:
-			List<Location> raLocations = calcTransactionLocations(x -> x.getState() == state)
+			List<Location> raLocations = calcTransactionLocations(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND)
 			.stream()
 			.filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
 			.collect(Collectors.toList());
@@ -294,7 +298,7 @@ public class Booking {
 				return legs.get(0).getStartLocation();
 			}
 			else {
-				return null;
+				return calcPlaceOfReceipt(BookingState.REQUEST);
 			}
 		case CANCEL:
 		case DECLINE:
@@ -324,10 +328,13 @@ public class Booking {
 
 	public Location calcPlaceOfDelivery() {
 		BookingState state = calcState();
+		return calcPlaceOfDelivery(state);
+	}
+	public Location calcPlaceOfDelivery(BookingState state) {
 		switch (state) {
 		case REQUEST:
 		case AMEND:
-			List<Location> raLocations = calcTransactionLocations(x -> x.getState() == state)
+			List<Location> raLocations = calcTransactionLocations(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND)
 			.stream()
 			.filter(x -> x.getLocationType() == LocationType.PlaceOfDelivery)
 			.collect(Collectors.toList());
@@ -344,7 +351,7 @@ public class Booking {
 				return legs.get(0).getEndLocation();
 			}
 			else {
-				return null;
+				return calcPlaceOfDelivery(BookingState.REQUEST);
 			}
 		case CANCEL:
 		case DECLINE:
