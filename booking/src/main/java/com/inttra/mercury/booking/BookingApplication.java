@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -9,15 +8,9 @@ import java.util.stream.Collectors;
 
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 
-import com.inttra.mercury.booking.exceptions.CodedException;
-import com.inttra.mercury.booking.exceptions.ResolutionException;
-import com.inttra.mercury.booking.resources.BookingResponse;
-import com.inttra.mercury.booking.service.BookingValidationException;
-import com.inttra.mercury.email.module.EmailSenderModule;
 import org.eclipse.jetty.http.HttpStatus;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.slf4j.Logger;
@@ -38,10 +31,13 @@ import com.inttra.mercury.booking.elasticsearch.CreateIndex;
 import com.inttra.mercury.booking.elasticsearch.DeleteIndex;
 import com.inttra.mercury.booking.elasticsearch.RebuildIndex;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingModelConverter;
 import com.inttra.mercury.booking.resources.BookingResource;
 import com.inttra.mercury.booking.resources.SearchResource;
+import com.inttra.mercury.booking.service.BookingValidationException;
+import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.util.CollectionSupport;
 
 import io.dropwizard.assets.AssetsBundle;
@@ -68,66 +64,75 @@ public class BookingApplication {
                 new BookingExceptionMapper<NotFoundException>() {
                     @Override
                     public Response toResponse(NotFoundException e) {
-                        return genericToResponse(e, javax.ws.rs.core.Response.Status.NOT_FOUND);
+                        return genericToResponse(e, HttpStatus.NOT_FOUND_404);
                     }
                 });
         exceptionMappers.add(
                 new BookingExceptionMapper<JsonProcessingException>() {
                     @Override
                     public Response toResponse(JsonProcessingException e) {
-                        return genericToResponse(e, javax.ws.rs.core.Response.Status.BAD_REQUEST);
+                        return genericToResponse(e, HttpStatus.BAD_REQUEST_400);
                     }
                 });
         exceptionMappers.add(
                 new BookingExceptionMapper<IllegalStateException>() {
                     @Override
                     public Response toResponse(IllegalStateException e) {
-                        return genericToResponse(e, javax.ws.rs.core.Response.Status.CONFLICT);
+                        return genericToResponse(e, HttpStatus.CONFLICT_409);
                     }
                 });
         exceptionMappers.add(
                 new BookingExceptionMapper<IllegalArgumentException>() {
                     @Override
                     public Response toResponse(IllegalArgumentException e) {
-                        return genericToResponse(e, javax.ws.rs.core.Response.Status.BAD_REQUEST);
+                        return genericToResponse(e, HttpStatus.BAD_REQUEST_400);
                     }
                 });
         exceptionMappers.add(
                 new BookingExceptionMapper<ForbiddenException>() {
                     @Override
                     public Response toResponse(ForbiddenException e) {
-                        return genericToResponse(e, javax.ws.rs.core.Response.Status.FORBIDDEN);
+                        return genericToResponse(e, HttpStatus.FORBIDDEN_403);
                     }
                 });
         exceptionMappers.add(
                 new BookingExceptionMapper<AuthorizationException>() {
                     @Override
                     public Response toResponse(AuthorizationException e) {
-                        return genericToResponse(e, javax.ws.rs.core.Response.Status.FORBIDDEN);
+                        return genericToResponse(e, HttpStatus.FORBIDDEN_403);
                     }
                 });
         exceptionMappers.add(
                 new BookingExceptionMapper<ResolutionException>() {
                     @Override
                     public Response toResponse(ResolutionException e) {
-                        List<String> errors = Collections.singletonList(e.getMessage());
-                        return Response.status(HttpStatus.UNPROCESSABLE_ENTITY_422)
-                                .type(MediaType.APPLICATION_JSON_TYPE).entity(errors).build();
+                    	return genericToResponse(e, HttpStatus.UNPROCESSABLE_ENTITY_422);
                     }
                 });
         exceptionMappers.add(
                 new BookingExceptionMapper<BookingValidationException>() {
                     @Override
                     public Response toResponse(BookingValidationException e) {
-                        List<String> errors = Collections.singletonList(e.getMessage());
-                        if (e.getErrors() != null) {
-                            errors = e.getErrors().stream().map(x -> x.getMessage()).collect(Collectors.toList());
-                        }
-
-                        return Response.status(HttpStatus.UNPROCESSABLE_ENTITY_422)
-                                .type(MediaType.APPLICATION_JSON_TYPE).entity(errors).build();
+                    	return validationErrorsToResponse(e.getErrors(), HttpStatus.UNPROCESSABLE_ENTITY_422);
                     }
                 });
+        exceptionMappers.add(
+                new BookingExceptionMapper<Exception>() {
+                    @Override
+                    public Response toResponse(Exception e) {
+                    	logger.error(e.toString(), e);
+                    	return genericToResponse(e, HttpStatus.INTERNAL_SERVER_ERROR_500);
+                    }
+                });
+        exceptionMappers.add(
+                new BookingExceptionMapper<RuntimeException>() {
+                    @Override
+                    public Response toResponse(RuntimeException e) {
+                    	logger.error(e.toString(), e);
+                    	return genericToResponse(e, HttpStatus.INTERNAL_SERVER_ERROR_500);
+                    }
+                });
+
         return exceptionMappers;
     }
 
