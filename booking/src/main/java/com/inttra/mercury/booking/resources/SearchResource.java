@@ -9,6 +9,7 @@ import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -20,7 +21,16 @@ import javax.ws.rs.core.SecurityContext;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
+import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.service.ValidationService;
+import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.validation.ValidationContext;
 
 import io.searchbox.core.SearchResult;
 import io.searchbox.core.search.aggregation.MetricAggregation;
@@ -35,11 +45,22 @@ import io.swagger.annotations.ApiOperation;
 @Api(value = "Search API")
 public class SearchResource {
 
+    private static final MessageSupport messages = new MessageSupport("BookingResource");
+
 	private Searcher searcher;
 	
+	private Indexer indexer;
+	
+	private BookingService bookingService;
+	
+	private ValidationService validationService;
+	
 	@Inject
-	public SearchResource(Searcher searcher) {
+	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService, ValidationService validationService) {
 		this.searcher = searcher;
+		this.indexer = indexer;
+		this.bookingService = bookingService;
+		this.validationService = validationService;
 	}
 	
 	@GET
@@ -48,12 +69,40 @@ public class SearchResource {
 	@ApiOperation(value = "Fetch a booking reecord by its INTTRA reference number")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	public SearchResponse findByInttraReferenceNumber(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber) throws Exception {
-		
+	
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
 
 		SearchResult result = searcher.findByInttraReferenceNumber(actor, inttraReferenceNumber);
 
 		return newSearchResponse(result, 0L);
+
+	}
+	
+	@POST
+	@Path("/{inttraReferenceNumber}/reindex")
+	@RolesAllowed({"BOOKING_USER", "BOOKING_ADMIN"})
+	@ApiOperation(value = "Reindex a booking record given its INTTRA reference number")
+	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	public IndexedBooking reindex(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber) throws Exception {
+
+		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
+
+		BookingView bookingView = bookingService.getBooking(actor, inttraReferenceNumber);
+
+		if (bookingView != null) {
+			Booking booking = bookingView.getBooking();
+			List<BookingDetail> details = booking.getDetails();
+			BookingDetail lastDetail = details.get(details.size() - 1);
+			Contract lastContract = lastDetail.getPayload();
+			ValidationContext context = validationService.buildValidationContext(actor, lastContract, booking.getChannel());
+			return indexer.index(booking, context);
+		}
+
+		throw new NotFoundException(
+				messages.resolveMessage(
+						"bookingNotFound",
+						MessageSupport.newELContext("bookingId", inttraReferenceNumber)));
+
 
 	}
 	

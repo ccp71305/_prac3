@@ -457,6 +457,33 @@ public class BookingTest {
     }
     
     @Test
+    public void testCalcPlaceOfReceiptPending() {
+
+    	Location placeOfReceipt0 = newLocation(LocationType.PlaceOfReceipt, new LocationDate(LocationDateType.EstimatedDepartureDate, "20180401", DateFormat.CCYYMMDD), "USSAV");
+    	Location placeOfDelivery0 = newLocation(LocationType.PlaceOfDelivery, new LocationDate(LocationDateType.EstimatedArrivalDate, "20180402", DateFormat.CCYYMMDD), "USSAV");
+    	BookingDetail detail0 = newBookingDetailWithLocation(BookingState.REQUEST, placeOfReceipt0, placeOfDelivery0, null);
+
+    	ConfirmPendingMessage pending = Mockito.mock(ConfirmPendingMessage.class);
+    	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail1.getState()).thenReturn(BookingState.PENDING);
+    	Mockito.when(detail1.getPayload()).thenReturn(pending);
+    	
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	
+    	Location placeOfReceipt = booking.calcPlaceOfReceipt();
+    	
+    	Assert.assertNotNull(placeOfReceipt);
+    	Assert.assertEquals(placeOfReceipt, placeOfReceipt0);
+    	
+    	LocationDate estimatedDepartureDate = booking.calcPlaceOfReceiptEstimatedDepartureDate();
+    	
+    	Assert.assertNotNull(estimatedDepartureDate);
+    	Assert.assertEquals(estimatedDepartureDate, placeOfReceipt0.getLocationDate());
+
+    }
+
+    
+    @Test
     public void testCalcPlaceOfDeliveryRequest() {
 
     	Location placeOfReceipt0 = newLocation(LocationType.PlaceOfReceipt, new LocationDate(LocationDateType.EstimatedDepartureDate, "20180401", DateFormat.CCYYMMDD), "USSAV");
@@ -464,6 +491,32 @@ public class BookingTest {
     	BookingDetail detail0 = newBookingDetailWithLocation(BookingState.REQUEST, placeOfReceipt0, placeOfDelivery0, null);
 
     	Booking booking = new Booking(CollectionSupport.list(detail0));
+    	
+    	Location placeOfDelivery = booking.calcPlaceOfDelivery();
+    	
+    	Assert.assertNotNull(placeOfDelivery);
+    	Assert.assertEquals(placeOfDelivery, placeOfDelivery0);
+    	
+    	LocationDate estimatedArrivalDate = booking.calcPlaceOfDeliveryEstimatedArrivalDate();
+    	
+    	Assert.assertNotNull(estimatedArrivalDate);
+    	Assert.assertEquals(estimatedArrivalDate, placeOfDelivery0.getLocationDate());
+
+    }
+
+    @Test
+    public void testCalcPlaceOfDeliveryPending() {
+
+    	Location placeOfReceipt0 = newLocation(LocationType.PlaceOfReceipt, new LocationDate(LocationDateType.EstimatedDepartureDate, "20180401", DateFormat.CCYYMMDD), "USSAV");
+    	Location placeOfDelivery0 = newLocation(LocationType.PlaceOfDelivery, new LocationDate(LocationDateType.EstimatedArrivalDate, "20180402", DateFormat.CCYYMMDD), "USSAV");
+    	BookingDetail detail0 = newBookingDetailWithLocation(BookingState.REQUEST, placeOfReceipt0, placeOfDelivery0, null);
+
+    	ConfirmPendingMessage pending = Mockito.mock(ConfirmPendingMessage.class);
+    	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail1.getState()).thenReturn(BookingState.PENDING);
+    	Mockito.when(detail1.getPayload()).thenReturn(pending);
+    	
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
     	
     	Location placeOfDelivery = booking.calcPlaceOfDelivery();
     	
