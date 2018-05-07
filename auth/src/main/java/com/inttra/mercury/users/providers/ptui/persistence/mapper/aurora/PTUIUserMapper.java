@@ -15,7 +15,7 @@ public interface PTUIUserMapper {
             "npi.networkParticipantId as networkParticipantId FROM Network.LEGACY_USERS LU " +
             "LEFT OUTER JOIN Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' " +
             "where LU.LOGIN_NAME = #{loginName}")
-    PTUIUserDetails getUserDetails(String loginName);
+    PTUIUserDetails getUserDetailsByLogin(String loginName);
 
     @Select("SELECT LU.USER_ID as userId, LU.PW_STATUS_CODE as pwStatus, LU.LOGIN_NAME as loginName, " +
             "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.EXPIRATION_DATE as expirationDate, " +
@@ -27,5 +27,5 @@ public interface PTUIUserMapper {
             "npi.networkParticipantId as networkParticipantId FROM Network.LEGACY_USERS LU " +
             "LEFT OUTER JOIN Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' " +
             "where LU.USER_ID = #{userId}")
-    PTUIUserDetails getUserDetails(int userId);
+    PTUIUserDetails getUserDetailsById(int userId);
 }

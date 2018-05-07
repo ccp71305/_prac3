@@ -14,6 +14,7 @@ import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMap
 import com.inttra.mercury.legalagreement.model.LegalAgreement;
 import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
+import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -25,10 +26,7 @@ import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUse
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
-import org.junit.Test;
+import org.junit.*;
 
 import javax.ws.rs.WebApplicationException;
 
@@ -210,6 +208,35 @@ public class UserResourceTest {
     @AfterClass
     public static void after() throws Exception {
         instance.deleteUserRoles(expectedUserResult.getUserId());
+    }
+
+    @Test
+    public void addUserLegalAgreement() {
+        UserLegalAgreement userLegalAgreement = UserLegalAgreement.builder().legalAgreementId(1).userId(expectedUserResult.getUserId()).signedDate(new Date()).build();
+        instance.addUserLegalAgreement(expectedUserResult.getUserId(), userLegalAgreement);
+        Assert.assertTrue(instance.getAllUserLegalAgreements(expectedUserResult.getUserId()).size() > 0);
+
+        UserLegalAgreement userLegalAgreement1 = UserLegalAgreement.builder().legalAgreementId(1).userId(123456).signedDate(new Date()).build();
+        instance.addUserLegalAgreement(123456, userLegalAgreement1);
+        Assert.assertTrue(instance.getAllUserLegalAgreements(123456).size() > 0);
+    }
+
+    @Test
+    public void getLatestUserLegalAgreement() {
+        UserLegalAgreement userLegalAgreement = UserLegalAgreement.builder().legalAgreementId(2).userId(expectedUserResult.getUserId()).signedDate(new Date()).build();
+        instance.addUserLegalAgreement(expectedUserResult.getUserId(), userLegalAgreement);
+        List<UserLegalAgreement> userLegalAgreements = instance.getAllUserLegalAgreements(expectedUserResult.getUserId());
+        UserLegalAgreement latestAgreement = Collections.max(userLegalAgreements, Comparator.comparing(c -> c.getSignedDate()));
+        Assert.assertTrue(instance.getLatestUserLegalAgreement(expectedUserResult.getUserId()).getLegalAgreementId() == latestAgreement.getLegalAgreementId());
+    }
+
+    @Test
+    public void validateLatestUserLegalAgreement() {
+        UserLegalAgreement userLegalAgreement = UserLegalAgreement.builder().legalAgreementId(7).userId(expectedUserResult.getUserId()).signedDate(new Date()).build();
+        instance.addUserLegalAgreement(expectedUserResult.getUserId(), userLegalAgreement);
+        List<UserLegalAgreement> userLegalAgreements = instance.getAllUserLegalAgreements(expectedUserResult.getUserId());
+        UserLegalAgreement latestAgreement = Collections.max(userLegalAgreements, Comparator.comparing(c -> c.getSignedDate()));
+        Assert.assertTrue(instance.validateLatestUserLegalAgreement(expectedUserResult.getUserId()).getLegalAgreementId() == latestAgreement.getLegalAgreementId());
     }
 
 }

@@ -31,7 +31,6 @@ CREATE TABLE `UserLegalAgreement` (
   `legalAgreementId` int(40) NOT NULL,
   `signedDate` datetime NOT NULL ,
   PRIMARY KEY (`userid`, `legalAgreementId`),
-  CONSTRAINT `UserLegalAgreement_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`),
   CONSTRAINT `UserLegalAgreement_ibfk_2` FOREIGN KEY (`legalAgreementId`) REFERENCES `LegalAgreement` (`legalAgreementId`)
 ) ENGINE=InnoDB;
 
