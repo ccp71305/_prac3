@@ -52,11 +52,11 @@ public class UserDao {
         mapper.addUserLegalAgreement(userLegalAgreement);
     }
 
-    public LegalAgreement getLatestUserLegalAgreement(int userId) {
+    public UserLegalAgreement getLatestUserLegalAgreement(int userId) {
         return mapper.getLatestUserLegalAgreement(userId);
     }
 
-    public List<LegalAgreement> getAllUserLegalAgreements(int userId) {
+    public List<UserLegalAgreement> getAllUserLegalAgreements(int userId) {
         return mapper.getAllUserLegalAgreements(userId);
     }
 }

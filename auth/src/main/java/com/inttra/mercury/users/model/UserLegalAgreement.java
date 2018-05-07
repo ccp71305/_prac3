@@ -15,10 +15,14 @@ import java.util.Date;
 @NoArgsConstructor
 public class UserLegalAgreement {
 
-    int userId;
+    private int userId;
 
-    int legalAgreementId;
+    private int legalAgreementId;
 
-    Date signedDate;
+    private String version;
+
+    private Date creationDate;
+
+    private Date signedDate;
 
 }

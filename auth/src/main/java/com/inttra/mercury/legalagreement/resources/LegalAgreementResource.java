@@ -31,6 +31,12 @@ public class LegalAgreementResource {
     }
 
     @GET
+    @Path("/latest")
+    public LegalAgreement getLatestLegalAgreement() {
+        return legalAgreementDao.getLatestLegalAgreement();
+    }
+
+    @GET
     public List<LegalAgreement> getAllLegalAgreements() {
         return legalAgreementDao.getAllLegalAgreements();
     }

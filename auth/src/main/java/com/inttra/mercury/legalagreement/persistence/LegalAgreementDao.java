@@ -19,6 +19,10 @@ public class LegalAgreementDao {
         return mapper.getLegalAgreementById(legalAgreementId);
     }
 
+    public LegalAgreement getLatestLegalAgreement() {
+        return mapper.getLatestLegalAgreement();
+    }
+
     public void addNewLegalAgreement(LegalAgreement legalAgreement) {
         mapper.addLegalAgreement(legalAgreement);
     }

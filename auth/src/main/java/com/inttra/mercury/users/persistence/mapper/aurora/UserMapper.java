@@ -72,9 +72,12 @@ public interface UserMapper {
     @Insert("INSERT INTO Network.UserLegalAgreement (userId, legalAgreementId, signedDate) VALUES(#{userId}, #{legalAgreementId}, '#{signedDate})")
     void addUserLegalAgreement(UserLegalAgreement userLegalAgreement);
 
-    @Select("SELECT userid, legalAgreementId, signedDate FROM Network.UserLegalAgreement where userId=#{userId} and signedDate = (select max(signedDate) from UserLegalAgreement where userId=#{userId})")
-    LegalAgreement getLatestUserLegalAgreement(int userId);
+    @Select("SELECT ULA.userid, ULA.legalAgreementId, ULA.signedDate, LA.version, LA.creationDate FROM Network.UserLegalAgreement ULA" +
+            "JOIN LegalAgreement LA on LA.legalAgreementId = ULA.legalAgreementId " +
+            "where ULA.userId=#{userId} and ULA.signedDate = (select max(signedDate) from UserLegalAgreement where userId=#{userId})")
+    UserLegalAgreement getLatestUserLegalAgreement(int userId);
 
-    @Select("SELECT userid, legalAgreementId, signedDate FROM Network.UserLegalAgreement where userId=#{userId}")
-    List<LegalAgreement> getAllUserLegalAgreements(int userId);
+    @Select("SELECT ULA.userid, ULA.legalAgreementId, ULA.signedDate, LA.version, LA.creationDate FROM Network.UserLegalAgreement ULA " +
+            "JOIN LegalAgreement LA on LA.legalAgreementId = ULA.legalAgreementId where ULA.userId=#{userId}")
+    List<UserLegalAgreement> getAllUserLegalAgreements(int userId);
 }
