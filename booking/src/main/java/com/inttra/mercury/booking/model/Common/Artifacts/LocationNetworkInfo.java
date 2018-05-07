@@ -17,7 +17,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 @DynamoDBDocument
-@Data
 public class LocationNetworkInfo {
 
     private static final String KEY_STR = "%s_%s";
@@ -26,7 +25,21 @@ public class LocationNetworkInfo {
 
     private Map<String, Country> resolvedCountryList = new HashMap<>();
 
-    public void addToResolvedGeographyList(String identifierType, String identifierValue,Geography geography){
+    public Map<String, Country> getResolvedCountryList() {
+        if(this.resolvedCountryList == null) {
+            this.resolvedCountryList = new HashMap<>();
+        }
+        return this.resolvedCountryList;
+    }
+
+    public Map<String, Geography> getResolvedGeographyList() {
+        if(this.resolvedGeographyList == null) {
+            this.resolvedGeographyList = new HashMap<>();
+        }
+        return resolvedGeographyList;
+    }
+
+    public void addToResolvedGeographyList(String identifierType, String identifierValue, Geography geography){
         String key = String.format(KEY_STR, identifierType,identifierValue);
         resolvedGeographyList.put(key, geography);
     }
@@ -39,14 +52,12 @@ public class LocationNetworkInfo {
 
     public Optional<Country> getResolvedCountry(String identifierType, String identifierValue) {
         String key = String.format(KEY_STR, identifierType, identifierValue);
-        return Optional.ofNullable(resolvedCountryList.get(key));
-
+        return Optional.ofNullable(getResolvedCountryList().get(key));
     }
 
     private Optional<Geography> getResolvedGeography(String identifierType, String identifierValue) {
         String key = String.format(KEY_STR, identifierType, identifierValue);
-        return Optional.ofNullable(resolvedGeographyList.get(key));
-
+        return Optional.ofNullable(getResolvedGeographyList().get(key));
     }
 
     public Optional<Country> getResolvedCountryForLocation(Location location) {

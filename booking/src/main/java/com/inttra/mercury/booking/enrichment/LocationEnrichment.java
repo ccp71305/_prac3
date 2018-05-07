@@ -117,9 +117,9 @@ public class LocationEnrichment {
                     Optional<Country> countryOptional = getCountry(transportLeg.getVesselFlagCountry().getCountryCodeType(),
                         transportLeg.getVesselFlagCountry().getCountryCodeValue());
                     countryOptional.ifPresent(country -> {
-                        locationNetworkInfo.getResolvedCountryList()
-                            .putIfAbsent(String.format(KEY_STR, transportLeg.getVesselFlagCountry().getCountryCodeType(),
-                                transportLeg.getVesselFlagCountry().getCountryCodeValue()), country);
+                        locationNetworkInfo.addToResolvedCountryList(transportLeg.getVesselFlagCountry().getCountryCodeType(),
+                            transportLeg.getVesselFlagCountry().getCountryCodeValue(), country);
+
                     });
                 }
             });
