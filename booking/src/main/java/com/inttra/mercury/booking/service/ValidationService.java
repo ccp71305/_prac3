@@ -14,6 +14,7 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.LocationNetworkInfo;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -128,6 +129,9 @@ public class ValidationService {
     final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment
         .enrichTransactionLocation(contract, ownerResolvedParty.getPartyId());
 
+    final LocationNetworkInfo locationNetworkInfo = this.locationEnrichment
+        .enrichTransactionLocation2(contract, ownerResolvedParty.getPartyId());
+
       String carrierPartyId = resolvedParties.stream()
               .filter(p -> p.calcPartyRole() == Carrier)
               .map(Party::getPartyId).findFirst().orElse(null);
@@ -137,7 +141,7 @@ public class ValidationService {
       ;
 
     final Booking booking = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
-    return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);
+    return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel, locationNetworkInfo);
   }
 
   //separated validate method for decline
