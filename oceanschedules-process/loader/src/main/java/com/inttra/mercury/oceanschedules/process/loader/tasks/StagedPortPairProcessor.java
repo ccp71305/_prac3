@@ -112,7 +112,7 @@ public class StagedPortPairProcessor {
             "  and voynum = 1 " +
             "  and arrnum = 1 " +
             "  and depnum = 1 " +
-            "  and dupnum2 = 1 ";
+            "  and dupnum2 = 1 )";
     private final static String FINAL_INVALID_PORT_PAIRS_VIEW  = "finalInvalidPortPairs";
 
     private final MapFunction sparkPortPairScheduleMap = (MapFunction<Row, SparkPortPairSchedule>) row -> {
@@ -226,21 +226,22 @@ public class StagedPortPairProcessor {
         String appName = SPARK_APP_NAME + "_" + scac;
         SparkConf conf = new SparkConf()
                 .setAppName(appName)
-                .setMaster("local[*]");
+                .setMaster(SparkConfigDefaultValues.SPARK_MASTER.getDefaultValue());
 
-        conf.set("spark.debug.maxToStringFields", oceanSchedulesLoaderConfig.getSparkConfig().getDebugMaxToStringFields());
-        conf.set("spark.driver.maxResultSize", oceanSchedulesLoaderConfig.getSparkConfig().getDriverMaxResultSize());
-        conf.set("spark.driver.memory", oceanSchedulesLoaderConfig.getSparkConfig().getDriverMemory());
-        conf.set("spark.executor.memory", oceanSchedulesLoaderConfig.getSparkConfig().getExecutorMemory());
-        conf.set("spark.hadoop.fs.s3a.attempts.maximum", oceanSchedulesLoaderConfig.getSparkConfig().getHadoopFsS3aAttemptsMaximum());
-        conf.set("spark.hadoop.fs.s3a.fast.upload", oceanSchedulesLoaderConfig.getSparkConfig().getHadoopFsS3aFastUpload());
-        conf.set("spark.hadoop.validateOutputSpecs", oceanSchedulesLoaderConfig.getSparkConfig().getHadoopValidateOutputSpecs());
-        conf.set("spark.kryoserializer.buffer", oceanSchedulesLoaderConfig.getSparkConfig().getKryoserializerBuffer());
+        //conf.set(SparkConfigKeys.SPARK_DEBUG_MAXTOSTRINGFIELDS.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getDebugMaxToStringFields());
+        conf.set(SparkConfigKeys.SPARK_DRIVER_MAXRESULTSIZE.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getDriverMaxResultSize());
+        conf.set(SparkConfigKeys.SPARK_DRIVER_MEMORY.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getDriverMemory());
+        conf.set(SparkConfigKeys.SPARK_EXECUTOR_MEMORY.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getExecutorMemory());
+        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getHadoopFsS3aAttemptsMaximum());
+        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_FAST_UPLOAD.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getHadoopFsS3aFastUpload());
+        conf.set(SparkConfigKeys.SPARK_HADOOP_VALIDATEOUTPUTSPECS.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getHadoopValidateOutputSpecs());
+        conf.set(SparkConfigKeys.SPARK_KRYOSERIALIZER_BUFFER.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getKryoserializerBuffer());
+        conf.set(SparkConfigKeys.SPARK_EXECUTOR_INSTANCE.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getExecutorInstance());
+        conf.set(SparkConfigKeys.SPARK_EXECUTOR_CORES.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getExecutorCores());
 
-        // Non configurable
-        conf.set("spark.hadoop.fs.s3a.aws.credentials.provider", "org.apache.hadoop.fs.s3a.SimpleAWSCredentialsProvider," +
-                "com.amazonaws.auth.DefaultAWSCredentialsProviderChain");
-        conf.set("spark.serializer", "org.apache.spark.serializer.KryoSerializer");
+        // Non yaml configurable
+        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getDefaultValue());
+        conf.set(SparkConfigKeys.SPARK_SERIALIZER.getKey(), SparkConfigDefaultValues.SPARK_SERIALIZER.getDefaultValue());
         conf.registerKryoClasses(new Class[]{SparkPortPairSchedule.class});
         return conf;
     }
@@ -268,7 +269,6 @@ public class StagedPortPairProcessor {
             return objectList.iterator();
         });
     }
-
 
     private Dataset<Row> createPortPairDatasetFromJavaRDD(SparkSession sparkSession,
                                                           JavaRDD<SparkPortPairSchedule> javaRDD) throws Exception {
@@ -301,7 +301,6 @@ public class StagedPortPairProcessor {
             portPairs.createOrReplaceTempView(USABLE_PORT_PAIR_VIEW);
         }
     }
-
 
     private void createStagingToCurrentPortPairs(String sourceBucket,
                                                  String s3CarrierStagingFolder,
@@ -346,7 +345,6 @@ public class StagedPortPairProcessor {
             }
         }
     }
-
 
     private void saveToS3(Dataset<Row> dataset,
                           String destinationBucket,
@@ -400,6 +398,5 @@ public class StagedPortPairProcessor {
                 + S3WorkspaceService.S3_PATH_DELIMITER
                 + filename;
     }
-
 
 }

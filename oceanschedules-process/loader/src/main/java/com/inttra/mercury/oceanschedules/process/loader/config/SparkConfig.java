@@ -14,4 +14,6 @@ public class SparkConfig {
     private String hadoopFsS3aFastUpload;
     private String hadoopValidateOutputSpecs;
     private String kryoserializerBuffer;
+    private String executorInstance;
+    private String executorCores;
 }
