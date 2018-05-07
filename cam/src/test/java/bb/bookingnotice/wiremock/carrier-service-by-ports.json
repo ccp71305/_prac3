@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "url": "/network/carrier/service/?participantid=122&load=236266&discharge=304040",
+    "url": "/network/carrier/service/?participantid=171&load=222102&discharge=221999",
     "headers": {
       "Accept": {
         "equalTo": "application/json"
@@ -18,9 +18,69 @@
     },
     "jsonBody": [
       {
-        "id": 1944,
-        "name": "MECL 1 Westbound",
-        "carrierParticipantId": 122
+        "id": 1803,
+        "name": "AAC2",
+        "carrierParticipantId": 171
+      },
+      {
+        "id": 1804,
+        "name": "AAC3",
+        "carrierParticipantId": 171
+      },
+      {
+        "id": 1812,
+        "name": "ACSA3",
+        "carrierParticipantId": 171
+      },
+      {
+        "id": 1813,
+        "name": "AEM1/AMX1",
+        "carrierParticipantId": 171
+      },
+      {
+        "id": 1814,
+        "name": "AEM2/MEX1",
+        "carrierParticipantId": 171
+      },
+      {
+        "id": 1816,
+        "name": "AEM5/FEM",
+        "carrierParticipantId": 171
+      },
+      {
+        "id": 1827,
+        "name": "AWE1",
+        "carrierParticipantId": 171
+      },
+      {
+        "id": 1832,
+        "name": "CAX1",
+        "carrierParticipantId": 171
+      },
+      {
+        "id": 1838,
+        "name": "CPNW",
+        "carrierParticipantId": 171
+      },
+      {
+        "id": 1839,
+        "name": "EAX1",
+        "carrierParticipantId": 171
+      },
+      {
+        "id": 1843,
+        "name": "EPNW",
+        "carrierParticipantId": 171
+      },
+      {
+        "id": 1854,
+        "name": "MEX1",
+        "carrierParticipantId": 171
+      },
+      {
+        "id": 1856,
+        "name": "MEX3",
+        "carrierParticipantId": 171
       }
     ]
   }

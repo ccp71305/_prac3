@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
+import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.Carrier;
 import com.inttra.mercury.cam.bookingnotice.model.FirstMainCarriage;
@@ -258,7 +259,8 @@ public class SupplyMatcherTest {
     private void initCarrierServiceClientMock() {
         CarrierService carrierService = new CarrierService();
         carrierService.setId(MAERSK_SERVICE_ID);
-        given(carrierServiceClientMock.findServicesBy(MAERSK_PARTICIPANT_ID, PORT_OF_LOAD_ID, PORT_OF_DISCHARGE_ID))
+        given(carrierServiceClientMock.findServicesBy(MAERSK_PARTICIPANT_ID,
+                PORT_OF_LOAD_ID, PORT_OF_DISCHARGE_ID))
                 .willReturn(singletonList(carrierService));
     }
 }

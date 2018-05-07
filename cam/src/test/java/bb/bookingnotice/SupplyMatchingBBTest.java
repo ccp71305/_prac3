@@ -16,9 +16,12 @@ import org.junit.Test;
 
 import javax.ws.rs.core.HttpHeaders;
 import java.io.File;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static java.lang.Math.ceil;
+import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Slf4j
@@ -124,6 +127,34 @@ public class SupplyMatchingBBTest {
         //then
         Contract[] contractsAfter = getContracts();
         assertThat(contractsAfter[0].getSupplyBookings()).isEmpty();
+    }
+
+    @Test
+    public void shouldHandleMultipleBookingsForSameSupply() {
+        //given
+        Contract contract = saveContract();
+        Supply[] supplies = saveSupplies(contract);
+        BookingNotice[] bookingNoticeRequests = TestUtil.fromJson(new File(PAYLOAD_DIR + "booking-notice-request.json"), BookingNotice[].class);
+        BookingNotice[] bookingNoticeRequests2 = TestUtil.fromJson(new File(PAYLOAD_DIR + "booking-notice-request-2.json"), BookingNotice[].class);
+        BookingNotice[] bookingNoticeConfirm = TestUtil.fromJson(new File(PAYLOAD_DIR + "booking-notice-confirm.json"), BookingNotice[].class);
+        BookingNotice[] bookingNoticeConfirm2 = TestUtil.fromJson(new File(PAYLOAD_DIR + "booking-notice-confirm-2.json"), BookingNotice[].class);
+        List<BookingNotice> bookingNotices = Stream.of(bookingNoticeRequests, bookingNoticeRequests2, bookingNoticeConfirm, bookingNoticeConfirm2)
+                .flatMap(Arrays::stream).collect(toList());
+
+        //when
+        RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, ACCESS_TOKEN)
+                .body(bookingNotices)
+                .when().post("/cam/booking-notices?sync=true")
+                .then().statusCode(200);
+        Supply[] matchedSupplies = getSupplies(supplies[0].getYearAndWeek(), supplies[0].getYearAndWeek());
+
+        //then
+        assertThat(matchedSupplies).hasSize(1);
+        assertThat(matchedSupplies[0].getBookings()).hasSize(2);
+        assertThat(matchedSupplies[0].getTeuBooked()).isGreaterThan(0);
+
     }
 
     @Test

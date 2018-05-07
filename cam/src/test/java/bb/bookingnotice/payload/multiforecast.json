@@ -8,10 +8,10 @@
   "details": {
     "customerKey": "TO BE DEFINED",
     "portOfLoad": {
-      "locationId": 236266
+      "locationId": 222102
     },
     "portOfDischarge": {
-      "locationId": 304040
+      "locationId": 221999
     },
     "containerType": "22G0",
     "allocationPreferences": [

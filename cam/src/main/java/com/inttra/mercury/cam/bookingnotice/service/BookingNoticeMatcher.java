@@ -78,7 +78,7 @@ public class BookingNoticeMatcher {
                     new BookingIdentifiers(bookingNotice.getFreightForwarderReference(), null, null, supply.getUniqueId(), supply));
         });
 
-        matchedSupplies.forEach((bookingNotice, supply) -> updateSupply(supply, SupplyBooking.builder()
+        matchedSupplies.forEach((bookingNotice, supply) -> updateSupply(supply.getUniqueId(), SupplyBooking.builder()
                 .supplyId(supply.getUniqueId())
                 .fFReferenceNumber(bookingNotice.getFreightForwarderReference())
                 .inttraReferenceNumber(bookingNotice.getInttraReference())
@@ -116,7 +116,7 @@ public class BookingNoticeMatcher {
                             .inttraReferenceNumber(bookingIdentifiers.getInttraReferenceNumber())
                             .bookedTeu(bookingProjection.getTeu())
                             .build();
-                    updateSupply(supply, supplyBooking);
+                    updateSupply(supply.getUniqueId(), supplyBooking);
                     contractService.updateContracts(supply.getDetails().getContractId(), supplyBooking);
                 }
                 if (ffRefToBookingNoticesMap.containsKey(ffRef) && BookingAllocationStateType.Terminated.equals(bookingProjection.getState())) {
@@ -132,7 +132,12 @@ public class BookingNoticeMatcher {
                 .collect(toMap(Map.Entry::getKey, e -> e.getValue().get()));
     }
 
-    private void updateSupply(Supply supply, SupplyBooking booking) {
+    private void updateSupply(String supplyId, SupplyBooking booking) {
+        Optional<Supply> supplyOptional = supplyDao.findOne(supplyId);
+        if (!supplyOptional.isPresent()) {
+            return;
+        }
+        Supply supply = supplyOptional.get();
         if (supply.getBookings() == null) {
             supply.setBookings(new ArrayList<>());
         }
