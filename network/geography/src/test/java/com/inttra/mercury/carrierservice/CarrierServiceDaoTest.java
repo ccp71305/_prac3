@@ -3,7 +3,7 @@ package com.inttra.mercury.carrierservice;
 import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.carrierservice.model.CarrierService;
-import com.inttra.mercury.carrierservice.model.Continent;
+import com.inttra.mercury.geography.model.Continent;
 import com.inttra.mercury.carrierservice.model.Direction;
 import com.inttra.mercury.carrierservice.model.ServicePort;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;

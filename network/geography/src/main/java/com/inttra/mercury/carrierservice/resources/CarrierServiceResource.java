@@ -5,7 +5,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.inject.Singleton;
 import com.inttra.mercury.carrierservice.PortsFilter;
 import com.inttra.mercury.carrierservice.model.CarrierService;
-import com.inttra.mercury.carrierservice.model.Continent;
+import com.inttra.mercury.geography.model.Continent;
 import com.inttra.mercury.carrierservice.model.ServicePort;
 import com.inttra.mercury.carrierservice.model.TradeLane;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;

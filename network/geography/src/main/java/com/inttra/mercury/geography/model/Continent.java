@@ -1,4 +1,4 @@
-package com.inttra.mercury.carrierservice.model;
+package com.inttra.mercury.geography.model;
 
 /**
  * Represents ISO Continent Codes and continent title

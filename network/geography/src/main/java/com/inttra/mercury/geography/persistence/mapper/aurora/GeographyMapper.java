@@ -151,4 +151,7 @@ public interface GeographyMapper {
             "a.lastModifiedBy from LocationFunction a where a.locationReferenceId = #{id}"})
     List<LocationFunction> getLocationFunctions(int id);
 
+    @Select({"select a.id, a.locationReferenceId, a.functionCode, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc,",
+            "a.lastModifiedBy from LocationFunction a"})
+    List<LocationFunction> getAllLocationFunctions();
 }

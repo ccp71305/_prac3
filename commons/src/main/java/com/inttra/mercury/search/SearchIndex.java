@@ -1,11 +1,15 @@
 package com.inttra.mercury.search;
 
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class SearchIndex<T extends Searchable> {
     private final Map<String, T> searchStringToObject;
 
@@ -15,8 +19,13 @@ public class SearchIndex<T extends Searchable> {
     }
 
     public List<T> search(String searchBy, int maxResults) {
+        return search(searchBy, any -> true, maxResults);
+    }
+
+    public List<T> search(String searchBy, Predicate<T> valueFilter, int maxResults) {
         return searchStringToObject.keySet().stream()
                 .filter(searchStringKey -> searchStringKey.contains(searchBy))
+                .filter(key -> valueFilter.test(searchStringToObject.get(key)))
                 .sorted(new RelevancyComparator(searchBy))
                 .limit(maxResults)
                 .map(searchStringToObject::get)

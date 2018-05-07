@@ -1,5 +1,6 @@
 package com.inttra.mercury.carrierservice.model;
 
+import com.inttra.mercury.geography.model.Continent;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

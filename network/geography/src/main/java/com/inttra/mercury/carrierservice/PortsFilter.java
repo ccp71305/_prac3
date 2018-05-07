@@ -1,6 +1,6 @@
 package com.inttra.mercury.carrierservice;
 
-import com.inttra.mercury.carrierservice.model.Continent;
+import com.inttra.mercury.geography.model.Continent;
 import com.inttra.mercury.carrierservice.model.ServicePort;
 
 import java.util.Collections;

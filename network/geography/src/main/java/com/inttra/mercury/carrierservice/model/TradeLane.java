@@ -1,5 +1,6 @@
 package com.inttra.mercury.carrierservice.model;
 
+import com.inttra.mercury.geography.model.Continent;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 

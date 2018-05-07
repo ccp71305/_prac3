@@ -36,6 +36,8 @@ public class Geography implements Searchable {
 
     private int countryId;
 
+    private Continent continent;
+
     private String countryCode;
 
     private String countryName;

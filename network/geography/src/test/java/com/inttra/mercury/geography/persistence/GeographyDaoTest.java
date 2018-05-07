@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.Geography;
@@ -56,12 +57,14 @@ public class GeographyDaoTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(
                     GeographyMapper.class,
+                    CountryToContinentMapper.class,
                     LocationMapper.class,
                     SubdivisionMapper.class,
                     CountryMapper.class
             ),
             Collections.emptyList(),
-            ServiceName.GEOGRAPHY
+            ServiceName.GEOGRAPHY,
+            ServiceName.NETWORK_PARTICIPANT
     );
     private static CountryMapper countryMapper;
     private static SubdivisionMapper subMapper;
@@ -194,6 +197,7 @@ public class GeographyDaoTest {
             assertEquals(loc.getIdentifiers().get(0).getValue(), geo.getIdentifiers().get(0).getValue());
             assertEquals(loc.getAka().size(), geo.getAka().size());
             assertEquals(loc.getAka().get(0).getValue(), geo.getAka().get(0).getValue());
+            assertThat(loc.getFunctions()).hasSize(1);
         });
     }
 
