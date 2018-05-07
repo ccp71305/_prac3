@@ -2,11 +2,11 @@ package com.inttra.mercury.booking.util;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -15,39 +15,24 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @EqualsAndHashCode()
-public class UniqueId implements DynamoHashAndSortKey<String, String> {
-    public static final String ID_INDEX = "id_index";
+public class UniqueId implements DynamoHashKey<String> {
+
+    @DynamoDBIgnore
+    private String taskId;
 
     @DynamoDBAttribute
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = ID_INDEX)
     private String id;
-
-    public UniqueId(String id) {
-        this.id = id;
-    }
 
     @Override
     @JsonIgnore
     @DynamoDBHashKey
-    @DynamoDBAttribute(attributeName = "id")
+    @DynamoDBAttribute(attributeName = "taskId")
     public String getHashKey() {
-        return this.id;
+        return this.taskId;
     }
 
     @Override
     public void setHashKey(String hashKey) {
-        this.id = hashKey;
-    }
-
-    @Override
-    @JsonIgnore
-    @DynamoDBAttribute(attributeName = "id")
-    public String getSortKey() {
-        return this.id;
-    }
-
-    @Override
-    public void setSortKey(String sortKey) {
-        this.id = sortKey;
+        this.taskId = hashKey;
     }
 }
