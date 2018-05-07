@@ -12,9 +12,11 @@ DROP TABLE IF EXISTS `LegalAgreement`;
 
 CREATE TABLE `LegalAgreement` (
   `legalAgreementId` int(40) NOT NULL,
-  `version` varchar(10) NULL DEFAULT NULL,
-  `creationDate` datetime NOT NULL ,
-  PRIMARY KEY (`legalAgreementId`)
+  `version` varchar(10) NOT NULL,
+  `creationDate` datetime NOT NULL,
+  `legalAgreementLink` varchar(256) NULL DEFAULT NULL,
+  PRIMARY KEY (`version`),
+  UNIQUE KEY (`legalAgreementId`)
 ) ENGINE=InnoDB;
 
 INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate) VALUES(1, 'dummy', STR_TO_DATE('05-MAR-06', '%d-%M-%Y'));

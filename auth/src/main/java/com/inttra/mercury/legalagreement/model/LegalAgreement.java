@@ -23,4 +23,6 @@ public class LegalAgreement {
 
     private Date creationDate;
 
+    private String legalAgreementLink;
+
 }

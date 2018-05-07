@@ -223,20 +223,20 @@ public class UserResourceTest {
 
     @Test
     public void getLatestUserLegalAgreement() {
-        UserLegalAgreement userLegalAgreement = UserLegalAgreement.builder().legalAgreementId(2).userId(expectedUserResult.getUserId()).signedDate(new Date()).build();
-        instance.addUserLegalAgreement(expectedUserResult.getUserId(), userLegalAgreement);
-        List<UserLegalAgreement> userLegalAgreements = instance.getAllUserLegalAgreements(expectedUserResult.getUserId());
+        UserLegalAgreement userLegalAgreement = UserLegalAgreement.builder().legalAgreementId(2).userId(123123).signedDate(new Date()).build();
+        instance.addUserLegalAgreement(123123, userLegalAgreement);
+        List<UserLegalAgreement> userLegalAgreements = instance.getAllUserLegalAgreements(123123);
         UserLegalAgreement latestAgreement = Collections.max(userLegalAgreements, Comparator.comparing(c -> c.getSignedDate()));
-        Assert.assertTrue(instance.getLatestUserLegalAgreement(expectedUserResult.getUserId()).getLegalAgreementId() == latestAgreement.getLegalAgreementId());
+        Assert.assertTrue(instance.getLatestUserLegalAgreement(123123).getLegalAgreementId() == latestAgreement.getLegalAgreementId());
     }
 
     @Test
     public void validateLatestUserLegalAgreement() {
-        UserLegalAgreement userLegalAgreement = UserLegalAgreement.builder().legalAgreementId(7).userId(expectedUserResult.getUserId()).signedDate(new Date()).build();
-        instance.addUserLegalAgreement(expectedUserResult.getUserId(), userLegalAgreement);
-        List<UserLegalAgreement> userLegalAgreements = instance.getAllUserLegalAgreements(expectedUserResult.getUserId());
+        UserLegalAgreement userLegalAgreement = UserLegalAgreement.builder().legalAgreementId(7).userId(456456).signedDate(new Date()).build();
+        instance.addUserLegalAgreement(456456, userLegalAgreement);
+        List<UserLegalAgreement> userLegalAgreements = instance.getAllUserLegalAgreements(456456);
         UserLegalAgreement latestAgreement = Collections.max(userLegalAgreements, Comparator.comparing(c -> c.getSignedDate()));
-        Assert.assertTrue(instance.validateLatestUserLegalAgreement(expectedUserResult.getUserId()).getLegalAgreementId() == latestAgreement.getLegalAgreementId());
+        Assert.assertTrue(instance.validateLatestUserLegalAgreement(456456).getLegalAgreementId() == latestAgreement.getLegalAgreementId());
     }
 
 }

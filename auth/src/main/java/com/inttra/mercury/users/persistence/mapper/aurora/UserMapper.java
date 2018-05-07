@@ -72,12 +72,12 @@ public interface UserMapper {
     @Insert("INSERT INTO Network.UserLegalAgreement (userId, legalAgreementId, signedDate) VALUES(#{userId}, #{legalAgreementId}, #{signedDate})")
     void addUserLegalAgreement(UserLegalAgreement userLegalAgreement);
 
-    @Select("SELECT ULA.userId, ULA.legalAgreementId, ULA.signedDate, LA.version, LA.creationDate FROM Network.UserLegalAgreement ULA " +
+    @Select("SELECT ULA.userId, ULA.legalAgreementId, ULA.signedDate, LA.version, LA.creationDate, LA.legalAgreementLink FROM Network.UserLegalAgreement ULA " +
             "JOIN LegalAgreement LA on LA.legalAgreementId = ULA.legalAgreementId " +
             "where ULA.userId = #{userId} and ULA.signedDate = (select max(signedDate) from UserLegalAgreement where userId=#{userId})")
     UserLegalAgreement getLatestUserLegalAgreement(int userId);
 
-    @Select("SELECT ULA.userId, ULA.legalAgreementId, ULA.signedDate, LA.version, LA.creationDate FROM Network.UserLegalAgreement ULA " +
+    @Select("SELECT ULA.userId, ULA.legalAgreementId, ULA.signedDate, LA.version, LA.creationDate, LA.legalAgreementLink FROM Network.UserLegalAgreement ULA " +
             "JOIN LegalAgreement LA on LA.legalAgreementId = ULA.legalAgreementId where ULA.userId=#{userId}")
     List<UserLegalAgreement> getAllUserLegalAgreements(int userId);
 }

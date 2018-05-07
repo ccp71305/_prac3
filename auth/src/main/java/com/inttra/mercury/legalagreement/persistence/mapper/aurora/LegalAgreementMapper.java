@@ -9,16 +9,16 @@ import java.util.List;
 
 public interface LegalAgreementMapper {
 
-    @Select("SELECT legalAgreementId, version, creationDate FROM Network.LegalAgreement")
+    @Select("SELECT legalAgreementId, version, creationDate, legalAgreementLink FROM Network.LegalAgreement")
     List<LegalAgreement> getAllLegalAgreements();
 
-    @Select("SELECT legalAgreementId, version, creationDate FROM Network.LegalAgreement where legalAgreementId = #{id}")
+    @Select("SELECT legalAgreementId, version, creationDate, legalAgreementLink FROM Network.LegalAgreement where legalAgreementId = #{id}")
     LegalAgreement getLegalAgreementById(int id);
 
-    @Select("SELECT legalAgreementId, version, creationDate FROM Network.LegalAgreement where creationDate = (select max(creationDate) from Network.LegalAgreement)")
+    @Select("SELECT legalAgreementId, version, creationDate, legalAgreementLink FROM Network.LegalAgreement where creationDate = (select max(creationDate) from Network.LegalAgreement)")
     LegalAgreement getLatestLegalAgreement();
 
-    @Insert("INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate) VALUES(#{legalAgreementId}, #{version}, #{creationDate})")
+    @Insert("INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate, legalAgreementLink) VALUES(#{legalAgreementId}, #{version}, #{creationDate}, #{legalAgreementLink})")
     void addLegalAgreement(LegalAgreement legalAgreement);
 
     @Delete("DELETE FROM  Network.LegalAgreement WHERE legalAgreementId = #{legalAgreementId}")
