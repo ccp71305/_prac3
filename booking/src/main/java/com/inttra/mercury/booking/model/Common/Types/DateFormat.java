@@ -7,18 +7,21 @@ import java.util.function.BiFunction;
 
 public enum DateFormat {
 
-    CCYYMMDDHHMMSS(DateTimeFormatter.ofPattern("uuuuMMddHHmmss"),  (formatter, dateValue) -> LocalDateTime.parse(dateValue, formatter)),
-    CCYYMMDDHHMM(DateTimeFormatter.ofPattern("uuuuMMddHHmm"), (formatter, dateValue) -> LocalDateTime.parse(dateValue, formatter)),
-    YYMMDDHHMM(DateTimeFormatter.ofPattern("uuMMddHHmm"), (formatter, dateValue) -> LocalDateTime.parse(dateValue, formatter)),
-    CCYYMMDD(DateTimeFormatter.ofPattern("uuuuMMdd"), (formatter, dateValue) -> LocalDate.parse(dateValue, formatter).atTime(0, 0));
+    CCYYMMDDHHMMSS(DateTimeFormatter.ofPattern("uuuuMMddHHmmss"),  (formatter, dateValue) -> LocalDateTime.parse(dateValue, formatter), true),
+    CCYYMMDDHHMM(DateTimeFormatter.ofPattern("uuuuMMddHHmm"), (formatter, dateValue) -> LocalDateTime.parse(dateValue, formatter), true),
+    YYMMDDHHMM(DateTimeFormatter.ofPattern("uuMMddHHmm"), (formatter, dateValue) -> LocalDateTime.parse(dateValue, formatter), true),
+    CCYYMMDD(DateTimeFormatter.ofPattern("uuuuMMdd"), (formatter, dateValue) -> LocalDate.parse(dateValue, formatter).atTime(0, 0), false);
 
 	private DateTimeFormatter formatter;
 	
 	private BiFunction<DateTimeFormatter, String, LocalDateTime> parser;
 	
-    private DateFormat(DateTimeFormatter formatter, BiFunction<DateTimeFormatter, String, LocalDateTime> parser) {
+	private boolean hasTimeComponent;
+	
+    private DateFormat(DateTimeFormatter formatter, BiFunction<DateTimeFormatter, String, LocalDateTime> parser, boolean hasTimeComponent) {
     	this.formatter = formatter;
     	this.parser = parser;
+    	this.hasTimeComponent = hasTimeComponent;
     }
     
     public LocalDateTime toLocalDateTime(String dateValue) {
@@ -27,6 +30,10 @@ public enum DateFormat {
     
     public String toString(LocalDateTime localDateTime) {
     	return localDateTime.format(formatter);
+    }
+    
+    public boolean hasTimeComponent() {
+    	return hasTimeComponent;
     }
     
 }

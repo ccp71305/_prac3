@@ -26,6 +26,7 @@ import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
@@ -267,7 +268,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		Mockito.when(booking.calcLastModifiedBy()).thenReturn(TestSupport.genRandomString("LAST_MODIFIED_BY_"));
 
-		Mockito.when(booking.calcVgmCutoffDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
+		Mockito.when(booking.calcVgmCutoffDate()).thenReturn(new Date("20180123", DateFormat.CCYYMMDD));
 		Mockito.when(booking.calcDocumentationCutoffDate()).thenReturn(new Date(now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.calcFullContainerDropoffLocation()).thenReturn(TestSupport.genRandomString("FULL_CONTAINER_DROPOFF_LOCATION_"));
 		Mockito.when(booking.calcNumContainers()).thenReturn(TestSupport.genRandomInt(1, 5));
@@ -342,23 +343,28 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEarliestDepartureDate());
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEarliestDepartureDateAsSubmitted());
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat());
+		Assert.assertTrue(indexedBooking1.isPlaceOfCarrierReceiptEarliestDepartureDateAsSubmittedHasTimeComponent());
 		
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEstimatedDepartureDate());
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmitted());
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat());
+		Assert.assertTrue(indexedBooking1.isPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmittedHasTimeComponent());
 		
 		Assert.assertNotNull(indexedBooking1.getFirstLegCutoffDate());
 		Assert.assertNotNull(indexedBooking1.getFirstLegCutoffDateAsSubmitted());
 		Assert.assertNotNull(indexedBooking1.getFirstLegCutoffDateAsSubmittedFormat());
+		Assert.assertTrue(indexedBooking1.isFirstLegCutoffDateAsSubmittedHasTimeComponent());
 
 		Assert.assertNotNull(indexedBooking1.getPortOfLoad());
 		Assert.assertNotNull(indexedBooking1.getPortOfLoadEstimatedDepartureDate());
 		Assert.assertNotNull(indexedBooking1.getPortOfLoadEstimatedDepartureDateAsSubmitted());
 		Assert.assertNotNull(indexedBooking1.getPortOfLoadEstimatedDepartureDateAsSubmittedFormat());
+		Assert.assertTrue(indexedBooking1.isPortOfLoadEstimatedDepartureDateAsSubmittedHasTimeComponent());
 
 		Assert.assertNotNull(indexedBooking1.getMainCarriageCutoffDate());
 		Assert.assertNotNull(indexedBooking1.getMainCarriageCutoffDateAsSubmitted());
 		Assert.assertNotNull(indexedBooking1.getMainCarriageCutoffDateAsSubmittedFormat());
+		Assert.assertTrue(indexedBooking1.isMainCarriageCutoffDateAsSubmittedHasTimeComponent());
 		
 		Assert.assertNotNull(indexedBooking1.getMainCarriageVesselName());
 		Assert.assertNotNull(indexedBooking1.getMainCarriageConveyanceNumber());
@@ -370,10 +376,12 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryEstimatedArrivalDate());
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryEstimatedArrivalDateAsSubmitted());
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat());
-
+		Assert.assertTrue(indexedBooking1.isPlaceOfCarrierDeliveryEstimatedArrivalDateAsSubmittedHasTimeComponent());
+		
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryLatestDeliveryDate());
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryLatestDeliveryDateAsSubmitted());
 		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat());
+		Assert.assertTrue(indexedBooking1.isPlaceOfCarrierDeliveryLatestDeliveryDateAsSubmittedHasTimeComponent());
 
 		Assert.assertNotNull(indexedBooking1.getShipmentId());
 
@@ -386,10 +394,12 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(indexedBooking1.getVgmCutoffDate());
 		Assert.assertNotNull(indexedBooking1.getVgmCutoffDateAsSubmitted());
 		Assert.assertNotNull(indexedBooking1.getVgmCutoffDateAsSubmittedFormat());
+		Assert.assertFalse(indexedBooking1.isVgmCutoffDateAsSubmittedHasTimeComponent()); // specified as CCYYMMDD above
 		
 		Assert.assertNotNull(indexedBooking1.getDocumentationCutoffDate());
 		Assert.assertNotNull(indexedBooking1.getDocumentationCutoffDateAsSubmitted());
 		Assert.assertNotNull(indexedBooking1.getDocumentationCutoffDateAsSubmittedFormat());
+		Assert.assertTrue(indexedBooking1.isDocumentationCutoffDateAsSubmittedHasTimeComponent());
 		
 		Assert.assertNotNull(indexedBooking1.getFullContainerDropoffLocation());
 		Assert.assertNotNull(indexedBooking1.getNumContainers());
@@ -397,6 +407,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(indexedBooking1.getFullContainerDropoffLocationCutoffDate());
 		Assert.assertNotNull(indexedBooking1.getFullContainerDropoffLocationCutoffDateAsSubmitted());
 		Assert.assertNotNull(indexedBooking1.getFullContainerDropoffLocationCutoffDateAsSubmittedFormat());
+		Assert.assertNotNull(indexedBooking1.isFullContainerDropoffLocationCutoffDateAsSubmittedHasTimeComponent());
 		
 		Assert.assertNotNull(indexedBooking1.getContainerTypes());
 		
@@ -1043,6 +1054,86 @@ public class SearcherTest extends AbstractIntegrationTest {
 			assertSimpleSearchFinds(actor, fragment, indexedBooking);
 		}
 
+	}
+	
+	@Test
+	public void testDateFieldsAndFormats() {
+
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+
+		for (DateFormat dateFormat : DateFormat.values()) {
+
+			LocationDate locDate = TestSupport.genRandomLocationDate(null, dateFormat);
+			
+			Booking booking = Mockito.mock(Booking.class);
+			Mockito.when(booking.calcPlaceOfReceiptEstimatedDepartureDate()).thenReturn(locDate);
+			Mockito.when(booking.calcPlaceOfReceiptEarliestDepartureDate()).thenReturn(locDate);
+			Mockito.when(booking.calcFirstLegCutoffDate()).thenReturn(locDate);
+			Mockito.when(booking.calcMainCarriageCutoffDate()).thenReturn(locDate);
+			Mockito.when(booking.calcPlaceOfDeliveryEstimatedArrivalDate()).thenReturn(locDate);
+			Mockito.when(booking.calcPlaceOfDeliveryLatestDeliveryDate()).thenReturn(locDate);
+			Mockito.when(booking.calcVgmCutoffDate()).thenReturn(locDate);
+			Mockito.when(booking.calcDocumentationCutoffDate()).thenReturn(locDate);
+			Mockito.when(booking.calcFullContainerDropoffLocationCutoffDate()).thenReturn(locDate);
+
+			IndexedBooking indexedBooking = new IndexedBooking(booking, context);
+
+			assertDateFields(booking.calcPlaceOfReceiptEstimatedDepartureDate(), 
+					indexedBooking.getPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmitted(), 
+					indexedBooking.getPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat(), 
+					indexedBooking.isPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmittedHasTimeComponent());
+			
+			assertDateFields(booking.calcPlaceOfReceiptEarliestDepartureDate(), 
+					indexedBooking.getPlaceOfCarrierReceiptEarliestDepartureDateAsSubmitted(), 
+					indexedBooking.getPlaceOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat(), 
+					indexedBooking.isPlaceOfCarrierReceiptEarliestDepartureDateAsSubmittedHasTimeComponent());
+
+			assertDateFields(booking.calcFirstLegCutoffDate(), 
+					indexedBooking.getFirstLegCutoffDateAsSubmitted(), 
+					indexedBooking.getFirstLegCutoffDateAsSubmittedFormat(), 
+					indexedBooking.isFirstLegCutoffDateAsSubmittedHasTimeComponent());
+			
+			assertDateFields(booking.calcMainCarriageCutoffDate(), 
+					indexedBooking.getMainCarriageCutoffDateAsSubmitted(), 
+					indexedBooking.getMainCarriageCutoffDateAsSubmittedFormat(), 
+					indexedBooking.isMainCarriageCutoffDateAsSubmittedHasTimeComponent());			
+
+			assertDateFields(booking.calcPlaceOfDeliveryEstimatedArrivalDate(), 
+					indexedBooking.getPlaceOfCarrierDeliveryEstimatedArrivalDateAsSubmitted(), 
+					indexedBooking.getPlaceOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat(), 
+					indexedBooking.isPlaceOfCarrierDeliveryEstimatedArrivalDateAsSubmittedHasTimeComponent());
+			
+			assertDateFields(booking.calcPlaceOfDeliveryLatestDeliveryDate(), 
+					indexedBooking.getPlaceOfCarrierDeliveryLatestDeliveryDateAsSubmitted(), 
+					indexedBooking.getPlaceOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat(), 
+					indexedBooking.isPlaceOfCarrierDeliveryLatestDeliveryDateAsSubmittedHasTimeComponent());
+
+			assertDateFields(booking.calcVgmCutoffDate(), 
+					indexedBooking.getVgmCutoffDateAsSubmitted(), 
+					indexedBooking.getVgmCutoffDateAsSubmittedFormat(), 
+					indexedBooking.isVgmCutoffDateAsSubmittedHasTimeComponent());
+
+			assertDateFields(booking.calcDocumentationCutoffDate(), 
+					indexedBooking.getDocumentationCutoffDateAsSubmitted(), 
+					indexedBooking.getDocumentationCutoffDateAsSubmittedFormat(), 
+					indexedBooking.isDocumentationCutoffDateAsSubmittedHasTimeComponent());
+
+			assertDateFields(booking.calcFullContainerDropoffLocationCutoffDate(), 
+					indexedBooking.getFullContainerDropoffLocationCutoffDateAsSubmitted(), 
+					indexedBooking.getFullContainerDropoffLocationCutoffDateAsSubmittedFormat(), 
+					indexedBooking.isFullContainerDropoffLocationCutoffDateAsSubmittedHasTimeComponent());
+			
+		}
+		
+	}
+	
+	private void assertDateFields(Date date, String asSubmitted, String asSubmittedFormat, boolean hasTimeComponent) {
+		Assert.assertNotNull(date);
+		Assert.assertNotNull(date.getDateValue());
+		Assert.assertEquals(date.getDateValue(), asSubmitted);
+		Assert.assertNotNull(date.getDateFormat());
+		Assert.assertEquals(String.valueOf(date.getDateFormat()), asSubmittedFormat);
+		Assert.assertEquals(date.getDateFormat().hasTimeComponent(), hasTimeComponent);
 	}
 
 	@Data
