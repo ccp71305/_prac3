@@ -28,6 +28,7 @@ public class IdGenerator {
     private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private AtomicLong counter = new AtomicLong(0);
     private UniqueIdDao uniqueIdDao;
+    private Long instanceId;
 
     public String getUniqueId() {
         long currentTimestamp = Instant.now().toEpochMilli();
@@ -39,20 +40,21 @@ public class IdGenerator {
                 return x +1;
             }
         });
-        long bits = getEcsTaskDefinitionId() << 44
+        long bits = instanceId << 44
             |(currentTimestamp - EPOCH_SEED) << 10
             |c;
-        return String.format("%016d", bits);
+        return String.valueOf(bits);
     }
 
     // get ECS instance specific Id from data Store {max value 255}
-    private long getEcsTaskDefinitionId() {
+    private void getEcsTaskDefinitionId() {
         // To do - store unique number per task id, for now random
         Random random = new Random();
         Integer id = random.nextInt(255) + 1;
         while (!uniqueIdDao.findById(id.toString()).isEmpty()) {
             id = random.nextInt(255) + 1;
         }
-        return (id);
+        // To-do Insert id into dynamo db
+        instanceId = Long.valueOf(id);
     }
 }
