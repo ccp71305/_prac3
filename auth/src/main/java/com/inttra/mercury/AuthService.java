@@ -9,6 +9,7 @@ import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.clients.resources.ClientResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.resources.UserResource;
 import io.dropwizard.assets.AssetsBundle;
 
@@ -29,7 +30,8 @@ public class AuthService {
                 UserMapper.class,
                 TokenMapper.class,
                 EntitlementsMapper.class,
-                RolesMapper.class));
+                RolesMapper.class,
+                PTUIUserMapper.class));
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 ClientResource.class,
