@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.loader.config;
 
 import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
+import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -47,4 +48,16 @@ public class OceanSchedulesLoaderConfigTest {
         assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
     }
 
+    @Test
+    public void testSetSparkConfig() {
+        String fieldName = "sparkConfig";
+        SparkConfig expectedValue = new SparkConfig();
+        assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
+    }
+    @Test
+    public void testGetSparkConfig() {
+        String fieldName = "sparkConfig";
+        SparkConfig expectedValue = new SparkConfig();
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
 }
