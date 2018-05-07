@@ -1,6 +1,8 @@
 package com.inttra.mercury.users.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.legalagreement.model.LegalAgreement;
+import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.model.UserRole;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
@@ -66,4 +68,13 @@ public interface UserMapper {
 
     @Delete("Delete from User where userId=#{userId}")
     void deleteUser(int userId);
+
+    @Insert("INSERT INTO Network.UserLegalAgreement (userId, legalAgreementId, signedDate) VALUES(#{userId}, #{legalAgreementId}, '#{signedDate})")
+    void addUserLegalAgreement(UserLegalAgreement userLegalAgreement);
+
+    @Select("SELECT userid, legalAgreementId, signedDate FROM Network.UserLegalAgreement where userId=#{userId} and signedDate = (select max(signedDate) from UserLegalAgreement where userId=#{userId})")
+    LegalAgreement getLatestUserLegalAgreement(int userId);
+
+    @Select("SELECT userid, legalAgreementId, signedDate FROM Network.UserLegalAgreement where userId=#{userId}")
+    List<LegalAgreement> getAllUserLegalAgreements(int userId);
 }

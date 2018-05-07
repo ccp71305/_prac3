@@ -24,6 +24,17 @@ INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate) VAL
 INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate) VALUES(6, '5.0', STR_TO_DATE('24-JUL-17', '%d-%M-%Y'));
 INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate) VALUES(7, '6.0', STR_TO_DATE('07-OCT-17', '%d-%M-%Y'));
 
+DROP TABLE IF EXISTS `UserLegalAgreement`;
+
+CREATE TABLE `UserLegalAgreement` (
+  `userId` int(40) NOT NULL,
+  `legalAgreementId` int(40) NOT NULL,
+  `signedDate` datetime NOT NULL ,
+  PRIMARY KEY (`userid`, `legalAgreementId`),
+  CONSTRAINT `UserLegalAgreement_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`),
+  CONSTRAINT `UserLegalAgreement_ibfk_2` FOREIGN KEY (`legalAgreementId`) REFERENCES `LegalAgreement` (`legalAgreementId`)
+) ENGINE=InnoDB;
+
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 /*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;

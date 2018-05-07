@@ -9,7 +9,9 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
+import com.inttra.mercury.legalagreement.model.LegalAgreement;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
@@ -96,6 +98,37 @@ public class UserResource {
         }
 
         return user;
+    }
+
+    @POST
+    @Timed
+    @Path("/{userId}/legalagreement")
+    public void addUserLegalAgreement(@PathParam("userId") int userId, UserLegalAgreement userLegalAgreement) {
+        User user = persistenceLayer.getUserById(userId);
+
+        if (user == null || userId != userLegalAgreement.getUserId()) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        try {
+            persistenceLayer.addUserLegalAgreement(userLegalAgreement);
+        } catch (PersistenceException pe) {
+            throw new WebApplicationException(pe.getMessage(), Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @GET
+    @Timed
+    @Path("/{userId}/legalagreement/latest")
+    public LegalAgreement getLatestUserLegalAgreement(@PathParam("userId") int userId) {
+        return persistenceLayer.getLatestUserLegalAgreement(userId);
+    }
+
+    @GET
+    @Timed
+    @Path("/{userId}/legalagreement/all")
+    public List<LegalAgreement> getAllUserLegalAgreements(@PathParam("userId") int userId) {
+        return persistenceLayer.getAllUserLegalAgreements(userId);
     }
 
     @POST
