@@ -17,6 +17,8 @@ import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
+import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
@@ -61,12 +63,13 @@ public class UserResource {
     private final String userMgmtCommEmailAddress;
     private final int resetTokenTTLSeconds;
     private final LegalAgreementDao legalAgreementDao;
+    private final PTUIUserService ptuiUserService;
 
     @Inject
     public UserResource(ApplicationConfiguration applicationConfiguration,
                         UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService,
                         EntitlementsService entitlementsService, TokenService tokenService, EmailSender emailSender,
-                        LegalAgreementDao legalAgreementDao) {
+                        LegalAgreementDao legalAgreementDao, PTUIUserService ptuiUserService) {
         this.persistenceLayer = persistenceLayer;
         this.emailValidator = emailValidator;
         this.oktaUserService = oktaUserService;
@@ -78,6 +81,7 @@ public class UserResource {
         this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.legalAgreementDao = legalAgreementDao;
+        this.ptuiUserService = ptuiUserService;
     }
 
     @GET
@@ -108,11 +112,11 @@ public class UserResource {
     @Timed
     @Path("/{userId}/legalagreement")
     public void addUserLegalAgreement(@PathParam("userId") int userId, UserLegalAgreement userLegalAgreement) {
-        User user = persistenceLayer.getUserById(userId);
-
-        if (user == null || userId != userLegalAgreement.getUserId()) {
+        if (userId != userLegalAgreement.getUserId()) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
+
+        validateUserByUserId(userId);
 
         try {
             persistenceLayer.addUserLegalAgreement(userLegalAgreement);
@@ -132,11 +136,7 @@ public class UserResource {
     @Timed
     @Path("/{userId}/legalagreement/checkLatest")
     public UserLegalAgreement validateLatestUserLegalAgreement(@PathParam("userId") int userId) {
-        User user = persistenceLayer.getUserById(userId);
-
-        if (user == null) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
+        validateUserByUserId(userId);
 
         UserLegalAgreement userLegalAgreement = persistenceLayer.getLatestUserLegalAgreement(userId);
         LegalAgreement latestLegalAgreement = legalAgreementDao.getLatestLegalAgreement();
@@ -152,12 +152,6 @@ public class UserResource {
     @Timed
     @Path("/{userId}/legalagreement/all")
     public List<UserLegalAgreement> getAllUserLegalAgreements(@PathParam("userId") int userId) {
-        User user = persistenceLayer.getUserById(userId);
-
-        if (user == null) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
-
         return persistenceLayer.getAllUserLegalAgreements(userId);
     }
 
@@ -364,6 +358,16 @@ public class UserResource {
             return newUser;
         } catch (PersistenceException pe) {
             throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+
+    private void validateUserByUserId(int userId) {
+        User user = persistenceLayer.getUserById(userId);
+        PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
+
+        if (user == null && ptuiUserDetails == null) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
     }
 

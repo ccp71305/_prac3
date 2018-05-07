@@ -21,6 +21,8 @@ import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import org.junit.AfterClass;
@@ -71,9 +73,11 @@ public class UserResourceTest {
 
     private static LegalAgreementDao legalAgreementDao;
 
+    private  static PTUIUserService ptuiUserService;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class, LegalAgreementMapper.class),
+            Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class, LegalAgreementMapper.class, PTUIUserMapper.class),
             Collections.emptyList(),
             ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
     );
@@ -84,6 +88,7 @@ public class UserResourceTest {
         oktaUserService = mock(OktaUserService.class);
         emailValidator = new EmailValidator();
         legalAgreementDao = databaseRule.getInstance(LegalAgreementDao.class);
+        ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
 
         oktaConfig = new OktaConfig("https://dev-931225-admin.oktapreview.com", "00KLFCs2_d1ru4n8c6oIpj2ZVM8ka9dOY-gN24-IGG");
 
@@ -100,7 +105,7 @@ public class UserResourceTest {
 
         instance = new UserResource(applicationConfiguration, userDao, emailValidator, oktaUserService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class),
-                templateEmailSender, legalAgreementDao);
+                templateEmailSender, legalAgreementDao, ptuiUserService);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();

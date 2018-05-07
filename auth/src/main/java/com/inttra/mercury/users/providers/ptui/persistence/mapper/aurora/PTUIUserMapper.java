@@ -17,4 +17,15 @@ public interface PTUIUserMapper {
             "where LU.LOGIN_NAME = #{loginName}")
     PTUIUserDetails getUserDetails(String loginName);
 
+    @Select("SELECT LU.USER_ID as userId, LU.PW_STATUS_CODE as pwStatus, LU.LOGIN_NAME as loginName, " +
+            "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.EXPIRATION_DATE as expirationDate, " +
+            "LU.CREATION_DATE as creationDate, LU.LAST_ACCESS as lastAccess, LU.LOGIN_FAILURE as loginFailure, " +
+            "LU.FIRST_FAILURE firstFailure, LU.LAST_LEGAL_AGREEMENT_ID as lastLegalAgreementId, " +
+            "LU.FIRST_NAME firstName, LU.SURNAME as surname, LU.MIDDLE_NAME as middleName, LU.EMAIL_ADDRESS as emailAddress, " +
+            "LU.PRIMARY_PHONE as primaryPhone, LU.MOBILE_PHONE as mobilePhone, LU.FAX as fax, LU.`POSITION` as position, " +
+            "LU.DEPARTMENT as department, LU.PREFERRED_LANGUAGE as preferredLanguage, LU.COMPANY_ID as inttraCompanyId, " +
+            "npi.networkParticipantId as networkParticipantId FROM Network.LEGACY_USERS LU " +
+            "LEFT OUTER JOIN Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' " +
+            "where LU.USER_ID = #{userId}")
+    PTUIUserDetails getUserDetails(int userId);
 }
