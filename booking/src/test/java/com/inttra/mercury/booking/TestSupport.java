@@ -297,11 +297,24 @@ public final class TestSupport {
     	List<CountryIdentifier> identifiers = new ArrayList<CountryIdentifier>();
     	identifiers.add(new CountryIdentifier(TestSupport.genRandomInt(70000, 80000),
     			TestSupport.genRandomString(prefix + "_COUNTRY_IDENTIFIER_"), 
-    			CountryIdentifierType.ISOAlpha3));
+    			CountryIdentifierType.ISOAlpha2));
     	country.setIdentifiers(identifiers);
     	country.setStandardName(TestSupport.genRandomString(prefix + "_STANDARD_NAME_"));
     	country.setStatus("ACTIVE");
     	return country;
+    }
+
+    public static final Country genRandomCountry() {
+        Country country = new Country();
+        country.setId(TestSupport.genRandomInt(50000,60000));
+        List<CountryIdentifier> identifiers = new ArrayList<CountryIdentifier>();
+        identifiers.add(new CountryIdentifier(TestSupport.genRandomInt(70000, 80000),
+            TestSupport.genRandomString(TestSupport.genRandomString("ID_", 2)),
+            CountryIdentifierType.ISOAlpha2));
+        country.setIdentifiers(identifiers);
+        country.setStandardName(TestSupport.genRandomString("NAME_"));
+        country.setStatus("ACTIVE");
+        return country;
     }
 
     public static final LocationAdditionalInfo genRandomEnrichedLocation(LocationType locationType, String identifierValue) {
