@@ -14,6 +14,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 
 import com.inttra.mercury.booking.exceptions.CodedException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.resources.BookingResponse;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.email.module.EmailSenderModule;
@@ -103,6 +104,15 @@ public class BookingApplication {
                     @Override
                     public Response toResponse(AuthorizationException e) {
                         return genericToResponse(e, javax.ws.rs.core.Response.Status.FORBIDDEN);
+                    }
+                });
+        exceptionMappers.add(
+                new BookingExceptionMapper<ResolutionException>() {
+                    @Override
+                    public Response toResponse(ResolutionException e) {
+                        List<String> errors = Collections.singletonList(e.getMessage());
+                        return Response.status(HttpStatus.UNPROCESSABLE_ENTITY_422)
+                                .type(MediaType.APPLICATION_JSON_TYPE).entity(errors).build();
                     }
                 });
         exceptionMappers.add(
