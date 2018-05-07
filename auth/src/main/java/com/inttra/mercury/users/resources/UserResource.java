@@ -132,6 +132,12 @@ public class UserResource {
     @Timed
     @Path("/{userId}/legalagreement/checkLatest")
     public UserLegalAgreement validateLatestUserLegalAgreement(@PathParam("userId") int userId) {
+        User user = persistenceLayer.getUserById(userId);
+
+        if (user == null) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         UserLegalAgreement userLegalAgreement = persistenceLayer.getLatestUserLegalAgreement(userId);
         LegalAgreement latestLegalAgreement = legalAgreementDao.getLatestLegalAgreement();
 
@@ -146,6 +152,12 @@ public class UserResource {
     @Timed
     @Path("/{userId}/legalagreement/all")
     public List<UserLegalAgreement> getAllUserLegalAgreements(@PathParam("userId") int userId) {
+        User user = persistenceLayer.getUserById(userId);
+
+        if (user == null) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         return persistenceLayer.getAllUserLegalAgreements(userId);
     }
 

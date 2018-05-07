@@ -11,6 +11,9 @@ import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import com.inttra.mercury.email.service.SimpleEmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.legalagreement.model.LegalAgreement;
+import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
+import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -66,9 +69,11 @@ public class UserResourceTest {
 
     private static OktaConfig oktaConfig;
 
+    private static LegalAgreementDao legalAgreementDao;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class),
+            Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class, LegalAgreementMapper.class),
             Collections.emptyList(),
             ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
     );
@@ -78,6 +83,7 @@ public class UserResourceTest {
         userDao = databaseRule.getInstance(UserDao.class);
         oktaUserService = mock(OktaUserService.class);
         emailValidator = new EmailValidator();
+        legalAgreementDao = databaseRule.getInstance(LegalAgreementDao.class);
 
         oktaConfig = new OktaConfig("https://dev-931225-admin.oktapreview.com", "00KLFCs2_d1ru4n8c6oIpj2ZVM8ka9dOY-gN24-IGG");
 
@@ -94,7 +100,7 @@ public class UserResourceTest {
 
         instance = new UserResource(applicationConfiguration, userDao, emailValidator, oktaUserService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class),
-                templateEmailSender);
+                templateEmailSender, legalAgreementDao);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
