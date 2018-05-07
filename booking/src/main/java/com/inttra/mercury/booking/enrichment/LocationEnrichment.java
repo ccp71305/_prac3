@@ -113,7 +113,7 @@ public class LocationEnrichment {
                 });
 
                 // enrich Leg Vessel Flag Country
-                if(transportLeg.getVesselFlagCountry() != null){
+                if(transportLeg.getVesselFlagCountry() != null) {
                     Optional<Country> countryOptional = getCountry(transportLeg.getVesselFlagCountry().getCountryCodeType(),
                         transportLeg.getVesselFlagCountry().getCountryCodeValue());
                     countryOptional.ifPresent(country -> {

@@ -72,7 +72,7 @@ public class LegValidations extends DateValidations {
         List<ValidationError> validationErrorList = new ArrayList<>();
         if(transportLeg.getVesselFlagCountry() != null &&
             !Strings.isNullOrEmpty(transportLeg.getVesselFlagCountry().getCountryCodeType()) &&
-            !Strings.isNullOrEmpty(transportLeg.getVesselFlagCountry().getCountryCodeValue())){
+            !Strings.isNullOrEmpty(transportLeg.getVesselFlagCountry().getCountryCodeValue())) {
             if(!locationNetworkInfo.getResolvedCountry(transportLeg.getVesselFlagCountry().getCountryCodeType()
                 ,transportLeg.getVesselFlagCountry().getCountryCodeValue()).isPresent()) {
                 validationErrorList.add(ValidationError.builder(messages, ERROR_215042)
