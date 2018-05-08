@@ -12,6 +12,9 @@ server:
     - type: http
       port: 8081
 
+dynamoDbConfig:
+  environment: inttra_stress_shipment
+
 logging:
   level: INFO
   loggers:
@@ -25,29 +28,6 @@ logging:
     - type: console
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
 
-metrics:
-  frequency: 5 second                       # Default is 1 second.
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - ocean-schedules-gamma            # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      excludes:
-        - ch.qos
-        - org.eclipse
-        - p75
-        - p999
-      prefix: inttra.gamma.oceanschedules   # Optional. Defaults to (none).
-      #expansions:                           # Optional. Defaults to (all).
-      #metricNameFormatter:                  # Optional. Default is "default".
-      #dynamicTagsCallback:                  # Optional. Defaults to (none).
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-        #connectTimeout: <duration>          # Optional. Default is 5 seconds
-        #socketTimeout: <duration>           # Optional. Default is 5 seconds
-
 jerseyClient:
   minThreads: 32
   maxThreads: 128
@@ -57,9 +37,17 @@ jerseyClient:
   timeout: 10s
   connectionTimeout: 5s
   retries: 1
-
+  
 securityResources:
   ptuiAuthenticationUri: https://www.gamma.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://api-gamma.inttra.com/auth/validate
   userInfoUri: https://api-gamma.inttra.com/auth/validate-user
   userPrincipalUri: https://api-gamma.inttra.com/auth/principal
+  
+serviceDefinitions:
+  - name: auth
+    uri: https://api-gamma.inttra.com
+    clientId: ${awsps:/inttra/stress/oceanschedules/mercuryservices/authclientid}
+    clientSecret: ${awsps:/inttra/stress/oceanschedules/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api-alpha.inttra.com
