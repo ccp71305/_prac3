@@ -187,13 +187,13 @@ public class LegValidations extends DateValidations {
                 if(DateFormat.CCYYMMDD.equals(locationDate.getDateFormat())){
                     return Arrays.asList(ValidationError.builder(messages,ERROR_215051)
                         .locationDateType(locationDate.getType().toString()).datevalue(locationDate.getDateValue())
-                        .locationType(locationType.toString()).transportsequenceNo(transportSequenceNumber)
+                        .locationType(locationType.getDescription()).transportsequenceNo(transportSequenceNumber)
                         .transportstage(transportStage.toString()).build());
                 }
                 else if(DateFormat.CCYYMMDDHHMM.equals(locationDate.getDateFormat())) {
                     return Arrays.asList(ValidationError.builder(messages,ERROR_215052)
                         .locationDateType(locationDate.getType().toString()).datevalue(locationDate.getDateValue())
-                        .locationType(locationType.toString()).transportsequenceNo(transportSequenceNumber)
+                        .locationType(locationType.getDescription()).transportsequenceNo(transportSequenceNumber)
                         .transportstage(transportStage.toString()).build());
                 }
             }
