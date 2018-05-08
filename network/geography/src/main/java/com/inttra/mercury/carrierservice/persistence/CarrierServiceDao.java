@@ -1,7 +1,7 @@
 package com.inttra.mercury.carrierservice.persistence;
 
 import com.inttra.mercury.carrierservice.model.CarrierService;
-import com.inttra.mercury.carrierservice.model.Continent;
+import com.inttra.mercury.geography.model.Continent;
 import com.inttra.mercury.carrierservice.model.ServiceByPortsPredicate;
 
 import javax.inject.Inject;

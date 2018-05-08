@@ -1,5 +1,26 @@
 package com.inttra.mercury.booking;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Random;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.model.Channel;
@@ -12,33 +33,16 @@ import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HumidityPercentageType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.util.JsonSupport;
-import java.io.IOException;
-import java.io.InputStream;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
-import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Random;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 public final class TestSupport {
 
@@ -293,11 +297,24 @@ public final class TestSupport {
     	List<CountryIdentifier> identifiers = new ArrayList<CountryIdentifier>();
     	identifiers.add(new CountryIdentifier(TestSupport.genRandomInt(70000, 80000),
     			TestSupport.genRandomString(prefix + "_COUNTRY_IDENTIFIER_"), 
-    			CountryIdentifierType.ISOAlpha3));
+    			CountryIdentifierType.ISOAlpha2));
     	country.setIdentifiers(identifiers);
     	country.setStandardName(TestSupport.genRandomString(prefix + "_STANDARD_NAME_"));
     	country.setStatus("ACTIVE");
     	return country;
+    }
+
+    public static final Country genRandomCountry() {
+        Country country = new Country();
+        country.setId(TestSupport.genRandomInt(50000,60000));
+        List<CountryIdentifier> identifiers = new ArrayList<CountryIdentifier>();
+        identifiers.add(new CountryIdentifier(TestSupport.genRandomInt(70000, 80000),
+            TestSupport.genRandomString(TestSupport.genRandomString("ID_", 2)),
+            CountryIdentifierType.ISOAlpha2));
+        country.setIdentifiers(identifiers);
+        country.setStandardName(TestSupport.genRandomString("NAME_"));
+        country.setStatus("ACTIVE");
+        return country;
     }
 
     public static final LocationAdditionalInfo genRandomEnrichedLocation(LocationType locationType, String identifierValue) {
@@ -324,7 +341,11 @@ public final class TestSupport {
         return LocalDate.now().minusDays(410).format(DateTimeFormatter.ofPattern(DATE_FORMAT));
     }
 
-
+    public static final LocationDate genRandomLocationDate(com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType locationDateType, 
+    		com.inttra.mercury.booking.model.Common.Types.DateFormat dateFormat) {
+    	LocalDateTime localDateTime = LocalDateTime.now().plusDays(TestSupport.genRandomInt(-30, 30));
+    	return new LocationDate(locationDateType, dateFormat.toString(localDateTime), dateFormat);
+    }
     
 
 }

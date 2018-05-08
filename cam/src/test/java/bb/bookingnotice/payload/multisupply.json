@@ -2,9 +2,9 @@
   "details": {
     "supplyBy": "PORT",
     "contractId": "TO BE DEFINED",
-    "serviceId": 1944,
-    "tradeLane": "EU-NA",
-    "carrierParticipantId": 122,
+    "serviceId": 1827,
+    "tradeLane": "AS-AS",
+    "carrierParticipantId": 171,
     "comments": ""
   },
   "supplies": [
@@ -12,7 +12,7 @@
       "yearAndWeek": 201819,
       "rateType": "FAK",
       "teuQuantity": 104,
-      "portLocationId": 236266
+      "portLocationId": 222100
     }
   ]
 }

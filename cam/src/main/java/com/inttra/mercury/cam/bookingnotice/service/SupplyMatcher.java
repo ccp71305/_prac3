@@ -1,9 +1,11 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.Reference;
 import com.inttra.mercury.cam.core.model.CarrierService;
+import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
@@ -16,11 +18,13 @@ import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CANT_FIND_POD_BY_UNLOCODE;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CANT_FIND_POL_BY_UNLOCODE;
@@ -69,8 +73,15 @@ public class SupplyMatcher {
         String portOfDischargeUNLoc = bookingNotice.getLastMainCarriage().getPortOfDischargeUNLoc();
 
         Integer carrierParticipantId = getCarrierId(bookingNotice);
+
         int portOfLoadLocationId = getPortOfLoadLocationId(portOfLoadUNLoc);
+        final Set<Integer> loadPorts = ImmutableSet.<Integer>builder()
+                .add(portOfLoadLocationId)
+                .addAll(getPortsOfEquivalence(portOfLoadLocationId))
+                .build();
+
         int portOfDischargeLocationId = getPortOfDischargeLocationId(portOfDischargeUNLoc);
+
         String contractNumber = getContractNumber(bookingNotice);
 
         Map<Integer, CarrierService> availableServices = getCarrierServices(carrierParticipantId, portOfLoadLocationId, portOfDischargeLocationId);
@@ -81,7 +92,7 @@ public class SupplyMatcher {
                 bookingNotice.getFreightForwarderReference(),
                 "yearAndWeek: " + yearAndWeek + ", " +
                         "carrierParticipantId: " + carrierParticipantId + ", " +
-                        "PoL: " + portOfLoadLocationId + ", " +
+                        "PoL: " + portOfLoadLocationId + ", load equivalence ports: " + loadPorts + ", " +
                         "PoD: " + portOfDischargeLocationId + ", " +
                         "contractNumber: " + contractNumber + ", " +
                         "carrierServices: " + availableServices.keySet()
@@ -89,7 +100,7 @@ public class SupplyMatcher {
 
         List<Supply> weekSupplies = supplyService.find(inttraCompanyId, yearAndWeek);
         List<Supply> supplies = filterSupplies(weekSupplies, carrierParticipantId, bookingNotice.getFreightForwarderReference(),
-                contractNumber, availableServices.keySet(), portOfLoadLocationId);
+                contractNumber, availableServices.keySet(), loadPorts);
 
         log.info("Count of supplies for match  -> FFRef : {} -> {}", supplies.size(), bookingNotice.getFreightForwarderReference());
 
@@ -113,14 +124,14 @@ public class SupplyMatcher {
     }
 
     private List<Supply> filterSupplies(List<Supply> supplies, Integer bookingCarrierId, String fFReferenceNumber,
-                                        String contractNumber, Set<Integer> serviceIds, int portOfLoadId) {
+                                        String contractNumber, Set<Integer> serviceIds, Set<Integer> portOfLoadIds) {
         return supplies.stream().filter(supply -> {
             SupplyDetails details = supply.getDetails();
             Integer supplyServiceId = details.getServiceId();
             Integer supplyCarrierId = details.getCarrierParticipantId();
 
             if (supply.getDetails().getSupplyBy() == SupplyBy.PORT &&
-                    supply.getPort().getLocationId() != portOfLoadId) {
+                    !portOfLoadIds.contains(supply.getPort().getLocationId())) {
                 return false;
             }
 
@@ -151,6 +162,20 @@ public class SupplyMatcher {
                 .getLocationId();
     }
 
+    private Set<Integer> getPortsOfEquivalence(int locationId) {
+        Optional<Geography> geographyById = geographyClient.getGeographyById(locationId);
+        if (geographyById.isPresent()) {
+            Geography geography = geographyById.get();
+            List<Geography> portsOfEquivalence = geography.getPortsOfEquivalence();
+            if (portsOfEquivalence != null && !portsOfEquivalence.isEmpty()) {
+                return portsOfEquivalence.stream()
+                        .map(Geography::getLocationId)
+                        .collect(Collectors.toSet());
+            }
+        }
+        return Collections.emptySet();
+    }
+
     private Integer getCarrierId(BookingNotice bookingNotice) {
         String carrierScac = bookingNotice.getCarrier().getScac();
 
@@ -159,5 +184,4 @@ public class SupplyMatcher {
                 .orElseThrow(() -> new UnableToMatchSupplyException(String.format(CARRIER_SCAC_IS_INVALID, carrierScac)))
                 .getId();
     }
-
 }

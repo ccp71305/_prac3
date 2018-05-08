@@ -1,6 +1,6 @@
 package com.inttra.mercury.carrierservice.persistence;
 
-import com.inttra.mercury.carrierservice.model.Continent;
+import com.inttra.mercury.geography.model.Continent;
 import com.inttra.mercury.carrierservice.model.CountryToContinent;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;

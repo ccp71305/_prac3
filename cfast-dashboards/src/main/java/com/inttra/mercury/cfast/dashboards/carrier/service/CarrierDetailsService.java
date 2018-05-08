@@ -2,18 +2,18 @@ package com.inttra.mercury.cfast.dashboards.carrier.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.cfast.dashboards.carrier.arguments.CarrierDetailsArguments;
 import com.inttra.mercury.cfast.dashboards.carrier.model.ContractSummary;
-import com.inttra.mercury.cfast.dashboards.carrier.predicate.ContractSummaryContractPredicate;
-import com.inttra.mercury.cfast.dashboards.carrier.predicate.ContractSummarySupplyAggregatePredicate;
-import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.details.ContractPredicate;
+import com.inttra.mercury.cfast.dashboards.carrier.predicate.details.SupplyAggregatePredicate;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggrKey;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggregate;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import lombok.extern.slf4j.Slf4j;
 
-import java.time.LocalDate;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -35,13 +35,12 @@ public class CarrierDetailsService {
         this.supplyAggregateStore = supplyAggregateStore;
     }
 
-    public List<ContractSummary> getContractSummaries(int globalParticipantId, int carrierId, LocalDate date,
-                                                      ContractStatus contractStatus, String tradeLane) {
+    public List<ContractSummary> getContractSummaries(CarrierDetailsArguments arguments) {
         List<LightContract> contracts = contractStore
-                .query(new ContractSummaryContractPredicate(globalParticipantId, carrierId, date, contractStatus));
+                .query(new ContractPredicate(arguments.getGlobalParticipantId(), arguments.getCarrierId(), arguments.getDate(), arguments.getContractStatus()));
 
         List<SupplyAggregate> supplyAggregates = supplyAggregateStore
-                .query(new ContractSummarySupplyAggregatePredicate(globalParticipantId, tradeLane, carrierId));
+                .query(new SupplyAggregatePredicate(arguments.getGlobalParticipantId(), arguments.getTradeLane(), arguments.getCarrierId(), arguments.getServiceId()));
 
         Map<String, List<SupplyAggregate>> suppliesByContract = supplyAggregates.stream()
                 .collect(Collectors.groupingBy(supplyAggregate -> supplyAggregate.getKey().getContractId()));
@@ -50,8 +49,9 @@ public class CarrierDetailsService {
                 .map(contract -> {
                     final List<SupplyAggregate> supplyAggregatesForContract =
                             suppliesByContract.getOrDefault(contract.getUniqueId(), Collections.emptyList());
-                    return createContractSummary(carrierId, contract, supplyAggregatesForContract);
+                    return createContractSummary(arguments.getCarrierId(), contract, supplyAggregatesForContract);
                 })
+                .sorted(Comparator.comparingInt(ContractSummary::getTotalMqc).reversed())
                 .collect(toList());
     }
 

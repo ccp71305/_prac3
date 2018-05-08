@@ -1,8 +1,12 @@
 package com.inttra.mercury.geography.persistence;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.geography.model.Continent;
+import com.inttra.mercury.carrierservice.model.CountryToContinent;
+import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.LocationFunction;
 import com.inttra.mercury.geography.model.LocationIdentifierAssociation;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
@@ -22,11 +26,15 @@ import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 
 public class GeographyDao {
 
     @Inject
     private GeographyMapper mapper;
+
+    @Inject
+    private CountryToContinentMapper countryToContinentMapper;
 
     public List<Geography> getAll() throws IOException {
         List<Geography> geographyList = mapper.selectAll();
@@ -35,6 +43,8 @@ public class GeographyDao {
                 .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
                 .collect(Collectors.toList());
         enrichGeoWithPortsOfEquivalence(collect);
+        enrichWithContinent(collect);
+        enrichWithLocationFunctions(collect);
         return collect;
     }
 
@@ -160,4 +170,16 @@ public class GeographyDao {
         });
     }
 
+
+    private void enrichWithLocationFunctions(List<Geography> collect) {
+        Map<Integer, List<LocationFunction>> locationIdToFunction = mapper.getAllLocationFunctions().stream()
+                .collect(Collectors.groupingBy(LocationFunction::getLocationReferenceId));
+        collect.forEach(geo -> geo.setFunctions(locationIdToFunction.get(geo.getLocationId())));
+    }
+
+    private void enrichWithContinent(List<Geography> collect) {
+        Map<Integer, Continent> countryToContinent = countryToContinentMapper.getCountryToContinentMapping()
+                .stream().collect(toMap(CountryToContinent::getCountryId, CountryToContinent::getContinentCode));
+        collect.forEach(geo -> geo.setContinent(countryToContinent.get(geo.getCountryId())));
+    }
 }

@@ -130,6 +130,9 @@
 	"placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat" : {
 	    "type" : "keyword"
 	},
+	"placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
 	"placeOfCarrierReceiptEarliestDepartureDate" : {
 	    "type" : "date"
 	},
@@ -139,6 +142,9 @@
 	"placeOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat" : {
 	    "type" : "keyword"
 	},
+	"placeOfCarrierReceiptEarliestDepartureDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
 	"firstLegCutoffDate" : {
 	    "type" : "date"
 	},
@@ -147,6 +153,9 @@
 	},
 	"firstLegCutoffDateAsSubmittedFormat" : {
 	    "type" : "keyword"
+	},
+	"firstLegCutoffDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
 	},
 	"portOfLoad" : {
 	    "type" : "nested",
@@ -197,6 +206,9 @@
 	"portOfLoadEstimatedDepartureDateAsSubmittedFormat" : {
 	    "type" : "keyword"
 	},
+	"portOfLoadEstimatedDepartureDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
 	"mainCarriageCutoffDate" : {
 	    "type" : "date"
 	},
@@ -205,6 +217,9 @@
 	},
 	"mainCarriageCutoffDateAsSubmittedFormat" : {
 	    "type" : "keyword"
+	},
+	"mainCarriageCutoffDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
 	},
 	"mainCarriageVesselName" : {
 	    "type" : "text",
@@ -269,6 +284,9 @@
 	"placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat" : {
 	    "type" : "keyword"
 	},
+	"placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
 	"placeOfCarrierDeliveryLatestDeliveryDate" : {
 	    "type" : "date"
 	},
@@ -277,6 +295,9 @@
 	},
 	"placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat" : {
 	    "type" : "keyword"
+	},
+	"placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
 	},
 	"shipmentId" : {
 	    "type" : "keyword",
@@ -303,6 +324,9 @@
 	"vgmCutoffDateAsSubmittedFormat" : {
 	    "type" : "keyword"
 	},
+	"vgmCutoffDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
 	"documentationCutoffDate" : {
 	    "type" : "date"
 	},
@@ -311,6 +335,9 @@
 	},
 	"documentationCutoffDateAsSubmittedFormat" : {
 	    "type" : "keyword"
+	},
+	"documentationCutoffDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
 	},
 	"fullContainerDropoffLocation" : {
 	    "type" : "text",
@@ -327,6 +354,9 @@
 	},
 	"fullContainerDropoffLocationCutoffDateAsSubmittedFormat" : {
 	    "type" : "keyword"
+	},
+	"fullContainerDropoffLocationCutoffDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
 	},
 	"containerTypes" : {
 	    "type" : "keyword"

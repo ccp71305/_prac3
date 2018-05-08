@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.geography.model.Continent;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.services.GeographySearchService;
@@ -107,9 +108,11 @@ public class GeographyResource {
     @GET
     @Timed
     @Path("/search")
-    public List<Geography> search(@QueryParam("input") String input, @QueryParam("seaports") boolean seaportsOnly) {
+    public List<Geography> search(@QueryParam("input") String input,
+                                  @QueryParam("seaports") boolean seaportsOnly,
+                                  @QueryParam("continent") Continent continent) {
         if (!Strings.isNullOrEmpty(input)) {
-            return geographySearchService.search(input, seaportsOnly);
+            return geographySearchService.search(input, seaportsOnly, continent);
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }

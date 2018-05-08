@@ -3,6 +3,7 @@ package com.inttra.mercury.cfast.dashboards.carrier.service;
 import com.google.inject.Guice;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
+import com.inttra.mercury.cfast.dashboards.carrier.arguments.CarrierSummaryArguments;
 import com.inttra.mercury.cfast.dashboards.carrier.model.CarrierSummary;
 import com.inttra.mercury.cfast.dashboards.config.CarrierDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.config.CustomerDashboardStoreModule;
@@ -186,7 +187,13 @@ public class CarrierSummaryServiceFunctionalTest {
         contractEventHandler.handleEvent(new ContractAddedEvent(createContract(124, 500)));
 
         //when
-        List<CarrierSummary> carrierSummary = carrierSummaryService.getCarrierSummaries(190, DATE_TIME.toLocalDate(), ContractStatus.ACTIVE, "AS-AF");
+        List<CarrierSummary> carrierSummary = carrierSummaryService.getCarrierSummaries(
+                CarrierSummaryArguments.builder()
+                        .globalParticipantId(190)
+                        .date(DATE_TIME.toLocalDate())
+                        .contractStatus(ContractStatus.ACTIVE)
+                        .tradeLane("AS-AF")
+                        .build());
 
         //then
         CarrierSummary carrierSummary120 = CarrierSummary.builder()

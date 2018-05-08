@@ -1,5 +1,6 @@
 package com.inttra.mercury.geography.services;
 
+import com.inttra.mercury.geography.model.Continent;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.search.SearchIndex;
@@ -17,7 +18,6 @@ public class GeographySearchService {
 
     private final GeographyDao geographyDao;
     private SearchIndex<Geography> allGeoIndex;
-    private SearchIndex<Geography> seaportsIndex;
 
     @Inject
     public GeographySearchService(GeographyDao geographyDao) {
@@ -25,11 +25,12 @@ public class GeographySearchService {
         initIndexes();
     }
 
-    public List<Geography> search(String input, boolean seaportsOnly) {
+    public List<Geography> search(String input, boolean seaportsOnly, Continent continent) {
         // pipe added to search from the beginning of the word, Geography specific
         final String searchBy = "|" + input.toUpperCase();
-        if (seaportsOnly) {
-            return seaportsIndex.search(searchBy, MAX_RESULTS);
+        if (seaportsOnly || continent != null) {
+            final GeographySearchPredicate geographyFilter = new GeographySearchPredicate(seaportsOnly, continent);
+            return allGeoIndex.search(searchBy, geographyFilter, MAX_RESULTS);
         } else {
             return allGeoIndex.search(searchBy, MAX_RESULTS);
         }
@@ -41,13 +42,6 @@ public class GeographySearchService {
             log.info("Start indexing all geography");
             List<Geography> allGeographies = geographyDao.getAll();
             allGeoIndex = new SearchIndex<>(allGeographies);
-            log.info("Done indexing all geography");
-
-            log.info("Start indexing seaports");
-            List<Geography> seaports = geographyDao.getAllByFunction(SEAPORT_FUNCTION);
-            seaportsIndex = new SearchIndex<>(seaports);
-            log.info("Done indexing seaports");
-
             log.info("Done search index preparation in " + (System.currentTimeMillis() - start) + " ms");
         } catch (Exception e) {
             log.error("Geo Load Failed -> Exception: ", e);

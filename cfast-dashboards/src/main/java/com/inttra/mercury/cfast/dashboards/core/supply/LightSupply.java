@@ -12,6 +12,7 @@ public class LightSupply implements HasKey<String>, Versioned {
     private final String uniqueId;
     private final int globalParticipantId;
     private final int carrierParticipantId;
+    private final int serviceId;
     private final String contractId;
     private final String tradeLane;
     private final int qty;

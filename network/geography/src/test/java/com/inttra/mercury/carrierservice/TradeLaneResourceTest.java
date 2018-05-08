@@ -1,7 +1,7 @@
 package com.inttra.mercury.carrierservice;
 
 import com.inttra.mercury.carrierservice.model.CarrierService;
-import com.inttra.mercury.carrierservice.model.Continent;
+import com.inttra.mercury.geography.model.Continent;
 import com.inttra.mercury.carrierservice.model.Direction;
 import com.inttra.mercury.carrierservice.model.ServicePort;
 import com.inttra.mercury.carrierservice.model.TradeLane;

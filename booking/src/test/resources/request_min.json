@@ -1,0 +1,232 @@
+{
+    "bookingState": "BookingRequest",
+    "senderID": null,
+    "payloadID": null,
+    "messageDate": {
+        "dateValue": "201805022027",
+        "dateFormat": "CCYYMMDDHHMM"
+    },
+    "creationDate": {
+        "dateValue": "201805022027",
+        "dateFormat": "CCYYMMDDHHMM"
+    },
+    "carrierReferenceNumber": null,
+    "shipmentId": null,
+    "transactionContact": {
+        "name": "Suma Huchanna",
+        "contactType": "InformationContact",
+        "phones": [
+            "+1 (973) 973 9730"
+        ],
+        "faxes": [],
+        "emails": [
+            "suma.huchanna@inttra.com"
+        ]
+    },
+    "contractVersion": null,
+    "totalEquipmentCount": null,
+    "totalPackageCount": null,
+    "totalGrossWeight": null,
+    "totalGrossVolume": null,
+    "cargoHazardousIndicator": null,
+    "cargoControlledEnvironmentIndicator": null,
+    "cargoEnvironmentalPollutantIndicator": null,
+    "cargoOutofGaugeIndicator": null,
+    "moveType": "PortToPort",
+    "serviceType": null,
+    "complianceDetails": {
+        "filer": "Carrier",
+        "filerID": null
+    },
+    "generalComments": [],
+    "routingInstructions": [],
+    "transactionLocations": [
+        {
+            "locationType": "PlaceOfReceipt",
+            "locationDate": {
+                "dateValue": "20180502",
+                "dateFormat": "CCYYMMDD",
+                "type": "EarliestDepartureDate"
+            },
+            "identifierType": "UNLOC",
+            "identifierValue": "USNYC",
+            "city": "New York",
+            "subdivision": "New York",
+            "country": {
+                "countryCodeType": "ISO",
+                "countryCodeValue": "US",
+                "countryName": "UNITED STATES"
+            },
+            "locationSystemLiteral": null,
+            "locationDates": null,
+            "locationResolvedAlias": null
+        },
+        {
+            "locationType": "PlaceOfDelivery",
+            "locationDate": {
+                "dateValue": "20180503",
+                "dateFormat": "CCYYMMDD",
+                "type": "LatestDeliveryDate"
+            },
+            "identifierType": "UNLOC",
+            "identifierValue": "USPPY",
+            "city": "Parsippany",
+            "subdivision": "New Jersey",
+            "country": {
+                "countryCodeType": "ISO",
+                "countryCodeValue": "US",
+                "countryName": "UNITED STATES"
+            },
+            "locationSystemLiteral": null,
+            "locationDates": null,
+            "locationResolvedAlias": null
+        }
+    ],
+    "references": [],
+    "parties": [
+        {
+            "partyRole": "Booker",
+            "partyINTTRACompanyId": "999999",
+            "partyAlias": null,
+            "partyName": null,
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": {
+                "unstructuredAddress01": "1 Upper Pond Rd",
+                "unstructuredAddress02": null,
+                "unstructuredAddress03": null,
+                "unstructuredAddress04": null,
+                "street01": null,
+                "street02": null,
+                "city": "Parsippany",
+                "state": "New Jersey",
+                "postalCode": null,
+                "country": {
+                    "countryCodeType": "ISO",
+                    "countryCodeValue": "USA",
+                    "countryName": null
+                }
+            },
+            "contacts": [
+                {
+                    "name": "Suma Huchanna",
+                    "contactType": "InformationContact",
+                    "phones": [
+			"+1 (973) 973 9730"
+                    ],
+                    "faxes": [],
+                    "emails": [
+			"suma.huchanna@inttra.com"
+                    ]
+                }
+            ],
+            "requestedDocuments": [],
+            "charges": [],
+            "partyResolvedAlias": null
+        },
+        {
+            "partyRole": "Carrier",
+            "partyINTTRACompanyId": "888999",
+            "partyAlias": "0BEL",
+            "partyName": "BELUGA carrier1",
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": null,
+            "contacts": [],
+            "requestedDocuments": [],
+            "charges": [],
+            "partyResolvedAlias": null
+        },
+        {
+            "partyRole": "Shipper",
+            "partyINTTRACompanyId": "999999",
+            "partyAlias": null,
+            "partyName": "Book One Customer",
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": null,
+            "contacts": [
+                {
+                    "name": "Suma Huchanna",
+                    "contactType": "InformationContact",
+                    "phones": [
+			"+1 (973) 973 9730"
+                    ],
+                    "faxes": [],
+                    "emails": [
+			"suma.huchanna@inttra.com"
+                    ]
+                }
+            ],
+            "requestedDocuments": [],
+            "charges": [],
+            "partyResolvedAlias": null
+        }
+    ],
+    "transportLegs": [],
+    "cargoLines": [
+        {
+            "lineNumber": 1,
+            "outerPackage": {
+                "packageDetails": {
+                    "count": null,
+                    "typeCode": null,
+                    "typeValue": null,
+                    "typeDescription": null,
+                    "goodsDescription": "desc1",
+                    "goodsClassificationType": null,
+                    "goodsClassificationValue": null,
+                    "goodsGrossWeight": null,
+                    "goodsGrossVolume": null,
+                    "goodsReferences": [],
+                    "marks": [],
+                    "outOfGaugeDetails": null,
+                    "splitGoodsDetailsList": []
+                }
+            }
+        }
+    ],
+    "equipments": [
+        {
+            "count": 1,
+            "identifierIsActual": null,
+            "identifierValue": null,
+            "equipmentSizeCode": {
+                "sizeCodeType": "ISO",
+                "sizeCodeValue": "22UP",
+                "sizeCodeDescription": "20 Hard Top (22UP)"
+            },
+            "supplierType": "CarrierSupplied",
+            "serviceType": null,
+            "fullIndicator": null,
+            "netWeight": null,
+            "netVolume": null,
+            "references": [],
+            "comments": [],
+            "specialServices": null,
+            "equipmentOutOfGaugeDetails": null,
+            "haulage": {
+                "arrangement": null,
+                "points": [
+                    {
+			"haulageParty": {
+                            "partyRole": "null",
+                            "partyINTTRACompanyId": null,
+                            "partyAlias": null,
+                            "partyName": null,
+                            "dunsNumber": null,
+                            "passThroughCode": null,
+                            "address": null,
+                            "contacts": [],
+                            "requestedDocuments": [],
+                            "charges": [],
+                            "partyResolvedAlias": null
+			},
+			"dates": []
+                    }
+                ]
+            }
+        }
+    ],
+    "perContainerReleaseFlag": false
+}

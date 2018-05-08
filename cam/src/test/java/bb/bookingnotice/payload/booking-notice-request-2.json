@@ -3,7 +3,7 @@
     "state": "Request",
     "createdDateTimeUTC": "2018-03-29T02:00:00.000",
     "carrier": {
-      "scac": "SAFM"
+      "scac": "COSU"
     },
     "parties": [
       {
@@ -12,14 +12,14 @@
       }
     ],
     "firstMainCarriage": {
-      "portOfLoadUNLoc": "ESALG",
+      "portOfLoadUNLoc": "CNSHG",
       "estimatedDepartureDateTimeUTC": "2018-05-07T02:00:00",
       "vesselName": "ABC",
       "lloydsCode": 0,
       "voyageNumber": "XYZ"
     },
     "lastMainCarriage": {
-      "portOfDischargeUNLoc": "USEWR"
+      "portOfDischargeUNLoc": "CNTAO"
     },
     "containers": [
       {

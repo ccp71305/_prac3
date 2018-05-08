@@ -14,6 +14,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cfast.dashboards.config.CfastDashboardsConfig;
+import com.inttra.mercury.cfast.dashboards.core.Reactor;
 import com.inttra.mercury.cfast.dashboards.core.StreamingStarter;
 import com.inttra.mercury.cfast.dashboards.util.Continent;
 import com.inttra.mercury.cfast.ddbmodel.Contract;
@@ -32,6 +33,7 @@ import java.util.concurrent.TimeoutException;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 import static com.inttra.mercury.cfast.dashboards.TestModule.TABLE_NAME_PREFIX;
+import static com.jayway.awaitility.Awaitility.await;
 import static org.mockito.BDDMockito.given;
 
 public abstract class TestFixture {
@@ -53,6 +55,7 @@ public abstract class TestFixture {
 
     protected DynamoDBMapper mapper = injector.getInstance(DynamoDBMapper.class);
     protected StreamingStarter streamingStarter = injector.getInstance(StreamingStarter.class);
+    protected Reactor reactor = injector.getInstance(Reactor.class);
     protected NetworkParticipantServiceClient networkParticipantServiceClient = injector.getInstance(NetworkParticipantServiceClient.class);
     protected CountryToContinentMapper countryToContinentMapper = injector.getInstance(CountryToContinentMapper.class);
 
@@ -114,5 +117,15 @@ public abstract class TestFixture {
                 //DO NOTHING
             }
         });
+    }
+
+    protected void processData(Object... objects) {
+        mapper.batchSave(objects);
+
+        int currentAmountOfEventsProcessed = reactor.getProcessedEventsCount();
+        streamingStarter.start();
+        await()
+                .timeout(20, TimeUnit.SECONDS)
+                .until(() -> reactor.getProcessedEventsCount() - currentAmountOfEventsProcessed >= objects.length);
     }
 }

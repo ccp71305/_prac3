@@ -1,7 +1,7 @@
 package com.inttra.mercury.carrierservice;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.carrierservice.model.Continent;
+import com.inttra.mercury.geography.model.Continent;
 import com.inttra.mercury.carrierservice.model.CountryToContinent;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.db.migration.ServiceName;

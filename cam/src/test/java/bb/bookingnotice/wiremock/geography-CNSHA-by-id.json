@@ -1,0 +1,133 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/search/222100",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "locationId": 222100,
+      "locationName": "Shanghai",
+      "subdivisionName": "Shanghai",
+      "countryId": 1890,
+      "countryName": "CHINA",
+      "unLocode": "CNSGH",
+      "identifiers": [
+        {
+          "id": 1195579,
+          "type": "UNLOCODE",
+          "value": "CNSGH",
+          "effectiveFromUtc": "2016-01-01 00:00:00",
+          "createdDateUtc": "2017-06-23 19:06:05",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:06:05",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 1286317,
+          "type": "UNLOCODE",
+          "value": "CNSHA",
+          "effectiveFromUtc": "1970-01-01 00:00:00",
+          "createdDateUtc": "2017-09-15 12:00:00",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-09-15 12:00:00",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "identifierAssociations": [
+        {
+          "id": 1286359,
+          "type": "UNLOCODE",
+          "value": "CNSHG",
+          "active": true,
+          "createdDateUtc": "2017-09-15 12:00:00",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-09-15 12:00:00",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "aka": [],
+      "functions": [
+        {
+          "id": 284799,
+          "functionCode": "port",
+          "createdDateUtc": "2017-06-23 19:06:05",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:06:05",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 284800,
+          "functionCode": "railTerminal",
+          "createdDateUtc": "2017-06-23 19:06:05",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:06:05",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 284801,
+          "functionCode": "roadTerminal",
+          "createdDateUtc": "2017-06-23 19:06:05",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:06:05",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 284802,
+          "functionCode": "airport",
+          "createdDateUtc": "2017-06-23 19:06:05",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:06:05",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 284803,
+          "functionCode": "postExchangeOffice",
+          "createdDateUtc": "2017-06-23 19:06:05",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:06:05",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 403354,
+          "functionCode": "seaport",
+          "createdDateUtc": "2017-11-29 12:00:00",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-11-29 12:00:00",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "portsOfEquivalence": [
+        {
+          "locationId": 222101,
+          "locationName": "Shanghai Hongqiao International Apt",
+          "subdivisionName": "Shanghai",
+          "countryId": 1890,
+          "countryName": "CHINA",
+          "unLocode": "CNSHA"
+        },
+        {
+          "locationId": 222102,
+          "locationName": "Shanghai Pt",
+          "subdivisionName": "Shanghai",
+          "countryId": 1890,
+          "countryName": "CHINA",
+          "unLocode": "CNSHG"
+        }
+      ]
+    }
+  }
+}
+
+
