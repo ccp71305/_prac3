@@ -2,7 +2,7 @@ package com.inttra.mercury.dynamodb;
 
 import com.inttra.mercury.NetworkServicesConfig;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
-import com.inttra.mercury.emailservice.model.BlacklistedEmail;
+import com.inttra.mercury.emailservice.model.BlackListEmail;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import io.dropwizard.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +25,7 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
 
                 // TODO : Add more command below such as index, tables etc.
                 createTableAndWaitUntilActive(client, dynamoDBMapper, Subscription.class);
-                createTableAndWaitUntilActive(client, dynamoDBMapper, BlacklistedEmail.class);
+                createTableAndWaitUntilActive(client, dynamoDBMapper, BlackListEmail.class);
             },
             config.getDynamoDbConfig()
         );

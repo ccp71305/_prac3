@@ -2,11 +2,11 @@ package com.inttra.mercury.emailservice.service;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
-import com.inttra.mercury.emailservice.model.BlacklistedEmail;
-import com.inttra.mercury.emailservice.model.BlacklistedEmailLite;
-import com.inttra.mercury.emailservice.persistence.BlacklistedEmailDao;
-import com.inttra.mercury.emailservice.persistence.BlacklistedEmailLiteDao;
+import com.inttra.mercury.emailservice.model.BlackListEmail;
+import com.inttra.mercury.emailservice.model.BlackListEmailLite;
+import com.inttra.mercury.emailservice.persistence.BlackListEmailDao;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -14,62 +14,74 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Slf4j
 @Singleton
 public class BlackListEmailService {
 
-    private BlacklistedEmailDao blacklistedEmailDao;
+    private static final Logger logger = LoggerFactory.getLogger(BlackListEmailService.class);
+    private BlackListEmailDao blackListEmailDao;
 
     @Inject
-    public BlackListEmailService(BlacklistedEmailDao blacklistedEmailDao) {
-        this.blacklistedEmailDao = blacklistedEmailDao;
+    public BlackListEmailService(BlackListEmailDao blackListEmailDao) {
+        this.blackListEmailDao = blackListEmailDao;
     }
 
-    public boolean isEmailAddressBlackListed(String emailAddress) {
-        final BlacklistedEmail blacklistedEmail = BlacklistedEmail.builder()
+    public Optional<BlackListEmailLite> getBlackListEmail(String emailAddress) {
+        return getBlackListEmailDetails(emailAddress).map(blEmail ->
+            BlackListEmailLite.builder().emailAddress(blEmail.getEmailAddress())
+                .isBlackListed(blEmail.isEnabled()).build());
+    }
+
+    public Optional<BlackListEmail> getBlackListEmailDetails(String emailAddress) {
+        final BlackListEmail blackListEmail = BlackListEmail.builder()
             .emailAddress(emailAddress).build();
-        Optional<BlacklistedEmail> blacklistedEmail1Result = blacklistedEmailDao.findOne(blacklistedEmail);
-        return blacklistedEmail1Result.map(BlacklistedEmail::isEnabled).orElse(false);
+        return blackListEmailDao.findOne(blackListEmail);
     }
 
-    public List<String> filterBlackListedEmails(List<String> emailList) {
-        List<String> validEmailAddressList = new ArrayList<>();
-        List<DynamoHashKey<String>> hashKeyList = emailList.stream().filter(Objects::nonNull)
+    public List<BlackListEmailLite> getFilteredBlackListEmails(List<String> emailAddressList) {
+        List<DynamoHashKey<String>> hashKeyList = emailAddressList.stream().filter(Objects::nonNull)
             .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress))
-            .map(emailAddress -> BlacklistedEmail.builder()
-            .emailAddress(emailAddress).build()).collect(Collectors.toList());
-        List<BlacklistedEmail> resultSet = blacklistedEmailDao.findAll(hashKeyList);
-        emailList.forEach(sourceEmailAddress -> {
-            if(!resultSet.stream().filter(Objects::nonNull).anyMatch(blackListEmail ->
-                blackListEmail.getEmailAddress().equals(sourceEmailAddress) && blackListEmail.isEnabled())) {
-                validEmailAddressList.add(sourceEmailAddress);
-            }
-        });
-
-        return validEmailAddressList;
+            .map(emailAddress -> BlackListEmail.builder()
+                .emailAddress(emailAddress).build()).collect(Collectors.toList());
+        List<BlackListEmail> resultSet = blackListEmailDao.findAll(hashKeyList);
+        return resultSet.stream().filter(Objects::nonNull)
+            .map(blackListEmail -> BlackListEmailLite.builder()
+                .emailAddress(blackListEmail.getEmailAddress()).isBlackListed(blackListEmail.isEnabled())
+                .build()).collect(Collectors.toList());
     }
 
-    public List<String> getAllBlackListEmails() {
-        return blacklistedEmailLiteDao.findAll().stream().filter(BlacklistedEmailLite::isEnabled)
-            .map(BlacklistedEmailLite::getEmailAddress).collect(Collectors.toList());
+    public List<BlackListEmailLite> getAllBlackListEmails() {
+        return blackListEmailDao.findAll().stream().filter(Objects::nonNull)
+            .map(blackListEmail -> BlackListEmailLite.builder()
+                .emailAddress(blackListEmail.getEmailAddress()).isBlackListed(blackListEmail.isEnabled())
+                .build()).collect(Collectors.toList());
+
     }
 
-    public void AddOrUpdateToBlackListedEmails(BlacklistedEmail blacklistedEmail) {
-        Optional<BlacklistedEmail> blacklistedEmail1DBResult = blacklistedEmailDao.findOne(blacklistedEmail);
-        if(!blacklistedEmail1DBResult.isPresent()) {
-            blacklistedEmailDao.save(blacklistedEmail);
+    public BlackListEmail AddOrUpdateToBlackListEmails(BlackListEmail blackListEmail) {
+        BlackListEmail blacklistEmailDBResult = blackListEmailDao.findOne(blackListEmail).orElse(null);
+        if(blacklistEmailDBResult == null){
+            return blackListEmailDao.save(blackListEmail);
         }
-        else {
-            BlacklistedEmail updatedBlackList = blacklistedEmail1DBResult.get();
-            updatedBlackList.addToEmailDetailList(blacklistedEmail.getEmailDetailsList());
-            updatedBlackList.setEnabled(blacklistedEmail.isEnabled());
+        else
+        {
+            blacklistEmailDBResult.addToEmailDetailList(blackListEmail.getEmailDetailsList());
+            blacklistEmailDBResult.setEnabled(blackListEmail.isEnabled());
+            return blackListEmailDao.save(blacklistEmailDBResult);
         }
-
     }
 
-    public void deleteFromBlackListedEmails(BlacklistedEmail blacklistedEmail) {
-
+    public void deleteFromBlackListEmails(String emailAddress) {
+       try
+       {
+           blackListEmailDao.deleteById(BlackListEmail.builder().emailAddress(emailAddress).build());
+       }
+       catch (DBRecordNotFoundException ex) {
+           logger.info("Email Address does not exists : %s", emailAddress);
+       }
     }
 
 }

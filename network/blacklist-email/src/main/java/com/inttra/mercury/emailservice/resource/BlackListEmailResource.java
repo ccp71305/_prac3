@@ -1,0 +1,90 @@
+package com.inttra.mercury.emailservice.resource;
+
+import com.codahale.metrics.annotation.Timed;
+import com.google.inject.Inject;
+import com.inttra.mercury.emailservice.model.BlackListEmail;
+import com.inttra.mercury.emailservice.model.BlackListEmailLite;
+import com.inttra.mercury.emailservice.service.BlackListEmailService;
+import java.util.List;
+import java.util.Optional;
+import javax.annotation.security.RolesAllowed;
+import javax.inject.Singleton;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.PUT;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.MediaType;
+import lombok.extern.java.Log;
+import org.hibernate.validator.constraints.NotEmpty;
+
+@Singleton
+@Path("/blacklistemail")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+@Log
+public class BlackListEmailResource {
+
+    private BlackListEmailService blackListEmailService;
+
+    @Inject
+    public BlackListEmailResource(BlackListEmailService blackListEmailService) {
+        this.blackListEmailService = blackListEmailService;
+    }
+
+    @PUT
+    @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
+    @Path("/add")
+    public BlackListEmail addToBlackListEmail(@Valid BlackListEmail blackListEmail) {
+        return blackListEmailService.AddOrUpdateToBlackListEmails(blackListEmail);
+    }
+
+    @PUT
+    @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
+    @Path("/update")
+    public BlackListEmail updateToBlackListEmail(@Valid BlackListEmail blackListEmail) {
+        return blackListEmailService.AddOrUpdateToBlackListEmails(blackListEmail);
+    }
+
+    @PUT
+    @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
+    @Path("/delete")
+    public void deleteFromBlackList(@Valid @NotNull @NotEmpty String emailAddress) {
+        blackListEmailService.deleteFromBlackListEmails(emailAddress);
+    }
+
+    @GET
+    @Timed
+    @Path("/lite")
+    public Optional<BlackListEmailLite> getBlackListEmail(@QueryParam("emailAddress") @NotNull @NotEmpty String emailAddress) {
+        return blackListEmailService.getBlackListEmail(emailAddress);
+    }
+
+    @GET
+    @Timed
+    @Path("/lite")
+    public List<BlackListEmailLite> getFilteredBlackListEmails(@QueryParam("emailAddresses") @NotNull @NotEmpty List<String> emailAddressList) {
+        return blackListEmailService.getFilteredBlackListEmails(emailAddressList);
+    }
+
+    @GET
+    @Timed
+    @Path("/lite/all")
+    public List<BlackListEmailLite> getAllBlackListEmails() {
+        return blackListEmailService.getAllBlackListEmails();
+    }
+
+    @GET
+    @Timed
+    @Path("/details")
+    public Optional<BlackListEmailLite> getBlackListEmailDetails(@QueryParam("emailAddress") @NotNull @NotEmpty String emailAddress) {
+        return blackListEmailService.getBlackListEmail(emailAddress);
+    }
+
+}

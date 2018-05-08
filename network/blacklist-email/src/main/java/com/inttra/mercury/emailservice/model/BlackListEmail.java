@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDBTable(tableName = "blacklisted_email")
-public class BlacklistedEmail implements DynamoHashKey<String> {
+public class BlackListEmail implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     private String emailAddress;
