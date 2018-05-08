@@ -7,16 +7,19 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.constraints.Size;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @DynamoDBDocument
 @Builder
+@Slf4j
 public class Date {
     public static final String ERROR_999990 = "999990";
 
@@ -40,7 +43,12 @@ public class Date {
 
     @JsonIgnore
     public String getFormattedDate() {
-        return this.toLocalDateTime().format(DateTimeFormatter.ofPattern("YYYY-MM-DD"));
+        try {
+            return this.toLocalDateTime().format(DateTimeFormatter.ofPattern("YYYY-MM-DD"));
+        } catch (DateTimeParseException e) {
+            log.error("Not able to parse date time", e);
+            return null;
+        }
     }
     
 }
