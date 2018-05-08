@@ -49,7 +49,7 @@ public class Date {
         try {
             LocalDateTime localDateTime = toLocalDateTime();
             if (localDateTime != null) {
-                return localDateTime.format(DateTimeFormatter.ofPattern("YYYY-MM-DD"));
+                return localDateTime.format(DateTimeFormatter.ofPattern("uuuu-MM-dd"));
             }
         } catch (DateTimeParseException e) {
             log.error("Not able to parse date time", e);
