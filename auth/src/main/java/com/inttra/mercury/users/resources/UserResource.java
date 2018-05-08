@@ -9,11 +9,16 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
+import com.inttra.mercury.legalagreement.model.LegalAgreement;
+import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
+import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
@@ -57,11 +62,14 @@ public class UserResource {
     private final String resetPasswordLinkExpiryDays;
     private final String userMgmtCommEmailAddress;
     private final int resetTokenTTLSeconds;
+    private final LegalAgreementDao legalAgreementDao;
+    private final PTUIUserService ptuiUserService;
 
     @Inject
     public UserResource(ApplicationConfiguration applicationConfiguration,
                         UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService,
-                        EntitlementsService entitlementsService, TokenService tokenService, EmailSender emailSender) {
+                        EntitlementsService entitlementsService, TokenService tokenService, EmailSender emailSender,
+                        LegalAgreementDao legalAgreementDao, PTUIUserService ptuiUserService) {
         this.persistenceLayer = persistenceLayer;
         this.emailValidator = emailValidator;
         this.oktaUserService = oktaUserService;
@@ -72,6 +80,8 @@ public class UserResource {
         this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
         this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
+        this.legalAgreementDao = legalAgreementDao;
+        this.ptuiUserService = ptuiUserService;
     }
 
     @GET
@@ -96,6 +106,53 @@ public class UserResource {
         }
 
         return user;
+    }
+
+    @POST
+    @Timed
+    @Path("/{userId}/legalagreement")
+    public void addUserLegalAgreement(@PathParam("userId") int userId, UserLegalAgreement userLegalAgreement) {
+        if (userId != userLegalAgreement.getUserId()) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        validateUserByUserId(userId);
+
+        try {
+            persistenceLayer.addUserLegalAgreement(userLegalAgreement);
+        } catch (PersistenceException pe) {
+            throw new WebApplicationException(pe.getMessage(), Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @GET
+    @Timed
+    @Path("/{userId}/legalagreement")
+    public UserLegalAgreement getLatestUserLegalAgreement(@PathParam("userId") int userId) {
+        return persistenceLayer.getLatestUserLegalAgreement(userId);
+    }
+
+    @GET
+    @Timed
+    @Path("/{userId}/legalagreement/checkLatest")
+    public UserLegalAgreement validateLatestUserLegalAgreement(@PathParam("userId") int userId) {
+        validateUserByUserId(userId);
+
+        UserLegalAgreement userLegalAgreement = persistenceLayer.getLatestUserLegalAgreement(userId);
+        LegalAgreement latestLegalAgreement = legalAgreementDao.getLatestLegalAgreement();
+
+        if (latestLegalAgreement.getId() == userLegalAgreement.getLegalAgreementId()) {
+            return userLegalAgreement;
+        } else {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+    }
+
+    @GET
+    @Timed
+    @Path("/{userId}/legalagreement/all")
+    public List<UserLegalAgreement> getAllUserLegalAgreements(@PathParam("userId") int userId) {
+        return persistenceLayer.getAllUserLegalAgreements(userId);
     }
 
     @POST
@@ -301,6 +358,16 @@ public class UserResource {
             return newUser;
         } catch (PersistenceException pe) {
             throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+
+    private void validateUserByUserId(int userId) {
+        User user = persistenceLayer.getUserById(userId);
+        PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
+
+        if (user == null && ptuiUserDetails == null) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
     }
 

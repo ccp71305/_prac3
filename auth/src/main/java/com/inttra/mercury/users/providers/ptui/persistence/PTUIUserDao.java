@@ -10,6 +10,10 @@ public class PTUIUserDao {
     private PTUIUserMapper mapper;
 
     public PTUIUserDetails getUserDetailsForLoginName(String loginName) {
-        return mapper.getUserDetails(loginName);
+        return mapper.getUserDetailsByLogin(loginName);
+    }
+
+    public PTUIUserDetails getUserDetailsForUserId(int userId) {
+        return mapper.getUserDetailsById(userId);
     }
 }

@@ -21,6 +21,10 @@ public class PTUIUserService {
         return ptuiUserDao.getUserDetailsForLoginName(loginName);
     }
 
+    public PTUIUserDetails getUserDetailsByUserId(int userId) {
+        return ptuiUserDao.getUserDetailsForUserId(userId);
+    }
+
     public PTUIUserDetails validateUserLogin(String loginName, String password) {
         PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
         try {
