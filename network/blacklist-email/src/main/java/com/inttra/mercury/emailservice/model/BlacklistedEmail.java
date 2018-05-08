@@ -7,10 +7,14 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.Email;
 
 @Data
 @NoArgsConstructor
@@ -21,25 +25,27 @@ import lombok.NoArgsConstructor;
 public class BlacklistedEmail implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
-    private String messageId;
+    private String emailAddress;
 
     @DynamoDBAttribute
-    private String toEmail;
+    private List<EmailDetails> emailDetailsList = new ArrayList<>();
 
-    @DynamoDBTypeConvertedEnum
     @DynamoDBAttribute
-    private EmailBounceType emailBounceType;
+    private LocalDateTime created;
+
+    @DynamoDBAttribute
+    private boolean enabled;
 
     @JsonIgnore
     @DynamoDBHashKey(attributeName = "hashKey")
     @Override
     public String getHashKey() {
-        return this.toEmail;
+        return this.emailAddress;
     }
 
     @Override
     public void setHashKey(String hashKey) {
-        this.toEmail = hashKey;
+        this.emailAddress = hashKey;
     }
 
 }
