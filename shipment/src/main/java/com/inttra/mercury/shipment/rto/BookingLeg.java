@@ -14,8 +14,8 @@ public class BookingLeg implements Serializable {
     @JsonProperty("transportName")
     private String transportName;
 
-    @JsonProperty("lloydsNumber")
-    private String lloydsNumber;
+    @JsonProperty("imoNumber")
+    private String imoNumber;
 
     @JsonProperty("conveyanceNumber")
     private String conveyanceNumber;
@@ -54,12 +54,12 @@ public class BookingLeg implements Serializable {
         this.transportName = transportName;
     }
 
-    public String getLloydsNumber() {
-        return lloydsNumber;
+    public String getImoNumber() {
+        return imoNumber;
     }
 
-    public void setLloydsNumber(String lloydsNumber) {
-        this.lloydsNumber = lloydsNumber;
+    public void setImoNumber(String imoNumber) {
+        this.imoNumber = imoNumber;
     }
 
     public String getConveyanceNumber() {

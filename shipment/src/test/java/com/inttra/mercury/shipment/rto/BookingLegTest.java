@@ -61,21 +61,21 @@ public class BookingLegTest {
      * Test of getLloydsNumber method, of class BookingLeg.
      */
     @Test
-    public void testGetLloydsNumber() {
-        System.out.println("testGetLloydsNumber");
+    public void testGetImoNumber() {
+        System.out.println("testGetImoNumber");
         BookingLeg instance = new BookingLeg();
-        Assert.assertTrue(instance.getLloydsNumber() == null);
+        Assert.assertTrue(instance.getImoNumber() == null);
     }
 
     /**
      * Test of setLloydsNumber method, of class BookingLeg.
      */
     @Test
-    public void testSetLloydsNumber() {
-        System.out.println("testSetLloydsNumber");
+    public void testSetImoNumber() {
+        System.out.println("testSetImoNumber");
         BookingLeg instance = new BookingLeg();
-        instance.setLloydsNumber("lloydsNumber");
-        Assert.assertTrue(instance.getLloydsNumber().equals("lloydsNumber"));
+        instance.setImoNumber("imoNumber");
+        Assert.assertTrue(instance.getImoNumber().equals("imoNumber"));
     }
 
     /**
