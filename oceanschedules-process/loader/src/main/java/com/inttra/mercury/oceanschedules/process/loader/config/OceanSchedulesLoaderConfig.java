@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.loader.config;
 
-import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.Getter;
 import lombok.Setter;
 

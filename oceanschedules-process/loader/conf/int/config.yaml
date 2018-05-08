@@ -30,3 +30,4 @@ sparkConfig:
   kryoserializerBuffer: 512k
   executorInstance: 1
   executorCores: 5
+  outputPartitionCount: 10

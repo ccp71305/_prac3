@@ -2,21 +2,33 @@ package com.inttra.mercury.oceanschedules.process.loader.config;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.validator.constraints.NotEmpty;
+
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 @Setter
 @Getter
 public class ElasticSearchConfig {
-    @NotEmpty
+    @NotNull
+    @Size(min = 1)
     private String esNode;
-    @NotEmpty
+
+    @NotNull
+    @Size(min = 1)
     private String esPort;
-    @NotEmpty
+
+    @NotNull
+    @Size(min = 1)
     private String esResource;
-    @NotEmpty
+
+    @NotNull
+    @Size(min = 1)
     private String esIndexAlias;
-    @NotEmpty
+
+    @NotNull
+    @Size(min = 1)
     private String esIndexBaseName;
-    @NotEmpty
+
+    @NotNull
     private Boolean esRequiresAuthorization;
 }

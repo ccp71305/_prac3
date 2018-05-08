@@ -109,54 +109,6 @@ public class StagedPortPairProcessorTest {
         assertEquals(oceanSchedulesLoaderConfig, actualConfig);
     }
 
-    /**
-     * Test validateInput method - Null value
-     */
-    @Test
-    public void testNullArgumentForValidateInput() {
-        String className = "Class";
-        String fieldName = "Field";
-        String expectedValue = fieldName + " is a required element from " + className;
-        try {
-            Deencapsulation.invoke(stagedPortPairProcessor,
-                    "validateInput",
-                    className, fieldName, String.class);
-        } catch(IllegalArgumentException e) {
-            assertEquals(expectedValue, e.getMessage());
-        }
-    }
-
-    /**
-     * Test validateInput method - Empty string
-     */
-    @Test
-    public void testEmptyArgumentForValidateInput() {
-        String className = "Class";
-        String fieldName = "Field";
-        String value = "";
-        String expectedValue = fieldName + " is a required element from " + className;
-        try {
-            Deencapsulation.invoke(stagedPortPairProcessor,
-                    "validateInput",
-                    className, fieldName, value);
-        } catch(IllegalArgumentException e) {
-            assertEquals(expectedValue, e.getMessage());
-        }
-    }
-
-    /**
-     * Test validateInput method - non-empty string
-     */
-    @Test
-    public void testNonEmptyArgumentForValidateInput() {
-        String className = "Class";
-        String fieldName = "Field";
-        String value = "abc";
-        String result = Deencapsulation.invoke(stagedPortPairProcessor,
-                "validateInput",
-                className, fieldName, value);
-        assertEquals(result, value);
-    }
 
     /**
      * Test processS3CarrierStagingFolders method - Null folder list
@@ -757,7 +709,12 @@ public class StagedPortPairProcessorTest {
     public void testFailedStart() throws Exception {
         new MockUp<StagedPortPairProcessor>() {
             @Mock
-            private String validateInput(String className, String fieldName, String value) {
+            private void processS3CarrierStagingFolders(String sourceBucket,
+                                                        String stagingFolder,
+                                                        String scacCode,
+                                                        String destinationBucket,
+                                                        String destinationFolder,
+                                                        String processDate) throws Exception  {
                 throw new IllegalArgumentException(mockedExceptionMsg);
             }
         };
@@ -773,18 +730,15 @@ public class StagedPortPairProcessorTest {
      */
     @Test
     public void testValidStart() throws Exception {
-        new MockUp<StagedPortPairProcessor>() {
-            @Mock
-            private String validateInput(String className, String fieldName, String value) {
-                return "A";
-            }
 
+        new MockUp<StagedPortPairProcessor>() {
             @Mock
             private void processS3CarrierStagingFolders(String sourceBucket,
                                                         String stagingFolder,
+                                                        String scacCode,
                                                         String destinationBucket,
                                                         String destinationFolder,
-                                                        String processDate) throws Exception {
+                                                        String processDate) throws Exception  {
                 return;
             }
         };
