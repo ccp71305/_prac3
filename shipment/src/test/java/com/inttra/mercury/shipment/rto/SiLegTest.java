@@ -40,21 +40,21 @@ public class SiLegTest {
      * Test of getLloydsNumber method, of class SiLeg.
      */
     @Test
-    public void testGetLloydsNumber() {
-        System.out.println("testGetLloydsNumber");
+    public void testGetImoNumber() {
+        System.out.println("testGetImoNumber");
         SiLeg instance = new SiLeg();
-        Assert.assertTrue(instance.getLloydsNumber() == null);
+        Assert.assertTrue(instance.getImoNumber() == null);
     }
 
     /**
      * Test of setLloydsNumber method, of class SiLeg.
      */
     @Test
-    public void testSetLloydsNumber() {
-        System.out.println("testSetLloydsNumber");
+    public void testSetImoNumber() {
+        System.out.println("testSetImoNumber");
         SiLeg instance = new SiLeg();
-        instance.setLloydsNumber("lloydsNumber");
-        Assert.assertTrue(instance.getLloydsNumber().equals("lloydsNumber"));
+        instance.setImoNumber("imoNumber");
+        Assert.assertTrue(instance.getImoNumber().equals("imoNumber"));
     }
 
     /**

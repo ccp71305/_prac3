@@ -135,7 +135,7 @@ public class RestMapper {
         BookingLeg bookingLeg = new BookingLeg();
         bookingLeg.setSequenceNumber(mapStringToInteger(bookingLegModel.getSequenceNumber()));
         bookingLeg.setConveyanceNumber(bookingLegModel.getConveyanceReferenceNumber());
-        bookingLeg.setLloydsNumber(bookingLegModel.getLloydsNumber());
+        bookingLeg.setImoNumber(bookingLegModel.getLloydsNumber());
         bookingLeg.setMeans(bookingLegModel.getMeans());
         bookingLeg.setMode(bookingLegModel.getMode());
         bookingLeg.setTransportName(bookingLegModel.getTransportName());
@@ -151,7 +151,7 @@ public class RestMapper {
         }
         SiLeg siLeg = new SiLeg();
         siLeg.setConveyanceNumber(siLegModel.getConveyanceReferenceNumber());
-        siLeg.setLloydsNumber(siLegModel.getLloydsNumber());
+        siLeg.setImoNumber(siLegModel.getLloydsNumber());
         siLeg.setTransportName(siLegModel.getTransportName());
         siLeg.setDeparture(mapSiLocationDetail(siLegModel.getDeparture()));
         siLeg.setArrival(mapSiLocationDetail(siLegModel.getArrival()));

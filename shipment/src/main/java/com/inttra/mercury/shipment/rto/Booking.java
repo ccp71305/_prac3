@@ -129,7 +129,8 @@ public class Booking implements Serializable {
     @Override
     public String toString() {
         return "Booking{" + "ocbnNumber=" + ocbnNumber + ", creationDate=" + creationDate + ", versionDate=" + versionDate + ", currentStatus=" + currentStatus +
-                ", legs=" + legs + ", containers=" + containers + ", cargo=" + cargo + '}';
+                ", moveType=" + moveType + ", placeOfReceipt=" + placeOfReceipt + ", placeOfDelivery=" + placeOfDelivery + ", legs=" + legs + ", containers=" +
+                containers + ", cargo=" + cargo + '}';
     }
 
 }
