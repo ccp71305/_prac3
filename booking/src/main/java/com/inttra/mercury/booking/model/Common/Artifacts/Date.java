@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
