@@ -4,4 +4,6 @@ public interface CodedException {
 
 	public String getCode();
 	
+	public String getMessage();
+	
 }

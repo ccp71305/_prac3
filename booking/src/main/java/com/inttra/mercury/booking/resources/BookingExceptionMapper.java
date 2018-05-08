@@ -30,27 +30,25 @@ public abstract class BookingExceptionMapper<T extends Exception> implements Exc
 		private String code;
 		private String message;
 		private BookingExceptionResponse(T exception) {
-			if (exception.getMessage() != null) {
-				this.message = exception.getMessage();
-			}
-			else {
-				this.message = String.valueOf(exception);
-			}
-	    	if (exception instanceof CodedException) {
-	    		this.code = ((CodedException)exception).getCode();
-	    	}
-	    	else {
-	    		this.code = CODE_000200;
-	    	}
+			this(CODE_000200, exception.getMessage() != null ? exception.getMessage() : String.valueOf(exception));
 		}
+		private BookingExceptionResponse(CodedException exception) {
+			this(exception.getCode(), exception.getMessage());
+		}	
 	}
 	
     public Response genericToResponse(T exception, int status) {
     	List<BookingExceptionResponse> single = CollectionSupport.list(new BookingExceptionResponse(exception));
         return Response.status(status).type(MediaType.APPLICATION_JSON_TYPE).entity(single).build();
     }
-    
-    public Response validationErrorsToResponse(List<ValidationError> validationErrors, int status) {
+
+    public Response genericToResponse(CodedException exception, int status) {
+    	List<BookingExceptionResponse> single = CollectionSupport.list(new BookingExceptionResponse(exception));
+        return Response.status(status).type(MediaType.APPLICATION_JSON_TYPE).entity(single).build();
+    }
+
+    @SuppressWarnings("rawtypes")
+	public Response validationErrorsToResponse(List<ValidationError> validationErrors, int status) {
     	List<BookingExceptionResponse> multi = validationErrors.stream()
     			.map(x -> new BookingExceptionResponse(x.getCode(), x.getMessage()))
     			.collect(Collectors.toList());
