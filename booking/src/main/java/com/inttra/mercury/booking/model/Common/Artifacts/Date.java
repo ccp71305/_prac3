@@ -1,17 +1,16 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
-import java.time.LocalDateTime;
-
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
-
-import java.time.format.DateTimeFormatter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.Size;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 @Data
 @NoArgsConstructor
@@ -39,6 +38,7 @@ public class Date {
         return this.toLocalDateTime().format(DateTimeFormatter.ofPattern(newDateFormat));
     }
 
+    @JsonIgnore
     public String getFormattedDate() {
         return this.toLocalDateTime().format(DateTimeFormatter.ofPattern("YYYY-MM-DD"));
     }
