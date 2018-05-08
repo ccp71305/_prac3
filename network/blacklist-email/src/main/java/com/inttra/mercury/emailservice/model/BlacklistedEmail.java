@@ -3,7 +3,6 @@ package com.inttra.mercury.emailservice.model;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
@@ -14,7 +13,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.Email;
 
 @Data
 @NoArgsConstructor
@@ -48,4 +46,13 @@ public class BlacklistedEmail implements DynamoHashKey<String> {
         this.emailAddress = hashKey;
     }
 
+
+    public void addToEmailDetailList(List<EmailDetails> emailDetails) {
+        if(this.emailDetailsList == null) {
+            emailDetailsList = new ArrayList<>();
+        }
+        if (emailDetails != null) {
+            this.emailDetailsList.addAll(emailDetails);
+        }
+  }
 }
