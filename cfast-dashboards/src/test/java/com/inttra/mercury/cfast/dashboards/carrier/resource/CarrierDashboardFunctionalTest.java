@@ -64,8 +64,7 @@ public class CarrierDashboardFunctionalTest extends TestFixture {
         final Supply supply2 = createSupply(200, CARRIER_ID, SERVICE_ID, TRADE_LANE, contract2.getUniqueId());
         final Allocation allocation1 = createAllocation(supply1, 40, 30);
         final Allocation allocation2 = createAllocation(supply2, 20, 35);
-        mapper.batchSave(contract1, contract2, supply1, supply2, allocation1, allocation2);
-        processEvents(6);
+        processData(contract1, contract2, supply1, supply2, allocation1, allocation2);
 
         //when
         HttpResponse response = executeRequest(() -> resource.target("/carriers")
@@ -96,8 +95,7 @@ public class CarrierDashboardFunctionalTest extends TestFixture {
         final Supply supply2 = createSupply(200, CARRIER_ID, SERVICE_ID, TRADE_LANE, contract2.getUniqueId());
         final Allocation allocation1 = createAllocation(supply1, 40, 30);
         final Allocation allocation2 = createAllocation(supply2, 20, 35);
-        mapper.batchSave(contract1, contract2, supply1, supply2, allocation1, allocation2);
-        processEvents(6);
+        processData(contract1, contract2, supply1, supply2, allocation1, allocation2);
 
         //when
 
@@ -125,8 +123,7 @@ public class CarrierDashboardFunctionalTest extends TestFixture {
         final Contract contract = createContract(100);
         final Supply supply1 = createSupply(100, CARRIER_ID, SERVICE_ID, TRADE_LANE, contract.getUniqueId());
         final Supply supply2 = createSupply(200, CARRIER_ID, SERVICE_ID, TRADE_LANE, contract.getUniqueId());
-        mapper.batchSave(contract, supply1, supply2);
-        processEvents(3);
+        processData(contract, supply1, supply2);
 
         //when
         HttpResponse response = executeRequest(() -> resource.target("/carriers")
@@ -153,8 +150,7 @@ public class CarrierDashboardFunctionalTest extends TestFixture {
         final Supply supply = createSupply(100, CARRIER_ID, SERVICE_ID, TRADE_LANE, CONTRACT_ID);
         final Allocation allocation1 = createAllocation(supply, 40, 30);
         final Allocation allocation2 = createAllocation(supply, 20, 35);
-        mapper.batchSave(supply, allocation1, allocation2);
-        processEvents(3);
+        processData(supply, allocation1, allocation2);
 
         //when
         HttpResponse response = executeRequest(() -> resource.target("/carriers")

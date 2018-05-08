@@ -37,7 +37,7 @@ public class CarrierSummaryService {
 
     public List<CarrierSummary> getCarrierSummaries(CarrierSummaryArguments arguments) {
         List<LightContract> contracts = contractStore.query(
-                new ContractPredicate(arguments.getContractStatus(), arguments.getDate(), arguments.getGlobalParticipantId()));
+                new ContractPredicate(arguments.getContractStatus(), arguments.getDate(), arguments.getGlobalParticipantId(), arguments.getCarrierId()));
 
         Map<Integer, List<LightContract>> carrierIdToContracts = contracts.stream()
                 .collect(Collectors.groupingBy(LightContract::getCarrierParticipantId));

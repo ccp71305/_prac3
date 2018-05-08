@@ -56,8 +56,8 @@ public class CarrierSummaryServiceTest {
     @Test
     public void shouldCreateOneCarrierSummary() {
         //given
-        final LightContract lightContract1 = createLightContract(CONTRACT_ID_1, 100, 120);
-        final LightContract lightContract2 = createLightContract(CONTRACT_ID_2, 200, 230);
+        final LightContract lightContract1 = createLightContract(CONTRACT_ID_1, CARRIER_ID, 100, 120);
+        final LightContract lightContract2 = createLightContract(CONTRACT_ID_2, CARRIER_ID,200, 230);
         final SupplyAggregate supplyAggregate1 = createSupplyAggregate(CONTRACT_ID_1, TRADELANE_1, SERVICE_ID,30, 30, 40);
         final SupplyAggregate supplyAggregate2 = createSupplyAggregate(CONTRACT_ID_1, TRADELANE_2, SERVICE_ID, 70, 70, 80);
         Stream.of(lightContract1, lightContract2).forEach(contractStore::putItem);
@@ -80,10 +80,11 @@ public class CarrierSummaryServiceTest {
     @Test
     public void shouldFilterByService() {
         //given
-        final LightContract lightContract = createLightContract(CONTRACT_ID_1, 100, 120);
+        final LightContract contract1 = createLightContract(CONTRACT_ID_1, CARRIER_ID, 100, 120);
+        final LightContract contract2 = createLightContract(CONTRACT_ID_2, CARRIER_ID + 2, 100, 120);
         final SupplyAggregate supplyAggregate1 = createSupplyAggregate(CONTRACT_ID_1, TRADELANE_1, SERVICE_ID, 30, 30, 40);
         final SupplyAggregate supplyAggregate2 = createSupplyAggregate(CONTRACT_ID_1, TRADELANE_2, SERVICE_ID + 1, 70, 70, 80);
-        Stream.of(lightContract).forEach(contractStore::putItem);
+        Stream.of(contract1, contract2).forEach(contractStore::putItem);
         Stream.of(supplyAggregate1, supplyAggregate2).forEach(supplyAggregateStore::putItem);
 
         //when
@@ -92,6 +93,7 @@ public class CarrierSummaryServiceTest {
                         .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                         .date(NOW)
                         .contractStatus(ContractStatus.ACTIVE)
+                        .carrierId(CARRIER_ID)
                         .serviceId(SERVICE_ID)
                         .build());
 
@@ -114,9 +116,9 @@ public class CarrierSummaryServiceTest {
                 .build();
     }
 
-    private LightContract createLightContract(String contractId, double totalBooked, int totalMqc) {
+    private LightContract createLightContract(String contractId, int carriedId, double totalBooked, int totalMqc) {
         return LightContract.builder()
-                .carrierParticipantId(CARRIER_ID)
+                .carrierParticipantId(carriedId)
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .contractNumber(contractId + "Number")
                 .uniqueId(contractId)

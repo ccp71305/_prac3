@@ -119,10 +119,13 @@ public abstract class TestFixture {
         });
     }
 
-    protected void processEvents(int amountOfEvents) {
+    protected void processData(Object... objects) {
+        mapper.batchSave(objects);
+
+        int currentAmountOfEventsProcessed = reactor.getProcessedEventsCount();
         streamingStarter.start();
         await()
-                .timeout(5, TimeUnit.SECONDS)
-                .until(() -> reactor.getProcessedEventsCount() >= amountOfEvents);
+                .timeout(20, TimeUnit.SECONDS)
+                .until(() -> reactor.getProcessedEventsCount() - currentAmountOfEventsProcessed >= objects.length);
     }
 }
