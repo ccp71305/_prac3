@@ -346,6 +346,32 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
     }
+    
+    @Test(groups = { "integration" })
+    public void testRequestAcknowledgeMin() throws Exception {
+
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+
+        BookingRequestContract request = TestSupport.getJsonResource("request_min.json", BookingRequestContract.class);
+
+        BookingService bookingService = newBookingService();
+
+        BookingResult res0 = bookingService.request(booker, request, Channel.WEB);
+        
+        verifyRequested(bookingService, booker, request, res0);
+
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+
+        ConfirmPendingMessage acknowledge =
+            TestSupport.getJsonResource("pending_min.json", ConfirmPendingMessage.class);
+
+        acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+
+        BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB);
+
+        verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
+    }
+
 
     @Test(groups = { "integration"}, enabled = false) // XXX FIXME when this is implemented again
     public void testRequestAcknowledgeWithCarrierReferenceNumber() throws Exception {
