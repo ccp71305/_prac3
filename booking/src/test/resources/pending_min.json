@@ -1,0 +1,131 @@
+{
+    "bookingState": "PENDING",
+    "senderID": "CBKS002",
+    "payloadID": null,
+    "messageDate": {
+        "dateValue": "1804181406",
+        "dateFormat": "YYMMDDHHMM"
+    },
+    "creationDate": {
+        "dateValue": "201804101455",
+        "dateFormat": "CCYYMMDDHHMM"
+    },
+    "vgmDueDate": null,
+    "bookingResponseType": "Pending",
+    "carrierReferenceNumber": null,
+    "siDueDate": {
+        "dateValue": "20180430",
+        "dateFormat": "CCYYMMDD"
+    },
+    "transactionContact": {
+        "name": "CODACK, PETER",
+        "contactType": "ConfirmedWith",
+        "phones": [
+            "0151 331 2316"
+        ],
+        "faxes": [
+            "01234 534"
+        ],
+        "emails": [
+            "a1@beta.COM"
+        ]
+    },
+    "cargoHazardousIndicator": false,
+    "cargoControlledEnvironmentIndicator": false,
+    "cargoEnvironmentalPollutantIndicator": false,
+    "cargoOutofGaugeIndicator": false,
+    "moveType": null,
+    "pendingReason": null,
+    "pendingDescription": null,
+    "complianceDetails": null,
+    "generalComments": [],
+    "carrierCommoditySummary": [],
+    "carrierHazardousSummary": [],
+    "vesselRateOfExchange": [],
+    "carrierTermsAndConditions": [],
+    "carrierReasonForChange": [],
+    "transactionLocations": [],
+    "acknowledgedCharges": [],
+    "references": [],
+    "parties": [
+        {
+            "partyRole": "Booker",
+            "partyINTTRACompanyId": "999999",
+            "partyAlias": null,
+            "partyName": null,
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": {
+                "unstructuredAddress01": "QATest-Booking-Shipper",
+                "unstructuredAddress02": null,
+                "unstructuredAddress03": null,
+                "unstructuredAddress04": null,
+                "street01": "1 Upper Pond Rd",
+                "street02": null,
+                "city": "Parsippany",
+                "state": null,
+                "postalCode": null,
+                "country": {
+                    "countryCodeType": null,
+                    "countryCodeValue": null,
+                    "countryName": "USA"
+                }
+            },
+            "contacts": [
+                {
+                    "name": "Test user",
+                    "contactType": "InformationContact",
+                    "phones": [
+			"(973) 973 9730"
+                    ],
+                    "faxes": [],
+                    "emails": [
+			"suma.huchanna@inttra.com"
+                    ]
+                }
+            ],
+            "requestedDocuments": [],
+            "charges": [],
+            "partyResolvedAlias": null
+        },
+        {
+            "partyRole": "Carrier",
+            "partyINTTRACompanyId": "888999",
+            "partyAlias": null,
+            "partyName": null,
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": {
+                "unstructuredAddress01": "BT carrier1",
+                "unstructuredAddress02": null,
+                "unstructuredAddress03": null,
+                "unstructuredAddress04": null,
+                "street01": null,
+                "street02": null,
+                "city": null,
+                "state": null,
+                "postalCode": null,
+                "country": null
+            },
+            "contacts": [
+                {
+                    "name": "Test user",
+                    "contactType": "InformationContact",
+                    "phones": [
+			"(973) 973 9730"
+                    ],
+                    "faxes": [],
+                    "emails": [
+			"suma.huchanna@inttra.com"
+                    ]
+                }
+            ],
+            "requestedDocuments": [],
+            "charges": [],
+            "partyResolvedAlias": null
+        }
+    ],
+    "transportLegs": [],
+    "cargoLines": [],
+    "equipments": []
+}
