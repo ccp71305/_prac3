@@ -45,12 +45,16 @@ public class Date {
     @JsonIgnore
     @DynamoDBIgnore
     public String getFormattedDate() {
+        // TODO : Validator should happens before this. Format exception handle can be removed after.
         try {
-            return this.toLocalDateTime().format(DateTimeFormatter.ofPattern("YYYY-MM-DD"));
+            LocalDateTime localDateTime = toLocalDateTime();
+            if (localDateTime != null) {
+                return localDateTime.format(DateTimeFormatter.ofPattern("YYYY-MM-DD"));
+            }
         } catch (DateTimeParseException e) {
             log.error("Not able to parse date time", e);
-            return null;
         }
+        return null;
     }
     
 }
