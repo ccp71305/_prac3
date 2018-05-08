@@ -1,25 +1,41 @@
 package com.inttra.mercury.oceanschedules.process.loader.config;
 
-import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.validator.constraints.NotEmpty;
+
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 @Setter
 @Getter
 public class S3Config {
 
-    @NotEmpty
+    @NotNull
+    @Size(min = 1)
     private String s3WorkspaceBucket;
-    @NotEmpty
+
+    @NotNull
+    @Size(min = 1)
     private String s3StagingPath;
-    @NotEmpty
+
+    @NotNull
+    @Size(min = 1)
     private String s3CurrentPath;
-    @NotEmpty
+
+    @NotNull
+    @Size(min = 1)
+    private String s3LoaderPath;
+
+    @NotNull
+    @Size(min = 1)
     private String s3DeltaPath;
-    @NotEmpty
+
+    @NotNull
+    @Size(min = 1)
     private String s3ConfigBucket;
-    @NotEmpty
+
+    @NotNull
+    @Size(min = 1)
     private String s3ServiceTranshipment;
 
 }

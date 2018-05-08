@@ -15,6 +15,7 @@ s3Config:
   s3WorkspaceBucket: inttra-int-workspace
   s3StagingPath: os/staging/
   s3CurrentPath: os/current/
+  s3LoaderPath: os/loader/
   s3DeltaPath: os/delta/
   s3ConfigBucket: inttra-config
   s3ServiceTranshipment: dev/oceanschedules-loader/service_transhipment.txt
@@ -30,3 +31,4 @@ sparkConfig:
   kryoserializerBuffer: 512k
   executorInstance: 1
   executorCores: 5
+  outputPartitionCount: 10

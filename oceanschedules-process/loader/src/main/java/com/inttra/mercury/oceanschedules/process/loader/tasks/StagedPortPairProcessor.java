@@ -167,34 +167,20 @@ public class StagedPortPairProcessor {
      */
     public void process(String scacCode) throws Exception {
         try {
-            LocalDateTime now = LocalDateTime.now();
+            if (Strings.isNullOrEmpty(scacCode)) {
+                throw new IllegalArgumentException("SCAC cannot be null or empty");
+            }
             log.info("OS Stage File Processor - Started");
-            final String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(now);
-            final String s3WorkspaceBucket = validateInput(
-                    "OceanSchedulesLoaderConfig",
-                    "S3WorkspaceBucket",
-                    oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket());
-            final String stagingFolder = validateInput(
-                    "OceanSchedulesLoaderConfig",
-                    "S3StagingPath",
-                    oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath());
-            final String currentFolder = validateInput(
-                    "OceanSchedulesLoaderConfig",
-                    "S3CurrentPath",
-                    oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath());
+            final String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(LocalDateTime.now());
+            final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
+            final String stagingFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath();
+            final String currentFolder = oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath();
             processS3CarrierStagingFolders(s3WorkspaceBucket, stagingFolder, scacCode, s3WorkspaceBucket, currentFolder, processDate);
             log.info("OS Stage File Processor - Completed Successfully");
         } catch (Exception e) {
             log.warn("OS Stage File Processor - Failed");
             throw e;
         }
-    }
-
-    private String validateInput(String className, String fieldName, String value) {
-        if (Strings.isNullOrEmpty(value)) {
-            throw new IllegalArgumentException(fieldName + " is a required element from " + className);
-        }
-        return value;
     }
 
     private void processS3CarrierStagingFolders(String sourceBucket,

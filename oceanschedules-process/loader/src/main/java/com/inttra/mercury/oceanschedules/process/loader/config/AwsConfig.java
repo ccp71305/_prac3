@@ -1,24 +1,22 @@
 package com.inttra.mercury.oceanschedules.process.loader.config;
 
-import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.Getter;
 import lombok.Setter;
 
-import javax.validation.Valid;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 @Setter
 @Getter
 public class AwsConfig {
-    @Valid
     @NotNull
+    @Size(min=1)
     private String inQueueUrl;
 
-    @Valid
-    @NotNull
+    @Min(0)
     private int waitTimeSeconds;
 
-    @Valid
-    @NotNull
+    @Min(1)
     private int maxNumberOfMessages;
 }
