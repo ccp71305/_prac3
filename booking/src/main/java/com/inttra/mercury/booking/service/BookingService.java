@@ -14,6 +14,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.Booking;
@@ -194,10 +195,12 @@ public class BookingService {
     public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
-        if (context.hasValidationError()) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
-        }
         EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in confirm.", context.getValidationErrors(),
+                    contract, attributes);
+        }
 
         Booking booking = context.getBooking();
         if (booking != null) {
@@ -213,10 +216,12 @@ public class BookingService {
     public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
-        if (context.hasValidationError()) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
-        }
         EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in pending.", context.getValidationErrors(),
+                    contract, attributes);
+        }
 
         Booking booking = context.getBooking();
         if (booking != null) {
@@ -232,10 +237,12 @@ public class BookingService {
     public BookingResult decline(InttraPrincipal actor, DeclineMessage contract, Channel channel) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
-        if (context.hasValidationError()) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
-        }
         EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in decline.", context.getValidationErrors(),
+                    contract, attributes);
+        }
 
         Booking booking = context.getBooking();
         if (booking != null) {
@@ -257,10 +264,12 @@ public class BookingService {
     public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel) {
         ValidationContext context = validationService.validate(actor, contract, channel);
 
-        if (context.hasValidationError()) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
-        }
         EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in amend.", context.getValidationErrors(),
+                    contract, attributes);
+        }
 
         Booking booking = context.getBooking();
         Optional<BookingState> to =
@@ -277,10 +286,12 @@ public class BookingService {
     public BookingResult cancel(InttraPrincipal actor, CancelMessage contract, Channel channel) {
         ValidationContext context = validationService.validate(actor, contract, channel);
 
-        if (context.hasValidationError()) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
-        }
         EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in cancel.", context.getValidationErrors(),
+                    contract, attributes);
+        }
 
         Booking booking = context.getBooking();
         BookingState state = booking.calcState();
@@ -310,11 +321,12 @@ public class BookingService {
     public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
-        if (context.hasValidationError()) {
-            return new BookingResult(context.getValidationErrors(), BookingDisposition.REJECTED);
-        }
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in replace.", context.getValidationErrors(),
+                    contract, attributes);
+        }
         Booking booking = context.getBooking();
         if (booking != null) {
             Optional<BookingState> to =
@@ -348,8 +360,8 @@ public class BookingService {
             outboundService.processOutbound(contract, enrichedAttributes);
         }
         catch (Exception ex){
-            //TODO Geenrate Internal Error with Outbound Failure.
             log.error(ex.getMessage());
+            outboundService.processInternalError(contract, enrichedAttributes, new InternalException("Error in Outbound Service", ex), null);
         }
     }
 

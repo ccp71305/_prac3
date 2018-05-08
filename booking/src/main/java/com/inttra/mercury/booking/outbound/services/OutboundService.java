@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.service.BookingValidationException;
@@ -14,5 +15,8 @@ public interface OutboundService<T extends Contract> {
 
 	public void processValidationErrors(T inputContract, EnrichedAttributes enrichedAttributes,
 										List<ValidationError> errors, MetaData metaData);
+
+	public void processInternalError(T inputContract, EnrichedAttributes enrichedAttributes,
+									 InternalException exception, MetaData metaData);
 
 }
