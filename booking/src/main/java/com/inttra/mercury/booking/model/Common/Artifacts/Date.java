@@ -33,7 +33,7 @@ public class Date {
     }
     
     public LocalDateTime toLocalDateTime() {
-    	return dateFormat.toLocalDateTime(dateValue);
+    	return dateFormat != null && dateValue != null ? dateFormat.toLocalDateTime(dateValue) : null;
     }
 
     public String formatDate(String newDateFormat) {
