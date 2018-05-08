@@ -24,6 +24,10 @@ public class S3Config {
 
     @NotNull
     @Size(min = 1)
+    private String s3LoaderPath;
+
+    @NotNull
+    @Size(min = 1)
     private String s3DeltaPath;
 
     @NotNull
