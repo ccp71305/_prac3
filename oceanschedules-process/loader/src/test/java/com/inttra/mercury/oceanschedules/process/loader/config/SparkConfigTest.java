@@ -105,4 +105,44 @@ public class SparkConfigTest {
         String expectedValue = "kryoserializerBuffer";
         assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
     }
+
+    @Test
+    public void testSetExecutorInstance() {
+        String fieldName = "executorInstance";
+        String expectedValue = "5";
+        assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
+    }
+    @Test
+    public void testGetExecutorInstance() {
+        String fieldName = "executorInstance";
+        String expectedValue = "5";
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
+    @Test
+    public void testSetExecutorCores() {
+        String fieldName = "executorCores";
+        String expectedValue = "5";
+        assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
+    }
+    @Test
+    public void testGetExecutorCores() {
+        String fieldName = "executorCores";
+        String expectedValue = "5";
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
+    @Test
+    public void testSetOutputPartitionCount() {
+        String fieldName = "outputPartitionCount";
+        Integer expectedValue = 5;
+        assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
+    }
+    @Test
+    public void testGetOutputPartitionCount() {
+        String fieldName = "outputPartitionCount";
+        Integer expectedValue = 5;
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
 }
