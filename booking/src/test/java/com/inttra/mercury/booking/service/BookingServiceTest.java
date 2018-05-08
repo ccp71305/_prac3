@@ -146,7 +146,7 @@ public class BookingServiceTest {
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
 
         outboundService = Mockito.mock(OutboundService.class);
-        idGenerator = new IdGenerator();
+        idGenerator = new IdGenerator(null);
         bookingService = new BookingService(
                 bookingDetailDao,
                 bookingLocator,

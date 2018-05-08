@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.util;
 import org.apache.commons.lang3.StringUtils;
 
+import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.time.Instant;
 import java.util.Random;
@@ -27,8 +28,14 @@ public class IdGenerator {
     private final int COUNTER_UPPERBOUND = 1024;
     private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private AtomicLong counter = new AtomicLong(0);
-    private UniqueIdDao uniqueIdDao;
+    private TaskIdCheck taskIdCheck;
     private Long instanceId;
+
+    @Inject
+    public IdGenerator(TaskIdCheck taskIdCheck) {
+        this.taskIdCheck = taskIdCheck;
+        taskIdCheck.getTaskId();
+    }
 
     public String getUniqueId() {
         long currentTimestamp = Instant.now().toEpochMilli();
@@ -51,10 +58,7 @@ public class IdGenerator {
         // To do - store unique number per task id, for now random
         Random random = new Random();
         Integer id = random.nextInt(255) + 1;
-        while (!uniqueIdDao.findById(id.toString()).isEmpty()) {
-            id = random.nextInt(255) + 1;
-        }
-        // To-do Insert id into dynamo db
+                // To-do Insert id into dynamo db
         instanceId = Long.valueOf(id);
     }
 }
