@@ -141,7 +141,7 @@ public class UserResource {
         UserLegalAgreement userLegalAgreement = persistenceLayer.getLatestUserLegalAgreement(userId);
         LegalAgreement latestLegalAgreement = legalAgreementDao.getLatestLegalAgreement();
 
-        if (latestLegalAgreement.getLegalAgreementId() == userLegalAgreement.getLegalAgreementId()) {
+        if (latestLegalAgreement.getId() == userLegalAgreement.getLegalAgreementId()) {
             return userLegalAgreement;
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);

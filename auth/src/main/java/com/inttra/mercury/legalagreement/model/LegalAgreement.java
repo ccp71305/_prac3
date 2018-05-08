@@ -17,7 +17,7 @@ import java.util.Date;
 @AllArgsConstructor
 public class LegalAgreement {
 
-    private int legalAgreementId;
+    private int id;
 
     private String version;
 

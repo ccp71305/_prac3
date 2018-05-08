@@ -25,8 +25,8 @@ public class LegalAgreementResource {
     }
 
     @GET
-    @Path("/{legalAgreementId}")
-    public LegalAgreement getLegalAgreement(@PathParam("legalAgreementId") int legalAgreementId) {
+    @Path("/{id}")
+    public LegalAgreement getLegalAgreement(@PathParam("id") int legalAgreementId) {
         return legalAgreementDao.getLegalAgreementById(legalAgreementId);
     }
 
@@ -47,8 +47,8 @@ public class LegalAgreementResource {
     }
 
     @DELETE
-    @Path("/{legalAgreementId}")
-    public void deleteLegalAgreement(@PathParam("legalAgreementId") int legalAgreementId) {
+    @Path("/{id}")
+    public void deleteLegalAgreement(@PathParam("id") int legalAgreementId) {
         legalAgreementDao.deleteLegalAgreement(legalAgreementId);
     }
 

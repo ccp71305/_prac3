@@ -11,20 +11,20 @@
 DROP TABLE IF EXISTS `LegalAgreement`;
 
 CREATE TABLE `LegalAgreement` (
-  `legalAgreementId` int(40) NOT NULL,
+  `id` int(40) NOT NULL,
   `version` varchar(10) NOT NULL,
   `creationDate` datetime NOT NULL,
   `legalAgreementLink` varchar(256) NULL DEFAULT NULL,
   PRIMARY KEY (`version`),
-  UNIQUE KEY (`legalAgreementId`)
+  UNIQUE KEY (`id`)
 ) ENGINE=InnoDB;
 
-INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate) VALUES(1, 'dummy', STR_TO_DATE('05-MAR-06', '%d-%M-%Y'));
-INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate) VALUES(2, '1.0', STR_TO_DATE('05-MAR-06', '%d-%M-%Y'));
-INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate) VALUES(3, '2.0', STR_TO_DATE('18-FEB-12', '%d-%M-%Y'));
-INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate) VALUES(5, '4.0', STR_TO_DATE('24-JUN-17', '%d-%M-%Y'));
-INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate) VALUES(6, '5.0', STR_TO_DATE('24-JUL-17', '%d-%M-%Y'));
-INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate) VALUES(7, '6.0', STR_TO_DATE('07-OCT-17', '%d-%M-%Y'));
+INSERT INTO Network.LegalAgreement (id, version, creationDate) VALUES(1, 'dummy', STR_TO_DATE('05-MAR-06', '%d-%M-%Y'));
+INSERT INTO Network.LegalAgreement (id, version, creationDate) VALUES(2, '1.0', STR_TO_DATE('05-MAR-06', '%d-%M-%Y'));
+INSERT INTO Network.LegalAgreement (id, version, creationDate) VALUES(3, '2.0', STR_TO_DATE('18-FEB-12', '%d-%M-%Y'));
+INSERT INTO Network.LegalAgreement (id, version, creationDate) VALUES(5, '4.0', STR_TO_DATE('24-JUN-17', '%d-%M-%Y'));
+INSERT INTO Network.LegalAgreement (id, version, creationDate) VALUES(6, '5.0', STR_TO_DATE('24-JUL-17', '%d-%M-%Y'));
+INSERT INTO Network.LegalAgreement (id, version, creationDate) VALUES(7, '6.0', STR_TO_DATE('07-OCT-17', '%d-%M-%Y'));
 
 DROP TABLE IF EXISTS `UserLegalAgreement`;
 
@@ -33,7 +33,7 @@ CREATE TABLE `UserLegalAgreement` (
   `legalAgreementId` int(40) NOT NULL,
   `signedDate` datetime NOT NULL ,
   PRIMARY KEY (`userid`, `legalAgreementId`),
-  CONSTRAINT `UserLegalAgreement_ibfk_2` FOREIGN KEY (`legalAgreementId`) REFERENCES `LegalAgreement` (`legalAgreementId`)
+  CONSTRAINT `UserLegalAgreement_ibfk_2` FOREIGN KEY (`legalAgreementId`) REFERENCES `LegalAgreement` (`id`)
 ) ENGINE=InnoDB;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

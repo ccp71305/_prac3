@@ -48,13 +48,13 @@ public class LegalAgreementResourceTest {
 
     @Test
     public void addLegalAgreement() {
-        legalAgreementResource.addLegalAgreement(LegalAgreement.builder().legalAgreementId(8).version("8.0").creationDate(new Date()).build());
+        legalAgreementResource.addLegalAgreement(LegalAgreement.builder().id(8).version("8.0").creationDate(new Date()).build());
         Assert.assertEquals("8.0", legalAgreementResource.getLegalAgreement(8).getVersion());
     }
 
     @Test
     public void deleteLegalAgreement() {
-        legalAgreementResource.addLegalAgreement(LegalAgreement.builder().legalAgreementId(9).version("9.0").creationDate(new Date()).build());
+        legalAgreementResource.addLegalAgreement(LegalAgreement.builder().id(9).version("9.0").creationDate(new Date()).build());
         legalAgreementResource.deleteLegalAgreement(9);
         Assert.assertEquals(null, legalAgreementResource.getLegalAgreement(9));
     }

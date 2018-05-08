@@ -9,18 +9,19 @@ import java.util.List;
 
 public interface LegalAgreementMapper {
 
-    @Select("SELECT legalAgreementId, version, creationDate, legalAgreementLink FROM Network.LegalAgreement")
+    @Select("SELECT id, version, creationDate, legalAgreementLink FROM Network.LegalAgreement")
     List<LegalAgreement> getAllLegalAgreements();
 
-    @Select("SELECT legalAgreementId, version, creationDate, legalAgreementLink FROM Network.LegalAgreement where legalAgreementId = #{id}")
+    @Select("SELECT id, version, creationDate, legalAgreementLink FROM Network.LegalAgreement where id" +
+            " = #{id}")
     LegalAgreement getLegalAgreementById(int id);
 
-    @Select("SELECT legalAgreementId, version, creationDate, legalAgreementLink FROM Network.LegalAgreement where creationDate = (select max(creationDate) from Network.LegalAgreement)")
+    @Select("SELECT id, version, creationDate, legalAgreementLink FROM Network.LegalAgreement where creationDate = (select max(creationDate) from Network.LegalAgreement)")
     LegalAgreement getLatestLegalAgreement();
 
-    @Insert("INSERT INTO Network.LegalAgreement (legalAgreementId, version, creationDate, legalAgreementLink) VALUES(#{legalAgreementId}, #{version}, #{creationDate}, #{legalAgreementLink})")
+    @Insert("INSERT INTO Network.LegalAgreement (id, version, creationDate, legalAgreementLink) VALUES(#{id}, #{version}, #{creationDate}, #{legalAgreementLink})")
     void addLegalAgreement(LegalAgreement legalAgreement);
 
-    @Delete("DELETE FROM  Network.LegalAgreement WHERE legalAgreementId = #{legalAgreementId}")
-    void deleteLegalAgreement(int legalAgreementId);
+    @Delete("DELETE FROM  Network.LegalAgreement WHERE id = #{id}")
+    void deleteLegalAgreement(int id);
 }
