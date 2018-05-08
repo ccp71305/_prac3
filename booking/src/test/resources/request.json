@@ -63,7 +63,7 @@
     "locationDate": {
       "type": "BLReleaseDate",
       "dateValue": "20180104",
-      "dateFormat": "CCYYMMDDHHMM"
+      "dateFormat": "CCYYMMDD"
     },
     "identifierType": "UNLOC",
     "identifierValue": "ADSJL",
@@ -80,7 +80,7 @@
     "locationDate": {
       "type": "BLReleaseDate",
       "dateValue": "20180104",
-      "dateFormat": "CCYYMMDDHHMM"
+      "dateFormat": "CCYYMMDD"
     },
     "identifierType": "UNLOC",
     "identifierValue": "ADSCO",
@@ -574,11 +574,11 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "RequestedEmptyPickUpDate"
         }, {
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
         }
         ]
@@ -623,11 +623,11 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "RequestedPositionDateAtStopOff"
         }, {
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
         }
         ]
@@ -730,7 +730,7 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "FullPickUpDateTime"
         }, {
           "dateValue": "20180104",
@@ -779,7 +779,7 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
         }, {
           "dateValue": "20180104",

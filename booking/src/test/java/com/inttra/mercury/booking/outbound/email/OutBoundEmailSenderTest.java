@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.outbound.email;
 
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceAsync;
 import com.amazonaws.services.simpleemail.model.Body;
 import com.amazonaws.services.simpleemail.model.Content;
 import com.amazonaws.services.simpleemail.model.Destination;
@@ -21,11 +20,9 @@ import com.inttra.mercury.email.service.SimpleEmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
-import org.testng.annotations.BeforeClass;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.BeforeTest;
-import org.testng.annotations.Test;
-import org.mockito.Mock;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.io.InputStream;
@@ -41,6 +38,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @Slf4j
+@RunWith(MockitoJUnitRunner.Silent.class)
 public class OutBoundEmailSenderTest {
 
     private AmazonSimpleEmailService amazonSimpleEmailService;
@@ -59,7 +57,7 @@ public class OutBoundEmailSenderTest {
 
     private OutboundEmailSender outboundEmailSender;
 
-    @BeforeMethod
+    @Before
     public void setUp() throws Exception {
         amazonSimpleEmailService = mock(AmazonSimpleEmailService.class);
         emailSenderConfig = mock(EmailSenderConfig.class);
@@ -81,13 +79,13 @@ public class OutBoundEmailSenderTest {
         // expected
         String expectedEmailContent = loadExpectedEmailContent("expected_request_email.txt");
         SendEmailRequest request = new SendEmailRequest()
-                .withSource("no-reply@booking-alpha.inttra.com")
-                .withDestination(new Destination()
-                        .withToAddresses(new String[]{"xin.wang@inttra.com"}))
-                .withMessage(new Message()
-                        .withSubject(new Content().withData("IR=null, REV=1, CARR=PARTYALIAS_U01kp2, BM=BillOfLadingNumber_12345_req, " +
-                                "BPC=PARTYALIAS_sHoGxh6, PLR=ADSCO, MT=DP, SN=ShipperReferenceNumber_12345_req, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
-                        .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+            .withSource("no-reply@booking-alpha.inttra.com")
+            .withDestination(new Destination()
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
+            .withMessage(new Message()
+                .withSubject(new Content().withData("IR=null, REV=1, CARR=PARTYALIAS_U01kp2, BM=BillOfLadingNumber_12345_req, " +
+                    "BPC=PARTYALIAS_sHoGxh6, PLR=ADSCO, MT=DP, SN=ShipperReferenceNumber_12345_req, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
+                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
@@ -102,12 +100,12 @@ public class OutBoundEmailSenderTest {
         String expectedEmailContent = loadExpectedEmailContent("expected_error_email.txt");
 
         SendEmailRequest request = new SendEmailRequest()
-                .withSource("no-reply@booking-alpha.inttra.com")
-                .withDestination(new Destination()
-                        .withToAddresses(new String[]{"test@test.com"}))
-                .withMessage(new Message()
-                        .withSubject(new Content().withData("To be implemented"))
-                        .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+            .withSource("no-reply@booking-alpha.inttra.com")
+            .withDestination(new Destination()
+                .withToAddresses(new String[]{"test@test.com"}))
+            .withMessage(new Message()
+                .withSubject(new Content().withData("To be implemented"))
+                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -123,7 +121,7 @@ public class OutBoundEmailSenderTest {
 
 
         outboundEmailSender.sendValidationErrorEmail(requestContract, errors,
-                Collections.singletonList("test@test.com"), metadata);
+            Collections.singletonList("test@test.com"), metadata);
 
         verify(amazonSimpleEmailService).sendEmail(request);
 

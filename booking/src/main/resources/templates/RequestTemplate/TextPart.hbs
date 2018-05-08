@@ -6,7 +6,7 @@ The following Booking Request was processed by INTTRA on {{ProcessedTimeInGMT }}
 1. BOOKING SUMMARY:
 --------------------------------------------------
 
-Provided Via:  INTTRA-Link
+Provided Via:  INTTRA Web
 {{#if Contract.shipmentId }}
 Customer Shipment ID:  {{Contract.shipmentId}}
 {{~/if ~}}
@@ -29,28 +29,28 @@ First Main Carriage (Voyage):  {{MainCarriage.conveyanceNumber}}
 {{~#if BookingOffice }}
 
 BOOKING OFFICE
-    City:  {{BookingOffice.address.city}}
-    Country:  {{BookingOffice.address.country.countryName}}
+    City:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}/{{BookingOffice.city}}
+    Country:  {{BookingOffice.country.countryCodeValue}}/{{BookingOffice.country.countryName}}
 {{~/if ~}}
 
 {{~#if PlaceOfReceipt }}
 
 PLACE OF RECEIPT
-    City:  {{PlaceOfReceipt.city}}
-    Country:  {{PlaceOfReceipt.country.countryName}}
-
+    City:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}/{{PlaceOfReceipt.city}}
+    Country:  {{PlaceOfReceipt.country.countryCodeValue}}/{{PlaceOfReceipt.country.countryName}}
+{{#if PlaceOfReceipt.locationDate.dateValue}}
     EARLIEST DEPARTURE DATE
-    {{ PlaceOfReceipt.locationDate.dateValue}}
+       {{ PlaceOfReceipt.locationDate.formattedDate }}{{/if }}
 {{~/if ~}}
 
 {{~#if PlaceOfDelivery }}
 
 PLACE OF DELIVERY
-    City:  {{PlaceOfDelivery.city}}
-    Country:  {{PlaceOfDelivery.country.countryName}}
-
+    City:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}/{{PlaceOfDelivery.city}}
+    Country:  {{PlaceOfDelivery.country.countryCodeValue}}/{{PlaceOfDelivery.country.countryName}}
+{{#if PlaceOfDelivery.locationDate.dateValue}}
     LATEST DELIVERY DATE
-    {{ PlaceOfDelivery.locationDate.dateValue}}
+       {{ PlaceOfDelivery.locationDate.formattedDate}}{{/if }}
 {{~/if ~}}
 
 {{~#if Booker }}
@@ -73,7 +73,7 @@ BOOKER
 --------------------------------------------------
 
 {{#if Contract.moveType ~}}
-Move Type:  {{ Contract.moveType }}
+Move Type:  {{ Contract.moveType.description }}
 {{/if ~}}
 
 {{#if UniqueConsignmentNumber.referenceValue ~}}
@@ -85,7 +85,7 @@ Cargo Control Number:  {{CanadianCargoControlNumber.referenceValue}}
 {{/if ~}}
 
 {{#if Contract.creationDate.dateValue ~}}
-Customer Transaction Assembled Date:  {{ Contract.creationDate.dateValue }}
+Customer Transaction Assembled Date:  {{ Contract.creationDate.formattedDate }}
 {{/if ~}}
 
 {{#if Contract.complianceDetails.filerId ~}}
@@ -96,16 +96,15 @@ NVOCC Filing US Customs AMS:  {{ Contract.complianceDetails.filerId }}
 CUSTOMER PREFERENCES
 {{~#if Contract.perContainerReleaseFlag }}
    Per Container Release Requested
-{{/if ~}}
+{{~/if ~}}
 {{~#if Contract.complianceDetails.filerID }}
    Customer to Perform AMS Filing
-{{/if ~}}
+{{~/if ~}}
 {{/if }}
-{{#if Contract.generalComments.length }}
+
 CUSTOMER COMMENTS
-{{#each Contract.generalComments }}{{ this }}
-{{/each }}
-{{/if ~}}
+{{#each Contract.generalComments }}   {{ this }}
+{{/each ~}}
 
 {{#if BookingOffice }}
 --------------------------------------------------
@@ -113,7 +112,9 @@ BOOKING OFFICE
    UNLOC:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}
    Name:  {{BookingOffice.city}}
    Country Code:  {{BookingOffice.country.countryCodeValue}}
+{{~#if BookingOffice.subdivision}}
    Subdivision Name:  {{BookingOffice.subdivision}}
+{{~/if ~}}
 {{/if ~}}
 
 {{#if PlaceOfReceipt }}
@@ -122,10 +123,14 @@ PLACE OF RECEIPT
    UNLOC:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}
    Name:  {{PlaceOfReceipt.city}}
    Country Code:  {{PlaceOfReceipt.country.countryCodeValue}}
+{{~#if PlaceOfReceipt.subdivision}}
    Subdivision Name:  {{PlaceOfReceipt.subdivision}}
+{{~/if ~}}
+
+{{#if PlaceOfReceipt.locationDate.dateValue}}
 
    EARLIEST DEPARTURE DATE
-      {{ PlaceOfReceipt.locationDate.dateValue}}
+      {{ PlaceOfReceipt.locationDate.formattedDate}}{{/if }}
 {{/if ~}}
 
 {{#if PlaceOfDelivery }}
@@ -134,10 +139,14 @@ PLACE OF DELIVERY
    UNLOC:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}
    Name:  {{PlaceOfDelivery.city}}
    Country Code:  {{PlaceOfDelivery.country.countryCodeValue}}
+{{~#if PlaceOfDelivery.subdivision}}
    Subdivision Name:  {{PlaceOfDelivery.subdivision}}
+{{~/if ~}}
+
+{{#if PlaceOfDelivery.locationDate.dateValue}}
 
    LATEST DELIVERY DATE
-      {{ PlaceOfDelivery.locationDate.dateValue}}
+      {{ PlaceOfDelivery.locationDate.formattedDate}}{{/if }}
 {{/if }}
 --------------------------------------------------
 3. REFERENCE NUMBERS:
@@ -240,20 +249,26 @@ VEHICLE IDENTIFICATION NUMBER(S)
       Name:  {{ startLocation.city }}
       Country Code:  {{ startLocation.country.countryCodeValue }}
       Country Name:  {{ startLocation.country.countryName }}
+{{~#if startLocation.subdivision }}
       Subdivision Name:  {{ startLocation.subdivision }}
+{{~/if ~}}
 
+{{#if startLocation.locationDate.dateValue }}
       ESTIMATED DEPARTURE DATE
-         {{ startLocation.locationDate.dateValue }}
+         {{ startLocation.locationDate.formattedDate }}{{/if }}
 
    END LOCATION
       UNLOC:  {{ endLocation.identifierValue }}
       Name:  {{ endLocation.city }}
       Country Code:  {{ endLocation.country.countryCodeValue }}
       Country Name:  {{ endLocation.country.countryName }}
+{{~#if endLocation.subdivision }}
       Subdivision Name:  {{ endLocation.subdivision }}
+{{~/if ~}}
 
+{{#if endLocation.locationDate.dateValue }}
       ESTIMATED ARRIVAL DATE
-         {{ endLocation.locationDate.dateValue }}
+         {{ endLocation.locationDate.formattedDate }}{{/if }}
 {{else ~}}
 Not Provided
 {{/each ~}}
@@ -264,7 +279,9 @@ PROHIBITED TRANSSHIPMENT PORT
    UNLOC:  {{#equals 'UNLOC' ProhibitedTransshipmentLocation.identifierType}}{{ProhibitedTransshipmentLocation.identifierValue}}{{/equals}}
    Name:  {{ProhibitedTransshipmentLocation.city}}
    Country Code:  {{ProhibitedTransshipmentLocation.country.countryCodeValue}}
+{{~#if ProhibitedTransshipmentLocation.subdivision}}
    Subdivision Name:  {{ProhibitedTransshipmentLocation.subdivision}}
+{{~/if ~}}
 {{/if ~}}
 
 {{~#if RequestedTransshipmentLocation }}
@@ -273,7 +290,9 @@ REQUESTED TRANSSHIPMENT PORT
    UNLOC:  {{#equals 'UNLOC' RequestedTransshipmentLocation.identifierType}}{{RequestedTransshipmentLocation.identifierValue}}{{/equals}}
    Name:  {{RequestedTransshipmentLocation.city}}
    Country Code:  {{RequestedTransshipmentLocation.country.countryCodeValue}}
+{{~#if RequestedTransshipmentLocation.subdivision}}
    Subdivision Name:  {{RequestedTransshipmentLocation.subdivision}}
+{{~/if ~}}
 {{/if ~}}
 
 {{~#if true }}
@@ -394,12 +413,12 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
          Fax Number:  {{join faxes ", " }}
 {{/each ~}}
 {{~#each dates }}
-{{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE{{!-- TODO : description?? --}}
+{{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE
 {{/equals}}{{#equals 'EmptyPositioningDate' haulageDateType }}      EMPTY CONTAINER REQUESTED POSITIONING DATE
 {{/equals}}{{#equals 'FullPickUpDateTime' haulageDateType }}      FULL CONTAINER REQUESTED PICK-UP DATE
 {{/equals}}{{#equals 'RequestedPositionDateAtStopOff' haulageDateType }}      REQUESTED POSITION STOP-OFF DATE
 {{/equals}}{{#equals 'RequestedEmptyPickUpDate' haulageDateType }}      EMPTY CONTAINER REQUESTED PICK-UP DATE
-{{/equals}}         {{ dateValue }}{{!-- TODO: format?--}}
+{{/equals}}         {{ formattedDate }}
 {{/each ~}}
 {{/each }}
 {{/each}}

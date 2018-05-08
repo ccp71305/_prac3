@@ -39,5 +39,9 @@ public class Date {
     public String formatDate(String newDateFormat) {
         return this.toLocalDateTime().format(DateTimeFormatter.ofPattern(newDateFormat));
     }
+
+    public String getFormattedDate() {
+        return this.toLocalDateTime().format(DateTimeFormatter.ofPattern("YYYY-MM-DD"));
+    }
     
 }
