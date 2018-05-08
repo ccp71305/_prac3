@@ -6,23 +6,23 @@ The following Booking Request was processed by INTTRA on Friday, Apr 20, 2018 at
 1. BOOKING SUMMARY:
 --------------------------------------------------
 
-Provided Via:  INTTRA-Link
+Provided Via:  INTTRA Web
 
 Carrier/NVOCC/Booking Agent:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
 
 PLACE OF RECEIPT
-    City:  ADSCO_CITY_gepRaqP
-    Country:  ADSCO_CNTRY_NAME
+    City:  ADSCO/ADSCO_CITY_gepRaqP
+    Country:  AD/ADSCO_CNTRY_NAME
 
     EARLIEST DEPARTURE DATE
-    20180104
+       2018-01-04
 
 PLACE OF DELIVERY
-    City:  ADSJL_CITY_gepRaqP
-    Country:  ADSJL_CNTRY_NAME
+    City:  ADSJL/ADSJL_CITY_gepRaqP
+    Country:  AD/ADSJL_CNTRY_NAME
 
     LATEST DELIVERY DATE
-    20180104
+       2018-01-04
 
 BOOKER
     Company:  999999/PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
@@ -44,12 +44,15 @@ BOOKER
 2. GENERAL INFORMATION:
 --------------------------------------------------
 
-Move Type:  DoorToPort
-Customer Transaction Assembled Date:  201801041234
+Move Type:  Door To Port
+Customer Transaction Assembled Date:  2018-01-04
 
 CUSTOMER PREFERENCES
    Customer to Perform AMS Filing
 
+CUSTOMER COMMENTS
+   _2VpgLla
+   _0ep3PAte0
 
 --------------------------------------------------
 PLACE OF RECEIPT
@@ -59,7 +62,7 @@ PLACE OF RECEIPT
    Subdivision Name:  ADSCO_SUBDIVISION_SjKtkVfK
 
    EARLIEST DEPARTURE DATE
-      20180104
+      2018-01-04
 
 --------------------------------------------------
 PLACE OF DELIVERY
@@ -69,7 +72,7 @@ PLACE OF DELIVERY
    Subdivision Name:  ADSJL_SUBDIVISION_SjKtkVfK
 
    LATEST DELIVERY DATE
-      20180104
+      2018-01-04
 
 --------------------------------------------------
 3. REFERENCE NUMBERS:
@@ -248,10 +251,10 @@ Container Number:  20A0 (Actual)
          Fax Number:  _xdGA4XP, _LwfA6
 
       EMPTY CONTAINER REQUESTED PICK-UP DATE
-         20180104
+         2018-01-04
 
       EMPTY CONTAINER REQUESTED POSITIONING DATE
-         20180104
+         2018-01-04
 
    --------------------------------------------------
    SHIP TO
@@ -281,10 +284,10 @@ Container Number:  20A0 (Actual)
          Fax Number:  _BOFKgr5Mg, _tDpwmXw
 
       REQUESTED POSITION STOP-OFF DATE
-         20180104
+         2018-01-04
 
       EMPTY CONTAINER REQUESTED POSITIONING DATE
-         20180104
+         2018-01-04
 
 
 --------------------------------------------------
@@ -348,10 +351,10 @@ Container Number:  20B0 (Actual)
          Fax Number:  _p3eN1Xqx, _4TSOL
 
       FULL CONTAINER REQUESTED PICK-UP DATE
-         20180104
+         2018-01-04
 
       EMPTY CONTAINER REQUESTED POSITIONING DATE
-         20180104
+         2018-01-04
 
    --------------------------------------------------
    SHIP FROM
@@ -381,10 +384,10 @@ Container Number:  20B0 (Actual)
          Fax Number:  _tF2dCi9, _DrBZQrRm
 
       EMPTY CONTAINER REQUESTED POSITIONING DATE
-         20180104
+         2018-01-04
 
       REQUESTED DOOR DELIVERY DATE
-         20180104
+         2018-01-04
 
 
 --------------------------------------------------
