@@ -15,8 +15,8 @@ CREATE TABLE `LegalAgreement` (
   `version` varchar(10) NOT NULL,
   `creationDate` datetime NOT NULL,
   `legalAgreementLink` varchar(256) NULL DEFAULT NULL,
-  PRIMARY KEY (`version`),
-  UNIQUE KEY (`id`)
+  PRIMARY KEY (`id`),
+  UNIQUE KEY (`version`)
 ) ENGINE=InnoDB;
 
 INSERT INTO Network.LegalAgreement (id, version, creationDate) VALUES(1, 'dummy', STR_TO_DATE('05-MAR-06', '%d-%M-%Y'));
