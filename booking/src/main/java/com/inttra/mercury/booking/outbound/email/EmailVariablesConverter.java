@@ -49,6 +49,7 @@ public class EmailVariablesConverter {
         return vars;
     }
 
+
     private void generateEnumTypeVariables(Map<String, Object> vars) {
         BookingRequestContract contract = (BookingRequestContract) vars.get("Contract");
 

@@ -1,0 +1,9 @@
+{
+  "Source": "{{ sourceEmail }}",
+  "Template": {
+    "TemplateName": "InternalErrorTemplate",
+    "SubjectPart": "{{ subject }}",
+    "HtmlPart": null,
+    "TextPart": "{{> templates/InternalErrorTemplate/TextPart}}"
+  }
+}

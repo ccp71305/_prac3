@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -25,6 +26,8 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -53,12 +56,12 @@ public class BookingProcessorTask {
     }
 
     public boolean process(List<Message> messages) {
-        log.debug("Processing Messages: " );
+        log.debug("Processing Messages: ");
         if (messages != null && !messages.isEmpty()) {
             for (Message message : messages) {
                 MetaData metaData = null;
                 try {
-                    metaData = convertFromJson(message.getBody(), MetaData.class);
+                    metaData = Json.fromJsonString(message.getBody(), MetaData.class);
                     String bucketName = metaData.getBucket();
                     String fileName = metaData.getFileName();
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
@@ -69,59 +72,65 @@ public class BookingProcessorTask {
                     String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
                     log.debug("ContextCode: " + contextCode);
 
-                    switch(contextCode) {
+
+                    /**
+                     * The below code relies on the fact that Cancel/Decline are subsets of BookingRequestContract/PendingConfirmContract
+                     * respectively. If this is no longer the case this should be reworked to catch
+                     * parse exception thrown from Json.fromJsonString method and then serialize Cancel/Decline
+                     */
+                    switch (contextCode) {
                         case RAC:
                             BookingRequestContract customerRequest = convertFromJson(responseString, BookingRequestContract.class);
-                            if (customerRequest != null) {
-                                applyService(customerRequest, PartyRole.Booker, bookingService::request, BookingState.REQUEST);
-                                applyService(customerRequest, PartyRole.Booker, bookingService::amend, BookingState.AMEND);
-                            } else {
-                                CancelMessage cancelMessage = convertFromJson(responseString, CancelMessage.class);
-                                if (cancelMessage != null) {
+                            switch (customerRequest.getBookingStateValue()) {
+                                case REQUEST:
+                                    applyService(customerRequest, PartyRole.Booker, bookingService::request, BookingState.REQUEST);
+                                    break;
+                                case AMEND:
+                                    applyService(customerRequest, PartyRole.Booker, bookingService::amend, BookingState.AMEND);
+                                    break;
+                                case CANCEL:
+                                    CancelMessage cancelMessage = convertFromJson(responseString, CancelMessage.class);
                                     applyService(cancelMessage, PartyRole.Booker, bookingService::cancel, BookingState.CANCEL);
-                                } else {
-                                    log.error(("Unrecognized message: " + responseString));
-                                    //TODO auditing and internal error processing.
-                                }
+                                    break;
+                                default:
+                                    throw new InternalException("In context: " + contextCode +
+                                            ", unrecognized message: " + responseString);
                             }
                             break;
                         case CPD:
                             ConfirmPendingMessage carrierRequest = convertFromJson(responseString, ConfirmPendingMessage.class);
-                            if (carrierRequest != null) {
-                                switch (carrierRequest.getBookingState()) {
-                                    case CONFIRM:
-                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM);
-                                        break;
-                                    case PENDING:
-                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING);
-                                        break;
-                                    case REPLACE:
-                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE);
-                                        break;
-                                    case DECLINE:
-                                        DeclineMessage declineMessage = convertFromJson(responseString, DeclineMessage.class);
-                                        if (carrierRequest != null) {
-                                            applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE);
-                                        } else {
-                                            log.error(("Unrecognized message: " + responseString));
-                                            //TODO auditing and internal error processing.
-                                        }
-                                        break;
-                                    default:
-                                        //TODO auditing and internal error processing.
-                                }
-                            } else {
-                                log.error(("Unrecognized message: " + responseString));
-                                //TODO auditing and internal error processing.
+                            switch (carrierRequest.getBookingState()) {
+                                case CONFIRM:
+                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM);
+                                    break;
+                                case PENDING:
+                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING);
+                                    break;
+                                case REPLACE:
+                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE);
+                                    break;
+                                case DECLINE:
+                                    DeclineMessage declineMessage = convertFromJson(responseString, DeclineMessage.class);
+                                    applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE);
+                                    break;
+                                default:
+                                    throw new InternalException("In context: " + contextCode +
+                                            ", unrecognized message: " + responseString);
                             }
+                            break;
                         default:
-                            //TODO auditing and internal error processing.
+                            throw new InternalException(("Unrecognized context code: " + responseString));
                     }
                 } catch (BookingValidationException e) {
                     log.error("Validation Exception occurred in processing messages: ", e);
                     outboundService.processValidationErrors(e.getContract(), e.getEnrichedAttributes(), e.getErrors(), metaData);
+                } catch (InternalException e) {
+                    log.error(e.getMessage());
+                    outboundService.processInternalError(null, null, e, metaData);
                 } catch (Exception e) {
-                    log.error("Internal Exception occurred in processing messages: ", e);
+                    log.error("Unexpected exception occurred", e);
+                    InternalException internalException = new InternalException("Unexpected exception occurred.", e);
+                    outboundService.processInternalError(null, null, internalException, metaData);
                 }
             }
         }
@@ -129,27 +138,21 @@ public class BookingProcessorTask {
     }
 
     private <T extends Contract> void applyService(T message, PartyRole role,
-                                                      BookingServiceFunction<T> service, BookingState validState)  {
+                                                   BookingServiceFunction<T> service, BookingState validState) {
         InttraPrincipal principal = Client.builder().clientId(EDI_CLIENT).build();
 
-        if (message.getBookingStateValue() == validState) {
-            Party party = partyLocator.resolveParty(message.getParty(role), INTTRA_ID);
-            if (party == null || StringUtils.isBlank(party.getPartyId()) ) {
-                log.error("Party not found");
-                throw new RuntimeException("Party not found");
-            }
-            principal.setCompanyId(Integer.parseInt(party.getPartyId()));
-            final BookingResult result = service.accept(principal, message, Channel.EDI);
-            if (result.getDisposition() == BookingDisposition.REJECTED) {
-                throw new RuntimeException() {
-                    private BookingResult result;
-                };
-            }
+        Party party = partyLocator.resolveParty(message.getParty(role), INTTRA_ID);
+        if (party == null || StringUtils.isBlank(party.getPartyId())) {
+            log.error("No submitter found.");
+            throw new RuntimeException("No submitter found.");
         }
+        principal.setCompanyId(Integer.parseInt(party.getPartyId()));
+        final BookingResult result = service.accept(principal, message, Channel.EDI);
+
     }
 
     protected <T> T convertFromJson(String json, Class<T> type) {
-    	return Json.fromJsonString(json, type);
+        return Json.fromJsonString(json, type);
     }
 
     @FunctionalInterface

@@ -26,6 +26,7 @@ public class EmailTemplatesLoader {
         loadEmailTemplates("ResetPasswordEmailTemplate.json");
         loadEmailTemplates("ChangePasswordConfirmationEmailTemplate.json");
         loadEmailTemplates("ValidationErrorTemplate.json");
+        loadEmailTemplates("InternalErrorTemplate.json");
     }
 
     public HandlebarsEmailTemplate getTemplate(String templateName) {
