@@ -15,6 +15,7 @@ import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
@@ -61,15 +62,15 @@ public class BlackListEmailResource {
 
     @GET
     @Timed
-    @Path("/lite")
-    public Optional<BlackListEmailLite> getBlackListEmail(@QueryParam("emailAddress") @NotNull @NotEmpty String emailAddress) {
+    @Path("/lite/{emailAddress}")
+    public Optional<BlackListEmailLite> getBlackListEmail(@PathParam("emailAddress") @NotNull @NotEmpty String emailAddress) {
         return blackListEmailService.getBlackListEmail(emailAddress);
     }
 
     @GET
     @Timed
     @Path("/lite")
-    public List<BlackListEmailLite> getFilteredBlackListEmails(@QueryParam("emailAddresses") @NotNull @NotEmpty List<String> emailAddressList) {
+    public List<BlackListEmailLite> getFilteredBlackListEmails(@QueryParam("emailAddress") @NotNull @NotEmpty List<String> emailAddressList) {
         return blackListEmailService.getFilteredBlackListEmails(emailAddressList);
     }
 
