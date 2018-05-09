@@ -42,7 +42,7 @@ public class OceanScheduleLoaderTask {
             Message message = getMessage(messages);
             MetaData metaData = getMetaData(message);
             messageId = getMessageId(metaData);
-            scac = getscac(metaData, messageId);
+            scac = getScac(metaData, messageId);
             stagedPortPairProcessor.process(scac);
 
         } catch (Exception ex) {
@@ -79,7 +79,7 @@ public class OceanScheduleLoaderTask {
     }
 
 
-    private String getscac(MetaData metaData, String messageId) {
+    private String getScac(MetaData metaData, String messageId) {
         Projection projections = metaData.getProjections();
         if (projections == null ) {
             throw new NullPointerException("Projetion containing a SCAC code is missing from meta data for message " + messageId);

@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.common.s3;
+package com.inttra.mercury.oceanschedules.process.common.dynamo;
 
 import com.amazonaws.AmazonServiceException;
 import com.amazonaws.services.s3.AmazonS3;
@@ -11,19 +11,14 @@ import com.amazonaws.services.s3.model.PartETag;
 import com.amazonaws.services.s3.model.UploadPartRequest;
 import com.amazonaws.services.s3.model.UploadPartResult;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.UnrecoverableAWSException;
-import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
-import com.inttra.mercury.oceanschedules.process.common.listener.support.ListenerManager;
-import com.inttra.mercury.oceanschedules.process.loader.OceanSchedulesLoader;
+import com.inttra.mercury.oceanschedules.process.common.s3.MultiPartUploader;
 import mockit.Deencapsulation;
 import mockit.MockUp;
 import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.mockito.junit.MockitoJUnitRunner;
 
 import javax.ws.rs.ProcessingException;
 import java.io.IOException;
