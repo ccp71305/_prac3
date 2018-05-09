@@ -269,13 +269,29 @@ VEHICLE IDENTIFICATION NUMBER(S)
 --------------------------------------------------
 {{#equals 'PreCarriage' stage }}PRE CARRIAGE:{{/equals}}{{#equals 'MainCarriage' stage }}MAIN CARRIAGE:{{/equals}}{{#equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
 --------------------------------------------------
-   Transport Mode:  {{ mode }}{{!-- TODO: code to description --}}
+{{~#if mode }}
+   Transport Mode:  {{ mode }}
+{{~/if ~}}
+{{~#if means }}
    Conveyance Type:  {{ means }}{{!-- TODO: code to description --}}{{!-- TODO: Conveyance Type Description --}}
+{{~/if ~}}
+{{~#if carrierScac }}
    Carrier:  {{ carrierScac }}
+{{~/if ~}}
+{{~#if lloydsCode }}
    Lloyds Code:  {{ lloydsCode }}
+{{~/if ~}}
+{{~#if vesselName }}
    Vessel Name:  {{ vesselName }}
+{{~/if ~}}
+{{~#if vesselFlagCountry.countryCodeValue }}
    Vessel Flag Country Code:  {{ vesselFlagCountry.countryCodeValue }}
+{{~/if ~}}
+{{~#if conveyanceNumber }}
    Voyage Number:  {{ conveyanceNumber }}
+{{~/if ~}}
+
+{{#if true }}{{!-- clean line break --}}{{/if}}
 
    START LOCATION
       UNLOC:  {{ startLocation.identifierValue }}
@@ -305,7 +321,7 @@ VEHICLE IDENTIFICATION NUMBER(S)
       ESTIMATED ARRIVAL DATE
          {{ endLocation.locationDate.formattedDate }}{{/if }}
 {{else ~}}
-Not Provided
+   Not Provided
 {{/each ~}}
 
 {{~#if ProhibitedTransshipmentLocation }}
