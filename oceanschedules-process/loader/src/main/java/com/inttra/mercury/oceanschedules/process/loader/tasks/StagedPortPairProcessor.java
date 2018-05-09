@@ -1,8 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.loader.tasks;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.amazonaws.services.s3.model.ObjectListing;
+import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
@@ -10,10 +10,10 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.model.SparkPortPairSchedule;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.spark.SparkConf;
-import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
-import org.apache.spark.api.java.function.MapFunction;
+import org.apache.spark.api.java.function.MapPartitionsFunction;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
@@ -21,19 +21,18 @@ import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
-import java.io.IOException;
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
 /**
  * This class will manage the processing of staged port pairs
- * - Using SPARK, consume port pairs from staging folder (S3)
+ * - Move files (copy and delete) from staging folder to loader folder
+ * - Using SPARK, consume port pairs from loader and current folder (S3)
  * - Apply business validation to produce business valid port pairs
- * - Dave port pairs to S3
+ * - Export port pairs to current folder (S3)
  */
 @Slf4j
 public class StagedPortPairProcessor {
@@ -115,39 +114,46 @@ public class StagedPortPairProcessor {
     private final static String FINAL_INVALID_PORT_PAIRS_VIEW  = "finalInvalidPortPairs";
     private final static StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
 
-    private final MapFunction sparkPortPairScheduleMap = (MapFunction<Row, SparkPortPairSchedule>) row -> {
-        return new SparkPortPairSchedule(
-                row.getAs("scheduleId"),
-                row.getAs("shortenedScheduleId"),
-                row.getAs("interchangeTimestamp"),
-                row.getAs("actionType"),
-                row.getAs("documentTimestamp"),
-                row.getAs("scacCode"),
-                row.getAs("networkParticipantId"),
-                row.getAs("carrierId"),
-                row.getAs("conveyanceReferenceNumber"),
-                row.getAs("vesselOwner"),
-                row.getAs("lloydsNumber"),
-                row.getAs("vesselName"),
-                row.getAs("voyageNumber"),
-                row.getAs("alternateVoyageNumber"),
-                row.getAs("serviceName"),
-                row.getAs("loadPortType"),
-                row.getAs("loadPortUnLocCode"),
-                row.getAs("loadPortLocationId"),
-                row.getAs("loadPortName"),
-                row.getAs("loadPortDepartureDate"),
-                row.getAs("loadPortActualDepartureIndicator"),
-                row.getAs("loadPortArrivalDate"),
-                row.getAs("loadPortActualArrivalIndicator"),
-                row.getAs("destinationPortType"),
-                row.getAs("destinationPortUnLocCode"),
-                row.getAs("destinationPortLocationId"),
-                row.getAs("destinationPortName"),
-                row.getAs("destinationPortDepartureDate"),
-                row.getAs("destinationPortActualDepartureIndicator"),
-                row.getAs("destinationPortArrivalDate"),
-                row.getAs("destinationPortActualArrivalIndicator"));
+    private final static MapPartitionsFunction<Row, String> mapPartitionToSparkPortPairSchedule = (MapPartitionsFunction<Row, String>) rows -> {
+        ArrayList<String> text = new ArrayList<>();
+        ObjectMapper mapper = ObjectMapperUtil.defaultMapper();
+        while (rows.hasNext()) {
+            Row row = rows.next();
+            SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule(
+                    row.getAs("scheduleId"),
+                    row.getAs("shortenedScheduleId"),
+                    row.getAs("interchangeTimestamp"),
+                    row.getAs("actionType"),
+                    row.getAs("documentTimestamp"),
+                    row.getAs("scacCode"),
+                    row.getAs("networkParticipantId"),
+                    row.getAs("carrierId"),
+                    row.getAs("conveyanceReferenceNumber"),
+                    row.getAs("vesselOwner"),
+                    row.getAs("lloydsNumber"),
+                    row.getAs("vesselName"),
+                    row.getAs("voyageNumber"),
+                    row.getAs("alternateVoyageNumber"),
+                    row.getAs("serviceName"),
+                    row.getAs("loadPortType"),
+                    row.getAs("loadPortUnLocCode"),
+                    row.getAs("loadPortLocationId"),
+                    row.getAs("loadPortName"),
+                    row.getAs("loadPortDepartureDate"),
+                    row.getAs("loadPortActualDepartureIndicator"),
+                    row.getAs("loadPortArrivalDate"),
+                    row.getAs("loadPortActualArrivalIndicator"),
+                    row.getAs("destinationPortType"),
+                    row.getAs("destinationPortUnLocCode"),
+                    row.getAs("destinationPortLocationId"),
+                    row.getAs("destinationPortName"),
+                    row.getAs("destinationPortDepartureDate"),
+                    row.getAs("destinationPortActualDepartureIndicator"),
+                    row.getAs("destinationPortArrivalDate"),
+                    row.getAs("destinationPortActualArrivalIndicator"));
+            text.add(mapper.writeValueAsString(sparkPortPairSchedule));
+        }
+        return text.iterator();
     };
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final S3WorkspaceService s3WorkspaceService;
@@ -168,14 +174,25 @@ public class StagedPortPairProcessor {
     public void process(String scacCode) throws Exception {
         try {
             if (Strings.isNullOrEmpty(scacCode)) {
-                throw new IllegalArgumentException("SCAC cannot be null or empty");
+                throw new IllegalArgumentException("SCAC code cannot be null or empty");
             }
             log.info("OS Stage File Processor - Started");
             final String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(LocalDateTime.now());
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String stagingFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath();
+            final String loaderFolder = oceanSchedulesLoaderConfig.getS3Config().getS3LoaderPath();
             final String currentFolder = oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath();
-            processS3CarrierStagingFolders(s3WorkspaceBucket, stagingFolder, scacCode, s3WorkspaceBucket, currentFolder, processDate);
+
+            final String carrierStagingFolder = concatenateByS3PathDelimiter(stagingFolder, scacCode);
+            final String carrierLoaderFolder = concatenateByS3PathDelimiter(loaderFolder, scacCode);
+            final String carrierCurrentFolder = concatenateByS3PathDelimiter(currentFolder, scacCode);
+
+            if (!moveStagingFilesToLoader(s3WorkspaceBucket, carrierStagingFolder, s3WorkspaceBucket, carrierLoaderFolder)) {
+                log.info("OS Stage File Processor - No files to process - Completed Successfully");
+                return;
+            }
+
+            validateAndSavePortPairs(s3WorkspaceBucket, carrierLoaderFolder, s3WorkspaceBucket, carrierCurrentFolder, scacCode, processDate);
             log.info("OS Stage File Processor - Completed Successfully");
         } catch (Exception e) {
             log.warn("OS Stage File Processor - Failed");
@@ -183,27 +200,66 @@ public class StagedPortPairProcessor {
         }
     }
 
-    private void processS3CarrierStagingFolders(String sourceBucket,
-                                                String stagingFolder,
-                                                String scacCode,
-                                                String destinationBucket,
-                                                String destinationFolder,
-                                                String processDate) throws Exception {
-
-        String carrierStagingFolder = stagingFolder;
-        if (!carrierStagingFolder.endsWith(S3WorkspaceService.S3_PATH_DELIMITER)) {
-            carrierStagingFolder += S3WorkspaceService.S3_PATH_DELIMITER;
-        }
-        carrierStagingFolder += scacCode;
-
-        List<String> s3CarrierStagingFoder = s3WorkspaceService.listSubFolders(sourceBucket, carrierStagingFolder);
-        if (s3CarrierStagingFoder == null || s3CarrierStagingFoder.size() == 0) {
-            log.warn("Could not find staging files to process for carrier {} in S3 folder {}",
-                    scacCode, "s3://" + sourceBucket + "/" + carrierStagingFolder);
-            return;
+    private boolean moveStagingFilesToLoader(String sourceBucket,
+                                             String carrierStagingFolder,
+                                             String destinationBucket,
+                                             String carrierLoaderFolder) {
+        ObjectListing s3CarrierStagingObjects = s3WorkspaceService.getObjectListing(sourceBucket, carrierStagingFolder, null);
+        if (s3CarrierStagingObjects == null || s3CarrierStagingObjects.getObjectSummaries().size() == 0) {
+            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierStagingFolder);
+            log.warn("Could not find staging files in S3 Path {}",s3Location);
+            return false;
         }
 
-        createStagingToCurrentPortPairs(sourceBucket, carrierStagingFolder, scacCode, destinationBucket, destinationFolder, processDate);
+        List<S3ObjectSummary> objectSummaries = s3CarrierStagingObjects.getObjectSummaries();
+        for (S3ObjectSummary objectSummary: objectSummaries) {
+            String destinationKey = objectSummary.getKey().replace(carrierStagingFolder, carrierLoaderFolder);
+            s3WorkspaceService.copyObject(objectSummary.getBucketName(), objectSummary.getKey(), destinationBucket, destinationKey);
+            s3WorkspaceService.deleteObject(objectSummary.getBucketName(), objectSummary.getKey());
+        }
+        return true;
+    }
+
+    private void validateAndSavePortPairs(String sourceBucket,
+                                          String s3CarrierSourceFolder,
+                                          String destinationBucket,
+                                          String s3CarrierDestinationFolder,
+                                          String scacCode,
+                                          String processDate) {
+        log.info("Validating port pairs for Carrier {}", scacCode);
+        SparkConf conf = createSparkConf(scacCode);
+        try (JavaSparkContext jsc = new JavaSparkContext(conf)) {
+            try (SparkSession sparkSession = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
+
+                // Assumes files are in JSON format
+                Dataset<Row> portPairs = createDatasetFromCarrierFiles(sparkSession, sourceBucket, s3CarrierSourceFolder, destinationBucket, s3CarrierDestinationFolder);
+
+                Dataset<Row> maxDates = createDatasetFromSQL(sparkSession, SQL_GET_MAX_REPROCESS_DATE, MAX_DATES_VIEW);
+
+                // Get port pairs to be used in this process.
+                createUsablePortPairDataset(sparkSession, maxDates, portPairs);
+
+                // Get port pairs with valid location ID (not null)
+                createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_LOCATIONS, VALID_LOCATIONS_VIEW);
+
+                // Get port pairs within valid date range
+                createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_DATE_RANGES,VALID_DATES_VIEW);
+
+                // Get port pairs that do not have the same origin and destination
+                createDatasetFromSQL(sparkSession,SQL_REMOVE_MATCHING_LOCATIONS, VALID_PORTS_VIEW);
+
+                createDatasetFromSQL(sparkSession, SQL_APPLY_BUSINESS_RULES, CATEGORIZED_PORTS_VIEW);
+
+                Dataset<Row> valid_pp = createDatasetFromSQL(sparkSession, SQL_GET_VALID_PORT_PAIRS, FINAL_VALID_PORT_PAIRS_VIEW);
+                long countOfValidPortPair = valid_pp.count();
+                log.info("Found {} valid port pairs", countOfValidPortPair);
+                saveToS3(valid_pp, destinationBucket, s3CarrierDestinationFolder, processDate);
+
+                Dataset<Row> invalid_pp = createDatasetFromSQL(sparkSession, SQL_GET_INVALID_PORT_PAIRS, FINAL_INVALID_PORT_PAIRS_VIEW);
+                long countOfInvalidPortPair = invalid_pp.count();
+                log.info("Found {} invalid port pairs", countOfInvalidPortPair);
+            }
+        }
     }
 
     private SparkConf createSparkConf(String scac) {
@@ -230,34 +286,66 @@ public class StagedPortPairProcessor {
         return conf;
     }
 
-    private String removeLastS3PathDelimiter(String value) {
-        if (!Strings.isNullOrEmpty(value) && value.endsWith(S3WorkspaceService.S3_PATH_DELIMITER )) {
-            return value.substring(0,value.length()-1);
-        } else {
-            return value;
-        }
-    }
-
+    /**
+     * Combine port-pairs from staging folder PLUS port-pairs from most recent previously processed folder
+     * The previously process port pairs represent the latest (most recent) view of port pairs
+     * The new port-pairs from staging represent changes
+     * Combining both sets of data and then applying business rules will produce
+     * the new "latest" view of port-pairs
+     */
     private Dataset<Row> createDatasetFromCarrierFiles(SparkSession sparkSession,
                                                        String sourceBucket,
-                                                       String carrierSourceFolder) {
-        String sourceFolder = S3A_PREFIX +
-                removeLastS3PathDelimiter(sourceBucket) +
-                S3WorkspaceService.S3_PATH_DELIMITER +
-                removeLastS3PathDelimiter(carrierSourceFolder) +
-                S3WorkspaceService.S3_PATH_DELIMITER +
-                "*" +
-                S3WorkspaceService.S3_PATH_DELIMITER;
+                                                       String carrierSourceFolder,
+                                                       String destinationBucket,
+                                                       String carrierDestinationFolder) {
 
-        Dataset<Row> dataset =  sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(sourceFolder);
+        String newInboundPortPairFolder = createSparkPath(sourceBucket , carrierSourceFolder);
+        Dataset<Row> dataset =  sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(newInboundPortPairFolder);
+        log.info("Port pair count {} from staging folder {}", dataset.count(), newInboundPortPairFolder);
+
+        dataset = includePreviousPortPairs(destinationBucket, carrierDestinationFolder, dataset, sparkSession);
+
         dataset.persist(STORAGE_LEVEL);
         dataset.createOrReplaceTempView(PORT_PAIR_VIEW);
         dataset.show(1);
-        log.info("Original port pair count from source folder {}: {}", sourceFolder, dataset.count());
+        log.info("Port pair count to be validated {}", dataset.count());
         return dataset;
     }
 
-    private Dataset<Row> createDatasetFromSQL(SparkSession sparkSession, String sqlCode, String viewName) throws Exception {
+    private String createSparkPath(String sourceBucket, String carrierSourceFolder) {
+        String path = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierSourceFolder);
+        return concatenateByS3PathDelimiter(path, "*") + S3WorkspaceService.S3_PATH_DELIMITER;
+    }
+
+    private String getLatestPreviouslyProcessedPortPairs(String destinationBucket,
+                                                         String carrierDestinationFolder) {
+        List<String> subFolders = s3WorkspaceService.listSubFolders(destinationBucket, carrierDestinationFolder);
+        if (subFolders == null || subFolders.size() == 0) {
+            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(destinationBucket, carrierDestinationFolder);
+            log.warn("Could not find previously processed files in S3 Path {}",s3Location);
+            return null;
+        }
+        Collections.sort(subFolders);
+        return subFolders.get(subFolders.size()-1);
+    }
+
+    private Dataset<Row> includePreviousPortPairs(String destinationBucket,
+                                                  String carrierDestinationFolder,
+                                                  Dataset<Row> stagingDataset,
+                                                  SparkSession sparkSession) {
+        String previouslyProcessedPortPairFolder = getLatestPreviouslyProcessedPortPairs(destinationBucket, carrierDestinationFolder);
+        if (previouslyProcessedPortPairFolder != null) {
+            previouslyProcessedPortPairFolder = createSparkPath(destinationBucket, previouslyProcessedPortPairFolder);
+            log.info("Loading data from  {}", previouslyProcessedPortPairFolder);
+            Dataset<Row> previousDataset =  sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(previouslyProcessedPortPairFolder);
+            log.info("Port pair count from previous files: {}", previousDataset.count());
+
+            return stagingDataset.union(previousDataset);
+        }
+        return stagingDataset;
+    }
+
+    private Dataset<Row> createDatasetFromSQL(SparkSession sparkSession, String sqlCode, String viewName)  {
         Dataset<Row> dataset = sparkSession.sql(sqlCode);
         dataset.persist(STORAGE_LEVEL);
         dataset.createOrReplaceTempView(viewName);
@@ -266,8 +354,8 @@ public class StagedPortPairProcessor {
     }
 
     private void createUsablePortPairDataset(SparkSession sparkSession,
-                                                     Dataset<Row> maxDates,
-                                                     Dataset<Row> portPairs) throws Exception {
+                                             Dataset<Row> maxDates,
+                                             Dataset<Row> portPairs)  {
         if (maxDates.count() > 0) {
             log.info("Removing old port pairs");
             Dataset<Row> dataset = sparkSession.sql(SQL_REMOVE_OLD_DATA);
@@ -280,75 +368,27 @@ public class StagedPortPairProcessor {
         }
     }
 
-    private void createStagingToCurrentPortPairs(String sourceBucket,
-                                                 String s3CarrierStagingFolder,
-                                                 String scacCode,
-                                                 String destinationBucket,
-                                                 String destinationFolder,
-                                                 String processDate) throws Exception {
-        log.info("Converting staged port pairs to current port pair for Carrier {}", scacCode);
-        SparkConf conf = createSparkConf(scacCode);
-        try (JavaSparkContext jsc = new JavaSparkContext(conf)) {
-            try (SparkSession sparkSession = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
-
-                // Assumes files are in JSON format
-                Dataset<Row> portPairs = createDatasetFromCarrierFiles(sparkSession, sourceBucket, s3CarrierStagingFolder);
-
-                Dataset<Row> maxDates = createDatasetFromSQL(sparkSession, SQL_GET_MAX_REPROCESS_DATE, MAX_DATES_VIEW);
-
-                // Get port pairs to be used in this process.
-                createUsablePortPairDataset(sparkSession, maxDates, portPairs);
-
-                // Get port pairs with valid location ID (not null)
-                createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_LOCATIONS, VALID_LOCATIONS_VIEW);
-
-                // Get port pairs within valid date range
-                createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_DATE_RANGES,VALID_DATES_VIEW);
-
-                // Get port pairs that do not have the same origin and destination
-                createDatasetFromSQL(sparkSession,SQL_REMOVE_MATCHING_LOCATIONS, VALID_PORTS_VIEW);
-
-                createDatasetFromSQL(sparkSession, SQL_APPLY_BUSINESS_RULES, CATEGORIZED_PORTS_VIEW);
-
-                Dataset<Row> valid_pp = createDatasetFromSQL(sparkSession, SQL_GET_VALID_PORT_PAIRS, FINAL_VALID_PORT_PAIRS_VIEW);
-                long countOfValidPortPair = valid_pp.count();
-                log.info("Found {} valid port pairs", countOfValidPortPair);
-                saveToS3(valid_pp, destinationBucket, destinationFolder, scacCode, processDate);
-
-                Dataset<Row> invalid_pp = createDatasetFromSQL(sparkSession, SQL_GET_INVALID_PORT_PAIRS, FINAL_INVALID_PORT_PAIRS_VIEW);
-                long countOfInvalidPortPair = invalid_pp.count();
-                log.info("Found {} invalid port pairs", countOfInvalidPortPair);
-            }
-        }
-    }
-
     private void saveToS3(Dataset<Row> dataset,
                           String destinationBucket,
                           String destinationFolder,
-                          String scac,
                           String processDate) {
 
-        String baseName = createOutputName(destinationFolder, scac, processDate, UUID.randomUUID().toString());
+        String baseName = createOutputName(destinationFolder, processDate, UUID.randomUUID().toString());
         String sparkOutputFilename = baseName + "_tmp";
-        String s3Filename = baseName + ".json";
         String s3aSparkFilename = createS3Afilename(destinationBucket, sparkOutputFilename);
 
-        Dataset<SparkPortPairSchedule> saprkPortPairDataset = dataset.map(sparkPortPairScheduleMap, Encoders.kryo(SparkPortPairSchedule.class));
-        saprkPortPairDataset.repartition(1).rdd().saveAsTextFile(s3aSparkFilename);
-        copySparkOutputToS3(destinationBucket, sparkOutputFilename, s3Filename);
+        Dataset sparkPortPairDataset = dataset.mapPartitions(mapPartitionToSparkPortPairSchedule, Encoders.STRING());
+        sparkPortPairDataset.coalesce(10).rdd().saveAsTextFile(s3aSparkFilename);
+        copySparkOutputToS3(destinationBucket, sparkOutputFilename, baseName, oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount());
+
     }
 
     private String createOutputName(String destinationFolder,
-                                    String scac,
                                     String processDate,
                                     String suffix) {
-        return removeLastS3PathDelimiter(destinationFolder)
-                + S3WorkspaceService.S3_PATH_DELIMITER
-                + scac
-                + S3WorkspaceService.S3_PATH_DELIMITER
-                + processDate
-                + S3WorkspaceService.S3_PATH_DELIMITER
-                + suffix;
+        String path = concatenateByS3PathDelimiter(destinationFolder, processDate);
+        path = concatenateByS3PathDelimiter(path, suffix);
+        return path;
     }
 
     private String createS3Afilename(String destinationBucket,
@@ -358,21 +398,30 @@ public class StagedPortPairProcessor {
 
     private void copySparkOutputToS3(String destinationBucket,
                                      String sparkOutputFilename,
-                                     String s3Filename) {
+                                     String baseName,
+                                     int partitionCount) {
 
-        String partName = concatenateByS3PathDelimiter(sparkOutputFilename, "part-00000");
+        for (int i = 0; i<partitionCount; i++ ) {
+            String part = "part-" + StringUtils.leftPad(String.valueOf(i), 5, "0");
+            String partPrefix = concatenateByS3PathDelimiter(sparkOutputFilename, part);
+            String s3Filename = baseName + "_" + i + ".json";
+            log.info("Moving for part {} in prefix {} to {}", part, partPrefix, s3Filename );
+            s3WorkspaceService.copyObject(destinationBucket, partPrefix, destinationBucket, s3Filename);
+            s3WorkspaceService.deleteObject(destinationBucket, partPrefix);
+
+        }
         String successName = concatenateByS3PathDelimiter(sparkOutputFilename,"_SUCCESS");
-
-        s3WorkspaceService.copyObject(destinationBucket, partName, destinationBucket, s3Filename);
-        s3WorkspaceService.deleteObject(destinationBucket, partName);
         s3WorkspaceService.deleteObject(destinationBucket, successName);
     }
 
     private String concatenateByS3PathDelimiter(String folder,
                                                 String filename) {
-        return removeLastS3PathDelimiter(folder)
-                + S3WorkspaceService.S3_PATH_DELIMITER
-                + filename;
+        String path = folder;
+        if (!path.endsWith(S3WorkspaceService.S3_PATH_DELIMITER)) {
+            path += S3WorkspaceService.S3_PATH_DELIMITER;
+        }
+        path += filename;
+        return  path;
     }
 
 }
