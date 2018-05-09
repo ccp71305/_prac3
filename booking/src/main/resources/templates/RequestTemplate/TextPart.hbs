@@ -70,11 +70,21 @@ PLACE OF DELIVERY
 BOOKER
 {{~/if ~}}
 {{~#if Booker }}
-    Company:  {{Booker.partyINTTRACompanyId}}/{{Booker.partyName}} {{Booker.address.unstructuredAddress01}}
+    Company:  {{Booker.partyINTTRACompanyId}}{{#if Booker.partyName}}/{{Booker.partyName}}{{/if}}
+{{~#if Booker.address.postalCode}}
     Postal Code:  {{Booker.address.postalCode}}
+{{~/if ~}}
+{{~#if Booker.address.country.countryCodeValue}}
     Country Code:  {{Booker.address.country.countryCodeValue}}
+{{~/if ~}}
+{{~#if Booker.address.country.countryName}}
+    Country Name:  {{Booker.address.country.countryName}}
+{{~/if ~}}
+
+{{~#if true }}
 
     BOOKER INFORMATION CONTACT
+{{~/if ~}}
 {{~#each Booker.contacts }}
 {{#if name}}        Name:  {{name}}
 {{/if ~}}
@@ -132,7 +142,7 @@ CUSTOMER COMMENTS
 {{#if BookingOffice }}
 --------------------------------------------------
 BOOKING OFFICE
-   UNLOC:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}
+   UNLOC (Alias):  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}
    Name:  {{BookingOffice.city}}
    Country Code:  {{BookingOffice.country.countryCodeValue}}
 {{~#if BookingOffice.subdivision}}
@@ -143,7 +153,7 @@ BOOKING OFFICE
 {{#if PlaceOfReceipt }}
 --------------------------------------------------
 PLACE OF RECEIPT
-   UNLOC:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}
+   UNLOC (Alias):  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}
    Name:  {{PlaceOfReceipt.city}}
    Country Code:  {{PlaceOfReceipt.country.countryCodeValue}}
 {{~#if PlaceOfReceipt.subdivision}}
@@ -159,7 +169,7 @@ PLACE OF RECEIPT
 {{#if PlaceOfDelivery }}
 --------------------------------------------------
 PLACE OF DELIVERY
-   UNLOC:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}
+   UNLOC (Alias):  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}
    Name:  {{PlaceOfDelivery.city}}
    Country Code:  {{PlaceOfDelivery.country.countryCodeValue}}
 {{~#if PlaceOfDelivery.subdivision}}
