@@ -114,7 +114,10 @@ public class EmailVariablesConverter {
         if (placeOfReceipt != null) {
             subjectDetails.add("PLR=" + placeOfReceipt.getIdentifierValue());
         }
-        // TODO : city name?
+        Location placeOfDelivery = (Location) vars.get("PlaceOfDelivery");
+        if (placeOfDelivery != null) {
+            subjectDetails.add("PLD=" + placeOfDelivery.getIdentifierValue());
+        }
         Location placeOfLoad = (Location) vars.get("PlaceOfLoad");
         if (placeOfLoad != null) {
             subjectDetails.add("POL=" + placeOfLoad.getIdentifierValue());
@@ -123,10 +126,7 @@ public class EmailVariablesConverter {
         if (placeOfDischarge != null) {
             subjectDetails.add("POD=" + placeOfDischarge.getIdentifierValue());
         }
-        Location placeOfDelivery = (Location) vars.get("PlaceOfDischarge");
-        if (placeOfDelivery != null) {
-            subjectDetails.add("PLD=" + placeOfDelivery.getIdentifierValue());
-        }
+
         Object bookingOffice = vars.get("BookingOffice");
         if (bookingOffice != null) {
             if (bookingOffice instanceof Location) {
@@ -157,7 +157,7 @@ public class EmailVariablesConverter {
         if (shipperReferenceNumber != null && shipperReferenceNumber.size() > 0) {
             subjectDetails.add("SN=" + shipperReferenceNumber.get(0).getReferenceValue());
         }
-        List<BRReference> forwardReferenceNumber = (List<BRReference>) vars.get("FFReferenceNumber");
+        List<BRReference> forwardReferenceNumber = (List<BRReference>) vars.get("FreightForwarderRefNumber");
         if (forwardReferenceNumber != null && forwardReferenceNumber.size() > 0) {
             subjectDetails.add("FN=" + forwardReferenceNumber.get(0).getReferenceValue());
         }
