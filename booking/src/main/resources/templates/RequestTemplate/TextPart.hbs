@@ -26,47 +26,79 @@ First Main Carriage (Vessel):   {{MainCarriage.vesselName}}
 First Main Carriage (Voyage):  {{MainCarriage.conveyanceNumber}}
 {{~/if ~}}
 
-{{~#if BookingOffice }}
+{{~#if true }}
 
 BOOKING OFFICE
+{{~/if ~}}
+{{~#if BookingOffice }}
     City:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}/{{BookingOffice.city}}
     Country:  {{BookingOffice.country.countryCodeValue}}/{{BookingOffice.country.countryName}}
+{{~ else }}
+    Not Provided
 {{~/if ~}}
 
-{{~#if PlaceOfReceipt }}
+{{~#if true }}
 
 PLACE OF RECEIPT
+{{~/if ~}}
+{{~#if PlaceOfReceipt }}
     City:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}/{{PlaceOfReceipt.city}}
     Country:  {{PlaceOfReceipt.country.countryCodeValue}}/{{PlaceOfReceipt.country.countryName}}
 {{#if PlaceOfReceipt.locationDate.dateValue}}
     EARLIEST DEPARTURE DATE
        {{ PlaceOfReceipt.locationDate.formattedDate }}{{/if }}
+{{~ else }}
+    Not Provided
 {{~/if ~}}
 
-{{~#if PlaceOfDelivery }}
+{{~#if true }}
 
 PLACE OF DELIVERY
+{{~/if ~}}
+{{~#if PlaceOfDelivery }}
     City:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}/{{PlaceOfDelivery.city}}
     Country:  {{PlaceOfDelivery.country.countryCodeValue}}/{{PlaceOfDelivery.country.countryName}}
 {{#if PlaceOfDelivery.locationDate.dateValue}}
     LATEST DELIVERY DATE
        {{ PlaceOfDelivery.locationDate.formattedDate}}{{/if }}
+{{~ else }}
+    Not Provided
 {{~/if ~}}
 
-{{~#if Booker }}
+{{~#if true }}
 
 BOOKER
-    Company:  {{Booker.partyINTTRACompanyId}}/{{Booker.partyName}} {{Booker.address.unstructuredAddress01}}
+{{~/if ~}}
+{{~#if Booker }}
+    Company:  {{Booker.partyINTTRACompanyId}}{{#if Booker.partyName}}/{{Booker.partyName}}{{/if}}
+{{~#if Booker.address.postalCode}}
     Postal Code:  {{Booker.address.postalCode}}
+{{~/if ~}}
+{{~#if Booker.address.country.countryCodeValue}}
     Country Code:  {{Booker.address.country.countryCodeValue}}
+{{~/if ~}}
+{{~#if Booker.address.country.countryName}}
+    Country Name:  {{Booker.address.country.countryName}}
+{{~/if ~}}
+
+{{~#if true }}
 
     BOOKER INFORMATION CONTACT
+{{~/if ~}}
 {{~#each Booker.contacts }}
-        Name:  {{name}}
-        Email Address:  {{join emails ", " }}
-        Phone Number:  {{join phones ", " }}
-        Fax Number:  {{join faxes ", " }}
+{{#if name}}        Name:  {{name}}
+{{/if ~}}
+{{#isNotEmpty emails }}        Email Address:  {{join emails ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty phones }}        Phone Number:  {{join phones ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty faxes }}        Fax Number:  {{join faxes ", " }}
+{{/isNotEmpty ~}}
+{{else }}
+       Not Provided
 {{/each}}
+{{else }}
+    Not Provided
 {{~/if }}
 --------------------------------------------------
 2. GENERAL INFORMATION:
@@ -104,12 +136,13 @@ CUSTOMER PREFERENCES
 
 CUSTOMER COMMENTS
 {{#each Contract.generalComments }}   {{ this }}
+{{else }}Not Provided
 {{/each ~}}
 
 {{#if BookingOffice }}
 --------------------------------------------------
 BOOKING OFFICE
-   UNLOC:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}
+   {{#if BookingOffice.locationResolvedAlias}}UNLOC (Alias):  {{ BookingOffice.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}{{/if }}
    Name:  {{BookingOffice.city}}
    Country Code:  {{BookingOffice.country.countryCodeValue}}
 {{~#if BookingOffice.subdivision}}
@@ -120,7 +153,7 @@ BOOKING OFFICE
 {{#if PlaceOfReceipt }}
 --------------------------------------------------
 PLACE OF RECEIPT
-   UNLOC:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}
+   {{#if PlaceOfReceipt.locationResolvedAlias}}UNLOC (Alias):  {{ PlaceOfReceipt.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}{{/if }}
    Name:  {{PlaceOfReceipt.city}}
    Country Code:  {{PlaceOfReceipt.country.countryCodeValue}}
 {{~#if PlaceOfReceipt.subdivision}}
@@ -136,7 +169,7 @@ PLACE OF RECEIPT
 {{#if PlaceOfDelivery }}
 --------------------------------------------------
 PLACE OF DELIVERY
-   UNLOC:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}
+   {{#if PlaceOfDelivery.locationResolvedAlias}}UNLOC (Alias):  {{ PlaceOfDelivery.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}{{/if }}
    Name:  {{PlaceOfDelivery.city}}
    Country Code:  {{PlaceOfDelivery.country.countryCodeValue}}
 {{~#if PlaceOfDelivery.subdivision}}
@@ -236,13 +269,29 @@ VEHICLE IDENTIFICATION NUMBER(S)
 --------------------------------------------------
 {{#equals 'PreCarriage' stage }}PRE CARRIAGE:{{/equals}}{{#equals 'MainCarriage' stage }}MAIN CARRIAGE:{{/equals}}{{#equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
 --------------------------------------------------
-   Transport Mode:  {{ mode }}{{!-- TODO: code to description --}}
+{{~#if mode }}
+   Transport Mode:  {{ mode }}
+{{~/if ~}}
+{{~#if means }}
    Conveyance Type:  {{ means }}{{!-- TODO: code to description --}}{{!-- TODO: Conveyance Type Description --}}
+{{~/if ~}}
+{{~#if carrierScac }}
    Carrier:  {{ carrierScac }}
+{{~/if ~}}
+{{~#if lloydsCode }}
    Lloyds Code:  {{ lloydsCode }}
+{{~/if ~}}
+{{~#if vesselName }}
    Vessel Name:  {{ vesselName }}
+{{~/if ~}}
+{{~#if vesselFlagCountry.countryCodeValue }}
    Vessel Flag Country Code:  {{ vesselFlagCountry.countryCodeValue }}
+{{~/if ~}}
+{{~#if conveyanceNumber }}
    Voyage Number:  {{ conveyanceNumber }}
+{{~/if ~}}
+
+{{#if true }}{{!-- clean line break --}}{{/if}}
 
    START LOCATION
       UNLOC:  {{ startLocation.identifierValue }}
@@ -254,6 +303,7 @@ VEHICLE IDENTIFICATION NUMBER(S)
 {{~/if ~}}
 
 {{#if startLocation.locationDate.dateValue }}
+
       ESTIMATED DEPARTURE DATE
          {{ startLocation.locationDate.formattedDate }}{{/if }}
 
@@ -267,10 +317,11 @@ VEHICLE IDENTIFICATION NUMBER(S)
 {{~/if ~}}
 
 {{#if endLocation.locationDate.dateValue }}
+
       ESTIMATED ARRIVAL DATE
          {{ endLocation.locationDate.formattedDate }}{{/if }}
 {{else ~}}
-Not Provided
+   Not Provided
 {{/each ~}}
 
 {{~#if ProhibitedTransshipmentLocation }}
@@ -407,10 +458,16 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{/if }}
       {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM CONTACT{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO CONTACT{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF CONTACT{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP CONTACT{{/equals}}
 {{~#each haulageParty.contacts }}
-         Name:  {{name}}
-         Email Address:  {{join emails ", " }}
-         Phone Number:  {{join phones ", " }}
-         Fax Number:  {{join faxes ", " }}
+{{#if name}}         Name:  {{name}}
+{{/if ~}}
+{{#isNotEmpty emails }}         Email Address:  {{join emails ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty phones }}         Phone Number:  {{join phones ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty faxes }}         Fax Number:  {{join faxes ", " }}
+{{/isNotEmpty ~}}
+{{else }}
+       Not Provided
 {{/each ~}}
 {{~#each dates }}
 {{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE
@@ -456,10 +513,16 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{/if }}
    {{upper partyRole}} INFORMATION CONTACT
 {{~#each contacts }}
-        Name:  {{name}}
-        Email Address:  {{join emails ", " }}
-        Phone Number:  {{join phones ", " }}
-        Fax Number:  {{join faxes ", " }}
+{{#if name}}        Name:  {{name}}
+{{/if ~}}
+{{#isNotEmpty emails }}        Email Address:  {{join emails ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty phones }}        Phone Number:  {{join phones ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty faxes }}        Fax Number:  {{join faxes ", " }}
+{{/isNotEmpty ~}}
+{{else }}
+       Not Provided
 {{/each}}
 --------------------------------------------------
 {{else ~}}

@@ -10,6 +10,9 @@ Provided Via:  INTTRA Web
 
 Carrier/NVOCC/Booking Agent:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
 
+BOOKING OFFICE
+    Not Provided
+
 PLACE OF RECEIPT
     City:  ADSCO/ADSCO_CITY_gepRaqP
     Country:  AD/ADSCO_CNTRY_NAME
@@ -25,9 +28,10 @@ PLACE OF DELIVERY
        2018-01-04
 
 BOOKER
-    Company:  999999/PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
+    Company:  999999/PARTYNAME_eXVJEU
     Postal Code:  POSTALCODE_y49
     Country Code:  DE
+    Country Name:  TEST_CNTRY_NAME
 
     BOOKER INFORMATION CONTACT
         Name:  NAME_UxQNu8bP
@@ -39,6 +43,7 @@ BOOKER
         Email Address:  _6JUMqR3, _6iHGW
         Phone Number:  _mYrjm9, _xj3ycJo
         Fax Number:  _FYjwR, _e7Y9F9
+
 
 --------------------------------------------------
 2. GENERAL INFORMATION:
