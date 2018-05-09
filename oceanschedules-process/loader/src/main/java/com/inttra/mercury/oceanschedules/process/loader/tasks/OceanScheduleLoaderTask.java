@@ -37,13 +37,13 @@ public class OceanScheduleLoaderTask {
 
     public void process(List<Message> messages) {
         String messageId = null;
-        String scacCode = null;
+        String scac = null;
         try {
             Message message = getMessage(messages);
             MetaData metaData = getMetaData(message);
             messageId = getMessageId(metaData);
-            scacCode = getScacCode(metaData, messageId);
-            stagedPortPairProcessor.process(scacCode);
+            scac = getscac(metaData, messageId);
+            stagedPortPairProcessor.process(scac);
 
         } catch (Exception ex) {
             log.error("Exception processing OS loader", ex);
@@ -79,15 +79,15 @@ public class OceanScheduleLoaderTask {
     }
 
 
-    private String getScacCode(MetaData metaData, String messageId) {
+    private String getscac(MetaData metaData, String messageId) {
         Projection projections = metaData.getProjections();
         if (projections == null ) {
             throw new NullPointerException("Projetion containing a SCAC code is missing from meta data for message " + messageId);
         }
-        String scacCode = projections.getScacCode();
-        if (Strings.isNullOrEmpty(scacCode)) {
+        String scac = projections.getScac();
+        if (Strings.isNullOrEmpty(scac)) {
             throw new NullPointerException("Projetion containing a SCAC code is missing from meta data for message " + messageId);
         }
-        return scacCode;
+        return scac;
     }
 }
