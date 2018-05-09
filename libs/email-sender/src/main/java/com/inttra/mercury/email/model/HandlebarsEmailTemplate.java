@@ -9,6 +9,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.io.IOException;
+import java.util.List;
 
 @Value
 public class HandlebarsEmailTemplate {
@@ -56,6 +57,15 @@ public class HandlebarsEmailTemplate {
                 return Objects.equal(obj1, e.name()) ? options.fn() : options.inverse();
             } else {
                 return Objects.equal(obj1, obj2) ? options.fn() : options.inverse();
+            }
+        }
+
+        public CharSequence isNotEmpty(final Object obj, final Options options) throws IOException {
+            if (obj != null && obj instanceof List) {
+                List list = (List) obj;
+                return !list.isEmpty() ? options.fn() : options.inverse();
+            } else {
+                return options.inverse();
             }
         }
 

@@ -26,47 +26,67 @@ First Main Carriage (Vessel):   {{MainCarriage.vesselName}}
 First Main Carriage (Voyage):  {{MainCarriage.conveyanceNumber}}
 {{~/if ~}}
 
-{{~#if BookingOffice }}
+{{~#if true }}
 
 BOOKING OFFICE
+{{~/if ~}}
+{{~#if BookingOffice }}
     City:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}/{{BookingOffice.city}}
     Country:  {{BookingOffice.country.countryCodeValue}}/{{BookingOffice.country.countryName}}
+{{~ else }}
+    Not Provided
 {{~/if ~}}
 
-{{~#if PlaceOfReceipt }}
+{{~#if true }}
 
 PLACE OF RECEIPT
+{{~/if ~}}
+{{~#if PlaceOfReceipt }}
     City:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}/{{PlaceOfReceipt.city}}
     Country:  {{PlaceOfReceipt.country.countryCodeValue}}/{{PlaceOfReceipt.country.countryName}}
 {{#if PlaceOfReceipt.locationDate.dateValue}}
     EARLIEST DEPARTURE DATE
        {{ PlaceOfReceipt.locationDate.formattedDate }}{{/if }}
+{{~ else }}
+    Not Provided
 {{~/if ~}}
 
-{{~#if PlaceOfDelivery }}
+{{~#if true }}
 
 PLACE OF DELIVERY
+{{~/if ~}}
+{{~#if PlaceOfDelivery }}
     City:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}/{{PlaceOfDelivery.city}}
     Country:  {{PlaceOfDelivery.country.countryCodeValue}}/{{PlaceOfDelivery.country.countryName}}
 {{#if PlaceOfDelivery.locationDate.dateValue}}
     LATEST DELIVERY DATE
        {{ PlaceOfDelivery.locationDate.formattedDate}}{{/if }}
+{{~ else }}
+    Not Provided
 {{~/if ~}}
 
-{{~#if Booker }}
+{{~#if true }}
 
 BOOKER
+{{~/if ~}}
+{{~#if Booker }}
     Company:  {{Booker.partyINTTRACompanyId}}/{{Booker.partyName}} {{Booker.address.unstructuredAddress01}}
     Postal Code:  {{Booker.address.postalCode}}
     Country Code:  {{Booker.address.country.countryCodeValue}}
 
     BOOKER INFORMATION CONTACT
 {{~#each Booker.contacts }}
-        Name:  {{name}}
-        Email Address:  {{join emails ", " }}
-        Phone Number:  {{join phones ", " }}
-        Fax Number:  {{join faxes ", " }}
+{{#if name}}        Name:  {{name}}
+{{/if ~}}
+{{#isNotEmpty emails }}        Email Address:  {{join emails ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty phones }}        Phone Number:  {{join phones ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty faxes }}        Fax Number:  {{join faxes ", " }}
+{{/isNotEmpty ~}}
 {{/each}}
+{{~ else }}
+    Not Provided
 {{~/if }}
 --------------------------------------------------
 2. GENERAL INFORMATION:
@@ -407,10 +427,14 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{/if }}
       {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM CONTACT{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO CONTACT{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF CONTACT{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP CONTACT{{/equals}}
 {{~#each haulageParty.contacts }}
-         Name:  {{name}}
-         Email Address:  {{join emails ", " }}
-         Phone Number:  {{join phones ", " }}
-         Fax Number:  {{join faxes ", " }}
+{{#if name}}         Name:  {{name}}
+{{/if ~}}
+{{#isNotEmpty emails }}         Email Address:  {{join emails ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty phones }}         Phone Number:  {{join phones ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty faxes }}         Fax Number:  {{join faxes ", " }}
+{{/isNotEmpty ~}}
 {{/each ~}}
 {{~#each dates }}
 {{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE
@@ -456,10 +480,14 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{/if }}
    {{upper partyRole}} INFORMATION CONTACT
 {{~#each contacts }}
-        Name:  {{name}}
-        Email Address:  {{join emails ", " }}
-        Phone Number:  {{join phones ", " }}
-        Fax Number:  {{join faxes ", " }}
+{{#if name}}        Name:  {{name}}
+{{/if ~}}
+{{#isNotEmpty emails }}        Email Address:  {{join emails ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty phones }}        Phone Number:  {{join phones ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty faxes }}        Fax Number:  {{join faxes ", " }}
+{{/isNotEmpty ~}}
 {{/each}}
 --------------------------------------------------
 {{else ~}}

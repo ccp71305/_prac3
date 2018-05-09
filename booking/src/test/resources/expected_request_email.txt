@@ -10,6 +10,9 @@ Provided Via:  INTTRA Web
 
 Carrier/NVOCC/Booking Agent:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
 
+BOOKING OFFICE
+    Not Provided
+
 PLACE OF RECEIPT
     City:  ADSCO/ADSCO_CITY_gepRaqP
     Country:  AD/ADSCO_CNTRY_NAME
