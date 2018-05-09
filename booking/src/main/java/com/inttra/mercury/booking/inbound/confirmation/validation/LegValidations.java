@@ -78,7 +78,7 @@ public class LegValidations extends DateValidations {
                 validationErrorList.add(ValidationError.builder(messages, ERROR_215042)
                     .identifierValue(transportLeg.getVesselFlagCountry().getCountryCodeValue())
                     .transportsequenceNo(transportLeg.getSequenceNumber())
-                    .transportstage(transportLeg.getStage().toString()).build());
+                    .transportstage(transportLeg.getStage().getDescription()).build());
             }
         }
         return validationErrorList;
@@ -223,7 +223,7 @@ public class LegValidations extends DateValidations {
                             .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
                             .identifierValue(location.getIdentifierValue())
                             .transportsequenceNo(transportLeg.getSequenceNumber())
-                            .transportstage(transportLeg.getStage().toString())
+                            .transportstage(transportLeg.getStage().getDescription())
                             .build());
                   } else if (LocationIdentifierType.PartnerAlias.equals(
                       location.getIdentifierType())) {
@@ -231,7 +231,7 @@ public class LegValidations extends DateValidations {
                             .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
                             .identifierValue(location.getIdentifierValue())
                             .transportsequenceNo(transportLeg.getSequenceNumber())
-                            .transportstage(transportLeg.getStage().toString())
+                            .transportstage(transportLeg.getStage().getDescription())
                             .build());
                   }
                 }
@@ -240,7 +240,7 @@ public class LegValidations extends DateValidations {
                           .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
                           .identifierValue((location.getCountry() == null || location.getCountry().getCountryCodeValue() == null) ? "" : location.getCountry().getCountryCodeValue())
                           .transportsequenceNo(transportLeg.getSequenceNumber())
-                          .transportstage(transportLeg.getStage().toString())
+                          .transportstage(transportLeg.getStage().getDescription())
                           .build());
                 }
               }
