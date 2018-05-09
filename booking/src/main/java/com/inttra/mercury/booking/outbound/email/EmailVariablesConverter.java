@@ -82,6 +82,7 @@ public class EmailVariablesConverter {
     private void generateSubjectVariables(Map<String, Object> vars) {
         BookingRequestContract contract = (BookingRequestContract) vars.get("Contract");
         List<String> subjectDetails = new ArrayList<>();
+        subjectDetails.add("Booking Request");
         subjectDetails.add("IR=" + contract.getInttraReference());
         subjectDetails.add("REV=1");
         //TODO : Subscriber owned alias if available, else display the Carrier SCAC. If Carrier SCAC is also not available, then display the INTTRA Company ID of the Carrier.
