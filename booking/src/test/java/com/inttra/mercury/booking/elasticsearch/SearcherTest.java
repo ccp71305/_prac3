@@ -248,8 +248,9 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		Mockito.when(booking.calcFirstLegCutoffDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 
-		Mockito.when(booking.calcPortOfLoad()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PORT_OF_LOAD_"));
+		Mockito.when(booking.calcPortOfLoad()).thenReturn(genRandomLocation(LocationType.PlaceOfLoad, "PORT_OF_LOAD_"));
 		Mockito.when(booking.calcPortOfLoadEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
+		Mockito.when(booking.calcPortOfLoadEarliestDepartureDate()).thenReturn(new LocationDate(LocationDateType.EarliestDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		
 		Mockito.when(booking.calcMainCarriageCutoffDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.calcMainCarriageVesselName()).thenReturn(TestSupport.genRandomString("MAIN_CARRIAGE_VESSEL_NAME_"));
@@ -281,6 +282,10 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.calcCreatedBy()).thenReturn(actor.getName());
 		Mockito.when(booking.calcCreatedByFullName()).thenReturn(actor instanceof User ? ((User)actor).calcFullName() : actor.getName());
 		
+		Mockito.when(booking.calcPortOfDischarge()).thenReturn(genRandomLocation(LocationType.PlaceOfDischarge, "PORT_OF_Discharge_"));
+		Mockito.when(booking.calcPortOfDischargeEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
+		Mockito.when(booking.calcPortOfDischargeLatestDeliveryDate()).thenReturn(new LocationDate(LocationDateType.LatestDeliveryDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
+
 		return booking;
 	}
 
@@ -360,6 +365,10 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(indexedBooking1.getPortOfLoadEstimatedDepartureDateAsSubmitted());
 		Assert.assertNotNull(indexedBooking1.getPortOfLoadEstimatedDepartureDateAsSubmittedFormat());
 		Assert.assertTrue(indexedBooking1.isPortOfLoadEstimatedDepartureDateAsSubmittedHasTimeComponent());
+		Assert.assertNotNull(indexedBooking1.getPortOfLoadEarliestDepartureDate());
+		Assert.assertNotNull(indexedBooking1.getPortOfLoadEarliestDepartureDateAsSubmitted());
+		Assert.assertNotNull(indexedBooking1.getPortOfLoadEarliestDepartureDateAsSubmittedFormat());
+		Assert.assertTrue(indexedBooking1.isPortOfLoadEarliestDepartureDateAsSubmittedHasTimeComponent());
 
 		Assert.assertNotNull(indexedBooking1.getMainCarriageCutoffDate());
 		Assert.assertNotNull(indexedBooking1.getMainCarriageCutoffDateAsSubmitted());
@@ -420,6 +429,17 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(indexedBooking1.getCreatedBy());
 		Assert.assertNotNull(indexedBooking1.getCreatedByAndFullName());
 		
+		Assert.assertNotNull(indexedBooking1.getPortOfDischarge());
+		Assert.assertNotNull(indexedBooking1.getPortOfDischargeEstimatedArrivalDate());
+		Assert.assertNotNull(indexedBooking1.getPortOfDischargeEstimatedArrivalDateAsSubmitted());
+		Assert.assertNotNull(indexedBooking1.getPortOfDischargeEstimatedArrivalDateAsSubmittedFormat());
+		Assert.assertTrue(indexedBooking1.isPortOfDischargeEstimatedArrivalDateAsSubmittedHasTimeComponent());
+		Assert.assertNotNull(indexedBooking1.getPortOfDischargeLatestDeliveryDate());
+		Assert.assertNotNull(indexedBooking1.getPortOfDischargeLatestDeliveryDateAsSubmitted());
+		Assert.assertNotNull(indexedBooking1.getPortOfDischargeLatestDeliveryDateAsSubmittedFormat());
+		Assert.assertTrue(indexedBooking1.isPortOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent());
+
+		
 		Assert.assertEquals(indexedBooking1, indexedBooking0);
 		
 	}
@@ -474,6 +494,9 @@ public class SearcherTest extends AbstractIntegrationTest {
 		assertSimpleSearchFinds(actor, indexedBooking0.getFullContainerDropoffLocation(), indexedBooking0);
 		
 		assertSimpleSearchFinds(actor, indexedBooking0.getCarrierScac(), indexedBooking0);
+		
+		assertSimpleSearchFinds(actor, indexedBooking0.getPortOfDischarge(), indexedBooking0);
+
 	}
 	
 	private void assertSimpleSearchFinds(InttraPrincipal actor, IndexedLocation location, IndexedBooking indexedBooking0) throws Exception {
@@ -1068,6 +1091,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 			Booking booking = Mockito.mock(Booking.class);
 			Mockito.when(booking.calcPlaceOfReceiptEstimatedDepartureDate()).thenReturn(locDate);
 			Mockito.when(booking.calcPlaceOfReceiptEarliestDepartureDate()).thenReturn(locDate);
+			Mockito.when(booking.calcPortOfLoadEstimatedDepartureDate()).thenReturn(locDate);
+			Mockito.when(booking.calcPortOfLoadEarliestDepartureDate()).thenReturn(locDate);
 			Mockito.when(booking.calcFirstLegCutoffDate()).thenReturn(locDate);
 			Mockito.when(booking.calcMainCarriageCutoffDate()).thenReturn(locDate);
 			Mockito.when(booking.calcPlaceOfDeliveryEstimatedArrivalDate()).thenReturn(locDate);
@@ -1075,6 +1100,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 			Mockito.when(booking.calcVgmCutoffDate()).thenReturn(locDate);
 			Mockito.when(booking.calcDocumentationCutoffDate()).thenReturn(locDate);
 			Mockito.when(booking.calcFullContainerDropoffLocationCutoffDate()).thenReturn(locDate);
+			Mockito.when(booking.calcPortOfDischargeEstimatedArrivalDate()).thenReturn(locDate);
+			Mockito.when(booking.calcPortOfDischargeLatestDeliveryDate()).thenReturn(locDate);
 
 			IndexedBooking indexedBooking = new IndexedBooking(booking, context);
 
@@ -1087,6 +1114,16 @@ public class SearcherTest extends AbstractIntegrationTest {
 					indexedBooking.getPlaceOfCarrierReceiptEarliestDepartureDateAsSubmitted(), 
 					indexedBooking.getPlaceOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat(), 
 					indexedBooking.isPlaceOfCarrierReceiptEarliestDepartureDateAsSubmittedHasTimeComponent());
+
+			assertDateFields(booking.calcPortOfLoadEstimatedDepartureDate(), 
+					indexedBooking.getPortOfLoadEstimatedDepartureDateAsSubmitted(), 
+					indexedBooking.getPortOfLoadEstimatedDepartureDateAsSubmittedFormat(), 
+					indexedBooking.isPortOfLoadEstimatedDepartureDateAsSubmittedHasTimeComponent());
+			
+			assertDateFields(booking.calcPortOfLoadEarliestDepartureDate(), 
+					indexedBooking.getPortOfLoadEarliestDepartureDateAsSubmitted(), 
+					indexedBooking.getPortOfLoadEarliestDepartureDateAsSubmittedFormat(), 
+					indexedBooking.isPortOfLoadEarliestDepartureDateAsSubmittedHasTimeComponent());
 
 			assertDateFields(booking.calcFirstLegCutoffDate(), 
 					indexedBooking.getFirstLegCutoffDateAsSubmitted(), 
@@ -1122,6 +1159,16 @@ public class SearcherTest extends AbstractIntegrationTest {
 					indexedBooking.getFullContainerDropoffLocationCutoffDateAsSubmitted(), 
 					indexedBooking.getFullContainerDropoffLocationCutoffDateAsSubmittedFormat(), 
 					indexedBooking.isFullContainerDropoffLocationCutoffDateAsSubmittedHasTimeComponent());
+			
+			assertDateFields(booking.calcPortOfDischargeEstimatedArrivalDate(), 
+					indexedBooking.getPortOfDischargeEstimatedArrivalDateAsSubmitted(), 
+					indexedBooking.getPortOfDischargeEstimatedArrivalDateAsSubmittedFormat(), 
+					indexedBooking.isPortOfDischargeEstimatedArrivalDateAsSubmittedHasTimeComponent());
+			
+			assertDateFields(booking.calcPortOfDischargeLatestDeliveryDate(), 
+					indexedBooking.getPortOfDischargeLatestDeliveryDateAsSubmitted(), 
+					indexedBooking.getPortOfDischargeLatestDeliveryDateAsSubmittedFormat(), 
+					indexedBooking.isPortOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent());
 			
 		}
 		
