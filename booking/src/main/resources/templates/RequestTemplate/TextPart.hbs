@@ -84,8 +84,10 @@ BOOKER
 {{/isNotEmpty ~}}
 {{#isNotEmpty faxes }}        Fax Number:  {{join faxes ", " }}
 {{/isNotEmpty ~}}
+{{else }}
+       Not Provided
 {{/each}}
-{{~ else }}
+{{else }}
     Not Provided
 {{~/if }}
 --------------------------------------------------
@@ -124,6 +126,7 @@ CUSTOMER PREFERENCES
 
 CUSTOMER COMMENTS
 {{#each Contract.generalComments }}   {{ this }}
+{{else }}Not Provided
 {{/each ~}}
 
 {{#if BookingOffice }}
@@ -435,6 +438,8 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{/isNotEmpty ~}}
 {{#isNotEmpty faxes }}         Fax Number:  {{join faxes ", " }}
 {{/isNotEmpty ~}}
+{{else }}
+       Not Provided
 {{/each ~}}
 {{~#each dates }}
 {{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE
@@ -488,6 +493,8 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{/isNotEmpty ~}}
 {{#isNotEmpty faxes }}        Fax Number:  {{join faxes ", " }}
 {{/isNotEmpty ~}}
+{{else }}
+       Not Provided
 {{/each}}
 --------------------------------------------------
 {{else ~}}
