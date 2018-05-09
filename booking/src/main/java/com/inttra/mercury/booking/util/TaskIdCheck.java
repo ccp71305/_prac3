@@ -43,16 +43,14 @@ public class TaskIdCheck {
                         .filter(arn -> arn.contains("Booking"))
                         .collect(Collectors.toList());
         if (!serviceArns.isEmpty()) {
-
-/*            Service service = client.listServices().withServiceArns(serviceArns.get(0));
-            bookingServiceName = service.getServiceName();*/
+                String[] desconstructArn = serviceArns.get(0).split("/");
+                if (desconstructArn.length == 2) {
+                    bookingServiceName = desconstructArn[1];
+                }
         }
         ListTasksRequest request = new ListTasksRequest().withServiceName(bookingServiceName);
         ListTasksResult bookingTaskArns = client.listTasks(request);
-/*                .stream()
-                .filter(arn -> arn.contains("Booking"))
-                .collect(Collectors.toList());*/
 
-
+    System.out.println(bookingTaskArns);
     }
 }
