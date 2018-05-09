@@ -107,4 +107,5 @@ public interface Contract {
     public Date getCreationDate();
     
     public Date getMessageDate();
+
 }
