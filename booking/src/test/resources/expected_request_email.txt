@@ -61,7 +61,7 @@ CUSTOMER COMMENTS
 
 --------------------------------------------------
 PLACE OF RECEIPT
-   UNLOC (Alias):  ADSCO
+   UNLOC:  ADSCO
    Name:  ADSCO_CITY_gepRaqP
    Country Code:  AD
    Subdivision Name:  ADSCO_SUBDIVISION_SjKtkVfK
@@ -71,7 +71,7 @@ PLACE OF RECEIPT
 
 --------------------------------------------------
 PLACE OF DELIVERY
-   UNLOC (Alias):  ADSJL
+   UNLOC:  ADSJL
    Name:  ADSJL_CITY_gepRaqP
    Country Code:  AD
    Subdivision Name:  ADSJL_SUBDIVISION_SjKtkVfK
