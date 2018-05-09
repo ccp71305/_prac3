@@ -75,6 +75,8 @@ public class EmailVariablesConverter {
                 })
             )
             .forEach(vars::put);
+
+        vars.put("ShowMultiReferencesBlock", showMultiReferencesBlock(vars));
     }
 
     @SuppressWarnings("unchecked")
@@ -87,9 +89,7 @@ public class EmailVariablesConverter {
         TransactionParty carrierParty = (TransactionParty) vars.get("Carrier");
         if (carrierParty != null) {
             // Display alias or scac or company id
-            String carr = carrierParty.getPartyAlias() != null ? carrierParty.getPartyAlias() :
-                (carrierParty.getPartyScac() != null ? carrierParty.getPartyScac() :
-                    (carrierParty.getPartyINTTRACompanyId() != null ? carrierParty.getPartyINTTRACompanyId() : null));
+            String carr = getAliasScacOrCompanyId(carrierParty);
             if (carr != null) {
                 subjectDetails.add("CARR=" + carr);
             }
@@ -102,10 +102,12 @@ public class EmailVariablesConverter {
         if (billOfLadingNumbers != null && billOfLadingNumbers.size() == 1) {
             subjectDetails.add("BM=" + billOfLadingNumbers.get(0).getReferenceValue());
         }
-        //TODO : Booker Party Code, display alias owned by the subscriber, if present. if alias is not present then display INTTRA Company ID.
         TransactionParty bookerParty = (TransactionParty) vars.get("Booker");
-        if (bookerParty != null && bookerParty.getPartyAlias() != null) {
-            subjectDetails.add("BPC=" + bookerParty.getPartyAlias());
+        if (bookerParty != null) {
+            String displayValue = getAliasScacOrCompanyId(bookerParty);
+            if (displayValue != null) {
+                subjectDetails.add("BPC=" + displayValue);
+            }
         }
 
         Location placeOfReceipt = (Location) vars.get("PlaceOfReceipt");
@@ -160,10 +162,12 @@ public class EmailVariablesConverter {
             subjectDetails.add("FN=" + forwardReferenceNumber.get(0).getReferenceValue());
         }
 
-        // TODO : Party Name, if party is coded and company name is not available then resolve registered company name. If company name text is provided, then display company name text provided in the transaction whether party is coded or not.
         TransactionParty shipperParty = (TransactionParty) vars.get("Shipper");
         if (shipperParty != null) {
-            subjectDetails.add("SH=" + shipperParty.getPartyName());
+            String displayValue = getAliasScacOrCompanyId(shipperParty);
+            if (displayValue != null) {
+                subjectDetails.add("SH=" + shipperParty.getPartyName());
+            }
         }
         TransactionParty consigneeParty = (TransactionParty) vars.get("Consignee");
         if (consigneeParty != null) {
@@ -194,5 +198,17 @@ public class EmailVariablesConverter {
         return simpleDateFormat.format(System.currentTimeMillis());
     }
 
+    private String getAliasScacOrCompanyId(TransactionParty party) {
+        String displayValue = party.getPartyAlias() != null ? party.getPartyAlias() :
+            (party.getPartyScac() != null ? party.getPartyScac() :
+                (party.getPartyINTTRACompanyId() != null ? party.getPartyINTTRACompanyId() : null));
+        return displayValue;
+    }
 
+    private boolean showMultiReferencesBlock(Map<String, Object> vars) {
+        return vars.get("ContractPartyReferenceNumber") != null || vars.get("BillOfLadingNumber") != null
+            || vars.get("ConsigneeReferenceNumber") != null || vars.get("FreightForwarderRefNumber") != null
+            || vars.get("ShipperReferenceNumber") != null || vars.get("PurchaseOrderNumber") != null
+            || vars.get("VehicleIdentificationNumber") != null;
+    }
 }

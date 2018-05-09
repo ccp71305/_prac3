@@ -82,7 +82,6 @@ Tariff Number:  FreightTariffNumber_12345_req
    Issue Date:  ISSUEDATE_rZ9RG0LT
    Expiry Date:  EXPIRYDATE_n6zxn
 
-
 --------------------------------------------------
 CONTRACT PARTY REFERENCE NUMBER(S)
 ReferenceNumber_12345_req
