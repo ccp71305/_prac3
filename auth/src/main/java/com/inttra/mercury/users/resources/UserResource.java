@@ -139,6 +139,11 @@ public class UserResource {
         validateUserByUserId(userId);
 
         UserLegalAgreement userLegalAgreement = persistenceLayer.getLatestUserLegalAgreement(userId);
+
+        if (userLegalAgreement == null) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+
         LegalAgreement latestLegalAgreement = legalAgreementDao.getLatestLegalAgreement();
 
         if (latestLegalAgreement.getId() == userLegalAgreement.getLegalAgreementId()) {
