@@ -209,6 +209,18 @@
 	"portOfLoadEstimatedDepartureDateAsSubmittedHasTimeComponent" : {
 	    "type" : "boolean"
 	},
+	"portOfLoadEarliestDepartureDate" : {
+	    "type" : "date"
+	},
+	"portOfLoadEarliestDepartureDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"portOfLoadEarliestDepartureDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"portOfLoadEarliestDepartureDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
 	"mainCarriageCutoffDate" : {
 	    "type" : "date"
 	},
@@ -379,6 +391,70 @@
 	},
 	"createdBy" : {
 	    "type" : "keyword"
+	},
+	"portOfDischarge" : {
+	    "type" : "nested",
+	    "properties" : {
+		"city" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"locationIdentifierType" : {
+		    "type" : "keyword"
+		},
+		"identifierValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"locationResolvedAlias" : {
+		    "type" : "keyword"
+		},
+		"locationSystemLiteral" : {
+		    "type" : "text"
+		},
+		"locationType" : {
+		    "type" : "keyword"
+		},
+		"subdivision" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		},
+		"countryCodeType" : {
+		    "type" : "keyword"
+		},
+		"countryCodeValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"countryName" : {
+		    "type" : "text",
+		    "copy_to" : "simple"
+		}
+	    }
+	},
+	"portOfDischargeEstimatedArrivalDate" : {
+	    "type" : "date"
+	},
+	"portOfDischargeEstimatedArrivalDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"portOfDischargeEstimatedArrivalDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"portOfDischargeEstimatedArrivalDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"portOfDischargeLatestDeliveryDate" : {
+	    "type" : "date"
+	},
+	"portOfDischargeLatestDeliveryDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"portOfDischargeLatestDeliveryDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"portOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
 	},
 	"simple" : {
 	    "type" : "text"

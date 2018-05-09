@@ -106,6 +106,14 @@ public class IndexedBooking implements Record {
 	
 	private boolean portOfLoadEstimatedDepartureDateAsSubmittedHasTimeComponent;
 	
+	private LocalDateTime portOfLoadEarliestDepartureDate;
+
+	private String portOfLoadEarliestDepartureDateAsSubmitted;
+
+	private String portOfLoadEarliestDepartureDateAsSubmittedFormat;
+	
+	private boolean portOfLoadEarliestDepartureDateAsSubmittedHasTimeComponent;
+
 	private LocalDateTime mainCarriageCutoffDate;
 	
 	private String mainCarriageCutoffDateAsSubmitted;
@@ -189,6 +197,24 @@ public class IndexedBooking implements Record {
 	private String createdBy;
 	
 	private String createdByAndFullName;
+	
+	private IndexedLocation portOfDischarge;
+	
+	private LocalDateTime portOfDischargeEstimatedArrivalDate;
+	
+	private String portOfDischargeEstimatedArrivalDateAsSubmitted;
+
+	private String portOfDischargeEstimatedArrivalDateAsSubmittedFormat;
+	
+	private boolean portOfDischargeEstimatedArrivalDateAsSubmittedHasTimeComponent;
+	
+	private LocalDateTime portOfDischargeLatestDeliveryDate;
+
+	private String portOfDischargeLatestDeliveryDateAsSubmitted;
+
+	private String portOfDischargeLatestDeliveryDateAsSubmittedFormat;
+	
+	private boolean portOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent;
 
 	public IndexedBooking(Booking booking, ValidationContext context) {
 		
@@ -253,6 +279,15 @@ public class IndexedBooking implements Record {
 		LocationAdditionalInfo enrichedPortOfLoadLocation = booking.calcEnrichedLocation(portOfLoadLocation);
 		portOfLoad = portOfLoadLocation != null || enrichedPortOfLoadLocation != null ? new IndexedLocation(portOfLoadLocation, enrichedPortOfLoadLocation) : null; // 24
 
+		LocationDate polEarliestDeparture = booking.calcPortOfLoadEarliestDepartureDate();
+		if (polEarliestDeparture != null) {
+			portOfLoadEarliestDepartureDate = toLocalDateTime(polEarliestDeparture); // 25
+			portOfLoadEarliestDepartureDateAsSubmitted = polEarliestDeparture.getDateValue();
+			portOfLoadEarliestDepartureDateAsSubmittedFormat = String.valueOf(polEarliestDeparture.getDateFormat());
+			portOfLoadEarliestDepartureDateAsSubmittedHasTimeComponent = 
+					Optional.ofNullable(polEarliestDeparture.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
+		}
+		
 		LocationDate polEstimatedDeparture = booking.calcPortOfLoadEstimatedDepartureDate();
 		if (polEstimatedDeparture != null) {
 			portOfLoadEstimatedDepartureDate = toLocalDateTime(polEstimatedDeparture); // 25
@@ -341,6 +376,29 @@ public class IndexedBooking implements Record {
 		channel = booking.getChannel(); // 46
 		createdBy = booking.calcCreatedBy(); 
 		createdByAndFullName = calcNameAndDisplayName(createdBy, booking.calcCreatedByFullName());
+		
+		Location portOfDischargeLocation = booking.calcPortOfDischarge(); 
+		LocationAdditionalInfo enrichedPortOfDischargeLocation = booking.calcEnrichedLocation(portOfDischargeLocation);
+		portOfDischarge = portOfDischargeLocation != null || enrichedPortOfDischargeLocation != null ? new IndexedLocation(portOfDischargeLocation, enrichedPortOfDischargeLocation) : null; // 47
+
+		LocationDate podLatestDelivery = booking.calcPortOfDischargeLatestDeliveryDate();
+		if (podLatestDelivery != null) {
+			portOfDischargeLatestDeliveryDate = toLocalDateTime(podLatestDelivery); // 48
+			portOfDischargeLatestDeliveryDateAsSubmitted = podLatestDelivery.getDateValue();
+			portOfDischargeLatestDeliveryDateAsSubmittedFormat = String.valueOf(podLatestDelivery.getDateFormat());
+			portOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent = 
+					Optional.ofNullable(podLatestDelivery.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
+		}
+		
+		LocationDate podEstimatedArrival = booking.calcPortOfDischargeEstimatedArrivalDate();
+		if (podEstimatedArrival != null) {
+			portOfDischargeEstimatedArrivalDate = toLocalDateTime(podEstimatedArrival); // 48
+			portOfDischargeEstimatedArrivalDateAsSubmitted = podEstimatedArrival.getDateValue();
+			portOfDischargeEstimatedArrivalDateAsSubmittedFormat = String.valueOf(podEstimatedArrival.getDateFormat());
+			portOfDischargeEstimatedArrivalDateAsSubmittedHasTimeComponent = 
+					Optional.ofNullable(podEstimatedArrival.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
+		}
+
 	}
 	
 	@Override

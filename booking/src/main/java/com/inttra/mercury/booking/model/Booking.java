@@ -225,6 +225,10 @@ public class Booking {
 		return mainCarriageLeg.map(TransportLeg::getStartLocation).orElse(null);
 	}
 
+	public LocationDate calcPortOfLoadEarliestDepartureDate() {
+		return calcLocationDate(calcPortOfLoad(), LocationDateType.EarliestDepartureDate);
+	}
+
 	public LocationDate calcPortOfLoadEstimatedDepartureDate() {
 		return calcLocationDate(calcPortOfLoad(), LocationDateType.EstimatedDepartureDate);
 	}
@@ -240,7 +244,11 @@ public class Booking {
 	public LocationDate calcPortOfDischargeEstimatedArrivalDate() {
 		return calcLocationDate(calcPortOfDischarge(), LocationDateType.EstimatedArrivalDate);
 	}
-	
+
+	public LocationDate calcPortOfDischargeLatestDeliveryDate() {
+		return calcLocationDate(calcPortOfDischarge(), LocationDateType.LatestDeliveryDate);
+	}
+
 	public Optional<TransportLeg> calcFirstTransportLeg() {
 		return Optional.ofNullable(calcTransportLegs())
 				.orElse(Collections.emptyList())
