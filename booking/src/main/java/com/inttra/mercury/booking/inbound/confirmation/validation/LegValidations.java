@@ -126,7 +126,7 @@ public class LegValidations extends DateValidations {
         if(locationDate.isPresent() && isValidDateValue(locationDate.get()) && !isDateWithinRange(locationDate.get())) {
             validationErrorList.add(ValidationError.builder(messages, errorKey)
                 .datevalue(locationDate.get().getDateValue()).systemdate(getSystemDate())
-                .transportstage(transportStageType.toString()).identifierValue(location.getIdentifierValue())
+                .transportstage(transportStageType.getDescription()).identifierValue(location.getIdentifierValue())
                 .locationname(location.getCity()).build());
         }
         return validationErrorList;
@@ -140,7 +140,7 @@ public class LegValidations extends DateValidations {
             if (!LocationType.PlaceOfDischarge.equals(location.getLocationType())) {
                 validationErrorList.add(ValidationError.builder(messages, ERROR_215327)
                         .datevalue(locationDate.get().formatDate(ERROR_DATE_FORMAT))
-                        .transportstage(transportStageType.toString()).build());
+                        .transportstage(transportStageType.getDescription()).build());
             }
             validationErrorList.addAll(checkForDateFormat(locationDate.get(),
                 location.getLocationType(), transportSequenceNumber,transportStageType));
@@ -156,7 +156,7 @@ public class LegValidations extends DateValidations {
             if(!LocationType.PlaceOfLoad.equals(location.getLocationType())) {
                 validationErrorList.add(ValidationError.builder(messages,ERROR_215328)
                     .datevalue(locationDate.get().formatDate(ERROR_DATE_FORMAT))
-                    .transportstage(transportStageType.toString()).build());
+                    .transportstage(transportStageType.getDescription()).build());
             }
             validationErrorList.addAll(checkForDateFormat(locationDate.get(), location.getLocationType(),
                 transportSequenceNumber,transportStageType));
@@ -172,7 +172,7 @@ public class LegValidations extends DateValidations {
             if(!LocationType.PlaceOfLoad.equals(location.getLocationType())) {
                 validationErrorList.add(ValidationError.builder(messages,ERROR_224092)
                     .datevalue(locationDate.get().formatDate(ERROR_DATE_FORMAT))
-                    .transportstage(transportStageType.toString()).build());
+                    .transportstage(transportStageType.getDescription()).build());
             }
             validationErrorList.addAll(checkForDateFormat(locationDate.get(), location.getLocationType(),
                 transportSequenceNumber,transportStageType));
@@ -188,13 +188,13 @@ public class LegValidations extends DateValidations {
                     return Arrays.asList(ValidationError.builder(messages,ERROR_215051)
                         .locationDateType(locationDate.getType().toString()).datevalue(locationDate.getDateValue())
                         .locationType(locationType.getDescription()).transportsequenceNo(transportSequenceNumber)
-                        .transportstage(transportStage.toString()).build());
+                        .transportstage(transportStage.getDescription()).build());
                 }
                 else if(DateFormat.CCYYMMDDHHMM.equals(locationDate.getDateFormat())) {
                     return Arrays.asList(ValidationError.builder(messages,ERROR_215052)
                         .locationDateType(locationDate.getType().toString()).datevalue(locationDate.getDateValue())
                         .locationType(locationType.getDescription()).transportsequenceNo(transportSequenceNumber)
-                        .transportstage(transportStage.toString()).build());
+                        .transportstage(transportStage.getDescription()).build());
                 }
             }
         }
