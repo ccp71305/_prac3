@@ -310,6 +310,9 @@ public class BookingResource {
             allContacts.addAll(Collections.singletonList(participant.getContact()));
             party.setContacts(allContacts);
         }
+        if (participant.getName() != null) {
+            party.setPartyName(participant.getName());
+        }
         if (participant.getAddress() != null && !participant.getAddress().isEmpty()) {
             com.inttra.mercury.booking.networkservices.participant.model.Address participantAddress = participant.getAddress().get(0);
             String street1 = null;
