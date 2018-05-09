@@ -83,7 +83,7 @@ public class OutBoundEmailSenderTest {
             .withDestination(new Destination()
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
-                .withSubject(new Content().withData("IR=null, REV=1, CARR=PARTYALIAS_U01kp2, BM=BillOfLadingNumber_12345_req, " +
+                .withSubject(new Content().withData("Booking Request, IR=null, REV=1, CARR=PARTYALIAS_U01kp2, BM=BillOfLadingNumber_12345_req, " +
                     "BPC=PARTYALIAS_sHoGxh6, PLR=ADSCO, MT=DP, SN=ShipperReferenceNumber_12345_req, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 

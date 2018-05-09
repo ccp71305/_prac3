@@ -9,7 +9,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
-import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
 
@@ -82,12 +81,18 @@ public class EmailVariablesConverter {
     private void generateSubjectVariables(Map<String, Object> vars) {
         BookingRequestContract contract = (BookingRequestContract) vars.get("Contract");
         List<String> subjectDetails = new ArrayList<>();
+        subjectDetails.add("Booking Request");
         subjectDetails.add("IR=" + contract.getInttraReference());
         subjectDetails.add("REV=1");
-        //TODO : Subscriber owned alias if available, else display the Carrier SCAC. If Carrier SCAC is also not available, then display the INTTRA Company ID of the Carrier.
         TransactionParty carrierParty = (TransactionParty) vars.get("Carrier");
-        if (carrierParty != null && carrierParty.getPartyAlias() != null) {
-            subjectDetails.add("CARR=" + carrierParty.getPartyAlias());
+        if (carrierParty != null) {
+            // Display alias or scac or company id
+            String carr = carrierParty.getPartyAlias() != null ? carrierParty.getPartyAlias() :
+                (carrierParty.getPartyScac() != null ? carrierParty.getPartyScac() :
+                    (carrierParty.getPartyINTTRACompanyId() != null ? carrierParty.getPartyINTTRACompanyId() : null));
+            if (carr != null) {
+                subjectDetails.add("CARR=" + carr);
+            }
         }
         List<BRReference> carrierBookingNumber = (List<BRReference>) vars.get("BookingNumber");
         if (carrierBookingNumber != null && carrierBookingNumber.size() == 1) {
@@ -123,9 +128,9 @@ public class EmailVariablesConverter {
         Object bookingOffice = vars.get("BookingOffice");
         if (bookingOffice != null) {
             if (bookingOffice instanceof Location) {
-                subjectDetails.add("BO=" + ((Location)bookingOffice).getIdentifierValue());
+                subjectDetails.add("BO=" + ((Location) bookingOffice).getIdentifierValue());
             } else if (bookingOffice instanceof TransactionParty) {
-                subjectDetails.add("BO=" + ((TransactionParty)bookingOffice).getPartyScac());
+                subjectDetails.add("BO=" + ((TransactionParty) bookingOffice).getPartyScac());
             }
         }
         Leg mainCarriage = (Leg) vars.get("MainCarriage");
