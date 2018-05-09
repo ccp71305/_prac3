@@ -1,1 +1,1 @@
-ALTER TABLE Identifier ADD UNIQUE (value);
+ALTER TABLE Identifier ADD UNIQUE (type, value);
