@@ -14,6 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.api.java.function.MapPartitionsFunction;
+import org.apache.spark.rdd.RDD;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
@@ -377,9 +378,11 @@ public class StagedPortPairProcessor {
         String sparkOutputFilename = baseName + "_tmp";
         String s3aSparkFilename = createS3Afilename(destinationBucket, sparkOutputFilename);
 
+        int partitionCount = oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
         Dataset sparkPortPairDataset = dataset.mapPartitions(mapPartitionToSparkPortPairSchedule, Encoders.STRING());
-        sparkPortPairDataset.coalesce(10).rdd().saveAsTextFile(s3aSparkFilename);
-        copySparkOutputToS3(destinationBucket, sparkOutputFilename, baseName, oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount());
+        RDD outputDataset =  sparkPortPairDataset.rdd().repartition(partitionCount, null);
+        outputDataset.saveAsTextFile(s3aSparkFilename);
+        copySparkOutputToS3(destinationBucket, sparkOutputFilename, baseName, outputDataset.getNumPartitions());
 
     }
 

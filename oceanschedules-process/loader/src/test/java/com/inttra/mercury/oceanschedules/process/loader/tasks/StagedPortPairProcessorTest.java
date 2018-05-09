@@ -27,6 +27,7 @@ import org.apache.spark.SparkContext;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.api.java.function.MapFunction;
 import org.apache.spark.api.java.function.MapPartitionsFunction;
+import org.apache.spark.rdd.PartitionCoalescer;
 import org.apache.spark.rdd.RDD;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoder;
@@ -594,8 +595,9 @@ public class StagedPortPairProcessorTest {
         new Expectations() {{
             dataset.mapPartitions((MapPartitionsFunction)any, (Encoder)any);
             result = sparkPortPairScheduleDataset;
-            sparkPortPairScheduleDataset.coalesce(anyInt);
             sparkPortPairScheduleDataset.rdd();
+            result = rdd;
+            rdd.repartition(anyInt, (scala.math.Ordering)any);
             result = rdd;
             rdd.saveAsTextFile(anyString);
             result = new Exception(mockedExceptionMsg);
@@ -624,8 +626,9 @@ public class StagedPortPairProcessorTest {
         new Expectations() {{
             dataset.mapPartitions((MapPartitionsFunction)any, (Encoder)any);
             result = sparkPortPairScheduleDataset;
-            sparkPortPairScheduleDataset.coalesce(anyInt);
             sparkPortPairScheduleDataset.rdd();
+            result = rdd;
+            rdd.repartition(anyInt, (scala.math.Ordering)any);
             result = rdd;
             rdd.saveAsTextFile(anyString);
         }};
@@ -642,8 +645,8 @@ public class StagedPortPairProcessorTest {
 
         new Verifications() {{
             dataset.mapPartitions((MapPartitionsFunction)any, (Encoder)any); times = 1;
-            sparkPortPairScheduleDataset.coalesce(anyInt);  times = 1;
             sparkPortPairScheduleDataset.rdd();  times = 1;
+            rdd.repartition(anyInt, (scala.math.Ordering)any); times = 1;
             rdd.saveAsTextFile(anyString);  times = 1;
         }};
     }
