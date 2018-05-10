@@ -12,6 +12,32 @@ server:
     - type: http
       port: 8081
 
+dynamoDbConfig:
+  environment: inttra2_prod_shipment
+  
+dynamoDbTableConfig:
+  - tableName: booking
+    readThroughput: 5
+    writeThroughput: 5
+    globalSecondaryIndexes:
+      - hashKey: inttraCompanyIdBillOfLading
+        indexName: inttraCompanyIdBillOfLadingIndex
+        sortKey:
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
+  - tableName: si
+    readThroughput: 5
+    writeThroughput: 5
+    globalSecondaryIndexes:
+      - hashKey: inttraCompanyIdBillOfLading
+        indexName: inttraCompanyIdBillOfLadingIndex
+        sortKey:
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
+
+
 logging:
   level: INFO
   loggers:
@@ -25,29 +51,6 @@ logging:
     - type: console
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
 
-metrics:
-  frequency: 5 second                       # Default is 1 second.
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - ocean-schedules-prod            # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      excludes:
-        - ch.qos
-        - org.eclipse
-        - p75
-        - p999
-      prefix: inttra.prod.oceanschedules   # Optional. Defaults to (none).
-      #expansions:                           # Optional. Defaults to (all).
-      #metricNameFormatter:                  # Optional. Default is "default".
-      #dynamicTagsCallback:                  # Optional. Defaults to (none).
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-        #connectTimeout: <duration>          # Optional. Default is 5 seconds
-        #socketTimeout: <duration>           # Optional. Default is 5 seconds
-
 jerseyClient:
   minThreads: 32
   maxThreads: 128
@@ -55,10 +58,19 @@ jerseyClient:
   gzipEnabled: true
   gzipEnabledForRequests: true
   timeout: 10s
+  connectionTimeout: 5s
   retries: 1
-
+  
 securityResources:
   ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
   userInfoUri: https://api.inttra.com/auth/validate-user
   userPrincipalUri: https://api.inttra.com/auth/principal
+  
+serviceDefinitions:
+  - name: auth
+    uri: https://api.inttra.com
+    clientId: ${awsps:/inttra2/prod/oceanschedules/mercuryservices/authclientid}
+    clientSecret: ${awsps:/inttra2/prod/oceanschedules/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api.inttra.com
