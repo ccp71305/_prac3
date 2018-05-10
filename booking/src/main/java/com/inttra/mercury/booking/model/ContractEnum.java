@@ -9,7 +9,7 @@ import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 public enum ContractEnum {
 
 
-    BookingAmend(BookingRequestContract.class.getName()),
+    RequestAmend(BookingRequestContract.class.getName()),
     Cancel(CancelMessage.class.getName()),
     ConfirmPending(ConfirmPendingMessage.class.getName()),
     Decline(DeclineMessage.class.getName());
