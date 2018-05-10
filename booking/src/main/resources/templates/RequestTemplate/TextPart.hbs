@@ -466,7 +466,8 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{/isNotEmpty ~}}
 {{#isNotEmpty faxes }}         Fax Number:  {{join faxes ", " }}
 {{/isNotEmpty ~}}
-{{else }}       Not Provided
+{{else }}
+         Not Provided
 {{/each ~}}
 {{~#each dates }}
 {{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE
