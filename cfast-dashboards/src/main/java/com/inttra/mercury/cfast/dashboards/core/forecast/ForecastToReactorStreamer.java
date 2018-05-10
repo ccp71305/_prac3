@@ -6,6 +6,8 @@ import com.inttra.mercury.cfast.dashboards.core.Reactor;
 import com.inttra.mercury.cfast.dashboards.framework.Subscriber;
 import com.inttra.mercury.cfast.ddbmodel.Forecast;
 
+import java.util.Optional;
+
 @Singleton
 public class ForecastToReactorStreamer implements Subscriber<Forecast> {
     private final Reactor reactor;
@@ -19,20 +21,24 @@ public class ForecastToReactorStreamer implements Subscriber<Forecast> {
 
     @Override
     public void onAdd(Forecast item) {
-        LightForecast lightForecast = lightener.apply(item);
-        reactor.pushEvent(new ForecastAddedEvent(lightForecast));
+        Optional<LightForecast> lightForecastOptional = lightener.apply(item);
+        lightForecastOptional.ifPresent(lightForecast ->
+                reactor.pushEvent(new ForecastAddedEvent(lightForecast)));
     }
 
     @Override
     public void onUpdate(Forecast oldItem, Forecast newItem) {
-        LightForecast oldLightForecast = lightener.apply(oldItem);
-        LightForecast newLightForecast = lightener.apply(newItem);
-        reactor.pushEvent(new ForecastUpdatedEvent(oldLightForecast, newLightForecast));
+        Optional<LightForecast> oldLightForecast = lightener.apply(oldItem);
+        Optional<LightForecast> newLightForecast = lightener.apply(newItem);
+        if (oldLightForecast.isPresent() && newLightForecast.isPresent()) {
+            reactor.pushEvent(new ForecastUpdatedEvent(oldLightForecast.get(), newLightForecast.get()));
+        }
     }
 
     @Override
     public void onRemove(Forecast removedItem) {
-        LightForecast lightForecast = lightener.apply(removedItem);
-        reactor.pushEvent(new ForecastRemovedEvent(lightForecast));
+        Optional<LightForecast> lightForecastOptional = lightener.apply(removedItem);
+        lightForecastOptional.ifPresent(lightForecast ->
+                reactor.pushEvent(new ForecastRemovedEvent(lightForecast)));
     }
 }

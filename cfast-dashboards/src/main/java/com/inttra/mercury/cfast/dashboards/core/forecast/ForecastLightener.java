@@ -8,10 +8,11 @@ import com.inttra.mercury.cfast.dashboards.util.Continent;
 import com.inttra.mercury.cfast.networkclients.continent.CountryToContinentMapper;
 import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 
+import java.util.Optional;
 import java.util.function.Function;
 
 @Singleton
-public class ForecastLightener implements Function<Forecast, LightForecast> {
+public class ForecastLightener implements Function<Forecast, Optional<LightForecast>> {
     private final CountryToContinentMapper mapper;
 
     @Inject
@@ -20,16 +21,28 @@ public class ForecastLightener implements Function<Forecast, LightForecast> {
     }
 
     @Override
-    public LightForecast apply(Forecast forecast) {
+    public Optional<LightForecast> apply(Forecast forecast) {
+        if (forecast.getDetails() == null) {
+            return Optional.empty();
+        }
+
         final Seaport portOfLoad = forecast.getDetails().getPortOfLoad();
-        Continent originContinent = mapper.getContinentByCountry(portOfLoad.getCountryId()).orElse(null);
-
         final Seaport portOfDischarge = forecast.getDetails().getPortOfDischarge();
-        Continent destinationContinent = mapper.getContinentByCountry(portOfDischarge.getCountryId()).orElse(null);
 
-        final TradeLane tradeLane = new TradeLane(originContinent, destinationContinent);
+        if (portOfLoad == null || portOfDischarge == null) {
+            return Optional.empty();
+        }
 
-        return LightForecast.builder()
+        Optional<Continent> originContinent = mapper.getContinentByCountry(portOfLoad.getCountryId());
+        Optional<Continent> destinationContinent = mapper.getContinentByCountry(portOfDischarge.getCountryId());
+
+        if (!originContinent.isPresent() || !destinationContinent.isPresent()) {
+            return Optional.empty();
+        }
+
+        final TradeLane tradeLane = new TradeLane(originContinent.get(), destinationContinent.get());
+
+        final LightForecast lightForecast = LightForecast.builder()
                 .customerKey(forecast.getDetails().getCustomerKey())
                 .globalParticipantId(forecast.getGlobalParticipantId())
                 .portOfLoad(portOfLoad.getLocationId())
@@ -40,5 +53,6 @@ public class ForecastLightener implements Function<Forecast, LightForecast> {
                 .yearAndWeek(forecast.getYearAndWeek())
                 .version(forecast.getVersion())
                 .build();
+        return Optional.of(lightForecast);
     }
 }
