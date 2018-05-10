@@ -4,7 +4,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.extern.slf4j.Slf4j;
 

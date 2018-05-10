@@ -28,13 +28,11 @@ public class IdGenerator {
     private final int COUNTER_UPPERBOUND = 1024;
     private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private AtomicLong counter = new AtomicLong(0);
-    private TaskIdCheck taskIdCheck;
     private Long instanceId;
 
     @Inject
     public IdGenerator(TaskIdCheck taskIdCheck) {
-        this.taskIdCheck = taskIdCheck;
-        taskIdCheck.getTaskId();
+        this.instanceId = taskIdCheck.getTaskId();
     }
 
     public String getUniqueId() {

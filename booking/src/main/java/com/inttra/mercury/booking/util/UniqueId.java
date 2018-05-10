@@ -21,7 +21,12 @@ public class UniqueId implements DynamoHashKey<String> {
     private String taskId;
 
     @DynamoDBAttribute
-    private String id;
+    private Long id;
+
+    public UniqueId(String taskId, Long id) {
+        this.taskId = taskId;
+        this.id = id;
+    }
 
     @Override
     @JsonIgnore
