@@ -139,8 +139,14 @@ public class EmailVariablesConverter {
             }
         }
         if (mainCarriage != null) {
-            subjectDetails.add("VES=" + mainCarriage.getVesselName());
-            subjectDetails.add("VOY=" + mainCarriage.getConveyanceNumber());
+            String vesselName = mainCarriage.getVesselName();
+            String conveyanceNumber = mainCarriage.getConveyanceNumber();
+            if (vesselName != null) {
+                subjectDetails.add("VES=" + vesselName);
+            }
+            if (conveyanceNumber != null) {
+                subjectDetails.add("VOY=" + conveyanceNumber);
+            }
         }
         if (contract.getMoveType() != null) {
             if (contract.getMoveType() == MoveType.DoorToDoor) {
@@ -201,7 +207,7 @@ public class EmailVariablesConverter {
     }
 
     private String getAliasScacOrCompanyId(TransactionParty party) {
-        String displayValue = party.getPartyAlias() != null ? party.getPartyAlias() :
+        String displayValue = party.getPartyResolvedAlias() != null ? party.getPartyResolvedAlias() :
             (party.getPartyScac() != null ? party.getPartyScac() :
                 (party.getPartyINTTRACompanyId() != null ? party.getPartyINTTRACompanyId() : null));
         return displayValue;
