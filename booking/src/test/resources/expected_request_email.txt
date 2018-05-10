@@ -399,7 +399,7 @@ Container Number:  20B0 (Actual)
 --------------------------------------------------
 CARRIER
    Company ID (Alias):  PARTYALIAS_U01kp2
-   Company Name:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
+   Company Name:  PARTYNAME_jwGT5iS3
 
    COMPANY ADDRESS
       UNSTRUCTUREDADDRESS01_GMlKI0
@@ -426,7 +426,7 @@ CARRIER
 --------------------------------------------------
 BOOKER
    Company ID (Alias):  PARTYALIAS_sHoGxh6
-   Company Name:  PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
+   Company Name:  PARTYNAME_eXVJEU
 
    COMPANY ADDRESS
       UNSTRUCTUREDADDRESS01_YQZls0
@@ -453,7 +453,7 @@ BOOKER
 --------------------------------------------------
 SHIPPER
    Company ID (Alias):  PARTYALIAS_sHoGxh6
-   Company Name:  PARTYNAME_eXVJEU UNSTRUCTUREDADDRESS01_YQZls0
+   Company Name:  PARTYNAME_eXVJEU
 
    COMPANY ADDRESS
       UNSTRUCTUREDADDRESS01_YQZls0
