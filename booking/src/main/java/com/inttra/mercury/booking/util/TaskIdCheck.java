@@ -14,6 +14,7 @@ import com.amazonaws.services.ecs.model.ListTaskDefinitionsResult;
 import com.amazonaws.services.ecs.model.ListTasksRequest;
 import com.amazonaws.services.ecs.model.ListTasksResult;
 import com.amazonaws.services.ecs.model.Service;
+import com.amazonaws.services.ecs.model.Task;
 import com.amazonaws.services.ecs.model.TaskDefinition;
 
 import java.util.ArrayList;
@@ -50,7 +51,8 @@ public class TaskIdCheck {
         }
         ListTasksRequest request = new ListTasksRequest().withServiceName(bookingServiceName);
         ListTasksResult bookingTaskArns = client.listTasks(request);
+        for(String task : bookingTaskArns.getTaskArns()){
 
-    System.out.println(bookingTaskArns);
+        }
     }
 }
