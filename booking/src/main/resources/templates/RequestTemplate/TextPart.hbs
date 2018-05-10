@@ -309,7 +309,7 @@ VEHICLE IDENTIFICATION NUMBER(S)
          {{ startLocation.locationDate.formattedDate }}{{/if }}
 
    END LOCATION
-      {{#if startLocation.locationResolvedAlias}}UNLOC (Alias):  {{ startLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' startLocation.identifierType}}{{startLocation.identifierValue}}{{/equals}}{{/if }}
+      {{#if endLocation.locationResolvedAlias}}UNLOC (Alias):  {{ endLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' endLocation.identifierType}}{{endLocation.identifierValue}}{{/equals}}{{/if }}
       Name:  {{ endLocation.city }}
       Country Code:  {{ endLocation.country.countryCodeValue }}
       Country Name:  {{ endLocation.country.countryName }}
