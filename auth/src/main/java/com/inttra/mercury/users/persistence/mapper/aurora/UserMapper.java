@@ -1,8 +1,6 @@
 package com.inttra.mercury.users.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.legalagreement.model.LegalAgreement;
-import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.model.UserRole;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
@@ -18,13 +16,13 @@ import java.util.List;
 public interface UserMapper {
 
     @Select("SELECT u.userId, u.login as loginName, u.networkParticipantId, npi.value as companyId, u.firstName, u.surName, " +
-            "u.companyName, u.emailAddress, u.primaryPhone, u.lastModifiedDate, u.lastModifiedBy " +
+            "u.companyName, u.emailAddress, u.primaryPhone, u.lastModifiedDate, u.lastModifiedBy, u.lastLegalAgreementId " +
             "FROM `User` u LEFT OUTER JOIN Identifier npi on npi.networkParticipantId = u.networkParticipantId " +
             "and npi.type = 'inttraCompanyId' where u.userId = #{userId}")
     User getUserById(int userId);
 
     @Select("SELECT u.userId, u.login as loginName, u.networkParticipantId, npi.value as companyId, u.firstName, u.surName, " +
-            "u.companyName, u.emailAddress, u.primaryPhone, u.lastModifiedDate, u.lastModifiedBy " +
+            "u.companyName, u.emailAddress, u.primaryPhone, u.lastModifiedDate, u.lastModifiedBy, u.lastLegalAgreementId " +
             "FROM `User` u LEFT OUTER JOIN Identifier npi on npi.networkParticipantId = u.networkParticipantId " +
             "and npi.type = 'inttraCompanyId' where u.login = #{loginName}")
     User getUserByLogin(String loginName);
@@ -47,8 +45,9 @@ public interface UserMapper {
     List<UserRole> getUserRoles(int userId);
 
     @Insert("INSERT INTO `User` " +
-            "(userId, login, networkParticipantId, firstName, surName, companyName, emailAddress, primaryPhone) " +
-            "VALUES(null, #{loginName}, (Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId}), #{firstName}, #{surName}, #{companyName}, #{emailAddress}, #{primaryPhone})")
+            "(userId, login, networkParticipantId, firstName, surName, companyName, emailAddress, primaryPhone, lastLegalAgreementId) " +
+            "VALUES(null, #{loginName}, (Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId})," +
+            " #{firstName}, #{surName}, #{companyName}, #{emailAddress}, #{primaryPhone}, #{lastLegalAgreementId})")
     @Options(useGeneratedKeys = true, keyProperty = "userId")
     int addUser(User user);
 
@@ -59,7 +58,8 @@ public interface UserMapper {
 
     @Update("UPDATE `User` " +
             "SET login=#{loginName}, networkParticipantId=#{networkParticipantId}, firstName=#{firstName}, surName=#{surName}, " +
-            "companyName=#{companyName}, emailAddress=#{emailAddress}, primaryPhone=#{primaryPhone}, lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{lastModifiedBy}" +
+            "companyName=#{companyName}, emailAddress=#{emailAddress}, primaryPhone=#{primaryPhone}, lastModifiedDate=CURRENT_TIMESTAMP, " +
+            "lastModifiedBy=#{lastModifiedBy}, lastLegalAgreementId=#{lastLegalAgreementId}" +
             "WHERE userId=#{userId}")
     void updateUser(int userId, User user);
 
@@ -69,15 +69,6 @@ public interface UserMapper {
     @Delete("Delete from User where userId=#{userId}")
     void deleteUser(int userId);
 
-    @Insert("INSERT INTO Network.UserLegalAgreement (userId, legalAgreementId, signedDate) VALUES(#{userId}, #{legalAgreementId}, #{signedDate})")
-    void addUserLegalAgreement(UserLegalAgreement userLegalAgreement);
-
-    @Select("SELECT ULA.userId, ULA.legalAgreementId, ULA.signedDate, LA.version, LA.creationDate, LA.legalAgreementLink FROM Network.UserLegalAgreement ULA " +
-            "JOIN LegalAgreement LA on LA.id = ULA.legalAgreementId " +
-            "where ULA.userId = #{userId} and ULA.signedDate = (select max(signedDate) from UserLegalAgreement where userId=#{userId})")
-    UserLegalAgreement getLatestUserLegalAgreement(int userId);
-
-    @Select("SELECT ULA.userId, ULA.legalAgreementId, ULA.signedDate, LA.version, LA.creationDate, LA.legalAgreementLink FROM Network.UserLegalAgreement ULA " +
-            "JOIN LegalAgreement LA on LA.id = ULA.legalAgreementId where ULA.userId=#{userId}")
-    List<UserLegalAgreement> getAllUserLegalAgreements(int userId);
+    @Insert("UPDATE Network.User SET lastLegalAgreementId = #{lastLegalAgreementId} where userId = #{userId} ")
+    void updateUserLegalAgreement(User user);
 }

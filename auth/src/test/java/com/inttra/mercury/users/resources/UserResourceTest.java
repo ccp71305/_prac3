@@ -9,12 +9,9 @@ import com.inttra.mercury.config.*;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import com.inttra.mercury.email.service.SimpleEmailSender;
-import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
-import com.inttra.mercury.legalagreement.model.LegalAgreement;
 import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
-import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -28,6 +25,7 @@ import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import org.junit.*;
 
+import javax.validation.constraints.AssertTrue;
 import javax.ws.rs.WebApplicationException;
 
 import static org.mockito.Mockito.mock;
@@ -212,31 +210,27 @@ public class UserResourceTest {
 
     @Test
     public void addUserLegalAgreement() {
-        UserLegalAgreement userLegalAgreement = UserLegalAgreement.builder().legalAgreementId(1).userId(expectedUserResult.getUserId()).signedDate(new Date()).build();
-        instance.addUserLegalAgreement(expectedUserResult.getUserId(), userLegalAgreement);
-        Assert.assertTrue(instance.getAllUserLegalAgreements(expectedUserResult.getUserId()).size() > 0);
+        instance.addUserLegalAgreement(expectedUserResult.getUserId(), 1);
+        System.out.println(instance.getUserLegalAgreement(expectedUserResult.getUserId()));
+        Assert.assertTrue(instance.getUserLegalAgreement(expectedUserResult.getUserId()).equals("{\"lastLegalAgreementId\": \"1\"}"));
 
-        UserLegalAgreement userLegalAgreement1 = UserLegalAgreement.builder().legalAgreementId(1).userId(123456).signedDate(new Date()).build();
-        instance.addUserLegalAgreement(123456, userLegalAgreement1);
-        Assert.assertTrue(instance.getAllUserLegalAgreements(123456).size() > 0);
-    }
-
-    @Test
-    public void getLatestUserLegalAgreement() {
-        UserLegalAgreement userLegalAgreement = UserLegalAgreement.builder().legalAgreementId(2).userId(123123).signedDate(new Date()).build();
-        instance.addUserLegalAgreement(123123, userLegalAgreement);
-        List<UserLegalAgreement> userLegalAgreements = instance.getAllUserLegalAgreements(123123);
-        UserLegalAgreement latestAgreement = Collections.max(userLegalAgreements, Comparator.comparing(c -> c.getSignedDate()));
-        Assert.assertTrue(instance.getLatestUserLegalAgreement(123123).getLegalAgreementId() == latestAgreement.getLegalAgreementId());
+        instance.addUserLegalAgreement(123456, 1);
+        Assert.assertTrue(instance.getUserLegalAgreement(123456).equals("{\"lastLegalAgreementId\": \"1\"}"));
     }
 
     @Test
     public void validateLatestUserLegalAgreement() {
-        UserLegalAgreement userLegalAgreement = UserLegalAgreement.builder().legalAgreementId(7).userId(456456).signedDate(new Date()).build();
-        instance.addUserLegalAgreement(456456, userLegalAgreement);
-        List<UserLegalAgreement> userLegalAgreements = instance.getAllUserLegalAgreements(456456);
-        UserLegalAgreement latestAgreement = Collections.max(userLegalAgreements, Comparator.comparing(c -> c.getSignedDate()));
-        Assert.assertTrue(instance.validateLatestUserLegalAgreement(456456).getLegalAgreementId() == latestAgreement.getLegalAgreementId());
+        instance.addUserLegalAgreement(expectedUserResult.getUserId(), 7);
+        Assert.assertTrue(instance.validateLatestUserLegalAgreement(expectedUserResult.getUserId()).equals("{\"lastLegalAgreementId\": \"7\"}"));
+
+        instance.addUserLegalAgreement(expectedUserResult.getUserId(), 6);
+        try {
+            instance.validateLatestUserLegalAgreement(expectedUserResult.getUserId());
+            Assert.assertTrue(false);
+        } catch (WebApplicationException we) {
+            Assert.assertTrue(true);
+        }
+
     }
 
 }

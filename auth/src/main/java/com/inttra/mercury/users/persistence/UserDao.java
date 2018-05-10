@@ -2,10 +2,9 @@ package com.inttra.mercury.users.persistence;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.legalagreement.model.LegalAgreement;
-import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 
 import java.util.List;
 
@@ -48,15 +47,7 @@ public class UserDao {
         mapper.deleteRoles(userId);
     }
 
-    public void addUserLegalAgreement(UserLegalAgreement userLegalAgreement) {
-        mapper.addUserLegalAgreement(userLegalAgreement);
-    }
-
-    public UserLegalAgreement getLatestUserLegalAgreement(int userId) {
-        return mapper.getLatestUserLegalAgreement(userId);
-    }
-
-    public List<UserLegalAgreement> getAllUserLegalAgreements(int userId) {
-        return mapper.getAllUserLegalAgreements(userId);
+    public void updateUserLegalAgreement(User user) {
+        mapper.updateUserLegalAgreement(user);
     }
 }

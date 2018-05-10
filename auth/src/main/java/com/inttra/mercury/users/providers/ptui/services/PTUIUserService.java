@@ -37,4 +37,8 @@ public class PTUIUserService {
             throw new WebApplicationException("MD5 Digest Failed", Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
+
+    public void updateUserLegalAgreement(PTUIUserDetails ptuiUserDetails) {
+        ptuiUserDao.updateUserLegalAgreement(ptuiUserDetails);
+    }
 }

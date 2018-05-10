@@ -31,11 +31,12 @@ public class User extends InttraPrincipal {
     private Address address;
     private Set<String> entitlements;
     private Set<String> roles;
+    private int lastLegalAgreementId;
 
     public User() {
     }
 
-    public User(Integer userId, String firstName, String surName, String companyName, Integer networkParticipantId, Integer companyId, String loginName, String primaryPhone, String emailAddress, String secondaryEmailAddress, String taxId, String vatId, Address address, Set<String> entitlements, Set<String> roles) {
+    public User(Integer userId, String firstName, String surName, String companyName, Integer networkParticipantId, Integer companyId, String loginName, String primaryPhone, String emailAddress, String secondaryEmailAddress, String taxId, String vatId, Address address, Set<String> entitlements, Set<String> roles, int lastLegalAgreementId) {
         this.userId = userId;
         this.firstName = firstName;
         this.surName = surName;
@@ -51,6 +52,7 @@ public class User extends InttraPrincipal {
         this.address = address;
         this.entitlements = entitlements;
         this.roles = roles;
+        this.lastLegalAgreementId = lastLegalAgreementId;
     }
 
     /**

@@ -16,4 +16,8 @@ public class PTUIUserDao {
     public PTUIUserDetails getUserDetailsForUserId(int userId) {
         return mapper.getUserDetailsById(userId);
     }
+
+    public void updateUserLegalAgreement(PTUIUserDetails ptuiUserDetails) {
+        mapper.updatePTUIUserLegalAgreement(ptuiUserDetails);
+    }
 }
