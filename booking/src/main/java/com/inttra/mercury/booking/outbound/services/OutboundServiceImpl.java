@@ -93,7 +93,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
                     .stream()
                     .map(Action::getRefId)
                     .collect(Collectors.toList());
-            outboundEmailSender.sendSuccessEmail(inputContract, recipients);
+            outboundEmailSender.sendSuccessEmail(copyOfContract, recipients);
         }
     }
 
