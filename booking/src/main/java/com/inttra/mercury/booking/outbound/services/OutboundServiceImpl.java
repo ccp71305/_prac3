@@ -61,8 +61,10 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         CompletableFuture.runAsync(() -> {
             try {
                 process(inputContract,enrichedAttributes);
-            } catch (Exception e) {
-                log.error(e.getMessage());
+            } catch (Exception ex) {
+                log.error(ex.getMessage());
+                processInternalError(inputContract, enrichedAttributes,
+                        new InternalException("Error in Outbound Service", ex), null);
             }
         });
     }
@@ -120,7 +122,6 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
 
                 outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, emails, metaData);
             }
-
         }
     }
 
