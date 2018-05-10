@@ -13,7 +13,7 @@ server:
       port: 8081
 
 dynamoDbConfig:
-  environment: inttra_stress_shipment
+  environment: inttra2_stress_shipment
   
 dynamoDbTableConfig:
   - tableName: booking
@@ -70,7 +70,7 @@ securityResources:
 serviceDefinitions:
   - name: auth
     uri: https://api-gamma.inttra.com
-    clientId: ${awsps:/inttra/stress/oceanschedules/mercuryservices/authclientid}
-    clientSecret: ${awsps:/inttra/stress/oceanschedules/mercuryservices/authclientsecret}
+    clientId: ${awsps:/inttra2/stress/oceanschedules/mercuryservices/authclientid}
+    clientSecret: ${awsps:/inttra2/stress/oceanschedules/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://api-alpha.inttra.com
