@@ -1,6 +1,6 @@
 BOOKING REQUEST
 --------------------------------------------------
-The following Booking Request was processed by INTTRA on {{ProcessedTimeInGMT }}{{!-- TODO : system time?? --}}
+The following Booking Request was processed by INTTRA on {{ProcessedTimeInGMT }}
 
 --------------------------------------------------
 1. BOOKING SUMMARY:
@@ -374,7 +374,7 @@ OUTER PACK {{ @index_1 }} DETAILS:
       Cargo Length:  {{ outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}
       Cargo Width:  {{ outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}
       Cargo Height:  {{ outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}{{/if}}
-{{!-- TODO : additional cargo demensions?? --}}
+{{!-- TODO: additional cargo demensions?? --}}
 {{#each outerPackage.packageDetails.splitGoodsDetailsList }}
    --------------------------------------------------
    {{upper equipmentIdentifier }} (OUTER PACK {{@../index_1 }}):
@@ -408,7 +408,7 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
       Excess Height:  {{ equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}
 {{!-- TODO: REEFER SETTINGS: --}}
    --------------------------------------------------
-{{#if specialServices }}   ADDITIONAL CONTAINER PREFERENCES{{!-- TODO : possible values? --}}
+{{#if specialServices }}   ADDITIONAL CONTAINER PREFERENCES{{!-- TODO: possible values? --}}
 {{#equals 'AboveDeck' specialServices.stowage }}   Above Deck
 {{/equals ~}}
 {{#equals 'BelowDeck' specialServices.stowage }}   Below Deck
@@ -487,12 +487,37 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 --------------------------------------------------
 {{/if ~}}
 
-{{#each Contract.parties ~}}
-{{upper partyRole}}
-   Company ID (Alias):  {{ partyAlias }}
-   Company Name:  {{ partyName }} {{ address.unstructuredAddress01 }}
+{{!-- TODO: Party Name should use enum type description. But enum was replace with string in the modle, so hard code for now--}}
+{{~#each Contract.parties ~}}
+{{#equals 'BookingOffice' partyRole }}BOOKING OFFICE{{/equals ~}}
+{{#equals 'Carrier' partyRole }}CARRIER{{/equals ~}}
+{{#equals 'Consignee' partyRole }}CONSIGNEE{{/equals ~}}
+{{#equals 'ContractParty' partyRole }}CONTRACT PARTY{{/equals ~}}
+{{#equals 'Forwarder' partyRole }}FORWARDER{{/equals ~}}
+{{#equals 'FreightPayer' partyRole }}FreightPayer{{/equals ~}}
+{{#equals 'Booker' partyRole }}BOOKER{{/equals ~}}
+{{#equals 'Shipper' partyRole }}SHIPPER{{/equals ~}}
+{{#equals 'MessageRecipient' partyRole }}MESSAGE RECIPIENT{{/equals ~}}
+{{#equals 'MainNotifyParty' partyRole }}MAIN NOTIFY PARTY{{/equals ~}}
+{{#equals 'FirstAdditionalNotifyParty' partyRole }}FIRST ADDITIONAL NOTIFY PARTY{{/equals ~}}
+{{#equals 'SecondAdditionalNotifyParty' partyRole }}SECOND ADDITIONAL NOTIFY PARTY{{/equals ~}}
+{{#equals 'Requestor' partyRole }}REQUESTOR{{/equals ~}}
+{{#equals 'Exporter' partyRole }}EXPORTER{{/equals ~}}
+{{#equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE{{/equals ~}}
+{{#equals 'ShipFromDoor' partyRole }}SHIP FROM DOOR{{/equals ~}}
+{{#equals 'ShipToDoor' partyRole }}SHIP TO DOOR{{/equals ~}}
+{{#equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY{{/equals ~}}
+{{#equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY{{/equals ~}}
+{{#equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF{{/equals ~}}
+{{#equals 'EmptyPickUp' partyRole }}EMPTY PICK UP{{/equals ~}}
+{{#equals 'FullDropOFF' partyRole }}FULL DROP OFF{{/equals ~}}
+{{#equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR{{/equals}}
+{{#if partyAlias }}   Company ID (Alias):  {{ partyAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
+{{else}}   Company ID (INTTRA):  {{partyINTTRACompanyId}}{{/if}}
+   Company Name:  {{ partyName }}
 
    COMPANY ADDRESS
+{{#if address ~}}
 {{#if address.unstructuredAddress01 }}      {{ address.unstructuredAddress01 }}
 {{/if ~}}
 {{#if address.unstructuredAddress02 }}      {{ address.unstructuredAddress02 }}
@@ -510,8 +535,33 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
       Postal Code:  {{ address.postalCode }}
 {{/if ~}}
 {{~#if  address.country.countryCodeValue }}      Country Code:  {{ address.country.countryCodeValue }}
+{{/if ~}}
+{{else ~}}
+      Not Provided
 {{/if }}
-   {{upper partyRole}} INFORMATION CONTACT
+   {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE INFORMATION CONTACT{{/equals ~}}
+{{#equals 'Carrier' partyRole }}CARRIER INFORMATION CONTACT{{/equals ~}}
+{{#equals 'Consignee' partyRole }}CONSIGNEE INFORMATION CONTACT{{/equals ~}}
+{{#equals 'ContractParty' partyRole }}CONTRACT PARTY INFORMATION CONTACT{{/equals ~}}
+{{#equals 'Forwarder' partyRole }}FORWARDER INFORMATION CONTACT{{/equals ~}}
+{{#equals 'FreightPayer' partyRole }}FreightPayer INFORMATION CONTACT{{/equals ~}}
+{{#equals 'Booker' partyRole }}BOOKER INFORMATION CONTACT{{/equals ~}}
+{{#equals 'Shipper' partyRole }}SHIPPER INFORMATION CONTACT{{/equals ~}}
+{{#equals 'MessageRecipient' partyRole }}MESSAGE RECIPIENT INFORMATION CONTACT{{/equals ~}}
+{{#equals 'MainNotifyParty' partyRole }}MAIN NOTIFY PARTY INFORMATION CONTACT{{/equals ~}}
+{{#equals 'FirstAdditionalNotifyParty' partyRole }}FIRST ADDITIONAL NOTIFY PARTY INFORMATION CONTACT{{/equals ~}}
+{{#equals 'SecondAdditionalNotifyParty' partyRole }}SECOND ADDITIONAL NOTIFY PARTY INFORMATION CONTACT{{/equals ~}}
+{{#equals 'Requestor' partyRole }}REQUESTOR INFORMATION CONTACT{{/equals ~}}
+{{#equals 'Exporter' partyRole }}EXPORTER INFORMATION CONTACT{{/equals ~}}
+{{#equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE INFORMATION CONTACT{{/equals ~}}
+{{#equals 'ShipFromDoor' partyRole }}SHIP FROM DOOR INFORMATION CONTACT{{/equals ~}}
+{{#equals 'ShipToDoor' partyRole }}SHIP TO DOOR INFORMATION CONTACT{{/equals ~}}
+{{#equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY INFORMATION CONTACT{{/equals ~}}
+{{#equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY INFORMATION CONTACT{{/equals ~}}
+{{#equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF INFORMATION CONTACT{{/equals ~}}
+{{#equals 'EmptyPickUp' partyRole }}EMPTY PICK UP INFORMATION CONTACT{{/equals ~}}
+{{#equals 'FullDropOFF' partyRole }}FULL DROP OFF INFORMATION CONTACT{{/equals ~}}
+{{#equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR INFORMATION CONTACT{{/equals}}
 {{~#each contacts }}
 {{#if name}}        Name:  {{name}}
 {{/if ~}}
@@ -555,4 +605,4 @@ Kind regards,
 INTTRA Support Center
 
 For further assistance, please go to:
-http://www.inttra.com/CustomerService/ContactUs.asp
+https://www.inttra.com/services/customer-service/
