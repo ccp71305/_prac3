@@ -8,6 +8,7 @@ import com.inttra.mercury.shipment.config.ShipmentConfig;
 import com.inttra.mercury.shipment.controller.RequestExceptionMapper;
 import com.inttra.mercury.shipment.controller.SecurityExceptionMapper;
 import com.inttra.mercury.shipment.controller.ServiceExceptionMapper;
+import com.inttra.mercury.shipment.controller.ShipmentWebApplicationExceptionMapper;
 import com.inttra.mercury.shipment.controller.UnrecognizedPropertyExceptionMapper;
 import com.inttra.mercury.shipment.resource.BookingDataResource;
 import com.inttra.mercury.shipment.resource.ShipmentResource;
@@ -38,7 +39,8 @@ public class ShipmentApplication {
                 new RequestExceptionMapper(),
                 new ServiceExceptionMapper(),
                 new SecurityExceptionMapper(),
-                new UnrecognizedPropertyExceptionMapper());
+                new UnrecognizedPropertyExceptionMapper(),
+                new ShipmentWebApplicationExceptionMapper());
 
         InttraServer<ShipmentConfig> server = InttraServer.<ShipmentConfig>builder()
                 .configurationClass(ShipmentConfig.class)
