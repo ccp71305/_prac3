@@ -207,7 +207,7 @@ public class EmailVariablesConverter {
     }
 
     private String getAliasScacOrCompanyId(TransactionParty party) {
-        String displayValue = party.getPartyAlias() != null ? party.getPartyAlias() :
+        String displayValue = party.getPartyResolvedAlias() != null ? party.getPartyResolvedAlias() :
             (party.getPartyScac() != null ? party.getPartyScac() :
                 (party.getPartyINTTRACompanyId() != null ? party.getPartyINTTRACompanyId() : null));
         return displayValue;

@@ -294,7 +294,7 @@ VEHICLE IDENTIFICATION NUMBER(S)
 {{#if true }}{{!-- clean line break --}}{{/if}}
 
    START LOCATION
-      UNLOC:  {{ startLocation.identifierValue }}
+      {{#if startLocation.locationResolvedAlias}}UNLOC (Alias):  {{ startLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' startLocation.identifierType}}{{startLocation.identifierValue}}{{/equals}}{{/if }}
       Name:  {{ startLocation.city }}
       Country Code:  {{ startLocation.country.countryCodeValue }}
       Country Name:  {{ startLocation.country.countryName }}
@@ -308,7 +308,7 @@ VEHICLE IDENTIFICATION NUMBER(S)
          {{ startLocation.locationDate.formattedDate }}{{/if }}
 
    END LOCATION
-      UNLOC:  {{ endLocation.identifierValue }}
+      {{#if startLocation.locationResolvedAlias}}UNLOC (Alias):  {{ startLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' startLocation.identifierType}}{{startLocation.identifierValue}}{{/equals}}{{/if }}
       Name:  {{ endLocation.city }}
       Country Code:  {{ endLocation.country.countryCodeValue }}
       Country Name:  {{ endLocation.country.countryName }}
@@ -466,8 +466,7 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{/isNotEmpty ~}}
 {{#isNotEmpty faxes }}         Fax Number:  {{join faxes ", " }}
 {{/isNotEmpty ~}}
-{{else }}
-       Not Provided
+{{else }}       Not Provided
 {{/each ~}}
 {{~#each dates }}
 {{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE
@@ -536,8 +535,7 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{/if ~}}
 {{~#if  address.country.countryCodeValue }}      Country Code:  {{ address.country.countryCodeValue }}
 {{/if ~}}
-{{else ~}}
-      Not Provided
+{{else }}      Not Provided
 {{/if }}
    {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE INFORMATION CONTACT{{/equals ~}}
 {{#equals 'Carrier' partyRole }}CARRIER INFORMATION CONTACT{{/equals ~}}
