@@ -6,13 +6,19 @@ import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.emailservice.model.BlackListEmail;
 import com.inttra.mercury.emailservice.model.BlackListEmailLite;
+import com.inttra.mercury.emailservice.model.EmailDetails;
 import com.inttra.mercury.emailservice.persistence.BlackListEmailDao;
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import javax.inject.Singleton;
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.Validator;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,7 +48,7 @@ public class BlackListEmailService {
     }
 
     public List<BlackListEmailLite> getFilteredBlackListEmails(List<String> emailAddressList) {
-        List<DynamoHashKey<String>> hashKeyList = emailAddressList.stream().filter(Objects::nonNull)
+        List<DynamoHashKey<String>> hashKeyList = emailAddressList.stream().distinct().filter(Objects::nonNull)
             .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress))
             .map(emailAddress -> BlackListEmail.builder()
                 .emailAddress(emailAddress).build()).collect(Collectors.toList());
@@ -63,6 +69,7 @@ public class BlackListEmailService {
 
     public BlackListEmail AddOrUpdateToBlackListEmails(BlackListEmail blackListEmail) {
         BlackListEmail blacklistEmailDBResult = blackListEmailDao.findOne(blackListEmail).orElse(null);
+        blackListEmail.setEmailDetailsList(cleanUpEmailDetailsList(blackListEmail.getEmailDetailsList()));
         if(blacklistEmailDBResult == null){
             return blackListEmailDao.save(blackListEmail);
         }
@@ -84,4 +91,21 @@ public class BlackListEmailService {
        }
     }
 
+    private List<EmailDetails> cleanUpEmailDetailsList(List<EmailDetails> sourceEmailDetailsList) {
+        Map<String, EmailDetails> emailDetailsMap = new HashMap<>();
+        if (sourceEmailDetailsList != null) {
+            sourceEmailDetailsList.stream().filter(Objects::nonNull)
+                .filter(emailDetails -> !Strings.isNullOrEmpty(emailDetails.getMessageID()))
+                .forEach(emailDetails -> {
+                    emailDetailsMap.put(emailDetails.getMessageID(), emailDetails);
+                });
+        }
+        return emailDetailsMap.values().stream().collect(Collectors.toList());
+    }
+
+    public boolean isValidRequest(BlackListEmail blackListEmail){
+        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+        Set<ConstraintViolation<BlackListEmail>> violations = validator.validate(blackListEmail);
+        return violations.stream().count() == 0;
+    }
 }

@@ -1,14 +1,16 @@
 package com.inttra.mercury.emailservice.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import java.time.LocalDateTime;
+import java.util.Date;
+import javax.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.NotEmpty;
 
 @Data
 @NoArgsConstructor
@@ -18,6 +20,8 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class EmailDetails {
 
+    @NotNull
+    @NotEmpty
     private String messageID;
 
     @DynamoDBTypeConvertedEnum
@@ -25,7 +29,8 @@ public class EmailDetails {
 
     private String emailPayload;
 
-    private LocalDateTime emailDate;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date emailDate;
 
     private String senderApp;
 }

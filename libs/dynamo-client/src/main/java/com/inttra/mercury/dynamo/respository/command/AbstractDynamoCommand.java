@@ -1,5 +1,6 @@
 package com.inttra.mercury.dynamo.respository.command;
 
+import com.amazonaws.client.builder.AwsClientBuilder;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
@@ -13,6 +14,7 @@ import com.amazonaws.services.dynamodbv2.model.Projection;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.amazonaws.util.StringUtils;
+import com.google.common.base.Strings;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbGsiConfig;
 import io.dropwizard.Configuration;
@@ -20,10 +22,13 @@ import io.dropwizard.cli.ConfiguredCommand;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Slf4j
 public abstract class AbstractDynamoCommand<T extends Configuration> extends ConfiguredCommand<T> {
 
+    private static final Logger logger = LoggerFactory.getLogger(AbstractDynamoCommand.class);
     public AbstractDynamoCommand() {
         super("dynamo-create", "Create dynamo network-services tables.");
     }
@@ -32,7 +37,7 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         if (StringUtils.isNullOrEmpty(dynamoDbConfig.getEnvironment())) {
             throw new IllegalArgumentException("Prefix can not be empty");
         }
-        final AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard().build();
+        final AmazonDynamoDB client = newClient(dynamoDbConfig.getRegionEndpoint(),dynamoDbConfig.getSigningRegion());
         final String prefix = dynamoDbConfig.getEnvironment() + "_";
         final DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
                 .withTableNameOverride(withTableNamePrefix(prefix))
@@ -40,6 +45,19 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         final DynamoDBMapper dynamoDBMapper = new DynamoDBMapper(client, dynamoDBMapperConfig);
 
         command.run(client, dynamoDBMapper);
+    }
+
+    private  final AmazonDynamoDB newClient(String regionEndpoint, String signingRegion) {
+        AmazonDynamoDB client;
+    if (!Strings.isNullOrEmpty(regionEndpoint) && !Strings.isNullOrEmpty(signingRegion)) {
+            client = AmazonDynamoDBClientBuilder.standard()
+                .withEndpointConfiguration(new AwsClientBuilder.EndpointConfiguration(regionEndpoint,
+                    signingRegion)).build();
+            logger.info(String.format("Created client with region endpoint %s and signing region %s", regionEndpoint, signingRegion));
+        } else {
+            client = AmazonDynamoDBClientBuilder.standard().build();
+        }
+        return client;
     }
 
     protected void createTableAndWaitUntilActive(

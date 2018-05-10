@@ -7,7 +7,6 @@ import com.inttra.mercury.emailservice.model.BlackListEmailLite;
 import com.inttra.mercury.emailservice.service.BlackListEmailService;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -18,7 +17,9 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import lombok.extern.java.Log;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -38,25 +39,29 @@ public class BlackListEmailResource {
 
     @PUT
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
     @Path("/add")
     public BlackListEmail addToBlackListEmail(@Valid BlackListEmail blackListEmail) {
+        if (!blackListEmailService.isValidRequest(blackListEmail)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
         return blackListEmailService.AddOrUpdateToBlackListEmails(blackListEmail);
+
     }
 
     @PUT
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
     @Path("/update")
     public BlackListEmail updateToBlackListEmail(@Valid BlackListEmail blackListEmail) {
+        if (!blackListEmailService.isValidRequest(blackListEmail)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
         return blackListEmailService.AddOrUpdateToBlackListEmails(blackListEmail);
     }
 
     @PUT
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
-    @Path("/delete")
-    public void deleteFromBlackList(@Valid @NotNull @NotEmpty String emailAddress) {
+    @Path("/delete/{emailAddress}")
+    public void deleteFromBlackList(@Valid @PathParam("emailAddress") @NotNull @NotEmpty String emailAddress) {
         blackListEmailService.deleteFromBlackListEmails(emailAddress);
     }
 
@@ -83,9 +88,9 @@ public class BlackListEmailResource {
 
     @GET
     @Timed
-    @Path("/details")
-    public Optional<BlackListEmailLite> getBlackListEmailDetails(@QueryParam("emailAddress") @NotNull @NotEmpty String emailAddress) {
-        return blackListEmailService.getBlackListEmail(emailAddress);
+    @Path("/details/{emailAddress}")
+    public Optional<BlackListEmail> getBlackListEmailDetails(@PathParam("emailAddress")@NotNull @NotEmpty String emailAddress) {
+        return blackListEmailService.getBlackListEmailDetails(emailAddress);
     }
 
 }
