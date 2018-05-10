@@ -70,7 +70,8 @@ PLACE OF DELIVERY
 BOOKER
 {{~/if ~}}
 {{~#if Booker }}
-    Company:  {{Booker.partyINTTRACompanyId}}{{#if Booker.partyName}}/{{Booker.partyName}}{{/if}}
+    {{#if Booker.partyResolvedAlias }}Company (Alias):  {{ Booker.partyResolvedAlias ~}}
+    {{else}}Company:  {{Booker.partyINTTRACompanyId}}{{/if}}{{#if Booker.partyName}}/{{Booker.partyName}}{{/if}}
 {{~#if Booker.address.postalCode}}
     Postal Code:  {{Booker.address.postalCode}}
 {{~/if ~}}
@@ -512,7 +513,7 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{#equals 'EmptyPickUp' partyRole }}EMPTY PICK UP{{/equals ~}}
 {{#equals 'FullDropOFF' partyRole }}FULL DROP OFF{{/equals ~}}
 {{#equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR{{/equals}}
-{{#if partyAlias }}   Company ID (Alias):  {{ partyAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
+{{#if partyResolvedAlias }}   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
 {{else}}   Company ID (INTTRA):  {{partyINTTRACompanyId}}{{/if}}
    Company Name:  {{ partyName }}
 

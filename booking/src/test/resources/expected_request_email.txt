@@ -398,7 +398,7 @@ Container Number:  20B0 (Actual)
 7. PARTIES:
 --------------------------------------------------
 CARRIER
-   Company ID (Alias):  PARTYALIAS_U01kp2
+   Company ID (INTTRA):  888999
    Company Name:  PARTYNAME_jwGT5iS3
 
    COMPANY ADDRESS
@@ -425,7 +425,7 @@ CARRIER
 
 --------------------------------------------------
 BOOKER
-   Company ID (Alias):  PARTYALIAS_sHoGxh6
+   Company ID (INTTRA):  999999
    Company Name:  PARTYNAME_eXVJEU
 
    COMPANY ADDRESS
@@ -452,7 +452,7 @@ BOOKER
 
 --------------------------------------------------
 SHIPPER
-   Company ID (Alias):  PARTYALIAS_sHoGxh6
+   Company ID (INTTRA):  999999
    Company Name:  PARTYNAME_eXVJEU
 
    COMPANY ADDRESS
