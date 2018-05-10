@@ -169,12 +169,12 @@ public class StagedPortPairProcessor {
 
     /**
      * Start processing IB OS staged files for given carrier
-     * @param scacCode - Scac code of the carrier to be processed
+     * @param scac - Scac code of the carrier to be processed
      * @throws Exception - Exception is thrown on error
      */
-    public void process(String scacCode) throws Exception {
+    public void process(String scac) throws Exception {
         try {
-            if (Strings.isNullOrEmpty(scacCode)) {
+            if (Strings.isNullOrEmpty(scac)) {
                 throw new IllegalArgumentException("SCAC code cannot be null or empty");
             }
             log.info("OS Stage File Processor - Started");
@@ -184,16 +184,16 @@ public class StagedPortPairProcessor {
             final String loaderFolder = oceanSchedulesLoaderConfig.getS3Config().getS3LoaderPath();
             final String currentFolder = oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath();
 
-            final String carrierStagingFolder = concatenateByS3PathDelimiter(stagingFolder, scacCode);
-            final String carrierLoaderFolder = concatenateByS3PathDelimiter(loaderFolder, scacCode);
-            final String carrierCurrentFolder = concatenateByS3PathDelimiter(currentFolder, scacCode);
+            final String carrierStagingFolder = concatenateByS3PathDelimiter(stagingFolder, scac);
+            final String carrierLoaderFolder = concatenateByS3PathDelimiter(loaderFolder, scac);
+            final String carrierCurrentFolder = concatenateByS3PathDelimiter(currentFolder, scac);
 
             if (!moveStagingFilesToLoader(s3WorkspaceBucket, carrierStagingFolder, s3WorkspaceBucket, carrierLoaderFolder)) {
                 log.info("OS Stage File Processor - No files to process - Completed Successfully");
                 return;
             }
 
-            validateAndSavePortPairs(s3WorkspaceBucket, carrierLoaderFolder, s3WorkspaceBucket, carrierCurrentFolder, scacCode, processDate);
+            validateAndSavePortPairs(s3WorkspaceBucket, carrierLoaderFolder, s3WorkspaceBucket, carrierCurrentFolder, scac, processDate);
             log.info("OS Stage File Processor - Completed Successfully");
         } catch (Exception e) {
             log.warn("OS Stage File Processor - Failed");
@@ -225,10 +225,10 @@ public class StagedPortPairProcessor {
                                           String s3CarrierSourceFolder,
                                           String destinationBucket,
                                           String s3CarrierDestinationFolder,
-                                          String scacCode,
+                                          String scac,
                                           String processDate) {
-        log.info("Validating port pairs for Carrier {}", scacCode);
-        SparkConf conf = createSparkConf(scacCode);
+        log.info("Validating port pairs for Carrier {}", scac);
+        SparkConf conf = createSparkConf(scac);
         try (JavaSparkContext jsc = new JavaSparkContext(conf)) {
             try (SparkSession sparkSession = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
 

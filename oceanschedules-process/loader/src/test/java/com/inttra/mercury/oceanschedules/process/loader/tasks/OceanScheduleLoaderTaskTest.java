@@ -42,7 +42,7 @@ public class OceanScheduleLoaderTaskTest {
                 "   \"timestamp\":\"2018-03-01 03:40:02.75\",\n" +
                 "   \"projections\":{  \n" +
                 "      \"formatId\":\"58\",\n" +
-                "      \"scacCode\":\"HLCU\",\n" +
+                "      \"scac\":\"HLCU\",\n" +
                 "      \"mftId\":\"CA2000\",\n" +
                 "      \"s3EventCreationTime\":\"2018-03-01 03:40:04.06\",\n" +
                 "      \"dispatcherStartRunTime\":\"2018-02-28 22:39:58.91\",\n" +
@@ -221,7 +221,7 @@ public class OceanScheduleLoaderTaskTest {
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("projections","noProjections"), MetaData.class);
         Deencapsulation.invoke(
                 task,
-                "getScacCode",
+                "getScac",
                 metaDataObj,
                 "id"
         );
@@ -233,10 +233,10 @@ public class OceanScheduleLoaderTaskTest {
     @Test(expected = NullPointerException.class)
     public void testNoScacCodeFromMetaData() throws IOException {
         OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, stagedPortPairProcessor);
-        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("scacCode","noScacCode"), MetaData.class);
+        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("scac","noScac"), MetaData.class);
         Deencapsulation.invoke(
                 task,
-                "getScacCode",
+                "getScac",
                 metaDataObj,
                 "id"
         );
@@ -251,11 +251,11 @@ public class OceanScheduleLoaderTaskTest {
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData, MetaData.class);
         String actualScac = Deencapsulation.invoke(
                 task,
-                "getScacCode",
+                "getScac",
                 metaDataObj,
                 "id"
         );
-        assertEquals(actualScac, metaDataObj.getProjections().getScacCode());
+        assertEquals(actualScac, metaDataObj.getProjections().getScac());
     }
 
     /**
@@ -290,7 +290,7 @@ public class OceanScheduleLoaderTaskTest {
     public void testProcessPassedStagedPortPairProcessor() {
         StagedPortPairProcessor processor = new MockUp<StagedPortPairProcessor>() {
             @Mock
-            public void process(String scacCode) throws Exception {
+            public void process(String scac) throws Exception {
             }
         }.getMockInstance();
 
