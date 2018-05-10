@@ -139,8 +139,14 @@ public class EmailVariablesConverter {
             }
         }
         if (mainCarriage != null) {
-            subjectDetails.add("VES=" + mainCarriage.getVesselName());
-            subjectDetails.add("VOY=" + mainCarriage.getConveyanceNumber());
+            String vesselName = mainCarriage.getVesselName();
+            String conveyanceNumber = mainCarriage.getConveyanceNumber();
+            if (vesselName != null) {
+                subjectDetails.add("VES=" + mainCarriage.getVesselName());
+            }
+            if (conveyanceNumber != null) {
+                subjectDetails.add("VOY=" + mainCarriage.getConveyanceNumber());
+            }
         }
         if (contract.getMoveType() != null) {
             if (contract.getMoveType() == MoveType.DoorToDoor) {
