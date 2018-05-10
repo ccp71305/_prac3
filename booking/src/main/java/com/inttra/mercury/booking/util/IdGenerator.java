@@ -42,21 +42,12 @@ public class IdGenerator {
             if (x > COUNTER_UPPERBOUND) {
                 return 0L;
             } else {
-                return x +1;
+                return x + 1;
             }
         });
         long bits = instanceId << 44
             |(currentTimestamp - EPOCH_SEED) << 10
             |c;
         return String.valueOf(bits);
-    }
-
-    // get ECS instance specific Id from data Store {max value 255}
-    private void getEcsTaskDefinitionId() {
-        // To do - store unique number per task id, for now random
-        Random random = new Random();
-        Integer id = random.nextInt(255) + 1;
-                // To-do Insert id into dynamo db
-        instanceId = Long.valueOf(id);
     }
 }
