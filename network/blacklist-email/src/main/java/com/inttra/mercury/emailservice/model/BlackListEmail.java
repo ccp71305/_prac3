@@ -38,14 +38,8 @@ public class BlackListEmail implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @Valid
-    private List<EmailDetails> emailDetailsList = new ArrayList<>();
-
-    @DynamoDBAttribute
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date created;
-
-    @DynamoDBAttribute
-    private boolean enabled;
+    @NotEmpty
+    private List<String> emailMessageStorageLink = new ArrayList<>();
 
     @JsonIgnore
     @DynamoDBHashKey(attributeName = "hashKey")
@@ -58,23 +52,5 @@ public class BlackListEmail implements DynamoHashKey<String> {
     public void setHashKey(String hashKey) {
         this.emailAddress = hashKey;
     }
-
-
-    public void addToEmailDetailList(List<EmailDetails> paramEmailDetails) {
-        if(this.emailDetailsList == null) {
-            emailDetailsList = new ArrayList<>();
-        }
-        if (paramEmailDetails != null) {
-            Map<String,EmailDetails> emailDetailsMap = this.emailDetailsList.stream().filter(Objects::nonNull)
-                .collect(Collectors.toMap(EmailDetails::getMessageID,emailDetails -> emailDetails));
-
-            paramEmailDetails.stream().filter(Objects::nonNull).filter(emailDetails -> !Strings.isNullOrEmpty(emailDetails.getMessageID()))
-                .forEach(emailDetails -> {
-                    emailDetailsMap.put(emailDetails.getMessageID(),emailDetails);
-                });
-            this.emailDetailsList = emailDetailsMap.values().stream().collect(Collectors.toList());
-        }
-  }
-
 
 }

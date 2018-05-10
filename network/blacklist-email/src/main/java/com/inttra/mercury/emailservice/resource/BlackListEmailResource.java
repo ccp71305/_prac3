@@ -3,7 +3,6 @@ package com.inttra.mercury.emailservice.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.emailservice.model.BlackListEmail;
-import com.inttra.mercury.emailservice.model.BlackListEmailLite;
 import com.inttra.mercury.emailservice.service.BlackListEmailService;
 import java.util.List;
 import java.util.Optional;
@@ -67,30 +66,23 @@ public class BlackListEmailResource {
 
     @GET
     @Timed
-    @Path("/lite/{emailAddress}")
-    public Optional<BlackListEmailLite> getBlackListEmail(@PathParam("emailAddress") @NotNull @NotEmpty String emailAddress) {
+    @Path("/{emailAddress}")
+    public Optional<BlackListEmail> getBlackListEmail(@PathParam("emailAddress") @NotNull @NotEmpty String emailAddress) {
         return blackListEmailService.getBlackListEmail(emailAddress);
     }
 
     @GET
     @Timed
-    @Path("/lite")
-    public List<BlackListEmailLite> getFilteredBlackListEmails(@QueryParam("emailAddress") @NotNull @NotEmpty List<String> emailAddressList) {
+    @Path("/")
+    public List<BlackListEmail> getFilteredBlackListEmails(@QueryParam("emailAddress") @NotNull @NotEmpty List<String> emailAddressList) {
         return blackListEmailService.getFilteredBlackListEmails(emailAddressList);
     }
 
     @GET
     @Timed
-    @Path("/lite/all")
-    public List<BlackListEmailLite> getAllBlackListEmails() {
+    @Path("/all")
+    public List<BlackListEmail> getAllBlackListEmails() {
         return blackListEmailService.getAllBlackListEmails();
-    }
-
-    @GET
-    @Timed
-    @Path("/details/{emailAddress}")
-    public Optional<BlackListEmail> getBlackListEmailDetails(@PathParam("emailAddress")@NotNull @NotEmpty String emailAddress) {
-        return blackListEmailService.getBlackListEmailDetails(emailAddress);
     }
 
 }

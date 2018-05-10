@@ -12,12 +12,8 @@ public class BlackListEmailDao extends DynamoDBCrudRepository<BlackListEmail, Dy
 
     @Inject
     public BlackListEmailDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
-        super(dynamoDBMapper,
-            dynamoDBMapperConfig,
-            DynamoRepositoryConfig
-                .builder()
-                .domainType(BlackListEmail.class)
-                .build()
+        super(dynamoDBMapper, dynamoDBMapperConfig, DynamoRepositoryConfig.builder()
+            .domainType(BlackListEmail.class).isFindAllUnpaginatedScanEnabled(true).build()
         );
     }
 }
