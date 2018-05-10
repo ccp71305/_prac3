@@ -4,16 +4,22 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
+import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
+import com.amazonaws.services.dynamodbv2.model.KeySchemaElement;
+import com.amazonaws.services.dynamodbv2.model.KeyType;
+import com.amazonaws.services.dynamodbv2.model.Projection;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.amazonaws.util.StringUtils;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbGsiConfig;
 import io.dropwizard.Configuration;
 import io.dropwizard.cli.ConfiguredCommand;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-
-import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
 @Slf4j
 public abstract class AbstractDynamoCommand<T extends Configuration> extends ConfiguredCommand<T> {
@@ -29,21 +35,21 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         final AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard().build();
         final String prefix = dynamoDbConfig.getEnvironment() + "_";
         final DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
-            .withTableNameOverride(withTableNamePrefix(prefix))
-            .build();
+                .withTableNameOverride(withTableNamePrefix(prefix))
+                .build();
         final DynamoDBMapper dynamoDBMapper = new DynamoDBMapper(client, dynamoDBMapperConfig);
 
         command.run(client, dynamoDBMapper);
     }
 
     protected void createTableAndWaitUntilActive(
-        AmazonDynamoDB client,
-        DynamoDBMapper dynamoDBMapper,
-        Class clazz) throws InterruptedException {
+            AmazonDynamoDB client,
+            DynamoDBMapper dynamoDBMapper,
+            Class clazz) throws InterruptedException {
 
         final ProvisionedThroughput throughput = new ProvisionedThroughput(5L, 5L);
         final CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(clazz)
-            .withProvisionedThroughput(throughput);
+                .withProvisionedThroughput(throughput);
 
         final boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
         if (created) {
@@ -54,10 +60,60 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         log.info("Processed resources: {}", createTableRequest);
     }
 
+    protected void createTableAndWaitUntilActive(
+            AmazonDynamoDB client,
+            DynamoDBMapper dynamoDBMapper,
+            Class clazz,
+            Long readThroughput,
+            Long writeThroughput,
+            List<DynamoDbGsiConfig> gsiConfigs) throws InterruptedException {
+
+        final ProvisionedThroughput throughput = new ProvisionedThroughput(readThroughput, writeThroughput);
+
+        List<GlobalSecondaryIndex> globalSecondaryIndexes = resolveGlobalSecondaryIndexes(gsiConfigs);
+
+        CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(clazz)
+                .withProvisionedThroughput(throughput);
+        if (!globalSecondaryIndexes.isEmpty()) {
+            createTableRequest = createTableRequest.withGlobalSecondaryIndexes(globalSecondaryIndexes);
+        }
+
+        final boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
+        if (created) {
+            TableUtils.waitUntilActive(client, createTableRequest.getTableName());
+        } else {
+            log.info("Table already exists for {} ", clazz.getName());
+        }
+        log.info("Processed resources: {}", createTableRequest);
+    }
+
+    private List<GlobalSecondaryIndex> resolveGlobalSecondaryIndexes(List<DynamoDbGsiConfig> gsiConfigs) {
+        List<GlobalSecondaryIndex> globalSecondaryIndexes = new ArrayList<>();
+        gsiConfigs.forEach((DynamoDbGsiConfig gsiConfig) -> {
+            KeySchemaElement hashKeyType = new KeySchemaElement().withAttributeName(gsiConfig.getHashKey()).withKeyType(KeyType.HASH);
+            Projection projectionType = new Projection().withProjectionType(gsiConfig.getProjectionType());
+
+            final ProvisionedThroughput throughput = new ProvisionedThroughput(gsiConfig.getReadThroughput(), gsiConfig.getWriteThroughput());
+            GlobalSecondaryIndex globalSecondaryIndex = new GlobalSecondaryIndex().withIndexName(gsiConfig.getIndexName())
+                    .withProvisionedThroughput(throughput);
+
+            String sortKey = gsiConfig.getSortKey();
+            if (sortKey == null) {
+                globalSecondaryIndex = globalSecondaryIndex.withKeySchema(hashKeyType);
+            } else {
+                KeySchemaElement sortKeyType = new KeySchemaElement().withAttributeName(sortKey).withKeyType(KeyType.RANGE);
+                globalSecondaryIndex = globalSecondaryIndex.withKeySchema(hashKeyType, sortKeyType);
+            }
+            globalSecondaryIndexes.add(globalSecondaryIndex.withProjection(projectionType));
+        });
+        return globalSecondaryIndexes;
+    }
+
     @FunctionalInterface
     protected interface Command {
+
         void run(
-            AmazonDynamoDB client,
-            DynamoDBMapper dynamoDBMapper) throws InterruptedException;
+                AmazonDynamoDB client,
+                DynamoDBMapper dynamoDBMapper) throws InterruptedException;
     }
 }

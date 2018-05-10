@@ -13,7 +13,7 @@ app=OS-Inbound
 app_dir=oceanschedules-process/inbound
 
 src_dir=$(pwd)
-
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn install -pl oceanschedules-process/common --also-make;
 $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make
 
 # maven compile and package

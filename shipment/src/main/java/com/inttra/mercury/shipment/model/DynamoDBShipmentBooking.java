@@ -16,6 +16,7 @@ import lombok.NoArgsConstructor;
 @DynamoDBTable(tableName = "booking")
 public class DynamoDBShipmentBooking implements DynamoHashKey<String> {
 
+    public static final String TABLE_NAME = "booking";
     public static final String INTTRA_COMPANY_ID_BL_INDEX_NAME = "inttraCompanyIdBillOfLadingIndex";
 
     @NotNull

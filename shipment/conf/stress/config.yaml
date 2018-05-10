@@ -14,6 +14,29 @@ server:
 
 dynamoDbConfig:
   environment: inttra_stress_shipment
+  
+dynamoDbTableConfig:
+  - tableName: booking
+    readThroughput: 5
+    writeThroughput: 5
+    globalSecondaryIndexes:
+      - hashKey: inttraCompanyIdBillOfLading
+        indexName: inttraCompanyIdBillOfLadingIndex
+        sortKey:
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
+  - tableName: si
+    readThroughput: 5
+    writeThroughput: 5
+    globalSecondaryIndexes:
+      - hashKey: inttraCompanyIdBillOfLading
+        indexName: inttraCompanyIdBillOfLadingIndex
+        sortKey:
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
+
 
 logging:
   level: INFO
