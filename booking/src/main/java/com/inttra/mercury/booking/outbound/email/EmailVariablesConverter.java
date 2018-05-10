@@ -142,10 +142,10 @@ public class EmailVariablesConverter {
             String vesselName = mainCarriage.getVesselName();
             String conveyanceNumber = mainCarriage.getConveyanceNumber();
             if (vesselName != null) {
-                subjectDetails.add("VES=" + mainCarriage.getVesselName());
+                subjectDetails.add("VES=" + vesselName);
             }
             if (conveyanceNumber != null) {
-                subjectDetails.add("VOY=" + mainCarriage.getConveyanceNumber());
+                subjectDetails.add("VOY=" + conveyanceNumber);
             }
         }
         if (contract.getMoveType() != null) {
