@@ -489,7 +489,8 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 
 {{#each Contract.parties ~}}
 {{upper partyRole}}
-   Company ID (Alias):  {{ partyAlias }}
+{{#if partyAlias }}   Company ID (Alias):  {{ partyAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
+{{else}}   Company ID (INTTRA):  {{partyINTTRACompanyId}}{{/if}}
    Company Name:  {{ partyName }} {{ address.unstructuredAddress01 }}
 
    COMPANY ADDRESS
