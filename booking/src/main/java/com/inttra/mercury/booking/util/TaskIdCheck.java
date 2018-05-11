@@ -7,11 +7,14 @@ import com.amazonaws.services.ecs.model.ListServicesResult;
 import com.amazonaws.services.ecs.model.ListTasksRequest;
 import com.amazonaws.services.ecs.model.ListTasksResult;
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
+@Singleton
 public class TaskIdCheck {
     private UniqueIdDao uniqueIdDao;
     private String bookingClusterArn;
@@ -64,12 +67,12 @@ public class TaskIdCheck {
 
         ListTasksResult bookingTaskArns = client.listTasks(request);
 
-        for (String task : bookingTaskArns.getTaskArns()) {
-            if (uniqueIdDao.findById(task).isEmpty()) {
+        for (String taskArn : bookingTaskArns.getTaskArns()) {
+            DynamoHashKey<String> id = new UniqueId(taskArn);
+            if (!uniqueIdDao.findOne(id).isPresent()) {
                 Random random = new Random();
-                Integer id = random.nextInt(255) + 1;
-                taskId = Long.valueOf(id);
-                uniqueIdDao.save(new UniqueId(task, taskId));
+                taskId = random.nextInt(255) + 1L;
+                uniqueIdDao.save(new UniqueId(taskArn, taskId));
             }
         }
         return taskId;

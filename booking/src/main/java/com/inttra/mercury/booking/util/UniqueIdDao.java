@@ -8,9 +8,11 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.util.List;
 
 @Slf4j
+@Singleton
 public class UniqueIdDao extends DynamoDBCrudRepository<UniqueId, DynamoHashKey<String>> {
 
     @Inject
@@ -22,10 +24,6 @@ public class UniqueIdDao extends DynamoDBCrudRepository<UniqueId, DynamoHashKey<
                 .domainType(UniqueId.class)
                 .build()
         );
-    }
-
-    public List<UniqueId> findById(String id) {
-        return this.findById(id);
     }
 
 }
