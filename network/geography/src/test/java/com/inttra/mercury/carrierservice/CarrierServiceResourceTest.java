@@ -10,7 +10,6 @@ import io.dropwizard.testing.junit.ResourceTestRule;
 import org.apache.commons.io.IOUtils;
 import org.junit.Rule;
 import org.junit.Test;
-import org.mockito.Mockito;
 
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.Response;

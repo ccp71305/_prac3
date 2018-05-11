@@ -26,7 +26,6 @@
         <result property="continent" column="continentCode"/>
     </resultMap>
 
-
     <select id="getCarrierServices" parameterType="int" resultMap="carrierServiceMapLight" resultType="list">
         SELECT id, name, carrierParticipantId FROM CarrierService
         WHERE carrierParticipantId = #{carrierParticipantId}
@@ -36,6 +35,13 @@
     <select id="getCarrierServiceByName" resultMap="carrierServiceMapLight" resultType="list">
         SELECT id, name, carrierParticipantId FROM CarrierService
         WHERE carrierParticipantId = #{carrierParticipantId} AND name = #{serviceName}
+    </select>
+
+    <select id="getAllCarrierServices" parameterType="int" resultMap="carrierServiceMapFull" resultType="object">
+        SELECT cs.id, cs.name, cs.carrierParticipantId, p.serviceId, p.countryId, p.locationId, p.direction, p.portOrder, p.transitTime, cc.continentCode
+        FROM CarrierService cs
+        LEFT JOIN CarrierServicePort p ON cs.id = p.serviceId
+        LEFT JOIN CountryContinents cc ON cc.countryId = p.countryId
     </select>
 
     <select id="getCarrierServiceById" parameterType="int" resultMap="carrierServiceMapFull" resultType="object">

@@ -3,16 +3,13 @@ package com.inttra.mercury.carrierservice;
 import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.carrierservice.model.CarrierService;
-import com.inttra.mercury.geography.model.Continent;
 import com.inttra.mercury.carrierservice.model.Direction;
 import com.inttra.mercury.carrierservice.model.ServicePort;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.db.migration.ServiceName;
-import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Param;
-import org.junit.After;
+import com.inttra.mercury.geography.model.Continent;
+import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -22,9 +19,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class CarrierServiceDaoTest {
@@ -47,8 +44,8 @@ public class CarrierServiceDaoTest {
         testDataMapper.setupCountryToContinent(2, Continent.AS);
     }
 
-    @After
-    public void afterEach() {
+    @Before
+    public void beforeEach() {
         testDataMapper.truncatePorts();
         testDataMapper.truncateServices();
     }
@@ -66,7 +63,7 @@ public class CarrierServiceDaoTest {
         assertThat(carrierServices).isNotEmpty().hasSize(1);
         List<String> serviceNames = carrierServices.stream()
                 .map(CarrierService::getName)
-                .collect(Collectors.toList());
+                .collect(toList());
         assertThat(serviceNames).containsExactly(AF_AS_SERVICE_NAME);
     }
 
@@ -202,7 +199,7 @@ public class CarrierServiceDaoTest {
         final int order[] = {0};
         List<ServicePort> servicePorts = Stream.of(locationIds).flatMap(Set::stream)
                 .map(locationId -> new ServicePort(serviceId, 1, locationId, Direction.E, order[0]++, -1, Continent.AF))
-                .collect(Collectors.toList());
+                .collect(toList());
         return new CarrierService(serviceId, UUID.randomUUID().toString(), carrierId, servicePorts);
     }
 
@@ -229,23 +226,4 @@ public class CarrierServiceDaoTest {
             Arrays.asList(servicePortFromAfrica, servicePortToAsia));
     private final static CarrierService carrierService2 = new CarrierService(ASIA_AFRICA_SERVICE_ID_2, AS_AF_SERVICE_NAME, ASIA_TO_AFRICA_CARRIER,
             Arrays.asList(servicePortFromAsia, servicePortToAfrica));
-
-    interface TestDataMapper {
-
-        @Insert({"INSERT INTO CountryContinents (countryId, continentCode) VALUES (#{countryId}, #{continentCode})"})
-        void setupCountryToContinent(@Param("countryId") int countryId, @Param("continentCode") Continent continent);
-
-        @Insert({"INSERT INTO CarrierService (id, name, carrierParticipantId) VALUES (#{id}, #{name}, #{carrierParticipantId})"})
-        void insert(CarrierService service);
-
-        @Insert({"INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime)",
-                "VALUES (#{serviceId}, #{countryId}, #{locationId}, #{direction}, #{portOrder}, #{transitTime})"})
-        void insertPort(ServicePort servicePort);
-
-        @Delete({"DELETE FROM CarrierService"})
-        void truncateServices();
-
-        @Delete({"DELETE FROM CarrierServicePort"})
-        void truncatePorts();
-    }
 }

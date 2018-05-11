@@ -9,6 +9,8 @@ import java.util.List;
 
 public interface CarrierServiceMapper {
 
+    List<CarrierService> getAllCarrierServices();
+
     List<CarrierService> getCarrierServices(@Param("carrierParticipantId") int carrierParticipantId);
 
     CarrierService getCarrierServiceById(@Param("id") int id);
