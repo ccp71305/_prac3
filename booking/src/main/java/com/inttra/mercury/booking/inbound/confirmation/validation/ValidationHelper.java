@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 public class ValidationHelper extends DateValidations {
 
     protected List<ValidationError> checkForDateRange(Date date , MessageSupport messageSupport, String errorCode) {
-        if(date != null && isValidDateValue(date) && isDateWithinRange(date)) {
+        if(date != null && isValidDateValue(date) && !isDateWithinRange(date)) {
             return Arrays.asList(ValidationError.builder(messageSupport,errorCode).datevalue(date.getDateValue())
                 .systemdate(getSystemDate()).build());
         }

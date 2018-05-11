@@ -8,6 +8,8 @@ import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
+import com.inttra.mercury.booking.inbound.confirmation.validation.ConfirmPendingValidationPlanFactory;
+import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
 import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
@@ -128,6 +130,8 @@ public class BookingServiceTest {
 
     private ValidationPlanFactory validationPlanFactory;
 
+    private ConfirmPendingValidationPlanFactory confirmPendingValidationPlanFactory;
+
     private ValidationService validationService;
 
     private BookingService bookingService;
@@ -153,7 +157,7 @@ public class BookingServiceTest {
                 confirmPendingReferenceValidations, confirmPendingLegValidations, declineCommentValidations,
                 equipmentValidations, cargoValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
-                partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
+                partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations, confirmPendingValidationPlanFactory));
         idGenerator = new IdGenerator(taskIdGenerator);
 
         outboundService = Mockito.mock(OutboundService.class);

@@ -22,7 +22,7 @@ public class HeaderValidations extends ValidationHelper{
     private static final Logger logger = LoggerFactory.getLogger(HeaderValidations.class);
 
     public List<ValidationError> checkForMessageDate(ConfirmPendingMessage confirmPendingMessage,
-                                                                      ValidationContext validationContext) {
+                                                     ValidationContext validationContext) {
         return checkForDateRange(confirmPendingMessage.getMessageDate(), messages, ERROR_206010);
     }
 
@@ -31,7 +31,7 @@ public class HeaderValidations extends ValidationHelper{
         return checkForDateRange(confirmPendingMessage.getSiDueDate(), messages, ERROR_206012);
     }
 
-    private List<ValidationError> checkForVGMCutOffDate(ConfirmPendingMessage confirmPendingMessage,
+    public List<ValidationError> checkForVGMCutOffDate(ConfirmPendingMessage confirmPendingMessage,
                                                         ValidationContext validationContext) {
         return checkForDateRange(confirmPendingMessage.getSiDueDate(), messages, ERROR_200100);
     }

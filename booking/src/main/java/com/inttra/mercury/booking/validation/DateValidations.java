@@ -54,10 +54,10 @@ public class DateValidations {
         return  false;
     }
 
-    private boolean isDateWithinRange(LocalDateTime currentDateTime) {
+    private boolean isDateWithinRange(LocalDateTime varDateTime) {
         try {
             LocalDateTime currentLocalDateTime = LocalDate.now().atTime(0,0,0);
-            return (Math.abs(ChronoUnit.DAYS.between(currentDateTime, currentLocalDateTime)) <= MAX_DATE_RANGE );
+            return (Math.abs(ChronoUnit.DAYS.between(varDateTime, currentLocalDateTime)) <= MAX_DATE_RANGE );
         }
         catch (Exception ex) {
             logger.error("Exception: {}", ex.getLocalizedMessage());
