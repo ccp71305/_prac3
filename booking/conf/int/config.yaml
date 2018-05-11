@@ -97,6 +97,9 @@ dynamoDbConfig:
   # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
   environment: inttra_int_booking
 
+  # set this to enable encryption at rest
+  sseEnabled: false
+
 elasticsearchConfig:
   endpointUrl: https://search-inttra-int-es-bk-search-nbigubh4436bqk67srjemj25uu.us-east-1.es.amazonaws.com
   numberOfShards: 3
