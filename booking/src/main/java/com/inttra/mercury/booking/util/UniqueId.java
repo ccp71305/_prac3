@@ -10,6 +10,7 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import org.joda.time.DateTime;
 
 @DynamoDBTable(tableName = "UniqueId")
 @Data
@@ -18,30 +19,30 @@ import lombok.NoArgsConstructor;
 public class UniqueId implements DynamoHashKey<String> {
 
     @DynamoDBIgnore
-    private String taskId;
+    private DateTime dateTime;
 
     @DynamoDBAttribute
-    private Long id;
+    private String id;
 
-    public UniqueId(String taskId) {
-        this.taskId = taskId;
+    public UniqueId(String id) {
+        this.id = id;
     }
 
-    public UniqueId(String taskId, Long id) {
-        this.taskId = taskId;
+    public UniqueId(String id, DateTime dateTime) {
+        this.dateTime = dateTime;
         this.id = id;
     }
 
     @Override
     @JsonIgnore
     @DynamoDBHashKey
-    @DynamoDBAttribute(attributeName = "taskId")
+    @DynamoDBAttribute(attributeName = "id")
     public String getHashKey() {
-        return this.taskId;
+        return this.id;
     }
 
     @Override
     public void setHashKey(String hashKey) {
-        this.taskId = hashKey;
+        this.id = hashKey;
     }
 }
