@@ -103,7 +103,10 @@ public class BookingLocator {
             	if (bookings.isEmpty()) {
                     return null;
                 } else if (bookings.size() == 1) {
-                    return bookings.get(0);
+                    //return bookings.get(0);
+                    throw new IllegalStateException(
+                            messages.resolveMessage(
+                                    "224002", MessageSupport.newELContext("bookingState", input.getBookingStateValue())));
                 } else {
                     // UR-3: The combination of Carrier ID and Booking Number must resolve to no more than one
                     // booking record.
