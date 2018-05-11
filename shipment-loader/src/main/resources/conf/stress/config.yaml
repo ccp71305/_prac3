@@ -1,0 +1,52 @@
+bookingConfig:
+  s3BucketPath: s3://inttra2-st-api/booking
+  udlBookingFileName: UDL_BOOKING
+  udlBookingTransportationFileName: UDL_BOOKING_TRANSPORTATION
+  udlBookingReferenceFileName: UDL_BOOKING_REFERENCE
+  udlBookingContainerGroupFileName: UDL_BOOKING_CONTAINER_GROUP
+  udlBookingLineItemFileName: UDL_BOOKING_LINE_ITEM
+
+siConfig:
+  s3BucketPathSi: s3://inttra2-st-api/si
+  udlSiFileName: UDL_SI
+  udlSiReferenceFileName: UDL_SI_REFERENCE
+  udlSiContainerFileName: UDL_SI_CONTAINER
+  udlSiLineItemFileName: UDL_SI_LINE_ITEM
+  udlSiContainerLineItemFileName: UDL_SI_CONTAINER_LINE_ITEM
+
+masterDataConfig:
+  s3BucketPathMasterData: s3://inttra2-st-api/MD
+  geographyFileName: UDL_GEOGRAPHY_AREA
+  udlCompanyLocationFileName: UDL_COMPANY_LOCATION
+
+dynamoConfig:
+  dynamoBookingTableName: inttra2_stress_shipment_booking
+  dynamoSiTableName: inttra2_stress_shipment_si
+  dynamoThroughputRead: 5
+  dynamoThroughputReadPercent: 1
+  dynamoThroughputWrite: 5000
+  dynamoThroughputWritePercent: 1
+  dynamoServiceName: dynamodb
+  dynamoEndpoint: dynamodb.us-east-1.amazonaws.com
+  dynamoRegionId: us-east-1
+  mapredOutputFormat: org.apache.hadoop.dynamodb.write.DynamoDBOutputFormat
+  mapredInputFormat: org.apache.hadoop.dynamodb.read.DynamoDBInputFormat
+
+sparkConfig:
+  executorInstances: 35
+  executorCores: 5
+  executorMemory: 80g
+  driverMemory: 100g
+  driverMaxResultSize: 30g
+  autoBroadcastJoinThreshold: -1
+  dynamicAllocation: false
+  networkTimeout: 10000001
+  heartbeatInterval: 10000000
+  yarnResourceMemory: 498688
+  yarnResourceCores: 31
+  yarnVmemCheck: false
+
+logConfig:
+  s3BucketPathLog: s3://inttra2-st-api/logs
+
+

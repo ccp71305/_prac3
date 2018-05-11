@@ -1,13 +1,11 @@
 package com.inttra.mercury.shipment.loader.models;
 
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.io.Serializable;
 
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 public class Port implements Serializable {
     private String unlocCode;

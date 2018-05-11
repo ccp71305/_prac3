@@ -1,17 +1,14 @@
 package com.inttra.mercury.shipment.loader.models;
 
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.io.Serializable;
-import java.util.List;
+import java.util.Set;
 
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 public class Booking implements Serializable {
-    private String id;
     private String originalBookingId;
     private String blNumber;
     private String source;
@@ -22,7 +19,9 @@ public class Booking implements Serializable {
     private String creationDate;
     private String versionDate;
     private String currentStatus;
-    private List<Leg> legs;
-    private List<Container> containers;
-    private List<Cargo> cargos;
+    private Port placeOfReceipt;
+    private Port placeOfDelivery;
+    private Set<Leg> legs;
+    private Set<Container> containers;
+    private Set<Cargo> cargos;
 }
