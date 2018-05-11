@@ -377,15 +377,13 @@ public class StagedPortPairProcessor {
                           String destinationFolder,
                           String processDate) {
 
-        String baseName = createOutputName(destinationFolder, processDate, UUID.randomUUID().toString());
-        String sparkOutputFilename = baseName + "_tmp";
+        String sparkOutputFilename = createOutputName(destinationFolder, processDate, UUID.randomUUID().toString());
         String s3aSparkFilename = createS3Afilename(destinationBucket, sparkOutputFilename);
 
         int partitionCount = oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
         Dataset sparkPortPairDataset = dataset.mapPartitions(mapPartitionToSparkPortPairSchedule, Encoders.STRING());
         JavaRDD outputDataset =  sparkPortPairDataset.javaRDD().repartition(partitionCount);
 
-        //RDD outputDataset =  sparkPortPairDataset.rdd().repartition(partitionCount, null);
         outputDataset.saveAsTextFile(s3aSparkFilename);
         //copySparkOutputToS3(destinationBucket, sparkOutputFilename, baseName, outputDataset.getNumPartitions());
 
