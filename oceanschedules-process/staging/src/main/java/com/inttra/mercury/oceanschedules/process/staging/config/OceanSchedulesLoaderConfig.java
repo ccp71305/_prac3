@@ -11,10 +11,6 @@ import javax.validation.constraints.NotNull;
 public class OceanSchedulesLoaderConfig {
     @Valid
     @NotNull
-    private ElasticSearchConfig esConfig;
-
-    @Valid
-    @NotNull
     private S3Config s3Config;
 
     @Valid
