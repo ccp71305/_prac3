@@ -1,6 +1,7 @@
 package com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora;
 
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
+import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Select;
 
 public interface PTUIUserMapper {
@@ -28,4 +29,7 @@ public interface PTUIUserMapper {
             "LEFT OUTER JOIN Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' " +
             "where LU.USER_ID = #{userId}")
     PTUIUserDetails getUserDetailsById(int userId);
+
+    @Insert("UPDATE Network.LEGACY_USERS SET LAST_LEGAL_AGREEMENT_ID = #{lastLegalAgreementId} where USER_ID = #{userId} ")
+    void updatePTUIUserLegalAgreement(PTUIUserDetails ptuiUserDetails);
 }

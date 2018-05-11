@@ -12,7 +12,6 @@ import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.legalagreement.model.LegalAgreement;
 import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
-import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
@@ -111,48 +110,68 @@ public class UserResource {
     @POST
     @Timed
     @Path("/{userId}/legalagreement")
-    public void addUserLegalAgreement(@PathParam("userId") int userId, UserLegalAgreement userLegalAgreement) {
-        if (userId != userLegalAgreement.getUserId()) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
+    public void addUserLegalAgreement(@PathParam("userId") int userId, int legalAgreementId) {
+        User user = persistenceLayer.getUserById(userId);
 
-        validateUserByUserId(userId);
-
-        try {
-            persistenceLayer.addUserLegalAgreement(userLegalAgreement);
-        } catch (PersistenceException pe) {
-            throw new WebApplicationException(pe.getMessage(), Response.Status.BAD_REQUEST);
+        if (user == null) {
+            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
+            if (ptuiUserDetails == null) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            } else {
+                ptuiUserService.updateUserLegalAgreement(PTUIUserDetails.builder().userId(userId).lastLegalAgreementId(legalAgreementId).build());
+            }
+        } else {
+            persistenceLayer.updateUserLegalAgreement(User.builder().userId(userId).lastLegalAgreementId(legalAgreementId).build());
         }
     }
 
     @GET
     @Timed
     @Path("/{userId}/legalagreement")
-    public UserLegalAgreement getLatestUserLegalAgreement(@PathParam("userId") int userId) {
-        return persistenceLayer.getLatestUserLegalAgreement(userId);
-    }
+    public String getUserLegalAgreement(@PathParam("userId") int userId) {
+        User user = persistenceLayer.getUserById(userId);
 
-    @GET
-    @Timed
-    @Path("/{userId}/legalagreement/checkLatest")
-    public UserLegalAgreement validateLatestUserLegalAgreement(@PathParam("userId") int userId) {
-        validateUserByUserId(userId);
-
-        UserLegalAgreement userLegalAgreement = persistenceLayer.getLatestUserLegalAgreement(userId);
-        LegalAgreement latestLegalAgreement = legalAgreementDao.getLatestLegalAgreement();
-
-        if (latestLegalAgreement.getId() == userLegalAgreement.getLegalAgreementId()) {
-            return userLegalAgreement;
+        if (user == null) {
+            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
+            if (ptuiUserDetails == null) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            } else {
+                if (ptuiUserDetails.getLastLegalAgreementId() == 0) {
+                    throw new WebApplicationException(Response.Status.NOT_FOUND);
+                }
+                return "{\"lastLegalAgreementId\": \"" + ptuiUserDetails.getLastLegalAgreementId() + "\"}";
+            }
         } else {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
+            if (user.getLastLegalAgreementId() == 0) {
+                throw new WebApplicationException(Response.Status.NOT_FOUND);
+            }
+            return "{\"lastLegalAgreementId\": \"" + user.getLastLegalAgreementId() + "\"}";
         }
     }
 
     @GET
     @Timed
-    @Path("/{userId}/legalagreement/all")
-    public List<UserLegalAgreement> getAllUserLegalAgreements(@PathParam("userId") int userId) {
-        return persistenceLayer.getAllUserLegalAgreements(userId);
+    @Path("/{userId}/legalagreement/checkLatest")
+    public String validateLatestUserLegalAgreement(@PathParam("userId") int userId) {
+        LegalAgreement latestLegalAgreement = legalAgreementDao.getLatestLegalAgreement();
+
+        User user = persistenceLayer.getUserById(userId);
+        if (user == null) {
+            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
+            if (ptuiUserDetails == null) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            } else {
+                if (ptuiUserDetails.getLastLegalAgreementId() == 0 || !(ptuiUserDetails.getLastLegalAgreementId() == latestLegalAgreement.getId())) {
+                    throw new WebApplicationException(Response.Status.NOT_FOUND);
+                }
+                return "{\"lastLegalAgreementId\": \"" + ptuiUserDetails.getLastLegalAgreementId() + "\"}";
+            }
+        } else {
+            if (user.getLastLegalAgreementId() == 0 || !(user.getLastLegalAgreementId() == latestLegalAgreement.getId())) {
+                throw new WebApplicationException(Response.Status.NOT_FOUND);
+            }
+            return "{\"lastLegalAgreementId\": \"" + user.getLastLegalAgreementId() + "\"}";
+        }
     }
 
     @POST
@@ -358,16 +377,6 @@ public class UserResource {
             return newUser;
         } catch (PersistenceException pe) {
             throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
-        }
-    }
-
-
-    private void validateUserByUserId(int userId) {
-        User user = persistenceLayer.getUserById(userId);
-        PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
-
-        if (user == null && ptuiUserDetails == null) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
     }
 
