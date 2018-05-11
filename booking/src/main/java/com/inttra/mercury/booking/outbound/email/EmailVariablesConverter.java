@@ -3,12 +3,14 @@ package com.inttra.mercury.booking.outbound.email;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
 
@@ -38,12 +40,40 @@ public class EmailVariablesConverter {
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
         vars.put("ProcessedTimeInGMT", generateProcessedTime());
         vars.put("Contract", contract);
+        vars.put("transactionContact", contract.getTransactionContact());
         vars.put("ShowCustomerPreference", contract.isPerContainerReleaseFlag()
             || (contract.getComplianceDetails() != null && StringUtils.isNotEmpty(contract.getComplianceDetails().getFilerID()))
         );
 
+        for (TransactionParty party : contract.getParties()) {
+            vars.put(party.getPartyRole(), party);
+        }
+
         generateEnumTypeVariables(vars);
         generateSubjectVariables(vars);
+
+        return vars;
+    }
+
+    public Map<String, Object> convert(ConfirmPendingMessage contract) {
+        Map<String, Object> vars = new HashMap<>();
+
+        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
+        vars.put("ProcessedTimeInGMT", generateProcessedTime());
+        vars.put("Contract", contract);
+        vars.put("transactionContact", contract.getTransactionContact());
+
+        for (TransactionParty party : contract.getParties()) {
+            vars.put(party.getPartyRole(), party);
+        }
+        return vars;
+    }
+
+    public Map<String, Object> convert(MetaData metaData, Map<String, Object> vars) {
+
+        vars.put("ediId", metaData.getProjections().get(MetaData.Projection.EDIID));
+        vars.put("ftpId", metaData.getProjections().get(MetaData.Projection.MFT_ID));
+        vars.put("fileName", metaData.getFileName());
 
         return vars;
     }
@@ -52,9 +82,6 @@ public class EmailVariablesConverter {
     private void generateEnumTypeVariables(Map<String, Object> vars) {
         BookingRequestContract contract = (BookingRequestContract) vars.get("Contract");
 
-        for (TransactionParty party : contract.getParties()) {
-            vars.put(party.getPartyRole(), party);
-        }
         for (Leg leg : contract.getTransportLegs()) {
             vars.put(leg.getStage().name(), leg);
         }

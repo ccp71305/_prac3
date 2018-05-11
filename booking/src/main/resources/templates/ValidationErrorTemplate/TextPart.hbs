@@ -16,10 +16,12 @@ ERROR MESSAGES:  (LOG ID: {{ Contract.logId }})
 TRANSACTION SUMMARY:
 --------------------------------------------------
 
-Status:  Amended
-
-Format:  IFTMBF D99B 2.0 / IFTMBC2_D99B_IN
-
+{{#if Contract.bookingStateValue}}
+    Status:  {{Contract.bookingStateValue}}
+{{/if}}
+{{#if format}}
+    Format:  {{format}}
+{{/if}}
 {{#if Contract.carrierReferenceNumber}}
     Carrier Booking Number:  BOOKING NUMBER {{Contract.carrierReferenceNumber}}
 {{~/if ~}}
@@ -41,8 +43,32 @@ Format:  IFTMBF D99B 2.0 / IFTMBC2_D99B_IN
 
 EDI Details:
 
+EDI Message Creation Date:  {{Contract.creationDate}}
+Sender EDI ID:  {{ediId}}
+{{!Sender Company Name:  ABC Company
+Interchange Control Number:  7373827272
+Document Control Number:  3738393933}}
 
-Message Contacts:
+FTP ID:  {{ftpId}}
+Actual File Name:  {{fileName}}
+
+
+MESSAGE CONTACT(S)
+
+{{~#if transactionContact }}
+    {{~#if transactionContact.name}}
+        Name: {{transactionContact.name}}
+    {{/if}}
+    {{~#if transactionContact.emails}}
+        Email Address: {{#each transactionContact.emails }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+    {{/if}}
+    {{~#if transactionContact.phones}}
+        Phone Number: {{#each transactionContact.phones }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+    {{/if}}
+    {{~#if transactionContact.faxes}}
+        Fax Number: {{#each transactionContact.faxes }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+    {{/if}}
+{{/each}}
 
 {{~#if true }}
     --------------------------------------------------
@@ -50,43 +76,24 @@ Message Contacts:
     --------------------------------------------------
 {{/if ~}}
 
-{{#each Contract.parties ~}}
-    {{upper partyRole}}
-    Company ID (Alias):  {{ partyAlias }}
-    Company Name:  {{ partyName }} {{ address.unstructuredAddress01 }}
+{{~#if true }}
 
-    COMPANY ADDRESS
-    {{#if address.unstructuredAddress01 }}      {{ address.unstructuredAddress01 }}
-    {{/if ~}}
-    {{#if address.unstructuredAddress02 }}      {{ address.unstructuredAddress02 }}
-    {{/if ~}}
-    {{#if address.unstructuredAddress03 }}      {{ address.unstructuredAddress03 }}
-    {{/if ~}}
-    {{#if address.unstructuredAddress04 }}      {{ address.unstructuredAddress04 }}
-    {{/if ~}}
-    {{#if address.street01 }}      {{ address.street01 }}
-    {{/if ~}}
-    {{#if address.street02 }}      {{ address.street02 }}
-    {{/if ~}}
+    BOOKER
+{{~/if ~}}
+{{~#if Booker }}
+    {{#if Booker.partyAlias }}Company (Alias):  {{ Booker.partyAlias ~}}
+    {{else}}Company (INTTRA):  {{Booker.partyINTTRACompanyId}}{{/if}}{{#if Booker.partyName}}/{{Booker.partyName}}{{/if}}
+{{~/if ~}}
 
-    {{~#if address.postalCode }}
-        Postal Code:  {{ address.postalCode }}
-    {{/if ~}}
-    {{~#if  address.country.countryCodeValue }}    Country Code:  {{ address.country.countryCodeValue }}
-    {{/if }}
-    {{upper partyRole}} INFORMATION CONTACT
-    {{~#each contacts }}
-        Name:  {{name}}
-        Email Address:  {{join emails ", " }}
-        Phone Number:  {{join phones ", " }}
-        Fax Number:  {{join faxes ", " }}
-    {{/each}}
+{{~#if true }}
+
+    CARRIER
+{{~/if ~}}
+{{~#if Carrier }}
+    {{#if Carrier.partyAlias }}Company (Alias):  {{ Carrier.partyAlias ~}}
+    {{else}}Company (INTTRA):  {{Carrier.partyINTTRACompanyId}}{{/if}}{{#if Carrier.partyName}}/{{Carrier.partyName}}{{/if}}
+{{~/if ~}}
     --------------------------------------------------
-{{else ~}}
-    Not Provided
-    --------------------------------------------------
-{{/each ~}}
-
 Please make any necessary updates and resend your transaction to INTTRA. If you have additional questions, please Email us at service@inttra.com.
 Thank you for using INTTRA.
 
@@ -95,44 +102,6 @@ INTTRA Support Center
 
 For further assistance, please go to:
 http://www.inttra.com/CustomerService/ContactUs.asp
-
-Shipper's Reference Number:  4748339393
-
-Freight Forwarder's Reference Number:  4736373832
-
-INTTRA Reference Number:  8494949403
-
-
-
-EDI DETAILS
-
-EDI Message Creation Date:  2007-02-08 12:24
-
-Sender EDI ID:  8494838373
-
-Sender Company Name:  ABC Company
-
-Interchange Control Number:  7373827272
-
-Document Control Number:  3738393933
-
-
-
-FTP ID:  hlcu5169
-
-Actual File Name:  Actual File Name.txt
-
-
-
-MESSAGE CONTACT(S)
-
-Name:  Jane Smith
-
-Email Address:  jsmith1@customer.com, jsmith2@customer.com
-
-Phone Number:  111-111-1111, 129-292-1029
-
-Fax Number:  111-222-2222
 
 INTTRA, INC. TERMS AND CONDITIONS
 --------------------------------------------------
@@ -148,15 +117,3 @@ vessel(s) with another vessel or vessels, at any time.
 Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and
 178 of October 31, 2002.
 6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Terms and Conditions which are accessible on the INTTRA website at www.inttra.com under "Terms and Conditions".
-
-If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
-http://www.inttra.com
-
-Thank you for using INTTRA.
-
-Kind regards,
-
-INTTRA Support Center
-
-For further assistance, please go to:
-http://www.inttra.com/CustomerService/ContactUs.asp

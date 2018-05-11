@@ -3,7 +3,10 @@ package com.inttra.mercury.booking.outbound.email;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.exceptions.InternalException;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -11,6 +14,7 @@ import com.inttra.mercury.email.service.TemplateEmailSender;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -70,36 +74,35 @@ public class OutboundEmailSender {
             return;
         }
 
+        Map<String, Object> vars = new HashMap<>();
         switch (contract.getBookingStateValue()) {
             case REQUEST:
+            case AMEND:
                 BookingRequestContract request = (BookingRequestContract) contract;
-                Map<String, Object> vars = emailVariablesConverter.convert(request);
-                vars.put("ValidationErrors", errors);
-                vars.put("subject", getValidationErrorEmailSubject(metaData));
-                templateEmailSender.sendTemplateEmail("ValidationErrorTemplate", recipients, vars);
+                vars = emailVariablesConverter.convert(request);
                 break;
             case PENDING:
-                break;
-
             case CONFIRM:
+                ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+                vars = emailVariablesConverter.convert(confirmPendingMessage);
+                vars.put("subject", generateValidateEmailSubject(confirmPendingMessage));
                 break;
-
-            case AMEND:
-                break;
-
             case DECLINE:
+                DeclineMessage declineMessage = (DeclineMessage) contract;
+                //vars = emailVariablesConverter.convert(declineMessage);
                 break;
-
             case CANCEL:
+                CancelMessage cancelMessage = (CancelMessage) contract;
+                //vars = emailVariablesConverter.convert(cancelMessage);
                 break;
-
-            case REPLACE:
-                break;
-
             default:
                 log.error("No Booking state matched when sending email");
                 break;
         }
+
+        vars.put("ValidationErrors", errors);
+        templateEmailSender.sendTemplateEmail("ValidationErrorTemplate", recipients, vars);
+
     }
 
     public void sendInternalErrorEmail(Contract contract, InternalException exception, MetaData metaData) {
@@ -116,7 +119,6 @@ public class OutboundEmailSender {
                 BookingRequestContract request = (BookingRequestContract) contract;
                 Map<String, Object> vars = emailVariablesConverter.convert(request);
                 vars.put("InternalException", exception);
-                vars.put("subject", getValidationErrorEmailSubject(metaData));
                 templateEmailSender.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
                 break;
             case PENDING:
@@ -146,7 +148,13 @@ public class OutboundEmailSender {
     public void sendAlertEmail(Contract contract, List<String> recipients) {
     }
 
-    private String getValidationErrorEmailSubject(MetaData metaData) {
-        return "To be implemented";
+    private String generateValidateEmailSubject(ConfirmPendingMessage contract) {
+        return "INTTRA Booking 2.0 Error - Carrier Booking Number: " +
+                "[[value]]; " +
+                "INTTRA Reference Number: " +
+                "[[value]]; " +
+                "POL: " +
+                "[[pol value]]";
     }
+
 }
