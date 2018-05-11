@@ -106,7 +106,7 @@ public class BookingLocator {
                     //return bookings.get(0);
                     throw new IllegalStateException(
                             messages.resolveMessage(
-                                    "224002", MessageSupport.newELContext("bookingState", input.getBookingStateValue())));
+                                    "224002", MessageSupport.newELContext("bookingState", input.getBookingStateValue().name())));
                 } else {
                     // UR-3: The combination of Carrier ID and Booking Number must resolve to no more than one
                     // booking record.
