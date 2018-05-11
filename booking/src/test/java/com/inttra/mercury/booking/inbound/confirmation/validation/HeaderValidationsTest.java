@@ -49,7 +49,7 @@ public class HeaderValidationsTest {
     }
 
   @Test
-  public void testCheckForMessageDate_ValidPastDateOutoufRange() {
+  public void testCheckForMessageDate_ValidPastDateOutofRange() {
       String pastDate = TestSupport.getPastDate();
       String systemDate = TestSupport.getFormattedSystemDate();
       String pastErrorMessage = String.format("Message Date '%s' is not within 400 days of '%s'.", pastDate, systemDate);
@@ -60,7 +60,7 @@ public class HeaderValidationsTest {
   }
 
     @Test
-    public void testCheckForMessageDate_ValidFutureDateOutoufRange() {
+    public void testCheckForMessageDate_ValidFutureDateOutofRange() {
         String futureDate = TestSupport.getFutureDate();
         String systemDate = TestSupport.getFormattedSystemDate();
         String futureErrorMessage = String.format("Message Date '%s' is not within 400 days of '%s'.", futureDate, systemDate);
@@ -88,7 +88,7 @@ public class HeaderValidationsTest {
     }
 
     @Test
-    public void testCheckForSIDocumentDate_ValidPastDateOutoufRange() {
+    public void testCheckForSIDocumentDate_ValidPastDateOutofRange() {
         String pastDate = TestSupport.getPastDate();
         String systemDate = TestSupport.getFormattedSystemDate();
         String pastErrorMessage = String.format("SI Document Due Date '%s' is not within 400 days of '%s'.", pastDate, systemDate);
@@ -99,7 +99,7 @@ public class HeaderValidationsTest {
     }
 
     @Test
-    public void testCheckForSIDocumentDate_ValidFutureDateOutoufRange() {
+    public void testCheckForSIDocumentDate_ValidFutureDateOutofRange() {
         String futureDate = TestSupport.getPastDate();
         String systemDate = TestSupport.getFormattedSystemDate();
         String futureErrorMessage = String.format("SI Document Due Date '%s' is not within 400 days of '%s'.", futureDate, systemDate);
@@ -118,18 +118,18 @@ public class HeaderValidationsTest {
   }
 
     @Test
-    public void testCheckForVGMCutOffDate_ValidPastDateOutoufRange() {
+    public void testCheckForVGMCutOffDate_ValidPastDateOutofRange() {
         String pastDate = TestSupport.getPastDate();
         String systemDate = TestSupport.getFormattedSystemDate();
         String futureErrorMessage = String.format("VGM Cut-off Date '%s' is not within 400 days of '%s'.", pastDate, systemDate);
         Date siDocumentDate = Date.builder().dateValue(pastDate).dateFormat(DateFormat.CCYYMMDD).build();
-        confirmPendingMessage.setSiDueDate(siDocumentDate);
+        confirmPendingMessage.setVgmDueDate(siDocumentDate);
         rules.add(headerValidations::checkForVGMCutOffDate);
         verifyOutOfRangeDate("200100",futureErrorMessage);
     }
 
     @Test
-    public void testCheckForVGMCutOffDate_ValidFutureDateOutoufRange() {
+    public void testCheckForVGMCutOffDate_ValidFutureDateOutofRange() {
         String futureDate = TestSupport.getPastDate();
         String systemDate = TestSupport.getFormattedSystemDate();
         String futureErrorMessage = String.format("VGM Cut-off Date '%s' is not within 400 days of '%s'.", futureDate, systemDate);

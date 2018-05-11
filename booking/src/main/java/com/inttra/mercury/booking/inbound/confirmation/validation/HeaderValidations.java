@@ -33,7 +33,7 @@ public class HeaderValidations extends ValidationHelper{
 
     public List<ValidationError> checkForVGMCutOffDate(ConfirmPendingMessage confirmPendingMessage,
                                                         ValidationContext validationContext) {
-        return checkForDateRange(confirmPendingMessage.getSiDueDate(), messages, ERROR_200100);
+        return checkForDateRange(confirmPendingMessage.getVgmDueDate(), messages, ERROR_200100);
     }
 
 
