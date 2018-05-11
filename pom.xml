@@ -36,6 +36,7 @@
         <module>oceanschedules-process/inbound</module>
         <module>oceanschedules-process/outbound</module>
         <module>oceanschedules-process/loader</module>
+        <module>oceanschedules-process/staging</module>
         <module>network/referencedata</module>
         <module>shipment</module>
     </modules>

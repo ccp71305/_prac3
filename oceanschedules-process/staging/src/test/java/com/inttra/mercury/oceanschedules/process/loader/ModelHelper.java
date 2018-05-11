@@ -1,0 +1,110 @@
+package com.inttra.mercury.oceanschedules.process.loader;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.inttra.mercury.oceanschedules.process.staging.model.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.staging.model.SparkPortPairSchedule;
+import mockit.Deencapsulation;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+public class ModelHelper {
+    public final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
+            .findAndRegisterModules();
+    public final static DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    public static PortPairSchedule createPortPairSchedule(String stringValue,
+                                                          Integer intValue,
+                                                          LocalDateTime dateTimeValue,
+                                                          Boolean boolValue) {
+        PortPairSchedule portPairSchedule = new PortPairSchedule();
+        portPairSchedule.setActionType(stringValue);
+        portPairSchedule.setAlternateVoyageNumber(stringValue);
+        portPairSchedule.setCarrierId(intValue);
+        portPairSchedule.setConveyanceReferenceNumber(stringValue);
+        portPairSchedule.setDestinationPortActualArrivalIndicator(boolValue);
+        portPairSchedule.setDestinationPortActualDepartureIndicator(boolValue);
+        portPairSchedule.setDestinationPortArrivalDate(dateTimeValue);
+        portPairSchedule.setDestinationPortDepartureDate(dateTimeValue);
+        portPairSchedule.setDestinationPortLocationId(intValue);
+        portPairSchedule.setDestinationPortName(stringValue);
+        portPairSchedule.setDestinationPortType(stringValue);
+        portPairSchedule.setDestinationPortUnLocCode(stringValue);
+        portPairSchedule.setDocumentTimestamp(dateTimeValue);
+        portPairSchedule.setInterchangeTimestamp(dateTimeValue);
+        portPairSchedule.setLloydsNumber(stringValue);
+        portPairSchedule.setLoadPortActualArrivalIndicator(boolValue);
+        portPairSchedule.setLoadPortActualDepartureIndicator(boolValue);
+        portPairSchedule.setLoadPortArrivalDate(dateTimeValue);
+        portPairSchedule.setLoadPortDepartureDate(dateTimeValue);
+        portPairSchedule.setLoadPortLocationId(intValue);
+        portPairSchedule.setLoadPortName(stringValue);
+        portPairSchedule.setLoadPortType(stringValue);
+        portPairSchedule.setLoadPortUnLocCode(stringValue);
+        portPairSchedule.setNetworkParticipantId(intValue);
+        portPairSchedule.setScacCode(stringValue);
+        portPairSchedule.setScheduleId(intValue);
+        portPairSchedule.setServiceName(stringValue);
+        portPairSchedule.setShortenedScheduleId(intValue);
+        portPairSchedule.setVesselName(stringValue);
+        portPairSchedule.setVesselOwner(stringValue);
+        portPairSchedule.setVoyageNumber(stringValue);
+        return portPairSchedule;
+    }
+
+    public static SparkPortPairSchedule createSparkPortPairSchedule(String stringValue,
+                                                               Integer intValue,
+                                                               String dateValueAsString,
+                                                               Boolean boolValue) {
+        SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule();
+        sparkPortPairSchedule.setActionType(stringValue);
+        sparkPortPairSchedule.setAlternateVoyageNumber(stringValue);
+        sparkPortPairSchedule.setCarrierId(intValue);
+        sparkPortPairSchedule.setConveyanceReferenceNumber(stringValue);
+        sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(boolValue);
+        sparkPortPairSchedule.setDestinationPortActualDepartureIndicator(boolValue);
+        sparkPortPairSchedule.setDestinationPortArrivalDate(dateValueAsString);
+        sparkPortPairSchedule.setDestinationPortDepartureDate(dateValueAsString);
+        sparkPortPairSchedule.setDestinationPortLocationId(intValue);
+        sparkPortPairSchedule.setDestinationPortName(stringValue);
+        sparkPortPairSchedule.setDestinationPortType(stringValue);
+        sparkPortPairSchedule.setDestinationPortUnLocCode(stringValue);
+        sparkPortPairSchedule.setDocumentTimestamp(dateValueAsString);
+        sparkPortPairSchedule.setInterchangeTimestamp(dateValueAsString);
+        sparkPortPairSchedule.setLloydsNumber(stringValue);
+        sparkPortPairSchedule.setLoadPortActualArrivalIndicator(boolValue);
+        sparkPortPairSchedule.setLoadPortActualDepartureIndicator(boolValue);
+        sparkPortPairSchedule.setLoadPortArrivalDate(dateValueAsString);
+        sparkPortPairSchedule.setLoadPortDepartureDate(dateValueAsString);
+        sparkPortPairSchedule.setLoadPortLocationId(intValue);
+        sparkPortPairSchedule.setLoadPortName(stringValue);
+        sparkPortPairSchedule.setLoadPortType(stringValue);
+        sparkPortPairSchedule.setLoadPortUnLocCode(stringValue);
+        sparkPortPairSchedule.setNetworkParticipantId(intValue);
+        sparkPortPairSchedule.setScacCode(stringValue);
+        sparkPortPairSchedule.setScheduleId(intValue);
+        sparkPortPairSchedule.setServiceName(stringValue);
+        sparkPortPairSchedule.setShortenedScheduleId(intValue);
+        sparkPortPairSchedule.setVesselName(stringValue);
+        sparkPortPairSchedule.setVesselOwner(stringValue);
+        sparkPortPairSchedule.setVoyageNumber(stringValue);
+        return sparkPortPairSchedule;
+    }
+
+    public static Object get(Object testObject, String fieldName, Object expectedValue) {
+        Deencapsulation.setField(testObject, fieldName, expectedValue);
+        String getMethod = "get" + fieldName.substring(0,1).toUpperCase() + fieldName.substring(1);
+        return Deencapsulation.invoke(testObject, getMethod);
+    }
+
+    public static Object set(Object testObject, String fieldName, Object expectedValue) {
+        String setMethod = "set" + fieldName.substring(0,1).toUpperCase() + fieldName.substring(1);
+        Deencapsulation.invoke(testObject, setMethod, expectedValue);
+        return Deencapsulation.getField(testObject, fieldName);
+    }
+
+}
