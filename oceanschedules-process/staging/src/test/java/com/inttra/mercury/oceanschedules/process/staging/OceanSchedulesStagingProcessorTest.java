@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.loader;
+package com.inttra.mercury.oceanschedules.process.staging;
 
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -7,16 +7,15 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
-import com.inttra.mercury.oceanschedules.process.staging.OceanSchedulesStagingProcessor;
 import com.inttra.mercury.oceanschedules.process.staging.config.AwsConfig;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.staging.module.OceanSchedulesStagingProcessorModule;
 import mockit.Deencapsulation;
+import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
 import mockit.Verifications;
-import mockit.Expectations;
 import mockit.integration.junit4.JMockit;
 import org.junit.Test;
 import org.junit.runner.RunWith;

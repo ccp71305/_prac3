@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.loader.tasks;
+package com.inttra.mercury.oceanschedules.process.staging.tasks;
 
 import com.amazonaws.ClientConfiguration;
 import com.amazonaws.SdkClientException;
@@ -14,7 +14,6 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.staging.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.staging.module.OceanSchedulesStagingProcessorModule;
-import com.inttra.mercury.oceanschedules.process.staging.tasks.StagedPortPairProcessor;
 import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mock;

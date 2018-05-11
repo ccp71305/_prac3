@@ -1,11 +1,6 @@
-package com.inttra.mercury.oceanschedules.process.loader.config;
+package com.inttra.mercury.oceanschedules.process.staging.config;
 
-import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
-import com.inttra.mercury.oceanschedules.process.staging.config.AwsConfig;
-import com.inttra.mercury.oceanschedules.process.staging.config.ElasticSearchConfig;
-import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
-import com.inttra.mercury.oceanschedules.process.staging.config.S3Config;
-import com.inttra.mercury.oceanschedules.process.staging.config.SparkConfig;
+import com.inttra.mercury.oceanschedules.process.staging.ModelHelper;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;

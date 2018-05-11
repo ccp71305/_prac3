@@ -1,7 +1,6 @@
-package com.inttra.mercury.oceanschedules.process.loader.config;
+package com.inttra.mercury.oceanschedules.process.staging.config;
 
-import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
-import com.inttra.mercury.oceanschedules.process.staging.config.AwsConfig;
+import com.inttra.mercury.oceanschedules.process.staging.ModelHelper;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;

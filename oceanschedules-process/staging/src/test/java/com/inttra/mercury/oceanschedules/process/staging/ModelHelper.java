@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.loader;
+package com.inttra.mercury.oceanschedules.process.staging;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;

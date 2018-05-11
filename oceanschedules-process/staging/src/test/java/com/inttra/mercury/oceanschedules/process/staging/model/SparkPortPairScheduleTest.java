@@ -1,7 +1,6 @@
-package com.inttra.mercury.oceanschedules.process.loader.model;
+package com.inttra.mercury.oceanschedules.process.staging.model;
 
-import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
-import com.inttra.mercury.oceanschedules.process.staging.model.SparkPortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.staging.ModelHelper;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -9,8 +8,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.inttra.mercury.oceanschedules.process.loader.ModelHelper.OBJECT_MAPPER;
-import static com.inttra.mercury.oceanschedules.process.loader.ModelHelper.formatter;
+import static com.inttra.mercury.oceanschedules.process.staging.ModelHelper.OBJECT_MAPPER;
+import static com.inttra.mercury.oceanschedules.process.staging.ModelHelper.formatter;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;

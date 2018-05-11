@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.loader.module;
+package com.inttra.mercury.oceanschedules.process.staging.module;
 
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sns.AmazonSNSClientBuilder;
@@ -10,7 +10,6 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.staging.config.AwsConfig;
 import com.inttra.mercury.oceanschedules.process.staging.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
-import com.inttra.mercury.oceanschedules.process.staging.module.OceanSchedulesStagingProcessorModule;
 import com.inttra.mercury.oceanschedules.process.staging.tasks.OceanScheduleStagingProcessorTask;
 import io.dropwizard.setup.Environment;
 import mockit.Deencapsulation;
@@ -20,7 +19,6 @@ import mockit.Mocked;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
 
 public class OceanSchedulesStagingProcessorModuleTest {
 
