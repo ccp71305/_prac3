@@ -10,6 +10,7 @@ import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResourceCopy;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
+import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteResource;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
@@ -119,6 +120,7 @@ public class NetworkServices {
                 ParticipantAliasResource.class,
                 ConnectionsResource.class,
                 CarrierServiceResource.class,
+                CarrierServiceAutocompleteResource.class,
                 ContainerTypeResource.class,
                 TradeLaneResource.class,
                 CountryContinentResource.class,
