@@ -1,12 +1,10 @@
-package com.inttra.mercury.oceanschedules.process.loader.tasks;
+package com.inttra.mercury.oceanschedules.process.staging.tasks;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
-import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
+import com.inttra.mercury.oceanschedules.process.staging.ModelHelper;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
-import com.inttra.mercury.oceanschedules.process.staging.tasks.OceanScheduleStagingProcessorTask;
-import com.inttra.mercury.oceanschedules.process.staging.tasks.StagedPortPairProcessor;
 import mockit.Deencapsulation;
 import mockit.Mock;
 import mockit.MockUp;
