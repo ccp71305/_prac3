@@ -367,8 +367,8 @@ OUTER PACK {{ @index_1 }} DETAILS:
    {{ outerPackage.packageDetails.goodsDescription }}
 
    --------------------------------------------------
-   Cargo Weight (Excluding Tare):  {{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType }}
-   Gross Volume:  {{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType }}
+   Cargo Weight (Excluding Tare):  {{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType.description }}
+   Gross Volume:  {{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType.description }}
 {{#each outerPackage.packageDetails.goodsReferences }}{{#equals 'StockKeepingUnit' type }}   SKU Number:  {{ value }}{{/equals}}{{/each}}
 
 {{#if outerPackage.packageDetails.outOfGaugeDetails }}   OUT OF GAUGE CARGO DIMENSIONS
@@ -381,8 +381,8 @@ OUTER PACK {{ @index_1 }} DETAILS:
    {{upper equipmentIdentifier }} (OUTER PACK {{@../index_1 }}):
    --------------------------------------------------
       Number of Packages:  {{ packageCount }}
-      Cargo Weight (Excluding Tare):  {{ grossWeight.weightValue }} {{ grossWeight.weightType }}
-      Gross Volume:  {{ grossVolume.volumeValue }} {{ grossVolume.volumeType }}{{/each}}
+      Cargo Weight (Excluding Tare):  {{ grossWeight.weightValue }} {{ grossWeight.weightType.description }}
+      Gross Volume:  {{ grossVolume.volumeValue }} {{ grossVolume.volumeType.description }}{{/each}}
 {{/each }}
 
 --------------------------------------------------
@@ -396,8 +396,8 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
    Size/Type Description:  {{ equipmentSizeCode.sizeCodeDescription }}
 
    Number of Containers:  {{ count }}
-   Net Weight:  {{ netWeight.weightValue }} {{ netWeight.weightType }}
-   Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType }}
+   Net Weight:  {{ netWeight.weightValue }} {{ netWeight.weightType.description }}
+   Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}
    Equipment Supplier:  {{ supplierType }} Supplied
    Empty/Full:  {{#if fullIndicator }}Full{{/if }}
    Service Arragement:  {{ serviceType }}
