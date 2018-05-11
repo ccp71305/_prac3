@@ -8,6 +8,7 @@ import javax.inject.Singleton;
 
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
@@ -22,6 +23,7 @@ public class BookingLocator {
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
 
     static final String CODE_206084 = "206084";
+    static final String CODE_224002 = "224002";
 
     private BookingDetailDao bookingDetailDao;
 
@@ -104,9 +106,10 @@ public class BookingLocator {
                     return null;
                 } else if (bookings.size() == 1) {
                     //return bookings.get(0);
-                    throw new IllegalStateException(
+                    throw new ResolutionException(
+                            CODE_224002,
                             messages.resolveMessage(
-                                    "224002", MessageSupport.newELContext("bookingState", input.getBookingStateValue().name())));
+                                    CODE_224002, MessageSupport.newELContext("bookingState", input.getBookingStateValue().name())));
                 } else {
                     // UR-3: The combination of Carrier ID and Booking Number must resolve to no more than one
                     // booking record.

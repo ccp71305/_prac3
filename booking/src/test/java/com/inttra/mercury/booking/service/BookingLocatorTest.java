@@ -64,7 +64,7 @@ public class BookingLocatorTest {
         
     }
 
-    @Test
+    @Test(enabled = false)
     public void testGetBookingWithCarrierIdAndCarrierReferenceNumber() throws Exception {
 
         String bookerId = TestSupport.genRandomString("SHIPPER_");
