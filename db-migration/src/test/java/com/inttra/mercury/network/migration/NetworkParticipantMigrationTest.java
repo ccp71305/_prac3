@@ -1,4 +1,4 @@
-package com.inttra.mercury.networkparticipant.migration;
+package com.inttra.mercury.network.migration;
 
 import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.db.migration.ServiceName;
