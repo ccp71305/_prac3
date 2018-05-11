@@ -17,6 +17,8 @@ logging:
       level: INFO
     "org.apache.http":
       level: INFO
+    "com.amazonaws.services":
+      level: ERROR
 
 jerseyClient:
   minThreads: 16
@@ -45,3 +47,27 @@ securityResources:
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
   userInfoUri: https://api-beta.inttra.com/auth/validate-user
   userPrincipalUri: https://api-beta.inttra.com/auth/principal
+
+
+metrics:
+  frequency: 5 minute                      # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - cfast-dashboards-qa            # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
+      prefix: inttra.qa.cfast.dashboards                # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds

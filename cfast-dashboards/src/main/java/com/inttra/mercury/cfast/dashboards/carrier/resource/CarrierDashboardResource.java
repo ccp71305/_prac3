@@ -45,6 +45,9 @@ import java.util.Optional;
 @Produces(MediaType.APPLICATION_JSON)
 @Singleton
 public class CarrierDashboardResource {
+    public static final String CARRIER_SUMMARY_TIMER_STATS = "carrier.summary.resource";
+    public static final String CARRIER_DETAILS_TIMER_STATS = "carrier.details.resource";
+
     private final CachingCompanyToParticipantResolver networkParticipantServiceClient;
     private final CarrierSummaryService carrierSummaryService;
     private final CarrierDetailsService carrierDetailsService;
@@ -71,7 +74,7 @@ public class CarrierDashboardResource {
     }
 
     @GET
-    @Timed
+    @Timed(name = CARRIER_SUMMARY_TIMER_STATS, absolute = true)
     public List<CarrierSummary> getCarrierSummaries(@Context SecurityContext securityContext,
                                                     @QueryParam("date") LocalDateParam date,
                                                     @Pattern(regexp = TradeLane.EMPTY_OR_CORRECT) @QueryParam("tradeLane") String tradeLane,
@@ -97,7 +100,7 @@ public class CarrierDashboardResource {
 
     @GET
     @Path("/{carrierId}")
-    @Timed
+    @Timed(name = CARRIER_DETAILS_TIMER_STATS, absolute = true)
     public List<ContractSummary> getContractSummaries(@Context SecurityContext securityContext,
                                                       @PathParam("carrierId") int carrierId,
                                                       @QueryParam("serviceId") Integer serviceId,
@@ -119,7 +122,6 @@ public class CarrierDashboardResource {
 
     @GET
     @Path("/{carrierId}/{contractId}")
-    @Timed
     public List<LightSupply> getSupplies(@Context SecurityContext securityContext,
                                          @PathParam("carrierId") int carrierId,
                                          @QueryParam("serviceId") Integer serviceId,
@@ -140,7 +142,6 @@ public class CarrierDashboardResource {
 
     @GET
     @Path("/{carrierId}/{contractId}/{supplyId}")
-    @Timed
     public List<LightAllocation> getAllocations(@Context SecurityContext securityContext,
                                                 @PathParam("carrierId") int carrierId,
                                                 @PathParam("contractId") String contractId,

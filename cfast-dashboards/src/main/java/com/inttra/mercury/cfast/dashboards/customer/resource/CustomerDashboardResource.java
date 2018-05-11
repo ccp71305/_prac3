@@ -42,6 +42,9 @@ import java.util.Set;
 @Produces(MediaType.APPLICATION_JSON)
 @Singleton
 public class CustomerDashboardResource {
+    public static final String CUSTOMER_SPEC_SUMMARY_RESOURCE = "specific.summary.resource";
+    public static final String CUSTOMER_TOP_SUMMARY_RESOURCE = "customer.top.summary.resource";
+    public static final String CUSTOMER_DETAIL_RESOURCE = "customer.details.resource";
     private final CachingCompanyToParticipantResolver networkParticipantServiceClient;
     private final CustomerSummaryService customerSummaryService;
     private final LightForecastService lightForecastService;
@@ -57,7 +60,7 @@ public class CustomerDashboardResource {
     }
 
     @GET
-    @Timed
+    @Timed(name = CUSTOMER_SPEC_SUMMARY_RESOURCE, absolute = true)
     public List<CustomerSummary> getSelectedCustomersSummaries(@Context SecurityContext securityContext,
                                                                @ValidYearAndWeek @QueryParam("yearWeekFrom") Integer yearWeekFrom,
                                                                @ValidYearAndWeek @QueryParam("yearWeekUntil") Integer yearWeekUntil,
@@ -77,7 +80,7 @@ public class CustomerDashboardResource {
 
     @GET
     @Path("/top")
-    @Timed
+    @Timed(name = CUSTOMER_TOP_SUMMARY_RESOURCE, absolute = true)
     public List<CustomerSummary> getCustomerTopSummaries(@Context SecurityContext securityContext,
                                                          @ValidYearAndWeek @QueryParam("yearWeekFrom") Integer yearWeekFrom,
                                                          @ValidYearAndWeek @QueryParam("yearWeekUntil") Integer yearWeekUntil,
@@ -98,7 +101,7 @@ public class CustomerDashboardResource {
 
     @GET
     @Path("/details/{customerId}")
-    @Timed
+    @Timed(name = CUSTOMER_DETAIL_RESOURCE, absolute = true)
     public List<CustomerWeeklySummary> getCustomerWeeklySummary(@Context SecurityContext securityContext,
                                                                 @NotBlank @PathParam("customerId") String customerKey,
                                                                 @ValidYearAndWeek @QueryParam("yearWeekFrom") Integer yearWeekFrom,
@@ -117,7 +120,6 @@ public class CustomerDashboardResource {
 
     @GET
     @Path("/details/{customerId}/{yearAndWeek}")
-    @Timed
     public List<LightForecast> getCustomerForecastsForWeek(@Context SecurityContext securityContext,
                                                            @NotBlank @PathParam("customerId") String customerKey,
                                                            @ValidYearAndWeek @PathParam("yearAndWeek") Integer yearAndWeek,
@@ -134,7 +136,6 @@ public class CustomerDashboardResource {
 
     @GET
     @Path("/details/{customerId}/{yearAndWeek}/{forecastId}")
-    @Timed
     public List<LightAllocation> getCustomerForecastAllocations(@Context SecurityContext securityContext,
                                                                 @NotBlank @PathParam("customerId") String customerKey,
                                                                 @ValidYearAndWeek @PathParam("yearAndWeek") Integer yearAndWeek,

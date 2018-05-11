@@ -31,6 +31,7 @@ import com.inttra.mercury.cfast.dashboards.core.contract.ContractsToReactorStrea
 import com.inttra.mercury.cfast.dashboards.core.forecast.ForecastEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyEventHandler;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyToReactorStreamer;
+import com.inttra.mercury.cfast.dashboards.health.AsyncTasksHealthCheck;
 import com.inttra.mercury.cfast.ddbmodel.Contract;
 import com.inttra.mercury.cfast.ddbmodel.Forecast;
 import com.inttra.mercury.cfast.ddbmodel.Supply;
@@ -67,6 +68,8 @@ public class StreamWorkersModule extends AbstractModule {
         bind(ExecutorService.class).annotatedWith(Names.named(STREAM_PROCESSING_EXECUTOR)).toInstance(executorService);
         bind(StreamingStarter.class).asEagerSingleton();
         bind(IRateLimiterFactory.class).toInstance(new RateLimiterFactory());
+
+        environment.healthChecks().register("Async Workers", new AsyncTasksHealthCheck(getProvider(StreamingStarter.class)));
     }
 
     @Provides
@@ -127,8 +130,8 @@ public class StreamWorkersModule extends AbstractModule {
     private Runnable collectMetrics(MetricRegistry metricRegistry, TableReader tableReader, String tableReaderName) {
         metricRegistry.gauge(MetricRegistry.name(tableReaderName, "provisionedRCU"), () -> tableReader::getProvisionedRCU);
         metricRegistry.gauge(MetricRegistry.name(tableReaderName, "currentPageLimit"), () -> tableReader::getCurrentPageLimit);
-        metricRegistry.gauge(MetricRegistry.name(tableReaderName, "currentItemCount"), () -> tableReader::getCurrentItemCount);
-        return new TimedRunnable(tableReader, metricRegistry.timer(MetricRegistry.name(tableReaderName, "run")));
+        metricRegistry.gauge(MetricRegistry.name(tableReaderName, "processedItems"), () -> tableReader::getCurrentItemCount);
+        return new TimedRunnable(tableReader, metricRegistry.timer(MetricRegistry.name(tableReaderName, "recovered")));
     }
 
     @Provides

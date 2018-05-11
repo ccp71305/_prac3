@@ -17,6 +17,8 @@ logging:
       level: INFO
     "org.apache.http":
       level: INFO
+    "com.amazonaws.services":
+      level: ERROR
 
 jerseyClient:
   minThreads: 16

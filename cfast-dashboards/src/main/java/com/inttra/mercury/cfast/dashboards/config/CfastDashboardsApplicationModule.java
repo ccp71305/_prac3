@@ -7,6 +7,7 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.codahale.metrics.MetricRegistry;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
+import com.inttra.mercury.cfast.dashboards.health.ConsoleStatusLogger;
 import io.dropwizard.setup.Environment;
 
 import java.time.Clock;
@@ -40,5 +41,7 @@ public class CfastDashboardsApplicationModule extends AbstractModule {
         install(new CloudWatchMetricsModule());
 
         bind(Clock.class).toInstance(Clock.systemUTC());
+
+        environment.lifecycle().manage(new ConsoleStatusLogger(environment.metrics()));
     }
 }

@@ -23,7 +23,7 @@ public class StreamingStarter implements Managed {
     private final Reactor reactor;
     private final List<Runnable> runnables;
 
-    private List<Future> asyncProcesses;
+    private final List<Future> asyncProcesses = new ArrayList<>();
 
     @Inject
     public StreamingStarter(Environment environment,
@@ -51,7 +51,6 @@ public class StreamingStarter implements Managed {
 
     @Override
     public void start() {
-        asyncProcesses = new ArrayList<>();
         asyncProcesses.add(streamProcessingExecutor.submit(reactor));
         runnables.forEach(runnable -> asyncProcesses.add(streamProcessingExecutor.submit(runnable)));
     }
