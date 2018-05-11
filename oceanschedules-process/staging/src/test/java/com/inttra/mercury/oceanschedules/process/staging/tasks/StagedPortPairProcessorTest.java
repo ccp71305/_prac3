@@ -23,6 +23,7 @@ import mockit.Verifications;
 import mockit.integration.junit4.JMockit;
 import org.apache.spark.SparkConf;
 import org.apache.spark.SparkContext;
+import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.api.java.function.MapPartitionsFunction;
 import org.apache.spark.rdd.RDD;
@@ -586,13 +587,13 @@ public class StagedPortPairProcessorTest {
      * Test saveToS3 method - Failed rrd.saveAsTextFile
      */
     @Test
-    public void testFailedWriteSaveToS3(@Mocked RDD rdd) {
+    public void testFailedWriteSaveToS3(@Mocked JavaRDD rdd) {
         new Expectations() {{
             dataset.mapPartitions((MapPartitionsFunction)any, (Encoder)any);
             result = sparkPortPairScheduleDataset;
-            sparkPortPairScheduleDataset.rdd();
+            sparkPortPairScheduleDataset.javaRDD();
             result = rdd;
-            rdd.repartition(anyInt, (scala.math.Ordering)any);
+            rdd.repartition(anyInt);
             result = rdd;
             rdd.saveAsTextFile(anyString);
             result = new Exception(mockedExceptionMsg);
@@ -617,15 +618,16 @@ public class StagedPortPairProcessorTest {
      * Test saveToS3 method - Valid
      */
     @Test
-    public void testValidSaveToS3(@Mocked RDD rdd) {
+    public void testValidSaveToS3(@Mocked JavaRDD rdd) {
         new Expectations() {{
             dataset.mapPartitions((MapPartitionsFunction)any, (Encoder)any);
             result = sparkPortPairScheduleDataset;
-            sparkPortPairScheduleDataset.rdd();
+            sparkPortPairScheduleDataset.javaRDD();
             result = rdd;
-            rdd.repartition(anyInt, (scala.math.Ordering)any);
+            rdd.repartition(anyInt);
             result = rdd;
             rdd.saveAsTextFile(anyString);
+            result = null;
         }};
 
         String destinationBucket = "destinationBucket";
@@ -640,8 +642,8 @@ public class StagedPortPairProcessorTest {
 
         new Verifications() {{
             dataset.mapPartitions((MapPartitionsFunction)any, (Encoder)any); times = 1;
-            sparkPortPairScheduleDataset.rdd();  times = 1;
-            rdd.repartition(anyInt, (scala.math.Ordering)any); times = 1;
+            sparkPortPairScheduleDataset.javaRDD();  times = 1;
+            rdd.repartition(anyInt); times = 1;
             rdd.saveAsTextFile(anyString);  times = 1;
         }};
     }

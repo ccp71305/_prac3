@@ -14,6 +14,7 @@ import com.inttra.mercury.oceanschedules.process.staging.model.SparkPortPairSche
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.spark.SparkConf;
+import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.api.java.function.MapPartitionsFunction;
 import org.apache.spark.rdd.RDD;
@@ -376,15 +377,15 @@ public class StagedPortPairProcessor {
                           String destinationFolder,
                           String processDate) {
 
-        String baseName = createOutputName(destinationFolder, processDate, UUID.randomUUID().toString());
-        String sparkOutputFilename = baseName + "_tmp";
+        String sparkOutputFilename = createOutputName(destinationFolder, processDate, UUID.randomUUID().toString());
         String s3aSparkFilename = createS3Afilename(destinationBucket, sparkOutputFilename);
 
         int partitionCount = oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
         Dataset sparkPortPairDataset = dataset.mapPartitions(mapPartitionToSparkPortPairSchedule, Encoders.STRING());
-        RDD outputDataset =  sparkPortPairDataset.rdd().repartition(partitionCount, null);
+        JavaRDD outputDataset =  sparkPortPairDataset.javaRDD().repartition(partitionCount);
+
         outputDataset.saveAsTextFile(s3aSparkFilename);
-        copySparkOutputToS3(destinationBucket, sparkOutputFilename, baseName, outputDataset.getNumPartitions());
+        //copySparkOutputToS3(destinationBucket, sparkOutputFilename, baseName, outputDataset.getNumPartitions());
 
     }
 

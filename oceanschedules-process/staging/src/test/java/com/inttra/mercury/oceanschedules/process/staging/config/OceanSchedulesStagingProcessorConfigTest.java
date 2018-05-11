@@ -9,19 +9,6 @@ public class OceanSchedulesStagingProcessorConfigTest {
     private OceanSchedulesLoaderConfig config = new OceanSchedulesLoaderConfig();
 
     @Test
-    public void testSetEsConfig() {
-        String fieldName = "esConfig";
-        ElasticSearchConfig expectedValue = new ElasticSearchConfig();
-        assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
-    }
-    @Test
-    public void testGetEsConfig() {
-        String fieldName = "esConfig";
-        ElasticSearchConfig expectedValue = new ElasticSearchConfig();
-        assertEquals(expectedValue, ModelHelper.get(config,fieldName, expectedValue));
-    }
-
-    @Test
     public void testSetS3Config() {
         String fieldName = "s3Config";
         S3Config expectedValue = new S3Config();
