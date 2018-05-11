@@ -12,6 +12,7 @@ import com.inttra.mercury.email.service.SimpleEmailSender;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
+import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -210,20 +211,20 @@ public class UserResourceTest {
 
     @Test
     public void addUserLegalAgreement() {
-        instance.addUserLegalAgreement(expectedUserResult.getUserId(), 1);
+        instance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(1).build());
         System.out.println(instance.getUserLegalAgreement(expectedUserResult.getUserId()));
-        Assert.assertTrue(instance.getUserLegalAgreement(expectedUserResult.getUserId()).equals("{\"lastLegalAgreementId\": \"1\"}"));
+        Assert.assertTrue(instance.getUserLegalAgreement(expectedUserResult.getUserId()).getLastLegalAgreementId() == 1);
 
-        instance.addUserLegalAgreement(123456, 1);
-        Assert.assertTrue(instance.getUserLegalAgreement(123456).equals("{\"lastLegalAgreementId\": \"1\"}"));
+        instance.addUserLegalAgreement(123456, UserLegalAgreement.builder().lastLegalAgreementId(1).build());
+        Assert.assertTrue(instance.getUserLegalAgreement(123456).getLastLegalAgreementId() == 1);
     }
 
     @Test
     public void validateLatestUserLegalAgreement() {
-        instance.addUserLegalAgreement(expectedUserResult.getUserId(), 7);
-        Assert.assertTrue(instance.validateLatestUserLegalAgreement(expectedUserResult.getUserId()).equals("{\"lastLegalAgreementId\": \"7\"}"));
+        instance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(7).build());
+        Assert.assertTrue(instance.validateLatestUserLegalAgreement(expectedUserResult.getUserId()).getLastLegalAgreementId() == 7);
 
-        instance.addUserLegalAgreement(expectedUserResult.getUserId(), 6);
+        instance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(6).build());
         try {
             instance.validateLatestUserLegalAgreement(expectedUserResult.getUserId());
             Assert.assertTrue(false);
