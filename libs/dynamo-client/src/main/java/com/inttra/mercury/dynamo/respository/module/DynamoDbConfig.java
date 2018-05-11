@@ -16,5 +16,7 @@ public class DynamoDbConfig {
     private Long readCapacityUnits = 25L;
 
     private Long writeCapacityUnits = 25L;
+    
+    private boolean sseEnabled = true;
 
 }

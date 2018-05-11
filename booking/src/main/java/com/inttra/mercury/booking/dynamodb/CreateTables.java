@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.dynamodb;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,12 +9,16 @@ import org.slf4j.LoggerFactory;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
+import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
+import com.amazonaws.services.dynamodbv2.model.SSESpecification;
 import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
 import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
+import com.amazonaws.services.dynamodbv2.util.TableUtils;
+import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.util.CollectionSupport;
 
 import io.dropwizard.cli.ConfiguredCommand;
@@ -34,25 +39,24 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
     @Override
     protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
                        BookingConfig bookingConfig) throws Exception {
+    	
+    	DynamoDbConfig dynamoDbConfig = bookingConfig.getDynamoDbConfig();
 
-        AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig.getDynamoDbConfig());
+        AmazonDynamoDB client = DynamoSupport.newClient(dynamoDbConfig);
 
-        ProvisionedThroughput pt = new ProvisionedThroughput(bookingConfig.getDynamoDbConfig().getReadCapacityUnits(),
-                bookingConfig.getDynamoDbConfig().getWriteCapacityUnits());
-
-        DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig.getDynamoDbConfig());
+        DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
 
         List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class);
 
         for (Class<?> table : tables) {
-            DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
-            if (tableMapper.createTableIfNotExists(pt)) {
+        	DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
+            if (createTableIfNotExists(client, mapper, table, dynamoDbConfig)) {
                 String tableName = tableMapper.describeTable().getTableName();
                 logger.info(String.format("Created %s", tableName));
                 try {
                     if (Expires.class.isAssignableFrom(table)) {
                         UpdateTimeToLiveRequest updateTimeToLiveRequest = new UpdateTimeToLiveRequest();
-                        updateTimeToLiveRequest.setTableName(tableMapper.describeTable().getTableName());
+                        updateTimeToLiveRequest.setTableName(tableName);
                         TimeToLiveSpecification timeToLiveSpecification = new TimeToLiveSpecification();
                         timeToLiveSpecification.setAttributeName(Expires.EXPIRES_ON_ATTRIBUTE_NAME);
                         timeToLiveSpecification.setEnabled(true);
@@ -69,6 +73,24 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
         }
 
         logger.info("Created tables");
+    }
+    
+    private boolean createTableIfNotExists(AmazonDynamoDB client, DynamoDBMapper mapper, Class<?> clazz, DynamoDbConfig dynamoDbConfig) {
+    	
+        ProvisionedThroughput provisionedThroughput = new ProvisionedThroughput(
+        		dynamoDbConfig.getReadCapacityUnits(),
+                dynamoDbConfig.getWriteCapacityUnits());
+        
+        CreateTableRequest createTableReq = mapper.generateCreateTableRequest(clazz)
+        		.withProvisionedThroughput(provisionedThroughput)
+        		.withSSESpecification(new SSESpecification().withEnabled(dynamoDbConfig.isSseEnabled()));
+        
+        if (createTableReq.getGlobalSecondaryIndexes() != null) {
+        	createTableReq.getGlobalSecondaryIndexes().forEach(x -> x.setProvisionedThroughput(provisionedThroughput));
+        }
+        
+        return TableUtils.createTableIfNotExists(client, createTableReq);
+
     }
 
 }
