@@ -35,7 +35,7 @@ public class PackageDetails {
     @Size(max = 35, message = ERROR_999990)
     private String typeDescription;
 
-    @Size(max = 35, message = ERROR_999990)
+    @Size(max = 1024, message = ERROR_999990)
     private String goodsDescription;
 
     private GoodsClassificationType goodsClassificationType;
@@ -48,7 +48,7 @@ public class PackageDetails {
     @Valid
     private List<GoodsReference> goodsReferences = new ArrayList<GoodsReference>();
 
-    @StringListPattern(max = 512 , message = ERROR_999990)
+    @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> marks = new ArrayList<String>();
 
     @Valid
