@@ -77,7 +77,6 @@ public class BookingApplicationInjector extends AbstractModule {
 
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
-        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
 
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
