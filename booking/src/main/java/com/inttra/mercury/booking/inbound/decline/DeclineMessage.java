@@ -37,7 +37,7 @@ public class DeclineMessage implements Contract {
     @DynamoDBTypeConvertedEnum
     @JsonProperty
     @Valid
-    private BookingState bookingState;
+    private final BookingState bookingState = BookingState.DECLINE;
 
     @JsonProperty
     private String senderID;
@@ -158,6 +158,14 @@ public class DeclineMessage implements Contract {
   public List<TransactionParty> getTransactionParties() {
     return this.parties;
   }
+
+  @JsonIgnore
+  public void addTransactionParty(TransactionParty transactionParty) {
+    if (this.parties == null) {
+        this.parties = new ArrayList<>();
+    }
+        this.parties.add(transactionParty);
+    }
 
   @Override
   public List<Location> getTransactionLocations() {

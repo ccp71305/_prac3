@@ -9,23 +9,27 @@ import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 public enum ContractEnum {
 
 
-    RequestAmend(BookingRequestContract.class.getName()),
-    Cancel(CancelMessage.class.getName()),
-    ConfirmPending(ConfirmPendingMessage.class.getName()),
-    Decline(DeclineMessage.class.getName());
+    RequestAmend(BookingRequestContract.class),
+    Cancel(CancelMessage.class),
+    ConfirmPending(ConfirmPendingMessage.class),
+    Decline(DeclineMessage.class);
 
-    private String className;
+    private Class contractType;
 
-    private ContractEnum(String className) {
-        this.className = className;
+    private ContractEnum(Class clazz) {
+        this.contractType = clazz;
     }
 
     public static ContractEnum valueOf(Class clazz) {
         for (ContractEnum c : ContractEnum.values()) {
-            if (c.className == clazz.getName()) {
+            if (c.contractType == clazz) {
                 return c;
             }
         }
         throw new IllegalArgumentException("No Contract Enum found for class: " + clazz.getName());
+    }
+
+    public Class getContractType() {
+        return contractType;
     }
 }

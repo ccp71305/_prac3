@@ -98,15 +98,6 @@ public class ValidationService {
           String.format("Can't determine action for contract %s", contract));
     }
 
-    // TODO Remove this once Raghul adds CompanyName to InttraPrincipal.
-    Party actorParty =
-        partyLocator.resolveParty(
-            SimpleParty.builder()
-            .partyRole(PartyRole.Requestor)
-            .partyId(String.valueOf(actor.getCompanyId()))
-            .build(), null);
-    actor.setCompanyName(actorParty.getPartyName());
-
     TransactionParty bookerParty;
     TransactionParty carrierParty;
     TransactionParty ownerResolvedParty;
@@ -198,11 +189,9 @@ public class ValidationService {
     return context;
   }
 
-  public CancelMessage requestToCancel(CancelMessage cancelMessage, Booking booking)
-  {
+  public CancelMessage requestToCancel(CancelMessage cancelMessage, Booking booking) {
     BookingDetail detail = booking.getDetails().stream().findFirst().get();
 
-    cancelMessage.setBookingState(BookingState.CANCEL.name());
     cancelMessage.setMessageDate(new Date(LocalDateTime.now()));
     cancelMessage.setCreationDate(new Date(LocalDateTime.now()));
     cancelMessage.setInttraReference(cancelMessage.getInttraReference());
