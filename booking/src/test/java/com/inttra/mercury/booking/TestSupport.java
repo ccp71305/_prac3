@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -36,29 +37,99 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HumidityPercentageType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 
 public final class TestSupport {
 
-    public static final String ALPHABET =
+	public static final Map<String, String> LATIN_1_ACCENTED = CollectionSupport.map(
+			"\u00C0","A",
+			"\u00C1","A",
+			"\u00C2","A",
+			"\u00C3","A",
+			"\u00C4","A",
+			"\u00C5","A",
+			"\u00C6","AE",
+			"\u00C7","C",
+			"\u00C8","E",
+			"\u00C9","E",
+			"\u00CA","E",
+			"\u00CB","E",
+			"\u00CC","I",
+			"\u00CD","I",
+			"\u00CE","I",
+			"\u00CF","I",
+			"\u00D1","N",
+			"\u00D2","O",
+			"\u00D3","O",
+			"\u00D4","O",
+			"\u00D5","O",
+			"\u00D6","O",
+			"\u00D8","O",
+			"\u00D9","U",
+			"\u00DA","U",
+			"\u00DB","U",
+			"\u00DC","U",
+			"\u00DD","Y",
+			"\u00DF","SS",
+			"\u00E0","a",
+			"\u00E1","a",
+			"\u00E2","a",
+			"\u00E3","a",
+			"\u00E4","a",
+			"\u00E5","a",
+			"\u00E6","a",
+			"\u00E7","c",
+			"\u00E8","e",
+			"\u00E9","e",
+			"\u00EA","e",
+			"\u00EB","e",
+			"\u00EC","i",
+			"\u00ED","i",
+			"\u00EE","i",
+			"\u00EF","i",
+			"\u00F0","o",
+			"\u00F1","n",
+			"\u00F2","o",
+			"\u00F3","o",
+			"\u00F4","o",
+			"\u00F5","o",
+			"\u00F6","o",
+			"\u00F8","o",
+			"\u00F9","u",
+			"\u00FA","u",
+			"\u00FB","u",
+			"\u00FC","u",
+			"\u00FD","y",
+			"\u00FF","y");
+    
+	public static final String ALPHABET =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+	
+	public static final String ALPHABET_WITH_LATIN_1_ACCENTED = ALPHABET + 
+    		LATIN_1_ACCENTED.keySet().stream().collect(Collectors.joining());
+	
     private static final Random random = new Random();
+    
     private static final String DATE_FORMAT = "uuuuMMdd";
 
     public static final String genRandomString(String prefix) {
         return genRandomString(prefix, 5 + random.nextInt(5));
     }
-
+    
     public static final String genRandomString(String prefix, int numChars) {
+    	return genRandomString(prefix, numChars, ALPHABET);
+    }
+
+    public static final String genRandomString(String prefix, int numChars, String alphabet) {
         StringBuilder sb = new StringBuilder(prefix);
-        for (int i = 0, alen = ALPHABET.length(); i < numChars; i++) {
-            sb.append(ALPHABET.charAt(random.nextInt(alen)));
+        for (int i = 0, alen = alphabet.length(); i < numChars; i++) {
+            sb.append(alphabet.charAt(random.nextInt(alen)));
         }
         return sb.toString();
     }
