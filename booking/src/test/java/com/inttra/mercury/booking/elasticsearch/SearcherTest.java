@@ -533,7 +533,10 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		Optional<IndexedBooking> indexedBooking1 = extractBooking(searchResult0, indexedBooking0);
 		
-		Assert.assertTrue(indexedBooking1.isPresent());
+		Assert.assertTrue(indexedBooking1.isPresent(),
+				String.format("Searched for booking %s using '%s', no results found",
+						indexedBooking0.getInttraReferenceNumber(),
+						query));
 		
 		// and with accented characters converted to their unaccented equivalents
 		
@@ -1126,6 +1129,46 @@ public class SearcherTest extends AbstractIntegrationTest {
 			assertSimpleSearchFinds(actor, fragment, indexedBooking);
 		}
 
+	}
+	
+	@Test(groups = {"integration"})
+	public void testSimpleSearchWithDiacritics() throws Exception {
+
+		String bookingId = TestSupport.genRandomString("BOOKING_");
+		
+		String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
+		
+		Set<SimpleParty> parties = genRandomParties(PartyRole.Carrier, PartyRole.Booker);
+
+		String shipperName = String.format(TestSupport.genRandomString("H\u00e5mb\u00fcrger S\u00fcds "));
+
+		SimpleParty shipper = SimpleParty.builder().partyName(shipperName).partyId("888999").partyRole(PartyRole.Shipper).build();
+		parties.add(shipper);
+
+		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(shipper.getPartyId()), "BOOKING_USER");
+
+		BookingAndValidationContext bookingAndValidationContext = genRandomBookingAndValidationContext(bookingId, inttraReferenceNumber, parties);
+		
+		Indexer indexer = getInstance(Indexer.class);
+
+		IndexedBooking indexedBooking = indexer.index(bookingAndValidationContext.getBooking(),
+				bookingAndValidationContext.getValidationContext());
+		
+		Thread.sleep(3000);
+		
+		List<String> terms = CollectionSupport.list(
+				"Hamburger", // all diacritics removed
+				"H\u00e5mburger", // u with umlaut replaced with u
+				"Hamb\u00fcrger",  // a with ring replace with a
+				"H\u00e5mb\u00fcrger", // no replacement
+				"H\u00e3mburger"); // a with ring replaced with a with tilde
+		for (String term : terms) {
+			assertSimpleSearchFinds(actor, term, indexedBooking);
+			String fragment = term.substring(0, term.length() / 2) + "*";
+			assertSimpleSearchFinds(actor, fragment, indexedBooking);
+		}
+
+		
 	}
 	
 	@Test
