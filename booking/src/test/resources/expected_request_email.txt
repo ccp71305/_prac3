@@ -129,8 +129,8 @@ OUTER PACK 1 DETAILS:
    GOODSDESCRIPTION_kh4oRzSpo
 
    --------------------------------------------------
-   Cargo Weight (Excluding Tare):  617.0940752162867 LBR
-   Gross Volume:  504.3678477581147 FTQ
+   Cargo Weight (Excluding Tare):  617.0940752162867 Pounds
+   Gross Volume:  504.3678477581147 CubicFeet
    SKU Number:  VALUE_KBwOD9uFR
 
    OUT OF GAUGE CARGO DIMENSIONS
@@ -138,19 +138,18 @@ OUTER PACK 1 DETAILS:
       Cargo Width:  545.7694034812208 Feet
       Cargo Height:  348.7288698273936 Feet
 
-
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_F7YV48WSZ (OUTER PACK 1):
    --------------------------------------------------
       Number of Packages:  4601
-      Cargo Weight (Excluding Tare):  669.5268073524294 LBR
-      Gross Volume:  45.34543322430651 FTQ
+      Cargo Weight (Excluding Tare):  669.5268073524294 Pounds
+      Gross Volume:  45.34543322430651 CubicFeet
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_TXTY7 (OUTER PACK 1):
    --------------------------------------------------
       Number of Packages:  3334
-      Cargo Weight (Excluding Tare):  752.2345275438463 LBR
-      Gross Volume:  489.6932730102699 FTQ
+      Cargo Weight (Excluding Tare):  752.2345275438463 Pounds
+      Gross Volume:  489.6932730102699 CubicFeet
 
 --------------------------------------------------
 OUTER PACK 2 DETAILS:
@@ -166,8 +165,8 @@ OUTER PACK 2 DETAILS:
    GOODSDESCRIPTION_myKOrRPX
 
    --------------------------------------------------
-   Cargo Weight (Excluding Tare):  152.3198766200835 LBR
-   Gross Volume:  208.0530115233691 FTQ
+   Cargo Weight (Excluding Tare):  152.3198766200835 Pounds
+   Gross Volume:  208.0530115233691 CubicFeet
 
 
    OUT OF GAUGE CARGO DIMENSIONS
@@ -175,19 +174,18 @@ OUTER PACK 2 DETAILS:
       Cargo Width:  251.21209229183629 Feet
       Cargo Height:  334.1230978323838 Meter
 
-
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_DVAGNI (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  1957
-      Cargo Weight (Excluding Tare):  273.43631493751195 KGM
-      Gross Volume:  216.7213551470115 MTQ
+      Cargo Weight (Excluding Tare):  273.43631493751195 Kilograms
+      Gross Volume:  216.7213551470115 CubicMetres
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_RRPS2HBN (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  4984
-      Cargo Weight (Excluding Tare):  772.7853445591506 LBR
-      Gross Volume:  506.9144997476226 FTQ
+      Cargo Weight (Excluding Tare):  772.7853445591506 Pounds
+      Gross Volume:  506.9144997476226 CubicFeet
 
 
 --------------------------------------------------
@@ -201,8 +199,8 @@ Container Number:  20A0 (Actual)
    Size/Type Description:  SIZECODEDESCRIPTION_QobDG6
 
    Number of Containers:  7702
-   Net Weight:  17.913112586156576 LBR
-   Net Volume:  294.0516239134917 MTQ
+   Net Weight:  17.913112586156576 Pounds
+   Net Volume:  294.0516239134917 CubicMetres
    Equipment Supplier:  ShipperSupplied Supplied
    Empty/Full:  Full
    Service Arragement:  FCLFCL
@@ -225,7 +223,8 @@ Container Number:  20A0 (Actual)
    Equipment Substituted
 
    CONTAINER COMMENTS
-   _ZAzZu2wi_vlt4Soj7D
+   _ZAzZu2wi
+   _vlt4Soj7D
 
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
@@ -301,8 +300,8 @@ Container Number:  20B0 (Actual)
    Size/Type Description:  SIZECODEDESCRIPTION_1ldOaX
 
    Number of Containers:  6891
-   Net Weight:  477.28358673794344 KGM
-   Net Volume:  7.338955590763696 MTQ
+   Net Weight:  477.28358673794344 Kilograms
+   Net Volume:  7.338955590763696 CubicMetres
    Equipment Supplier:  CarrierSupplied Supplied
    Empty/Full:  Full
    Service Arragement:  FCLFCL
@@ -325,7 +324,8 @@ Container Number:  20B0 (Actual)
    Equipment Substituted
 
    CONTAINER COMMENTS
-   _l3gfvC_KIEDx
+   _l3gfvC
+   _KIEDx
 
    --------------------------------------------------
    INTERMEDIATE EXPORT STOP OFF LOCATION

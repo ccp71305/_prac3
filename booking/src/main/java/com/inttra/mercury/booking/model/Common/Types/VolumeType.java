@@ -1,6 +1,15 @@
 package com.inttra.mercury.booking.model.Common.Types;
 
+import lombok.Getter;
+
 public enum VolumeType {
-    FTQ,
-    MTQ
+    FTQ("CubicFeet"),
+    MTQ("CubicMetres");
+
+    @Getter
+    private String description;
+
+    VolumeType(String description) {
+        this.description = description;
+    }
 }
