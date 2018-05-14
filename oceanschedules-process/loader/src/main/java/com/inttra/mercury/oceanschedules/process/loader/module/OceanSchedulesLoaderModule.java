@@ -16,7 +16,7 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.tasks.OceanScheduleLoaderTask;
-import io.dropwizard.setup.Environment;
+import io.searchbox.client.JestClient;
 
 /**
  * Manage binding for injection
@@ -42,6 +42,8 @@ public class OceanSchedulesLoaderModule extends AbstractModule {
         bind(OceanSchedulesLoaderConfig.class).toInstance(configuration);
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
+
+        bind(JestClient.class).to(JestClientModule.newClient(configuration.getEsConfig()));
 
     }
 
