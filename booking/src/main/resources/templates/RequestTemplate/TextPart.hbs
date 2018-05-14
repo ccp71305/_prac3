@@ -499,6 +499,9 @@ Container Number:  {{#if identifierValue ~}}
    {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP LOCATION{{/equals}}
       {{#if haulageParty.passThroughCode }}Company Pass Thru Code:  {{ haulageParty.passThroughCode }}
       {{/if ~}}
+      {{#if haulageParty.partyResolvedAlias }}Company ID (Alias):  {{ haulageParty.partyResolvedAlias }}{{~#if haulageParty.partyScac}}/{{haulageParty.partyScac}}{{/if ~}}
+      {{~ else }}Company ID (INTTRA):  {{haulageParty.partyINTTRACompanyId}}
+      {{~/if }}
       Company Name:  {{ haulageParty.partyName }}
 
       COMPANY ADDRESS
@@ -539,7 +542,7 @@ Container Number:  {{#if identifierValue ~}}
 {{/equals}}{{#equals 'FullPickUpDateTime' haulageDateType }}      FULL CONTAINER REQUESTED PICK-UP DATE
 {{/equals}}{{#equals 'RequestedPositionDateAtStopOff' haulageDateType }}      REQUESTED POSITION STOP-OFF DATE
 {{/equals}}{{#equals 'RequestedEmptyPickUpDate' haulageDateType }}      EMPTY CONTAINER REQUESTED PICK-UP DATE
-{{/equals}}         {{ formattedDate }}
+{{/equals}}         {{ formattedDateWithTime }}
 {{/each ~}}
 {{/each }}
 {{/each}}
