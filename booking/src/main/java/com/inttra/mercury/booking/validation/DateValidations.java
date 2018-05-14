@@ -29,7 +29,7 @@ public class DateValidations {
         return localDateTime != null;
     }
 
-    protected boolean isValidDateValue(Date date) {
+    public boolean isValidDateValue(Date date) {
         LocalDateTime localDateTime = null;
         try{
             localDateTime = date.toLocalDateTime();
@@ -65,7 +65,7 @@ public class DateValidations {
         return false;
     }
 
-    protected boolean isDateWithinRange(Date date) {
+    public boolean isDateWithinRange(Date date) {
         try
         {
             return isDateWithinRange(date.toLocalDateTime());
@@ -77,7 +77,7 @@ public class DateValidations {
         return false;
     }
 
-    protected String getSystemDate() {
+    public String getSystemDate() {
         return LocalDate.now().format(DateTimeFormatter.ofPattern(DATE_FORMAT));
     }
 }
