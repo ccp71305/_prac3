@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
@@ -11,6 +12,7 @@ public class ConfirmPendingValidationPlanFactory {
 
     private HeaderValidations headerValidations;
 
+    @Inject
     public ConfirmPendingValidationPlanFactory(HeaderValidations headerValidations) {
         this.headerValidations = headerValidations;
     }

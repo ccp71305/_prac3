@@ -4,6 +4,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationRule;
@@ -21,13 +22,15 @@ public class HeaderValidationsTest {
     private HeaderValidations headerValidations;
     private ConfirmPendingValidationPlanFactory confirmPendingValidationPlanFactory;
     private List<ValidationRule<ConfirmPendingMessage>> rules;
+    private ValidationHelper validationHelper;
 
 
   @BeforeMethod
   public void setUp() {
       confirmPendingMessage = new ConfirmPendingMessage();
       validationContext = new ValidationContext();
-      headerValidations = new HeaderValidations();
+      validationHelper = new ValidationHelper(new DateValidations());
+      headerValidations = new HeaderValidations(validationHelper);
       confirmPendingValidationPlanFactory = new ConfirmPendingValidationPlanFactory(headerValidations);
       rules = new ArrayList<>();
   }
