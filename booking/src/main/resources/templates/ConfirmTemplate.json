@@ -1,0 +1,9 @@
+{
+  "Source": "{{ sourceEmail }}",
+  "Template": {
+    "TemplateName": "ConfirmTemplate",
+    "SubjectPart": "{{{ Subject }}}",
+    "HtmlPart": null,
+    "TextPart": "{{> templates/ConfirmTemplate/TextPart}}"
+  }
+}
