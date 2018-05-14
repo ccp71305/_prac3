@@ -50,7 +50,7 @@ public class BlackListEmailService {
         return blackListEmailDao.findAll();
     }
 
-    public BlackListEmail AddOrUpdateToBlackListEmails(BlackListEmail blackListEmail) {
+    public BlackListEmail addOrUpdateToBlackListEmails(BlackListEmail blackListEmail) {
 
         if (blackListEmail.getEmailMessageStorageLink() == null) {
             blackListEmail.setEmailMessageStorageLink( new ArrayList<>());

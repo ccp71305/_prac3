@@ -11,7 +11,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
-import javax.ws.rs.PUT;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -23,7 +23,7 @@ import lombok.extern.java.Log;
 import org.hibernate.validator.constraints.NotEmpty;
 
 @Singleton
-@Path("/blacklistemail")
+@Path("/blacklist-email")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Log
@@ -36,28 +36,18 @@ public class BlackListEmailResource {
         this.blackListEmailService = blackListEmailService;
     }
 
-    @PUT
+    @POST
     @Timed
     @Path("/add")
     public BlackListEmail addToBlackListEmail(@Valid BlackListEmail blackListEmail) {
         if (!blackListEmailService.isValidRequest(blackListEmail)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-        return blackListEmailService.AddOrUpdateToBlackListEmails(blackListEmail);
+        return blackListEmailService.addOrUpdateToBlackListEmails(blackListEmail);
 
     }
 
-    @PUT
-    @Timed
-    @Path("/update")
-    public BlackListEmail updateToBlackListEmail(@Valid BlackListEmail blackListEmail) {
-        if (!blackListEmailService.isValidRequest(blackListEmail)) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
-        return blackListEmailService.AddOrUpdateToBlackListEmails(blackListEmail);
-    }
-
-    @PUT
+    @POST
     @Timed
     @Path("/delete/{emailAddress}")
     public void deleteFromBlackList(@Valid @PathParam("emailAddress") @NotNull @NotEmpty String emailAddress) {
@@ -77,12 +67,4 @@ public class BlackListEmailResource {
     public List<BlackListEmail> getFilteredBlackListEmails(@QueryParam("emailAddress") @NotNull @NotEmpty List<String> emailAddressList) {
         return blackListEmailService.getFilteredBlackListEmails(emailAddressList);
     }
-
-    @GET
-    @Timed
-    @Path("/all")
-    public List<BlackListEmail> getAllBlackListEmails() {
-        return blackListEmailService.getAllBlackListEmails();
-    }
-
 }
