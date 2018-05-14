@@ -54,19 +54,12 @@ public class RecordProcessor implements IRecordProcessor {
             StreamRecord streamRecord = recordAdapter.getInternalObject().getDynamodb();
 
             tryUntilSucceed(() -> {
-                try {
-                    if (OperationType.INSERT.toString().equals(eventName)) {
-                        subscriber.onAdd(streamRecord.getNewImage());
-                        checkpointer.checkpoint(record);
-                    } else if (OperationType.MODIFY.toString().equals(eventName)) {
-                        subscriber.onUpdate(streamRecord.getOldImage(), streamRecord.getNewImage());
-                        checkpointer.checkpoint(record);
-                    } else if (OperationType.REMOVE.toString().equals(eventName)) {
-                        subscriber.onRemove(streamRecord.getOldImage());
-                        checkpointer.checkpoint(record);
-                    }
-                } catch (InvalidStateException | ShutdownException e) {
-                    log.error("Unable to checkpoint", e);
+                if (OperationType.INSERT.toString().equals(eventName)) {
+                    subscriber.onAdd(streamRecord.getNewImage());
+                } else if (OperationType.MODIFY.toString().equals(eventName)) {
+                    subscriber.onUpdate(streamRecord.getOldImage(), streamRecord.getNewImage());
+                } else if (OperationType.REMOVE.toString().equals(eventName)) {
+                    subscriber.onRemove(streamRecord.getOldImage());
                 }
             }, record);
         });

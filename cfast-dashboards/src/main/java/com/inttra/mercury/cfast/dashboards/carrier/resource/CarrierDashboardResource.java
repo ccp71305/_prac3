@@ -20,6 +20,7 @@ import com.inttra.mercury.cfast.dashboards.core.supply.LightSupplyService;
 import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import com.inttra.mercury.cfast.networkclients.participant.CachingCompanyToParticipantResolver;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.constraints.Pattern;
@@ -44,6 +45,7 @@ import java.util.Optional;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Singleton
+@Api(value = "Carrier Dashboard API")
 public class CarrierDashboardResource {
     public static final String CARRIER_SUMMARY_TIMER_STATS = "carrier.summary.resource";
     public static final String CARRIER_DETAILS_TIMER_STATS = "carrier.details.resource";
