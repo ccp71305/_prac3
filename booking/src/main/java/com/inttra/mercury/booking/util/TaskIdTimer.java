@@ -8,12 +8,12 @@ import java.util.TimerTask;
 
 @Singleton
 public class TaskIdTimer {
-    int milliSecondsPassed = 0;
     private TaskIdCheck taskIdCheck;
 
     @Inject
     public TaskIdTimer(TaskIdCheck taskIdCheck) {
         this.taskIdCheck = taskIdCheck;
+        startTimer();
     }
 
     Timer timer = new Timer();
@@ -21,12 +21,10 @@ public class TaskIdTimer {
         @Override
         public void run() {
             taskIdCheck.setTaskId();
-            milliSecondsPassed++;
-            System.out.println("Minutes Passed" + milliSecondsPassed/60000);
         }
     };
     public void startTimer() {
         // 5 minutes repetition
-        timer.scheduleAtFixedRate(timerTask, 1, 300000);
+        timer.scheduleAtFixedRate(timerTask, 0, 1000*30);
     }
 }

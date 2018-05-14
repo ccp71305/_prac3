@@ -157,7 +157,6 @@ public class BookingApplication {
                         SearchResource.class)) // Jersey Resources
                 .postSetupHook(BookingApplication::configureSwagger)
                 .postSetupHook(BookingApplication::startListener)
-                .postSetupHook(BookingApplication::startIdTimer)
                 .build();
     }
 
@@ -236,11 +235,6 @@ public class BookingApplication {
         }
 
     }
-
-    private static void startIdTimer(TaskIdTimer taskIdTimer) {
-        taskIdTimer.startTimer();
-    }
-
 
     public static void main(final String[] args) throws Exception {
         InttraServer<BookingConfig> server = newServer();
