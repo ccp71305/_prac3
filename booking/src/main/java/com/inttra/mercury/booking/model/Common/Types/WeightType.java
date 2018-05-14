@@ -4,7 +4,7 @@ import lombok.Getter;
 
 public enum WeightType {
     KGM("Kilograms"),
-    LBR("CubicFeet");
+    LBR("Pounds");
 
     @Getter
     private String description;

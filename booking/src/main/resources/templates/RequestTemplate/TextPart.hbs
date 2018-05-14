@@ -358,31 +358,54 @@ OUTER PACK {{ @index_1 }} DETAILS:
 --------------------------------------------------
    Cargo Item:  {{ @index_1 }}
    Number of Packages:  {{ outerPackage.packageDetails.count }}
+{{~#if outerPackage.packageDetails.typeValue }}
    Package Type:  {{ outerPackage.packageDetails.typeValue }}
+{{~/if ~}}
+
+{{~#if outerPackage.packageDetails.goodsClassificationType }}
    {{#equals 'SchedB' outerPackage.packageDetails.goodsClassificationType }}Schedule B Number:  {{ outerPackage.packageDetails.goodsClassificationValue }}{{/equals }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
    --------------------------------------------------
    CARGO DESCRIPTION (OUTER PACK {{@index_1 }}):
    --------------------------------------------------
+{{~#if outerPackage.packageDetails.goodsDescription }}
    {{ outerPackage.packageDetails.goodsDescription }}
+{{~else }}
+   Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  {{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType.description }}
    Gross Volume:  {{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType.description }}
 {{#each outerPackage.packageDetails.goodsReferences }}{{#equals 'StockKeepingUnit' type }}   SKU Number:  {{ value }}{{/equals}}{{/each}}
 
-{{#if outerPackage.packageDetails.outOfGaugeDetails }}   OUT OF GAUGE CARGO DIMENSIONS
+   OUT OF GAUGE CARGO DIMENSIONS
+{{~#if outerPackage.packageDetails.outOfGaugeDetails }}
       Cargo Length:  {{ outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}
       Cargo Width:  {{ outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}
-      Cargo Height:  {{ outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}{{/if}}
+      Cargo Height:  {{ outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}
+{{~else }}
+   Not Provided
+{{/if ~}}
+
 {{!-- TODO: additional cargo demensions?? --}}
 {{#each outerPackage.packageDetails.splitGoodsDetailsList }}
    --------------------------------------------------
    {{upper equipmentIdentifier }} (OUTER PACK {{@../index_1 }}):
    --------------------------------------------------
       Number of Packages:  {{ packageCount }}
+{{~#if grossWeight.weightValue }}
       Cargo Weight (Excluding Tare):  {{ grossWeight.weightValue }} {{ grossWeight.weightType.description }}
-      Gross Volume:  {{ grossVolume.volumeValue }} {{ grossVolume.volumeType.description }}{{/each}}
+{{~/if ~}}
+{{~#if grossVolume.volumeValue }}
+      Gross Volume:  {{ grossVolume.volumeValue }} {{ grossVolume.volumeType.description }}
+{{~/if ~}}
+{{/each }}
 {{/each }}
 
 --------------------------------------------------
@@ -392,22 +415,50 @@ OUTER PACK {{ @index_1 }} DETAILS:
 --------------------------------------------------
 Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actual)
 --------------------------------------------------
+{{~#if equipmentSizeCode.sizeCodeValue }}
    Size/Type Code:  {{ equipmentSizeCode.sizeCodeValue }}
+{{~/if ~}}
+{{~#if equipmentSizeCode.sizeCodeDescription }}
    Size/Type Description:  {{ equipmentSizeCode.sizeCodeDescription }}
+{{~/if ~}}
+{{~#if count }}
 
    Number of Containers:  {{ count }}
+{{~/if ~}}
+{{~#if netWeight.weightValue }}
    Net Weight:  {{ netWeight.weightValue }} {{ netWeight.weightType.description }}
+{{~/if ~}}
+{{~#if netVolume.volumeValue }}
    Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}
+{{~/if ~}}
+{{~#if supplierType }}
    Equipment Supplier:  {{ supplierType }} Supplied
+{{~/if ~}}
+{{~#if fullIndicator }}
    Empty/Full:  {{#if fullIndicator }}Full{{/if }}
+{{~/if ~}}
+   {{~#if serviceType }}
    Service Arragement:  {{ serviceType }}
+{{~/if ~}}
+{{~#if haulage.arrangement }}
    Haulage Arragement:  {{ haulage.arrangement }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+{{~#if equipmentOutOfGaugeDetails.length.value }}
       Excess Length:  {{ equipmentOutOfGaugeDetails.length.value }} {{ equipmentOutOfGaugeDetails.length.type }}
+{{~/if ~}}
+{{~#if equipmentOutOfGaugeDetails.width.value }}
       Excess Width:  {{ equipmentOutOfGaugeDetails.width.value }} {{ equipmentOutOfGaugeDetails.width.type }}
+{{~/if ~}}
+{{~#if equipmentOutOfGaugeDetails.height.value }}
       Excess Height:  {{ equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}
+{{~/if ~}}
+
 {{!-- TODO: REEFER SETTINGS: --}}
+
    --------------------------------------------------
 {{#if specialServices }}   ADDITIONAL CONTAINER PREFERENCES{{!-- TODO: possible values? --}}
 {{#equals 'AboveDeck' specialServices.stowage }}   Above Deck
