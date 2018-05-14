@@ -338,7 +338,7 @@ public class BookingLocatorTest {
     @Test(
         expectedExceptions = IllegalStateException.class,
         expectedExceptionsMessageRegExp =
-            "Carrier ID .* and Carrier Booking Number .* combination is invalid. It resolves to more than one active booking."
+            "INTTRA Reference is required in * transactions"
     )
     public void testFindByCarrierIdAndCarrierReferenceNumberMultiple() throws Exception {
 
