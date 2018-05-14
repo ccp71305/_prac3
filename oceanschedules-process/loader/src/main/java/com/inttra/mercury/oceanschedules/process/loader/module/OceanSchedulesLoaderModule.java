@@ -32,6 +32,8 @@ public class OceanSchedulesLoaderModule extends AbstractModule {
     protected void configure() {
         ClientConfiguration noRetriesConfig = new ClientConfiguration().withMaxErrorRetry(0);
 
+        install(new JestClientModule(configuration.getEsConfig()));
+
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(
                 noRetriesConfig).build());
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(
@@ -43,7 +45,6 @@ public class OceanSchedulesLoaderModule extends AbstractModule {
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
 
-        bind(JestClient.class).to(JestClientModule.newClient(configuration.getEsConfig()));
 
     }
 

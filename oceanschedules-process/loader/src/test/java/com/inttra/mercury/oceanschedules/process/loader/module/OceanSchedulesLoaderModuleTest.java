@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.loader.module;
 
-import com.amazonaws.SdkClientException;
 import com.amazonaws.auth.AWSCredentialsProvider;
 import com.amazonaws.regions.AwsRegionProvider;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
@@ -14,7 +13,6 @@ import com.inttra.mercury.oceanschedules.process.loader.config.AwsConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.tasks.OceanScheduleLoaderTask;
-import io.dropwizard.setup.Environment;
 import io.searchbox.client.JestClient;
 import mockit.Deencapsulation;
 import mockit.Expectations;
@@ -26,6 +24,7 @@ import vc.inreach.aws.request.AWSSigner;
 import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 public class OceanSchedulesLoaderModuleTest {
 
@@ -107,16 +106,18 @@ public class OceanSchedulesLoaderModuleTest {
      * Test JestModule
      */
     @Test
-    public void testJestClient(@Mocked JestClientModule jestClientModule,
-                               @Mocked JestClient jestClient) {
+    public void testJestClient(@Mocked AWSCredentialsProvider awsCredentialsProvider,
+                               @Mocked AwsRegionProvider awsRegionProvider,
+                               @Mocked AWSSigner awsSigner,
+                               @Mocked AWSSigningRequestInterceptor awsSigningRequestInterceptor) {
         new Expectations() {{
-            jestClientModule.newClient((ElasticSearchConfig)any);
-            result = jestClient;
+            elasticSearchConfig.getEsNode();
+            result = "search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com";
         }};
 
         final Injector injector =  Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
-        JestClient jestClient1 = injector.getBinding(JestClient.class).getProvider().get();
-        assertEquals(jestClient, jestClient1);
+        JestClient jestClient = injector.getBinding(JestClient.class).getProvider().get();
+        assertNotNull(jestClient);
 
     }
 }
