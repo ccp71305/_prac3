@@ -1,10 +1,8 @@
 package com.inttra.mercury.booking.util;
-import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.time.Instant;
-import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -32,8 +30,8 @@ public class IdGenerator {
 
     @Inject
     public IdGenerator(TaskIdCheck taskIdCheck) {
-        this.instanceId = taskIdCheck.getTaskId();
-    }
+        this.instanceId = taskIdCheck.randomId;
+}
 
     public String getUniqueId() {
         long currentTimestamp = Instant.now().toEpochMilli();

@@ -11,6 +11,9 @@ import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 
+import com.inttra.mercury.booking.service.BookingValidationException;
+import com.inttra.mercury.booking.util.TaskIdTimer;
+import com.inttra.mercury.email.module.EmailSenderModule;
 import org.eclipse.jetty.http.HttpStatus;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.slf4j.Logger;
@@ -36,8 +39,6 @@ import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingModelConverter;
 import com.inttra.mercury.booking.resources.BookingResource;
 import com.inttra.mercury.booking.resources.SearchResource;
-import com.inttra.mercury.booking.service.BookingValidationException;
-import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.util.CollectionSupport;
 
 import io.dropwizard.assets.AssetsBundle;
@@ -138,29 +139,28 @@ public class BookingApplication {
 
     public static InttraServer<BookingConfig> newServer() {
         return InttraServer.<BookingConfig>builder()
-            .moduleGenerator(BookingApplicationInjector::generator)
-            .command(new CreateTables()) // Custom Commands
-            .command(new DeleteTables())
-            .command(new CreateIndex())
-            .command(new DeleteIndex())
-            .command(new RebuildIndex())
-            // .tasks() // Custom Tasks.
-            // .bundle(Assets) // Include Asset Bundle
-    		.bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))
-    		.bundle(new RedirectBundle(new PathRedirect("/booking/swagger", "/booking/swagger/index.html?url=/booking/swagger.json")))
-    		.bundle(new MultiPartBundle()) // Include Asset Bundle
-            .exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
-            .configurationClass(BookingConfig.class)
-            .moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
-            .resources(CollectionSupport.list(
-            		BookingResource.class, 
-            		ConfigurationResource.class,
-            		SearchResource.class)) // Jersey Resources
-            .postSetupHook(BookingApplication::configureSwagger)
+                .moduleGenerator(BookingApplicationInjector::generator)
+                .command(new CreateTables()) // Custom Commands
+                .command(new DeleteTables())
+                .command(new CreateIndex())
+                .command(new DeleteIndex())
+                .command(new RebuildIndex())
+                .bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))
+                .bundle(new RedirectBundle(new PathRedirect("/booking/swagger", "/booking/swagger/index.html?url=/booking/swagger.json")))
+                .bundle(new MultiPartBundle()) // Include Asset Bundle
+                .exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
+                .configurationClass(BookingConfig.class)
+                .moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
+                .resources(CollectionSupport.list(
+                        BookingResource.class,
+                        ConfigurationResource.class,
+                        SearchResource.class)) // Jersey Resources
+                .postSetupHook(BookingApplication::configureSwagger)
                 .postSetupHook(BookingApplication::startListener)
-            .build();
+                .postSetupHook(BookingApplication::startIdTimer)
+                .build();
     }
-    
+
     public static final void configureSwagger(BookingConfig bookingConfig, Environment environment, Injector injector) {
 
         DefaultServerFactory serverFactory = (DefaultServerFactory) bookingConfig.getServerFactory();
@@ -173,7 +173,7 @@ public class BookingApplication {
 
             ResourceConfig rc = environment.jersey().getResourceConfig();
 
-        	ModelConverters.getInstance().addConverter(new BookingModelConverter());
+            ModelConverters.getInstance().addConverter(new BookingModelConverter());
 
             SwaggerContextService scs = new SwaggerContextService()
                     .withSwaggerConfig(new SwaggerConfig() {
@@ -222,21 +222,25 @@ public class BookingApplication {
     }
 
     private static void startListener(BookingConfig config, Environment env, Injector injector)
-    		throws Exception {
+            throws Exception {
 
-    	AppianWayConfig appianWayConfig = config.getAppianWayConfig();
+        AppianWayConfig appianWayConfig = config.getAppianWayConfig();
 
-    	if (appianWayConfig.isListenerEnabled()) {
-    		final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class));
-    		env.lifecycle().manage(listenerManager);
+        if (appianWayConfig.isListenerEnabled()) {
+            final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class));
+            env.lifecycle().manage(listenerManager);
 
-    		listenerManager.start();
-    	}
-    	else {
-    		logger.info("Not starting Appian Way listener");
-    	}
+            listenerManager.start();
+        } else {
+            logger.info("Not starting Appian Way listener");
+        }
 
     }
+
+    private static void startIdTimer(TaskIdTimer taskIdTimer) {
+        taskIdTimer.startTimer();
+    }
+
 
     public static void main(final String[] args) throws Exception {
         InttraServer<BookingConfig> server = newServer();
