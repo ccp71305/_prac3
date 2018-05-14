@@ -21,6 +21,7 @@ public class UniqueIdDao extends DynamoDBCrudRepository<UniqueId, DynamoHashKey<
             dynamoDBMapperConfig,
             DynamoRepositoryConfig
                 .builder()
+                .isFindAllUnpaginatedScanEnabled(true)
                 .domainType(UniqueId.class)
                 .build()
         );

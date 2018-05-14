@@ -26,12 +26,12 @@ public class IdGenerator {
     private final int COUNTER_UPPERBOUND = 1024;
     private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private AtomicLong counter = new AtomicLong(0);
-    private Long instanceId;
+    private TaskIdCheck taksIdCheck;
 
     @Inject
     public IdGenerator(TaskIdCheck taskIdCheck) {
-        this.instanceId = taskIdCheck.randomId;
-}
+        this.taksIdCheck = taskIdCheck;
+    }
 
     public String getUniqueId() {
         long currentTimestamp = Instant.now().toEpochMilli();
@@ -43,7 +43,7 @@ public class IdGenerator {
                 return x + 1;
             }
         });
-        long bits = instanceId << 44
+        long bits = taksIdCheck.getRandomId() << 44
             |(currentTimestamp - EPOCH_SEED) << 10
             |c;
         return String.valueOf(bits);

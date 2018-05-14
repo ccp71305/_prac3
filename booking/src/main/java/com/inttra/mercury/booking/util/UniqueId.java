@@ -16,19 +16,14 @@ import org.joda.time.DateTime;
 @Data
 @NoArgsConstructor
 @EqualsAndHashCode()
-public class UniqueId implements DynamoHashKey<String> {
+public class UniqueId implements DynamoHashKey<Long> {
+
+    private String dateTime;
 
     @DynamoDBIgnore
-    private DateTime dateTime;
+    private Long id;
 
-    @DynamoDBAttribute
-    private String id;
-
-    public UniqueId(String id) {
-        this.id = id;
-    }
-
-    public UniqueId(String id, DateTime dateTime) {
+    public UniqueId(Long id, String dateTime) {
         this.dateTime = dateTime;
         this.id = id;
     }
@@ -37,12 +32,12 @@ public class UniqueId implements DynamoHashKey<String> {
     @JsonIgnore
     @DynamoDBHashKey
     @DynamoDBAttribute(attributeName = "id")
-    public String getHashKey() {
+    public Long getHashKey() {
         return this.id;
     }
 
     @Override
-    public void setHashKey(String hashKey) {
+    public void setHashKey(Long hashKey) {
         this.id = hashKey;
     }
 }
