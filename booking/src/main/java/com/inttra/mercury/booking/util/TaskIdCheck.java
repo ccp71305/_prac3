@@ -49,7 +49,7 @@ public class TaskIdCheck {
     }
 
     private void startScheduler() {
-        // 30 sec delay for first time and 30 sec repetition after that
-        timer.scheduleAtFixedRate(timerTask, 1000*30, 1000*30);
+        // 1 day delay for first time and 1 day repetition after that
+        timer.scheduleAtFixedRate(timerTask, 1000*60*60*24, 1000*60*60*24);
     }
 }
