@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.elasticsearch;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.Scanner;
 
@@ -39,15 +40,15 @@ public class CreateIndex extends ConfiguredCommand<BookingConfig> {
 			logger.info(String.format("Index %s already exists", ElasticsearchSupport.INDEX_NAME));
 		}
 		else {
-
-			String settings = String.format("{\"settings\":{\"number_of_shards\":%d, \"number_of_replicas\":%d}}",
+			
+			String settingsJson = String.format(getResourceAsString("elasticsearch/settings.json"),
 					elasticConfig.getNumberOfShards(),
 					elasticConfig.getNumberOfReplicas());
 
-			JestResult create = client.execute(new io.searchbox.indices.CreateIndex.Builder(ElasticsearchSupport.INDEX_NAME).settings(settings).build());
+			JestResult createResult = client.execute(new io.searchbox.indices.CreateIndex.Builder(ElasticsearchSupport.INDEX_NAME).settings(settingsJson).build());
 
-			if (!create.isSucceeded()) {
-				throw new Exception(String.format("Unable to create index: %s", create.getErrorMessage()));
+			if (!createResult.isSucceeded()) {
+				throw new Exception(String.format("Unable to create index: %s", createResult.getErrorMessage()));
 			}
 
 			do {
@@ -73,22 +74,28 @@ public class CreateIndex extends ConfiguredCommand<BookingConfig> {
 			logger.info(String.format("Created index %s", ElasticsearchSupport.INDEX_NAME));
 		}
 
-    	String json;
-		try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("elasticsearch/mapping.json"); 
-				Scanner scanner = new Scanner(inputStream).useDelimiter("\\A")) {
-			json = scanner.hasNext() ? scanner.next() : "";
-		}
+    	String mappingJson = getResourceAsString("elasticsearch/mapping.json");
     	
-		JestResult mapping = client.execute(new PutMapping.Builder(ElasticsearchSupport.INDEX_NAME,
+		JestResult mappingResult = client.execute(new PutMapping.Builder(ElasticsearchSupport.INDEX_NAME,
     			ElasticsearchSupport.BOOKING_MAPPING_NAME,
-    			json).build());
+    			mappingJson).build());
     	
-		if (!mapping.isSucceeded()) {
-			throw new Exception(String.format("Unable to create mapping: %s", mapping.getErrorMessage()));
+		if (!mappingResult.isSucceeded()) {
+			throw new Exception(String.format("Unable to create mapping: %s", mappingResult.getErrorMessage()));
 		}
 		
 		logger.info(String.format("Created mapping %s", ElasticsearchSupport.BOOKING_MAPPING_NAME));
     	
     }
+    
+	@SuppressWarnings("resource")
+	private String getResourceAsString(String resource) throws IOException {
+		try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resource); 
+				Scanner scanner = new Scanner(inputStream).useDelimiter("\\A")) {
+			return scanner.hasNext() ? scanner.next() : "";
+		}
+	}
+	
+
 
 }
