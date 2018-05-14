@@ -74,7 +74,7 @@ metrics:
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
 
-inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate
+inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_inbound
 waitTimeSeconds: 20
 maxNumberOfMessages: 1
 
