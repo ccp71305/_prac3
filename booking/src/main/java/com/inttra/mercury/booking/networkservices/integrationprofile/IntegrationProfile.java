@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.booking.networkservices.Status;
+import lombok.Builder;
 import lombok.Data;
 
 import java.util.HashMap;
@@ -14,6 +15,7 @@ import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Data
+@Builder
 public class IntegrationProfile {
 
     private Integer integrationProfileId;

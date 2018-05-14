@@ -8,6 +8,11 @@ import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.networkservices.format.model.Format;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileServiceImpl;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.service.TemplateEmailSender;
@@ -27,7 +32,8 @@ public class OutboundEmailSender {
 
 
     @Inject
-    public OutboundEmailSender(TemplateEmailSender templateEmailSender, EmailVariablesConverter emailVariablesConverter) {
+    public OutboundEmailSender(TemplateEmailSender templateEmailSender,
+                               EmailVariablesConverter emailVariablesConverter) {
         this.templateEmailSender = templateEmailSender;
         this.emailVariablesConverter = emailVariablesConverter;
     }
@@ -69,7 +75,8 @@ public class OutboundEmailSender {
     }
 
     public void sendValidationErrorEmail(Contract contract, List<ValidationError> errors,
-                                                              List<String> recipients, MetaData metaData) {
+                                         List<String> recipients, MetaData metaData, Format format,
+                                         IntegrationProfile integrationProfile) {
         if (recipients == null || recipients.isEmpty()) {
             return;
         }
@@ -84,6 +91,7 @@ public class OutboundEmailSender {
             case PENDING:
             case CONFIRM:
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+
                 vars = emailVariablesConverter.convert(confirmPendingMessage);
                 vars.put("subject", generateValidateEmailSubject(confirmPendingMessage));
                 break;
@@ -100,6 +108,7 @@ public class OutboundEmailSender {
                 break;
         }
 
+        emailVariablesConverter.convert(metaData, format, integrationProfile, vars);
         vars.put("ValidationErrors", errors);
         templateEmailSender.sendTemplateEmail("ValidationErrorTemplate", recipients, vars);
 
@@ -149,12 +158,33 @@ public class OutboundEmailSender {
     }
 
     private String generateValidateEmailSubject(ConfirmPendingMessage contract) {
-        return "INTTRA Booking 2.0 Error - Carrier Booking Number: " +
-                "[[value]]; " +
-                "INTTRA Reference Number: " +
-                "[[value]]; " +
-                "POL: " +
-                "[[pol value]]";
+        if (contract == null) {
+            return "INTTRA Booking 2.0 Error";
+        }
+
+        String portOfLoad = getMainCarriagePortOfLoad(contract);
+
+        String subjectLine = "INTTRA Booking 2.0 Error - Carrier Booking Number: " +
+                contract.getCarrierReferenceNumber() +
+                " INTTRA Reference Number: " +
+                contract.getInttraReference();
+
+        if (portOfLoad != null) {
+            subjectLine += " POL: " + portOfLoad;
+        }
+        return subjectLine;
+    }
+
+    private String getMainCarriagePortOfLoad(ConfirmPendingMessage contract) {
+        try {
+            return contract.getTransportLegs().stream()
+                    .filter(l -> l.getStage() == TransportStageType.MainCarriage )
+                    .findFirst()
+                    .map(l -> l.getStartLocation().getIdentifierValue()).orElse(null);
+        } catch (Exception e) {
+            //eat it.
+        }
+        return null;
     }
 
 }

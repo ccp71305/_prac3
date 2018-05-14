@@ -5,7 +5,7 @@ Thank you for using INTTRA's Booking 2.0 product.
 The following error(s) occurred when processing a Booking 2.0 transaction received by INTTRA on {{ProcessedTimeInGMT }}.
 
 --------------------------------------------------
-ERROR MESSAGES:  (LOG ID: {{ Contract.logId }})
+ERROR MESSAGES:  (LOG ID: {{ rootWorkflowId }})
 --------------------------------------------------
 
 {{~#each ValidationErrors }}
@@ -15,74 +15,64 @@ ERROR MESSAGES:  (LOG ID: {{ Contract.logId }})
 --------------------------------------------------
 TRANSACTION SUMMARY:
 --------------------------------------------------
-
-{{#if Contract.bookingStateValue}}
+{{#if Contract.bookingStateValue }}
     Status:  {{Contract.bookingStateValue}}
-{{/if}}
+{{/if ~}}
 {{#if format}}
     Format:  {{format}}
-{{/if}}
+{{/if ~}}
 {{#if Contract.carrierReferenceNumber}}
-    Carrier Booking Number:  BOOKING NUMBER {{Contract.carrierReferenceNumber}}
+    Carrier Booking Number: {{Contract.carrierReferenceNumber}}
 {{~/if ~}}
-{{#if Contract.shipmentId }}
+{{#if Contract.shipmentId}}
     Shipment ID:  {{Contract.shipmentId}}
 {{~/if ~}}
-{{~#if BillOfLadingNumber }}
+{{~#if BillOfLadingNumber}}
     Bill of Lading Numbers: {{#each BillOfLadingNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
 {{/if ~}}
-{{~#if ShipperReferenceNumber }}
+{{~#if ShipperReferenceNumber}}
     Shipper's Reference Numbers: {{#each ShipperReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
 {{/if ~}}
-{{~#if FreightForwarderRefNumber }}
+{{~#if FreightForwarderRefNumber}}
     Freight Forwarders Reference Numbers: {{#each FreightForwarderRefNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
 {{/if ~}}
 {{#if Contract.inttraReference}}
     INTTRA Reference Number:  {{Contract.inttraReference}}
-{{~/if ~}}
+{{~/if}}
+    EDI Details:
+        EDI Message Creation Date:  {{Contract.creationDate.formattedDateWithTime}}
+        Sender EDI ID:  {{ediId}}
+        Sender Company Name:  {{ediName}}
+        Interchange Control Number:  {{ interchangeControlNumber }}
+        Document Control Number:  {{ documentControlNumber }}
+        FTP ID:  {{ftpId}}
+        Actual File Name:  {{fileName}}
 
-EDI Details:
-
-EDI Message Creation Date:  {{Contract.creationDate}}
-Sender EDI ID:  {{ediId}}
-{{!Sender Company Name:  ABC Company
-Interchange Control Number:  7373827272
-Document Control Number:  3738393933}}
-
-FTP ID:  {{ftpId}}
-Actual File Name:  {{fileName}}
-
-
-MESSAGE CONTACT(S)
-
+    MESSAGE CONTACT(S)
 {{~#if transactionContact }}
     {{~#if transactionContact.name}}
-        Name: {{transactionContact.name}}
-    {{/if}}
-    {{~#if transactionContact.emails}}
-        Email Address: {{#each transactionContact.emails }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
-    {{/if}}
-    {{~#if transactionContact.phones}}
-        Phone Number: {{#each transactionContact.phones }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
-    {{/if}}
-    {{~#if transactionContact.faxes}}
-        Fax Number: {{#each transactionContact.faxes }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
-    {{/if}}
-{{/each}}
-
+        Name: {{transactionContact.name ~}}
+    {{/if ~}}
+    {{#isNotEmpty transactionContact.emails }}
+        Email Address:  {{join transactionContact.emails ", " }}{{/isNotEmpty ~}}
+    {{#isNotEmpty transactionContact.phones }}
+        Phone Number:  {{join transactionContact.phones ", " }}{{/isNotEmpty ~}}
+    {{#isNotEmpty transactionContact.faxes }}
+        Fax Number:  {{join transactionContact.faxes ", " }}{{/isNotEmpty ~}}
+{{/if}}
 {{~#if true }}
-    --------------------------------------------------
-    PARTIES:
-    --------------------------------------------------
+--------------------------------------------------
+PARTIES:
+--------------------------------------------------
 {{/if ~}}
-
 {{~#if true }}
 
     BOOKER
 {{~/if ~}}
 {{~#if Booker }}
-    {{#if Booker.partyAlias }}Company (Alias):  {{ Booker.partyAlias ~}}
-    {{else}}Company (INTTRA):  {{Booker.partyINTTRACompanyId}}{{/if}}{{#if Booker.partyName}}/{{Booker.partyName}}{{/if}}
+        {{#if Booker.partyAlias }}Company (Alias):  {{ Booker.partyAlias ~}}
+        {{else}}Company (INTTRA):  {{Booker.partyINTTRACompanyId}}{{/if}}
+        {{#if Booker.partyName}}Company Name: {{Booker.partyName}}{{/if}}
 {{~/if ~}}
 
 {{~#if true }}
@@ -90,10 +80,12 @@ MESSAGE CONTACT(S)
     CARRIER
 {{~/if ~}}
 {{~#if Carrier }}
-    {{#if Carrier.partyAlias }}Company (Alias):  {{ Carrier.partyAlias ~}}
-    {{else}}Company (INTTRA):  {{Carrier.partyINTTRACompanyId}}{{/if}}{{#if Carrier.partyName}}/{{Carrier.partyName}}{{/if}}
-{{~/if ~}}
-    --------------------------------------------------
+        {{#if Carrier.partyAlias }}Company (Alias):  {{ Carrier.partyAlias ~}}
+        {{else}}Company (INTTRA):  {{Carrier.partyINTTRACompanyId}}{{/if}}
+        {{#if Carrier.partyName}}Company Name: {{Carrier.partyName}}{{/if}}
+{{~/if}}
+
+--------------------------------------------------
 Please make any necessary updates and resend your transaction to INTTRA. If you have additional questions, please Email us at service@inttra.com.
 Thank you for using INTTRA.
 

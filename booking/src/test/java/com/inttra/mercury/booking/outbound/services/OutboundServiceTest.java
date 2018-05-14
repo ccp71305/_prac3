@@ -20,7 +20,11 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateTy
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.format.FormatServiceImpl;
+import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
@@ -53,6 +57,7 @@ import org.testng.annotations.Test;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class OutboundServiceTest {
 
@@ -67,6 +72,9 @@ public class OutboundServiceTest {
     TransformerService transformerService;
     EnrichmentService enrichmentService;
     SubscriptionServiceImpl subscriptionProvider;
+    IntegrationProfileServiceImpl integrationProfileService;
+    FormatServiceImpl formatService;
+    OutboundEmailSender outboundEmailSender;
     SQSClient sqsClient;
     S3WorkspaceService s3Service;
     private BookingRequestContract bookingRequestContract;
@@ -84,6 +92,9 @@ public class OutboundServiceTest {
         setUpNetworkParticipantService();
         setUpSubscriptionService();
         setUpTransformerRouterService();
+        integrationProfileService = mock(IntegrationProfileServiceImpl.class);
+        formatService = mock(FormatServiceImpl.class);
+        outboundEmailSender = mock(OutboundEmailSender.class);
     }
 
     private void setUpBookingRequest() {
@@ -132,19 +143,19 @@ public class OutboundServiceTest {
         NetworkParticipantServiceImpl networkParticipantService =
             mock(NetworkParticipantServiceImpl.class);
 
-        Mockito.when(networkParticipantService.getByInttraCompanyId(bookerID))
+        when(networkParticipantService.getByInttraCompanyId(bookerID))
             .thenReturn(Optional.ofNullable(OutboundSupport.getNetworkParticipant(bookerID)));
-        Mockito.when(networkParticipantService.getByInttraCompanyId(carrierID))
+        when(networkParticipantService.getByInttraCompanyId(carrierID))
             .thenReturn(Optional.ofNullable(OutboundSupport.getNetworkParticipant(carrierID)));
 
-        Mockito.when(networkParticipantService.findAlias(Mockito.anyInt(), Mockito.anyInt()))
+        when(networkParticipantService.findAlias(Mockito.anyInt(), Mockito.anyInt()))
             .thenReturn(Optional.ofNullable(OutboundSupport.getTestAlias()));
 
         Location location = OutboundSupport.getLocation(locationId, LocationType.PlaceOfDelivery);
         LocationAdditionalInfo locationAdditionalInfo =
             OutboundSupport.getLocationAdditionalInfo(locationId, LocationType.PlaceOfDelivery);
 
-        Mockito.when(geographyService.findAlias(Mockito.anyInt(), Mockito.anyInt()))
+        when(geographyService.findAlias(Mockito.anyInt(), Mockito.anyInt()))
             .thenReturn(Optional.ofNullable(OutboundSupport.getTestAlias()));
 
         ContainerType containerType = ContainerType.builder()
@@ -152,7 +163,7 @@ public class OutboundServiceTest {
             .groupCode(equipmentGroupCodeValue)
             .build();
         referenceDataService = mock(ReferenceDataService.class);
-        Mockito.when(referenceDataService.getContainerGroupType(equipmentSizeCodeValue))
+        when(referenceDataService.getContainerGroupType(equipmentSizeCodeValue))
             .thenReturn(Optional.ofNullable(containerType));
 
         PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService);
@@ -169,7 +180,7 @@ public class OutboundServiceTest {
     private void setUpSubscriptionService() throws Exception {
         subscriptionProvider = mock(SubscriptionServiceImpl.class);
         subscriptionList = OutboundSupport.getStubbedSubscription();
-        Mockito.when(subscriptionProvider.getSubscriptions(Mockito.anyList(), Mockito.anyString()))
+        when(subscriptionProvider.getSubscriptions(Mockito.anyList(), Mockito.anyString()))
         .thenReturn(subscriptionList);
     }
 
@@ -179,7 +190,7 @@ public class OutboundServiceTest {
             .id(10)
             .build();
         networkParticipantService = mock(NetworkParticipantServiceImpl.class);
-        Mockito.when(networkParticipantService.getByInttraCompanyId(carrierID)).thenReturn(Optional.of(networkParticipant));
+        when(networkParticipantService.getByInttraCompanyId(carrierID)).thenReturn(Optional.of(networkParticipant));
     }
 
     private void setUpTransformerRouterService() {
@@ -188,9 +199,9 @@ public class OutboundServiceTest {
 
     @Test
     public void testProcessBookingOutbound() throws Exception {
-        OutboundEmailSender outboundEmailSender = mock(OutboundEmailSender.class);
         OutboundServiceImpl outboundService =
-            new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService, outboundEmailSender);
+            new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                    integrationProfileService, formatService, outboundEmailSender);
         outboundService.process(bookingRequestContract, enrichedAttributes);
 
 
@@ -224,7 +235,8 @@ public class OutboundServiceTest {
     public void testProcessValidationErrorOutbound() throws Exception {
         OutboundEmailSender outboundEmailSender = mock(OutboundEmailSender.class);
         OutboundServiceImpl outboundService =
-                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService, outboundEmailSender);
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender);
 
         MessageSupport messages = new MessageSupport("MessageSupportTest");
 
@@ -233,6 +245,11 @@ public class OutboundServiceTest {
         ValidationError error = ValidationError.builder(messages, "testResolveMessage").build();
         errors.add(error);
 
+        IntegrationProfile profile = IntegrationProfile.builder().name("CU2000").build();
+        Format format = Format.builder().description("IFTMBC").build();
+
+        when(integrationProfileService.getIntegrationProfileById(any())).thenReturn(profile);
+        when(formatService.findFormat(any())).thenReturn(format);
 
         MetaData metadata = mock(MetaData.class);
         outboundService.processValidationErrors(bookingRequestContract, enrichedAttributes, errors, metadata);
@@ -241,7 +258,7 @@ public class OutboundServiceTest {
                 s -> {
                     List<String> emails = s.getErrorEmailActions().stream().map(Action::getRefId).collect(Collectors.toList());
                     Mockito.verify(outboundEmailSender).sendValidationErrorEmail(any(BookingRequestContract.class),
-                            eq(errors), eq(emails), eq(metadata));
+                            eq(errors), eq(emails), eq(metadata), eq(format), eq(profile));
 
                 }
         );

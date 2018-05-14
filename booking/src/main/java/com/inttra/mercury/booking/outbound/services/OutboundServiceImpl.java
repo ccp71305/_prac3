@@ -9,6 +9,12 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.format.FormatServiceImpl;
+import com.inttra.mercury.booking.networkservices.format.model.Format;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileServiceImpl;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
@@ -38,7 +44,9 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     private EnrichmentService enrichmentService;
     private SubscriptionServiceImpl subscriptionService;
     private TransformerService transformerService;
+    private IntegrationProfileService integrationProfileService;
     private NetworkParticipantServiceImpl networkParticipantService;
+    private FormatServiceImpl formatService;
     private OutboundEmailSender outboundEmailSender;
 
     @Inject
@@ -47,6 +55,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         SubscriptionServiceImpl subscriptionService,
         TransformerService transformerService,
         NetworkParticipantServiceImpl networkParticipantService,
+        IntegrationProfileServiceImpl integrationProfileService,
+        FormatServiceImpl formatService,
         OutboundEmailSender outboundEmailSender) {
 
         this.enrichmentService = enrichmentService;
@@ -109,6 +119,10 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
 
         String contractJson = Json.toJsonString(inputContract);
 
+        Format format = getFormat(metaData);
+
+        IntegrationProfile profile = getIntegrationProfileById(metaData);
+
         //Send Emails.
         for (Subscription subscription : subscriptionList) {
             List<Action> actions = subscription.getErrorEmailActions();
@@ -120,7 +134,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
 
                 List<String> emails = actions.stream().map(Action::getRefId).collect(Collectors.toList());
 
-                outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, emails, metaData);
+                outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, emails, metaData, format, profile);
             }
         }
     }
@@ -183,4 +197,25 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
 
         return subscriptionService.getSubscriptions(inttraCompanyIdList,bookingState.getContextCode());
     }
+
+
+    private IntegrationProfile getIntegrationProfileById(MetaData metaData) {
+        try {
+            return integrationProfileService.getIntegrationProfileById(metaData.getProjections().get(MetaData.Projection.INTEGRATION_PROFILE_ID));
+        } catch (Exception e) {
+            log.warn("Unable to resolve integrationProfileId: ", e);
+        }
+        return null;
+    }
+
+    private Format getFormat(MetaData metaData) {
+        try {
+            return formatService.findFormat(metaData.getProjections().get(MetaData.Projection.FORMAT_ID));
+        } catch (Exception e) {
+            //eat exception email should go out regardless.
+            log.warn("Unable to resolve Format: ", e);
+        }
+        return null;
+    }
+
 }

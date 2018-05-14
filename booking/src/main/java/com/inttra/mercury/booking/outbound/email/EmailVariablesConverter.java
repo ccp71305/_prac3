@@ -10,6 +10,8 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.networkservices.format.model.Format;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
@@ -69,11 +71,20 @@ public class EmailVariablesConverter {
         return vars;
     }
 
-    public Map<String, Object> convert(MetaData metaData, Map<String, Object> vars) {
+    public Map<String, Object> convert(MetaData metaData, Format format, IntegrationProfile profile, Map<String, Object> vars) {
 
         vars.put("ediId", metaData.getProjections().get(MetaData.Projection.EDIID));
         vars.put("ftpId", metaData.getProjections().get(MetaData.Projection.MFT_ID));
+        vars.put("interchangeControlNumber", metaData.getProjections().get(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER));
         vars.put("fileName", metaData.getFileName());
+
+        if (format != null) {
+            vars.put("format", format.getDescription());
+        }
+
+        if (profile != null) {
+            vars.put("ediName", profile.getName());
+        }
 
         return vars;
     }
