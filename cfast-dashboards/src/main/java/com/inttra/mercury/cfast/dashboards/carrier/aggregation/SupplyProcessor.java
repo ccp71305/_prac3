@@ -14,6 +14,7 @@ public class SupplyProcessor implements Accumulator<LightSupply>, Reducer<LightS
     public LightSupply accumulate(LightSupply s1, LightSupply s2) {
         return LightSupply.builder()
                 .uniqueId(s1.getUniqueId())
+                .serviceId(firstNotZero(s1.getServiceId(), s2.getServiceId()))
                 .globalParticipantId(firstNotZero(s1.getGlobalParticipantId(), s2.getGlobalParticipantId()))
                 .contractId(ObjectUtils.firstNonNull(s1.getContractId(), s2.getContractId()))
                 .tradeLane(ObjectUtils.firstNonNull(s1.getTradeLane(), s2.getTradeLane()))
@@ -29,6 +30,7 @@ public class SupplyProcessor implements Accumulator<LightSupply>, Reducer<LightS
     public Optional<LightSupply> reduce(LightSupply s1, LightSupply s2) {
         LightSupply lightSupply = LightSupply.builder()
                 .uniqueId(s1.getUniqueId())
+                .serviceId(firstNotZero(s1.getServiceId(), s2.getServiceId()))
                 .globalParticipantId(firstNotZero(s1.getGlobalParticipantId(), s2.getGlobalParticipantId()))
                 .contractId(ObjectUtils.firstNonNull(s1.getContractId(), s2.getContractId()))
                 .tradeLane(ObjectUtils.firstNonNull(s1.getTradeLane(), s2.getTradeLane()))
