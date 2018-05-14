@@ -413,7 +413,11 @@ OUTER PACK {{ @index_1 }} DETAILS:
 --------------------------------------------------
 {{#each Contract.equipments }}
 --------------------------------------------------
-Container Number:  {{#if identifierIsActual }}{{ identifierValue }} (Actual){{ else }}{{#if identifierValue }}{{ identifierValue }} (Logical){{else}}Not Provided{{/if}}{{/if}}
+Container Number:  {{#if identifierIsActual ~}}
+    {{~#if identifierValue }}{{ identifierValue }} (Actual){{else}}Not Provided{{/if ~}}
+{{~ else ~}}
+    {{~#if identifierValue }}{{ identifierValue }} (Logical){{else}}Not Provided{{/if ~}}
+{{~/if}}
 --------------------------------------------------
 {{~#if equipmentSizeCode.sizeCodeValue }}
    Size/Type Code:  {{ equipmentSizeCode.sizeCodeValue }}
