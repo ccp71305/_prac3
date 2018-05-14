@@ -1,641 +1,878 @@
-BOOKING REQUEST
+BOOKING CONFIRMATION
 --------------------------------------------------
-The following Booking Request was processed by INTTRA on {{ProcessedTimeInGMT }}
+The following Booking Confirmation was processed by INTTRA on {{ProcessedTimeInGMT }}
 
 --------------------------------------------------
 1. BOOKING SUMMARY:
 --------------------------------------------------
 
-Provided Via:  INTTRA Web
-{{#if Contract.shipmentId }}
-Customer Shipment ID:  {{Contract.shipmentId}}
-{{~/if ~}}
-{{#if Contract.inttraReference}}
-INTTRA Reference Number:  {{Contract.inttraReference}}
-{{~/if ~}}
-{{#if Contract.carrierReferenceNumber}}
-Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
-{{~/if ~}}
-{{#if Carrier}}
-Carrier/NVOCC/Booking Agent:  {{Carrier.partyName}} {{Carrier.address.unstructuredAddress01}}
-{{~/if ~}}
-{{#if MainCarriage.vesselName}}
-First Main Carriage (Vessel):   {{MainCarriage.vesselName}}
-{{~/if ~}}
-{{#if MainCarriage.conveyanceNumber}}
-First Main Carriage (Voyage):  {{MainCarriage.conveyanceNumber}}
-{{~/if ~}}
+Booking Status:  Confirmed
+Carrier Response Type:  Confirmed - Accepted
 
-{{~#if true }}
+Customer Shipment ID:  BK2_Max001_Request0323A INTTRA Reference Number:  107472 Carrier Booking Number:  BOOKING NUMBER ANTEST0323A Carrier Source Booking Number:  Reference numberReferencenumb Carrier/NVOCC/Booking Agent:  Name and Address 35 charactersfield First Main Carriage (Vessel):  VESSEL NAME VESSEL NAME VESSEL NAME First Main Carriage (Voyage):  VOYAGE NUM VOYAGE
 
+--------------------------------------------------
+CHANGE SUMMARY:
+--------------------------------------------------
+   CARRIER CHANGE SUMMARY
+Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+
+   INTTRA DETECTED CHANGES
+HEADER DETAILS
+- Booking State changed:	now [Confirmed]; was [Pending].
+- Confirmation Response Type changed:	now [ConfirmedAccepted]; was [Pending].
+
+--------------------------------------------------
+PENDING SUMMARY:
+--------------------------------------------------
+   PENDING REASON
+      Hazardous
+      Equipment
+      Slots
+      Charge Verification
+
+   PENDING COMMENTS
+Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+
+--------------------------------------------------
+SPLIT SUMMARY:
+--------------------------------------------------
+   SPLIT REASON
+      Container Release
+      Documentation
+      Roll
+
+
+   SPLIT SPECIFICS
+Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+
+--------------------------------------------------
 BOOKING OFFICE
-{{~/if ~}}
-{{~#if BookingOffice }}
-    City:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}/{{BookingOffice.city}}
-    Country:  {{BookingOffice.country.countryCodeValue}}/{{BookingOffice.country.countryName}}
-{{~ else }}
-    Not Provided
-{{~/if ~}}
+   Company ID (Alias):  CU20A
+   Company Name:  Name and Address 35 charactersfield
 
-{{~#if true }}
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
 
-PLACE OF RECEIPT
-{{~/if ~}}
-{{~#if PlaceOfReceipt }}
-    City:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}/{{PlaceOfReceipt.city}}
-    Country:  {{PlaceOfReceipt.country.countryCodeValue}}/{{PlaceOfReceipt.country.countryName}}
-{{#if PlaceOfReceipt.locationDate.dateValue}}
-    EARLIEST DEPARTURE DATE
-       {{ PlaceOfReceipt.locationDate.formattedDate }}{{/if }}
-{{~ else }}
-    Not Provided
-{{~/if ~}}
+   Postal Code:  Postal code inden
+   Country Code:  US
 
-{{~#if true }}
+--------------------------------------------------
+CARRIER
+   Company ID (Alias):  CA20XX
+   Company Name:  Name and Address 35 charactersfield
 
-PLACE OF DELIVERY
-{{~/if ~}}
-{{~#if PlaceOfDelivery }}
-    City:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}/{{PlaceOfDelivery.city}}
-    Country:  {{PlaceOfDelivery.country.countryCodeValue}}/{{PlaceOfDelivery.country.countryName}}
-{{#if PlaceOfDelivery.locationDate.dateValue}}
-    LATEST DELIVERY DATE
-       {{ PlaceOfDelivery.locationDate.formattedDate}}{{/if }}
-{{~ else }}
-    Not Provided
-{{~/if ~}}
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
 
-{{~#if true }}
+   Postal Code:  Postal code inden
+   Country Code:  US
 
-BOOKER
-{{~/if ~}}
-{{~#if Booker }}
-    {{#if Booker.partyResolvedAlias }}Company (Alias):  {{ Booker.partyResolvedAlias ~}}
-    {{else}}Company:  {{Booker.partyINTTRACompanyId}}{{/if}}{{#if Booker.partyName}}/{{Booker.partyName}}{{/if}}
-{{~#if Booker.address.postalCode}}
-    Postal Code:  {{Booker.address.postalCode}}
-{{~/if ~}}
-{{~#if Booker.address.country.countryCodeValue}}
-    Country Code:  {{Booker.address.country.countryCodeValue}}
-{{~/if ~}}
-{{~#if Booker.address.country.countryName}}
-    Country Name:  {{Booker.address.country.countryName}}
-{{~/if ~}}
+   CARRIER INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  test@inttra.com, johanna.mugavero@inttra.com
+      Phone Number:  123 456 7890 123 456, 123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456, 123 456 7890 123 456, 123 456 7890 123 456
 
-{{~#if true }}
+MESSAGE CONTACT(S)
+   Name:  Carrier Contact NameNAN35
+   Email Address:  johanna.mugavero@inttra.com, johanna.mugavero@inttra.com, archana.nair@inttra.com
+   Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d
+   Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 23 456 7890 123 456
 
-    BOOKER INFORMATION CONTACT
-{{~/if ~}}
-{{~#each Booker.contacts }}
-{{#if name}}        Name:  {{name}}
-{{/if ~}}
-{{#isNotEmpty emails }}        Email Address:  {{join emails ", " }}
-{{/isNotEmpty ~}}
-{{#isNotEmpty phones }}        Phone Number:  {{join phones ", " }}
-{{/isNotEmpty ~}}
-{{#isNotEmpty faxes }}        Fax Number:  {{join faxes ", " }}
-{{/isNotEmpty ~}}
-{{else }}
-       Not Provided
-{{/each}}
-{{else }}
-    Not Provided
-{{~/if }}
 --------------------------------------------------
 2. GENERAL INFORMATION:
 --------------------------------------------------
 
-{{#if Contract.moveType ~}}
-Move Type:  {{ Contract.moveType.description }}
-{{/if ~}}
+Move Type:  Port, Ramp or CY to Port, Ramp or CY Unique Consignment Number:  857_2938476 Cargo Control Number:  857_2938476 Carrier Response Date:  2018-04-13 07:05 VGM Cut-Off Date:  2018-05-13 07:05 SI Document Due Date:  2018-05-01
 
-{{#if UniqueConsignmentNumber.referenceValue ~}}
-Unique Consignment Number:  {{ UniqueConsignmentNumber.referenceValue }}
-{{/if ~}}
+NATURE OF CARGO
+   Booking Contains Hazardous Cargo
+   Controlled Enviroment (Reefer)
+   Booking contains Enviromental Pollutant
+   Out of Gauge Cargo
 
-{{#if CanadianCargoControlNumber.referenceValue ~}}
-Cargo Control Number:  {{CanadianCargoControlNumber.referenceValue}}
-{{/if ~}}
+VESSEL RATE OF EXCHANGE
+1.034 USD
 
-{{#if Contract.creationDate.dateValue ~}}
-Customer Transaction Assembled Date:  {{ Contract.creationDate.formattedDate }}
-{{/if ~}}
+CARRIER COMMENTS
+Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
 
-{{#if Contract.complianceDetails.filerId ~}}
-NVOCC Filing US Customs AMS:  {{ Contract.complianceDetails.filerId }}
-{{/if ~}}
-
-{{#if ShowCustomerPreference }}
-CUSTOMER PREFERENCES
-{{~#if Contract.perContainerReleaseFlag }}
-   Per Container Release Requested
-{{~/if ~}}
-{{~#if Contract.complianceDetails.filerID }}
-   Customer to Perform AMS Filing
-{{~/if ~}}
-{{/if }}
-
-CUSTOMER COMMENTS
-{{#each Contract.generalComments }}   {{ this }}
-{{else }}Not Provided
-{{/each ~}}
-
-{{#if BookingOffice }}
 --------------------------------------------------
-BOOKING OFFICE
-   {{#if BookingOffice.locationResolvedAlias}}UNLOC (Alias):  {{ BookingOffice.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}{{/if }}
-   Name:  {{BookingOffice.city}}
-   Country Code:  {{BookingOffice.country.countryCodeValue}}
-{{~#if BookingOffice.subdivision}}
-   Subdivision Name:  {{BookingOffice.subdivision}}
-{{~/if ~}}
-{{/if ~}}
-
-{{#if PlaceOfReceipt }}
+AMS FILING INFORMATION:
 --------------------------------------------------
-PLACE OF RECEIPT
-   {{#if PlaceOfReceipt.locationResolvedAlias}}UNLOC (Alias):  {{ PlaceOfReceipt.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}{{/if }}
-   Name:  {{PlaceOfReceipt.city}}
-   Country Code:  {{PlaceOfReceipt.country.countryCodeValue}}
-{{~#if PlaceOfReceipt.subdivision}}
-   Subdivision Name:  {{PlaceOfReceipt.subdivision}}
-{{~/if ~}}
+   Customer Filing:  Customer to Perform AMS Filing
+   NVOCC Filing US Customs AMS:  ÀÁÂ
 
-{{#if PlaceOfReceipt.locationDate.dateValue}}
+   --------------------------------------------------
+FOREIGN PLACE/PORT OF ACCEPTANCE
+   UNLOC:  USEWR
+   Name:  ELIZABETH
+   Country Code:  US
+   Country Name:  United StatesUnited StatesUnited StatesUnitedUnited States States AN70
 
-   EARLIEST DEPARTURE DATE
-      {{ PlaceOfReceipt.locationDate.formattedDate}}{{/if }}
-{{/if ~}}
+      AMS FILING DUE DATE
+         Not Provided
 
-{{#if PlaceOfDelivery }}
---------------------------------------------------
-PLACE OF DELIVERY
-   {{#if PlaceOfDelivery.locationResolvedAlias}}UNLOC (Alias):  {{ PlaceOfDelivery.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}{{/if }}
-   Name:  {{PlaceOfDelivery.city}}
-   Country Code:  {{PlaceOfDelivery.country.countryCodeValue}}
-{{~#if PlaceOfDelivery.subdivision}}
-   Subdivision Name:  {{PlaceOfDelivery.subdivision}}
-{{~/if ~}}
 
-{{#if PlaceOfDelivery.locationDate.dateValue}}
+   --------------------------------------------------
+   FIRST US PORT VISITED
+      UNLOC:  INCOK
+      Name:  Cochin
+      Country Code:  IN
+      Country Name:  INDIA AN70
 
-   LATEST DELIVERY DATE
-      {{ PlaceOfDelivery.locationDate.formattedDate}}{{/if }}
-{{/if }}
+      ESTIMATED ARRIVAL DATE
+         2018-06-22
+
+   --------------------------------------------------
+LAST NON-US PORT VISITED
+   UNLOC:  USNYC
+   Name:  New York
+   Country Code:  US
+   Country Name:  United StatesUnited StatesUnited StatesUnitedUnited States States AN70
+
+      AMS FILING DUE DATE
+         Not Provided
+
+
+   --------------------------------------------------
+FINAL FOREIGN PORT OF ACCEPTANCE
+   UNLOC:  HKHKG
+   Name:  Hong Kong
+   Country Code:  HK
+   Country Name:  Hong Kong AN70
+
+      AMS FILING DUE DATE
+         2018-06-02 13:00
+
+
 --------------------------------------------------
 3. REFERENCE NUMBERS:
 --------------------------------------------------
 
-{{#if Contract.inttraReference }}INTTRA Reference Number:  {{ Contract.inttraReference }}
-{{/if ~}}
+Tariff Number:  TARIFF NUMBER AN35 CHARS LONG Contract Number:  Reference numberReferencenumberAN35 Contract Line Item Number:  Reference numberReferencenumberAN35 INTTRA Reference Number:  107472 Agent's Reference Number:  Reference numberReferencenumberAN35 Carrier Booking Number:  BOOKING NUMBER ANTEST0323A Carrier Source Booking Number:  Reference numberReferencenumb Export License Number:  EXPORT REF AN35 CHARS LONG
+   Issue Date:  2018-01-01
+   Expiry Date:  2019-01-01
 
-{{#if FreightTariffNumber }}{{#each FreightTariffNumber }}Tariff Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
-{{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
-{{/if }}{{/each ~}}
-{{/if ~}}
-
-{{~#if ContractNumber }}{{#each ContractNumber }}Contract Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
-{{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
-{{/if ~}}{{/each ~}}
-{{/if ~}}
-
-{{~#if OutboundBookingAgentRefNumber }}{{#each OutboundBookingAgentRefNumber }}Agent's Reference Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
-{{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
-{{/if ~}}{{/each ~}}
-{{/if ~}}
-
-{{~#if BookingNumber }}{{#each BookingNumber }}Carrier Booking Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
-{{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
-{{/if ~}}{{/each ~}}
-{{/if ~}}
-
-{{~#if ExportLicenseNumber }}{{#each ExportLicenseNumber }}Export License Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
-{{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
-{{/if ~}}{{/each ~}}
-{{/if }}
-{{#if ShowMultiReferencesBlock }}--------------------------------------------------
-{{~#if ContractPartyReferenceNumber }}
+--------------------------------------------------
 CONTRACT PARTY REFERENCE NUMBER(S)
-{{#each ContractPartyReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
-{{/if ~}}
+CONTRACT PARTY AN35 CHARS LONG
 
-{{~#if BillOfLadingNumber }}
 BILL OF LADING NUMBER(S)
-{{#each BillOfLadingNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
-{{/if ~}}
+Reference numberReferencenumberAN35, Reference numberReferencenumberAN35
 
-{{~#if ConsigneeReferenceNumber }}
 CONSIGNEE'S REFERENCE NUMBER(S)
-{{#each ConsigneeReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
-{{/if ~}}
+CONSIGNEE REF AN35 CHARS LONG
 
-{{~#if FreightForwarderRefNumber }}
 FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-{{#each FreightForwarderRefNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
-{{/if ~}}
+FREIGHT FW AN35 CHARS LONG
 
-{{~#if ShipperReferenceNumber }}
 SHIPPER'S REFERENCE NUMBER(S)
-{{#each ShipperReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
-{{/if ~}}
+SID NUMBER AN35 CHARS LONG
 
-{{~#if PurchaseOrderNumber }}
 PURCHASE ORDER NUMBER(S)
-{{#each PurchaseOrderNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
-{{/if ~}}
+ORDER PO  AN35 CHARS LONG
 
-{{~#if VehicleIdentificationNumber }}
 VEHICLE IDENTIFICATION NUMBER(S)
-{{#each VehicleIdentificationNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
-{{/if ~}}
-{{/if~}}
+VEHICLEID REF AN35 CHARS LONG
 
-{{~#if true }}
+LOCAL BOOKING NUMBER(S)
+Reference numberReferencenumberAN35, Reference numberReferencenumberAN35
+
 --------------------------------------------------
 4. TRANSPORT PLAN DETAILS:
 --------------------------------------------------
-{{/if ~}}
 
-{{~#each Contract.transportLegs }}
 --------------------------------------------------
-{{#equals 'PreCarriage' stage }}PRE CARRIAGE:{{/equals}}{{#equals 'MainCarriage' stage }}MAIN CARRIAGE:{{/equals}}{{#equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
+PRE CARRIAGE:
 --------------------------------------------------
-{{~#if mode }}
-   Transport Mode:  {{ mode }}
-{{~/if ~}}
-{{~#if means }}
-   Conveyance Type:  {{ means }}{{!-- TODO: code to description --}}{{!-- TODO: Conveyance Type Description --}}
-{{~/if ~}}
-{{~#if carrierScac }}
-   Carrier:  {{ carrierScac }}
-{{~/if ~}}
-{{~#if lloydsCode }}
-   Lloyds Code:  {{ lloydsCode }}
-{{~/if ~}}
-{{~#if vesselName }}
-   Vessel Name:  {{ vesselName }}
-{{~/if ~}}
-{{~#if vesselFlagCountry.countryCodeValue }}
-   Vessel Flag Country Code:  {{ vesselFlagCountry.countryCodeValue }}
-{{~/if ~}}
-{{~#if conveyanceNumber }}
-   Voyage Number:  {{ conveyanceNumber }}
-{{~/if ~}}
-
-{{#if true }}{{!-- clean line break --}}{{/if}}
+   Transport Mode:  Maritime Transport
+   Conveyance Type:  Ocean Vessel
+   Conveyance Type Description:  OCEAN VESSEL OCEA
+   Carrier:  SCAC
+   Lloyds Code:  LLOYDS CD
+   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
+   Vessel Flag Country Code:  DE
+   Voyage Number:  VOYAGE NUM VOYAGE
 
    START LOCATION
-      {{#if startLocation.locationResolvedAlias}}UNLOC (Alias):  {{ startLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' startLocation.identifierType}}{{startLocation.identifierValue}}{{/equals}}{{/if }}
-      Name:  {{ startLocation.city }}
-      Country Code:  {{ startLocation.country.countryCodeValue }}
-      Country Name:  {{ startLocation.country.countryName }}
-{{~#if startLocation.subdivision }}
-      Subdivision Name:  {{ startLocation.subdivision }}
-{{~/if ~}}
-
-{{#if startLocation.locationDate.dateValue }}
+      UNLOC:  SGSIN
+      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
+      Country Code:  US
+      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
 
       ESTIMATED DEPARTURE DATE
-         {{ startLocation.locationDate.formattedDate }}{{/if }}
+         2018-03-23
 
+      CLOSING DATE
+         2018-03-23
    END LOCATION
-      {{#if endLocation.locationResolvedAlias}}UNLOC (Alias):  {{ endLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' endLocation.identifierType}}{{endLocation.identifierValue}}{{/equals}}{{/if }}
-      Name:  {{ endLocation.city }}
-      Country Code:  {{ endLocation.country.countryCodeValue }}
-      Country Name:  {{ endLocation.country.countryName }}
-{{~#if endLocation.subdivision }}
-      Subdivision Name:  {{ endLocation.subdivision }}
-{{~/if ~}}
-
-{{#if endLocation.locationDate.dateValue }}
+      UNLOC:  INCOK
+      Name:  Cochin
+      Country Code:  IN
+      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
 
       ESTIMATED ARRIVAL DATE
-         {{ endLocation.locationDate.formattedDate }}{{/if }}
-{{else ~}}
+         2018-04-13
+--------------------------------------------------
+PRE CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Rail Transport
+   Conveyance Type:  Rail Express
+   Conveyance Type Description:  Rail Express
+   Carrier:  SCAC
+   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
+   Vessel Flag Country Code:  DE
+   Voyage Number:  VOYAGE NUM VOYAGE
+
+   START LOCATION
+      UNLOC:  SGSIN
+      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
+      Country Code:  US
+      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+
+      ESTIMATED DEPARTURE DATE
+         2018-04-01
+
+      CLOSING DATE
+         2018-04-01
+   END LOCATION
+      UNLOC:  INCOK
+      Name:  Cochin
+      Country Code:  IN
+      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+
+      ESTIMATED ARRIVAL DATE
+         2018-04-05
+
+--------------------------------------------------
+MAIN CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Maritime Transport
+   Conveyance Type:  Ocean Vessel
+   Conveyance Type Description:  OCEAN VESSEL OCEA
+   Carrier:  SCAC
+   Lloyds Code:  LLOYDS CD
+   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
+   Vessel Flag Country Code:  DE
+   Voyage Number:  VOYAGE NUM VOYAGE
+
+   START LOCATION
+      UNLOC:  SGSIN
+      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
+      Country Code:  US
+      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+
+      ESTIMATED DEPARTURE DATE
+         2018-04-10
+
+      CLOSING DATE
+         2018-04-10
+   END LOCATION
+      UNLOC:  INCOK
+      Name:  Cochin
+      Country Code:  IN
+      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+
+      ESTIMATED ARRIVAL DATE
+         2018-04-15
+
+--------------------------------------------------
+ON CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Maritime Transport
+   Conveyance Type:  Ocean Vessel
+   Conveyance Type Description:  OCEAN VESSEL OCEA
+   Carrier:  SCAC
+   Lloyds Code:  LLOYDS CD
+   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
+   Vessel Flag Country Code:  DE
+   Voyage Number:  VOYAGE NUM VOYAGE
+
+   START LOCATION
+      UNLOC:  SGSIN
+      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
+      Country Code:  US
+      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+
+      ESTIMATED DEPARTURE DATE
+         2018-09-16
+
+      CLOSING DATE
+         2018-04-16
+   END LOCATION
+      UNLOC:  INCOK
+      Name:  Cochin
+      Country Code:  IN
+      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+
+      ESTIMATED ARRIVAL DATE
+         2018-04-20
+--------------------------------------------------
+ON CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Road Transport
+   Conveyance Type:  Truck
+   Conveyance Type Description:  OCEAN VESSEL OCEA
+   Carrier:  SCAC
+   Lloyds Code:  LLOYDS CD
+   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
+   Vessel Flag Country Code:  DE
+   Voyage Number:  VOYAGE NUM VOYAGE
+
+   START LOCATION
+      UNLOC:  SGSIN
+      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
+      Country Code:  US
+      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+
+      ESTIMATED DEPARTURE DATE
+         2018-04-20
+
+      CLOSING DATE
+         2018-04-20
+   END LOCATION
+      UNLOC:  INCOK
+      Name:  Cochin
+      Country Code:  IN
+      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+
+      ESTIMATED ARRIVAL DATE
+         2018-04-25
+
+--------------------------------------------------
+5. CARGO DETAILS:   Not Provided (see carrier summary below)
+--------------------------------------------------
+
+CARRIER CARGO SUMMARY
+Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+
+CARRIER HAZARDOUS SUMMARY
+Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+
    Not Provided
-{{/each ~}}
-
-{{~#if ProhibitedTransshipmentLocation }}
---------------------------------------------------
-PROHIBITED TRANSSHIPMENT PORT
-   UNLOC:  {{#equals 'UNLOC' ProhibitedTransshipmentLocation.identifierType}}{{ProhibitedTransshipmentLocation.identifierValue}}{{/equals}}
-   Name:  {{ProhibitedTransshipmentLocation.city}}
-   Country Code:  {{ProhibitedTransshipmentLocation.country.countryCodeValue}}
-{{~#if ProhibitedTransshipmentLocation.subdivision}}
-   Subdivision Name:  {{ProhibitedTransshipmentLocation.subdivision}}
-{{~/if ~}}
-{{/if ~}}
-
-{{~#if RequestedTransshipmentLocation }}
---------------------------------------------------
-REQUESTED TRANSSHIPMENT PORT
-   UNLOC:  {{#equals 'UNLOC' RequestedTransshipmentLocation.identifierType}}{{RequestedTransshipmentLocation.identifierValue}}{{/equals}}
-   Name:  {{RequestedTransshipmentLocation.city}}
-   Country Code:  {{RequestedTransshipmentLocation.country.countryCodeValue}}
-{{~#if RequestedTransshipmentLocation.subdivision}}
-   Subdivision Name:  {{RequestedTransshipmentLocation.subdivision}}
-{{~/if ~}}
-{{/if ~}}
-
-{{~#if true }}
---------------------------------------------------
-5. CARGO DETAILS:
---------------------------------------------------
-{{/if ~}}
-{{#each Contract.cargoLines }}
---------------------------------------------------
-OUTER PACK {{ @index_1 }} DETAILS:
---------------------------------------------------
-   Cargo Item:  {{ @index_1 }}
-   Number of Packages:  {{ outerPackage.packageDetails.count }}
-{{~#if outerPackage.packageDetails.typeValue }}
-   Package Type:  {{ outerPackage.packageDetails.typeValue }}
-{{~/if ~}}
-
-{{~#if outerPackage.packageDetails.goodsClassificationType }}
-   {{#equals 'SchedB' outerPackage.packageDetails.goodsClassificationType }}Schedule B Number:  {{ outerPackage.packageDetails.goodsClassificationValue }}{{/equals }}
-{{~/if ~}}
-
-{{!-- Clean line break --}}
-
-   --------------------------------------------------
-   CARGO DESCRIPTION (OUTER PACK {{@index_1 }}):
-   --------------------------------------------------
-{{~#if outerPackage.packageDetails.goodsDescription }}
-   {{ outerPackage.packageDetails.goodsDescription }}
-{{~else }}
-   Not Provided
-{{~/if ~}}
-
-{{!-- Clean line break --}}
-
-   --------------------------------------------------
-   Cargo Weight (Excluding Tare):  {{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType.description }}
-   Gross Volume:  {{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType.description }}
-{{#each outerPackage.packageDetails.goodsReferences }}{{#equals 'StockKeepingUnit' type }}   SKU Number:  {{ value }}{{/equals}}{{/each}}
-
-   OUT OF GAUGE CARGO DIMENSIONS
-{{~#if outerPackage.packageDetails.outOfGaugeDetails }}
-      Cargo Length:  {{ outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}
-      Cargo Width:  {{ outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}
-      Cargo Height:  {{ outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}
-{{~else }}
-   Not Provided
-{{/if ~}}
-
-{{!-- TODO: additional cargo demensions?? --}}
-{{#each outerPackage.packageDetails.splitGoodsDetailsList }}
-   --------------------------------------------------
-   {{upper equipmentIdentifier }} (OUTER PACK {{@../index_1 }}):
-   --------------------------------------------------
-      Number of Packages:  {{ packageCount }}
-{{~#if grossWeight.weightValue }}
-      Cargo Weight (Excluding Tare):  {{ grossWeight.weightValue }} {{ grossWeight.weightType.description }}
-{{~/if ~}}
-{{~#if grossVolume.volumeValue }}
-      Gross Volume:  {{ grossVolume.volumeValue }} {{ grossVolume.volumeType.description }}
-{{~/if ~}}
-{{/each }}
-{{/each }}
-
 --------------------------------------------------
 6. CONTAINER DETAILS:
 --------------------------------------------------
-{{#each Contract.equipments }}
---------------------------------------------------
-Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actual)
---------------------------------------------------
-{{~#if equipmentSizeCode.sizeCodeValue }}
-   Size/Type Code:  {{ equipmentSizeCode.sizeCodeValue }}
-{{~/if ~}}
-{{~#if equipmentSizeCode.sizeCodeDescription }}
-   Size/Type Description:  {{ equipmentSizeCode.sizeCodeDescription }}
-{{~/if ~}}
-{{~#if count }}
 
-   Number of Containers:  {{ count }}
-{{~/if ~}}
-{{~#if netWeight.weightValue }}
-   Net Weight:  {{ netWeight.weightValue }} {{ netWeight.weightType.description }}
-{{~/if ~}}
-{{~#if netVolume.volumeValue }}
-   Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}
-{{~/if ~}}
-{{~#if supplierType }}
-   Equipment Supplier:  {{ supplierType }} Supplied
-{{~/if ~}}
-{{~#if fullIndicator }}
-   Empty/Full:  {{#if fullIndicator }}Full{{/if }}
-{{~/if ~}}
-   {{~#if serviceType }}
-   Service Arragement:  {{ serviceType }}
-{{~/if ~}}
-{{~#if haulage.arrangement }}
-   Haulage Arragement:  {{ haulage.arrangement }}
-{{~/if ~}}
+--------------------------------------------------
+Container Number:  ABCD1234567 (Actual)
+--------------------------------------------------
+   Size/Type Code:  42R1
+   Size/Type Description:  40 Reefer (42R1)
+   Container Release Number:  CONTAINER E
 
-{{!-- Clean line break --}}
+   Number of Containers:  1
+   Net Weight:  999911111111.99 Kilograms
+   Net Volume:  999911111111.99 CubicFeet
+   Equipment Supplier:  Shipper Supplied
+   Empty/Full:  Full
+   Service Arragement:  FCL/FCL
+   Haulage Arragement:  Carrier Haulage At Origin, Carrier Haulage At Destination (CC)
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
-{{~#if equipmentOutOfGaugeDetails }}
-{{~#if equipmentOutOfGaugeDetails.length.value }}
-      Excess Length:  {{ equipmentOutOfGaugeDetails.length.value }} {{ equipmentOutOfGaugeDetails.length.type }}
-{{~/if ~}}
-{{~#if equipmentOutOfGaugeDetails.width.value }}
-      Excess Width:  {{ equipmentOutOfGaugeDetails.width.value }} {{ equipmentOutOfGaugeDetails.width.type }}
-{{~/if ~}}
-{{~#if equipmentOutOfGaugeDetails.height.value }}
-      Excess Height:  {{ equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}
-{{~/if ~}}
-{{~ else }}
-      Not Provided
-{{~/if~}}
-
-{{!-- TODO: REEFER SETTINGS: --}}
+      Excess Length:  999911111111.99 Meter
+      Excess Width:  999911111111.99 Meter
+      Excess Height:  999911111111.99 Meter
 
    --------------------------------------------------
-{{#if specialServices }}   ADDITIONAL CONTAINER PREFERENCES{{!-- TODO: possible values? --}}
-{{#equals 'AboveDeck' specialServices.stowage }}   Above Deck
-{{/equals ~}}
-{{#equals 'BelowDeck' specialServices.stowage }}   Below Deck
-{{/equals ~}}
-{{#if specialServices.foodGradeEquipmentRequested}}   Food Grade Container Requested
-{{/if ~}}
-{{#if specialServices.fumigationRequested}}   Fumigation Requested
-{{/if ~}}
-{{#if specialServices.garmentOnHangersRequested}}   Garment On Hangers Requested
-{{/if ~}}
-{{#if specialServices.heavyWeightTestedRequested}}   Heavy Weight Tested Requested
-{{/if ~}}
-{{#if specialServices.sweptEquipmentRequested}}   Swept Container Requested
-{{/if ~}}
-{{#if specialServices.cleanEquipmentRequested}}   Clean Container Requested
-{{/if ~}}
-{{#if specialServices.equipmentSubstituted}}   Equipment Substituted
-{{/if ~}}
-{{/if }}
+   REEFER SETTINGS:
+   --------------------------------------------------
+      Temperature:  38 Centigrade
+      Relative Humidity:  999911111111.99 PercentOfMoistureInAir
+      Air Flow:  999911111111.99 CubicMetersPerHour
+
+      CONTROLLED ATMOSPHERE REQUESTED
+         Oxygen Level:  9.99 Percent
+         Nitrogen Level:  9.99 Percent
+         Carbon Dioxide Level:  9.99 Percent
+
+   --------------------------------------------------
+   ADDITIONAL CONTAINER PREFERENCES
+      Above Deck
+      Cleaned Container Requested
+
    CONTAINER COMMENTS
-{{#each comments }}   {{ this }}
-{{else }}   Not Provided
-{{/each ~}}
-{{#each haulage.points }}
+GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTIONGOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTIONGOODS DESCRIPTION GOODS DESCRIPTION GOODS DESC
+
    --------------------------------------------------
-   {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP LOCATION{{/equals}}
-      {{#if haulageParty.passThroughCode }}Company Pass Thru Code:  {{ haulageParty.passThroughCode }}
-      {{/if ~}}
-      Company Name:  {{ haulageParty.partyName }}
+   SHIP FROM
+      Company Pass Thru Code:  HY790
+      Company Name:  SHIP TO NAME1 AN35
 
       COMPANY ADDRESS
-{{#if haulageParty.address.unstructuredAddress01 }}      {{ haulageParty.address.unstructuredAddress01 }}
-{{/if ~}}
-{{#if haulageParty.address.unstructuredAddress02 }}      {{ haulageParty.address.unstructuredAddress02 }}
-{{/if ~}}
-{{#if haulageParty.address.unstructuredAddress03 }}      {{ haulageParty.address.unstructuredAddress03 }}
-{{/if ~}}
-{{#if haulageParty.address.unstructuredAddress04 }}      {{ haulageParty.address.unstructuredAddress04 }}
-{{/if ~}}
-{{#if haulageParty.address.street01 }}      {{ haulageParty.address.street01 }}
-{{/if ~}}
-{{#if haulageParty.address.street02 }}      {{ haulageParty.address.street02 }}
-{{/if ~}}
+         SHIP FROM NAME2 AN35
+         SHIP FROM NAME3 AN35
+         SHIP FROM NAME4 AN35
+         SHIP FROM NAME5 AN35
+         STREET NUMBER1 AN35
+         STREET NUMBER2 AN35
 
-{{~#if haulageParty.address.postalCode }}
-      Postal Code:  {{ haulageParty.address.postalCode }}
-{{/if ~}}
-{{~#if  haulageParty.address.country.countryCodeValue }}      Country Code:  {{ haulageParty.address.country.countryCodeValue }}
-{{/if }}
-      {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM CONTACT{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO CONTACT{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF CONTACT{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP CONTACT{{/equals}}
-{{~#each haulageParty.contacts }}
-{{#if name}}         Name:  {{name}}
-{{/if ~}}
-{{#isNotEmpty emails }}         Email Address:  {{join emails ", " }}
-{{/isNotEmpty ~}}
-{{#isNotEmpty phones }}         Phone Number:  {{join phones ", " }}
-{{/isNotEmpty ~}}
-{{#isNotEmpty faxes }}         Fax Number:  {{join faxes ", " }}
-{{/isNotEmpty ~}}
-{{else }}
-         Not Provided
-{{/each ~}}
-{{~#each dates }}
-{{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE
-{{/equals}}{{#equals 'EmptyPositioningDate' haulageDateType }}      EMPTY CONTAINER REQUESTED POSITIONING DATE
-{{/equals}}{{#equals 'FullPickUpDateTime' haulageDateType }}      FULL CONTAINER REQUESTED PICK-UP DATE
-{{/equals}}{{#equals 'RequestedPositionDateAtStopOff' haulageDateType }}      REQUESTED POSITION STOP-OFF DATE
-{{/equals}}{{#equals 'RequestedEmptyPickUpDate' haulageDateType }}      EMPTY CONTAINER REQUESTED PICK-UP DATE
-{{/equals}}         {{ formattedDate }}
-{{/each ~}}
-{{/each }}
-{{/each}}
+      Postal Code:  582037
+      Country Code:  US
 
+      EMPTY CONTAINER REQUESTED POSITIONING DATE
+         2018-01-11 00:00
 
-{{~#if true }}
+      FULL CONTAINER REQUESTED PICK-UP DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+   INTERMEDIATE EXPORT STOP OFF LOCATION
+      Company Name:  Name and Adreess Name and Adreessna
+
+      COMPANY ADDRESS
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+
+      REQUESTED POSITIONING DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+   SHIP TO
+      Company Pass Thru Code:  HY790
+      Company Name:  SHIP TO NAME1 AN35
+
+      COMPANY ADDRESS
+         SHIP TO NAME2 AN35
+         SHIP TO NAME3 AN35
+         SHIP TO NAME4 AN35
+         SHIP TO NAME5 AN35
+         STREET NUMBER1 AN35
+         STREET NUMBER2 AN35
+
+      Postal Code:  582037
+      Country Code:  US
+
+      REQUESTED DELIVERY DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Name:  Name and Adreess Name and Adreessna
+
+      COMPANY ADDRESS
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+
+      EMPTY CONTAINER REQUESTED PICK-UP DATE
+         2018-01-11 23:45
+
+   --------------------------------------------------
+   FULL CONTAINER DROP OFF LOCATION
+      Company Pass Thru Code:  77847667
+      Company Name:  CONTAINER TERMINAL TTT
+
+      COMPANY ADDRESS
+         CONTACT HANS
+
+      EARLIEST DELIVERY DATE
+         2018-04-12 14:00
+
+      LATEST DELIVERY DATE(CLOSING DATE)
+         2018-04-13 09:00
+
+   --------------------------------------------------
+   REEFER SUB CONTRACTOR
+      Company Name:  Name and Adreess Name and Adreessna
+
+      COMPANY ADDRESS
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+
+--------------------------------------------------
+Container Number:  ABCDE1234567 (Actual)
+--------------------------------------------------
+   Size/Type Code:  42R1
+   Size/Type Description:  40 Reefer (42R1)
+
+   Number of Containers:  1
+   Net Weight:  999911111111.99 Kilograms
+   Net Volume:  999911111111.99 CubicFeet
+   Equipment Supplier:  Shipper Supplied
+   Empty/Full:  Full
+   Service Arragement:  FCL/FCL
+   Haulage Arragement:  Carrier Haulage At Origin, Carrier Haulage At Destination (CC)
+
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Excess Length:  999.999 Meter
+      Excess Width:  888.888 Meter
+      Excess Height:  777.777 Meter
+
+   --------------------------------------------------
+   REEFER SETTINGS:
+   --------------------------------------------------
+      Temperature:  38 Centigrade
+      Relative Humidity:  999911111111.99 PercentOfMoistureInAir
+      Air Flow:  999911111111.99 CubicMetersPerHour
+
+      CONTROLLED ATMOSPHERE REQUESTED
+         Oxygen Level:  9.99 Percent
+         Nitrogen Level:  9.99 Percent
+         Carbon Dioxide Level:  9.99 Percent
+
+   --------------------------------------------------
+   ADDITIONAL CONTAINER PREFERENCES
+      Above Deck
+      Cleaned Container Requested
+
+   CONTAINER COMMENTS
+GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTIONGOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTIONGOODS DESCRIPTION GOODS DESCRIPTION GOODS DESC
+
+   --------------------------------------------------
+   SHIP FROM
+      Company Pass Thru Code:  HY790
+      Company Name:  SHIP TO NAME1 AN35
+
+      COMPANY ADDRESS
+         SHIP FROM NAME2 AN35
+         SHIP FROM NAME3 AN35
+         SHIP FROM NAME4 AN35
+         SHIP FROM NAME5 AN35
+         STREET NUMBER1 AN35
+         STREET NUMBER2 AN35
+
+      Postal Code:  582037
+      Country Code:  US
+
+      EMPTY CONTAINER REQUESTED POSITIONING DATE
+         2018-01-11 00:00
+
+      FULL CONTAINER REQUESTED PICK-UP DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+   INTERMEDIATE EXPORT STOP OFF LOCATION
+      Company Name:  Name and Adreess Name and Adreessna
+
+      COMPANY ADDRESS
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+
+      REQUESTED POSITIONING DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+   SHIP TO
+      Company Pass Thru Code:  HY790
+      Company Name:  SHIP TO NAME1 AN35
+
+      COMPANY ADDRESS
+         SHIP TO NAME2 AN35
+         SHIP TO NAME3 AN35
+         SHIP TO NAME4 AN35
+         SHIP TO NAME5 AN35
+         STREET NUMBER1 AN35
+         STREET NUMBER2 AN35
+
+      Postal Code:  582037
+      Country Code:  US
+
+      REQUESTED DELIVERY DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Name:  Name and Adreess Name and Adreessna
+
+      COMPANY ADDRESS
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+
+      EMPTY CONTAINER REQUESTED PICK-UP DATE
+         2018-01-11 23:45
+
+   --------------------------------------------------
+   REEFER SUB CONTRACTOR
+      Company Name:  Name and Adreess Name and Adreessna
+
+      COMPANY ADDRESS
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+
 --------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
-{{/if ~}}
 
-{{!-- TODO: Party Name should use enum type description. But enum was replace with string in the modle, so hard code for now--}}
-{{~#each Contract.parties ~}}
-{{#equals 'BookingOffice' partyRole }}BOOKING OFFICE{{/equals ~}}
-{{#equals 'Carrier' partyRole }}CARRIER{{/equals ~}}
-{{#equals 'Consignee' partyRole }}CONSIGNEE{{/equals ~}}
-{{#equals 'ContractParty' partyRole }}CONTRACT PARTY{{/equals ~}}
-{{#equals 'Forwarder' partyRole }}FORWARDER{{/equals ~}}
-{{#equals 'FreightPayer' partyRole }}FreightPayer{{/equals ~}}
-{{#equals 'Booker' partyRole }}BOOKER{{/equals ~}}
-{{#equals 'Shipper' partyRole }}SHIPPER{{/equals ~}}
-{{#equals 'MessageRecipient' partyRole }}MESSAGE RECIPIENT{{/equals ~}}
-{{#equals 'MainNotifyParty' partyRole }}MAIN NOTIFY PARTY{{/equals ~}}
-{{#equals 'FirstAdditionalNotifyParty' partyRole }}FIRST ADDITIONAL NOTIFY PARTY{{/equals ~}}
-{{#equals 'SecondAdditionalNotifyParty' partyRole }}SECOND ADDITIONAL NOTIFY PARTY{{/equals ~}}
-{{#equals 'Requestor' partyRole }}REQUESTOR{{/equals ~}}
-{{#equals 'Exporter' partyRole }}EXPORTER{{/equals ~}}
-{{#equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE{{/equals ~}}
-{{#equals 'ShipFromDoor' partyRole }}SHIP FROM DOOR{{/equals ~}}
-{{#equals 'ShipToDoor' partyRole }}SHIP TO DOOR{{/equals ~}}
-{{#equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY{{/equals ~}}
-{{#equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY{{/equals ~}}
-{{#equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF{{/equals ~}}
-{{#equals 'EmptyPickUp' partyRole }}EMPTY PICK UP{{/equals ~}}
-{{#equals 'FullDropOFF' partyRole }}FULL DROP OFF{{/equals ~}}
-{{#equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR{{/equals}}
-{{#if partyResolvedAlias }}   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
-{{else}}   Company ID (INTTRA):  {{partyINTTRACompanyId}}{{/if}}
-   Company Name:  {{ partyName }}
+--------------------------------------------------
+CARRIER
+   Company ID (Alias):  CA20XX
+   Company Name:  Name and Address 35 charactersfield
 
    COMPANY ADDRESS
-{{#if address ~}}
-{{#if address.unstructuredAddress01 }}      {{ address.unstructuredAddress01 }}
-{{/if ~}}
-{{#if address.unstructuredAddress02 }}      {{ address.unstructuredAddress02 }}
-{{/if ~}}
-{{#if address.unstructuredAddress03 }}      {{ address.unstructuredAddress03 }}
-{{/if ~}}
-{{#if address.unstructuredAddress04 }}      {{ address.unstructuredAddress04 }}
-{{/if ~}}
-{{#if address.street01 }}      {{ address.street01 }}
-{{/if ~}}
-{{#if address.street02 }}      {{ address.street02 }}
-{{/if ~}}
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
 
-{{~#if address.postalCode }}
-      Postal Code:  {{ address.postalCode }}
-{{/if ~}}
-{{~#if  address.country.countryCodeValue }}      Country Code:  {{ address.country.countryCodeValue }}
-{{/if ~}}
-{{else }}      Not Provided
-{{/if }}
-   {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Carrier' partyRole }}CARRIER INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Consignee' partyRole }}CONSIGNEE INFORMATION CONTACT{{/equals ~}}
-{{#equals 'ContractParty' partyRole }}CONTRACT PARTY INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Forwarder' partyRole }}FORWARDER INFORMATION CONTACT{{/equals ~}}
-{{#equals 'FreightPayer' partyRole }}FreightPayer INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Booker' partyRole }}BOOKER INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Shipper' partyRole }}SHIPPER INFORMATION CONTACT{{/equals ~}}
-{{#equals 'MessageRecipient' partyRole }}MESSAGE RECIPIENT INFORMATION CONTACT{{/equals ~}}
-{{#equals 'MainNotifyParty' partyRole }}MAIN NOTIFY PARTY INFORMATION CONTACT{{/equals ~}}
-{{#equals 'FirstAdditionalNotifyParty' partyRole }}FIRST ADDITIONAL NOTIFY PARTY INFORMATION CONTACT{{/equals ~}}
-{{#equals 'SecondAdditionalNotifyParty' partyRole }}SECOND ADDITIONAL NOTIFY PARTY INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Requestor' partyRole }}REQUESTOR INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Exporter' partyRole }}EXPORTER INFORMATION CONTACT{{/equals ~}}
-{{#equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE INFORMATION CONTACT{{/equals ~}}
-{{#equals 'ShipFromDoor' partyRole }}SHIP FROM DOOR INFORMATION CONTACT{{/equals ~}}
-{{#equals 'ShipToDoor' partyRole }}SHIP TO DOOR INFORMATION CONTACT{{/equals ~}}
-{{#equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY INFORMATION CONTACT{{/equals ~}}
-{{#equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF INFORMATION CONTACT{{/equals ~}}
-{{#equals 'EmptyPickUp' partyRole }}EMPTY PICK UP INFORMATION CONTACT{{/equals ~}}
-{{#equals 'FullDropOFF' partyRole }}FULL DROP OFF INFORMATION CONTACT{{/equals ~}}
-{{#equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR INFORMATION CONTACT{{/equals}}
-{{~#each contacts }}
-{{#if name}}        Name:  {{name}}
-{{/if ~}}
-{{#isNotEmpty emails }}        Email Address:  {{join emails ", " }}
-{{/isNotEmpty ~}}
-{{#isNotEmpty phones }}        Phone Number:  {{join phones ", " }}
-{{/isNotEmpty ~}}
-{{#isNotEmpty faxes }}        Fax Number:  {{join faxes ", " }}
-{{/isNotEmpty ~}}
-{{else }}
-       Not Provided
-{{/each}}
+   Postal Code:  Postal code inden
+   Country Code:  US
+
+   CARRIER INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  test@inttra.com, johanna.mugavero@inttra.com
+      Phone Number:  123 456 7890 123 456, 123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456, 123 456 7890 123 456, 123 456 7890 123 456
+
 --------------------------------------------------
-{{else ~}}
-Not Provided
+BOOKER
+   Company ID (Alias):  CU20A
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+   Postal Code:  Postal code inden
+   Country Code:  US
+
+   BOOKER INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  johanna.mugavero@inttra.com
+      Phone Number:  123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456
+
 --------------------------------------------------
-{{/each ~}}
+SHIPPER
+   Company ID (Alias):  CU20A
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+   Postal Code:  Postal code inden
+   Country Code:  US
+
+   SHIPPER INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  johanna.mugavero@inttra.com
+      Phone Number:  123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456
+
+--------------------------------------------------
+CONSIGNEE
+   Company ID (Alias):  CU20A
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+   Postal Code:  Postal code inden
+   Country Code:  US
+
+   CONSIGNEE INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  johanna.mugavero@inttra.com
+      Phone Number:  123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456
+
+--------------------------------------------------
+FORWARDER
+   Company DUNS Number:  DNSNBMR
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+   Postal Code:  Postal code inden
+   Country Code:  US
+
+   FORWARDER INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  johanna.mugavero@inttra.com
+      Phone Number:  123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456
+
+--------------------------------------------------
+CONTRACT PARTY
+   Company ID (Alias):  CU20A
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+   Postal Code:  Postal code inden
+   Country Code:  US
+
+   CONTRACT PARTY INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  johanna.mugavero@inttra.com
+      Phone Number:  123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456
+
+--------------------------------------------------
+MAIN NOTIFY PARTY
+   Company ID (INTTRA):  804550
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+   Postal Code:  Postal code inden
+   Country Code:  US
+
+   MAIN NOTIFY PARTY INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  johanna.mugavero@inttra.com
+      Phone Number:  123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456
+
+--------------------------------------------------
+FIRST ADDITIONAL NOTIFY PARTY
+   Company ID (INTTRA):  804550
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+   Postal Code:  Postal code inden
+   Country Code:  US
+
+   FIRST ADDITIONAL NOTIFY PARTY INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  johanna.mugavero@inttra.com
+      Phone Number:  123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456
+
+--------------------------------------------------
+SECOND ADDITIONAL NOTIFY PARTY
+   Company Pass Thru Code:  804544
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+   Postal Code:  Postal code inden
+   Country Code:  US
+
+   SECOND ADDITIONAL NOTIFY PARTY INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  johanna.mugavero@inttra.com
+      Phone Number:  123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456
+
+--------------------------------------------------
+FREIGHT PAYER PARTY
+   Company ID (INTTRA):  804550
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+   Postal Code:  Postal code inden
+   Country Code:  US
+
+   FREIGHT PAYER PARTY INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  johanna.mugavero@inttra.com
+      Phone Number:  123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456
+
+--------------------------------------------------
+8. CHARGES:
+--------------------------------------------------
+
+CHARGE ACKNOWLEDGEMENTS
+   Charge Type:  Additional Charges
+   Charge Note:  ADDITIONAL CHARGE INFOAN26
+
+   Charge Type:  Basic Freight
+   Charge Note:  ADDITIONAL CHARGE INFOAN26
+
+   Charge Type:  Destination Haulage Charges
+   Charge Note:  ADDITIONAL CHARGE INFOAN26
+
+   Charge Type:  Destination Port Charges
+   Charge Note:  ADDITIONAL CHARGE INFOAN26
+
+   Charge Type:  Origin Port Charges
+   Charge Note:  ADDITIONAL CHARGE INFOAN26
+
+   Charge Type:  Origin Haulage Charges
+   Charge Note:  ADDITIONAL CHARGE INFOAN26
 
 INTTRA, INC. TERMS AND CONDITIONS
 --------------------------------------------------
@@ -647,10 +884,9 @@ vessel(s) with another vessel or vessels, at any time.
    2. Booking response/confirmation is subject to space and equipment availability.
    3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
    4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
-   5. For bookings involving cargo destined for or carried/transshipped via the USA:
-Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and
-178 of October 31, 2002.
-   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
+  5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Terms and Conditions which are accessible on the INTTRA website at www.inttra.com under "Terms and Conditions".
 
 If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
 http://www.inttra.com
@@ -662,4 +898,11 @@ Kind regards,
 INTTRA Support Center
 
 For further assistance, please go to:
-https://www.inttra.com/services/customer-service/
+http://www.inttra.com/CustomerService/ContactUs.asp
+
+
+CARRIER TERMS AND CONDITIONS
+--------------------------------------------------
+
+Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+
