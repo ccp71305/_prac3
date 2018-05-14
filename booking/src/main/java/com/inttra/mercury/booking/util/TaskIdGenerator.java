@@ -12,7 +12,7 @@ import java.util.TimerTask;
 import java.util.stream.Collectors;
 
 @Singleton
-public class TaskIdCheck {
+public class TaskIdGenerator {
     private UniqueIdDao uniqueIdDao;
 
     @Getter
@@ -28,7 +28,7 @@ public class TaskIdCheck {
     };
 
     @Inject
-    public TaskIdCheck(UniqueIdDao uniqueIdDao) {
+    public TaskIdGenerator(UniqueIdDao uniqueIdDao) {
         this.uniqueIdDao = uniqueIdDao;
         generateTaskId();
         startScheduler();
