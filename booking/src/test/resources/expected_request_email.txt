@@ -229,6 +229,7 @@ Container Number:  20A0 (Actual)
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
       Company Pass Thru Code:  PASSTHROUGHCODE_NgZSK
+      Company ID (INTTRA):  PARTYINTTRACOMPANYID_Ktcq5N
       Company Name:  PARTYNAME_4IrvOi8
 
       COMPANY ADDRESS
@@ -254,14 +255,15 @@ Container Number:  20A0 (Actual)
          Fax Number:  _xdGA4XP, _LwfA6
 
       EMPTY CONTAINER REQUESTED PICK-UP DATE
-         2018-01-04
+         2018-01-04 00:00
 
       EMPTY CONTAINER REQUESTED POSITIONING DATE
-         2018-01-04
+         2018-01-04 00:00
 
    --------------------------------------------------
    SHIP TO
       Company Pass Thru Code:  PASSTHROUGHCODE_AfWHYpWal
+      Company ID (INTTRA):  PARTYINTTRACOMPANYID_oKEjl
       Company Name:  PARTYNAME_YcXlO
 
       COMPANY ADDRESS
@@ -287,10 +289,10 @@ Container Number:  20A0 (Actual)
          Fax Number:  _BOFKgr5Mg, _tDpwmXw
 
       REQUESTED POSITION STOP-OFF DATE
-         2018-01-04
+         2018-01-04 00:00
 
       EMPTY CONTAINER REQUESTED POSITIONING DATE
-         2018-01-04
+         2018-01-04 00:00
 
 
 --------------------------------------------------
@@ -330,6 +332,7 @@ Container Number:  20B0 (Actual)
    --------------------------------------------------
    INTERMEDIATE EXPORT STOP OFF LOCATION
       Company Pass Thru Code:  PASSTHROUGHCODE_9up5u
+      Company ID (INTTRA):  PARTYINTTRACOMPANYID_gaYPPGke
       Company Name:  PARTYNAME_E84XkXW
 
       COMPANY ADDRESS
@@ -355,14 +358,15 @@ Container Number:  20B0 (Actual)
          Fax Number:  _p3eN1Xqx, _4TSOL
 
       FULL CONTAINER REQUESTED PICK-UP DATE
-         2018-01-04
+         2018-01-04 00:00
 
       EMPTY CONTAINER REQUESTED POSITIONING DATE
-         2018-01-04
+         2018-01-04 00:00
 
    --------------------------------------------------
    SHIP FROM
       Company Pass Thru Code:  PASSTHROUGHCODE_iaIEj4
+      Company ID (INTTRA):  PARTYINTTRACOMPANYID_z5dm36Ou
       Company Name:  PARTYNAME_3vl7fXvCO
 
       COMPANY ADDRESS
@@ -388,10 +392,10 @@ Container Number:  20B0 (Actual)
          Fax Number:  _tF2dCi9, _DrBZQrRm
 
       EMPTY CONTAINER REQUESTED POSITIONING DATE
-         2018-01-04
+         2018-01-04 00:00
 
       REQUESTED DOOR DELIVERY DATE
-         2018-01-04
+         2018-01-04 00:00
 
 
 --------------------------------------------------

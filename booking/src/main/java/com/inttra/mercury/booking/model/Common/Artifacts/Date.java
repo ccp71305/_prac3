@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.constraints.Size;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
@@ -28,15 +29,16 @@ public class Date {
     private String dateValue;
 
     private DateFormat dateFormat;
-    
+
     public Date(LocalDateTime localDateTime) {
-    	dateValue = DateFormat.CCYYMMDDHHMMSS.toString(localDateTime);
-    	dateFormat = DateFormat.CCYYMMDDHHMMSS;
+        dateValue = DateFormat.CCYYMMDDHHMMSS.toString(localDateTime);
+        dateFormat = DateFormat.CCYYMMDDHHMMSS;
     }
-    
+
     public LocalDateTime toLocalDateTime() {
-    	return dateFormat != null && dateValue != null ? dateFormat.toLocalDateTime(dateValue) : null;
+        return dateFormat != null && dateValue != null ? dateFormat.toLocalDateTime(dateValue) : null;
     }
+
 
     public String formatDate(String newDateFormat) {
         return this.toLocalDateTime().format(DateTimeFormatter.ofPattern(newDateFormat));
@@ -56,5 +58,20 @@ public class Date {
         }
         return null;
     }
-    
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public String getFormattedDateWithTime() {
+        // TODO : Validator should happens before this. Format exception handle can be removed after.
+        try {
+            LocalDateTime localDateTime = toLocalDateTime();
+            if (localDateTime != null) {
+                return localDateTime.format(DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm"));
+            }
+        } catch (DateTimeParseException e) {
+            log.error("Not able to parse date time", e);
+        }
+        return null;
+    }
+
 }
