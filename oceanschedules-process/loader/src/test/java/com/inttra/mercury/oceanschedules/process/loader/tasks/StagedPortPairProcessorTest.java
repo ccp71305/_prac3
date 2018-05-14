@@ -14,6 +14,7 @@ import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exceptio
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.model.SparkPortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.loader.module.JestClientModule;
 import com.inttra.mercury.oceanschedules.process.loader.module.OceanSchedulesLoaderModule;
 import mockit.Deencapsulation;
 import mockit.Expectations;
@@ -113,7 +114,8 @@ public class StagedPortPairProcessorTest {
             @Mocked AmazonS3 amazonS3,
             @Mocked AmazonS3ClientBuilder amazonS3ClientBuilder,
             @Mocked AmazonSQSClientBuilder amazonSQSClientBuilder,
-            @Mocked AmazonSNSClientBuilder amazonSNSClientBuilder
+            @Mocked AmazonSNSClientBuilder amazonSNSClientBuilder,
+            @Mocked JestClientModule jestClientModule
     ) throws Exception{
         final Injector injector = Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
         StagedPortPairProcessor processor = injector.getInstance(StagedPortPairProcessor.class);
