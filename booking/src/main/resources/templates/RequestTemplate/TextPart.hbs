@@ -447,6 +447,7 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{!-- Clean line break --}}
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+{{~#if equipmentOutOfGaugeDetails }}
 {{~#if equipmentOutOfGaugeDetails.length.value }}
       Excess Length:  {{ equipmentOutOfGaugeDetails.length.value }} {{ equipmentOutOfGaugeDetails.length.type }}
 {{~/if ~}}
@@ -456,6 +457,9 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{~#if equipmentOutOfGaugeDetails.height.value }}
       Excess Height:  {{ equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}
 {{~/if ~}}
+{{~ else }}
+      Not Provided
+{{~/if~}}
 
 {{!-- TODO: REEFER SETTINGS: --}}
 
@@ -481,7 +485,9 @@ Container Number:  {{#if identifierIsActual }}{{ identifierValue }}{{/if}} (Actu
 {{/if ~}}
 {{/if }}
    CONTAINER COMMENTS
-   {{#each comments }}{{ this }}{{/each }}
+{{#each comments }}   {{ this }}
+{{else }}   Not Provided
+{{/each ~}}
 {{#each haulage.points }}
    --------------------------------------------------
    {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP LOCATION{{/equals}}
