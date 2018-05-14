@@ -437,8 +437,9 @@ Container Number:  {{#if identifierValue ~}}
 {{~#if netVolume.volumeValue }}
    Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}
 {{~/if ~}}
-{{~#if supplierType }}
-   Equipment Supplier:  {{ supplierType }} Supplied
+{{~#if supplierType }}{{!-- TODO: should use enum description --}}
+   Equipment Supplier:  {{#equals 'ShipperSupplied' supplierType }}Shipper Supplied{{/equals ~}}
+   {{~#equals 'CarrierSupplied' supplierType }}Carrier Supplied{{/equals }}
 {{~/if ~}}
 {{~#if fullIndicator }}
    Empty/Full:  {{#if fullIndicator }}Full{{/if }}
