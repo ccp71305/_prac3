@@ -12,7 +12,6 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 
 import com.inttra.mercury.booking.service.BookingValidationException;
-import com.inttra.mercury.booking.util.TaskIdTimer;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import org.eclipse.jetty.http.HttpStatus;
 import org.glassfish.jersey.server.ResourceConfig;
