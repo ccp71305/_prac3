@@ -204,7 +204,7 @@ public class UserResource {
 
     @POST
     @Timed
-    @Path("/resetpassword")
+    @Path("/password/reset")
     public void resetPassword(User user){
         String loginName = user.getLoginName();
 
@@ -251,7 +251,7 @@ public class UserResource {
 
     @POST
     @Timed
-    @Path("/changepassword")
+    @Path("/password/change")
     public void changepassword(ChangePasswordRequest changePasswordRequest){
         User user = null;
 
@@ -331,7 +331,7 @@ public class UserResource {
 
     @POST
     @Timed
-    @Path("/validate-password")
+    @Path("/password/validate")
     public List<PasswordValidation> validatePassword(AuthRequest authRequest) {
         if (authRequest == null) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
