@@ -56,6 +56,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         this.subscriptionService = subscriptionService;
         this.transformerService = transformerService;
         this.networkParticipantService = networkParticipantService;
+        this.formatService = formatService;
+        this.integrationProfileService = integrationProfileService;
         this.outboundEmailSender = outboundEmailSender;
     }
 

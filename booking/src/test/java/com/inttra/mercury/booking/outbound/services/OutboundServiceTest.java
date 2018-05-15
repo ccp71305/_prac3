@@ -40,7 +40,9 @@ import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -233,7 +235,6 @@ public class OutboundServiceTest {
 
     @Test
     public void testProcessValidationErrorOutbound() throws Exception {
-        OutboundEmailSender outboundEmailSender = mock(OutboundEmailSender.class);
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender);
@@ -248,10 +249,14 @@ public class OutboundServiceTest {
         IntegrationProfile profile = IntegrationProfile.builder().name("CU2000").build();
         Format format = Format.builder().description("IFTMBC").build();
 
-        when(integrationProfileService.getIntegrationProfileById(any())).thenReturn(profile);
-        when(formatService.findFormat(any())).thenReturn(format);
+        when(integrationProfileService.getIntegrationProfileById("1")).thenReturn(profile);
+        when(formatService.findFormat("1")).thenReturn(format);
 
-        MetaData metadata = mock(MetaData.class);
+        Map<String, String> projections = new HashMap();
+        projections.put(MetaData.Projection.INTEGRATION_PROFILE_ID, "1");
+        projections.put(MetaData.Projection.FORMAT_ID, "1");
+
+        MetaData metadata = MetaData.builder().projections(projections).build();
         outboundService.processValidationErrors(bookingRequestContract, enrichedAttributes, errors, metadata);
 
         subscriptionList.forEach(
