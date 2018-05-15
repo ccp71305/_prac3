@@ -20,11 +20,11 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateTy
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.networkservices.format.FormatServiceImpl;
+import com.inttra.mercury.booking.networkservices.format.FormatService;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileServiceImpl;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
@@ -72,8 +72,8 @@ public class OutboundServiceTest {
     TransformerService transformerService;
     EnrichmentService enrichmentService;
     SubscriptionServiceImpl subscriptionProvider;
-    IntegrationProfileServiceImpl integrationProfileService;
-    FormatServiceImpl formatService;
+    IntegrationProfileService integrationProfileService;
+    FormatService formatService;
     OutboundEmailSender outboundEmailSender;
     SQSClient sqsClient;
     S3WorkspaceService s3Service;
@@ -92,8 +92,8 @@ public class OutboundServiceTest {
         setUpNetworkParticipantService();
         setUpSubscriptionService();
         setUpTransformerRouterService();
-        integrationProfileService = mock(IntegrationProfileServiceImpl.class);
-        formatService = mock(FormatServiceImpl.class);
+        integrationProfileService = mock(IntegrationProfileService.class);
+        formatService = mock(FormatService.class);
         outboundEmailSender = mock(OutboundEmailSender.class);
     }
 
