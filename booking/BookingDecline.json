@@ -1,0 +1,12 @@
+{
+  "bookingState" : null,
+  "senderID" : null,
+  "payloadID" : null,
+  "messageDate" : null,
+  "creationDate" : null,
+  "inttraReference" : null,
+  "parties" : [ ],
+  "carrierReferenceNumber" : null,
+  "transactionContact" : null,
+  "generalComments" : [ ]
+}
