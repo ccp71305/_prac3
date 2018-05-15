@@ -25,7 +25,7 @@ public class EquipmentValidations {
                     errors.add(ValidationError.builder(messages, ERROR_215170)
                             .identifierValue(equipment.getIdentifierValue())
                             .actualLength(confirmPendingMessage.calcEquipment().indexOf(equipment) + 1)
-                            .equipmentSizeCodeType(equipment.getEquipmentSizeCode() != null ? equipment.getEquipmentSizeCode().getSizeCodeType().name() : "")
+                            .equipmentSizeCodeType(equipment.getEquipmentSizeCode() != null ? equipment.getEquipmentSizeCode().getSizeCodeValue() : "")
                             .build());
                 } else {
                     containerNumbers.add(equipment.getIdentifierValue());
