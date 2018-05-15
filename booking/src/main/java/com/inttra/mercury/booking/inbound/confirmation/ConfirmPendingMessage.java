@@ -320,6 +320,14 @@ public class ConfirmPendingMessage implements Contract {
     }
 
     @JsonIgnore
+    public void addTransactionParty(TransactionParty transactionParty) {
+        if (this.parties == null) {
+            this.parties = new ArrayList<>();
+        }
+        this.parties.add(transactionParty);
+    }
+
+    @JsonIgnore
     private TransactionParty getTransactionParty(TransactionParty requestParty){
     	TransactionParty resultParty = TransactionParty.builder()
     	.partyRole(requestParty.getPartyRole())
@@ -335,7 +343,9 @@ public class ConfirmPendingMessage implements Contract {
 
         return resultParty;
     }
-    
+
+
+
     @Override
     public List<TransactionReference> calcTransactionReferences() {
     	return Optional.ofNullable(references)
