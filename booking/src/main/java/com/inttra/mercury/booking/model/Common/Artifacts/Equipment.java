@@ -27,7 +27,7 @@ public class Equipment {
 
     private Integer count;
 
-    private Boolean identifierIsActual;
+    private boolean identifierIsActual;
 
     @Size(max = 35, message = ERROR_999990)
     private String identifierValue;
