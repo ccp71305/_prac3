@@ -20,16 +20,16 @@ public class EquipmentValidations {
         List<String> containerNumbers = new ArrayList<>();
 
         confirmPendingMessage.calcEquipment().forEach(equipment -> {
-            if (StringUtils.isNotBlank(equipment.getIdentifierValue())
-                    && containerNumbers.contains(equipment.getIdentifierValue())) {
-                errors.add(ValidationError.builder(messages, ERROR_215170)
-                        .identifierValue(equipment.getIdentifierValue())
-                        .actualLength(confirmPendingMessage.calcEquipment().indexOf(equipment)+1)
-                        .equipmentSizeCodeType(equipment.getEquipmentSizeCode()!=null? equipment.getEquipmentSizeCode().getSizeCodeType().name() : "")
-                        .build());
-            }
-            else{
-                containerNumbers.add(equipment.getIdentifierValue());
+            if (StringUtils.isNotBlank(equipment.getIdentifierValue())) {
+                if (containerNumbers.contains(equipment.getIdentifierValue())) {
+                    errors.add(ValidationError.builder(messages, ERROR_215170)
+                            .identifierValue(equipment.getIdentifierValue())
+                            .actualLength(confirmPendingMessage.calcEquipment().indexOf(equipment) + 1)
+                            .equipmentSizeCodeType(equipment.getEquipmentSizeCode() != null ? equipment.getEquipmentSizeCode().getSizeCodeType().name() : "")
+                            .build());
+                } else {
+                    containerNumbers.add(equipment.getIdentifierValue());
+                }
             }
         });
 
