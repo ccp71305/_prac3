@@ -18,7 +18,6 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.ContractEnum;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
@@ -30,6 +29,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.util.IdGenerator;
+import com.inttra.mercury.booking.util.TaskIdGenerator;
 import com.inttra.mercury.booking.validation.BookerValidations;
 import com.inttra.mercury.booking.validation.CarrierValidations;
 import com.inttra.mercury.booking.validation.OptionalValidations;
@@ -42,12 +42,9 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.invocation.InvocationOnMock;
-import org.mockito.junit.MockitoJUnitRunner;
 import org.mockito.stubbing.Answer;
 import org.testng.Assert;
-import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
 
 import java.time.OffsetDateTime;
@@ -66,6 +63,9 @@ import static org.mockito.Mockito.doNothing;
 public class BookingServiceTest {
 
     public static final String INTTRA_ALIAS_OWNER = "1000";
+
+    @Mock
+    private TaskIdGenerator taskIdGenerator;
 
     @Mock
     private BookingDetailDao bookingDetailDao;
@@ -132,6 +132,7 @@ public class BookingServiceTest {
 
     private OutboundService outboundService;
 
+    @Mock
     private IdGenerator idGenerator;
 
     @BeforeMethod
@@ -146,7 +147,6 @@ public class BookingServiceTest {
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
 
         outboundService = Mockito.mock(OutboundService.class);
-        idGenerator = new IdGenerator(null);
         bookingService = new BookingService(
                 bookingDetailDao,
                 bookingLocator,
@@ -522,6 +522,7 @@ public class BookingServiceTest {
 
     @Test
     public void testIdGenerator() throws Exception {
+        IdGenerator idGenerator = new IdGenerator(taskIdGenerator);
         int loopTimes = 1000;
         Set<String> set = new HashSet<>();
         for(int i = 0; i < loopTimes; i++) {
