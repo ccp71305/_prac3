@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.service;
 
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import org.mockito.Mockito;
 import org.testng.Assert;
@@ -62,51 +63,6 @@ public class BookingLocatorTest {
 
         locator.getBooking(null, null, input);
         
-    }
-
-    @Test
-    public void testGetBookingWithCarrierIdAndCarrierReferenceNumber() throws Exception {
-
-        String bookerId = TestSupport.genRandomString("SHIPPER_");
-
-        String carrierId = TestSupport.genRandomString("CARRIER_");
-
-        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-
-        String bookingId = TestSupport.genRandomString("BOOKING_");
-        
-        BookingDetail detail0 = Mockito.mock(BookingDetail.class);
-        Mockito.when(detail0.getBookingId()).thenReturn(bookingId);
-
-        ConfirmPendingMessage confirmPendingMessage = Mockito.mock(ConfirmPendingMessage.class);
-        Mockito.when(confirmPendingMessage.getCarrierId()).thenReturn(carrierId);
-        Mockito.when(confirmPendingMessage.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
-        Mockito.when(confirmPendingMessage.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
-        
-        BookingDetail detail1 = Mockito.mock(BookingDetail.class);
-        Mockito.when(detail1.getBookingId()).thenReturn(bookingId);
-        
-        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
-        Mockito.when(
-            bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(
-                Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber)))
-            .thenReturn(CollectionSupport.list(detail0, detail1));
-
-        BookingLocator locator = new BookingLocator(bookingDetailDao);
-
-        Booking booking = locator.getBooking(carrierId, bookerId, confirmPendingMessage);
-
-        Assert.assertNotNull(booking);
-
-        Mockito.verify(confirmPendingMessage).getInttraReference();
-        Mockito.verify(confirmPendingMessage).getBookingStateValue();
-        Mockito.verify(confirmPendingMessage).getCarrierReferenceNumber();
-        Mockito.verify(bookingDetailDao)
-            .findByCarrierIdAndCarrierReferenceNumber(
-                Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
-        Mockito.verify(detail0).getBookingId();
-        Mockito.verify(detail1).getBookingId();
-        Mockito.verifyNoMoreInteractions(bookingDetailDao, detail0, detail1, confirmPendingMessage);
     }
 
     @Test
@@ -335,11 +291,7 @@ public class BookingLocatorTest {
 
     }
 
-    @Test(
-        expectedExceptions = IllegalStateException.class,
-        expectedExceptionsMessageRegExp =
-            "Carrier ID .* and Carrier Booking Number .* combination is invalid. It resolves to more than one active booking."
-    )
+    @Test(expectedExceptions = ResolutionException.class)
     public void testFindByCarrierIdAndCarrierReferenceNumberMultiple() throws Exception {
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
