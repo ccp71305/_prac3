@@ -47,8 +47,8 @@ public class TaskIdGenerator {
             Random random = new Random();
             randomId = random.nextInt(255) + 1L;
         }
-        Long currentDateTime = System.currentTimeMillis()/1000L;
-        uniqueIdDao.save(new UniqueId(randomId, currentDateTime, calcExpiresOn(currentDateTime)));
+        OffsetDateTime now  = OffsetDateTime.now();
+        uniqueIdDao.save(new UniqueId(randomId, now, calcExpiresOn(now)));
         //System.out.println(randomId);
     }
 
@@ -60,8 +60,7 @@ public class TaskIdGenerator {
     /**
      * Compute a 400 day expiry date from the given instant.
      */
-    private static final Long calcExpiresOn(Long currentDateTime) {
-        Long expiresOn = currentDateTime + TimeUnit.DAYS.toSeconds(1);
-        return expiresOn;
+    private static final Date calcExpiresOn(OffsetDateTime offsetDateTime) {
+        return Date.from(offsetDateTime.plusHours(25).toInstant());
     }
 }

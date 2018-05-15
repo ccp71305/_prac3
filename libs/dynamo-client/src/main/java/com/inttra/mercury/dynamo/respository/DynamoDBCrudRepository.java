@@ -91,6 +91,12 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         return entity;
     }
 
+    @Override
+    public <S extends T> S save(S entity, String boo) {
+        dynamoDBMapper.save(entity);
+        return entity;
+    }
+
     /**
      * Note:
      * - Save up to 400KB items at one time.
