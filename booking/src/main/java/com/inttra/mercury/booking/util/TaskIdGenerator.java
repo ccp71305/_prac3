@@ -5,6 +5,8 @@ import com.google.inject.Singleton;
 import lombok.Getter;
 import org.joda.time.DateTime;
 
+import java.time.OffsetDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Random;
 import java.util.Timer;
@@ -43,13 +45,21 @@ public class TaskIdGenerator {
             Random random = new Random();
             randomId = random.nextInt(255) + 1L;
         }
-    // dateTime value would be used to calculate TTL (in seconds)
-        uniqueIdDao.save(new UniqueId(randomId, System.currentTimeMillis()/1000L));
+        Long currentDateTime = System.currentTimeMillis()/1000L;
+        uniqueIdDao.save(new UniqueId(randomId, currentDateTime, calcExpiresOn(currentDateTime)));
         //System.out.println(randomId);
     }
 
     private void startScheduler() {
         // 1 day delay for first time and 1 day repetition after that
         timer.scheduleAtFixedRate(timerTask, 1000*60*60*24, 1000*60*60*24);
+    }
+
+    /**
+     * Compute a 400 day expiry date from the given instant.
+     */
+    private static final Date calcExpiresOn(OffsetDateTime odt) {
+        OffsetDateTime expiresOn = odt.plusDays(400);
+        return Date.from(expiresOn.toInstant());
     }
 }
