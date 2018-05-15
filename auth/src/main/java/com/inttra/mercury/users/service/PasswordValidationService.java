@@ -1,4 +1,4 @@
-package com.inttra.mercury.auth.service;
+package com.inttra.mercury.users.service;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.PasswordValidation;
