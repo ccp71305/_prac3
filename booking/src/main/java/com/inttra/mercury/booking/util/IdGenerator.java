@@ -35,7 +35,6 @@ public class IdGenerator {
 
     public String getUniqueId() {
         long currentTimestamp = Instant.now().toEpochMilli();
-
         long c = counter.updateAndGet(x -> {
             if (x > COUNTER_UPPERBOUND) {
                 return 0L;
@@ -43,9 +42,7 @@ public class IdGenerator {
                 return x + 1;
             }
         });
-        long bits = taskIdGenerator.getRandomId() << 44
-            |(currentTimestamp - EPOCH_SEED) << 10
-            |c;
+        long bits = taskIdGenerator.getRandomId() << 44 |(currentTimestamp - EPOCH_SEED) << 10 |c;
         return String.valueOf(bits);
     }
 }

@@ -6,6 +6,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -16,16 +17,20 @@ import org.joda.time.DateTime;
 @Data
 @NoArgsConstructor
 @EqualsAndHashCode()
-public class UniqueId implements DynamoHashKey<Long> {
+public class UniqueId implements Expires, DynamoHashKey<Long> {
 
     private Long dateTime;
+
+    @DynamoDBAttribute
+    private Long expiresOn;
 
     @DynamoDBIgnore
     private Long id;
 
-    public UniqueId(Long id, Long dateTime) {
+    public UniqueId(Long id, Long dateTime, Long expiresOn) {
         this.dateTime = dateTime;
         this.id = id;
+        this.expiresOn = expiresOn;
     }
 
     @Override

@@ -6,11 +6,13 @@ import lombok.Getter;
 import org.joda.time.DateTime;
 
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -58,8 +60,8 @@ public class TaskIdGenerator {
     /**
      * Compute a 400 day expiry date from the given instant.
      */
-    private static final Date calcExpiresOn(OffsetDateTime odt) {
-        OffsetDateTime expiresOn = odt.plusDays(400);
-        return Date.from(expiresOn.toInstant());
+    private static final Long calcExpiresOn(Long currentDateTime) {
+        Long expiresOn = currentDateTime + TimeUnit.DAYS.toSeconds(1);
+        return expiresOn;
     }
 }
