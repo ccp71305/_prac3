@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.service;
 
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import org.mockito.Mockito;
 import org.testng.Assert;
@@ -290,11 +291,7 @@ public class BookingLocatorTest {
 
     }
 
-    @Test(
-        expectedExceptions = IllegalStateException.class,
-        expectedExceptionsMessageRegExp =
-            "INTTRA Reference is required in * transactions"
-    )
+    @Test(expectedExceptions = ResolutionException.class)
     public void testFindByCarrierIdAndCarrierReferenceNumberMultiple() throws Exception {
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
