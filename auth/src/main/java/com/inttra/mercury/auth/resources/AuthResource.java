@@ -316,6 +316,9 @@ public class AuthResource {
     @Timed
     @Path("/validatepassword")
     public List<PasswordValidation> validatePassword(AuthRequest authRequest) {
+        if (authRequest == null) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
         return passwordValidator.validatePassword(authRequest.getPassword());
     }
 

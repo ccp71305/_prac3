@@ -1,5 +1,6 @@
 package com.inttra.mercury.auth.service;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.PasswordValidation;
 
 import java.util.ArrayList;
@@ -45,7 +46,7 @@ public class PasswordValidationService {
                 .validationMessage(VALIDATION_MESSAGE_LENGTH)
                 .build();
 
-        if (password != null && password.length() >= 8 && password.length() <= 25) {
+        if (!Strings.isNullOrEmpty(password) && password.length() >= 8 && password.length() <= 25) {
             passwordValidationLength.setValidationStatus(true);
         } else {
             passwordValidationLength.setValidationStatus(false);
@@ -60,7 +61,7 @@ public class PasswordValidationService {
                 .validationMessage(VALIDATION_MESSAGE_CHARSET)
                 .build();
 
-        if (password != null && patternCharset.matcher(password).matches()) {
+        if (!Strings.isNullOrEmpty(password) && patternCharset.matcher(password).matches()) {
             passwordValidationCharset.setValidationStatus(true);
         } else {
             passwordValidationCharset.setValidationStatus(false);
@@ -75,7 +76,7 @@ public class PasswordValidationService {
                 .validationMessage(VALIDATION_MESSAGE_CHAR_UNSUPPORTED)
                 .build();
 
-        if (password != null && !(patternExcludedChars.matcher(password).matches())) {
+        if (!Strings.isNullOrEmpty(password) && !(patternExcludedChars.matcher(password).matches())) {
             passwordValidationUnsupported.setValidationStatus(true);
         } else {
             passwordValidationUnsupported.setValidationStatus(false);
