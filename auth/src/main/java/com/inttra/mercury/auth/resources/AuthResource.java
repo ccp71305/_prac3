@@ -7,12 +7,9 @@ import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.AuthRequest;
-import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.persistence.RolesDao;
+import com.inttra.mercury.auth.service.PasswordValidationService;
 import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
@@ -77,13 +74,14 @@ public class AuthResource {
     private final PTUIUserService ptuiUserService;
     private final RolesDao rolesDao;
     private final EmailValidator emailValidator;
+    private final PasswordValidationService passwordValidator;
 
     @Inject
     public AuthResource(ApplicationConfiguration applicationConfiguration,
                         ClientService clientService, TokenService tokenService,
                         PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator,
                         EntitlementsService entitlementsService, UserService userService, RolesDao rolesDao,
-                        PTUIUserService ptuiUserService, EmailValidator emailValidator) {
+                        PTUIUserService ptuiUserService, EmailValidator emailValidator, PasswordValidationService passwordValidator) {
         this.clientService = clientService;
         this.tokenService = tokenService;
         this.ptuiAuthenticator = ptuiAuthenticator;
@@ -94,6 +92,7 @@ public class AuthResource {
         this.rolesDao = rolesDao;
         this.ptuiUserService = ptuiUserService;
         this.emailValidator = emailValidator;
+        this.passwordValidator = passwordValidator;
     }
 
     @GET
@@ -311,6 +310,13 @@ public class AuthResource {
             log.error("User Info Parse Exception", ioe);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    @POST
+    @Timed
+    @Path("/validatepassword")
+    public List<PasswordValidation> validatePassword(AuthRequest authRequest) {
+        return passwordValidator.validatePassword(authRequest.getPassword());
     }
 
     private User getPartnerSpecificResponse(User user, PartnerDetail partnerDetail) {

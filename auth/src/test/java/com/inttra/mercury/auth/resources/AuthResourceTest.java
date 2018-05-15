@@ -3,6 +3,7 @@ package com.inttra.mercury.auth.resources;
 import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
+import com.inttra.mercury.auth.service.PasswordValidationService;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.ClientDao;
@@ -28,16 +29,15 @@ import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
+import org.assertj.core.api.AssertFactory;
 import org.assertj.core.util.Strings;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
-import org.junit.Test;
+import org.junit.*;
 import org.junit.experimental.categories.Category;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.ClientBuilder;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.mock;
@@ -81,6 +81,8 @@ public class AuthResourceTest {
 
     private static EmailValidator emailValidator;
 
+    private static PasswordValidationService passwordValidator;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class),
@@ -106,6 +108,7 @@ public class AuthResourceTest {
 
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         emailValidator = databaseRule.getInstance(EmailValidator.class);
+        passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
 
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
@@ -122,7 +125,7 @@ public class AuthResourceTest {
         jerseyClient = ClientBuilder.newClient();
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
 
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService, rolesDao, ptuiUserService, emailValidator);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService, rolesDao, ptuiUserService, emailValidator, passwordValidator);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
@@ -223,6 +226,26 @@ public class AuthResourceTest {
         assertEquals(new Integer(834286), inttraPrincipalSudo.getCompanyId());
         assertEquals(new Integer(190), inttraPrincipalSudo.getNetworkParticipantId());
         assertEquals(4, inttraPrincipalSudo.getRoles().size());
+    }
+
+    @Test
+    public void testPasswordValidity() {
+        Assert.assertFalse(checkPasswordValidationSuccess(authenticationResource.validatePassword(AuthRequest.builder().build())));
+        Assert.assertFalse(checkPasswordValidationSuccess(authenticationResource.validatePassword(AuthRequest.builder().password("a1A").build())));
+        Assert.assertFalse(checkPasswordValidationSuccess(authenticationResource.validatePassword(AuthRequest.builder().password("abcdABCD1234abcdABCD1234qw").build())));
+        Assert.assertFalse(checkPasswordValidationSuccess(authenticationResource.validatePassword(AuthRequest.builder().password("abcdABCD").build())));
+        Assert.assertFalse(checkPasswordValidationSuccess(authenticationResource.validatePassword(AuthRequest.builder().password("abcd1234").build())));
+        Assert.assertTrue(checkPasswordValidationSuccess(authenticationResource.validatePassword(AuthRequest.builder().password("abcdABCD1234").build())));
+    }
+
+    private boolean checkPasswordValidationSuccess(List<PasswordValidation> passwordValidations){
+        AtomicBoolean validationSuccess = new AtomicBoolean(true);
+        passwordValidations.forEach(passwordValidation -> {
+            if (!passwordValidation.isValidationStatus()) {
+                validationSuccess.set(false);
+            }
+        });
+        return(validationSuccess.get());
     }
 
     @AfterClass
