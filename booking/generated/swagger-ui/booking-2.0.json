@@ -963,6 +963,9 @@
           "type" : "string",
           "format" : "date-time"
         },
+        "carrierId" : {
+          "type" : "string"
+        },
         "bookerName" : {
           "type" : "string"
         },
@@ -986,9 +989,6 @@
         },
         "contractPartyName" : {
           "type" : "string"
-        },
-        "carrierId" : {
-          "type" : "string"
         }
       }
     },
@@ -1010,6 +1010,10 @@
         },
         "payload" : {
           "$ref" : "#/definitions/Contract"
+        },
+        "payloadType" : {
+          "type" : "string",
+          "enum" : [ "RequestAmend", "Cancel", "ConfirmPending", "Decline" ]
         },
         "expiresOn" : {
           "type" : "string",
@@ -1265,7 +1269,9 @@
       "type" : "object",
       "properties" : {
         "bookingState" : {
-          "type" : "string"
+          "type" : "string",
+          "readOnly" : true,
+          "enum" : [ "REQUEST", "PENDING", "CONFIRM", "AMEND", "DECLINE", "CANCEL", "REPLACE" ]
         },
         "senderID" : {
           "type" : "string"
@@ -1563,10 +1569,10 @@
     "Contract" : {
       "type" : "object",
       "properties" : {
-        "messageDate" : {
+        "creationDate" : {
           "$ref" : "#/definitions/Date"
         },
-        "creationDate" : {
+        "messageDate" : {
           "$ref" : "#/definitions/Date"
         }
       }
@@ -1637,6 +1643,7 @@
       "properties" : {
         "bookingState" : {
           "type" : "string",
+          "readOnly" : true,
           "enum" : [ "REQUEST", "PENDING", "CONFIRM", "AMEND", "DECLINE", "CANCEL", "REPLACE" ]
         },
         "senderID" : {
@@ -2612,7 +2619,7 @@
         "goodsDescription" : {
           "type" : "string",
           "minLength" : 0,
-          "maxLength" : 35
+          "maxLength" : 1024
         },
         "goodsClassificationType" : {
           "type" : "string",

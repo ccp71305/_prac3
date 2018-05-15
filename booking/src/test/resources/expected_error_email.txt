@@ -21,7 +21,7 @@ TRANSACTION SUMMARY:
     Carrier Booking Number: 31212323
     INTTRA Reference Number:  dd435012486e4b33afe5add81d8824ac
     EDI Details:
-        EDI Message Creation Date:  2012-09-21 08:59:00
+        EDI Message Creation Date:  2012-09-21 08:59
         Sender EDI ID:  EDIEDIEDIEDI
         Sender Company Name:  CU2000
         Interchange Control Number:  ICN_2394234

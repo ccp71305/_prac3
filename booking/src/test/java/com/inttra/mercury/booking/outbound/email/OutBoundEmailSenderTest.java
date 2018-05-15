@@ -49,7 +49,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @Slf4j
-@RunWith(MockitoJUnitRunner.Silent.class)
 public class OutBoundEmailSenderTest {
 
     private AmazonSimpleEmailService amazonSimpleEmailService;
