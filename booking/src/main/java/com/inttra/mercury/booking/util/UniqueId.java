@@ -18,12 +18,12 @@ import org.joda.time.DateTime;
 @EqualsAndHashCode()
 public class UniqueId implements DynamoHashKey<Long> {
 
-    private String dateTime;
+    private Long dateTime;
 
     @DynamoDBIgnore
     private Long id;
 
-    public UniqueId(Long id, String dateTime) {
+    public UniqueId(Long id, Long dateTime) {
         this.dateTime = dateTime;
         this.id = id;
     }

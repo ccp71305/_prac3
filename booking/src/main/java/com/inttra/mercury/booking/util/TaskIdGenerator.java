@@ -43,8 +43,8 @@ public class TaskIdGenerator {
             Random random = new Random();
             randomId = random.nextInt(255) + 1L;
         }
-
-        uniqueIdDao.save(new UniqueId(randomId, DateTime.now().toString()));
+        // dateTime value would be used to calculate TTL (in seconds)
+        uniqueIdDao.save(new UniqueId(randomId, System.currentTimeMillis()/1000L));
         System.out.println(randomId);
     }
 
