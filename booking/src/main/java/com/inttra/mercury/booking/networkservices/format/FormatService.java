@@ -11,20 +11,19 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Singleton
-public class FormatServiceImpl {
-    String PATH_KEY = "format-service";
+public class FormatService {
+    private final String PATH_KEY = "format-service";
 
     private final NetworkServiceClient client;
     private final String path;
 
     @Inject
-    public FormatServiceImpl(@Named(PATH_KEY) final ServiceDefinition serviceDefinition,
+    public FormatService(@Named(PATH_KEY) final ServiceDefinition serviceDefinition,
                              final NetworkServiceClient client) {
         this.client = client;
         this.path = serviceDefinition.getUri();
     }
 
-    @Override
     @ExternalCall
     public Format findFormat(String id) {
         return client.get(path + "/" + id, null, Format.class);
