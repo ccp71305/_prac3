@@ -24,6 +24,7 @@ import com.inttra.mercury.booking.model.ConditionOperator;
 import com.inttra.mercury.booking.model.ConditionTarget;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -146,7 +147,7 @@ public class ValidationContext {
 				Set<String> countryIds =
 						addInfo
 						.stream()
-						.filter(x -> x.getCountry() != null)
+						.filter(x -> x.getCountry() != null && LocationType.PlaceOfReceipt == x.getLocationType())
 						.map(x -> String.valueOf(x.getCountry().getId()))
 						.collect(Collectors.toSet());
 				return test(condition.getOperator(), countryIds, condition.getValues());
@@ -158,7 +159,7 @@ public class ValidationContext {
 				Set<String> locationIds =
 						addInfo
 						.stream()
-						.filter(x -> x.getGeography() != null)
+						.filter(x -> x.getGeography() != null && LocationType.PlaceOfReceipt == x.getLocationType())
 						.map(x -> String.valueOf(x.getGeography().getLocationId()))
 						.collect(Collectors.toSet());
 				return test(condition.getOperator(), locationIds, condition.getValues());
