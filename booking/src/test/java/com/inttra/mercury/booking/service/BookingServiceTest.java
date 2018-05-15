@@ -132,9 +132,6 @@ public class BookingServiceTest {
 
     private OutboundService outboundService;
 
-    @Mock
-    private IdGenerator idGenerator;
-
     @BeforeMethod
     public void setup() {
         MockitoAnnotations.initMocks(this);
