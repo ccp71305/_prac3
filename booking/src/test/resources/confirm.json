@@ -461,7 +461,7 @@
   "equipments": [{
     "count": 1,
     "identifierIsActual": true,
-    "identifierValue": "20A0",
+    "identifierValue": "HLCU1234567",
     "equipmentSizeCode": {
       "sizeCodeType": "ISO",
       "sizeCodeValue": "20A0",
@@ -617,7 +617,7 @@
   }, {
     "count": 1,
     "identifierIsActual": true,
-    "identifierValue": "20A0",
+    "identifierValue": "HLCU1234568",
     "equipmentSizeCode": {
       "sizeCodeType": "ISO",
       "sizeCodeValue": "20A0",
