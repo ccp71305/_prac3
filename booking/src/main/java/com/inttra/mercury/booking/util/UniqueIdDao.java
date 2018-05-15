@@ -13,7 +13,7 @@ import java.util.List;
 
 @Slf4j
 @Singleton
-public class UniqueIdDao extends DynamoDBCrudRepository<UniqueId, DynamoHashKey<String>> {
+public class UniqueIdDao extends DynamoDBCrudRepository<UniqueId, DynamoHashKey<Long>> {
 
     @Inject
     public UniqueIdDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
