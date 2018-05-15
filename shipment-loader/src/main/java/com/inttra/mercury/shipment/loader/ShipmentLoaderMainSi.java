@@ -498,6 +498,6 @@ public class ShipmentLoaderMainSi implements Serializable {
         javaSiPairRDD.saveAsHadoopDataset(jobConf);
 
         JavaRDD emptyRDD = jsc.emptyRDD();
-        emptyRDD.repartition(1).saveAsTextFile(shipmentLoaderConfig.getLogConfig().getS3BucketPathLog() + "/" + "Process_Completed_" + LocalDate.now());
+        emptyRDD.repartition(1).saveAsTextFile(shipmentLoaderConfig.getLogConfig().getS3BucketPathLog() + "/" + "Process_Completed_" + date + "_" + LocalDate.now());
     }
 }
