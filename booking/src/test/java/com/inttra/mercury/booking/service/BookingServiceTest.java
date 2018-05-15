@@ -132,6 +132,9 @@ public class BookingServiceTest {
 
     private OutboundService outboundService;
 
+    @Mock
+    private IdGenerator idGenerator;
+
     @BeforeMethod
     public void setup() {
         MockitoAnnotations.initMocks(this);
@@ -142,6 +145,7 @@ public class BookingServiceTest {
                 confirmPendingReferenceValidations, confirmPendingLegValidations, declineCommentValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
+        idGenerator = new IdGenerator(taskIdGenerator);
 
         outboundService = Mockito.mock(OutboundService.class);
         bookingService = new BookingService(
@@ -518,8 +522,7 @@ public class BookingServiceTest {
     }
 
     @Test
-    public void testIdGenerator() throws Exception {
-        IdGenerator idGenerator = new IdGenerator(taskIdGenerator);
+    public void testIdGenerator() {
         int loopTimes = 1000;
         Set<String> set = new HashSet<>();
         for(int i = 0; i < loopTimes; i++) {
