@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
+import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.MultivaluedHashMap;
@@ -42,10 +43,10 @@ public class IntegrationProfileServiceImpl implements IntegrationProfileService 
     private final String path;
 
     @Inject
-    public IntegrationProfileServiceImpl(@Named(PATH_KEY) final String path,
+    public IntegrationProfileServiceImpl(@Named(PATH_KEY) final ServiceDefinition serviceDefinition,
                                          final NetworkServiceClient client) {
         this.client = client;
-        this.path = path;
+        this.path = serviceDefinition.getUri();
     }
 
     @Override

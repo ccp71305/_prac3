@@ -6,19 +6,22 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
+import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Singleton
-public class FormatServiceImpl implements FormatService {
+public class FormatServiceImpl {
+    String PATH_KEY = "format-service";
+
     private final NetworkServiceClient client;
     private final String path;
 
     @Inject
-    public FormatServiceImpl(@Named(PATH_KEY) final String path,
+    public FormatServiceImpl(@Named(PATH_KEY) final ServiceDefinition serviceDefinition,
                              final NetworkServiceClient client) {
         this.client = client;
-        this.path = path;
+        this.path = serviceDefinition.getUri();
     }
 
     @Override

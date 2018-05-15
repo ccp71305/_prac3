@@ -5,7 +5,7 @@ import com.inttra.mercury.booking.networkservices.NetworkServicesException;
 import java.util.Optional;
 
 public interface IntegrationProfileService {
-    String PATH_KEY = "integrationProfileServicePath";
+    String PATH_KEY = "integration-profile";
 
     Optional<IntegrationProfile> getIntegrationProfile(IntegrationProfileRequestParams params) throws NetworkServicesException;
 
