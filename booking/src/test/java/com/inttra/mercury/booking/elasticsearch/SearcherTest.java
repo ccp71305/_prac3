@@ -141,7 +141,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 			SimpleParty party = SimpleParty.builder()
 					.partyRole(role) 
 					.partyId(String.format("%06d", TestSupport.genRandomInt(700000, 799999))) 
-					.partyName(TestSupport.genRandomString(String.format("PARTY_%s_", role), 5, TestSupport.ALPHABET_WITH_LATIN_1_ACCENTED))
+					.partyName(TestSupport.genRandomString(String.format("PARTY-%s-", role), 5, TestSupport.ALPHABET_WITH_LATIN_1_ACCENTED))
 					.build();
 			parties.add(party);
 		}
@@ -166,7 +166,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 	
 	private BookingAndValidationContext genRandomBookingAndValidationContext(String bookingId, String inttraReferenceNumber) {
 		
-		String carrierName = TestSupport.genRandomString("CARRIER_", 5, TestSupport.ALPHABET_WITH_LATIN_1_ACCENTED);
+		String carrierName = TestSupport.genRandomString("CARRIER-", 5, TestSupport.ALPHABET_WITH_LATIN_1_ACCENTED);
 		String carrierId = "888999";
 		String carrierScac = TestSupport.genRandomString("SCAC_");
 
@@ -177,7 +177,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 				.partyScac(carrierScac)
 				.build();
 		
-		String bookerName = TestSupport.genRandomString("BOOKER_", 5, TestSupport.ALPHABET_WITH_LATIN_1_ACCENTED);
+		String bookerName = TestSupport.genRandomString("BOOKER-", 5, TestSupport.ALPHABET_WITH_LATIN_1_ACCENTED);
 		String bookerId = "999999";
 
 		SimpleParty bookerParty = SimpleParty.builder()
@@ -243,13 +243,13 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.calcContractPartyReferenceNumbers()).thenReturn(TestSupport.genRandomStrings("CONTRACT_PARTY_REFERENCE_NUMBERS_", TestSupport.genRandomInt(1,3)));
 		Mockito.when(booking.calcConsigneeReferenceNumbers()).thenReturn(TestSupport.genRandomStrings("CONSIGNEE_REFERENCE_NUMBERS_", TestSupport.genRandomInt(1,3)));
 
-		Mockito.when(booking.calcPlaceOfReceipt()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PLACE_OF_RECEIPT_"));
+		Mockito.when(booking.calcPlaceOfReceipt()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PLACE_OF_RECEIPT-"));
 		Mockito.when(booking.calcPlaceOfReceiptEarliestDepartureDate()).thenReturn(new LocationDate(LocationDateType.EarliestDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.calcPlaceOfReceiptEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		
 		Mockito.when(booking.calcFirstLegCutoffDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 
-		Mockito.when(booking.calcPortOfLoad()).thenReturn(genRandomLocation(LocationType.PlaceOfLoad, "PORT_OF_LOAD_"));
+		Mockito.when(booking.calcPortOfLoad()).thenReturn(genRandomLocation(LocationType.PlaceOfLoad, "PORT_OF_LOAD-"));
 		Mockito.when(booking.calcPortOfLoadEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.calcPortOfLoadEarliestDepartureDate()).thenReturn(new LocationDate(LocationDateType.EarliestDepartureDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		
@@ -259,7 +259,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.calcFirstLegVesselName()).thenReturn(TestSupport.genRandomString("FIRST_LEG_VESSEL_NAME_"));
 		Mockito.when(booking.calcFirstLegConveyanceNumber()).thenReturn(TestSupport.genRandomString("FIRST_LEG_CONVEYANCE_NUMBER_"));
 
-		Mockito.when(booking.calcPlaceOfDelivery()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PLACE_OF_DELIVERY_"));
+		Mockito.when(booking.calcPlaceOfDelivery()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PLACE_OF_DELIVERY-"));
 		Mockito.when(booking.calcPlaceOfDeliveryEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.calcPlaceOfDeliveryLatestDeliveryDate()).thenReturn(new LocationDate(LocationDateType.LatestDeliveryDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 
@@ -283,7 +283,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.calcCreatedBy()).thenReturn(actor.getName());
 		Mockito.when(booking.calcCreatedByFullName()).thenReturn(actor instanceof User ? ((User)actor).calcFullName() : actor.getName());
 		
-		Mockito.when(booking.calcPortOfDischarge()).thenReturn(genRandomLocation(LocationType.PlaceOfDischarge, "PORT_OF_Discharge_"));
+		Mockito.when(booking.calcPortOfDischarge()).thenReturn(genRandomLocation(LocationType.PlaceOfDischarge, "PORT_OF_Discharge-"));
 		Mockito.when(booking.calcPortOfDischargeEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.calcPortOfDischargeLatestDeliveryDate()).thenReturn(new LocationDate(LocationDateType.LatestDeliveryDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 
@@ -612,10 +612,10 @@ public class SearcherTest extends AbstractIntegrationTest {
 					Mockito.when(booking.getShipperName()).thenReturn(shipperName);
 					Mockito.when(booking.calcCreatedBy()).thenReturn(spec.getCreatedBy().getName());
 					Mockito.when(booking.calcCreatedByFullName()).thenReturn(spec.getCreatedBy().calcFullName());
-					Mockito.when(booking.calcPlaceOfReceipt()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PLOR_"));
-					Mockito.when(booking.calcPlaceOfDelivery()).thenReturn(genRandomLocation(LocationType.PlaceOfDelivery, "PLOD_"));
-					Mockito.when(booking.calcPortOfLoad()).thenReturn(genRandomLocation(LocationType.PlaceOfLoad, "POL_"));
-					Mockito.when(booking.calcPortOfDischarge()).thenReturn(genRandomLocation(LocationType.PlaceOfDischarge, "POD_"));
+					Mockito.when(booking.calcPlaceOfReceipt()).thenReturn(genRandomLocation(LocationType.PlaceOfReceipt, "PLOR-"));
+					Mockito.when(booking.calcPlaceOfDelivery()).thenReturn(genRandomLocation(LocationType.PlaceOfDelivery, "PLOD-"));
+					Mockito.when(booking.calcPortOfLoad()).thenReturn(genRandomLocation(LocationType.PlaceOfLoad, "POL-"));
+					Mockito.when(booking.calcPortOfDischarge()).thenReturn(genRandomLocation(LocationType.PlaceOfDischarge, "POD-"));
 					Mockito.when(booking.calcPlaceOfReceiptEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
 					Mockito.when(booking.calcPlaceOfReceiptEarliestDepartureDate()).thenReturn(new LocationDate(LocationDateType.EarliestDepartureDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
 					Mockito.when(booking.calcPortOfLoadEstimatedDepartureDate()).thenReturn(new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
