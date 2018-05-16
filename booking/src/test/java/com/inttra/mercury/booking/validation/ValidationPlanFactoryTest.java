@@ -1,15 +1,13 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
-import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
-import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
+import com.inttra.mercury.booking.inbound.confirmation.validation.*;
+import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations;
 import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
 import java.util.List;
 import java.util.Set;
 
 import javax.validation.constraints.NotNull;
 
-import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -45,6 +43,7 @@ public class ValidationPlanFactoryTest {
         LegValidations confirmPendingLegValidations = Mockito.mock(LegValidations.class);
         CommentValidations declineCommentValidations = Mockito.mock(CommentValidations.class);
 		EquipmentValidations equipmentValidations =  Mockito.mock(EquipmentValidations.class);
+		CargoValidations cargoValidations = Mockito.mock(CargoValidations.class);
 
         
         ValidationPlanFactory factory =
@@ -52,7 +51,7 @@ public class ValidationPlanFactoryTest {
                 headerLocationValidations, confirmPendingHeaderLocationValidations,
                 confirmPendingPartyValidations, optionalValidations, carrierRuleDao,
                 requestLegValidations, confirmPendingReferenceValidations, confirmPendingLegValidations,
-                declineCommentValidations, equipmentValidations);
+                declineCommentValidations, equipmentValidations, cargoValidations);
 
         TestJsr303Rule input = new TestJsr303Rule();
         ValidationContext context = new ValidationContext();
@@ -97,6 +96,7 @@ public class ValidationPlanFactoryTest {
         LegValidations confirmPendingLegValidations = Mockito.mock(LegValidations.class);
         CommentValidations declineCommentValidations = Mockito.mock(CommentValidations.class);
 		EquipmentValidations equipmentValidations =  Mockito.mock(EquipmentValidations.class);
+		CargoValidations cargoValidations = Mockito.mock(CargoValidations.class);
     	
     	OptionalValidations optionalValidations = new OptionalValidations() {
     		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
@@ -109,7 +109,7 @@ public class ValidationPlanFactoryTest {
             partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
             confirmPendingPartyValidations, optionalValidations,carrierRuleDao,
             requestLegValidations, confirmPendingReferenceValidations, confirmPendingLegValidations,
-            declineCommentValidations, equipmentValidations);
+            declineCommentValidations, equipmentValidations, cargoValidations);
     	
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
     	
@@ -145,11 +145,12 @@ public class ValidationPlanFactoryTest {
         LegValidations confirmPendingLegValidations = Mockito.mock(LegValidations.class);
         CommentValidations declineCommentValidations = Mockito.mock(CommentValidations.class);
 		EquipmentValidations equipmentValidations =  Mockito.mock(EquipmentValidations.class);
+		CargoValidations cargoValidations = Mockito.mock(CargoValidations.class);
 
     	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations,
 				headerLocationValidations, confirmPendingHeaderLocationValidations, confirmPendingPartyValidations,
 				optionalValidations, carrierRuleDao, requestLegValidations, confirmPendingReferenceValidations,
-                confirmPendingLegValidations, declineCommentValidations, equipmentValidations);
+                confirmPendingLegValidations, declineCommentValidations, equipmentValidations, cargoValidations);
 
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
 

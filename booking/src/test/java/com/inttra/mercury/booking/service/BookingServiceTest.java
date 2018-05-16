@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
@@ -138,6 +139,8 @@ public class BookingServiceTest {
     @Mock
     private EquipmentValidations equipmentValidations;
 
+    @Mock
+    private CargoValidations cargoValidations;
 
     @BeforeMethod
     public void setup() {
@@ -146,7 +149,8 @@ public class BookingServiceTest {
         validationPlanFactory = new ValidationPlanFactory(carrierValidations, bookerValidations,
                 partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
                 confirmPendingPartyValidations, optionalValidations, carrierRuleDao, requestLegValidations,
-                confirmPendingReferenceValidations, confirmPendingLegValidations, declineCommentValidations,equipmentValidations);
+                confirmPendingReferenceValidations, confirmPendingLegValidations, declineCommentValidations,
+                equipmentValidations, cargoValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
 

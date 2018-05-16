@@ -321,7 +321,7 @@
         "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_DVKJcnoK4",
         "goodsGrossWeight": {
           "weightType": "LBR",
-          "weightValue": 598.7967924950945
+          "weightValue": "598.796"
         },
         "goodsGrossVolume": {
           "volumeType": "FTQ",
@@ -395,7 +395,7 @@
         "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_2Qdwm3FYs",
         "goodsGrossWeight": {
           "weightType": "LBR",
-          "weightValue": 317.00130112282477
+          "weightValue": "317.001"
         },
         "goodsGrossVolume": {
           "volumeType": "FTQ",
