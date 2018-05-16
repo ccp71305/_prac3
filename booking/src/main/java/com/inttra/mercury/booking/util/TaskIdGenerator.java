@@ -49,7 +49,6 @@ public class TaskIdGenerator {
         }
         OffsetDateTime now  = OffsetDateTime.now();
         uniqueIdDao.save(new UniqueId(randomId, now, calcExpiresOn(now)));
-        //System.out.println(randomId);
     }
 
     private void startScheduler() {

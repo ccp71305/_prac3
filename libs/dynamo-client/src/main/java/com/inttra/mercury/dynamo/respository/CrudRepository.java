@@ -13,8 +13,6 @@ public interface CrudRepository<T, ID> {
 
     <S extends T> S save(S entity);
 
-    <S extends T> S save(S entity, String conditionalExpression);
-
     <S extends T> List<S> save(Iterable<S> entities);
 
     boolean exists(ID id);
