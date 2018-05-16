@@ -23,31 +23,27 @@ public class UserService {
         this.entitlementsService = entitlementsService;
     }
 
-    public User getUser(String loginName) {
+    public User getUser(String loginName) throws WebApplicationException {
         User user = userDao.getUserbyLogin(loginName);
 
         if (user == null) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
-        } else {
-            List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
-
-            if (entitlements != null) {
-                user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-            }
-
-            List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
-
-            if (userRoles != null) {
-                user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
-            }
-
-            return user;
         }
+
+        return getUserEntitlementsAndRoles(user);
     }
 
-    public User getUser(int userId) {
+    public User getUser(int userId) throws WebApplicationException {
         User user = userDao.getUserById(userId);
 
+        if (user == null) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+
+        return getUserEntitlementsAndRoles(user);
+    }
+
+    private User getUserEntitlementsAndRoles(User user) {
         List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
 
         if (entitlements != null) {
@@ -62,10 +58,4 @@ public class UserService {
 
         return user;
     }
-
-    public void triggerResetPwdEmail(String userName) {
-
-    }
-
-
 }
