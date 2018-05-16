@@ -1,0 +1,76 @@
+package com.inttra.mercury.booking.outbound.email;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.email.module.EmailSenderConfig;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TimeZone;
+import java.util.stream.Collectors;
+
+public class ConfirmPendingEmailVariablesConverter {
+
+    private static int MAX_SUBJECT_LENGTH = 256;
+
+    private EmailSenderConfig emailSenderConfig;
+
+    @Inject
+    public ConfirmPendingEmailVariablesConverter(BookingConfig bookingConfig) {
+        this.emailSenderConfig = bookingConfig.getEmailSenderConfig();
+    }
+
+    public Map<String, Object> convert(ConfirmPendingMessage contract) {
+        Map<String, Object> vars = new HashMap<>();
+
+        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
+        vars.put("ProcessedTimeInGMT", generateProcessedTime());
+        vars.put("Contract", contract);
+        vars.put("transactionContact", contract.getTransactionContact());
+
+        for (TransactionParty party : contract.getParties()) {
+            vars.put(party.getPartyRole(), party);
+        }
+
+        generateEnumTypeVariables(vars);
+        return vars;
+    }
+
+    private void generateEnumTypeVariables(Map<String, Object> vars) {
+        ConfirmPendingMessage contract = (ConfirmPendingMessage) vars.get("Contract");
+
+        for (Leg leg : contract.getTransportLegs()) {
+            vars.put(leg.getStage().name(), leg);
+        }
+        for (Location location : contract.getTransactionLocations()) {
+            vars.put(location.getLocationType().name(), location);
+        }
+
+        // convert reference to a map of list in case reference contains multiple values
+        contract.getReferences().stream()
+            .collect(Collectors.toMap(
+                r -> r.getReferenceType(), // key mapper
+                r -> new ArrayList<BCReference>() {{ // value mapper
+                    add(r);
+                }},
+                (r1, r2) -> {  // merge if key is same
+                    r1.addAll(r2);
+                    return r1;
+                })
+            )
+            .forEach(vars::put);
+    }
+
+    public String generateProcessedTime() {
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("EEEE, MMM dd, yyyy 'at' HH:mm z");
+        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
+        return simpleDateFormat.format(System.currentTimeMillis());
+    }
+}

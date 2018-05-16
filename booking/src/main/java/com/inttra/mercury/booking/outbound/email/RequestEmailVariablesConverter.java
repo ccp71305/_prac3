@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.outbound.email;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.config.BookingConfig;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -25,14 +24,14 @@ import java.util.TimeZone;
 import java.util.stream.Collectors;
 
 @Singleton
-public class EmailVariablesConverter {
+public class RequestEmailVariablesConverter {
 
     private static int MAX_SUBJECT_LENGTH = 256;
 
     private EmailSenderConfig emailSenderConfig;
 
     @Inject
-    public EmailVariablesConverter(BookingConfig bookingConfig) {
+    public RequestEmailVariablesConverter(BookingConfig bookingConfig) {
         this.emailSenderConfig = bookingConfig.getEmailSenderConfig();
     }
 
@@ -54,20 +53,6 @@ public class EmailVariablesConverter {
         generateEnumTypeVariables(vars);
         generateSubjectVariables(vars);
 
-        return vars;
-    }
-
-    public Map<String, Object> convert(ConfirmPendingMessage contract) {
-        Map<String, Object> vars = new HashMap<>();
-
-        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
-        vars.put("ProcessedTimeInGMT", generateProcessedTime());
-        vars.put("Contract", contract);
-        vars.put("transactionContact", contract.getTransactionContact());
-
-        for (TransactionParty party : contract.getParties()) {
-            vars.put(party.getPartyRole(), party);
-        }
         return vars;
     }
 
@@ -116,6 +101,7 @@ public class EmailVariablesConverter {
 
         vars.put("ShowMultiReferencesBlock", showMultiReferencesBlock(vars));
     }
+
 
     @SuppressWarnings("unchecked")
     private void generateSubjectVariables(Map<String, Object> vars) {
@@ -240,7 +226,6 @@ public class EmailVariablesConverter {
     public String generateProcessedTime() {
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("EEEE, MMM dd, yyyy 'at' HH:mm z");
         simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-        // TODO: need to confirm with prod which date should use
         return simpleDateFormat.format(System.currentTimeMillis());
     }
 
