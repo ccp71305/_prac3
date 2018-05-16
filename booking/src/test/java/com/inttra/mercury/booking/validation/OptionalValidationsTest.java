@@ -155,7 +155,7 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 	private SplitGoodsDetails newSplitGoodsDetails(Double weight) {
 		Weight grossWeight0 = new Weight();
 		grossWeight0.setWeightType(WeightType.KGM);
-		grossWeight0.setWeightValue(weight.toString());
+		grossWeight0.setWeightValue(weight != null ? weight.toString() : null);
 		
 		SplitGoodsDetails splitGoodsDetails0 = new SplitGoodsDetails();
 		splitGoodsDetails0.setGrossWeight(grossWeight0);
