@@ -168,7 +168,6 @@ OUTER PACK 2 DETAILS:
    Cargo Weight (Excluding Tare):  152.3198766200835 Pounds
    Gross Volume:  208.0530115233691 CubicFeet
 
-
    OUT OF GAUGE CARGO DIMENSIONS
       Cargo Length:  232.3198989213573 Meter
       Cargo Width:  251.21209229183629 Feet

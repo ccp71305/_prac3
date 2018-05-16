@@ -357,7 +357,10 @@ REQUESTED TRANSSHIPMENT PORT
 OUTER PACK {{ @index_1 }} DETAILS:
 --------------------------------------------------
    Cargo Item:  {{ @index_1 }}
+{{~#if outerPackage.packageDetails.count }}
    Number of Packages:  {{ outerPackage.packageDetails.count }}
+{{~/if ~}}
+
 {{~#if outerPackage.packageDetails.typeDescription }}
    Package Type:  {{ outerPackage.packageDetails.typeDescription }}
 {{~/if ~}}
@@ -380,9 +383,17 @@ OUTER PACK {{ @index_1 }} DETAILS:
 {{!-- Clean line break --}}
 
    --------------------------------------------------
+{{~#if outerPackage.packageDetails.goodsGrossWeight.weightValue }}
    Cargo Weight (Excluding Tare):  {{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType.description }}
+{{~/if ~}}
+{{~#if outerPackage.packageDetails.goodsGrossVolume.volumeValue }}
    Gross Volume:  {{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType.description }}
-{{#each outerPackage.packageDetails.goodsReferences }}{{#equals 'StockKeepingUnit' type }}   SKU Number:  {{ value }}{{/equals}}{{/each}}
+{{~/if ~}}
+{{~#each outerPackage.packageDetails.goodsReferences }}{{#equals 'StockKeepingUnit' type }}
+   SKU Number:  {{ value }}
+{{~/equals}}{{/each ~}}
+
+{{!-- Clean line break --}}
 
    OUT OF GAUGE CARGO DIMENSIONS
 {{~#if outerPackage.packageDetails.outOfGaugeDetails }}
@@ -406,7 +417,9 @@ OUTER PACK {{ @index_1 }} DETAILS:
       Gross Volume:  {{ grossVolume.volumeValue }} {{ grossVolume.volumeType.description }}
 {{~/if ~}}
 {{/each }}
-{{/each }}
+{{/each ~}}
+
+{{!-- Clean line break --}}
 
 --------------------------------------------------
 6. CONTAINER DETAILS:
@@ -497,13 +510,30 @@ Container Number:  {{#if identifierValue ~}}
 {{/each ~}}
 {{#each haulage.points }}
    --------------------------------------------------
-   {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP LOCATION{{/equals}}
-      {{#if haulageParty.passThroughCode }}Company Pass Thru Code:  {{ haulageParty.passThroughCode }}
-      {{/if ~}}
-      {{#if haulageParty.partyResolvedAlias }}Company ID (Alias):  {{ haulageParty.partyResolvedAlias }}{{~#if haulageParty.partyScac}}/{{haulageParty.partyScac}}{{/if ~}}
-      {{~ else }}Company ID (INTTRA):  {{haulageParty.partyINTTRACompanyId}}
-      {{~/if }}
+{{~#equals 'ShipFromDoor' haulageParty.partyRole }}
+   SHIP FROM{{/equals ~}}
+{{~#equals 'ShipToDoor' haulageParty.partyRole }}
+   SHIP TO{{/equals ~}}
+{{~#equals 'IntermediateStopOff' haulageParty.partyRole }}
+   INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals ~}}
+{{~#equals 'EmptyPickUp' haulageParty.partyRole }}
+   EMPTY CONTAINER PICK-UP LOCATION{{/equals ~}}
+
+{{~#if haulageParty.passThroughCode }}
+      Company Pass Thru Code:  {{ haulageParty.passThroughCode }}
+{{~/if ~}}
+
+{{~#if haulageParty.partyResolvedAlias }}
+      Company ID (Alias):  {{ haulageParty.partyResolvedAlias }}{{~#if haulageParty.partyScac}}/{{haulageParty.partyScac}}{{/if ~}}
+{{~ else if haulageParty.partyINTTRACompanyId}}
+      Company ID (INTTRA):  {{haulageParty.partyINTTRACompanyId}}
+{{~ else ~}}{{~/if }}
+
+{{~#if haulageParty.partyName }}
       Company Name:  {{ haulageParty.partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
       COMPANY ADDRESS
 {{#if haulageParty.address.unstructuredAddress01 }}      {{ haulageParty.address.unstructuredAddress01 }}
