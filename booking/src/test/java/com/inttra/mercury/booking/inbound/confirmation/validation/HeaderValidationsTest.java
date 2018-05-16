@@ -57,7 +57,7 @@ public class HeaderValidationsTest {
       Date messageDate = Date.builder().dateValue(pastDate).dateFormat(DateFormat.CCYYMMDD).build();
       confirmPendingMessage.setCreationDate(messageDate);
       rules.add(headerValidations::checkForMessageDate);
-      verifyOutOfRangeDate("206010",pastErrorMessage);
+      verifyOutOfRangeDate("206010", pastErrorMessage);
   }
 
     @Test
@@ -68,7 +68,7 @@ public class HeaderValidationsTest {
         Date messageDate = Date.builder().dateValue(futureDate).dateFormat(DateFormat.CCYYMMDD).build();
         confirmPendingMessage.setCreationDate(messageDate);
         rules.add(headerValidations::checkForMessageDate);
-        verifyOutOfRangeDate("206010",futureErrorMessage);
+        verifyOutOfRangeDate("206010", futureErrorMessage);
 
     }
 
@@ -96,7 +96,7 @@ public class HeaderValidationsTest {
         Date siDocumentDate = Date.builder().dateValue(pastDate).dateFormat(DateFormat.CCYYMMDD).build();
         confirmPendingMessage.setSiDueDate(siDocumentDate);
         rules.add(headerValidations::checkForSIDocumentDate);
-        verifyOutOfRangeDate("206012",pastErrorMessage);
+        verifyOutOfRangeDate("206012", pastErrorMessage);
     }
 
     @Test
@@ -107,7 +107,7 @@ public class HeaderValidationsTest {
         Date siDocumentDate = Date.builder().dateValue(futureDate).dateFormat(DateFormat.CCYYMMDD).build();
         confirmPendingMessage.setSiDueDate(siDocumentDate);
         rules.add(headerValidations::checkForSIDocumentDate);
-        verifyOutOfRangeDate("206012",futureErrorMessage);
+        verifyOutOfRangeDate("206012", futureErrorMessage);
     }
 
   @Test
@@ -126,7 +126,7 @@ public class HeaderValidationsTest {
         Date siDocumentDate = Date.builder().dateValue(pastDate).dateFormat(DateFormat.CCYYMMDD).build();
         confirmPendingMessage.setVgmDueDate(siDocumentDate);
         rules.add(headerValidations::checkForVGMCutOffDate);
-        verifyOutOfRangeDate("200100",futureErrorMessage);
+        verifyOutOfRangeDate("200100", futureErrorMessage);
     }
 
     @Test
@@ -137,7 +137,7 @@ public class HeaderValidationsTest {
         Date date = Date.builder().dateValue(futureDate).dateFormat(DateFormat.CCYYMMDD).build();
         confirmPendingMessage.setVgmDueDate(date);
         rules.add(headerValidations::checkForVGMCutOffDate);
-        verifyOutOfRangeDate("200100",futureErrorMessage);
+        verifyOutOfRangeDate("200100", futureErrorMessage);
     }
 
     @Test
