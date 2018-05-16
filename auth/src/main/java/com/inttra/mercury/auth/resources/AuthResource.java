@@ -248,11 +248,10 @@ public class AuthResource {
 
         if (client.getRoles() != null && client.getEntitlements() != null) {
             token.setScope(Joiner.on(" ").join(client.getRoles()) + " " + Joiner.on(" ").join(client.getEntitlements()));
-        } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            return token;
         }
 
-        return token;
+        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
     }
 
     private User getUserFromToken(Token token){
@@ -338,9 +337,9 @@ public class AuthResource {
             } else {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
-        } else {
-            return client;
         }
+
+        return client;
     }
 
     private User getUserById(int userId) {
