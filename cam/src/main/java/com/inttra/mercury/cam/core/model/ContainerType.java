@@ -17,7 +17,7 @@ import java.util.Date;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ContainerType {
     public static final String GENERIC_CONTAINER_CODE = "TEU";
-    public static final String CFAST_SINGLE_TEU = "CFAST Single TEU";
+    public static final String CFAST_GENERIC_TEU = "Generic (TEU)";
 
     /**
      * Container Type of unknown type (C-FAST specific) of size 1 TEU
@@ -27,9 +27,10 @@ public class ContainerType {
             .groupCode(GENERIC_CONTAINER_CODE)
             .typeCode(GENERIC_CONTAINER_CODE)
             .teu(1d)
-            .typeCategory(CFAST_SINGLE_TEU)
-            .displayCategory(CFAST_SINGLE_TEU)
-            .description(CFAST_SINGLE_TEU)
+            .typeCategory(CFAST_GENERIC_TEU)
+            .displayCategory(CFAST_GENERIC_TEU)
+            .description(CFAST_GENERIC_TEU)
+            .shortDescription(CFAST_GENERIC_TEU)
             .statusCode(Status.active)
             .build();
 
