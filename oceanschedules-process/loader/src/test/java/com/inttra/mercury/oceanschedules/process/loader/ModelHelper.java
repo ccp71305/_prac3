@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.inttra.mercury.oceanschedules.process.loader.model.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.loader.model.ServicesTransshipmentPort;
 import com.inttra.mercury.oceanschedules.process.loader.model.SparkPortPairSchedule;
 import mockit.Deencapsulation;
 
@@ -93,6 +94,18 @@ public class ModelHelper {
         sparkPortPairSchedule.setVesselOwner(stringValue);
         sparkPortPairSchedule.setVoyageNumber(stringValue);
         return sparkPortPairSchedule;
+    }
+
+    public static ServicesTransshipmentPort createServicesTransshipmentPort(String carrierId,
+                                                                            String leg1Service,
+                                                                            String leg2Service,
+                                                                            String unLocCode) {
+        ServicesTransshipmentPort servicesTransshipmentPort = new ServicesTransshipmentPort();
+        servicesTransshipmentPort.setCarrierId(carrierId);
+        servicesTransshipmentPort.setLeg1ServiceName(leg1Service);
+        servicesTransshipmentPort.setLeg2ServiceName(leg2Service);
+        servicesTransshipmentPort.setTransshipmentPortUncode(unLocCode);
+        return servicesTransshipmentPort;
     }
 
     public static Object get(Object testObject, String fieldName, Object expectedValue) {
