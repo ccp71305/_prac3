@@ -86,7 +86,6 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
     }
 
     @Override
-    // to do dynamoDb mapper implementation for "attribute_not_exists(randomId)"
     public <S extends T> S save(S entity) {
         dynamoDBMapper.save(entity);
         return entity;

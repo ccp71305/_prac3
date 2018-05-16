@@ -85,9 +85,9 @@ public class AbstractIntegrationTest {
     
     static void startBookingServer(File config) throws Exception {
         bookingServer = BookingApplication.newServer();
-        bookingServer.run("server", config.getAbsolutePath());
         bookingServer.run("create-tables", config.getAbsolutePath());
         bookingServer.run("create-index", config.getAbsolutePath());
+        bookingServer.run("server", config.getAbsolutePath());
     }
     
     @BeforeGroups(groups = {"integration"})

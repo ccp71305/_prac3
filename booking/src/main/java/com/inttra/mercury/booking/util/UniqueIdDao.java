@@ -39,19 +39,6 @@ public class UniqueIdDao extends DynamoDBCrudRepository<UniqueId, DynamoHashKey<
                         .builder()
                         .withConsistentReads(DynamoDBMapperConfig.ConsistentReads.CONSISTENT)
                         .build();
-//        Map<Class<?>, List<KeyPair>> keyPairsMap = new HashMap<>();
-//        List<KeyPair> keyPairs = new ArrayList<>();
-//        for (DynamoHashKey id : ids) {
-//                DynamoHashKey hashKeyId = (DynamoHashKey) id;
-//                keyPairs.add(new KeyPair().withHashKey(hashKeyId.getHashKey()));
-//        }
-//
-//        if (keyPairs.isEmpty()) {
-//            return Collections.EMPTY_LIST;
-//        } else {
-//            keyPairsMap.put(domainType, keyPairs);
-//            return (List<UniqueId>) dynamoDBMapper.scan()batchLoad(keyPairsMap).get(getOverriddenTableName()).;
-//        }
         DynamoDBScanExpression dynamoDBScanExpression = new DynamoDBScanExpression();
         return dynamoDBMapper.scan(UniqueId.class, dynamoDBScanExpression, dynamoDBMapperConfig);
     }
