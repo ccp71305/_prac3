@@ -1,7 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.loader.util;
 
+import com.google.common.base.Strings;
 import com.google.gson.JsonElement;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.indices.DeleteIndex;
@@ -24,29 +26,31 @@ import java.util.Scanner;
 import java.util.Set;
 
 @Slf4j
-public class ElasticsearchUtil {
+public class ElasticSearchUtil {
     public static final String AWS_SERVICE_NAME = "es";
-    private static final String OS_INDEX_DEF = "/config/OceanSchedulesElasticIndexDef.json";
+    public static final Integer DEFAULT_NUMBER_OF_SHARDS = 3;
+    public static final Integer DEFAULT_NUMBER_OF_REPLICAS = 1;
+    public static final String INDEX_SEPARATOR = "-";
+    private static final String OS_INDEX_RESOURCE_FILENAME = "/config/OceanSchedulesElasticIndexDef.json";
     private static final Integer SLEEP_TIMEOUT = 3000;
-    private static final int NUMBER_OF_SHARDS = 3;
-    private static final int NUMBER_OF_REPLICAS = 1;
-    private static final String INDEX_SETTINGS =
-            String.format("{\"settings\":{\"number_of_shards\":%d, \"number_of_replicas\":%d}}", NUMBER_OF_SHARDS, NUMBER_OF_REPLICAS);
-    private static final String INDEX_SEPARATOR = "-";
-    private static final String INDEX_TYPE = "Oceanschedules";
+    private static final String INDEX_SETTINGS_PATTERN = "{\"settings\":{\"number_of_shards\":%d, \"number_of_replicas\":%d}}";
+    private static final int COUNTER_POSITION_WITHIN_INDEX = 3;
     private static final int VALID_INDEX_COUNT = 3;
-    private static final String OCEAN_SCHEDULES_ALIAS = "oceanschedules_data";
+
     private final JestClient jestClient;
+    private final ElasticSearchConfig elasticSearchConfig;
 
     @Inject
-    public ElasticsearchUtil(JestClient jestClient) {
+    public ElasticSearchUtil(JestClient jestClient,
+                             ElasticSearchConfig elasticSearchConfig) {
         this.jestClient = jestClient;
+        this.elasticSearchConfig = elasticSearchConfig;
     }
 
-    private String getMapping() throws IOException {
+    private String getIndexMapping(String resourceFileName) throws IOException {
         try {
-            StringBuilder result = new StringBuilder("");
-            try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(OS_INDEX_DEF)) {
+            StringBuilder result = new StringBuilder();
+            try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resourceFileName)) {
                 try (Scanner scanner = new Scanner(inputStream)) {
                     while (scanner.hasNextLine()) {
                         String line = scanner.nextLine();
@@ -61,7 +65,11 @@ public class ElasticsearchUtil {
     }
 
     private String createIndexName(String scac, String processDate) {
-        return scac + INDEX_SEPARATOR + processDate;
+        return elasticSearchConfig.getEsIndexPrefix() +
+                INDEX_SEPARATOR +
+                scac +
+                INDEX_SEPARATOR +
+                processDate;
     }
 
     private Set<Map.Entry<String,JsonElement>> getAllAliases() throws IOException {
@@ -91,21 +99,20 @@ public class ElasticsearchUtil {
     /**
      * Returns the last counter used within a Carrier Index
      *
-     * Assumes index name has the following format:
-     *  scac-date-counter
+     * Assumes index name has the following format: prefix-scac-date-counter
      *  where:
-     *  1. scac-date are the same for all elements in the array
-     *  2. scac is the carrier scac code
-     *  3. date is the date which data was uploaded to elastic search
-     *  4. counter is a count of uploads to Elasticsearch within that
+     *  1. prefix = Some text identifying all similar indices (e.g. os-data)
+     *  2. scac = the carrier scac code
+     *  3. date = the date which data was uploaded to elastic search
+     *  4. counter = a sequence counter incrementing for each  upload to Elasticsearch
      **/
     private int getLastCounterFromCarrierIndices(List<String> carrierDateIndices) {
         if (carrierDateIndices != null && carrierDateIndices.size() > 0) {
             sortByAscendingOrder(carrierDateIndices);
             String lastIndexName = carrierDateIndices.get(carrierDateIndices.size() - 1);
             String[] flds = lastIndexName.split(INDEX_SEPARATOR, -1);
-            if (flds.length > 2) {
-                return Integer.parseInt(flds[2]);
+            if (flds.length > COUNTER_POSITION_WITHIN_INDEX) {
+                return Integer.parseInt(flds[COUNTER_POSITION_WITHIN_INDEX]);
             }
         }
         return 0;
@@ -121,7 +128,7 @@ public class ElasticsearchUtil {
 
     /**
      * Get the next valid Elasticsearch Index Name for Ocean Schedules
-     * Index names are in the format of scac-date-counter
+     * Index name format os prefix-scac-date-counter
      * Where counter represents the number of times the index was loaded for a given day
      *
      * @param scac - SCAC Code
@@ -137,13 +144,14 @@ public class ElasticsearchUtil {
     }
 
     private void createIndex(String indexName) throws IOException {
-        JestResult create = jestClient.execute(new io.searchbox.indices.CreateIndex.Builder(indexName).settings(INDEX_SETTINGS).build());
+        String indexSettings = String.format(INDEX_SETTINGS_PATTERN, elasticSearchConfig.getNumberOfShards(), elasticSearchConfig.getNumberOfReplicas());
+        JestResult create = jestClient.execute(new io.searchbox.indices.CreateIndex.Builder(indexName).settings(indexSettings).build());
         if (!create.isSucceeded()) {
             throw new IOException(String.format("Unable to create index: %s due to %s", indexName, create.getErrorMessage()));
         }
     }
 
-    private void waitUntilActive(String indexName) throws IOException, InterruptedException {
+    private void waitUntilActive(String indexName, int sleepTimeout) throws IOException, InterruptedException {
         int count = 0;
         do {
             // give Elasticsearch a few seconds to process the create request before defining the mapping
@@ -153,7 +161,7 @@ public class ElasticsearchUtil {
             }
             else {
                 log.info(String.format("Waiting for index %s to be created ...", indexName));
-                Thread.sleep(SLEEP_TIMEOUT);
+                Thread.sleep(sleepTimeout);
                 count++;
             }
 
@@ -167,8 +175,8 @@ public class ElasticsearchUtil {
 
     private void setOSMappingToIndex(String indexName) throws IOException {
         JestResult mapping = jestClient.execute(new PutMapping.Builder(indexName,
-                INDEX_TYPE,
-                getMapping()).build());
+                elasticSearchConfig.getEsAliasName(),
+                getIndexMapping(OS_INDEX_RESOURCE_FILENAME)).build());
 
         if (!mapping.isSucceeded()) {
             throw new IOException(String.format("Unable to create mapping: for index %s, with error %s", indexName, mapping.getErrorMessage()));
@@ -193,12 +201,12 @@ public class ElasticsearchUtil {
             log.info("Index {} already exists", indexName);
         } else {
             createIndex(indexName);
-            waitUntilActive(indexName);
+            waitUntilActive(indexName, SLEEP_TIMEOUT);
             log.info(String.format("Created index %s", indexName));
         }
 
         setOSMappingToIndex(indexName);
-        log.info(String.format("Created mapping %s", INDEX_TYPE));
+        log.info(String.format("Created mapping for %s", elasticSearchConfig.getEsAliasName()));
         return indexName;
     }
 
@@ -232,22 +240,22 @@ public class ElasticsearchUtil {
         }
     }
 
-    private void removeAlias(List<String> indices, int limit) throws IOException {
+    private void removeAlias(String alias, List<String> indices, int limit) throws IOException {
         for (int i = 0; i < limit; i++) {
             String indexName = indices.get(i);
-            ModifyAliases modifyAliases = new ModifyAliases.Builder(new RemoveAliasMapping.Builder(indexName, OCEAN_SCHEDULES_ALIAS).build()).build();
+            ModifyAliases modifyAliases = new ModifyAliases.Builder(new RemoveAliasMapping.Builder(indexName, alias).build()).build();
             JestResult aliasResult = jestClient.execute(modifyAliases);
             if (!aliasResult.isSucceeded()) {
-                throw new IOException(String.format("Unable to remove alias %s from index %s, due to %s", OCEAN_SCHEDULES_ALIAS, indexName, aliasResult.getErrorMessage()));
+                throw new IOException(String.format("Unable to remove alias %s from index %s, due to %s", alias, indexName, aliasResult.getErrorMessage()));
             }
         }
     }
 
-    private void assignAlias(String indexName) throws IOException {
-        ModifyAliases modifyAliases = new ModifyAliases.Builder(new AddAliasMapping.Builder((indexName), OCEAN_SCHEDULES_ALIAS).build()).build();
+    private void assignAlias(String alias, String indexName) throws IOException {
+        ModifyAliases modifyAliases = new ModifyAliases.Builder(new AddAliasMapping.Builder((indexName), alias).build()).build();
         JestResult aliasResult = jestClient.execute(modifyAliases);
         if (!aliasResult.isSucceeded()) {
-            throw new IOException(String.format("Unable to add alias %s to index %s, due to %s", OCEAN_SCHEDULES_ALIAS, indexName, aliasResult.getErrorMessage()));
+            throw new IOException(String.format("Unable to add alias %s to index %s, due to %s", alias, indexName, aliasResult.getErrorMessage()));
         }
     }
 
@@ -258,12 +266,13 @@ public class ElasticsearchUtil {
      * @throws IOException
      */
     public void assignAliasToMostRecentIndex(String scac) throws IOException {
+        String alias = elasticSearchConfig.getEsAliasName();
         List<String> scacIndices = getMatchingIndices(scac);
         int size;
         if (scacIndices != null && ((size = scacIndices.size()) > 0) ) {
             size -= 1;
-            removeAlias(scacIndices, size);
-            assignAlias(scacIndices.get(size));
+            removeAlias(alias, scacIndices, size);
+            assignAlias(alias, scacIndices.get(size));
         }
     }
 

@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.loader.util;
 
 import com.google.gson.JsonElement;
+import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.indices.aliases.ModifyAliases;
@@ -27,18 +28,22 @@ import static org.junit.Assert.assertEquals;
 
 
 @RunWith(JMockit.class)
-public class ElasticsearchUtilTest {
+public class ElasticSearchUtilTest {
+    private final String separator = ElasticSearchUtil.INDEX_SEPARATOR;
     private final String scac = "scac";
-    private final String key1 = scac + "-20180201-1";
-    private final String key2 = scac + "-20180102-1";
-    private final String key3 = scac + "-20180202-1";
-    private final String key4 = scac + "-20180401-2";
-    private final String key5 = scac + "-20180401-1";
-    private final String key6 = scac + "-20180451-1";
+    private final String indexPrefix = "os_data";
+
+    private final String key1 = indexPrefix + separator + scac + separator + "20180201" + separator + "1";
+    private final String key2 = indexPrefix + separator + scac + separator + "20180102" + separator + "1";
+    private final String key3 = indexPrefix + separator + scac + separator + "20180202" + separator + "1";
+    private final String key4 = indexPrefix + separator + scac + separator + "20180401" + separator + "2";
+    private final String key5 = indexPrefix + separator + scac + separator + "20180401" + separator + "1";
+    private final String key6 = indexPrefix + separator + scac + separator + "20180451" + separator + "1";
     private final List<String> keys = new ArrayList<>();
 
 
     private final HashSet<Map.Entry<String,JsonElement>> emptyHashSetValues = new HashSet<>();
+
 
     @Mocked
     private JestClient jestClient;
@@ -47,11 +52,14 @@ public class ElasticsearchUtilTest {
     private JestResult jestResult;
 
     private HashSet<Map.Entry<String,JsonElement>> hasSetValues = new HashSet<>();
-    private ElasticsearchUtil elasticsearchUtil;
+    private ElasticSearchConfig esConfig = new ElasticSearchConfig();
+    private ElasticSearchUtil elasticSearchUtil;
 
     @Before
     public void setUp() throws Exception {
-        elasticsearchUtil  = new ElasticsearchUtil(jestClient);
+        esConfig.setEsAliasName("osdata");
+        esConfig.setEsIndexPrefix(indexPrefix);
+        elasticSearchUtil = new ElasticSearchUtil(jestClient, esConfig);
         hasSetValues.add(createMapEntry(key1));
         hasSetValues.add(createMapEntry(key2));
         hasSetValues.add(createMapEntry(key3));
@@ -71,11 +79,11 @@ public class ElasticsearchUtilTest {
     public void testCreateIndexName() {
         String scac = "scac";
         String processDate = "processDate";
-        String expectedResult = scac +
-                Deencapsulation.getField(elasticsearchUtil,"INDEX_SEPARATOR") +
+        String expectedResult = indexPrefix + separator +
+                scac + separator  +
                 processDate;
 
-        String actualResult = Deencapsulation.invoke(elasticsearchUtil,
+        String actualResult = Deencapsulation.invoke(elasticSearchUtil,
                 "createIndexName", scac, processDate);
         assertEquals(expectedResult, actualResult);
     }
@@ -89,7 +97,7 @@ public class ElasticsearchUtilTest {
             jestResult.isSucceeded();
             result = false;
         }};
-        Deencapsulation.invoke(elasticsearchUtil, "getAllAliases");
+        Deencapsulation.invoke(elasticSearchUtil, "getAllAliases");
     }
 
     /**
@@ -103,7 +111,7 @@ public class ElasticsearchUtilTest {
             jestResult.getJsonObject();
             result = null;
         }};
-        HashSet set = Deencapsulation.invoke(elasticsearchUtil, "getAllAliases");
+        HashSet set = Deencapsulation.invoke(elasticSearchUtil, "getAllAliases");
         assertEquals(0,set.size());
     }
 
@@ -118,7 +126,7 @@ public class ElasticsearchUtilTest {
             jestResult.getJsonObject();
             result = emptyHashSetValues;
         }};
-        HashSet set = Deencapsulation.invoke(elasticsearchUtil, "getAllAliases");
+        HashSet set = Deencapsulation.invoke(elasticSearchUtil, "getAllAliases");
         assertEquals(0,set.size());
     }
 
@@ -128,14 +136,14 @@ public class ElasticsearchUtilTest {
     @Test
     public void getMatchingIndicesFound() {
         int expectedResult = 1;
-       new MockUp<ElasticsearchUtil>() {
+       new MockUp<ElasticSearchUtil>() {
             @Mock
             Set<Map.Entry<String,JsonElement>> getAllAliases() throws IOException {
                 return hasSetValues;
             }
         };
 
-        List<String> actualResult = Deencapsulation.invoke(elasticsearchUtil
+        List<String> actualResult = Deencapsulation.invoke(elasticSearchUtil
                 ,"getMatchingIndices"
                 , key4);
         assertEquals(expectedResult, actualResult.size());
@@ -147,7 +155,7 @@ public class ElasticsearchUtilTest {
     @Test
     public void getLastCounterFromCarrierIndicesNoAliases() {
         int expectedResult = 0;
-        int actualResult = Deencapsulation.invoke(elasticsearchUtil
+        int actualResult = Deencapsulation.invoke(elasticSearchUtil
                 ,"getLastCounterFromCarrierIndices"
                 , new ArrayList<String>());
         assertEquals(expectedResult, actualResult);
@@ -159,7 +167,7 @@ public class ElasticsearchUtilTest {
     @Test
     public void getLastCounterFromCarrierIndicesAllScacAliases() {
         int expectedResult = 2;
-        int actualResult = Deencapsulation.invoke(elasticsearchUtil
+        int actualResult = Deencapsulation.invoke(elasticSearchUtil
                 ,"getLastCounterFromCarrierIndices"
                 , keys);
         assertEquals(expectedResult, actualResult);
@@ -170,7 +178,7 @@ public class ElasticsearchUtilTest {
      */
     @Test
     public void sortByAscendingOrderSortsAsExpected() {
-        Deencapsulation.invoke(elasticsearchUtil
+        Deencapsulation.invoke(elasticSearchUtil
                 ,"sortByAscendingOrder"
                 , keys);
         assertEquals(key2, keys.get(0));
@@ -182,15 +190,16 @@ public class ElasticsearchUtilTest {
     @Test
     public void getNextCarrierDateIndexThirdCount() {
         String processDate = "20180401";
-        String expectedResult = scac + "-" + processDate + "-3";
-        new MockUp<ElasticsearchUtil>() {
+        String expectedResult = indexPrefix + separator + scac + separator + processDate + separator + "3";
+        new MockUp<ElasticSearchUtil>() {
+
             @Mock
             Set<Map.Entry<String,JsonElement>> getAllAliases() throws IOException {
                 return hasSetValues;
             }
         };
 
-        String actualResult = Deencapsulation.invoke(elasticsearchUtil
+        String actualResult = Deencapsulation.invoke(elasticSearchUtil
                 ,"getNextCarrierDateIndex"
                 , scac
                 , processDate);
@@ -204,15 +213,15 @@ public class ElasticsearchUtilTest {
     @Test
     public void getNextCarrierDateIndexFirstCount() {
         String processDate = "20180501";
-        String expectedResult = scac + "-" + processDate + "-1";
-        new MockUp<ElasticsearchUtil>() {
+        String expectedResult = indexPrefix + separator + scac + separator + processDate + separator + "1";
+        new MockUp<ElasticSearchUtil>() {
             @Mock
             Set<Map.Entry<String,JsonElement>> getAllAliases() throws IOException {
                 return hasSetValues;
             }
         };
 
-        String actualResult = Deencapsulation.invoke(elasticsearchUtil
+        String actualResult = Deencapsulation.invoke(elasticSearchUtil
                 ,"getNextCarrierDateIndex"
                 , scac
                 , processDate);
@@ -229,7 +238,7 @@ public class ElasticsearchUtilTest {
             jestResult.isSucceeded();
             result = false;
         }};
-        Deencapsulation.invoke(elasticsearchUtil
+        Deencapsulation.invoke(elasticSearchUtil
                 ,"createIndex"
                 , scac);
 
@@ -244,7 +253,7 @@ public class ElasticsearchUtilTest {
             jestResult.isSucceeded();
             result = true;
         }};
-        Deencapsulation.invoke(elasticsearchUtil
+        Deencapsulation.invoke(elasticSearchUtil
                 ,"createIndex"
                 , scac);
 
@@ -255,13 +264,16 @@ public class ElasticsearchUtilTest {
      */
     @Test(expected = IOException.class)
     public void waitUntilActiveDelayed() {
+        int sleepTimeout = 1;
+        String indexName = "indexName";
         new Expectations() {{
             jestResult.isSucceeded();
             result = false;
         }};
-        Deencapsulation.invoke(elasticsearchUtil
+        Deencapsulation.invoke(elasticSearchUtil
                 ,"waitUntilActive"
-                , scac);
+                , indexName
+                , sleepTimeout);
     }
 
 
@@ -270,13 +282,16 @@ public class ElasticsearchUtilTest {
      */
     @Test
     public void waitUntilActivePassed() {
+        int sleepTimeout = 1;
+        String indexName = "indexName";
         new Expectations() {{
             jestResult.isSucceeded();
             result = true;
         }};
-        Deencapsulation.invoke(elasticsearchUtil
+        Deencapsulation.invoke(elasticSearchUtil
                 ,"waitUntilActive"
-                , scac);
+                , indexName
+                , sleepTimeout);
     }
 
     /**
@@ -286,9 +301,9 @@ public class ElasticsearchUtilTest {
     public void setOSMappingToIndexPassed(@Mocked PutMapping putMapping) {
         String indexName = "scac";
         String json = "json";
-        new MockUp<ElasticsearchUtil>() {
+        new MockUp<ElasticSearchUtil>() {
             @Mock
-            String getMapping() throws IOException {
+            String getIndexMapping(String resourceName) throws IOException {
                 return json;
             }
         };
@@ -297,7 +312,7 @@ public class ElasticsearchUtilTest {
             jestResult.isSucceeded();
             result = true;
         }};
-        Deencapsulation.invoke(elasticsearchUtil
+        Deencapsulation.invoke(elasticSearchUtil
                 ,"setOSMappingToIndex"
                 , indexName);
     }
@@ -309,8 +324,8 @@ public class ElasticsearchUtilTest {
     public void createNextCarrierDateIndexPassed(@Mocked PutMapping putMapping) {
         String scac = "scac";
         String processDate = "20180451";
-        String expectedIndexName = scac + "-" + processDate + "-1";
-        new MockUp<ElasticsearchUtil>() {
+        String expectedIndexName = indexPrefix + separator + scac + separator + processDate + separator + "1";
+        new MockUp<ElasticSearchUtil>() {
             @Mock
             String getNextCarrierDateIndex(String scac, String processDate) throws IOException {
                 return key6;
@@ -330,7 +345,7 @@ public class ElasticsearchUtilTest {
             jestResult.isSucceeded();
             result = true;
         }};
-       String actualIndexName =  Deencapsulation.invoke(elasticsearchUtil
+       String actualIndexName =  Deencapsulation.invoke(elasticSearchUtil
                                     ,"createNextCarrierDateIndex"
                                     , scac
                                     , processDate);
@@ -344,8 +359,8 @@ public class ElasticsearchUtilTest {
     public void createNextCarrierDateIndexCreatePassed(@Mocked PutMapping putMapping) {
         String scac = "scac";
         String processDate = "20180451";
-        String expectedIndexName = scac + "-" + processDate + "-1";
-        new MockUp<ElasticsearchUtil>() {
+        String expectedIndexName = indexPrefix + separator +  scac + separator + processDate + separator + "1";
+        new MockUp<ElasticSearchUtil>() {
             @Mock
             String getNextCarrierDateIndex(String scac, String processDate) throws IOException {
                 return key6;
@@ -367,7 +382,7 @@ public class ElasticsearchUtilTest {
             result = false;
             result = true;
         }};
-        String actualIndexName =  Deencapsulation.invoke(elasticsearchUtil
+        String actualIndexName =  Deencapsulation.invoke(elasticSearchUtil
                 ,"createNextCarrierDateIndex"
                 , scac
                 , processDate);
@@ -380,14 +395,14 @@ public class ElasticsearchUtilTest {
     @Test
     public void getExpiredIndicesPassed() {
         String filter = "20180401";
-        new MockUp<ElasticsearchUtil>() {
+        new MockUp<ElasticSearchUtil>() {
             @Mock
             List<String> getMatchingIndices(String filter) throws IOException {
                 return keys;
             }
         };
 
-        List<String> expired = Deencapsulation.invoke(elasticsearchUtil
+        List<String> expired = Deencapsulation.invoke(elasticSearchUtil
                 ,"getExpiredIndices"
                 , filter);
         assertEquals(2, expired.size());
@@ -405,14 +420,14 @@ public class ElasticsearchUtilTest {
             result = false;
         }};
 
-        new MockUp<ElasticsearchUtil>() {
+        new MockUp<ElasticSearchUtil>() {
             @Mock
             List<String> getExpiredIndices(String filter) throws IOException {
                 return keys;
             }
         };
 
-        Deencapsulation.invoke(elasticsearchUtil
+        Deencapsulation.invoke(elasticSearchUtil
                 ,"deleteExpiredIndices"
                 , scac);
 
@@ -431,14 +446,14 @@ public class ElasticsearchUtilTest {
             result = true;
         }};
 
-        new MockUp<ElasticsearchUtil>() {
+        new MockUp<ElasticSearchUtil>() {
             @Mock
             List<String> getExpiredIndices(String filter) throws IOException {
                 return keys;
             }
         };
 
-        Deencapsulation.invoke(elasticsearchUtil
+        Deencapsulation.invoke(elasticSearchUtil
                 ,"deleteExpiredIndices"
                 , scac);
 
@@ -453,13 +468,15 @@ public class ElasticsearchUtilTest {
     @Test
     public void removeAliasPassed(@Mocked ModifyAliases modifyAliases) {
         int size = keys.size() - 1;
+        String alias = "alias";
         new Expectations() {{
             jestResult.isSucceeded();
             result = true;
         }};
 
-        Deencapsulation.invoke(elasticsearchUtil
+        Deencapsulation.invoke(elasticSearchUtil
                 ,"removeAlias"
+                , alias
                 , keys
                 , size);
 
@@ -469,10 +486,12 @@ public class ElasticsearchUtilTest {
     }
 
     /**
+     *
      * test removeAlias - Failed
      */
     @Test(expected = IOException.class)
     public void removeAliasFailed(@Mocked ModifyAliases modifyAliases) {
+        String alias = "alias";
         int size = keys.size() - 1;
         new Expectations() {{
             jestResult.isSucceeded();
@@ -480,8 +499,9 @@ public class ElasticsearchUtilTest {
             result = false;
         }};
 
-        Deencapsulation.invoke(elasticsearchUtil
+        Deencapsulation.invoke(elasticSearchUtil
                 ,"removeAlias"
+                , alias
                 , keys
                 , size);
 
@@ -495,14 +515,16 @@ public class ElasticsearchUtilTest {
      */
     @Test(expected = IOException.class)
     public void assignAliasFailed(@Mocked ModifyAliases modifyAliases) {
+        String alias = "alias";
         String indexName = "index";
         new Expectations() {{
             jestResult.isSucceeded();
             result = false;
         }};
 
-        Deencapsulation.invoke(elasticsearchUtil
+        Deencapsulation.invoke(elasticSearchUtil
                 ,"assignAlias"
+                , alias
                 , indexName);
 
     }
@@ -512,14 +534,16 @@ public class ElasticsearchUtilTest {
      */
     @Test
     public void assignAliasPassed(@Mocked ModifyAliases modifyAliases) {
+        String alias = "alias";
         String indexName = "index";
         new Expectations() {{
             jestResult.isSucceeded();
             result = true;
         }};
 
-        Deencapsulation.invoke(elasticsearchUtil
+        Deencapsulation.invoke(elasticSearchUtil
                 ,"assignAlias"
+                , alias
                 , indexName);
     }
 
@@ -528,21 +552,22 @@ public class ElasticsearchUtilTest {
      */
     @Test
     public void assignAliasToMostRecentIndexPassed() {
+        esConfig.setEsAliasName("alias");
         String indexName = "index";
-        new MockUp<ElasticsearchUtil>() {
+        new MockUp<ElasticSearchUtil>() {
             @Mock
             List<String> getMatchingIndices(String filter) throws IOException {
                 return keys;
             }
 
             @Mock
-            void removeAlias(List<String> indices, int limit) throws IOException {}
+            void removeAlias(String alias, List<String> indices, int limit) throws IOException {}
 
             @Mock
-            void assignAlias(String indexName) throws IOException {}
+            void assignAlias(String alias, String indexName) throws IOException {}
         };
 
-        Deencapsulation.invoke(elasticsearchUtil
+        Deencapsulation.invoke(elasticSearchUtil
                 ,"assignAliasToMostRecentIndex"
                 , indexName);
     }
