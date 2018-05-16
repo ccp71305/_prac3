@@ -208,7 +208,12 @@ public class BookingService {
             Optional<BookingState> to =
                     BookingState.calcTransition(
                             booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
-            return update(contract, attributes, context, to.get(), channel);
+            BookingResult bookingResult =  update(contract, attributes, context, to.get(), channel);
+            if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+                || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+                initiateOutbound(contract, context, attributes);
+            }
+            return bookingResult;
         } else {
             return create(contract, attributes, context, BookingState.CONFIRM, channel);
         }
