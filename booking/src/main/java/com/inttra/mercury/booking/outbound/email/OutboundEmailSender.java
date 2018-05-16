@@ -42,10 +42,11 @@ public class OutboundEmailSender {
             return;
         }
 
+        Map<String, Object> vars;
         switch (contract.getBookingStateValue()) {
             case REQUEST:
                 BookingRequestContract request = (BookingRequestContract) contract;
-                Map<String, Object> vars = emailVariablesConverter.convert(request);
+                vars = emailVariablesConverter.convert(request);
                 templateEmailSender.sendTemplateEmail("RequestTemplate", recipients, vars);
                 break;
 
@@ -53,6 +54,9 @@ public class OutboundEmailSender {
                 break;
 
             case CONFIRM:
+                ConfirmPendingMessage confirm = (ConfirmPendingMessage) contract;
+                vars = emailVariablesConverter.convert(confirm);
+                templateEmailSender.sendTemplateEmail("ConfirmTemplate", recipients, vars);
                 break;
 
             case AMEND:
