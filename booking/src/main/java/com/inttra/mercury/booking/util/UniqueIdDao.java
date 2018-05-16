@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.util;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.KeyPair;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;

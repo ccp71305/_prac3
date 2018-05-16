@@ -91,6 +91,13 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         return entity;
     }
 
+
+    @Override
+    public <S extends T> S saveIfNotExist(S entity) {
+        dynamoDBMapper.newTableMapper(domainType).saveIfNotExists(entity);
+        return entity;
+    }
+
     /**
      * Note:
      * - Save up to 400KB items at one time.

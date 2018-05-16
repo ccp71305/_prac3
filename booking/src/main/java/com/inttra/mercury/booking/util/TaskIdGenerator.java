@@ -1,9 +1,12 @@
 package com.inttra.mercury.booking.util;
 
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.Getter;
 import org.joda.time.DateTime;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
@@ -18,6 +21,7 @@ import java.util.stream.Collectors;
 @Singleton
 public class TaskIdGenerator {
     private UniqueIdDao uniqueIdDao;
+    private static final Logger logger = LoggerFactory.getLogger(TaskIdGenerator.class);
 
     @Getter
     private  Long randomId = 1L;
@@ -48,7 +52,12 @@ public class TaskIdGenerator {
             randomId = random.nextInt(255) + 1L;
         }
         OffsetDateTime now  = OffsetDateTime.now();
-        uniqueIdDao.save(new UniqueId(randomId, now, calcExpiresOn(now)));
+        try {
+            uniqueIdDao.saveIfNotExist(new UniqueId(randomId, now, calcExpiresOn(now)));
+        } catch (ConditionalCheckFailedException ccfe) {
+            logger.warn("Id already exists, generating new ID.");
+            generateTaskId();
+        }
     }
 
     private void startScheduler() {
