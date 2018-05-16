@@ -9,22 +9,23 @@ The following Booking Confirmation was processed by INTTRA on {{ProcessedTimeInG
 Booking Status:  Confirmed
 Carrier Response Type:  Confirmed - Accepted
 
-{{#if Contract.shipmentId }}
+{{!-- Clean line break --}}
+{{~#if Contract.shipmentId }}
 Customer Shipment ID:  {{Contract.shipmentId}}
 {{~/if ~}}
-{{#if Contract.inttraReference}}
+{{~#if Contract.inttraReference}}
 INTTRA Reference Number:  {{Contract.inttraReference}}
 {{~/if ~}}
-{{#if Contract.carrierReferenceNumber}}
+{{~#if Contract.carrierReferenceNumber}}
 Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
 {{~/if ~}}
-{{#if Carrier}}
+{{~#if Carrier}}
 Carrier/NVOCC/Booking Agent:  {{Carrier.partyName}} {{Carrier.address.unstructuredAddress01}}
 {{~/if ~}}
-{{#if MainCarriage.vesselName}}
+{{~#if MainCarriage.vesselName}}
 First Main Carriage (Vessel):   {{MainCarriage.vesselName}}
 {{~/if ~}}
-{{#if MainCarriage.conveyanceNumber}}
+{{~#if MainCarriage.conveyanceNumber}}
 First Main Carriage (Voyage):  {{MainCarriage.conveyanceNumber}}
 {{~/if ~}}
 
@@ -33,13 +34,13 @@ First Main Carriage (Voyage):  {{MainCarriage.conveyanceNumber}}
 CHANGE SUMMARY:
 --------------------------------------------------
    CARRIER CHANGE SUMMARY
-Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+{{~#each Contract.carrierReasonForChange }}
+   {{ this }}
+{{~ else }}
+   Not Provided
+{{~/each ~}}
 
-   INTTRA DETECTED CHANGES
-HEADER DETAILS
-- Booking State changed:	now [Confirmed]; was [Pending].
-- Confirmation Response Type changed:	now [ConfirmedAccepted]; was [Pending].
-
+{{!-- TODO: INTTRA DETECTED CHANGES --}}
 --------------------------------------------------
 PENDING SUMMARY:
 --------------------------------------------------
@@ -66,48 +67,46 @@ Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-
 
 --------------------------------------------------
 BOOKING OFFICE
-   Company ID (Alias):  CU20A
-   Company Name:  Name and Address 35 charactersfield
+{{~#if BookingOffice }}
+    City:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}/{{BookingOffice.city}}
+    Country:  {{BookingOffice.country.countryCodeValue}}/{{BookingOffice.country.countryName}}
+{{~ else }}
+    Not Provided
+{{~/if ~}}
 
-   COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
-
-   Postal Code:  Postal code inden
-   Country Code:  US
-
+{{!-- Clean line break--}}
 --------------------------------------------------
 CARRIER
-   Company ID (Alias):  CA20XX
-   Company Name:  Name and Address 35 charactersfield
+{{~#if Carrier }}
+    City:  {{#equals 'UNLOC' Carrier.identifierType}}{{Carrier.identifierValue}}{{/equals}}/{{Carrier.city}}
+    Country:  {{Carrier.country.countryCodeValue}}/{{Carrier.country.countryName}}
+{{#if Carrier.locationDate.dateValue}}
+    EARLIEST DEPARTURE DATE
+       {{ Carrier.locationDate.formattedDate }}{{/if }}
+{{~ else }}
+    Not Provided
+{{~/if ~}}
 
-   COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
+{{!-- Clean line break --}}
+    BOOKER INFORMATION CONTACT
+{{~#each Booker.contacts ~}}
+{{~#if name}}
+       Name:  {{name}}
+{{~/if ~}}
+{{~#isNotEmpty emails }}
+       Email Address:  {{join emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty phones }}
+       Phone Number:  {{join phones ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty faxes }}
+       Fax Number:  {{join faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~ else }}
+       Not Provided
+{{~/each~}}
 
-   Postal Code:  Postal code inden
-   Country Code:  US
-
-   CARRIER INFORMATION CONTACT
-      Name:  PARTY CONTACT NAME 1 35  characters
-      Email Address:  test@inttra.com, johanna.mugavero@inttra.com
-      Phone Number:  123 456 7890 123 456, 123 456 7890 123 456
-      Fax Number:  123 456 7890 123 456, 123 456 7890 123 456, 123 456 7890 123 456
-
-MESSAGE CONTACT(S)
-   Name:  Carrier Contact NameNAN35
-   Email Address:  johanna.mugavero@inttra.com, johanna.mugavero@inttra.com, archana.nair@inttra.com
-   Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d
-   Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 23 456 7890 123 456
-
+{{!-- Clean line break --}}
 --------------------------------------------------
 2. GENERAL INFORMATION:
 --------------------------------------------------
@@ -923,4 +922,3 @@ CARRIER TERMS AND CONDITIONS
 --------------------------------------------------
 
 Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
-

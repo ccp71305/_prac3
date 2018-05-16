@@ -106,6 +106,26 @@ public class OutBoundEmailSenderTest {
     }
 
     @Test
+    public void testConfirmEmail() throws Exception {
+        // expected
+        String expectedEmailContent = loadExpectedEmailContent("expected_confirm_email.txt");
+        SendEmailRequest request = new SendEmailRequest()
+            .withSource("no-reply@booking-alpha.inttra.com")
+            .withDestination(new Destination()
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
+            .withMessage(new Message()
+                .withSubject(new Content().withData("TODO"))
+                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+
+        // Send email
+        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        outboundEmailSender.sendSuccessEmail(confirm, Collections.singletonList("xin.wang@inttra.com"));
+
+        // verify
+        verify(amazonSimpleEmailService).sendEmail(request);
+    }
+
+    @Test
     public void testValidationErrorEmail() throws Exception {
         ConfirmPendingMessage confirmPendingMessage = TestSupport.getJsonResource("confirm_ca2000.json", ConfirmPendingMessage.class);
 
