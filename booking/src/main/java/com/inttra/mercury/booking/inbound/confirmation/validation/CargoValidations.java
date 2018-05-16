@@ -6,37 +6,38 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import org.apache.commons.lang3.StringUtils;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class CargoValidations {
-    static final String ERROR_215094 = "215094";
-
+    private static final String ERROR_215094 = "215094";
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
 
     public List<ValidationError> checkGrossWeight(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
+        Double weight;
 
         if (confirmPendingMessage.getCargoLines() != null) {
-            confirmPendingMessage.getCargoLines().forEach(cargoLine -> {
-                if (cargoLine.getOuterPackage() != null
-                        && cargoLine.getOuterPackage().getPackageDetails() != null
-                        && cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossWeight() != null
-                        && StringUtils.isNotBlank(cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue())) {
-                    try{
-                        Double.parseDouble(cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue());
-                    }
-                    catch (Exception ex){
-                        /*errors.add(ValidationError.builder(messages, ERROR_215094). (equipment.getIdentifierValue())
-                                .actualLength(confirmPendingMessage.calcEquipment().indexOf(equipment) + 1)
-                                .equipmentSizeCodeType(equipment.getEquipmentSizeCode() != null ? equipment.getEquipmentSizeCode().getSizeCodeValue() : "")
-                                .build());*/
+            for (int i = 0; i < confirmPendingMessage.getCargoLines().size(); i++) {
+                if (confirmPendingMessage.getCargoLines().get(i).getOuterPackage() != null
+                        && confirmPendingMessage.getCargoLines().get(i).getOuterPackage().getPackageDetails() != null
+                        && confirmPendingMessage.getCargoLines().get(i).getOuterPackage().getPackageDetails().getGoodsGrossWeight() != null
+                        && StringUtils.isNotBlank(confirmPendingMessage.getCargoLines().get(i).getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue())) {
+                    try {
+                        weight = Double.parseDouble(confirmPendingMessage.getCargoLines().get(i).getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue());
+                        if (weight < 0
+                                || confirmPendingMessage.getCargoLines().get(i).getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue().contains(",")
+                                || (weight.toString().contains(".") && (weight.toString().length() - weight.toString().indexOf(".") - 1) > 3)) {
+                            errors.add(ValidationError.builder(messages, ERROR_215094).identifierValue(weight.toString()).actualLength(i + 1).build());
+                        }
+                    } catch (Exception ex) {
+                        errors.add(ValidationError.builder(messages, ERROR_215094)
+                                .identifierValue(confirmPendingMessage.getCargoLines().get(i).getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue())
+                                .actualLength(i).build());
                     }
                 }
-            });
+            }
         }
-        return Collections.emptyList();
+        return errors;
     }
 }
