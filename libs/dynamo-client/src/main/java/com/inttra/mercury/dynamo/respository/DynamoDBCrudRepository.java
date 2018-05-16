@@ -196,7 +196,7 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         return new ArrayList<>(results);
     }
 
-    private String getOverriddenTableName() {
+    protected String getOverriddenTableName() {
         if (tableName == null) {
             tableName = new DynamoDBMapperConfig.DefaultTableNameResolver().getTableName(domainType, dynamoDBMapperConfig);
         }

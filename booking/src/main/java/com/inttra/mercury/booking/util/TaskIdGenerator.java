@@ -39,7 +39,7 @@ public class TaskIdGenerator {
     }
 
     private void generateTaskId() {
-        List<Long> ids = uniqueIdDao.findAll().stream()
+        List<Long> ids = uniqueIdDao.findAllWithReadConsistency().stream()
                 .map(UniqueId::getId)
                 .collect(Collectors.toList());
 
