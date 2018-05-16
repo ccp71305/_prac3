@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -17,6 +18,7 @@ public class EquipmentValidations {
     static final String ERROR_215170 = "215170";
     static final String ERROR_215171 = "215171";
 
+    @Inject
     public EquipmentValidations(ReferenceDataService referenceDataService) {
         this.referenceDataService = referenceDataService;
     }
