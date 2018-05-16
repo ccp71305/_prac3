@@ -20,14 +20,6 @@ CHANGE SUMMARY:
    CARRIER CHANGE SUMMARY
    _T6xN2
    _dumTY
---------------------------------------------------
-PENDING SUMMARY:
---------------------------------------------------
-   PENDING REASON
-   Equipment
-
-   PENDING COMMENTS
-   PENDINGDESCRIPTION_oulBS6s
 
 --------------------------------------------------
 SPLIT SUMMARY:

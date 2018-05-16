@@ -23,7 +23,7 @@ public class EmailTemplatesLoader {
     public EmailTemplatesLoader() throws Exception {
         loadEmailTemplates("ExampleTemplate.json");
         loadEmailTemplates("RequestTemplate.json");
-        loadEmailTemplates("ConfirmTemplate.json");
+        loadEmailTemplates("PendingConfirmTemplate.json");
         loadEmailTemplates("ResetPasswordEmailTemplate.json");
         loadEmailTemplates("ChangePasswordConfirmationEmailTemplate.json");
         loadEmailTemplates("ValidationErrorTemplate.json");

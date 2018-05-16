@@ -1,9 +1,0 @@
-{
-  "Source": "{{ sourceEmail }}",
-  "Template": {
-    "TemplateName": "ConfirmTemplate",
-    "SubjectPart": "TODO",
-    "HtmlPart": null,
-    "TextPart": "{{> templates/ConfirmTemplate/TextPart}}"
-  }
-}

@@ -33,6 +33,7 @@ First Main Carriage (Voyage):  {{MainCarriage.conveyanceNumber}}
 {{~/if ~}}
 
 {{!-- Clean line break --}}
+{{#equals 'CONFIRM' Contract.bookingState ~}}
 --------------------------------------------------
 CHANGE SUMMARY:
 --------------------------------------------------
@@ -42,8 +43,10 @@ CHANGE SUMMARY:
 {{~ else }}
    Not Provided
 {{~/each ~}}
+{{~/equals ~}}
 
 {{!-- TODO: INTTRA DETECTED CHANGES --}}
+{{#equals 'PENDING' Contract.bookingState ~}}
 --------------------------------------------------
 PENDING SUMMARY:
 --------------------------------------------------
@@ -52,7 +55,9 @@ PENDING SUMMARY:
 
    PENDING COMMENTS
    {{ Contract.pendingDescription}}
+{{~/equals ~}}
 
+{{!--Clean line break --}}
 --------------------------------------------------
 SPLIT SUMMARY:
 --------------------------------------------------
