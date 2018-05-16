@@ -510,13 +510,30 @@ Container Number:  {{#if identifierValue ~}}
 {{/each ~}}
 {{#each haulage.points }}
    --------------------------------------------------
-   {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP LOCATION{{/equals}}
-      {{#if haulageParty.passThroughCode }}Company Pass Thru Code:  {{ haulageParty.passThroughCode }}
-      {{/if ~}}
-      {{#if haulageParty.partyResolvedAlias }}Company ID (Alias):  {{ haulageParty.partyResolvedAlias }}{{~#if haulageParty.partyScac}}/{{haulageParty.partyScac}}{{/if ~}}
-      {{~ else }}Company ID (INTTRA):  {{haulageParty.partyINTTRACompanyId}}
-      {{~/if }}
+{{~#equals 'ShipFromDoor' haulageParty.partyRole }}
+   SHIP FROM{{/equals ~}}
+{{~#equals 'ShipToDoor' haulageParty.partyRole }}
+   SHIP TO{{/equals ~}}
+{{~#equals 'IntermediateStopOff' haulageParty.partyRole }}
+   INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals ~}}
+{{~#equals 'EmptyPickUp' haulageParty.partyRole }}
+   EMPTY CONTAINER PICK-UP LOCATION{{/equals ~}}
+
+{{~#if haulageParty.passThroughCode }}
+      Company Pass Thru Code:  {{ haulageParty.passThroughCode }}
+{{~/if ~}}
+
+{{~#if haulageParty.partyResolvedAlias }}
+      Company ID (Alias):  {{ haulageParty.partyResolvedAlias }}{{~#if haulageParty.partyScac}}/{{haulageParty.partyScac}}{{/if ~}}
+{{~ else if haulageParty.partyINTTRACompanyId}}
+      Company ID (INTTRA):  {{haulageParty.partyINTTRACompanyId}}
+{{~ else ~}}{{~/if }}
+
+{{~#if haulageParty.partyName }}
       Company Name:  {{ haulageParty.partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
       COMPANY ADDRESS
 {{#if haulageParty.address.unstructuredAddress01 }}      {{ haulageParty.address.unstructuredAddress01 }}
