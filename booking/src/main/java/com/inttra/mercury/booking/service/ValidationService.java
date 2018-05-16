@@ -6,7 +6,6 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.confirmation.validation.ConfirmPendingValidationPlanFactory;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -46,7 +45,6 @@ public class ValidationService {
   private final BookingAuthorizer bookingAuthorizer;
   private final ValidationPlanFactory validationPlanFactory;
   private final PartyValidations partyValidations;
-  private final ConfirmPendingValidationPlanFactory confirmPendingValidationPlanFactory;
   private static final String INTTRA_ALIAS_OWNER = "1000";
 
   @Inject
@@ -56,15 +54,13 @@ public class ValidationService {
       final PartyLocator partyLocator,
       final BookingAuthorizer bookingAuthorizer,
       final ValidationPlanFactory validationPlanFactory,
-      final PartyValidations partyValidations,
-      final ConfirmPendingValidationPlanFactory confirmPendingValidationPlanFactory) {
+      final PartyValidations partyValidations) {
     this.bookingLocator = bookingLocator;
     this.locationEnrichment = locationEnrichment;
     this.partyLocator = partyLocator;
     this.bookingAuthorizer = bookingAuthorizer;
     this.validationPlanFactory = validationPlanFactory;
     this.partyValidations = partyValidations;
-    this.confirmPendingValidationPlanFactory = confirmPendingValidationPlanFactory;
   }
 
   public ValidationContext validate(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel) {
@@ -187,10 +183,6 @@ public class ValidationService {
     // Once All the rules will be moved, this will be removed.
     ValidationPlan<ConfirmPendingMessage> plan = validationPlanFactory.newValidationPlan(confirmPendingMessage, context);
     plan.execute(confirmPendingMessage, context);
-
-    // TODO: All the rules from generic ValidationPlanFactory will be moved to Specific Validation Plan Factory.
-    ValidationPlan<ConfirmPendingMessage> newPlan = confirmPendingValidationPlanFactory.newValidationPlan(confirmPendingMessage, context);
-    newPlan.execute(confirmPendingMessage,context);
 
     if (!context.hasValidationError()) {
       bookingAuthorizer.checkAccess(context, confirmPendingMessage);

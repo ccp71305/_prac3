@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
+import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
@@ -28,8 +29,10 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import lombok.Builder;
 
 @Singleton
+@Builder
 public class ValidationPlanFactory {
 
 	private CarrierValidations carrierValidations;
@@ -62,6 +65,11 @@ public class ValidationPlanFactory {
 
 	private CargoValidations confirmPendingCargoValidations;
 
+    private HeaderValidations confirmPendingHeaderValidations;
+
+    private com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations;
+
+
 	@Inject
 	public ValidationPlanFactory(
 			CarrierValidations carrierValidations,
@@ -77,7 +85,10 @@ public class ValidationPlanFactory {
             LegValidations confirmPendingLegValidations,
             CommentValidations declineCommentValidations,
 			EquipmentValidations confirmPendingEquipmentValidations,
-			CargoValidations confirmPendingCargoValidations) {
+			CargoValidations confirmPendingCargoValidations,
+	        HeaderValidations confirmPendingHeaderValidations,
+            com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations) {
+
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
 		this.partyValidations = partyValidations;
@@ -92,6 +103,8 @@ public class ValidationPlanFactory {
 		this.declineCommentValidations = declineCommentValidations;
 		this.confirmPendingEquipmentValidations = confirmPendingEquipmentValidations;
 		this.confirmPendingCargoValidations = confirmPendingCargoValidations;
+		this.confirmPendingHeaderValidations = confirmPendingHeaderValidations;
+		this.declineHeaderValidations = declineHeaderValidations;
 	}
 
     public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -154,6 +167,9 @@ public class ValidationPlanFactory {
             rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);
         }
         rules.add(confirmPendingLegValidations::checkTransportLeg);
+        rules.add(confirmPendingHeaderValidations::checkForMessageDate);
+        rules.add(confirmPendingHeaderValidations::checkForSIDocumentDate);
+        rules.add(confirmPendingHeaderValidations::checkForVGMCutOffDate);
 
         return new ValidationPlan(rules);
     }
@@ -163,6 +179,7 @@ public class ValidationPlanFactory {
 		List<ValidationRule<DeclineMessage>> rules = new ArrayList<>();
 		rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(declineCommentValidations::carrierCommentsMustExist);
+        rules.add(declineHeaderValidations::checkForMessageDate);
 
 		return new ValidationPlan(rules);
 	}

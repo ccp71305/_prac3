@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -26,11 +27,10 @@ public class HeaderValidations {
     static final String ERROR_200100 = "200100";
 
     private static final MessageSupport messages = new MessageSupport("HeaderValidations");
-    private static final Logger logger = LoggerFactory.getLogger(HeaderValidations.class);
 
     public List<ValidationError> checkForMessageDate(ConfirmPendingMessage confirmPendingMessage,
                                                      ValidationContext validationContext) {
-        return validationHelper.checkForDateRange(confirmPendingMessage.getMessageDate(), messages, ERROR_206010);
+        return validationHelper.checkForDateRange(confirmPendingMessage.getCreationDate(), messages, ERROR_206010);
     }
 
     public List<ValidationError> checkForSIDocumentDate(ConfirmPendingMessage confirmPendingMessage,
@@ -42,8 +42,4 @@ public class HeaderValidations {
                                                         ValidationContext validationContext) {
         return validationHelper.checkForDateRange(confirmPendingMessage.getVgmDueDate(), messages, ERROR_200100);
     }
-
-
-
-
 }

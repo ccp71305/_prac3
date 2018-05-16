@@ -20,7 +20,6 @@ public class HeaderValidationsTest {
     private ConfirmPendingMessage confirmPendingMessage;
     private ValidationContext validationContext;
     private HeaderValidations headerValidations;
-    private ConfirmPendingValidationPlanFactory confirmPendingValidationPlanFactory;
     private List<ValidationRule<ConfirmPendingMessage>> rules;
     private ValidationHelper validationHelper;
 
@@ -31,14 +30,13 @@ public class HeaderValidationsTest {
       validationContext = new ValidationContext();
       validationHelper = new ValidationHelper(new DateValidations());
       headerValidations = new HeaderValidations(validationHelper);
-      confirmPendingValidationPlanFactory = new ConfirmPendingValidationPlanFactory(headerValidations);
       rules = new ArrayList<>();
   }
 
   @Test
   public void testCheckForMessageDate_InvalidDate() {
     Date messageDate = Date.builder().dateValue("201928182212").dateFormat(DateFormat.CCYYMMDD).build();
-    confirmPendingMessage.setMessageDate(messageDate);
+    confirmPendingMessage.setCreationDate(messageDate);
     rules.add(headerValidations::checkForMessageDate);
     verifyDate();
   }
@@ -46,7 +44,7 @@ public class HeaderValidationsTest {
     @Test
     public void testCheckForMessageDate_ValidDate() {
         Date messageDate = Date.builder().dateValue(TestSupport.getSystemDate()).dateFormat(DateFormat.CCYYMMDD).build();
-        confirmPendingMessage.setMessageDate(messageDate);
+        confirmPendingMessage.setCreationDate(messageDate);
         rules.add(headerValidations::checkForMessageDate);
         verifyDate();
     }
@@ -57,7 +55,7 @@ public class HeaderValidationsTest {
       String systemDate = TestSupport.getFormattedSystemDate();
       String pastErrorMessage = String.format("Message Date '%s' is not within 400 days of '%s'.", pastDate, systemDate);
       Date messageDate = Date.builder().dateValue(pastDate).dateFormat(DateFormat.CCYYMMDD).build();
-      confirmPendingMessage.setMessageDate(messageDate);
+      confirmPendingMessage.setCreationDate(messageDate);
       rules.add(headerValidations::checkForMessageDate);
       verifyOutOfRangeDate("206010",pastErrorMessage);
   }
@@ -68,7 +66,7 @@ public class HeaderValidationsTest {
         String systemDate = TestSupport.getFormattedSystemDate();
         String futureErrorMessage = String.format("Message Date '%s' is not within 400 days of '%s'.", futureDate, systemDate);
         Date messageDate = Date.builder().dateValue(futureDate).dateFormat(DateFormat.CCYYMMDD).build();
-        confirmPendingMessage.setMessageDate(messageDate);
+        confirmPendingMessage.setCreationDate(messageDate);
         rules.add(headerValidations::checkForMessageDate);
         verifyOutOfRangeDate("206010",futureErrorMessage);
 
