@@ -358,8 +358,8 @@ OUTER PACK {{ @index_1 }} DETAILS:
 --------------------------------------------------
    Cargo Item:  {{ @index_1 }}
    Number of Packages:  {{ outerPackage.packageDetails.count }}
-{{~#if outerPackage.packageDetails.typeValue }}
-   Package Type:  {{ outerPackage.packageDetails.typeValue }}
+{{~#if outerPackage.packageDetails.typeDescription }}
+   Package Type:  {{ outerPackage.packageDetails.typeDescription }}
 {{~/if ~}}
 
 {{~#if outerPackage.packageDetails.goodsClassificationType }}
