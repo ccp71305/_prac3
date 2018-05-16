@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.inbound.Predicates;
+package com.inttra.mercury.oceanschedules.process.inbound.predicates;
 
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.util.PortPairPredicateProperties;
