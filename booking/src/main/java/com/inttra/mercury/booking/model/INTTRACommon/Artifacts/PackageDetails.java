@@ -39,23 +39,27 @@ public class PackageDetails {
     private String goodsDescription;
 
     private GoodsClassificationType goodsClassificationType;
+
+    @Size(max = 512, message = ERROR_999990)
     private String goodsClassificationValue;
 
+    @Valid
     private Weight goodsGrossWeight;
 
+    @Valid
     private Volume goodsGrossVolume;
 
     @Valid
-    private List<GoodsReference> goodsReferences = new ArrayList<GoodsReference>();
+    private List<GoodsReference> goodsReferences = new ArrayList<>();
 
     @StringListPattern(max = 1024 , message = ERROR_999990)
-    private List<String> marks = new ArrayList<String>();
+    private List<String> marks = new ArrayList<>();
 
     @Valid
     private OutOfGaugeDetails outOfGaugeDetails;
 
     @Valid
-    private List<SplitGoodsDetails> splitGoodsDetailsList = new ArrayList<SplitGoodsDetails>();
+    private List<SplitGoodsDetails> splitGoodsDetailsList = new ArrayList<>();
 
     public void addSplitGoodsDetail(SplitGoodsDetails splitGoodsDetails) {
         if (this.splitGoodsDetailsList == null) {
