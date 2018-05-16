@@ -27,6 +27,7 @@ public class BookingValidationException extends RuntimeException {
         super(s);
         this.contract = contract;
         this.errors = errors;
+        this.enrichedAttributes = enrichedAttributes;
     }
 
     public List<ValidationError> getErrors() {
