@@ -33,7 +33,7 @@ public class CargoValidations {
                     } catch (Exception ex) {
                         errors.add(ValidationError.builder(messages, ERROR_215094)
                                 .identifierValue(confirmPendingMessage.getCargoLines().get(i).getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue())
-                                .actualLength(i).build());
+                                .actualLength(i + 1).build());
                     }
                 }
             }
