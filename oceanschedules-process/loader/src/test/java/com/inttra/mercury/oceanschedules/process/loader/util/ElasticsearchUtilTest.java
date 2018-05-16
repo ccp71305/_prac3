@@ -309,6 +309,7 @@ public class ElasticsearchUtilTest {
     public void createNextCarrierDateIndexPassed(@Mocked PutMapping putMapping) {
         String scac = "scac";
         String processDate = "20180451";
+        String expectedIndexName = scac + "-" + processDate + "-1";
         new MockUp<ElasticsearchUtil>() {
             @Mock
             String getNextCarrierDateIndex(String scac, String processDate) throws IOException {
@@ -329,10 +330,11 @@ public class ElasticsearchUtilTest {
             jestResult.isSucceeded();
             result = true;
         }};
-        Deencapsulation.invoke(elasticsearchUtil
-                ,"createNextCarrierDateIndex"
-                , scac
-                , processDate);
+       String actualIndexName =  Deencapsulation.invoke(elasticsearchUtil
+                                    ,"createNextCarrierDateIndex"
+                                    , scac
+                                    , processDate);
+        assertEquals(expectedIndexName, actualIndexName);
     }
 
     /**
@@ -342,6 +344,7 @@ public class ElasticsearchUtilTest {
     public void createNextCarrierDateIndexCreatePassed(@Mocked PutMapping putMapping) {
         String scac = "scac";
         String processDate = "20180451";
+        String expectedIndexName = scac + "-" + processDate + "-1";
         new MockUp<ElasticsearchUtil>() {
             @Mock
             String getNextCarrierDateIndex(String scac, String processDate) throws IOException {
@@ -364,10 +367,11 @@ public class ElasticsearchUtilTest {
             result = false;
             result = true;
         }};
-        Deencapsulation.invoke(elasticsearchUtil
+        String actualIndexName =  Deencapsulation.invoke(elasticsearchUtil
                 ,"createNextCarrierDateIndex"
                 , scac
                 , processDate);
+        assertEquals(expectedIndexName, actualIndexName);
     }
 
     /**

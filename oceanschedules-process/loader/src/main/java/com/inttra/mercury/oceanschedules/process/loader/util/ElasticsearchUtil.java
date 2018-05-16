@@ -181,10 +181,11 @@ public class ElasticsearchUtil {
      *
      * @param scac - SCAC Code
      * @param processDate - Date which oceanschedules port-pairs are uploaded
+     * @return String - Name of index which was created
      * @throws IOException
      * @throws InterruptedException
      */
-    public void createNextCarrierDateIndex(String scac, String processDate) throws IOException, InterruptedException {
+    public String createNextCarrierDateIndex(String scac, String processDate) throws IOException, InterruptedException {
         String indexName = getNextCarrierDateIndex(scac, processDate);
         JestResult exists = jestClient.execute(new IndicesExists.Builder(indexName).build());
         if (exists.isSucceeded()) {
@@ -197,6 +198,7 @@ public class ElasticsearchUtil {
 
         setOSMappingToIndex(indexName);
         log.info(String.format("Created mapping %s", INDEX_TYPE));
+        return indexName;
     }
 
     private List<String> getExpiredIndices(String scac) throws IOException {
