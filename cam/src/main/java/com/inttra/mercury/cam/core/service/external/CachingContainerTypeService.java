@@ -13,23 +13,22 @@ import java.util.concurrent.TimeUnit;
 
 @Singleton
 public class CachingContainerTypeService {
-    private final LoadingCache<String, ContainerType> containerTypeLoadingCache;
+    private final LoadingCache<String, Optional<ContainerType>> containerTypeLoadingCache;
 
     @Inject
     public CachingContainerTypeService(ContainerTypeServiceClient containerTypeServiceClient) {
         this.containerTypeLoadingCache = CacheBuilder.newBuilder()
                 .expireAfterAccess(1, TimeUnit.DAYS)
-                .build(new CacheLoader<String, ContainerType>() {
-                    public ContainerType load(String containerCode) {
-                        Optional<ContainerType> containerTypeOptional = containerTypeServiceClient.getContainerType(containerCode);
-                        return containerTypeOptional.orElse(null);
+                .build(new CacheLoader<String, Optional<ContainerType>>() {
+                    public Optional<ContainerType> load(String containerCode) {
+                        return containerTypeServiceClient.getContainerType(containerCode);
                     }
                 });
     }
 
     public Optional<ContainerType> getContainerType(String containerCode) {
         try {
-            return Optional.ofNullable(containerTypeLoadingCache.get(containerCode));
+            return containerTypeLoadingCache.get(containerCode);
         } catch (ExecutionException e) {
             throw new RuntimeException(e);
         }

@@ -60,3 +60,8 @@ elasticSearchServiceConfig:
   service: es
 
 parentCompanyInttraIds: []
+
+testingConfig:
+  serviceEndpoint: http://localhost:100004  # to be overridden
+  signingRegion: http://localhost:100005  # to be overridden
+  clockTime: 2018-04-09T10:15:30.00Z
