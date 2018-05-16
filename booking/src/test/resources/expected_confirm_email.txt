@@ -13,6 +13,7 @@ Carrier Response Type:  Confirmed - Accepted
 INTTRA Reference Number:  16282-161441519-358590514
 Carrier Booking Number:  CARRIERREFERENCENUMBER_QGQjpmJMj
 Carrier/NVOCC/Booking Agent:  PARTYNAME_Lr2CwD UNSTRUCTUREDADDRESS01_9S6jf
+First Main Carriage (Vessel):   CLEVEL
 --------------------------------------------------
 CHANGE SUMMARY:
 --------------------------------------------------
@@ -23,35 +24,30 @@ CHANGE SUMMARY:
 PENDING SUMMARY:
 --------------------------------------------------
    PENDING REASON
-      Hazardous
-      Equipment
-      Slots
-      Charge Verification
+   Equipment
 
    PENDING COMMENTS
-Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+   PENDINGDESCRIPTION_oulBS6s
 
 --------------------------------------------------
 SPLIT SUMMARY:
 --------------------------------------------------
    SPLIT REASON
-      Container Release
-      Documentation
-      Roll
-
+   Not Provided
 
    SPLIT SPECIFICS
-Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+   Not Provided
 
 --------------------------------------------------
 BOOKING OFFICE
-    Not Provided
+Not Provided
+
 --------------------------------------------------
 CARRIER
     City:  /
     Country:  /
 
-    BOOKER INFORMATION CONTACT
+    CARRIER INFORMATION CONTACT
        Name:  NAME_lMQPiu
        Email Address:  _IzMg8b, _NMHRNpyb
        Phone Number:  _EkkBr817, _SK5Pv6
@@ -60,6 +56,7 @@ CARRIER
        Email Address:  _DSz7ftdu3, _1EuVkiGK
        Phone Number:  _GAdHD, _GqAk2Si
        Fax Number:  _iHoi4FaEB, _QCmLd
+
 --------------------------------------------------
 2. GENERAL INFORMATION:
 --------------------------------------------------

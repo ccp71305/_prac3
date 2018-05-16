@@ -19,6 +19,9 @@ INTTRA Reference Number:  {{Contract.inttraReference}}
 {{~#if Contract.carrierReferenceNumber}}
 Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
 {{~/if ~}}
+{{~#if CarrierSourceBookingNumber }}
+Carrier Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
+{{~/if ~}}
 {{~#if Carrier}}
 Carrier/NVOCC/Booking Agent:  {{Carrier.partyName}} {{Carrier.address.unstructuredAddress01}}
 {{~/if ~}}
@@ -45,25 +48,19 @@ CHANGE SUMMARY:
 PENDING SUMMARY:
 --------------------------------------------------
    PENDING REASON
-      Hazardous
-      Equipment
-      Slots
-      Charge Verification
+   {{ Contract.pendingReason.description}}
 
    PENDING COMMENTS
-Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+   {{ Contract.pendingDescription}}
 
 --------------------------------------------------
 SPLIT SUMMARY:
 --------------------------------------------------
    SPLIT REASON
-      Container Release
-      Documentation
-      Roll
-
+   Not Provided
 
    SPLIT SPECIFICS
-Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+   Not Provided
 
 --------------------------------------------------
 BOOKING OFFICE
@@ -71,24 +68,28 @@ BOOKING OFFICE
     City:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}/{{BookingOffice.city}}
     Country:  {{BookingOffice.country.countryCodeValue}}/{{BookingOffice.country.countryName}}
 {{~ else }}
-    Not Provided
+Not Provided
 {{~/if ~}}
 
 {{!-- Clean line break--}}
+
 --------------------------------------------------
 CARRIER
 {{~#if Carrier }}
     City:  {{#equals 'UNLOC' Carrier.identifierType}}{{Carrier.identifierValue}}{{/equals}}/{{Carrier.city}}
     Country:  {{Carrier.country.countryCodeValue}}/{{Carrier.country.countryName}}
-{{#if Carrier.locationDate.dateValue}}
+{{~#if Carrier.locationDate.dateValue}}
+
     EARLIEST DEPARTURE DATE
-       {{ Carrier.locationDate.formattedDate }}{{/if }}
+       {{ Carrier.locationDate.formattedDate }}
+{{~/if ~}}
 {{~ else }}
-    Not Provided
+Not Provided
 {{~/if ~}}
 
 {{!-- Clean line break --}}
-    BOOKER INFORMATION CONTACT
+
+    CARRIER INFORMATION CONTACT
 {{~#each Booker.contacts ~}}
 {{~#if name}}
        Name:  {{name}}
@@ -107,6 +108,7 @@ CARRIER
 {{~/each~}}
 
 {{!-- Clean line break --}}
+
 --------------------------------------------------
 2. GENERAL INFORMATION:
 --------------------------------------------------
