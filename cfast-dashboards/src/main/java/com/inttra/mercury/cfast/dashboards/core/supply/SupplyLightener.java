@@ -24,6 +24,7 @@ public class SupplyLightener implements Function<Supply, LightSupply> {
                 .version(supply.getVersion())
                 .qty(supply.getTeuQuantity())
                 .supplyBookedQty(supplyBooking)
+                .serviceId(supply.getDetails().getServiceId())
                 .build();
     }
 }

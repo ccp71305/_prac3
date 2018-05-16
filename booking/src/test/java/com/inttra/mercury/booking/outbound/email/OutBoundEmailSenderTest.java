@@ -7,11 +7,18 @@ import com.amazonaws.services.simpleemail.model.Destination;
 import com.amazonaws.services.simpleemail.model.Message;
 import com.amazonaws.services.simpleemail.model.SendEmailRequest;
 import com.amazonaws.services.simpleemail.model.SendEmailResult;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.networkservices.format.model.Format;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
@@ -23,13 +30,17 @@ import org.apache.commons.io.IOUtils;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.testng.Assert;
 
 import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -38,7 +49,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @Slf4j
-@RunWith(MockitoJUnitRunner.Silent.class)
 public class OutBoundEmailSenderTest {
 
     private AmazonSimpleEmailService amazonSimpleEmailService;
@@ -97,33 +107,52 @@ public class OutBoundEmailSenderTest {
 
     @Test
     public void testValidationErrorEmail() throws Exception {
+        ConfirmPendingMessage confirmPendingMessage = TestSupport.getJsonResource("confirm_ca2000.json", ConfirmPendingMessage.class);
+
         String expectedEmailContent = loadExpectedEmailContent("expected_error_email.txt");
 
-        SendEmailRequest request = new SendEmailRequest()
-            .withSource("no-reply@booking-alpha.inttra.com")
-            .withDestination(new Destination()
-                .withToAddresses(new String[]{"test@test.com"}))
-            .withMessage(new Message()
-                .withSubject(new Content().withData("To be implemented"))
-                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
-
-        BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-
-
         MessageSupport messages = new MessageSupport("MessageSupportTest");
+        messages.newELContext("input", confirmPendingMessage);
+
+        String messageTemplate = messages.getString("testResolveMessage");
+        Assert.assertNotNull(messageTemplate);
 
         List<ValidationError> errors = new ArrayList<>();
 
         ValidationError error = ValidationError.builder(messages, "testResolveMessage").build();
         errors.add(error);
 
-        MetaData metadata = mock(MetaData.class);
+        InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
+
+        ValidationContext context = new ValidationContext(actor, null, null, null, Channel.WEB );
+
+        error.calcMessage(confirmPendingMessage, context);
+
+        Map projections = new HashMap();
+        projections.put(MetaData.Projection.EDIID, "EDIEDIEDIEDI");
+        projections.put(MetaData.Projection.MFT_ID, "FTPFTPFTP");
+        projections.put(MetaData.Projection.FORMAT_ID, "FORMATID");
+        projections.put(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER, "ICN_2394234");
+
+        MetaData metadata = MetaData.builder()
+                .rootWorkflowId("rootWorkflowGuid")
+                .fileName("edialltheway.edi")
+                .projections(projections).build();
+
+        outboundEmailSender.sendValidationErrorEmail(confirmPendingMessage, errors,
+            Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
+                IntegrationProfile.builder().name("CU2000").build());
+
+        ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
+        verify(amazonSimpleEmailService).sendEmail(actual.capture());
 
 
-        outboundEmailSender.sendValidationErrorEmail(requestContract, errors,
-            Collections.singletonList("test@test.com"), metadata);
+        SendEmailRequest actualEmail = actual.getValue();
 
-        verify(amazonSimpleEmailService).sendEmail(request);
+        Assert.assertNotNull(actualEmail);
+        Assert.assertNotNull(actualEmail.getMessage());
+        Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData().length(), expectedEmailContent.length());
+        Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
 
     }
 

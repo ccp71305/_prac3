@@ -64,49 +64,49 @@ public class BookingApplication {
                 new BookingExceptionMapper<NotFoundException>() {
                     @Override
                     public Response toResponse(NotFoundException e) {
-                        return genericToResponse(e, HttpStatus.NOT_FOUND_404);
+                        return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.NOT_FOUND_404);
                     }
                 });
         exceptionMappers.add(
                 new BookingExceptionMapper<JsonProcessingException>() {
                     @Override
                     public Response toResponse(JsonProcessingException e) {
-                        return genericToResponse(e, HttpStatus.BAD_REQUEST_400);
+                        return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.BAD_REQUEST_400);
                     }
                 });
         exceptionMappers.add(
                 new BookingExceptionMapper<IllegalStateException>() {
                     @Override
                     public Response toResponse(IllegalStateException e) {
-                        return genericToResponse(e, HttpStatus.CONFLICT_409);
+                        return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.CONFLICT_409);
                     }
                 });
         exceptionMappers.add(
                 new BookingExceptionMapper<IllegalArgumentException>() {
                     @Override
                     public Response toResponse(IllegalArgumentException e) {
-                        return genericToResponse(e, HttpStatus.BAD_REQUEST_400);
+                        return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.BAD_REQUEST_400);
                     }
                 });
         exceptionMappers.add(
                 new BookingExceptionMapper<ForbiddenException>() {
                     @Override
                     public Response toResponse(ForbiddenException e) {
-                        return genericToResponse(e, HttpStatus.FORBIDDEN_403);
+                        return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.FORBIDDEN_403);
                     }
                 });
         exceptionMappers.add(
                 new BookingExceptionMapper<AuthorizationException>() {
                     @Override
                     public Response toResponse(AuthorizationException e) {
-                        return genericToResponse(e, HttpStatus.FORBIDDEN_403);
+                        return genericToResponse(e, e.getCode(), HttpStatus.FORBIDDEN_403);
                     }
                 });
         exceptionMappers.add(
                 new BookingExceptionMapper<ResolutionException>() {
                     @Override
                     public Response toResponse(ResolutionException e) {
-                    	return genericToResponse(e, HttpStatus.UNPROCESSABLE_ENTITY_422);
+                    	return genericToResponse(e, e.getCode(), HttpStatus.UNPROCESSABLE_ENTITY_422);
                     }
                 });
         exceptionMappers.add(
@@ -121,7 +121,7 @@ public class BookingApplication {
                     @Override
                     public Response toResponse(Exception e) {
                     	logger.error(e.toString(), e);
-                    	return genericToResponse(e, HttpStatus.INTERNAL_SERVER_ERROR_500);
+                    	return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.INTERNAL_SERVER_ERROR_500);
                     }
                 });
         exceptionMappers.add(
@@ -129,7 +129,7 @@ public class BookingApplication {
                     @Override
                     public Response toResponse(RuntimeException e) {
                     	logger.error(e.toString(), e);
-                    	return genericToResponse(e, HttpStatus.INTERNAL_SERVER_ERROR_500);
+                    	return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.INTERNAL_SERVER_ERROR_500);
                     }
                 });
 

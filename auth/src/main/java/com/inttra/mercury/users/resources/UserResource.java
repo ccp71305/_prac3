@@ -4,9 +4,12 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.AuthRequest;
+import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.legalagreement.model.LegalAgreement;
@@ -64,12 +67,13 @@ public class UserResource {
     private final int resetTokenTTLSeconds;
     private final LegalAgreementDao legalAgreementDao;
     private final PTUIUserService ptuiUserService;
+    private final PasswordValidationService passwordValidator;
 
     @Inject
     public UserResource(ApplicationConfiguration applicationConfiguration,
                         UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService,
                         EntitlementsService entitlementsService, TokenService tokenService, EmailSender emailSender,
-                        LegalAgreementDao legalAgreementDao, PTUIUserService ptuiUserService) {
+                        LegalAgreementDao legalAgreementDao, PTUIUserService ptuiUserService, PasswordValidationService passwordValidator) {
         this.persistenceLayer = persistenceLayer;
         this.emailValidator = emailValidator;
         this.oktaUserService = oktaUserService;
@@ -82,6 +86,7 @@ public class UserResource {
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.legalAgreementDao = legalAgreementDao;
         this.ptuiUserService = ptuiUserService;
+        this.passwordValidator = passwordValidator;
     }
 
     @GET
@@ -199,7 +204,7 @@ public class UserResource {
 
     @POST
     @Timed
-    @Path("/resetpassword")
+    @Path("/password/reset")
     public void resetPassword(User user){
         String loginName = user.getLoginName();
 
@@ -246,7 +251,7 @@ public class UserResource {
 
     @POST
     @Timed
-    @Path("/changepassword")
+    @Path("/password/change")
     public void changepassword(ChangePasswordRequest changePasswordRequest){
         User user = null;
 
@@ -322,6 +327,16 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteUserRoles(@PathParam("userId") int userId) {
         persistenceLayer.deleteRoles(userId);
+    }
+
+    @POST
+    @Timed
+    @Path("/password/validate")
+    public List<PasswordValidation> validatePassword(AuthRequest authRequest) {
+        if (authRequest == null) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+        return passwordValidator.validatePassword(authRequest.getPassword());
     }
 
     private void validateUserBeforeAdd(User user) {

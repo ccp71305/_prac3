@@ -36,6 +36,7 @@ import java.util.stream.Collectors;
 @DynamoDBDocument
 @Data
 @NoArgsConstructor
+
 public class BookingRequestContract implements Contract {
 
     @JsonProperty

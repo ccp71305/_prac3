@@ -47,11 +47,11 @@ import static org.apache.commons.lang.StringUtils.isBlank;
 
 public class StreamWorkersModule extends AbstractModule {
 
-    public static final String STREAM_PROCESSING_POOL = "event-handler-%d";
+    private static final String STREAM_PROCESSING_POOL = "event-handler-%d";
     public static final String STREAM_PROCESSING_EXECUTOR = "streamProcessingExecutor";
     public static final String KINESIS_APP_NAME_SUFFIX = "_worker_lock";
-    public static final int IDLE_TIME_BETWEEN_READS_IN_MILLIS = 1000;
-    public static final int MAX_RECORDS = 100;
+    private static final int IDLE_TIME_BETWEEN_READS_IN_MILLIS = 1000;
+    private static final int MAX_RECORDS = 100;
 
     private final Environment environment;
 
@@ -154,8 +154,14 @@ public class StreamWorkersModule extends AbstractModule {
 
         KinesisClientLibConfiguration kinesisClientConfig = createKinesisClientLibConfig(latestStreamArn, tableName, Contract.TABLE_NAME);
 
-        return new Worker(recordProcessorFactory, kinesisClientConfig, streamsAdapterClient, new LeaseManagerDynamoClientStub(),
-                metricsFactory, executorService);
+        return new Worker.Builder()
+                .recordProcessorFactory(recordProcessorFactory)
+                .config(kinesisClientConfig)
+                .kinesisClient(streamsAdapterClient)
+                .dynamoDBClient(new LeaseManagerDynamoClientStub())
+                .metricsFactory(metricsFactory)
+                .execService(executorService)
+                .build();
     }
 
     @Provides
@@ -178,8 +184,14 @@ public class StreamWorkersModule extends AbstractModule {
 
         KinesisClientLibConfiguration kinesisClientConfig = createKinesisClientLibConfig(latestStreamArn, tableName, Supply.TABLE_NAME);
 
-        return new Worker(recordProcessorFactory, kinesisClientConfig, streamsAdapterClient, new LeaseManagerDynamoClientStub(),
-                metricsFactory, executorService);
+        return new Worker.Builder()
+                .recordProcessorFactory(recordProcessorFactory)
+                .config(kinesisClientConfig)
+                .kinesisClient(streamsAdapterClient)
+                .dynamoDBClient(new LeaseManagerDynamoClientStub())
+                .metricsFactory(metricsFactory)
+                .execService(executorService)
+                .build();
     }
 
     @Provides
@@ -202,8 +214,14 @@ public class StreamWorkersModule extends AbstractModule {
 
         KinesisClientLibConfiguration kinesisClientConfig = createKinesisClientLibConfig(latestStreamArn, tableName, Forecast.TABLE_NAME);
 
-        return new Worker(recordProcessorFactory, kinesisClientConfig, streamsAdapterClient, new LeaseManagerDynamoClientStub(),
-                metricsFactory, executorService);
+        return new Worker.Builder()
+                .recordProcessorFactory(recordProcessorFactory)
+                .config(kinesisClientConfig)
+                .kinesisClient(streamsAdapterClient)
+                .dynamoDBClient(new LeaseManagerDynamoClientStub())
+                .metricsFactory(metricsFactory)
+                .execService(executorService)
+                .build();
     }
 
     @Provides

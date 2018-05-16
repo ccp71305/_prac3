@@ -16,6 +16,23 @@ import java.util.Date;
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ContainerType {
+    public static final String GENERIC_CONTAINER_CODE = "TEU";
+    public static final String CFAST_GENERIC_TEU = "Generic (TEU)";
+
+    /**
+     * Container Type of unknown type (C-FAST specific) of size 1 TEU
+     */
+    public static ContainerType TEU1 = ContainerType.builder()
+            .id(Integer.MIN_VALUE)
+            .groupCode(GENERIC_CONTAINER_CODE)
+            .typeCode(GENERIC_CONTAINER_CODE)
+            .teu(1d)
+            .typeCategory(CFAST_GENERIC_TEU)
+            .displayCategory(CFAST_GENERIC_TEU)
+            .description(CFAST_GENERIC_TEU)
+            .shortDescription(CFAST_GENERIC_TEU)
+            .statusCode(Status.active)
+            .build();
 
     private int id;
 

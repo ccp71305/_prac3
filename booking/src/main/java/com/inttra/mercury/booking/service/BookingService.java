@@ -122,7 +122,8 @@ public class BookingService {
         detail.setBookerId(context.getBooking() == null ? context.getBooker().getPartyId() : context.getBooking().getBookerId());
         detail.setBookerName(context.getBooker() == null ? null : context.getBooker().getPartyName());
         detail.setCarrierReferenceNumber(contract.getCarrierReferenceNumber());
-        if (!(to.equals(BookingState.CONFIRM) || to.equals(BookingState.PENDING))) {
+
+        if (!contract.getBookingStateValue().isCarrierStatus()) {
             detail.setShipmentId(contract.getShipmentId());
         }
 

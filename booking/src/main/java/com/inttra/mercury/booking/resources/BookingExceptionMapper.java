@@ -9,7 +9,6 @@ import javax.ws.rs.ext.ExceptionMapper;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -29,21 +28,13 @@ public abstract class BookingExceptionMapper<T extends Exception> implements Exc
 	private final class BookingExceptionResponse {
 		private String code;
 		private String message;
-		private BookingExceptionResponse(T exception) {
-			this(CODE_000200, exception.getMessage() != null ? exception.getMessage() : String.valueOf(exception));
+		private BookingExceptionResponse(T exception, String code) {
+			this(code, exception.getMessage() != null ? exception.getMessage() : String.valueOf(exception));
 		}
-		private BookingExceptionResponse(CodedException exception) {
-			this(exception.getCode(), exception.getMessage());
-		}	
 	}
 	
-    public Response genericToResponse(T exception, int status) {
-    	List<BookingExceptionResponse> single = CollectionSupport.list(new BookingExceptionResponse(exception));
-        return Response.status(status).type(MediaType.APPLICATION_JSON_TYPE).entity(single).build();
-    }
-
-    public Response genericToResponse(CodedException exception, int status) {
-    	List<BookingExceptionResponse> single = CollectionSupport.list(new BookingExceptionResponse(exception));
+    public Response genericToResponse(T exception, String code, int status) {
+    	List<BookingExceptionResponse> single = CollectionSupport.list(new BookingExceptionResponse(exception, code));
         return Response.status(status).type(MediaType.APPLICATION_JSON_TYPE).entity(single).build();
     }
 

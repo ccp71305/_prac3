@@ -25,6 +25,7 @@ import java.util.Set;
 
 @Slf4j
 public class ElasticsearchUtil {
+    public static final String AWS_SERVICE_NAME = "es";
     private static final String OS_INDEX_DEF = "/config/OceanSchedulesElasticIndexDef.json";
     private static final Integer SLEEP_TIMEOUT = 3000;
     private static final int NUMBER_OF_SHARDS = 3;
@@ -267,4 +268,3 @@ public class ElasticsearchUtil {
     }
 
 }
-

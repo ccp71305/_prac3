@@ -29,7 +29,7 @@ import lombok.NoArgsConstructor;
 public class CancelMessage implements Contract {
 
     @JsonProperty
-    private String bookingState;
+    private final BookingState bookingState = BookingState.CANCEL;
 
     @JsonProperty
     private String senderID;
@@ -143,10 +143,7 @@ public class CancelMessage implements Contract {
     @JsonIgnore
     @DynamoDBIgnore
     public BookingState getBookingStateValue() {
-        return Arrays.stream(BookingState.values())
-            .filter(value -> value.toString().equalsIgnoreCase(this.bookingState))
-            .findFirst()
-            .orElse(null);
+        return bookingState;
     }
 
     @Override
@@ -180,6 +177,14 @@ public class CancelMessage implements Contract {
     @Override
     public List<Location> getTransactionLocations() {
         return null;
+    }
+
+    @JsonIgnore
+    public void addTransactionParty(TransactionParty transactionParty) {
+        if (this.parties == null) {
+            this.parties = new ArrayList<>();
+        }
+        this.parties.add(transactionParty);
     }
 
     public void addGeneralComment(String comment) {

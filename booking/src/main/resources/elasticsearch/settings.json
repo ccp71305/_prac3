@@ -1,0 +1,45 @@
+{
+    "settings" : {
+	"number_of_shards" : %d,
+	"number_of_replicas" : %d,
+	"analysis": {
+	    "analyzer": {
+		"text_field_analyzer": {
+		    "filter": [
+			"standard",
+			"lowercase",
+			"text_asciifolding_filter"
+		    ],
+		    "tokenizer": "standard"
+		},
+		"text_search_analyzer": {
+		    "filter": [
+			"standard",
+			"lowercase",
+			"text_asciifolding_filter"
+		    ],
+		    "tokenizer": "standard"
+		},
+		"sortable": {
+		    "filter": "text_lowercase_filter",
+		    "tokenizer": "keyword",
+		    "type": "custom"
+		}
+	    },
+	    "filter": {
+		"text_lowercase_filter": {
+		    "type": "lowercase"
+		},
+		"text_asciifolding_filter" : {
+		    "type" : "asciifolding",
+		    "preserve_original" : true
+		}
+	    },
+	    "tokenizer": {
+		"keyword": {
+		    "type": "keyword"
+		}
+	    }
+	}
+    }
+}

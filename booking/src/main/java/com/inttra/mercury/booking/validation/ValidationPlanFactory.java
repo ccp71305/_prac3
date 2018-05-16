@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
@@ -56,6 +57,8 @@ public class ValidationPlanFactory {
 
 	private CommentValidations declineCommentValidations;
 
+	private EquipmentValidations confirmPendingEquipmentValidations;
+
 	@Inject
 	public ValidationPlanFactory(
 			CarrierValidations carrierValidations,
@@ -69,7 +72,8 @@ public class ValidationPlanFactory {
 			RequestLegValidations requestLegValidations,
             ReferenceValidations confirmPendingReferenceValidations,
             LegValidations confirmPendingLegValidations,
-            CommentValidations declineCommentValidations) {
+            CommentValidations declineCommentValidations,
+			EquipmentValidations confirmPendingEquipmentValidations) {
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
 		this.partyValidations = partyValidations;
@@ -82,6 +86,7 @@ public class ValidationPlanFactory {
 		this.confirmPendingReferenceValidations = confirmPendingReferenceValidations;
 		this.confirmPendingLegValidations = confirmPendingLegValidations;
 		this.declineCommentValidations = declineCommentValidations;
+		this.confirmPendingEquipmentValidations = confirmPendingEquipmentValidations;
 	}
 
     public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -137,6 +142,7 @@ public class ValidationPlanFactory {
         rules.add(confirmPendingReferenceValidations::checkReferencesTypeLimit);
 		rules.add(confirmPendingReferenceValidations::checkCandianControlNumberLength);
 		rules.add(confirmPendingReferenceValidations::checkUniqueConsignmentNumberLength);
+		rules.add(confirmPendingEquipmentValidations::equipmentNumberDuplicateCheck);
         if(BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
             rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);
         }

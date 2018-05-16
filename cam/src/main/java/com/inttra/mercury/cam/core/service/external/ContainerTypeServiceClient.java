@@ -1,6 +1,9 @@
 package com.inttra.mercury.cam.core.service.external;
 
+import com.github.rholder.retry.RetryException;
+import com.github.rholder.retry.Retryer;
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -14,15 +17,18 @@ import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
 
 import static com.google.common.collect.Iterables.getFirst;
 
 @Slf4j
+@Singleton
 public class ContainerTypeServiceClient {
-
     private static final String SERVICE_NAME = "reference-data-service";
-
     private static final String CONTAINER_TYPE_PATH = "/network/containertype";
+
+    private static final String RETRYER_MESSAGE = "Cannot get list of container types";
+    private final Retryer<List<ContainerType>> retryer = RetryerFactory.httpListRetryer(RETRYER_MESSAGE);
 
     private final Client jerseyClient;
     private final String referenceDataServiceUrl;
@@ -38,15 +44,22 @@ public class ContainerTypeServiceClient {
     }
 
     public Optional<ContainerType> getContainerType(String code) {
+        if (ContainerType.GENERIC_CONTAINER_CODE.equals(code)) {
+            return Optional.of(ContainerType.TEU1);
+        }
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(referenceDataServiceUrl + CONTAINER_TYPE_PATH)
                 .queryParam("typeCode", code)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
-        List<ContainerType> containerTypes = request.get(new GenericType<List<ContainerType>>() {
-        });
-
-        return Optional.ofNullable(getFirst(containerTypes, null));
+        try {
+            List<ContainerType> containerTypes = retryer.call(() -> request.get(new GenericType<List<ContainerType>>() {
+            }));
+            return Optional.ofNullable(getFirst(containerTypes, null));
+        } catch (ExecutionException | RetryException e) {
+            log.error("Failed to get container type after several attempts", e);
+            throw new RuntimeException(e);
+        }
     }
 }

@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.inbound.confirmation;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
@@ -151,8 +152,7 @@ public class ConfirmPendingMessage implements Contract {
 
     @Valid
     @JsonProperty
-    private List<Location> transactionLocations =
-        new ArrayList<>();
+    private List<Location> transactionLocations = new ArrayList<>();
 
     @Valid
     @JsonProperty
@@ -245,7 +245,7 @@ public class ConfirmPendingMessage implements Contract {
     @DynamoDBIgnore
     @JsonIgnore
     public String getShipmentId() {
-        throw new UnsupportedOperationException("ShipmentId is not available in ConfirmPending Message");
+        return null;
     }
 
     public void addEquipment(Equipment equipment) {
@@ -320,6 +320,14 @@ public class ConfirmPendingMessage implements Contract {
     }
 
     @JsonIgnore
+    public void addTransactionParty(TransactionParty transactionParty) {
+        if (this.parties == null) {
+            this.parties = new ArrayList<>();
+        }
+        this.parties.add(transactionParty);
+    }
+
+    @JsonIgnore
     private TransactionParty getTransactionParty(TransactionParty requestParty){
     	TransactionParty resultParty = TransactionParty.builder()
     	.partyRole(requestParty.getPartyRole())
@@ -335,7 +343,9 @@ public class ConfirmPendingMessage implements Contract {
 
         return resultParty;
     }
-    
+
+
+
     @Override
     public List<TransactionReference> calcTransactionReferences() {
     	return Optional.ofNullable(references)

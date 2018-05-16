@@ -65,6 +65,10 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/packagetype
   - name: reference-data-containertype
     uri: https://api-alpha.inttra.com/network/containertype
+  - name: format-service
+    uri: https://api-alpha.inttra.com/network/message/format
+  - name: integration-profile
+    uri: https://api-alpha.inttra.com/network/participant/integrationProfile
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

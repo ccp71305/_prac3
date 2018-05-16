@@ -1,10 +1,10 @@
 package com.inttra.mercury.booking.validation;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -16,7 +16,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionOperator;
 import com.inttra.mercury.booking.model.ConditionTarget;
-import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -172,94 +172,208 @@ public class ValidationContextTest {
 	@Test
 	public void testIsActivatedLocationIdIn() {
 		
-		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.IN, CollectionSupport.set("12345"));
+		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.IN, CollectionSupport.set("206153"));
 		
-		ValidationContext context1 = newValidationContextWithMocks(
-				Collections.emptySet(),
-				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(12345, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
-						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12345",
-						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertTrue(context1.isActivated(condition));
+		List<ValidationContext> contexts = genLocationCountryValidationContexts();
+		
+		// 206153/1844 -> 294418/2075 matches 
+		Assert.assertTrue(contexts.get(0).isActivated(condition));
 
-		ValidationContext context2 = newValidationContextWithMocks(
-				Collections.emptySet(),
-				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(12349, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
-						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12349",
-						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertFalse(context2.isActivated(condition));
+		// 206153/1844 -> none matches
+		Assert.assertTrue(contexts.get(1).isActivated(condition));
 
-		ValidationContext context3 = newValidationContextWithMocks();
-		Assert.assertFalse(context3.isActivated(condition));
+		// 223017/1892 -> doesn't match
+		Assert.assertFalse(contexts.get(2).isActivated(condition));
+
+		// none -> none doesn't match
+		Assert.assertFalse(contexts.get(3).isActivated(condition));
+
+		// 294418/2075 -> 206153/1844 doesn't match 
+		Assert.assertFalse(contexts.get(4).isActivated(condition));
+
+		// none -> 206153/1844 doesn't match
+		Assert.assertFalse(contexts.get(5).isActivated(condition));
+
+		// none -> 294418/2075 doesn't match
+		Assert.assertFalse(contexts.get(6).isActivated(condition));
+
+		// 206155/1844 -> 294418/2075 doesn't match 
+		Assert.assertFalse(contexts.get(7).isActivated(condition));
 
 	}
 	
 	@Test
 	public void testIsActivatedLocationIdNotIn() {
 		
-		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.NOT_IN, CollectionSupport.set("12345"));
+		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.NOT_IN, CollectionSupport.set("206153"));
 
-		ValidationContext context1 = newValidationContextWithMocks(
-				Collections.emptySet(),
-				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(12345, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
-						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12345",
-						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertFalse(context1.isActivated(condition));
+		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 
-		ValidationContext context2 = newValidationContextWithMocks(
-				Collections.emptySet(),
-				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(12349, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
-						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12349",
-						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertTrue(context2.isActivated(condition));
+		// 206153/1844 -> 294418/2075 doesn't match 
+		Assert.assertFalse(contexts.get(0).isActivated(condition));
+
+		// 206153/1844 -> none doesn't match
+		Assert.assertFalse(contexts.get(1).isActivated(condition));
+
+		// 223017/1892 -> matches
+		Assert.assertTrue(contexts.get(2).isActivated(condition));
+
+		// none -> none doesn't match
+		Assert.assertFalse(contexts.get(3).isActivated(condition));
+
+		// 294418/2075 -> 206153/1844 matches
+		Assert.assertTrue(contexts.get(4).isActivated(condition));
+
+		// none -> 206153/1844 doesn't match
+		Assert.assertFalse(contexts.get(5).isActivated(condition));
+
+		// none -> 294418/2075 doesn't match
+		Assert.assertFalse(contexts.get(6).isActivated(condition));
+
+		// 206155/1844 -> 294418/2075 matches 
+		Assert.assertTrue(contexts.get(7).isActivated(condition));
+
+	}
+	
+	private List<ValidationContext> genLocationCountryValidationContexts() {
 		
-		ValidationContext context3 = newValidationContextWithMocks();
-		Assert.assertFalse(context3.isActivated(condition));
+		List<ValidationContext> contexts = new ArrayList<ValidationContext>();
 
+		// 206153/1844 -> 294418/2075
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(
+								LocationType.PlaceOfReceipt, 
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null), 
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"206153",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
+						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
+								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"294418",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+		
+		// 206153/1844 -> none
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(
+								LocationType.PlaceOfReceipt, 
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null), 
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"206154",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+
+		// 223017/1892 -> none
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
+								new Geography(223017, TestSupport.genRandomString("GEO_"), null, 1892, null, null), 
+								new Country(1892, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"223017",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+		
+		// none -> none
+		contexts.add(newValidationContextWithMocks());
+
+		// 294418/2075 -> 206153/1844
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(
+								LocationType.PlaceOfDelivery, 
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null), 
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"206153",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
+						new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
+								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"294418",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+
+
+		// none -> 206153/1844
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(
+								LocationType.PlaceOfDelivery, 
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null), 
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"206153",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+
+		// none -> 294418/2075
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
+								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"294418",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+
+		// 206155/1844 -> 294418/2075
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(
+								LocationType.PlaceOfReceipt, 
+								new Geography(206155, TestSupport.genRandomString("GEO_"), null, 1844, null, null), 
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"206155",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
+						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
+								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"294418",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+
+		return contexts;
 	}
 	
 	@Test
 	public void testIsActivatedCountryIdIn() {
 
-		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("45678"));
+		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("1844"));
 		
-		ValidationContext context1 = newValidationContextWithMocks(
-				Collections.emptySet(),
-				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(12345, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
-						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12345",
-						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertTrue(context1.isActivated(condition));
-
-		ValidationContext context2 = newValidationContextWithMocks(
-				Collections.emptySet(),
-				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(12349, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
-						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12349",
-						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertTrue(context2.isActivated(condition));
-
-		ValidationContext context3 = newValidationContextWithMocks(
-				Collections.emptySet(),
-				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(12340, TestSupport.genRandomString("GEO_"), null, 45677, null, null), 
-						new Country(45677, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12340",
-						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertFalse(context3.isActivated(condition));
-
-		ValidationContext context4 = newValidationContextWithMocks();
-		Assert.assertFalse(context4.isActivated(condition));
+		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 		
+		// 206153/1844 -> 294418/2075 matches 
+		Assert.assertTrue(contexts.get(0).isActivated(condition));
+
+		// 206153/1844 -> none matches
+		Assert.assertTrue(contexts.get(1).isActivated(condition));
+
+		// 223017/1892 -> none doesn't match
+		Assert.assertFalse(contexts.get(2).isActivated(condition));
+
+		// none -> none doesn't match
+		Assert.assertFalse(contexts.get(3).isActivated(condition));
+
+		// 294418/2075 -> 206153/1844 doesn't match
+		Assert.assertFalse(contexts.get(4).isActivated(condition));
+
+		// none -> 206153/1844
+		Assert.assertFalse(contexts.get(5).isActivated(condition));
+
+		// none -> 294418/2075
+		Assert.assertFalse(contexts.get(6).isActivated(condition));
+
+		// 206155/1844 -> 294418/2075 matches 
+		Assert.assertTrue(contexts.get(7).isActivated(condition));
+
 	}
 	
 	@Test
@@ -309,38 +423,34 @@ public class ValidationContextTest {
 	@Test
 	public void testIsActivatedCountryIdNotIn() {
 
-		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.NOT_IN, CollectionSupport.set("45678"));
+		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.NOT_IN, CollectionSupport.set("1844"));
 		
-		ValidationContext context1 = newValidationContextWithMocks(
-				Collections.emptySet(),
-				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(12345, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
-						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12345",
-						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertFalse(context1.isActivated(condition));
-
-		ValidationContext context2 = newValidationContextWithMocks(
-				Collections.emptySet(),
-				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(12349, TestSupport.genRandomString("GEO_"), null, 45678, null, null), 
-						new Country(45678, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12349",
-						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertFalse(context2.isActivated(condition));
-
-		ValidationContext context3 = newValidationContextWithMocks(
-				Collections.emptySet(),
-				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(12340, TestSupport.genRandomString("GEO_"), null, 45677, null, null), 
-						new Country(45677, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"12340",
-						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertTrue(context3.isActivated(condition));
-
-		ValidationContext context4 = newValidationContextWithMocks();
-		Assert.assertFalse(context4.isActivated(condition));
+		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 		
+		// 206153/1844 -> 294418/2075 doesn't match 
+		Assert.assertFalse(contexts.get(0).isActivated(condition));
+
+		// 206153/1844 -> none doesn't match
+		Assert.assertFalse(contexts.get(1).isActivated(condition));
+
+		// 223017/1892 -> matches
+		Assert.assertTrue(contexts.get(2).isActivated(condition));
+
+		// none -> none doesn't match
+		Assert.assertFalse(contexts.get(3).isActivated(condition));
+
+		// 294418/2075 -> 206153/1844 matches
+		Assert.assertTrue(contexts.get(4).isActivated(condition));
+
+		// none -> 206153/1844 doesn't match
+		Assert.assertFalse(contexts.get(5).isActivated(condition));
+
+		// none -> 294418/2075 doesn't match
+		Assert.assertFalse(contexts.get(6).isActivated(condition));
+
+		// 206155/1844 -> 294418/2075 doesn't match 
+		Assert.assertFalse(contexts.get(7).isActivated(condition));
+
 	}
 	
 	@Test

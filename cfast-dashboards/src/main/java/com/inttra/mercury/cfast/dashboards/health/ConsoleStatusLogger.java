@@ -4,8 +4,6 @@ import com.codahale.metrics.MetricRegistry;
 import com.codahale.metrics.ScheduledReporter;
 import com.codahale.metrics.Slf4jReporter;
 import com.google.common.collect.ImmutableSet;
-import com.inttra.mercury.cfast.dashboards.carrier.resource.CarrierDashboardResource;
-import com.inttra.mercury.cfast.dashboards.customer.resource.CustomerDashboardResource;
 import io.dropwizard.lifecycle.Managed;
 import org.slf4j.LoggerFactory;
 
@@ -15,16 +13,9 @@ import java.util.concurrent.TimeUnit;
 public class ConsoleStatusLogger implements Managed {
     private final ScheduledReporter reporter;
     private static Set<String> METRICS_NAMES_SET = ImmutableSet.of(
-            CarrierDashboardResource.CARRIER_SUMMARY_TIMER_STATS,
-            CarrierDashboardResource.CARRIER_DETAILS_TIMER_STATS,
-            CustomerDashboardResource.CUSTOMER_SPEC_SUMMARY_RESOURCE,
-            CustomerDashboardResource.CUSTOMER_TOP_SUMMARY_RESOURCE,
-            CustomerDashboardResource.CUSTOMER_DETAIL_RESOURCE,
             "jvm.memory.heap.max",
-            "jvm.memory.heap.used",
             "jvm.memory.heap.usage",
-            "reactor.processedEventsCount",
-            "reactor.queueSize"
+            "reactor.processedEventsCount"
     );
 
     public ConsoleStatusLogger(MetricRegistry registry) {

@@ -10,6 +10,7 @@ import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
@@ -32,7 +33,7 @@ public class OceanSchedulesLoaderModule extends AbstractModule {
     protected void configure() {
         ClientConfiguration noRetriesConfig = new ClientConfiguration().withMaxErrorRetry(0);
 
-        install(new JestClientModule(configuration.getEsConfig()));
+        install(new JestModule(configuration.getEsConfig()));
 
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(
                 noRetriesConfig).build());

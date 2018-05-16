@@ -55,6 +55,10 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     private Contract payload;
 
     @DynamoDBAttribute
+    @DynamoDBTypeConvertedEnum
+    private ContractEnum payloadType;
+
+    @DynamoDBAttribute
     @DynamoDBTypeConvertedEpochDate
     private Date expiresOn;
 
@@ -118,6 +122,7 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     public BookingDetail(String bookingId, String inttraReferenceNumber, Contract payload, Date expiresOn) {
         this.bookingId = bookingId;
         this.payload = payload;
+        this.payloadType = ContractEnum.valueOf(payload.getClass());
         this.sequenceNumber = String.format("m_%d_%s", System.currentTimeMillis(), payload.getBookingStateValue());
         this.expiresOn = expiresOn;
         this.bookingId = bookingId;

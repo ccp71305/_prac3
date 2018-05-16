@@ -77,8 +77,8 @@ public class BlackBoxRule implements TestRule {
 
         return new DropwizardAppRule<>(ContainerAllocationApplication.class, "conf/apptest.yaml", Optional.empty(),
                 ConfigOverride.config("dynamoDBPrefix", TABLE_PREFIX),
-                ConfigOverride.config("serviceEndpoint", dynamoDbServerRule.getServiceEndpoint()),
-                ConfigOverride.config("signingRegion", dynamoDbServerRule.getSigningRegion()),
+                ConfigOverride.config("testingConfig.serviceEndpoint", dynamoDbServerRule.getServiceEndpoint()),
+                ConfigOverride.config("testingConfig.signingRegion", dynamoDbServerRule.getSigningRegion()),
                 ConfigOverride.config("securityResources.oauthTokenValidationUri", wireMockEndpoint + "/auth/validate"),
                 ConfigOverride.config("securityResources.userInfoUri", wireMockEndpoint + "/auth/validate-user"),
                 ConfigOverride.config("securityResources.userPrincipalUri", wireMockEndpoint + "/auth/principal"),
