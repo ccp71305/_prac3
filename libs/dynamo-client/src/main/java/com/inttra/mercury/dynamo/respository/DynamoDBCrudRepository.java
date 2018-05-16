@@ -92,7 +92,7 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
     }
 
     @Override
-    public <S extends T> S save(S entity, String boo) {
+    public <S extends T> S save(S entity, String conditionalExpression) {
         dynamoDBMapper.save(entity);
         return entity;
     }

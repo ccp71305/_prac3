@@ -58,7 +58,7 @@ public class TaskIdGenerator {
     }
 
     /**
-     * Compute a 400 day expiry date from the given instant.
+     * Compute a 25 hr day expiry date from the given instant.
      */
     private static final Date calcExpiresOn(OffsetDateTime offsetDateTime) {
         return Date.from(offsetDateTime.plusHours(25).toInstant());
