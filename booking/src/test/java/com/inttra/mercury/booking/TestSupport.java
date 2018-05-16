@@ -180,7 +180,7 @@ public final class TestSupport {
     public static final Weight genRandomWeight() {
         return new Weight(
             getRandomEnumValue(WeightType.class),
-            TestSupport.getRandomDoubleValue());
+            TestSupport.getRandomDoubleValue().toString());
     }
 
     public static final Volume genRandomVolume() {

@@ -105,7 +105,7 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		// weight with all properties
 		Weight weight0 = new Weight();
 		weight0.setWeightType(WeightType.KGM);
-		weight0.setWeightValue(0.0);
+		weight0.setWeightValue("0.0");
 		Assert.assertTrue(OptionalValidations.check(Optional.of(weight0)));
 		
 		// no weight value
@@ -125,7 +125,7 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		// outer package with package details and weight
 		Weight goodsGrossWeight = new Weight();
 		goodsGrossWeight.setWeightType(WeightType.KGM);
-		goodsGrossWeight.setWeightValue(0.0);
+		goodsGrossWeight.setWeightValue("0.0");
 
 		PackageDetails packageDetails0 = new PackageDetails();
 		packageDetails0.setGoodsGrossWeight(goodsGrossWeight);
@@ -155,7 +155,7 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 	private SplitGoodsDetails newSplitGoodsDetails(Double weight) {
 		Weight grossWeight0 = new Weight();
 		grossWeight0.setWeightType(WeightType.KGM);
-		grossWeight0.setWeightValue(weight);
+		grossWeight0.setWeightValue(weight.toString());
 		
 		SplitGoodsDetails splitGoodsDetails0 = new SplitGoodsDetails();
 		splitGoodsDetails0.setGrossWeight(grossWeight0);
