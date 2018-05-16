@@ -39,13 +39,12 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 /**
  * {@inheritDoc}
  */
+@SuppressWarnings("Duplicates")
 @Singleton
 @Path("/")
 @Produces(MediaType.APPLICATION_JSON)
@@ -107,32 +106,20 @@ public class AuthResource {
         switch (grant_type) {
             case CLIENT_CREDENTIALS: {
                 Client client = clientService.validateCredentials(client_id, client_secret, grant_type);
-
                 if (client == null) {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
-
-                Token token = tokenService.generateToken(client, CLIENT_CREDENTIALS, null);
-
-                if (client.getRoles() != null && client.getEntitlements() != null) {
-                    token.setScope(Joiner.on(" ").join(client.getRoles()) + " " + Joiner.on(" ").join(client.getEntitlements()));
-                } else {
-                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                }
-
-                return token;
+                return generateTokenForClient(client);
             }
             case SESSION_KEY: {
                 if (Strings.isNullOrEmpty(code)) {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
-                User user = ptuiAuthenticator.authenticate(code);
-                Token token = tokenService.generateToken(user, SESSION_KEY, getUserJson(user));
-                token.setScope(Joiner.on(" ").join(user.getRoles()) + " " + Joiner.on(" ").join(user.getEntitlements()));
-                return token;
+                return generateTokenForUser(ptuiAuthenticator.authenticate(code), SESSION_KEY);
             }
-            default:
+            default: {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
         }
     }
 
@@ -144,25 +131,13 @@ public class AuthResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        if (emailValidator.validate(authRequest.getUsername())) {
-            User user = oktaAuthenticator.loginUser(authRequest.getUsername(), authRequest.getPassword());
-
-            User inttraUser = userService.getUser(user.getLoginName());
-            Token token = tokenService.generateToken(inttraUser, PASSWORD, getUserJson(user));
-            token.setScope(Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements()));
-            return token;
-        } else {
+        try {
+            User inttraUser = userService.getUser(authRequest.getUsername());
+            oktaAuthenticator.loginUser(inttraUser.getLoginName(), authRequest.getPassword());
+            return generateTokenForUser(inttraUser, PASSWORD);
+        } catch (WebApplicationException wae) {
             PTUIUserDetails ptuiUserDetails = ptuiUserService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
-
-            User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
-                    .userId(ptuiUserDetails.getUserId())
-                    .emailAddress(ptuiUserDetails.getEmailAddress())
-                    .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname())
-                    .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId()))
-                    .networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
-                    .build();
-            Token token = tokenService.generateToken(inttraUser, PASSWORD, getUserJson(inttraUser));
-            return token;
+            return generateTokenForUser(buildUserFromLegacyUser(ptuiUserDetails), PASSWORD);
         }
     }
 
@@ -187,41 +162,9 @@ public class AuthResource {
                                         @HeaderParam("sudoModule") String sudoModule) {
         Token token = tokenService.validateToken(access_token);
         if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-            Client client = clientService.getClient(token.getClientId());
-            client.setId(client.getClientId());
-            client.setChannel(API_CHANNEL);
-            client.setPrincipalType(CLIENT_PRINCIPAL_TYPE);
-
-            if (!Strings.isNullOrEmpty(sudoInttraCompanyId) && !Strings.isNullOrEmpty(sudoModule)) {
-                if (client.getRoles().contains(SUDO_ADMIN_ROLE)) {
-                    List<Entitlement> entitlementsForSUDOCompany = entitlementsService.getEntitlements(sudoInttraCompanyId);
-                    if (entitlementsForSUDOCompany != null && entitlementsForSUDOCompany.stream().anyMatch(entitlement -> entitlement.getModule().equals(sudoModule))) {
-                        int networkParticipantId = entitlementsForSUDOCompany.get(0).getNetworkParticipantId();
-                        Set<String> rolesForModule = rolesDao.getRolesForModule(sudoModule);
-                        Client sudoClient = Client.builder().companyId(Integer.parseInt(sudoInttraCompanyId))
-                                .networkParticipantId(networkParticipantId)
-                                .clientType(SUDO_CLIENT_TYPE)
-                                .roles(rolesForModule)
-                                .build();
-                        sudoClient.setId(client.getClientId());
-                        sudoClient.setChannel(API_CHANNEL);
-                        sudoClient.setPrincipalType(CLIENT_PRINCIPAL_TYPE);
-                        return sudoClient;
-                    } else {
-                        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                    }
-                } else {
-                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                }
-            } else {
-                return client;
-            }
+            return getInttraPrincipalForClient(token.getClientId(), sudoInttraCompanyId, sudoModule);
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
-            User user = userService.getUser(token.getUserId());
-            user.setId(user.getUserId().toString());
-            user.setChannel(WEB_CHANNEL);
-            user.setPrincipalType(USER_PRINCIPAL_TYPE);
-            return user;
+            return getUserById(token.getUserId());
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
@@ -235,7 +178,7 @@ public class AuthResource {
         if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
             checkEntitlementAndRoles(rootPath, token, clientService.getClient(token.getClientId()));
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
-            checkEntitlementAndRoles(rootPath, token, userService.getUser(token.getUserId()));
+            checkEntitlementAndRoles(rootPath, token, getUserById(token.getUserId()));
         } else if (token.getGrantType().equals(SESSION_KEY)) {
             entitlementsService.checkEntitlementsForSessionKeyGrant(rootPath);
         } else {
@@ -288,6 +231,24 @@ public class AuthResource {
     @Path("/invalidate")
     public void invalidateToken(@HeaderParam("Authorization") String authorization) {
         tokenService.invalidateToken(authorization);
+    }
+
+    private Token generateTokenForUser(User inttraUser, String grantType) {
+        Token token = tokenService.generateToken(inttraUser, grantType, getUserJson(inttraUser));
+        token.setScope(Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements()));
+        return token;
+    }
+
+    private Token generateTokenForClient(Client client) {
+        Token token = tokenService.generateToken(client, CLIENT_CREDENTIALS, null);
+
+        if (client.getRoles() != null && client.getEntitlements() != null) {
+            token.setScope(Joiner.on(" ").join(client.getRoles()) + " " + Joiner.on(" ").join(client.getEntitlements()));
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+
+        return token;
     }
 
     private User getUserFromToken(Token token){
@@ -344,5 +305,72 @@ public class AuthResource {
         } else {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
+    }
+
+    private InttraPrincipal getInttraPrincipalForClient(String clientId, String sudoInttraCompanyId, String sudoModule) {
+        Client client = clientService.getClient(clientId);
+        client.setId(client.getClientId());
+        client.setChannel(API_CHANNEL);
+        client.setPrincipalType(CLIENT_PRINCIPAL_TYPE);
+
+        if (!Strings.isNullOrEmpty(sudoInttraCompanyId) && !Strings.isNullOrEmpty(sudoModule)) {
+            if (client.getRoles().contains(SUDO_ADMIN_ROLE)) {
+                List<Entitlement> entitlementsForSUDOCompany = entitlementsService.getEntitlements(sudoInttraCompanyId);
+                if (entitlementsForSUDOCompany != null && entitlementsForSUDOCompany.stream().anyMatch(entitlement -> entitlement.getModule().equals(sudoModule))) {
+                    int networkParticipantId = entitlementsForSUDOCompany.get(0).getNetworkParticipantId();
+                    Set<String> rolesForModule = rolesDao.getRolesForModule(sudoModule);
+                    Client sudoClient = Client.builder().companyId(Integer.parseInt(sudoInttraCompanyId))
+                            .networkParticipantId(networkParticipantId)
+                            .clientType(SUDO_CLIENT_TYPE)
+                            .roles(rolesForModule)
+                            .build();
+                    sudoClient.setId(client.getClientId());
+                    sudoClient.setChannel(API_CHANNEL);
+                    sudoClient.setPrincipalType(CLIENT_PRINCIPAL_TYPE);
+                    return sudoClient;
+                } else {
+                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                }
+            } else {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+        } else {
+            return client;
+        }
+    }
+
+    private User getUserById(int userId) {
+        try {
+            User user = userService.getUser(userId);
+            user.setId(user.getUserId().toString());
+            user.setChannel(WEB_CHANNEL);
+            user.setPrincipalType(USER_PRINCIPAL_TYPE);
+            return user;
+        } catch (WebApplicationException wae) {
+            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
+
+            if (ptuiUserDetails == null) {
+                throw new WebApplicationException(Response.Status.NOT_FOUND);
+            }
+
+            User user = buildUserFromLegacyUser(ptuiUserDetails);
+            user.setId(user.getUserId().toString());
+            user.setChannel(WEB_CHANNEL);
+            user.setPrincipalType(USER_PRINCIPAL_TYPE);
+            return user;
+        }
+    }
+
+    private User buildUserFromLegacyUser(PTUIUserDetails ptuiUserDetails) {
+        User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
+                .userId(ptuiUserDetails.getUserId())
+                .emailAddress(ptuiUserDetails.getEmailAddress())
+                .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname())
+                .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId()))
+                .networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
+                .build();
+        inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
+        inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
+        return inttraUser;
     }
 }
