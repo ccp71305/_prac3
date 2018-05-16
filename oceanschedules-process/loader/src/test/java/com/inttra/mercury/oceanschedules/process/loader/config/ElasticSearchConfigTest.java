@@ -10,71 +10,106 @@ public class ElasticSearchConfigTest {
     private ElasticSearchConfig config = new ElasticSearchConfig();
 
     @Test
-    public void testSetEsNode() {
-        String expectedValue = "esNode";
+    public void testSetSndpointUrl() {
+        String expectedValue = "endpointUrl";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
     @Test
-    public void testGetEsNode() {
-        String expectedValue = "esNode";
+    public void testGetSndpointUrl() {
+        String expectedValue = "endpointUrl";
         assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
     }
 
     @Test
-    public void testSetEsPort() {
-        String expectedValue = "esPort";
+    public void testSetRegion() {
+        String expectedValue = "region";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
     @Test
-    public void testGetEsPort() {
-        String expectedValue = "esPort";
+    public void testGetRegion() {
+        String expectedValue = "region";
         assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
     }
 
     @Test
-    public void testSetEsResource() {
-        String expectedValue = "esResource";
+    public void testSetService() {
+        String expectedValue = "service";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
     @Test
-    public void testGetEsResource() {
-        String expectedValue = "esResource";
+    public void testGetService() {
+        String expectedValue = "service";
         assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
     }
 
     @Test
-    public void testSetEsIndexAlias() {
-        String expectedValue = "esIndexAlias";
+    public void testSetUsername() {
+        String expectedValue = "username";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
     @Test
-    public void testGetEsIndexAlias() {
-        String expectedValue = "esIndexAlias";
+    public void testGetUsername() {
+        String expectedValue = "username";
         assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
     }
 
     @Test
-    public void testSetEsIndexBaseName() {
-        String expectedValue = "esIndexBaseName";
+    public void testSetPassword() {
+        String expectedValue = "password";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
     @Test
-    public void testGetEsIndexBaseName() {
-        String expectedValue = "esIndexBaseName";
+    public void testGetPassword() {
+        String expectedValue = "password";
         assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
     }
 
     @Test
-    public void testSetEsRequiresAuthorization() {
-        String fieldName = "esRequiresAuthorization";
-        Boolean expectedValue = Boolean.TRUE;
+    public void testSetNumberOfShards() {
+        String fieldName = "numberOfShards";
+        Integer expectedValue = 2;
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
     @Test
-    public void testGetEsRequiresAuthorization() {
-        String fieldName = "esRequiresAuthorization";
-        Boolean expectedValue = Boolean.TRUE;
+    public void testGetNumberOfShards() {
+        String fieldName = "numberOfShards";
+        Integer expectedValue = 2;
         assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
+    @Test
+    public void testSetNumberOfReplicas() {
+        String fieldName = "numberOfReplicas";
+        Integer expectedValue = 2;
+        assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
+    }
+    @Test
+    public void testGetNumberOfReplicas() {
+        String fieldName = "numberOfReplicas";
+        Integer expectedValue = 2;
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
+    @Test
+    public void testSetEsAliasName() {
+        String expectedValue = "esAliasName";
+        assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
+    }
+    @Test
+    public void testGetEsAliasName() {
+        String expectedValue = "esAliasName";
+        assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
+    }
+
+    @Test
+    public void testSetEsIndexPrefix() {
+        String expectedValue = "esIndexPrefix";
+        assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
+    }
+    @Test
+    public void testGetEsIndexPrefix() {
+        String expectedValue = "esIndexPrefix";
+        assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
     }
 
 }

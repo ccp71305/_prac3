@@ -189,6 +189,21 @@
             <version>2.6</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-annotations</artifactId>
+            <version>1.5.15</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.swagger</groupId>
+                    <artifactId>swagger-jaxrs</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>io.swagger</groupId>
+                    <artifactId>swagger-jersey2-jaxrs</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
     </dependencies>
     <build>
         <finalName>cfast-dashboards-${project.version}</finalName>
@@ -257,6 +272,39 @@
                         <goals>
                             <goal>integration-test</goal>
                             <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>com.github.kongchen</groupId>
+                <artifactId>swagger-maven-plugin</artifactId>
+                <version>3.1.7</version>
+                <configuration>
+                    <apiSources>
+                        <apiSource>
+                            <springmvc>false</springmvc>
+                            <locations>
+                                <location>com.inttra.mercury.cfast.dashboards.carrier.resource</location>
+                                <location>com.inttra.mercury.cfast.dashboards.customer.resource</location>
+                            </locations>
+                            <basePath>/cam/dashboards</basePath>
+                            <schemes>https</schemes>
+                            <info>
+                                <title>C-FAST Dashboards API</title>
+                                <version>1.0</version>
+                            </info>
+                            <swaggerDirectory>${project.build.outputDirectory}/</swaggerDirectory>
+                            <swaggerFileName>cfast-dashboards-1.0</swaggerFileName>
+                            <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SwaggerReader</swaggerApiReader>
+                        </apiSource>
+                    </apiSources>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>generate</goal>
                         </goals>
                     </execution>
                 </executions>

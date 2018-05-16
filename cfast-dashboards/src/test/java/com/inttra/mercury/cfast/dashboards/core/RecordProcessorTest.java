@@ -55,7 +55,6 @@ public class RecordProcessorTest {
 
         //then
         verify(subscriberMock).onAdd(newImage);
-        verify(checkpointerMock).checkpoint(createdRecord);
     }
 
     @Test
@@ -68,7 +67,6 @@ public class RecordProcessorTest {
 
         //then
         verify(subscriberMock).onRemove(oldImage);
-        verify(checkpointerMock).checkpoint(removedRecord);
     }
 
     @Test
@@ -82,16 +80,5 @@ public class RecordProcessorTest {
 
         //then
         verify(subscriberMock).onUpdate(oldImage, newImage);
-        verify(checkpointerMock).checkpoint(modifiedRecord);
     }
-
-    @Test
-    public void shouldCloseEmptyShards() throws Exception {
-        //when
-        testInstance.shutdown(checkpointerMock, ShutdownReason.TERMINATE);
-
-        //then
-        verify(checkpointerMock).checkpoint();
-    }
-
 }

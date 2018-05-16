@@ -15,6 +15,7 @@ public class SupplyToSupplyAggregateConverter implements Function<LightSupply, S
                         .contractId(supply.getContractId())
                         .tradeLane(supply.getTradeLane())
                         .carrierId(supply.getCarrierParticipantId())
+                        .serviceId(supply.getServiceId())
                         .build())
                 .totalQty(supply.getQty())
                 .totalAllocated(supply.getAllocatedQty())

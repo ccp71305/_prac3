@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import lombok.Builder;
 
 
 public interface Contract {
@@ -107,4 +108,5 @@ public interface Contract {
     public Date getCreationDate();
     
     public Date getMessageDate();
+
 }

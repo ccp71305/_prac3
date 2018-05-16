@@ -70,14 +70,14 @@ public class OceanSchedulesLoaderModuleTest {
         String esNode = "ES_NODE";
         new MockUp<ElasticSearchConfig>() {
             @Mock
-            public String getEsNode() {
+            public String getEndpointUrl() {
                 return esNode;
             }
         };
 
         final Injector injector =  Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
         OceanSchedulesLoaderConfig config = injector.getBinding(OceanSchedulesLoaderConfig.class).getProvider().get();
-        assertEquals(esNode, config.getEsConfig().getEsNode());
+        assertEquals(esNode, config.getEsConfig().getEndpointUrl());
 
     }
 
@@ -111,7 +111,7 @@ public class OceanSchedulesLoaderModuleTest {
                                @Mocked AWSSigner awsSigner,
                                @Mocked AWSSigningRequestInterceptor awsSigningRequestInterceptor) {
         new Expectations() {{
-            elasticSearchConfig.getEsNode();
+            elasticSearchConfig.getEndpointUrl();
             result = "search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com";
         }};
 

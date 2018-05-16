@@ -96,13 +96,15 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                     || "/network/auth/validate".equals(path)
                     || "/network/auth/token".equals(path)
                     || "/network/auth".equals(path)
-                    || "/network/auth/users/resetpassword".equals(path)
-                    || "/network/auth/users/changepassword".equals(path)
+                    || "/network/auth/users/password/reset".equals(path)
+                    || "/network/auth/users/password/change".equals(path)
                     || "/auth".equals(path)
                     || "/auth/validate".equals(path)
                     || "/auth/token".equals(path)
-                    || "/auth/users/resetpassword".equals(path)
-                    || "/auth/users/changepassword".equals(path)
+                    || "/auth/users/password/reset".equals(path)
+                    || "/auth/users/password/change".equals(path)
+                    || "/auth/users/password/validate".equals(path)
+                    || "/network/ui-configuration/chatbot-config".equals(path)
                     || path.endsWith("swagger.json")) {
                 return true;
             }

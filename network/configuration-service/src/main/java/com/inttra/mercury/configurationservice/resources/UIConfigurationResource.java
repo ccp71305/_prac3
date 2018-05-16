@@ -33,4 +33,14 @@ public class UIConfigurationResource {
         return Response.status(Response.Status.OK).entity(applicationConfigurations).build();
     }
 
+    @GET
+    @Path("/chatbot-config")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getChatbotConfig() {
+        // convert list of entry to map
+        Map<String, String> applicationConfigurations = uiConfigurationMapper.selectChatbotConfig().stream()
+                .collect(Collectors.toMap(UIConfigurationEntry::getName, UIConfigurationEntry::getValue));
+        return Response.status(Response.Status.OK).entity(applicationConfigurations).build();
+    }
+
 }

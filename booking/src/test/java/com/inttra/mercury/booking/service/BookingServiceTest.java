@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
 import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
@@ -18,8 +19,10 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.ContractEnum;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
@@ -36,17 +39,18 @@ import com.inttra.mercury.booking.validation.RequestLegValidations;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
-import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.mockito.stubbing.Answer;
 import org.testng.Assert;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.BeforeTest;
+import org.testng.annotations.Test;
+
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -60,7 +64,6 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requ
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 
-@RunWith(MockitoJUnitRunner.Silent.class)
 public class BookingServiceTest {
 
     public static final String INTTRA_ALIAS_OWNER = "1000";
@@ -132,16 +135,18 @@ public class BookingServiceTest {
 
     private IdGenerator idGenerator;
 
-    @Rule
-    public ExpectedException expectedEx = ExpectedException.none();
+    @Mock
+    private EquipmentValidations equipmentValidations;
 
-    @Before
+
+    @BeforeMethod
     public void setup() {
+        MockitoAnnotations.initMocks(this);
         partyValidations = Mockito.mock(PartyValidations.class);
         validationPlanFactory = new ValidationPlanFactory(carrierValidations, bookerValidations,
                 partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
                 confirmPendingPartyValidations, optionalValidations, carrierRuleDao, requestLegValidations,
-                confirmPendingReferenceValidations, confirmPendingLegValidations, declineCommentValidations);
+                confirmPendingReferenceValidations, confirmPendingLegValidations, declineCommentValidations,equipmentValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
 
@@ -156,7 +161,7 @@ public class BookingServiceTest {
                 idGenerator);
     }
 
-    @Test(expected = NullPointerException.class)
+    @Test(expectedExceptions = NullPointerException.class)
     public void testHandleNoAction() throws Exception {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
@@ -169,11 +174,8 @@ public class BookingServiceTest {
         testCreate(Carrier, BookingState.CONFIRM);
     }
 
-    @Test
+    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Must specify channel.*")
     public void testCreateFromConfirmNoChannel() throws Exception {
-        expectedEx.expect(IllegalArgumentException.class);
-        expectedEx.expectMessage("Must specify channel");
-
         User actor = Mockito.mock(User.class);
         ConfirmPendingMessage confirmPendingMessage = Mockito.mock(ConfirmPendingMessage.class);
         Mockito.when(confirmPendingMessage.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
@@ -190,15 +192,11 @@ public class BookingServiceTest {
         testCreate(PartyRole.Carrier_CounterParty, BookingState.REQUEST);
     }
 
-    @Test
+    @Test(expectedExceptions = Exception.class)
     public void testCreateFromRequestNoChannel() throws Exception {
-        expectedEx.expect(Exception.class);
 
         User actor = Mockito.mock(User.class);
-        BookingRequestContract request = Mockito.mock(BookingRequestContract.class);
-        Mockito.when(request.getCarrier()).thenReturn(new SimpleParty());
-        Mockito.when(request.getBooker()).thenReturn(new SimpleParty());
-        Mockito.when(request.getBookingStateValue()).thenReturn(BookingState.REQUEST);
+        BookingRequestContract request = (BookingRequestContract) getContract(BookingState.REQUEST, new SimpleParty(), new SimpleParty(), new SimpleParty());
 
         Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
 
@@ -214,44 +212,26 @@ public class BookingServiceTest {
                 expectedState.isCarrierStatus() ? carrierId : TestSupport.genRandomString("SHIPPER_");
         Integer requestorId = TestSupport.getRandomNumber();
 
-        // XXX not correct -- the input needs to track to the proposed state
-        Contract input =
-                expectedState.isCarrierStatus()
-                        ? Mockito.mock(ConfirmPendingMessage.class)
-                        : Mockito.mock(BookingRequestContract.class);
-
-        if(expectedState == BookingState.CANCEL){
-            input = Mockito.mock(BookingRequestContract.class);
-        }
-
-        Mockito.when(input.getCarrierId()).thenReturn(carrierId);
-        Mockito.when(input.getBookerId()).thenReturn(bookerId);
-        Mockito.when(input.getBookingStateValue()).thenReturn(expectedState);
-        Mockito.when(actor.getCompanyId()).thenReturn(requestorId);
-
         SimpleParty booker  = SimpleParty.builder()
-        		.partyRole(Booker)
-        		.partyId(bookerId)
-        		.partyName("Booker")
-        		.build();
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyINTTRACompanyId(bookerId)
+                .partyName("Booker")
+                .build();
         SimpleParty carrier  = SimpleParty.builder()
-        		.partyRole(Carrier)
-        		.partyId(carrierId)
-        		.partyName("carrier")
-        		.build();
+                .partyRole(Carrier)
+                .partyId(carrierId)
+                .partyINTTRACompanyId(carrierId)
+                .partyName("carrier")
+                .build();
         SimpleParty requestor = SimpleParty.builder()
-        		.partyRole(Requestor)
-        		.partyId(requestorId.toString())
-        		.partyName("Requestor")
-        		.build();
+                .partyRole(Requestor)
+                .partyId(requestorId.toString())
+                .partyINTTRACompanyId(requestorId.toString())
+                .partyName("Requestor")
+                .build();
+        Contract input = getContract(expectedState, booker, carrier, requestor);
 
-        Mockito.when(input.getBooker()).thenReturn(booker);
-        Mockito.when(input.getCarrier()).thenReturn(carrier);
-        List parties = new ArrayList<SimpleParty>(){{
-            add(booker);
-            add(carrier);
-        }};
-        Mockito.when(input.getParties()).thenReturn(parties);
         Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getBooker(),carrierId)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),INTTRA_ALIAS_OWNER)).thenReturn(carrier);
@@ -336,7 +316,6 @@ public class BookingServiceTest {
         testIsIgnored(BookingState.REPLACE, null);
     }
 
-    @SuppressWarnings("incomplete-switch")
     void testIsIgnored(BookingState state, Booking booking) throws Exception {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
@@ -346,18 +325,23 @@ public class BookingServiceTest {
         String bookerId = state.isCarrierStatus() ? carrierId : TestSupport.genRandomString("SHIPPER_");
         Integer requestorId = TestSupport.getRandomNumber();
 
-        input = state.isCarrierStatus()
-            ? (state == BookingState.DECLINE ? Mockito.mock(DeclineMessage.class) : Mockito.mock(ConfirmPendingMessage.class))
-            : Mockito.mock(BookingRequestContract.class);
+        SimpleParty booker  = SimpleParty.builder()
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyName("Booker")
+                .build();
+        SimpleParty carrier  = SimpleParty.builder()
+                .partyRole(Carrier)
+                .partyId(carrierId)
+                .partyName("carrier")
+                .build();
+        SimpleParty requestor = SimpleParty.builder()
+                .partyRole(Requestor)
+                .partyId(requestorId.toString())
+                .partyName("Requestor")
+                .build();
 
-        if(state == BookingState.CANCEL){
-            input = Mockito.mock(CancelMessage.class);
-        }
-
-        Mockito.when(input.getBookingStateValue()).thenReturn(state);
-        Mockito.when(input.getCarrierId()).thenReturn(carrierId);
-        Mockito.when(input.getBookerId()).thenReturn(bookerId);
-        Mockito.when(actor.getCompanyId()).thenReturn(requestorId);
+        input = getContract(state, booker, carrier, requestor);
 
         Mockito.when(bookingLocator
                 .getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input)))
@@ -366,23 +350,6 @@ public class BookingServiceTest {
             .getBooking(Mockito.any(), Mockito.any(), Mockito.eq(input)))
             .thenReturn(booking);
 
-        SimpleParty booker  = SimpleParty.builder()
-        		.partyRole(Booker)
-        		.partyId(bookerId)
-        		.partyName("Booker")
-        		.build();
-        SimpleParty carrier  = SimpleParty.builder()
-        		.partyRole(Carrier)
-        		.partyId(carrierId)
-        		.partyName("carrier")
-        		.build();
-        SimpleParty requestor = SimpleParty.builder()
-        		.partyRole(Requestor)
-        		.partyId(requestorId.toString())
-        		.partyName("Requestor")
-        		.build();
-        Mockito.when(input.getBooker()).thenReturn(booker);
-        Mockito.when(input.getCarrier()).thenReturn(carrier);
         Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),INTTRA_ALIAS_OWNER)).thenReturn(carrier);
@@ -568,7 +535,6 @@ public class BookingServiceTest {
         Assert.assertTrue(set.size() == loopTimes);
     }
 
-    @SuppressWarnings("incomplete-switch")
     void testUpdate(BookingState currentState, BookingState expectedState) throws Exception {
 
         Contract input;
@@ -584,25 +550,30 @@ public class BookingServiceTest {
         Date expiresOn = BookingService.calcExpiresOn(now);
         String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
 
-        // XXX not correct -- the input needs to track to the proposed state
 
-        input = expectedState.isCarrierStatus()
-            ? (expectedState == BookingState.DECLINE ? Mockito.mock(DeclineMessage.class) : Mockito.mock(ConfirmPendingMessage.class))
-            : Mockito.mock(BookingRequestContract.class);
+        SimpleParty booker  = SimpleParty.builder()
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyName("Booker")
+                .build();
+        SimpleParty carrier  = SimpleParty.builder()
+                .partyRole(Carrier)
+                .partyId(carrierId)
+                .partyName("carrier")
+                .build();
+        SimpleParty requestor = SimpleParty.builder()
+                .partyRole(Requestor)
+                .partyId(requestorId.toString())
+                .partyName("Requestor")
+                .build();
 
-        if(expectedState == BookingState.CANCEL){
-            input = Mockito.mock(CancelMessage.class);
-        }
+        input = getContract(expectedState, booker, carrier, requestor);
 
-        Mockito.when(input.getCarrierId()).thenReturn(carrierId);
-        Mockito.when(input.getBookerId()).thenReturn(bookerId);
-        Mockito.when(input.getBookingStateValue()).thenReturn(expectedState);
         Mockito.when(actor.getCompanyId()).thenReturn(requestorId);
 
-        Mockito.when(bookingDetailDao.save(Mockito.any(BookingDetail.class)))
+        Mockito.when(bookingDetailDao.save(any(BookingDetail.class)))
                 .thenAnswer(
                         new Answer<BookingDetail>() {
-
                             @Override
                             public BookingDetail answer(InvocationOnMock invocation) throws Throwable {
                                 BookingDetail detail = (BookingDetail) invocation.getArgument(0);
@@ -623,7 +594,6 @@ public class BookingServiceTest {
                 .thenReturn(bookerParty);
 
 
-
         BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, input, expiresOn);
         detail.setState(currentState);
         detail.setChannel(Channel.WEB);
@@ -632,30 +602,6 @@ public class BookingServiceTest {
         Mockito.when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input)))
                 .thenReturn(booking);
 
-
-
-        SimpleParty booker  = SimpleParty.builder()
-        		.partyRole(Booker)
-        		.partyId(bookerId)
-        		.partyName("Booker")
-        		.build();
-        SimpleParty carrier  = SimpleParty.builder()
-        		.partyRole(Carrier)
-        		.partyId(carrierId)
-        		.partyName("carrier")
-        		.build();
-        SimpleParty requestor = SimpleParty.builder()
-        		.partyRole(Requestor)
-        		.partyId(requestorId.toString())
-        		.partyName("Requestor")
-        		.build();
-        Mockito.when(input.getBooker()).thenReturn(booker);
-        Mockito.when(input.getCarrier()).thenReturn(carrier);
-        List parties = new ArrayList<SimpleParty>(){{
-            add(booker);
-            add(carrier);
-        }};
-        Mockito.when(input.getParties()).thenReturn(parties);
         Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),INTTRA_ALIAS_OWNER)).thenReturn(carrier);
@@ -818,6 +764,54 @@ public class BookingServiceTest {
         LocationAdditionalInfo tranLocation2 = new LocationAdditionalInfo(LocationType.PlaceOfReceipt, geography,country,locationIdentifier,countryIdentifier);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1,tranLocation2));
         return validationService.buildValidationContext(actor, input, Channel.WEB);
+    }
+
+
+    private Contract getContract(BookingState state, SimpleParty booker, SimpleParty carrier, SimpleParty requestor) {
+        Contract input;
+        switch (state) {
+            case REQUEST:
+            case AMEND:
+                BookingRequestContract request = new BookingRequestContract();
+
+                BookingRequestStateType stateType = (state==BookingState.REQUEST)?
+                        BookingRequestStateType.BookingRequest : BookingRequestStateType.BookingAmendment;
+                request.setBookingState(stateType);
+                request.addTransactionParty(booker);
+                request.addTransactionParty(carrier);
+                request.addTransactionParty(requestor);
+                input = request;
+                break;
+
+            case CONFIRM:
+            case PENDING:
+            case REPLACE:
+                ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+
+                confirm.setBookingState(state);
+                confirm.addTransactionParty(booker);
+                confirm.addTransactionParty(carrier);
+                confirm.addTransactionParty(requestor);
+                input = confirm;
+                break;
+            case DECLINE:
+                DeclineMessage declineMessage = new DeclineMessage();
+                declineMessage.addTransactionParty(booker);
+                declineMessage.addTransactionParty(carrier);
+                declineMessage.addTransactionParty(requestor);
+                input = declineMessage;
+                break;
+            case CANCEL:
+                CancelMessage cancel = new CancelMessage();
+                cancel.addTransactionParty(booker);
+                cancel.addTransactionParty(carrier);
+                cancel.addTransactionParty(requestor);
+                input = cancel;
+                break;
+            default:
+                throw new RuntimeException("Bad State: " + state);
+        }
+        return input;
     }
 
 }

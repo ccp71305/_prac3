@@ -14,6 +14,7 @@ import com.inttra.mercury.cfast.dashboards.customer.service.CustomerSummaryServi
 import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import com.inttra.mercury.cfast.dashboards.util.ValidYearAndWeek;
 import com.inttra.mercury.cfast.networkclients.participant.CachingCompanyToParticipantResolver;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotBlank;
 import org.hibernate.validator.constraints.NotEmpty;
@@ -41,6 +42,7 @@ import java.util.Set;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Singleton
+@Api(value = "Customer Dashboard API")
 public class CustomerDashboardResource {
     public static final String CUSTOMER_SPEC_SUMMARY_RESOURCE = "specific.summary.resource";
     public static final String CUSTOMER_TOP_SUMMARY_RESOURCE = "customer.top.summary.resource";

@@ -1,21 +1,22 @@
 package com.inttra.mercury.booking.outbound.services;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.format.FormatService;
+import com.inttra.mercury.booking.networkservices.format.model.Format;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -23,8 +24,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -38,7 +37,9 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     private EnrichmentService enrichmentService;
     private SubscriptionServiceImpl subscriptionService;
     private TransformerService transformerService;
+    private IntegrationProfileService integrationProfileService;
     private NetworkParticipantServiceImpl networkParticipantService;
+    private FormatService formatService;
     private OutboundEmailSender outboundEmailSender;
 
     @Inject
@@ -47,12 +48,16 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         SubscriptionServiceImpl subscriptionService,
         TransformerService transformerService,
         NetworkParticipantServiceImpl networkParticipantService,
+        IntegrationProfileService integrationProfileService,
+        FormatService formatService,
         OutboundEmailSender outboundEmailSender) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
         this.transformerService = transformerService;
         this.networkParticipantService = networkParticipantService;
+        this.formatService = formatService;
+        this.integrationProfileService = integrationProfileService;
         this.outboundEmailSender = outboundEmailSender;
     }
 
@@ -109,6 +114,10 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
 
         String contractJson = Json.toJsonString(inputContract);
 
+        Format format = getFormat(metaData);
+
+        IntegrationProfile profile = getIntegrationProfileById(metaData);
+
         //Send Emails.
         for (Subscription subscription : subscriptionList) {
             List<Action> actions = subscription.getErrorEmailActions();
@@ -120,7 +129,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
 
                 List<String> emails = actions.stream().map(Action::getRefId).collect(Collectors.toList());
 
-                outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, emails, metaData);
+                outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, emails, metaData, format, profile);
             }
         }
     }
@@ -183,4 +192,25 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
 
         return subscriptionService.getSubscriptions(inttraCompanyIdList,bookingState.getContextCode());
     }
+
+
+    private IntegrationProfile getIntegrationProfileById(MetaData metaData) {
+        try {
+            return integrationProfileService.getIntegrationProfileById(metaData.getProjections().get(MetaData.Projection.INTEGRATION_PROFILE_ID));
+        } catch (Exception e) {
+            log.warn("Unable to resolve integrationProfileId: ", e);
+        }
+        return null;
+    }
+
+    private Format getFormat(MetaData metaData) {
+        try {
+            return formatService.findFormat(metaData.getProjections().get(MetaData.Projection.FORMAT_ID));
+        } catch (Exception e) {
+            //eat exception email should go out regardless.
+            log.warn("Unable to resolve Format: ", e);
+        }
+        return null;
+    }
+
 }

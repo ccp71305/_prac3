@@ -3,6 +3,7 @@ package com.inttra.mercury.auth.providers.inttra;
 import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
+import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.ClientDao;
@@ -73,6 +74,8 @@ public class TokenServiceTest {
 
     private static EmailValidator emailValidator;
 
+    private static PasswordValidationService passwordValidator;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class),
@@ -98,6 +101,7 @@ public class TokenServiceTest {
 
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         emailValidator = databaseRule.getInstance(EmailValidator.class);
+        passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
 
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);

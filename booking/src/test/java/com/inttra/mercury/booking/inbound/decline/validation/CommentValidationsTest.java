@@ -21,7 +21,6 @@ public class CommentValidationsTest {
     public void setUp() {
         context = new ValidationContext();
         declineMessage = new DeclineMessage();
-        declineMessage.setBookingState(BookingState.DECLINE);
         commentValidations = new CommentValidations();
     }
 

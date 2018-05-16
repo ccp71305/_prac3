@@ -210,7 +210,6 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         // Send a cancellation request.
         CancelMessage cancelRequest = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
         cancelRequest.setShipmentId(shipmentID);
-        cancelRequest.setBookingState(BookingState.CANCEL.toString());
 
         res = bookingService.cancel(booker, cancelRequest, Channel.WEB);
         Assert.assertNotNull(res);

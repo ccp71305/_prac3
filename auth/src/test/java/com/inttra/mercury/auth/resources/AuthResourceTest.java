@@ -3,6 +3,7 @@ package com.inttra.mercury.auth.resources;
 import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
+import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.ClientDao;
@@ -29,10 +30,7 @@ import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import org.assertj.core.util.Strings;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
-import org.junit.Test;
+import org.junit.*;
 import org.junit.experimental.categories.Category;
 
 import javax.ws.rs.WebApplicationException;
@@ -81,6 +79,8 @@ public class AuthResourceTest {
 
     private static EmailValidator emailValidator;
 
+    private static PasswordValidationService passwordValidator;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class),
@@ -106,6 +106,7 @@ public class AuthResourceTest {
 
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         emailValidator = databaseRule.getInstance(EmailValidator.class);
+        passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
 
         ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);

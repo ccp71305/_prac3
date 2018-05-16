@@ -73,4 +73,4 @@ serviceDefinitions:
     clientId: ${awsps:/inttra2/stress/oceanschedules/mercuryservices/authclientid}
     clientSecret: ${awsps:/inttra2/stress/oceanschedules/mercuryservices/authclientsecret}
   - name: network-participant
-    uri: https://api-alpha.inttra.com
+    uri: https://api-gamma.inttra.com

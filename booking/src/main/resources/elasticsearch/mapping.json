@@ -19,27 +19,39 @@
 	},
 	"bookerName" : {
 	    "type" : "text",
-	    "copy_to" : "simple"
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
 	},
 	"shipperName" : {
 	    "type" : "text",
-	    "copy_to" : "simple"
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
 	},
 	"forwarderName" : {
 	    "type" : "text",
-	    "copy_to" : "simple"
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
 	},
 	"consigneeName" : {
 	    "type" : "text",
-	    "copy_to" : "simple"
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
 	},
 	"contractPartyName" : {
 	    "type" : "text",
-	    "copy_to" : "simple"
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
 	},
 	"carrierName" : {
 	    "type" : "text",
-	    "copy_to" : "simple"
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
 	},
 	"inttraReferenceNumber" : {
 	    "type" : "keyword",
@@ -86,7 +98,9 @@
 	    "properties" : {
 		"city" : {
 		    "type" : "text",
-		    "copy_to" : "simple"
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		},
 		"locationIdentifierType" : {
 		    "type" : "keyword"
@@ -99,14 +113,18 @@
 		    "type" : "keyword"
 		},
 		"locationSystemLiteral" : {
-		    "type" : "text"
+		    "type" : "text",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		},
 		"locationType" : {
 		    "type" : "keyword"
 		},
 		"subdivision" : {
 		    "type" : "text",
-		    "copy_to" : "simple"
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		},
 		"countryCodeType" : {
 		    "type" : "keyword"
@@ -117,7 +135,9 @@
 		},
 		"countryName" : {
 		    "type" : "text",
-		    "copy_to" : "simple"
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		}
 	    }
 	},
@@ -162,7 +182,9 @@
 	    "properties" : {
 		"city" : {
 		    "type" : "text",
-		    "copy_to" : "simple"
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		},
 		"locationIdentifierType" : {
 		    "type" : "keyword"
@@ -175,14 +197,18 @@
 		    "type" : "keyword"
 		},
 		"locationSystemLiteral" : {
-		    "type" : "text"
+		    "type" : "text",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		},
 		"locationType" : {
 		    "type" : "keyword"
 		},
 		"subdivision" : {
 		    "type" : "text",
-		    "copy_to" : "simple"
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		},
 		"countryCodeType" : {
 		    "type" : "keyword"
@@ -193,7 +219,9 @@
 		},
 		"countryName" : {
 		    "type" : "text",
-		    "copy_to" : "simple"
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		}
 	    }
 	},
@@ -235,14 +263,18 @@
 	},
 	"mainCarriageVesselName" : {
 	    "type" : "text",
-	    "copy_to" : "simple"
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
 	},
 	"mainCarriageConveyanceNumber" : {
 	    "type" : "keyword",
 	    "copy_to" : "simple"
 	},
 	"firstLegVesselName" : {
-	    "type" : "text"
+	    "type" : "text",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
 	},
 	"firstLegConveyanceNumber" : {
 	    "type" : "keyword"
@@ -252,7 +284,9 @@
 	    "properties" : {
 		"city" : {
 		    "type" : "text",
-		    "copy_to" : "simple"
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		},
 		"locationIdentifierType" : {
 		    "type" : "keyword"
@@ -265,14 +299,18 @@
 		    "type" : "keyword"
 		},
 		"locationSystemLiteral" : {
-		    "type" : "text"
+		    "type" : "text",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		},
 		"locationType" : {
 		    "type" : "keyword"
 		},
 		"subdivision" : {
 		    "type" : "text",
-		    "copy_to" : "simple"
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		},
 		"countryCodeType" : {
 		    "type" : "keyword"
@@ -283,7 +321,9 @@
 		},
 		"countryName" : {
 		    "type" : "text",
-		    "copy_to" : "simple"
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		}
 	    }
 	},
@@ -353,7 +393,9 @@
 	},
 	"fullContainerDropoffLocation" : {
 	    "type" : "text",
-	    "copy_to" : "simple"
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
 	},
 	"numContainers" : {
 	    "type" : "integer"
@@ -397,7 +439,9 @@
 	    "properties" : {
 		"city" : {
 		    "type" : "text",
-		    "copy_to" : "simple"
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		},
 		"locationIdentifierType" : {
 		    "type" : "keyword"
@@ -410,14 +454,18 @@
 		    "type" : "keyword"
 		},
 		"locationSystemLiteral" : {
-		    "type" : "text"
+		    "type" : "text",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		},
 		"locationType" : {
 		    "type" : "keyword"
 		},
 		"subdivision" : {
 		    "type" : "text",
-		    "copy_to" : "simple"
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		},
 		"countryCodeType" : {
 		    "type" : "keyword"
@@ -428,7 +476,9 @@
 		},
 		"countryName" : {
 		    "type" : "text",
-		    "copy_to" : "simple"
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
 		}
 	    }
 	},
@@ -457,7 +507,9 @@
 	    "type" : "boolean"
 	},
 	"simple" : {
-	    "type" : "text"
- 	}	
+	    "type" : "text",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
+	}	
     }
 }

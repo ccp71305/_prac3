@@ -34,6 +34,8 @@ import org.glassfish.jersey.media.multipart.MultiPartFeature;
 import javax.servlet.DispatcherType;
 import javax.sql.DataSource;
 import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.concurrent.Executor;
@@ -97,7 +99,7 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         bind(AmazonDynamoDBLockClient.class).toInstance(dynamoDBLockClient);
         bind(Executor.class).toInstance(executorService);
         bind(ExecutorService.class).toInstance(executorService);
-        bind(Clock.class).toInstance(Clock.systemUTC());
+        bind(Clock.class).toInstance(initClock());
 
         BookingNoticePollerConfig bookingNoticePollerConfig = config.getBookingNoticePollerConfig();
         if (bookingNoticePollerConfig != null) {
@@ -118,6 +120,16 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
                 .addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), true, "*");
 
         bindDynamoStreamWorker(dynamoDbConfig);
+    }
+
+    private Clock initClock() {
+        Clock clockInstance;
+        if (config.getTestingConfig() != null && config.getTestingConfig().getClockTime() != null) {
+            clockInstance = Clock.fixed(Instant.parse(config.getTestingConfig().getClockTime()), ZoneOffset.UTC);
+        } else {
+            clockInstance = Clock.systemUTC();
+        }
+        return clockInstance;
     }
 
     private void bindDynamoStreamWorker(DynamoDbConfig dynamoDbConfig) {
@@ -165,8 +177,9 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
     }
 
     private Optional<AwsClientBuilder.EndpointConfiguration> getEndpointConfiguration() {
-        if (config.getServiceEndpoint() != null && config.getSigningRegion() != null) {
-            return Optional.of(new AwsClientBuilder.EndpointConfiguration(config.getServiceEndpoint(), config.getSigningRegion()));
+        TestingPurposeConfig testingConfig = config.getTestingConfig();
+        if (testingConfig != null && testingConfig.getServiceEndpoint() != null && testingConfig.getSigningRegion() != null) {
+            return Optional.of(new AwsClientBuilder.EndpointConfiguration(testingConfig.getServiceEndpoint(), testingConfig.getSigningRegion()));
         }
         return Optional.empty();
     }

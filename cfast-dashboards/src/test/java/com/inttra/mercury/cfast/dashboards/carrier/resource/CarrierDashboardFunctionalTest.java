@@ -39,7 +39,7 @@ public class CarrierDashboardFunctionalTest extends TestFixture {
     private static final String FORECAST_ID = "832";
     private static final int YEAR_AND_WEEK = 201805;
     private static final int CARRIER_ID = 322;
-    private static final int SERVICE_ID = 0; // TODO change once serviceId implementation for stores is done
+    private static final int SERVICE_ID = 946;
     private static final String TRADE_LANE = "AS-AF";
     private static final String CONTRACT_ID = "932";
     private static final int PRECISION = 0;
@@ -62,12 +62,15 @@ public class CarrierDashboardFunctionalTest extends TestFixture {
         final Contract contract2 = createContract(600);
         final Supply supply1 = createSupply(100, CARRIER_ID, SERVICE_ID, TRADE_LANE, contract1.getUniqueId());
         final Supply supply2 = createSupply(200, CARRIER_ID, SERVICE_ID, TRADE_LANE, contract2.getUniqueId());
+        final Supply supply3 = createSupply(200, CARRIER_ID, SERVICE_ID + 1, TRADE_LANE, contract2.getUniqueId());
         final Allocation allocation1 = createAllocation(supply1, 40, 30);
         final Allocation allocation2 = createAllocation(supply2, 20, 35);
-        processData(contract1, contract2, supply1, supply2, allocation1, allocation2);
+        processData(contract1, contract2, supply1, supply2, supply3, allocation1, allocation2);
 
         //when
         HttpResponse response = executeRequest(() -> resource.target("/carriers")
+                .queryParam("carrierId", CARRIER_ID)
+                .queryParam("serviceId", SERVICE_ID)
                 .request()
                 .header("Authorization", "Bearer TOKEN")
                 .get());
@@ -101,6 +104,7 @@ public class CarrierDashboardFunctionalTest extends TestFixture {
 
         HttpResponse response = executeRequest(() -> resource.target("/carriers")
                 .path(Integer.toString(CARRIER_ID))
+                .queryParam("serviceId", SERVICE_ID)
                 .request()
                 .header("Authorization", "Bearer TOKEN")
                 .get());

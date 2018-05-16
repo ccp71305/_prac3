@@ -5,8 +5,8 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule
 import java.util.List;
 import java.util.function.Predicate;
 
-import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.FilterPortPairs.filterPortPairSchedules;
-import static com.inttra.mercury.oceanschedules.process.inbound.Predicates.PortPairPredicates.buildPortPairScheduleValidator;
+import static com.inttra.mercury.oceanschedules.process.inbound.predicates.FilterPortPairs.filterPortPairSchedules;
+import static com.inttra.mercury.oceanschedules.process.inbound.predicates.PortPairPredicates.buildPortPairScheduleValidator;
 
 public class PortPairValidation {
 

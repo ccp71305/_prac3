@@ -2,9 +2,12 @@ package com.inttra.mercury.users.resources;
 
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClient;
+import com.inttra.mercury.auth.model.AuthRequest;
+import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.*;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
@@ -26,12 +29,12 @@ import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import org.junit.*;
 
-import javax.validation.constraints.AssertTrue;
 import javax.ws.rs.WebApplicationException;
 
 import static org.mockito.Mockito.mock;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.when;
@@ -72,6 +75,8 @@ public class UserResourceTest {
 
     private  static PTUIUserService ptuiUserService;
 
+    private static PasswordValidationService passwordValidator;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class, LegalAgreementMapper.class, PTUIUserMapper.class),
@@ -86,6 +91,7 @@ public class UserResourceTest {
         emailValidator = new EmailValidator();
         legalAgreementDao = databaseRule.getInstance(LegalAgreementDao.class);
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
+        passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
 
         oktaConfig = new OktaConfig("https://dev-931225-admin.oktapreview.com", "00KLFCs2_d1ru4n8c6oIpj2ZVM8ka9dOY-gN24-IGG");
 
@@ -102,7 +108,7 @@ public class UserResourceTest {
 
         instance = new UserResource(applicationConfiguration, userDao, emailValidator, oktaUserService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class),
-                templateEmailSender, legalAgreementDao, ptuiUserService);
+                templateEmailSender, legalAgreementDao, ptuiUserService, passwordValidator);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
@@ -233,5 +239,26 @@ public class UserResourceTest {
         }
 
     }
+
+    @Test
+    public void testPasswordValidity() {
+        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().build())));
+        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("a1A").build())));
+        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD1234abcdABCD1234qw").build())));
+        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD").build())));
+        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcd1234").build())));
+        Assert.assertTrue(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD1234").build())));
+    }
+
+    private boolean checkPasswordValidationSuccess(List<PasswordValidation> passwordValidations){
+        AtomicBoolean validationSuccess = new AtomicBoolean(true);
+        passwordValidations.forEach(passwordValidation -> {
+            if (!passwordValidation.isValidationStatus()) {
+                validationSuccess.set(false);
+            }
+        });
+        return(validationSuccess.get());
+    }
+
 
 }

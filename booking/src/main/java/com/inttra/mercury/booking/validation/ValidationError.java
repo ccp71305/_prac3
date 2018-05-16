@@ -118,6 +118,9 @@ public class ValidationError<T> {
     private String locationname;
 
 	@JsonIgnore
+	private String equipmentSizeCodeType;
+
+	@JsonIgnore
 	@Getter
 	private ConstraintViolation<?> constraintViolation;
 
@@ -259,7 +262,9 @@ public class ValidationError<T> {
 								"cargoLineNumber",
 								cargoLineNumber,
 						        "locationname",
-						        locationname),
+						        locationname,
+								"equipmentSizeCodeType",
+								equipmentSizeCodeType),
 						context.getLocale());
 	}
 

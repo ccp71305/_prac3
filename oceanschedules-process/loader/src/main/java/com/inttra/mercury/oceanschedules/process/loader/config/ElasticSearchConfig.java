@@ -1,5 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.loader.config;
 
+import com.inttra.mercury.config.ElasticSearchServiceConfig;
+import com.inttra.mercury.oceanschedules.process.loader.util.ElasticSearchUtil;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -8,27 +10,29 @@ import javax.validation.constraints.Size;
 
 @Setter
 @Getter
-public class ElasticSearchConfig {
+public class ElasticSearchConfig implements ElasticSearchServiceConfig {
     @NotNull
     @Size(min = 1)
-    private String esNode;
+    private String endpointUrl;
+
+    private String region;
+
+    private String service = ElasticSearchUtil.AWS_SERVICE_NAME;
+
+    private String username;
+
+    private String password;
+
+    private Integer numberOfShards = ElasticSearchUtil.DEFAULT_NUMBER_OF_SHARDS;
+
+    private Integer numberOfReplicas = ElasticSearchUtil.DEFAULT_NUMBER_OF_REPLICAS;
 
     @NotNull
     @Size(min = 1)
-    private String esPort;
+    private String esAliasName;
 
     @NotNull
     @Size(min = 1)
-    private String esResource;
+    private String esIndexPrefix;
 
-    @NotNull
-    @Size(min = 1)
-    private String esIndexAlias;
-
-    @NotNull
-    @Size(min = 1)
-    private String esIndexBaseName;
-
-    @NotNull
-    private Boolean esRequiresAuthorization;
 }

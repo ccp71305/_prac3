@@ -8,6 +8,7 @@ import javax.inject.Singleton;
 
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
@@ -22,6 +23,7 @@ public class BookingLocator {
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
 
     static final String CODE_206084 = "206084";
+    static final String CODE_224002 = "224002";
 
     private BookingDetailDao bookingDetailDao;
 
@@ -102,14 +104,13 @@ public class BookingLocator {
             	List<Booking> bookings = findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
             	if (bookings.isEmpty()) {
                     return null;
-                } else if (bookings.size() == 1) {
-                    return bookings.get(0);
                 } else {
-                    // UR-3: The combination of Carrier ID and Booking Number must resolve to no more than one
-                    // booking record.
-                    throw new IllegalStateException(
-                        messages.resolveMessage(
-                            "UR-2", MessageSupport.newELContext("carrierId", carrierId, "input", input)));
+            	    //the booking number provided must be checked when INTTRA Ref is not present.
+                    //If the booking number is active and used in another booking, then the transaction must be failed with 224002
+                    throw new ResolutionException(
+                            CODE_224002,
+                            messages.resolveMessage(
+                                    CODE_224002, MessageSupport.newELContext("bookingState", input.getBookingStateValue().name())));
                 }
             } else {
                 return null;
