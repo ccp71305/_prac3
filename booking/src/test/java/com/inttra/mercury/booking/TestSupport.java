@@ -117,7 +117,7 @@ public final class TestSupport {
     private static final Random random = new Random();
     
     private static final String DATE_FORMAT = "uuuuMMdd";
-    private static final String DATE_FORMAT2 = "dd-MMM-yyyy";
+    private static final String DATE_FORMAT_DISPLAY = "dd-MMM-yyyy";
 
     public static final String genRandomString(String prefix) {
         return genRandomString(prefix, 5 + random.nextInt(5));
@@ -406,7 +406,7 @@ public final class TestSupport {
     }
 
     public static String getFormattedSystemDate(){
-        return LocalDate.now().format(DateTimeFormatter.ofPattern(DATE_FORMAT2));
+        return LocalDate.now().format(DateTimeFormatter.ofPattern(DATE_FORMAT_DISPLAY));
     }
 
     public static String getFutureDate(){
