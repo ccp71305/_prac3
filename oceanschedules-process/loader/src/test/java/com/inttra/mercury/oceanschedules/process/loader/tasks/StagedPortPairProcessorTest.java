@@ -10,7 +10,7 @@ import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.UnrecoverableAWSException;
+import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.model.SparkPortPairSchedule;
@@ -25,9 +25,7 @@ import mockit.integration.junit4.JMockit;
 import org.apache.spark.SparkConf;
 import org.apache.spark.SparkContext;
 import org.apache.spark.api.java.JavaSparkContext;
-import org.apache.spark.api.java.function.MapFunction;
 import org.apache.spark.api.java.function.MapPartitionsFunction;
-import org.apache.spark.rdd.PartitionCoalescer;
 import org.apache.spark.rdd.RDD;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoder;
@@ -39,9 +37,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -113,7 +109,8 @@ public class StagedPortPairProcessorTest {
             @Mocked AmazonS3 amazonS3,
             @Mocked AmazonS3ClientBuilder amazonS3ClientBuilder,
             @Mocked AmazonSQSClientBuilder amazonSQSClientBuilder,
-            @Mocked AmazonSNSClientBuilder amazonSNSClientBuilder
+            @Mocked AmazonSNSClientBuilder amazonSNSClientBuilder,
+            @Mocked JestModule jestModule
     ) throws Exception{
         final Injector injector = Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
         StagedPortPairProcessor processor = injector.getInstance(StagedPortPairProcessor.class);

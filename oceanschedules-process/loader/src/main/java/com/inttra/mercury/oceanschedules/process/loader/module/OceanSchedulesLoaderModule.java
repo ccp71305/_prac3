@@ -10,13 +10,14 @@ import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.tasks.OceanScheduleLoaderTask;
-import io.dropwizard.setup.Environment;
+import io.searchbox.client.JestClient;
 
 /**
  * Manage binding for injection
@@ -32,6 +33,8 @@ public class OceanSchedulesLoaderModule extends AbstractModule {
     protected void configure() {
         ClientConfiguration noRetriesConfig = new ClientConfiguration().withMaxErrorRetry(0);
 
+        install(new JestModule(configuration.getEsConfig()));
+
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(
                 noRetriesConfig).build());
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(
@@ -42,6 +45,7 @@ public class OceanSchedulesLoaderModule extends AbstractModule {
         bind(OceanSchedulesLoaderConfig.class).toInstance(configuration);
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
+
 
     }
 

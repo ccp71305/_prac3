@@ -1,29 +1,27 @@
 package com.inttra.mercury.oceanschedules.process.loader.module;
 
-import com.aliyun.oss.ClientConfiguration;
-import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.auth.AWSCredentialsProvider;
+import com.amazonaws.regions.AwsRegionProvider;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
-import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.AmazonSNSClientBuilder;
-import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
-import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.loader.config.AwsConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.tasks.OceanScheduleLoaderTask;
-import io.dropwizard.setup.Environment;
-import junit.framework.Assert;
+import io.searchbox.client.JestClient;
 import mockit.Deencapsulation;
+import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
 import org.junit.Test;
+import vc.inreach.aws.request.AWSSigner;
+import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -32,9 +30,6 @@ public class OceanSchedulesLoaderModuleTest {
 
     @Mocked
     OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
-
-    @Mocked
-    Environment environment;
 
     @Mocked
     AmazonS3ClientBuilder amazonS3ClientBuilder;
@@ -75,14 +70,14 @@ public class OceanSchedulesLoaderModuleTest {
         String esNode = "ES_NODE";
         new MockUp<ElasticSearchConfig>() {
             @Mock
-            public String getEsNode() {
+            public String getEndpointUrl() {
                 return esNode;
             }
         };
 
         final Injector injector =  Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
         OceanSchedulesLoaderConfig config = injector.getBinding(OceanSchedulesLoaderConfig.class).getProvider().get();
-        assertEquals(esNode, config.getEsConfig().getEsNode());
+        assertEquals(esNode, config.getEsConfig().getEndpointUrl());
 
     }
 
@@ -104,5 +99,25 @@ public class OceanSchedulesLoaderModuleTest {
         SQSListener sqsListener = oceanSchedulesLoaderModule.sqsListener(sqsClient, processorTask);
         String expectedQueueUrl = Deencapsulation.getField(sqsListener, "queueUrl");
         assertEquals(inQueueUrl, expectedQueueUrl);
+    }
+
+
+    /**
+     * Test JestModule
+     */
+    @Test
+    public void testJestClient(@Mocked AWSCredentialsProvider awsCredentialsProvider,
+                               @Mocked AwsRegionProvider awsRegionProvider,
+                               @Mocked AWSSigner awsSigner,
+                               @Mocked AWSSigningRequestInterceptor awsSigningRequestInterceptor) {
+        new Expectations() {{
+            elasticSearchConfig.getEndpointUrl();
+            result = "search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com";
+        }};
+
+        final Injector injector =  Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
+        JestClient jestClient = injector.getBinding(JestClient.class).getProvider().get();
+        assertNotNull(jestClient);
+
     }
 }
