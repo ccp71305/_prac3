@@ -180,7 +180,6 @@ public class ValidationService {
     log.debug("Validating the booking pending or confirm from companyId {}", actor.getCompanyId());
     ValidationContext context = buildValidationContext(actor, confirmPendingMessage, channel);
 
-    // Once All the rules will be moved, this will be removed.
     ValidationPlan<ConfirmPendingMessage> plan = validationPlanFactory.newValidationPlan(confirmPendingMessage, context);
     plan.execute(confirmPendingMessage, context);
 
