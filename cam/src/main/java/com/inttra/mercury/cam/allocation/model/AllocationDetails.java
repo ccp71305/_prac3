@@ -20,6 +20,8 @@ public class AllocationDetails {
 
     private String forecastId;
 
+    private String fFReferenceNumber;
+
     private int yearAndWeek;
 
     private Integer containerQuantity;

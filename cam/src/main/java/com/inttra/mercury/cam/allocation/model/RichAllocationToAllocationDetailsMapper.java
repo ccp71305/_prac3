@@ -49,6 +49,7 @@ public class RichAllocationToAllocationDetailsMapper implements Function<RichAll
                 .allocationId(allocation.getAllocationId())
                 .supplyId(supply.getUniqueId())
                 .forecastId(forecast.getUniqueId())
+                .fFReferenceNumber(allocation.getFFReferenceNumber())
                 .yearAndWeek(forecast.getYearAndWeek())
                 .containerQuantity(calculateContainerQuantity(allocation.getQuantity(), containerType).orElse(null))
                 .allocatedTeu(allocation.getQuantity())
