@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.inbound.confirmation.validation;
+package com.inttra.mercury.booking.validation;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
@@ -15,6 +15,9 @@ public class ValidationHelper {
 
     private DateValidations dateValidations;
 
+    static final String REGEX_3_DEC_POINT = "^(\\d+)(\\.)(\\d{0,3})$";
+    static final String REGEX_POS_NUMBER = "^\\d+$";
+
     @Inject
     public ValidationHelper(DateValidations dateValidations) {
         this.dateValidations = dateValidations;
@@ -27,5 +30,17 @@ public class ValidationHelper {
         }
         return Collections.emptyList();
     }
+
+    public boolean checkForPositiveWholeNumber(String numberValue) {
+        // Note: Check for null or empty value in the source.
+        return numberValue.matches(REGEX_POS_NUMBER);
+    }
+
+    public boolean checkForThreeDecimalPoint(String numberValue) {
+        // Note: Check for null or empty value in the source.
+        return numberValue.matches(REGEX_3_DEC_POINT);
+    }
+
+
 
 }

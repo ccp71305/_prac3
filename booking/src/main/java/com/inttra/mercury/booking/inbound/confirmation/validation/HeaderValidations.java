@@ -3,14 +3,11 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.booking.validation.ValidationHelper;
 import java.util.List;
-import lombok.NoArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Singleton
 public class HeaderValidations {
