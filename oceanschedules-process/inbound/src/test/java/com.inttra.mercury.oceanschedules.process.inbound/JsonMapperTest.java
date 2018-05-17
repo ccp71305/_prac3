@@ -682,7 +682,7 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}";
         EdifactScheduleWrapper edifactScheduleWrapper = OBJECT_MAPPER.readValue(responseString, EdifactScheduleWrapper.class);
-        List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedule();
+        List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedules();
         Assert.assertEquals("Expected Schedule Object to be returned", 1, edifactSchedules.size());
     }
 
@@ -730,7 +730,7 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}";
         EdifactScheduleWrapper edifactScheduleWrapper = OBJECT_MAPPER.readValue(responseString, EdifactScheduleWrapper.class);
-        List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedule();
+        List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedules();
         Assert.assertEquals("Expected Interchange Timestamp to be empty","", edifactSchedules.get(0).getInterchangeTimestamp());
     }
 
@@ -778,7 +778,7 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}";
         EdifactScheduleWrapper edifactScheduleWrapper = OBJECT_MAPPER.readValue(responseString, EdifactScheduleWrapper.class);
-        List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedule();
+        List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedules();
         List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
         for (EdifactSchedule edifactSchedule : edifactSchedules) {
             CanonicalSchedule canonicalSchedule = new CanonicalSchedule();

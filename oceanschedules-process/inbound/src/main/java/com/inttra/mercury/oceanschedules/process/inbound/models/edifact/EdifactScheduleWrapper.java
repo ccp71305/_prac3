@@ -15,6 +15,6 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 public class EdifactScheduleWrapper implements Serializable {
-    List<EdifactSchedule> schedule;
+    List<EdifactSchedule> schedules;
 }
 
