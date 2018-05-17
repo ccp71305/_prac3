@@ -28,6 +28,7 @@ import java.util.Set;
 @Slf4j
 public class ElasticSearchUtil {
     public static final String AWS_SERVICE_NAME = "es";
+    public static final Integer DEFAULT_PORT = 80;
     public static final Integer DEFAULT_NUMBER_OF_SHARDS = 3;
     public static final Integer DEFAULT_NUMBER_OF_REPLICAS = 1;
     public static final String OCEANSCHEDULES_ALIAS_NAME = "oceanschedulesdata";

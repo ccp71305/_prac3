@@ -145,4 +145,16 @@ public class SparkConfigTest {
         assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
     }
 
+    @Test
+    public void testSetLocalTempDir() {
+        String fieldName = "localTempDir";
+        String expectedValue = "/tmp";
+        assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
+    }
+    @Test
+    public void testGetLocalTempDir() {
+        String fieldName = "localTempDir";
+        String expectedValue = "/tmp2";
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
 }
