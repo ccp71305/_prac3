@@ -15,7 +15,10 @@ public class ValidationHelper {
 
     private DateValidations dateValidations;
 
-    static final String REGEX_3_DEC_POINT = "^(\\d+)(\\.)(\\d{0,3})$";
+    // Regex -> One or more digits + "." (dot) +  1-3 digits EG: XX.XXX
+    static final String REGEX_3_DEC_POINT = "^(\\d+)(\\.)(\\d{1,3})$";
+
+    // REGEX -> One or more numerical values only. EG:XXXXXXX
     static final String REGEX_POS_NUMBER = "^\\d+$";
 
     @Inject
