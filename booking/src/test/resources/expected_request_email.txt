@@ -48,7 +48,6 @@ BOOKER
 --------------------------------------------------
 2. GENERAL INFORMATION:
 --------------------------------------------------
-
 Move Type:  Door To Port
 Customer Transaction Assembled Date:  2018-01-04
 
