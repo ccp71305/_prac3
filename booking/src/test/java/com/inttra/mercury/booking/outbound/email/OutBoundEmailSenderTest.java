@@ -37,6 +37,7 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -162,7 +163,8 @@ public class OutBoundEmailSenderTest {
                 .fileName("edialltheway.edi")
                 .projections(projections).build();
 
-        Map<String, String> errorsMap = errors.stream().collect(Collectors.toMap(e -> e.getCode(), e -> e.getMessage()));
+        Map<String, String> errorsMap = errors.stream().collect(
+                Collectors.toMap(e -> e.getCode(), e -> e.getMessage(), (e1, e2) -> e1, () -> new LinkedHashMap<>()));
 
         outboundEmailSender.sendValidationErrorEmail(confirmPendingMessage, errorsMap,
             Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
