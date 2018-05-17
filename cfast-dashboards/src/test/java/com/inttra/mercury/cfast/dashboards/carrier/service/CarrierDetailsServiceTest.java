@@ -133,6 +133,49 @@ public class CarrierDetailsServiceTest {
         );
     }
 
+    @Test
+    public void shouldReturnEmptyIfNoSupplyMatchByService() {
+        //given
+        final LightContract lightContract = createLightContract(CONTRACT_ID_1, 100, 120);
+        final SupplyAggregate supplyAggregate = createSupplyAggregate(CONTRACT_ID_1, TRADELANE_1, SERVICE_ID, 30, 30, 40);
+        Stream.of(lightContract).forEach(contractStore::putItem);
+        Stream.of(supplyAggregate).forEach(supplyAggregateStore::putItem);
+
+        //when
+        final List<ContractSummary> contractSummaries = carrierDetailsService.getContractSummaries(
+                CarrierDetailsArguments.builder()
+                        .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                        .carrierId(CARRIER_ID)
+                        .date(NOW)
+                        .contractStatus(ContractStatus.ACTIVE)
+                        .serviceId(SERVICE_ID + 1)
+                        .build());
+
+        //then
+        assertThat(contractSummaries).isEmpty();
+    }
+
+    @Test
+    public void shouldReturnIfNoSupplyMatch() {
+        //given
+        final LightContract lightContract = createLightContract(CONTRACT_ID_1, 100, 120);
+        Stream.of(lightContract).forEach(contractStore::putItem);
+
+        //when
+        final List<ContractSummary> contractSummaries = carrierDetailsService.getContractSummaries(
+                CarrierDetailsArguments.builder()
+                        .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                        .carrierId(CARRIER_ID)
+                        .date(NOW)
+                        .contractStatus(ContractStatus.ACTIVE)
+                        .build());
+
+        //then
+        assertThat(contractSummaries).containsExactly(
+                createContractSummary(CONTRACT_ID_1, 120, 0, 0, 0)
+        );
+    }
+
     private ContractSummary createContractSummary(String contractId, int totalMqc, int totalBooked,
                                                   int totalSupplied, int totalAllocated) {
         return ContractSummary.builder()

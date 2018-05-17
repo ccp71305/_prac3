@@ -51,6 +51,7 @@ public class CarrierDetailsService {
                             suppliesByContract.getOrDefault(contract.getUniqueId(), Collections.emptyList());
                     return createContractSummary(arguments.getCarrierId(), contract, supplyAggregatesForContract);
                 })
+                .filter(contractSummary -> arguments.getServiceId() == null || hasQuantities(contractSummary))
                 .sorted(Comparator.comparingInt(ContractSummary::getTotalMqc).reversed())
                 .collect(toList());
     }
@@ -74,5 +75,11 @@ public class CarrierDetailsService {
                 .suppliedPercentage(divideToPercentage(totalSupplied, totalMqc, PRECISION))
                 .bookedPercentage(divideToPercentage(totalBooked, totalMqc, PRECISION))
                 .build();
+    }
+
+    private boolean hasQuantities(ContractSummary contractSummary) {
+        return contractSummary.getSuppliedQty() != 0
+                || contractSummary.getAllocatedQty() != 0
+                || contractSummary.getBookedQty() != 0;
     }
 }
