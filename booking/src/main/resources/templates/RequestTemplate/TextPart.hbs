@@ -620,29 +620,30 @@ Container Number:  {{#if identifierValue ~}}
 --------------------------------------------------
 {{!-- TODO: Party Name should use enum type description. But enum was replace with string in the modle, so hard code for now--}}
 {{~#each Contract.parties ~}}
-{{#equals 'BookingOffice' partyRole }}BOOKING OFFICE{{/equals ~}}
-{{#equals 'Carrier' partyRole }}CARRIER{{/equals ~}}
-{{#equals 'Consignee' partyRole }}CONSIGNEE{{/equals ~}}
-{{#equals 'ContractParty' partyRole }}CONTRACT PARTY{{/equals ~}}
-{{#equals 'Forwarder' partyRole }}FORWARDER{{/equals ~}}
-{{#equals 'FreightPayer' partyRole }}FreightPayer{{/equals ~}}
-{{#equals 'Booker' partyRole }}BOOKER{{/equals ~}}
-{{#equals 'Shipper' partyRole }}SHIPPER{{/equals ~}}
-{{#equals 'MessageRecipient' partyRole }}MESSAGE RECIPIENT{{/equals ~}}
-{{#equals 'MainNotifyParty' partyRole }}MAIN NOTIFY PARTY{{/equals ~}}
-{{#equals 'FirstAdditionalNotifyParty' partyRole }}FIRST ADDITIONAL NOTIFY PARTY{{/equals ~}}
-{{#equals 'SecondAdditionalNotifyParty' partyRole }}SECOND ADDITIONAL NOTIFY PARTY{{/equals ~}}
-{{#equals 'Requestor' partyRole }}REQUESTOR{{/equals ~}}
-{{#equals 'Exporter' partyRole }}EXPORTER{{/equals ~}}
-{{#equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE{{/equals ~}}
-{{#equals 'ShipFromDoor' partyRole }}SHIP FROM DOOR{{/equals ~}}
-{{#equals 'ShipToDoor' partyRole }}SHIP TO DOOR{{/equals ~}}
-{{#equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY{{/equals ~}}
-{{#equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY{{/equals ~}}
-{{#equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF{{/equals ~}}
-{{#equals 'EmptyPickUp' partyRole }}EMPTY PICK UP{{/equals ~}}
-{{#equals 'FullDropOFF' partyRole }}FULL DROP OFF{{/equals ~}}
-{{#equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR{{/equals}}
+{{#equals 'BookingOffice' partyRole }}BOOKING OFFICE
+{{~else equals 'Carrier' partyRole }}CARRIER
+{{~else equals 'Consignee' partyRole }}CONSIGNEE
+{{~else equals 'ContractParty' partyRole }}CONTRACT PARTY
+{{~else equals 'Forwarder' partyRole }}FORWARDER
+{{~else equals 'FreightPayer' partyRole }}FreightPayer
+{{~else equals 'Booker' partyRole }}BOOKER
+{{~else equals 'Shipper' partyRole }}SHIPPER
+{{~else equals 'MessageRecipient' partyRole }}MESSAGE RECIPIENT
+{{~else equals 'MainNotifyParty' partyRole }}MAIN NOTIFY PARTY
+{{~else equals 'FirstAdditionalNotifyParty' partyRole }}FIRST ADDITIONAL NOTIFY PARTY
+{{~else equals 'SecondAdditionalNotifyParty' partyRole }}SECOND ADDITIONAL NOTIFY PARTY
+{{~else equals 'Requestor' partyRole }}REQUESTOR
+{{~else equals 'Exporter' partyRole }}EXPORTER
+{{~else equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE
+{{~else equals 'ShipFromDoor' partyRole }}SHIP FROM DOOR
+{{~else equals 'ShipToDoor' partyRole }}SHIP TO DOOR
+{{~else equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY
+{{~else equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY
+{{~else equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF
+{{~else equals 'EmptyPickUp' partyRole }}EMPTY PICK UP
+{{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF
+{{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR
+{{~/equals }}
 {{#if partyResolvedAlias }}   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
 {{else}}   Company ID (INTTRA):  {{partyINTTRACompanyId}}{{/if}}
    Company Name:  {{ partyName }}
@@ -669,29 +670,29 @@ Container Number:  {{#if identifierValue ~}}
 {{/if ~}}
 {{else }}      Not Provided
 {{/if }}
-   {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Carrier' partyRole }}CARRIER INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Consignee' partyRole }}CONSIGNEE INFORMATION CONTACT{{/equals ~}}
-{{#equals 'ContractParty' partyRole }}CONTRACT PARTY INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Forwarder' partyRole }}FORWARDER INFORMATION CONTACT{{/equals ~}}
-{{#equals 'FreightPayer' partyRole }}FreightPayer INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Booker' partyRole }}BOOKER INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Shipper' partyRole }}SHIPPER INFORMATION CONTACT{{/equals ~}}
-{{#equals 'MessageRecipient' partyRole }}MESSAGE RECIPIENT INFORMATION CONTACT{{/equals ~}}
-{{#equals 'MainNotifyParty' partyRole }}MAIN NOTIFY PARTY INFORMATION CONTACT{{/equals ~}}
-{{#equals 'FirstAdditionalNotifyParty' partyRole }}FIRST ADDITIONAL NOTIFY PARTY INFORMATION CONTACT{{/equals ~}}
-{{#equals 'SecondAdditionalNotifyParty' partyRole }}SECOND ADDITIONAL NOTIFY PARTY INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Requestor' partyRole }}REQUESTOR INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Exporter' partyRole }}EXPORTER INFORMATION CONTACT{{/equals ~}}
-{{#equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE INFORMATION CONTACT{{/equals ~}}
-{{#equals 'ShipFromDoor' partyRole }}SHIP FROM DOOR INFORMATION CONTACT{{/equals ~}}
-{{#equals 'ShipToDoor' partyRole }}SHIP TO DOOR INFORMATION CONTACT{{/equals ~}}
-{{#equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY INFORMATION CONTACT{{/equals ~}}
-{{#equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY INFORMATION CONTACT{{/equals ~}}
-{{#equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF INFORMATION CONTACT{{/equals ~}}
-{{#equals 'EmptyPickUp' partyRole }}EMPTY PICK UP INFORMATION CONTACT{{/equals ~}}
-{{#equals 'FullDropOFF' partyRole }}FULL DROP OFF INFORMATION CONTACT{{/equals ~}}
-{{#equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR INFORMATION CONTACT{{/equals}}
+   {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE INFORMATION CONTACT
+{{~else equals 'Carrier' partyRole }}CARRIER INFORMATION CONTACT
+{{~else equals 'Consignee' partyRole }}CONSIGNEE INFORMATION CONTACT
+{{~else equals 'ContractParty' partyRole }}CONTRACT PARTY INFORMATION CONTACT
+{{~else equals 'Forwarder' partyRole }}FORWARDER INFORMATION CONTACT
+{{~else equals 'FreightPayer' partyRole }}FreightPayer INFORMATION CONTACT
+{{~else equals 'Booker' partyRole }}BOOKER INFORMATION CONTACT
+{{~else equals 'Shipper' partyRole }}SHIPPER INFORMATION CONTACT
+{{~else equals 'MessageRecipient' partyRole }}MESSAGE RECIPIENT INFORMATION CONTACT
+{{~else equals 'MainNotifyParty' partyRole }}MAIN NOTIFY PARTY INFORMATION CONTACT
+{{~else equals 'FirstAdditionalNotifyParty' partyRole }}FIRST ADDITIONAL NOTIFY PARTY INFORMATION CONTACT
+{{~else equals 'SecondAdditionalNotifyParty' partyRole }}SECOND ADDITIONAL NOTIFY PARTY INFORMATION CONTACT
+{{~else equals 'Requestor' partyRole }}REQUESTOR INFORMATION CONTACT
+{{~else equals 'Exporter' partyRole }}EXPORTER INFORMATION CONTACT
+{{~else equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE INFORMATION CONTACT
+{{~else equals 'ShipFromDoor' partyRole }}SHIP FROM DOOR INFORMATION CONTACT
+{{~else equals 'ShipToDoor' partyRole }}SHIP TO DOOR INFORMATION CONTACT
+{{~else equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY INFORMATION CONTACT
+{{~else equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY INFORMATION CONTACT
+{{~else equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF INFORMATION CONTACT
+{{~else equals 'EmptyPickUp' partyRole }}EMPTY PICK UP INFORMATION CONTACT
+{{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF INFORMATION CONTACT
+{{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR INFORMATION CONTACT{{/equals}}
 {{~#each contacts }}
 {{#if name}}        Name:  {{name}}
 {{/if ~}}
