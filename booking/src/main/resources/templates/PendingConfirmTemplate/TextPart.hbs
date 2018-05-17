@@ -397,257 +397,169 @@ Not Provided
 --------------------------------------------------
 6. CONTAINER DETAILS:
 --------------------------------------------------
-
+{{#each Contract.equipments }}
 --------------------------------------------------
-Container Number:  ABCD1234567 (Actual)
+Container Number:  {{#if identifierValue ~}}
+{{#if identifierIsActual ~}}
+    {{ identifierValue }} (Actual)
+{{~ else ~}}
+    {{@index_1 }} (Logical)
+{{~/if ~}}
+{{~else ~}}Not Provided{{~/if}}
 --------------------------------------------------
-   Size/Type Code:  42R1
-   Size/Type Description:  40 Reefer (42R1)
-   Container Release Number:  CONTAINER E
+{{~#if equipmentSizeCode.sizeCodeValue }}
+   Size/Type Code:  {{ equipmentSizeCode.sizeCodeValue }}
+{{~/if ~}}
+{{~#if equipmentSizeCode.sizeCodeDescription }}
+   Size/Type Description:  {{ equipmentSizeCode.sizeCodeDescription }}
+{{~/if ~}}
+{{~#if count }}
 
-   Number of Containers:  1
-   Net Weight:  999911111111.99 Kilograms
-   Net Volume:  999911111111.99 CubicFeet
-   Equipment Supplier:  Shipper Supplied
-   Empty/Full:  Full
-   Service Arragement:  FCL/FCL
-   Haulage Arragement:  Carrier Haulage At Origin, Carrier Haulage At Destination (CC)
+   Number of Containers:  {{ count }}
+{{~/if ~}}
+{{~#if netWeight.weightValue }}
+   Net Weight:  {{ netWeight.weightValue }} {{ netWeight.weightType.description }}
+{{~/if ~}}
+{{~#if netVolume.volumeValue }}
+   Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}
+{{~/if ~}}
+{{~#if supplierType }}{{!-- TODO: should use enum description --}}
+   Equipment Supplier:  {{#equals 'ShipperSupplied' supplierType }}Shipper Supplied{{/equals ~}}
+   {{~#equals 'CarrierSupplied' supplierType }}Carrier Supplied{{/equals }}
+{{~/if ~}}
+{{~#if fullIndicator }}
+   Empty/Full:  {{#if fullIndicator }}Full{{/if }}
+{{~/if ~}}
+   {{~#if serviceType }}
+   Service Arragement:  {{ serviceType }}
+{{~/if ~}}
+{{~#if haulage.arrangement }}
+   Haulage Arragement:  {{ haulage.arrangement }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
-      Excess Length:  999911111111.99 Meter
-      Excess Width:  999911111111.99 Meter
-      Excess Height:  999911111111.99 Meter
+{{~#if equipmentOutOfGaugeDetails }}
+{{~#if equipmentOutOfGaugeDetails.length.value }}
+      Excess Length:  {{ equipmentOutOfGaugeDetails.length.value }} {{ equipmentOutOfGaugeDetails.length.type }}
+{{~/if ~}}
+{{~#if equipmentOutOfGaugeDetails.width.value }}
+      Excess Width:  {{ equipmentOutOfGaugeDetails.width.value }} {{ equipmentOutOfGaugeDetails.width.type }}
+{{~/if ~}}
+{{~#if equipmentOutOfGaugeDetails.height.value }}
+      Excess Height:  {{ equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}
+{{~/if ~}}
+{{~ else }}
+      Not Provided
+{{~/if~}}
+
+{{!-- TODO: REEFER SETTINGS: --}}
 
    --------------------------------------------------
-   REEFER SETTINGS:
-   --------------------------------------------------
-      Temperature:  38 Centigrade
-      Relative Humidity:  999911111111.99 PercentOfMoistureInAir
-      Air Flow:  999911111111.99 CubicMetersPerHour
-
-      CONTROLLED ATMOSPHERE REQUESTED
-         Oxygen Level:  9.99 Percent
-         Nitrogen Level:  9.99 Percent
-         Carbon Dioxide Level:  9.99 Percent
-
-   --------------------------------------------------
-   ADDITIONAL CONTAINER PREFERENCES
-      Above Deck
-      Cleaned Container Requested
-
+{{#if specialServices }}   ADDITIONAL CONTAINER PREFERENCES{{!-- TODO: possible values? --}}
+{{#equals 'AboveDeck' specialServices.stowage }}   Above Deck
+{{/equals ~}}
+{{#equals 'BelowDeck' specialServices.stowage }}   Below Deck
+{{/equals ~}}
+{{#if specialServices.foodGradeEquipmentRequested}}   Food Grade Container Requested
+{{/if ~}}
+{{#if specialServices.fumigationRequested}}   Fumigation Requested
+{{/if ~}}
+{{#if specialServices.garmentOnHangersRequested}}   Garment On Hangers Requested
+{{/if ~}}
+{{#if specialServices.heavyWeightTestedRequested}}   Heavy Weight Tested Requested
+{{/if ~}}
+{{#if specialServices.sweptEquipmentRequested}}   Swept Container Requested
+{{/if ~}}
+{{#if specialServices.cleanEquipmentRequested}}   Clean Container Requested
+{{/if ~}}
+{{#if specialServices.equipmentSubstituted}}   Equipment Substituted
+{{/if ~}}
+{{/if }}
    CONTAINER COMMENTS
-GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTIONGOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTIONGOODS DESCRIPTION GOODS DESCRIPTION GOODS DESC
+{{#each comments }}   {{ this }}
+{{else }}   Not Provided
+{{/each ~}}
 
+{{~#each haulage.points }}
    --------------------------------------------------
-   SHIP FROM
-      Company Pass Thru Code:  HY790
-      Company Name:  SHIP TO NAME1 AN35
+{{~#equals 'ShipFromDoor' haulageParty.partyRole }}
+   SHIP FROM{{/equals ~}}
+{{~#equals 'ShipToDoor' haulageParty.partyRole }}
+   SHIP TO{{/equals ~}}
+{{~#equals 'IntermediateStopOff' haulageParty.partyRole }}
+   INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals ~}}
+{{~#equals 'EmptyPickUp' haulageParty.partyRole }}
+   EMPTY CONTAINER PICK-UP LOCATION{{/equals ~}}
+
+{{~#if haulageParty.passThroughCode }}
+      Company Pass Thru Code:  {{ haulageParty.passThroughCode }}
+{{~/if ~}}
+
+{{~#if haulageParty.partyResolvedAlias }}
+      Company ID (Alias):  {{ haulageParty.partyResolvedAlias }}{{~#if haulageParty.partyScac}}/{{haulageParty.partyScac}}{{/if ~}}
+{{~ else if haulageParty.partyINTTRACompanyId}}
+      Company ID (INTTRA):  {{haulageParty.partyINTTRACompanyId}}
+{{~ else ~}}{{~/if }}
+
+{{~#if haulageParty.partyName }}
+      Company Name:  {{ haulageParty.partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
       COMPANY ADDRESS
-         SHIP FROM NAME2 AN35
-         SHIP FROM NAME3 AN35
-         SHIP FROM NAME4 AN35
-         SHIP FROM NAME5 AN35
-         STREET NUMBER1 AN35
-         STREET NUMBER2 AN35
+{{#if haulageParty.address.unstructuredAddress01 }}      {{ haulageParty.address.unstructuredAddress01 }}
+{{/if ~}}
+{{#if haulageParty.address.unstructuredAddress02 }}      {{ haulageParty.address.unstructuredAddress02 }}
+{{/if ~}}
+{{#if haulageParty.address.unstructuredAddress03 }}      {{ haulageParty.address.unstructuredAddress03 }}
+{{/if ~}}
+{{#if haulageParty.address.unstructuredAddress04 }}      {{ haulageParty.address.unstructuredAddress04 }}
+{{/if ~}}
+{{#if haulageParty.address.street01 }}      {{ haulageParty.address.street01 }}
+{{/if ~}}
+{{#if haulageParty.address.street02 }}      {{ haulageParty.address.street02 }}
+{{/if ~}}
 
-      Postal Code:  582037
-      Country Code:  US
+{{~#if haulageParty.address.postalCode }}
+      Postal Code:  {{ haulageParty.address.postalCode }}
+{{/if ~}}
+{{~#if  haulageParty.address.country.countryCodeValue }}      Country Code:  {{ haulageParty.address.country.countryCodeValue }}
+{{/if }}
+      {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM CONTACT{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO CONTACT{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF CONTACT{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP CONTACT{{/equals}}
+{{~#each haulageParty.contacts }}
+{{#if name}}         Name:  {{name}}
+{{/if ~}}
+{{#isNotEmpty emails }}         Email Address:  {{join emails ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty phones }}         Phone Number:  {{join phones ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty faxes }}         Fax Number:  {{join faxes ", " }}
+{{/isNotEmpty ~}}
+{{else }}
+         Not Provided
+{{/each ~}}
 
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
-         2018-01-11 00:00
+{{~#each dates }}
+{{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE
+{{~else equals 'EmptyPositioningDate' haulageDateType }}      EMPTY CONTAINER REQUESTED POSITIONING DATE
+{{~else equals 'FullPickUpDateTime' haulageDateType }}      FULL CONTAINER REQUESTED PICK-UP DATE
+{{~else equals 'RequestedPositionDateAtStopOff' haulageDateType }}      REQUESTED POSITION STOP-OFF DATE
+{{~else equals 'RequestedEmptyPickUpDate' haulageDateType }}      EMPTY CONTAINER REQUESTED PICK-UP DATE
+{{~else equals 'EstimatedDoorDeliveryDate' haulageDateType }}      ESTIMATED DOOR DELIVERY DATE
+{{~else equals 'EarliestDropOffDate' haulageDateType }}      EARLIEST DROP-OFF DATE
+{{~else equals 'ClosingDate' haulageDateType }}      CLOSING DATE
+{{~else equals 'EmptyPickupDate' haulageDateType }}      EMPTY PICK-UP DATE
+{{~else equals 'StopOffPositioningDate' haulageDateType }}      STOP-OFF POSITIONING DATE
+{{~/equals }}
+         {{ formattedDateWithTime }}
+{{/each ~}}
+{{/each ~}}
+{{/each ~}}
 
-      FULL CONTAINER REQUESTED PICK-UP DATE
-         2018-01-11 00:00
-
-   --------------------------------------------------
-   INTERMEDIATE EXPORT STOP OFF LOCATION
-      Company Name:  Name and Adreess Name and Adreessna
-
-      COMPANY ADDRESS
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-
-      REQUESTED POSITIONING DATE
-         2018-01-11 00:00
-
-   --------------------------------------------------
-   SHIP TO
-      Company Pass Thru Code:  HY790
-      Company Name:  SHIP TO NAME1 AN35
-
-      COMPANY ADDRESS
-         SHIP TO NAME2 AN35
-         SHIP TO NAME3 AN35
-         SHIP TO NAME4 AN35
-         SHIP TO NAME5 AN35
-         STREET NUMBER1 AN35
-         STREET NUMBER2 AN35
-
-      Postal Code:  582037
-      Country Code:  US
-
-      REQUESTED DELIVERY DATE
-         2018-01-11 00:00
-
-   --------------------------------------------------
-   EMPTY CONTAINER PICK-UP LOCATION
-      Company Name:  Name and Adreess Name and Adreessna
-
-      COMPANY ADDRESS
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-
-      EMPTY CONTAINER REQUESTED PICK-UP DATE
-         2018-01-11 23:45
-
-   --------------------------------------------------
-   FULL CONTAINER DROP OFF LOCATION
-      Company Pass Thru Code:  77847667
-      Company Name:  CONTAINER TERMINAL TTT
-
-      COMPANY ADDRESS
-         CONTACT HANS
-
-      EARLIEST DELIVERY DATE
-         2018-04-12 14:00
-
-      LATEST DELIVERY DATE(CLOSING DATE)
-         2018-04-13 09:00
-
-   --------------------------------------------------
-   REEFER SUB CONTRACTOR
-      Company Name:  Name and Adreess Name and Adreessna
-
-      COMPANY ADDRESS
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-
---------------------------------------------------
-Container Number:  ABCDE1234567 (Actual)
---------------------------------------------------
-   Size/Type Code:  42R1
-   Size/Type Description:  40 Reefer (42R1)
-
-   Number of Containers:  1
-   Net Weight:  999911111111.99 Kilograms
-   Net Volume:  999911111111.99 CubicFeet
-   Equipment Supplier:  Shipper Supplied
-   Empty/Full:  Full
-   Service Arragement:  FCL/FCL
-   Haulage Arragement:  Carrier Haulage At Origin, Carrier Haulage At Destination (CC)
-
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
-      Excess Length:  999.999 Meter
-      Excess Width:  888.888 Meter
-      Excess Height:  777.777 Meter
-
-   --------------------------------------------------
-   REEFER SETTINGS:
-   --------------------------------------------------
-      Temperature:  38 Centigrade
-      Relative Humidity:  999911111111.99 PercentOfMoistureInAir
-      Air Flow:  999911111111.99 CubicMetersPerHour
-
-      CONTROLLED ATMOSPHERE REQUESTED
-         Oxygen Level:  9.99 Percent
-         Nitrogen Level:  9.99 Percent
-         Carbon Dioxide Level:  9.99 Percent
-
-   --------------------------------------------------
-   ADDITIONAL CONTAINER PREFERENCES
-      Above Deck
-      Cleaned Container Requested
-
-   CONTAINER COMMENTS
-GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTIONGOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTIONGOODS DESCRIPTION GOODS DESCRIPTION GOODS DESC
-
-   --------------------------------------------------
-   SHIP FROM
-      Company Pass Thru Code:  HY790
-      Company Name:  SHIP TO NAME1 AN35
-
-      COMPANY ADDRESS
-         SHIP FROM NAME2 AN35
-         SHIP FROM NAME3 AN35
-         SHIP FROM NAME4 AN35
-         SHIP FROM NAME5 AN35
-         STREET NUMBER1 AN35
-         STREET NUMBER2 AN35
-
-      Postal Code:  582037
-      Country Code:  US
-
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
-         2018-01-11 00:00
-
-      FULL CONTAINER REQUESTED PICK-UP DATE
-         2018-01-11 00:00
-
-   --------------------------------------------------
-   INTERMEDIATE EXPORT STOP OFF LOCATION
-      Company Name:  Name and Adreess Name and Adreessna
-
-      COMPANY ADDRESS
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-
-      REQUESTED POSITIONING DATE
-         2018-01-11 00:00
-
-   --------------------------------------------------
-   SHIP TO
-      Company Pass Thru Code:  HY790
-      Company Name:  SHIP TO NAME1 AN35
-
-      COMPANY ADDRESS
-         SHIP TO NAME2 AN35
-         SHIP TO NAME3 AN35
-         SHIP TO NAME4 AN35
-         SHIP TO NAME5 AN35
-         STREET NUMBER1 AN35
-         STREET NUMBER2 AN35
-
-      Postal Code:  582037
-      Country Code:  US
-
-      REQUESTED DELIVERY DATE
-         2018-01-11 00:00
-
-   --------------------------------------------------
-   EMPTY CONTAINER PICK-UP LOCATION
-      Company Name:  Name and Adreess Name and Adreessna
-
-      COMPANY ADDRESS
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-
-      EMPTY CONTAINER REQUESTED PICK-UP DATE
-         2018-01-11 23:45
-
-   --------------------------------------------------
-   REEFER SUB CONTRACTOR
-      Company Name:  Name and Adreess Name and Adreessna
-
-      COMPANY ADDRESS
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
+{{!-- Clean line break --}}
 
 --------------------------------------------------
 7. PARTIES:
