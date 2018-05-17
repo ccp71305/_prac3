@@ -14,6 +14,7 @@ import com.inttra.mercury.booking.networkservices.integrationprofile.Integration
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.service.TemplateEmailSender;
+import io.netty.util.internal.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -28,7 +29,6 @@ public class OutboundEmailSender {
     private TemplateEmailSender templateEmailSender;
     private RequestEmailVariablesConverter requestEmailVariablesConverter;
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
-
 
 
     @Inject
@@ -168,13 +168,16 @@ public class OutboundEmailSender {
             return "INTTRA Booking 2.0 Error";
         }
 
+        String subjectLine = "INTTRA Booking 2.0 Error";
+        if (StringUtil.isNullOrEmpty(contract.getCarrierReferenceNumber())) {
+            subjectLine += " Carrier Booking Number: " + contract.getCarrierReferenceNumber();
+        }
+
+        if (StringUtil.isNullOrEmpty(contract.getInttraReference())) {
+            subjectLine +=" INTTRA Reference Number: " + contract.getInttraReference();
+        }
+
         String portOfLoad = getMainCarriagePortOfLoad(contract);
-
-        String subjectLine = "INTTRA Booking 2.0 Error - Carrier Booking Number: " +
-                contract.getCarrierReferenceNumber() +
-                " INTTRA Reference Number: " +
-                contract.getInttraReference();
-
         if (portOfLoad != null) {
             subjectLine += " POL: " + portOfLoad;
         }

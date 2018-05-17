@@ -171,13 +171,12 @@ public class OutBoundEmailSenderTest {
         ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
         verify(amazonSimpleEmailService).sendEmail(actual.capture());
 
-
         SendEmailRequest actualEmail = actual.getValue();
 
+        log.debug("Actual Email: " + actualEmail.getMessage());
         Assert.assertNotNull(actualEmail);
         Assert.assertNotNull(actualEmail.getMessage());
         Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
-
     }
 
     private String loadExpectedEmailContent(String fileName) throws Exception {
