@@ -66,11 +66,20 @@ public class ConfirmPendingEmailVariablesConverter {
                 })
             )
             .forEach(vars::put);
+
+        vars.put("ShowMultiReferencesBlock", showMultiReferencesBlock(vars));
     }
 
     public String generateProcessedTime() {
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("EEEE, MMM dd, yyyy 'at' HH:mm z");
         simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
         return simpleDateFormat.format(System.currentTimeMillis());
+    }
+
+    private boolean showMultiReferencesBlock(Map<String, Object> vars) {
+        return vars.get("ContractPartyReferenceNumber") != null || vars.get("BillOfLadingNumber") != null
+            || vars.get("ConsigneeReferenceNumber") != null || vars.get("FreightForwarderRefNumber") != null
+            || vars.get("ShipperReferenceNumber") != null || vars.get("PurchaseOrderNumber") != null
+            || vars.get("VehicleIdentificationNumber") != null || vars.get("LocalBookingNumber") != null;
     }
 }

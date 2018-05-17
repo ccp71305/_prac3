@@ -20,7 +20,7 @@ INTTRA Reference Number:  {{Contract.inttraReference}}
 Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
 {{~/if ~}}
 {{~#if CarrierSourceBookingNumber }}
-Carrier Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
+Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
 {{~/if ~}}
 {{~#if Carrier}}
 Carrier/NVOCC/Booking Agent:  {{Carrier.partyName}} {{Carrier.address.unstructuredAddress01}}
@@ -176,85 +176,137 @@ Not Provided
 --------------------------------------------------
 AMS FILING INFORMATION:
 --------------------------------------------------
+{{~#if Contract.complianceDetails.filerId }}
    Customer Filing:  Customer to Perform AMS Filing
-   NVOCC Filing US Customs AMS:  ÀÁÂ
+   NVOCC Filing US Customs AMS:  {{ Contract.complianceDetails.filerId }}
+{{~ else }}
+   Not Provided
+{{~/if ~}}
+
+{{~#each Contract.transactionLocations }}
 
    --------------------------------------------------
-FOREIGN PLACE/PORT OF ACCEPTANCE
-   UNLOC:  USEWR
-   Name:  ELIZABETH
-   Country Code:  US
-   Country Name:  United StatesUnited StatesUnited StatesUnitedUnited States States AN70
+   {{#equals 'FirstForeignPortOfAcceptance' locationType }}FOREIGN PLACE/PORT OF ACCEPTANCE
+   {{~ else equals 'FinalPortForAMSDocumentation' locationType }}FINAL FOREIGN PORT OF ACCEPTANCE
+   {{~ else equals 'FirstUSPort' locationType }}FIRST US PORT VISITED
+   {{~ else equals 'LastNonUSPort' locationType }}LAST NON-US PORT VISITED
+   {{~/equals}}
+   {{#if locationResolvedAlias }}UNLOC (Alias):  {{ locationResolvedAlias }}
+{{~ else }}UNLOC:  {{#equals 'UNLOC' identifierType }}{{ identifierValue }}{{/equals }}
+{{~/if }}
+   Name:  {{ city }}
+   Country Code:  {{ country.countryCodeValue }}
+{{~#if subdivision }}
+   Subdivision Name:  {{ subdivision }}
+{{~/if ~}}
 
-      AMS FILING DUE DATE
-         Not Provided
+{{~#if locationDate.dateValue}}
 
+   {{#equals 'FirstForeignPortOfAcceptance' locationType }}AMS FILING DUE DATE
+   {{~ else equals 'FinalPortForAMSDocumentation' locationType }}AMS FILING DUE DATE
+   {{~ else equals 'FirstUSPort' locationType }}ESTIMATED ARRIVAL DATE
+   {{~ else equals 'LastNonUSPort' locationType }}AMS FILING DUE DATE
+   {{~/equals}}
+      {{ locationDate.formattedDate}}
+{{~/if ~}}
+{{~ else }}
+   Not Provided
+{{~/each ~}}
 
-   --------------------------------------------------
-   FIRST US PORT VISITED
-      UNLOC:  INCOK
-      Name:  Cochin
-      Country Code:  IN
-      Country Name:  INDIA AN70
-
-      ESTIMATED ARRIVAL DATE
-         2018-06-22
-
-   --------------------------------------------------
-LAST NON-US PORT VISITED
-   UNLOC:  USNYC
-   Name:  New York
-   Country Code:  US
-   Country Name:  United StatesUnited StatesUnited StatesUnitedUnited States States AN70
-
-      AMS FILING DUE DATE
-         Not Provided
-
-
-   --------------------------------------------------
-FINAL FOREIGN PORT OF ACCEPTANCE
-   UNLOC:  HKHKG
-   Name:  Hong Kong
-   Country Code:  HK
-   Country Name:  Hong Kong AN70
-
-      AMS FILING DUE DATE
-         2018-06-02 13:00
-
+{{!-- Clean line break --}}
 
 --------------------------------------------------
 3. REFERENCE NUMBERS:
 --------------------------------------------------
+{{#if Contract.inttraReference }}INTTRA Reference Number:  {{ Contract.inttraReference }}
+{{/if ~}}
 
-Tariff Number:  TARIFF NUMBER AN35 CHARS LONG Contract Number:  Reference numberReferencenumberAN35 Contract Line Item Number:  Reference numberReferencenumberAN35 INTTRA Reference Number:  107472 Agent's Reference Number:  Reference numberReferencenumberAN35 Carrier Booking Number:  BOOKING NUMBER ANTEST0323A Carrier Source Booking Number:  Reference numberReferencenumb Export License Number:  EXPORT REF AN35 CHARS LONG
-   Issue Date:  2018-01-01
-   Expiry Date:  2019-01-01
+{{~#if CarrierSourceBookingNumber }}
+Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
+{{/if ~}}
 
---------------------------------------------------
+{{~#if ContractLineItemNumber }}
+Contract Line Item Number:  {{#each ContractLineItemNumber }}{{ referenceValue }}{{/each }}
+{{/if ~}}
+
+{{#if FreightTariffNumber }}{{#each FreightTariffNumber }}Tariff Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if }}{{/each ~}}
+{{/if ~}}
+
+{{~#if ContractNumber }}{{#each ContractNumber }}Contract Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each ~}}
+{{/if ~}}
+
+{{~#if OutboundBookingAgentRefNumber }}{{#each OutboundBookingAgentRefNumber }}Agent's Reference Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each ~}}
+{{/if ~}}
+
+{{~#if BookingNumber }}{{#each BookingNumber }}Carrier Booking Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each ~}}
+{{/if ~}}
+
+{{~#if ExportLicenseNumber }}{{#each ExportLicenseNumber }}Export License Number:  {{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each ~}}
+{{/if }}
+
+{{#if ShowMultiReferencesBlock }}--------------------------------------------------
+{{~#if ContractPartyReferenceNumber }}
 CONTRACT PARTY REFERENCE NUMBER(S)
-CONTRACT PARTY AN35 CHARS LONG
+{{#each ContractPartyReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
 
+{{~#if BillOfLadingNumber }}
 BILL OF LADING NUMBER(S)
-Reference numberReferencenumberAN35, Reference numberReferencenumberAN35
+{{#each BillOfLadingNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
 
+{{~#if ConsigneeReferenceNumber }}
 CONSIGNEE'S REFERENCE NUMBER(S)
-CONSIGNEE REF AN35 CHARS LONG
+{{#each ConsigneeReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
 
+{{~#if FreightForwarderRefNumber }}
 FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-FREIGHT FW AN35 CHARS LONG
+{{#each FreightForwarderRefNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
 
+{{~#if ShipperReferenceNumber }}
 SHIPPER'S REFERENCE NUMBER(S)
-SID NUMBER AN35 CHARS LONG
+{{#each ShipperReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
 
+{{~#if PurchaseOrderNumber }}
 PURCHASE ORDER NUMBER(S)
-ORDER PO  AN35 CHARS LONG
+{{#each PurchaseOrderNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
 
+{{~#if VehicleIdentificationNumber }}
 VEHICLE IDENTIFICATION NUMBER(S)
-VEHICLEID REF AN35 CHARS LONG
+{{#each VehicleIdentificationNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
+{{/if~}}
 
+{{~#if LocalBookingNumber }}
 LOCAL BOOKING NUMBER(S)
-Reference numberReferencenumberAN35, Reference numberReferencenumberAN35
+{{#each LocalBookingNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
 
+{{!-- Clean line break --}}
 --------------------------------------------------
 4. TRANSPORT PLAN DETAILS:
 --------------------------------------------------

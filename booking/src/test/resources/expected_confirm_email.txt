@@ -68,84 +68,55 @@ _Og6ngzAbv
 --------------------------------------------------
 AMS FILING INFORMATION:
 --------------------------------------------------
-   Customer Filing:  Customer to Perform AMS Filing
-   NVOCC Filing US Customs AMS:  ÀÁÂ
+   Not Provided
 
    --------------------------------------------------
-FOREIGN PLACE/PORT OF ACCEPTANCE
-   UNLOC:  USEWR
-   Name:  ELIZABETH
-   Country Code:  US
-   Country Name:  United StatesUnited StatesUnited StatesUnitedUnited States States AN70
-
-      AMS FILING DUE DATE
-         Not Provided
-
+   FOREIGN PLACE/PORT OF ACCEPTANCE
+   UNLOC:  ADESC
+   Name:  CITY_fa9JXZazH
+   Country Code:  AD
+   Subdivision Name:  SUBDIVISION_DBcvtcCJ4
 
    --------------------------------------------------
-   FIRST US PORT VISITED
-      UNLOC:  INCOK
-      Name:  Cochin
-      Country Code:  IN
-      Country Name:  INDIA AN70
-
-      ESTIMATED ARRIVAL DATE
-         2018-06-22
-
-   --------------------------------------------------
-LAST NON-US PORT VISITED
-   UNLOC:  USNYC
-   Name:  New York
-   Country Code:  US
-   Country Name:  United StatesUnited StatesUnited StatesUnitedUnited States States AN70
-
-      AMS FILING DUE DATE
-         Not Provided
-
-
-   --------------------------------------------------
-FINAL FOREIGN PORT OF ACCEPTANCE
-   UNLOC:  HKHKG
-   Name:  Hong Kong
-   Country Code:  HK
-   Country Name:  Hong Kong AN70
-
-      AMS FILING DUE DATE
-         2018-06-02 13:00
-
+   FINAL FOREIGN PORT OF ACCEPTANCE
+   UNLOC:  ADEAC
+   Name:  CITY_bZkBMiBly
+   Country Code:  AD
+   Subdivision Name:  SUBDIVISION_rEL2l0Hi
 
 --------------------------------------------------
 3. REFERENCE NUMBERS:
 --------------------------------------------------
+INTTRA Reference Number:  16282-161441519-358590514
+Tariff Number:  Number_12345_conf
+   Issue Date:  ISSUEDATE_rZ9RG0LT
+   Expiry Date:  EXPIRYDATE_n6zxn
+Carrier Booking Number:  ExportLicenseNumber_12345_conf
+   Issue Date:  ISSUEDATE_k46UN
+   Expiry Date:  EXPIRYDATE_MOjBoFxDw
 
-Tariff Number:  TARIFF NUMBER AN35 CHARS LONG Contract Number:  Reference numberReferencenumberAN35 Contract Line Item Number:  Reference numberReferencenumberAN35 INTTRA Reference Number:  107472 Agent's Reference Number:  Reference numberReferencenumberAN35 Carrier Booking Number:  BOOKING NUMBER ANTEST0323A Carrier Source Booking Number:  Reference numberReferencenumb Export License Number:  EXPORT REF AN35 CHARS LONG
-   Issue Date:  2018-01-01
-   Expiry Date:  2019-01-01
 
 --------------------------------------------------
 CONTRACT PARTY REFERENCE NUMBER(S)
-CONTRACT PARTY AN35 CHARS LONG
+ReferenceNumber_12345_conf
 
 BILL OF LADING NUMBER(S)
-Reference numberReferencenumberAN35, Reference numberReferencenumberAN35
+LadingNumber_12345_conf
 
 CONSIGNEE'S REFERENCE NUMBER(S)
-CONSIGNEE REF AN35 CHARS LONG
+ConsigneeReferenceNumber_12345_conf
 
 FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-FREIGHT FW AN35 CHARS LONG
+Number_12345_conf
 
 SHIPPER'S REFERENCE NUMBER(S)
-SID NUMBER AN35 CHARS LONG
+ShipperReferenceNumber_12345_conf
 
 PURCHASE ORDER NUMBER(S)
-ORDER PO  AN35 CHARS LONG
+Number_12345_conf
 
 VEHICLE IDENTIFICATION NUMBER(S)
-VEHICLEID REF AN35 CHARS LONG
-
-LOCAL BOOKING NUMBER(S)
-Reference numberReferencenumberAN35, Reference numberReferencenumberAN35
+Number_12345_conf
 
 --------------------------------------------------
 4. TRANSPORT PLAN DETAILS:
