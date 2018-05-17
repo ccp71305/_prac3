@@ -129,15 +129,15 @@ Unique Consignment Number:  {{ UniqueConsignmentNumber.referenceValue }}
 Cargo Control Number:  {{CanadianCargoControlNumber.referenceValue}}
 {{~/if ~}}
 
-{{~#if Contract.moveType }}
+{{~#if Contract.messageDate }}
 Carrier Response Date:  {{ Contract.messageDate.formattedDateWithTime }}
 {{~/if ~}}
 
-{{~#if Contract.moveType }}
+{{~#if Contract.vgmDueDate }}
 VGM Cut-Off Date:  {{ Contract.vgmDueDate.formattedDateWithTime }}
 {{~/if ~}}
 
-{{~#if Contract.moveType }}
+{{~#if Contract.siDueDate }}
 SI Document Due Date:  {{ Contract.siDueDate.formattedDate }}
 {{~/if ~}}
 
@@ -160,7 +160,9 @@ NATURE OF CARGO
 {{!-- Clean line break --}}
 
 VESSEL RATE OF EXCHANGE
-1.034 USD
+{{#each Contract.vesselRateOfExchange }}{{ this }} {{~ else }}Not Provided{{~/each ~}}
+
+{{!-- Clean line break --}}
 
 CARRIER COMMENTS
 {{~#each Contract.generalComments }}
