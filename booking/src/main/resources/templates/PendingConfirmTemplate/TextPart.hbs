@@ -377,12 +377,23 @@ Not Provided
 --------------------------------------------------
 
 CARRIER CARGO SUMMARY
-Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+{{~#each Contract.carrierCommoditySummary}}
+{{ this }}
+{{~ else }}
+Not Provided
+{{~/each~}}
+
+{{!-- Clean line break --}}
 
 CARRIER HAZARDOUS SUMMARY
-Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+{{~#each Contract.carrierHazardousSummary}}
+{{ this }}
+{{~ else }}
+Not Provided
+{{~/each~}}
 
-   Not Provided
+{{!-- Clean line break --}}
+
 --------------------------------------------------
 6. CONTAINER DETAILS:
 --------------------------------------------------
