@@ -22,7 +22,7 @@ public class EntitlementsService {
         this.entitlementsDao = entitlementsDao;
     }
 
-    public void checkEntitlements(int networkParticipantId, String rootPath) {
+    public void checkEntitlements(int networkParticipantId, String rootPath, boolean isLegacyUser) {
         List<Entitlement> entitlements = entitlementsDao.getEntitlements(networkParticipantId);
 
         //Note: /auth or auth service would skip entitlement check as it is universally needed and access is provided if you have valid credentials.
@@ -31,7 +31,13 @@ public class EntitlementsService {
         }
 
         if (entitlements.size() == 0) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
+            if (isLegacyUser) {
+                if (!(AUTH.equals(rootPath) || NETWORK.equals(rootPath) || OCEANSCHEDULES.equals(rootPath))) {
+                    throw new WebApplicationException(Response.Status.FORBIDDEN);
+                }
+            } else {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
         } else {
             List<String> allowedRootPaths = entitlements.stream().map(Entitlement::getRootPath).collect(Collectors.toList());
             if (!allowedRootPaths.contains(rootPath)) {
