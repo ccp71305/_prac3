@@ -28,7 +28,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDBTable(tableName = "blacklisted_email")
-public class BlackListEmail implements DynamoHashKey<String> {
+public class BlacklistEmail implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @NotNull

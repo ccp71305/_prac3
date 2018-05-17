@@ -25,7 +25,7 @@ import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.dynamodb.DynamoTableCommand;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.email.module.EmailSenderModule;
-import com.inttra.mercury.emailservice.resource.BlackListEmailResource;
+import com.inttra.mercury.emailservice.resource.BlacklistEmailResource;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.exception.InputValidationExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
@@ -129,7 +129,7 @@ public class NetworkServices {
                 PartnershipResource.class,
                 HSCodeResource.class,
                 AuthResourceCopy.class,
-                BlackListEmailResource.class));
+                BlacklistEmailResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
