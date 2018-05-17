@@ -19,12 +19,12 @@ import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.booking.validation.ValidationError;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -105,8 +105,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     }
 
     @Override
-    public void processValidationErrors(T inputContract, EnrichedAttributes enrichedAttributes,
-                                        List<ValidationError> errors, MetaData metaData) {
+    public void processBusinessErrors(T inputContract, EnrichedAttributes enrichedAttributes,
+                                      Map<String, String> errors, MetaData metaData) {
         // get subscriptions
         List<Subscription> subscriptionList = getSubscriptions(inputContract.getTransactionParties(),
                 enrichedAttributes.getTransactionPartyList(), inputContract.getBookingStateValue());

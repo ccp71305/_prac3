@@ -59,6 +59,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Book
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 
 public class BookingServiceTest {
@@ -206,7 +207,7 @@ public class BookingServiceTest {
     public void testCreateFromRequestNoChannel() throws Exception {
 
         User actor = Mockito.mock(User.class);
-        BookingRequestContract request = (BookingRequestContract) getContract(BookingState.REQUEST, new SimpleParty(), new SimpleParty(), new SimpleParty());
+        BookingRequestContract request = (BookingRequestContract) getContract(BookingState.REQUEST, new SimpleParty(), new SimpleParty(), new SimpleParty(), null);
 
         Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
 
@@ -240,7 +241,7 @@ public class BookingServiceTest {
                 .partyINTTRACompanyId(requestorId.toString())
                 .partyName("Requestor")
                 .build();
-        Contract input = getContract(expectedState, booker, carrier, requestor);
+        Contract input = getContract(expectedState, booker, carrier, requestor, null);
 
         Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getBooker(),carrierId)).thenReturn(booker);
@@ -311,29 +312,16 @@ public class BookingServiceTest {
         Mockito.verifyNoMoreInteractions(bookingLocator, bookingDetailDao, bookingEventRelay);
     }
 
-    @Test
-    public void testAcknowledgeNonexistentBookingIsIgnored() throws Exception {
-        testIsIgnored(BookingState.PENDING, null);
-    }
-
-    @Test
-    public void testDeclineNonexistentBookingIsIgnored() throws Exception {
-        testIsIgnored(BookingState.DECLINE, null);
-    }
-
-    @Test
-    public void testReplaceNonexistentBookingIsIgnored() throws Exception {
-        testIsIgnored(BookingState.REPLACE, null);
-    }
-
-    void testIsIgnored(BookingState state, Booking booking) throws Exception {
+    void testIsIgnored(BookingState currentState, BookingState state) throws Exception {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         Contract input;
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
-        String bookerId = state.isCarrierStatus() ? carrierId : TestSupport.genRandomString("SHIPPER_");
+        String bookerId = state.isCarrierStatus() ? null : TestSupport.genRandomString("SHIPPER_");
         Integer requestorId = TestSupport.getRandomNumber();
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+
 
         SimpleParty booker  = SimpleParty.builder()
                 .partyRole(Booker)
@@ -351,11 +339,16 @@ public class BookingServiceTest {
                 .partyName("Requestor")
                 .build();
 
-        input = getContract(state, booker, carrier, requestor);
+        input = getContract(state, booker, carrier, requestor, inttraReferenceNumber);
 
-        Mockito.when(bookingLocator
-                .getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input)))
-                .thenReturn(booking);
+        String bookingId = TestSupport.genRandomString("BOOKINGID");
+        Date expiresOn = BookingService.calcExpiresOn(OffsetDateTime.now());
+        BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, input, expiresOn);
+        detail.setState(currentState);
+        detail.setChannel(Channel.WEB);
+
+        Booking booking = new Booking(detail);
+
         Mockito.when(bookingLocator
             .getBooking(Mockito.any(), Mockito.any(), Mockito.eq(input)))
             .thenReturn(booking);
@@ -367,6 +360,9 @@ public class BookingServiceTest {
         		.partyRole(PartyRole.Requestor)
         		.partyId(requestorId.toString())
         		.build(), null)).thenReturn(requestor);
+
+        Mockito.when(bookingLocator.findByInttraReferenceNumber(eq(inttraReferenceNumber))).thenReturn(booking);
+
 
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
@@ -442,18 +438,12 @@ public class BookingServiceTest {
 
     @Test
     public void testDeclineFromCancelledIsIgnored() throws Exception {
-        Booking booking = Mockito.mock(Booking.class);
-        Mockito.when(booking.calcState()).thenReturn(BookingState.CANCEL);
-        Mockito.when(booking.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-        testIsIgnored(BookingState.DECLINE, booking);
+        testIsIgnored(BookingState.CANCEL, BookingState.DECLINE);
     }
 
     @Test
     public void testDeclineFromDeclineIsIgnored() throws Exception {
-        Booking booking = Mockito.mock(Booking.class);
-        Mockito.when(booking.calcState()).thenReturn(BookingState.DECLINE);
-        Mockito.when(booking.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-        testIsIgnored(BookingState.DECLINE, booking);
+        testIsIgnored(BookingState.DECLINE, BookingState.DECLINE);
     }
 
     @Test
@@ -503,10 +493,7 @@ public class BookingServiceTest {
 
     @Test
     public void testCancelFromCancelledIsIgnored() throws Exception {
-        Booking booking = Mockito.mock(Booking.class);
-        Mockito.when(booking.calcState()).thenReturn(BookingState.CANCEL);
-        Mockito.when(booking.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-        testIsIgnored(BookingState.CANCEL, booking);
+        testIsIgnored(BookingState.CANCEL, BookingState.CANCEL);
     }
 
     @Test
@@ -521,18 +508,12 @@ public class BookingServiceTest {
 
     @Test
     public void testCancelFromDeclinedIsIgnored() throws Exception {
-        Booking booking = Mockito.mock(Booking.class);
-        Mockito.when(booking.calcState()).thenReturn(BookingState.DECLINE);
-        Mockito.when(booking.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-        testIsIgnored(BookingState.CANCEL, booking);
+        testIsIgnored(BookingState.DECLINE, BookingState.CANCEL);
     }
 
     @Test
     public void testCancelFromReplacedIsIgnored() throws Exception {
-        Booking booking = Mockito.mock(Booking.class);
-        Mockito.when(booking.calcState()).thenReturn(BookingState.REPLACE);
-        Mockito.when(booking.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-        testIsIgnored(BookingState.CANCEL, booking);
+        testIsIgnored(BookingState.REPLACE, BookingState.CANCEL);
     }
 
     @Test
@@ -577,7 +558,7 @@ public class BookingServiceTest {
                 .partyName("Requestor")
                 .build();
 
-        input = getContract(expectedState, booker, carrier, requestor);
+        input = getContract(expectedState, booker, carrier, requestor, inttraReferenceNumber);
 
         Mockito.when(actor.getCompanyId()).thenReturn(requestorId);
 
@@ -611,6 +592,7 @@ public class BookingServiceTest {
 
         Mockito.when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input)))
                 .thenReturn(booking);
+        Mockito.when(bookingLocator.findByInttraReferenceNumber(eq(inttraReferenceNumber))).thenReturn(booking);
 
         Mockito.when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         Mockito.when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
@@ -777,7 +759,7 @@ public class BookingServiceTest {
     }
 
 
-    private Contract getContract(BookingState state, SimpleParty booker, SimpleParty carrier, SimpleParty requestor) {
+    private Contract getContract(BookingState state, SimpleParty booker, SimpleParty carrier, SimpleParty requestor, String inttraReferenceNumber) {
         Contract input;
         switch (state) {
             case REQUEST:
@@ -802,6 +784,7 @@ public class BookingServiceTest {
                 confirm.addTransactionParty(booker);
                 confirm.addTransactionParty(carrier);
                 confirm.addTransactionParty(requestor);
+                confirm.setInttraReference(inttraReferenceNumber);
                 input = confirm;
                 break;
             case DECLINE:
@@ -809,6 +792,7 @@ public class BookingServiceTest {
                 declineMessage.addTransactionParty(booker);
                 declineMessage.addTransactionParty(carrier);
                 declineMessage.addTransactionParty(requestor);
+                declineMessage.setInttraReference(inttraReferenceNumber);
                 input = declineMessage;
                 break;
             case CANCEL:
@@ -816,6 +800,7 @@ public class BookingServiceTest {
                 cancel.addTransactionParty(booker);
                 cancel.addTransactionParty(carrier);
                 cancel.addTransactionParty(requestor);
+                cancel.setInttraReference(inttraReferenceNumber);
                 input = cancel;
                 break;
             default:

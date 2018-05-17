@@ -9,7 +9,7 @@ ERROR MESSAGES:  (LOG ID: {{ rootWorkflowId }})
 --------------------------------------------------
 
 {{~#each ValidationErrors }}
-    Error {{code}}:{{message}}
+    Error {{@key}}:{{this}}
 {{/each}}
 
 --------------------------------------------------

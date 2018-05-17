@@ -15,17 +15,18 @@ import com.inttra.mercury.booking.networkservices.connections.ConnectionsService
 import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 
 public class BookingAuthorizer {
 
     private static final MessageSupport messages = new MessageSupport("BookingAuthorizer");
-    
+
     static final String CODE_285 = "285";
 
     static final String CODE_221009 = "221009";
-    
+
     static final String CODE_221010 = "221010";
 
     static final String CODE_224016 = "224016";
@@ -68,7 +69,9 @@ public class BookingAuthorizer {
                   "shipmentId",
                   contract.getCarrierReferenceNumber(),
                   "carrierId",
-                  context.getCarrier().getPartyId())));
+                  context.getCarrier().getPartyId())),
+              contract,
+              getEnrichedAttributes(context));
     }
   }
 
@@ -85,17 +88,17 @@ public class BookingAuthorizer {
                 .stream()
                 .map(Party::getPartyId)
                 .collect(Collectors.toSet());
-    	
+
     	actorOrgIds.retainAll(counterPartyOrgIds);
-    	
+
     	return !actorOrgIds.isEmpty();
     }
 
     void checkCounterpartyAccess(ValidationContext context, Contract contract)
         throws AuthorizationException {
-    	
+
         switch (contract.getBookingStateValue()) {
-        
+
             case REQUEST:
 
                 // #285: booker needs to be activated to submit bookings to the carrier
@@ -105,7 +108,9 @@ public class BookingAuthorizer {
                 	throw new AuthorizationException(
                 			CODE_285,
                 			messages.resolveMessage(
-                					CODE_285, MessageSupport.newELContext("context", context, "input", contract)));
+                					CODE_285, MessageSupport.newELContext("context", context, "input", contract)),
+                            contract,
+                            getEnrichedAttributes(context));
                 }
                 break;
 
@@ -117,7 +122,9 @@ public class BookingAuthorizer {
                 	throw new AuthorizationException(
                 			CODE_221009,
                 			messages.resolveMessage(
-                					CODE_221009, MessageSupport.newELContext("context", context, "input", contract)));
+                					CODE_221009, MessageSupport.newELContext("context", context, "input", contract)),
+                            contract,
+                            getEnrichedAttributes(context));
                 }
                 break;
 
@@ -129,12 +136,22 @@ public class BookingAuthorizer {
                     throw new AuthorizationException(
                     		CODE_221010,
                     		messages.resolveMessage(
-                    				CODE_221010, MessageSupport.newELContext("context", context, "input", contract)));
+                    				CODE_221010, MessageSupport.newELContext("context", context, "input", contract)),
+                            contract,
+                            getEnrichedAttributes(context));
                 }
                 break;
 
             default:
                 break;
         }
+    }
+
+
+    private EnrichedAttributes getEnrichedAttributes(ValidationContext context){
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.setTransactionLocationInfoList(context.getTransactionLocationAddInfoList().stream().collect(Collectors.toList()));
+        enrichedAttributes.setTransactionPartyList(context.getResolvedParties().entrySet().stream().map(entry -> entry.getValue()).collect(Collectors.toList()));
+        return enrichedAttributes;
     }
 }

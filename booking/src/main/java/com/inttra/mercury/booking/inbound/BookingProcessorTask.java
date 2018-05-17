@@ -6,7 +6,10 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.exceptions.AuthorizationException;
+import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.exceptions.InternalException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -17,18 +20,20 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
-import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.validation.ValidationError;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
@@ -121,9 +126,16 @@ public class BookingProcessorTask {
                         default:
                             throw new InternalException(("Unrecognized context code: " + responseString));
                     }
+                } catch (AuthorizationException e) {
+                    log.error("Authorization Exception occurred in processing message: ", e);
+                    outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
+                } catch (ResolutionException e) {
+                    log.error("Authorization Exception occurred in processing message: ", e);
+                    outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
                 } catch (BookingValidationException e) {
-                    log.error("Validation Exception occurred in processing messages: ", e);
-                    outboundService.processValidationErrors(e.getContract(), e.getEnrichedAttributes(), e.getErrors(), metaData);
+                    log.error("Validation Exception occurred in processing message: ", e);
+                    outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(),
+                            validationErrorsToResponse(e.getErrors()), metaData);
                 } catch (InternalException e) {
                     log.error(e.getMessage());
                     outboundService.processInternalError(null, null, e, metaData);
@@ -159,4 +171,15 @@ public class BookingProcessorTask {
     public interface BookingServiceFunction<T extends Contract> {
         BookingResult accept(InttraPrincipal t, T u, Channel v);
     }
+
+    private <T extends CodedException> Map<String, String> codedToResponse(CodedException coded) {
+        return Collections.singletonMap(coded.getCode(), coded.getMessage());
+    }
+
+    private Map<String, String> validationErrorsToResponse(List<ValidationError> validationErrors) {
+        return validationErrors.stream()
+                .collect(Collectors.toMap(x -> x.getCode(), y -> y.getCode()));
+    }
+
 }
+

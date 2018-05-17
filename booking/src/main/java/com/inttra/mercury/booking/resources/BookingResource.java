@@ -79,8 +79,7 @@ public class BookingResource {
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public BookingResponse<BookingView> getBooking(@Context SecurityContext sc,
                                                    @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference) {
-        BookingView bookingView =
-            bookingService.getBooking((InttraPrincipal) sc.getUserPrincipal(), inttraReference);
+        BookingView bookingView = bookingService.getBooking((InttraPrincipal) sc.getUserPrincipal(), inttraReference);
         if (bookingView != null) {
             return new BookingResponse<>(bookingView);
         } else {
@@ -185,7 +184,7 @@ public class BookingResource {
                                 CancelMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return calcResponse(bookingService.cancelByInttraReference(actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.cancel(actor, contract, calcDefaultChannel(actor)));
     }
 
     @Timed

@@ -594,7 +594,7 @@ public class PartyValidations {
           }
           if (Strings.isNullOrEmpty(bookerParty.getPartyId()) && Strings.isNullOrEmpty(bookerParty.getPartyAlias())) {
               message = ValidationError.builder(messages, ERROR_221033).build().calcDefaultMessage();
-              throw new ResolutionException(ERROR_221033, message);
+              throw new ResolutionException(ERROR_221030, message);
           }
           if (resolvedParty == null) {
               if (!Strings.isNullOrEmpty(bookerParty.getPartyId())) {

@@ -80,7 +80,7 @@ public class OutboundEmailSender {
         }
     }
 
-    public void sendValidationErrorEmail(Contract contract, List<ValidationError> errors,
+    public void sendValidationErrorEmail(Contract contract, Map<String, String> errors,
                                          List<String> recipients, MetaData metaData, Format format,
                                          IntegrationProfile integrationProfile) {
         if (recipients == null || recipients.isEmpty()) {

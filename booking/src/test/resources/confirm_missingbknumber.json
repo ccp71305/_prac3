@@ -1,0 +1,50 @@
+{
+  "bookingState": "CONFIRM",
+  "messageDate": {
+    "dateValue": "1804181706",
+    "dateFormat": "YYMMDDHHMM"
+  },
+  "inttraReference": "03002662803485707",
+  "bookingResponseType": "Accepted",
+  "transactionContact": {
+    "name": "CODACK, PETER CODACK, PETERCODACK",
+    "contactType": "ConfirmedWith",
+    "phones": ["0151 331 2316"],
+    "faxes": ["01234 534"],
+    "emails": ["a1@beta.COM"]
+  },
+  "cargoHazardousIndicator": false,
+  "cargoControlledEnvironmentIndicator": false,
+  "cargoEnvironmentalPollutantIndicator": false,
+  "cargoOutofGaugeIndicator": false,
+  "parties": [
+    {"partyRole": "Booker",
+      "partyINTTRACompanyId": "909093",
+      "address": {
+        "unstructuredAddress01": "QATest-Booking-Shipper",
+        "street01": "1 Upper Pond Rd",
+        "city": "Parsippany",
+        "country": {
+          "countryName": "USA"
+        }
+      },
+      "contacts": [
+        {"name": "Test user",
+          "contactType": "InformationContact",
+          "phones": ["(973) 973 9730"],
+          "emails": ["parul.bhardwaj@inttra.com"]
+        }]
+    },
+    {"partyRole": "Carrier",
+      "partyINTTRACompanyId": "909091",
+      "address": {
+        "unstructuredAddress01": "QATest-Booking-Carrier1"
+      },
+      "contacts": [
+        {"name": "Test user",
+          "contactType": "InformationContact",
+          "phones": ["0151 331 2316"],
+          "emails": ["a1@beta.COM"]
+        }]
+    }]
+}

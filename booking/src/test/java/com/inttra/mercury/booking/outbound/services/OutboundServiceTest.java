@@ -1,11 +1,8 @@
 package com.inttra.mercury.booking.outbound.services;
 
-import com.amazonaws.services.s3.model.PutObjectResult;
-import com.amazonaws.services.sqs.model.SendMessageResult;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
-import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -15,7 +12,6 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -40,6 +36,7 @@ import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +46,6 @@ import java.util.stream.Collectors;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
-import com.inttra.mercury.email.service.TemplateEmailSender;
 import org.junit.Assert;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
@@ -241,10 +237,8 @@ public class OutboundServiceTest {
 
         MessageSupport messages = new MessageSupport("MessageSupportTest");
 
-        List<ValidationError> errors = new ArrayList<>();
 
         ValidationError error = ValidationError.builder(messages, "testResolveMessage").build();
-        errors.add(error);
 
         IntegrationProfile profile = IntegrationProfile.builder().name("CU2000").build();
         Format format = Format.builder().description("IFTMBC").build();
@@ -257,13 +251,16 @@ public class OutboundServiceTest {
         projections.put(MetaData.Projection.FORMAT_ID, "1");
 
         MetaData metadata = MetaData.builder().projections(projections).build();
-        outboundService.processValidationErrors(bookingRequestContract, enrichedAttributes, errors, metadata);
+
+        Map<String, String> errorsMap = Collections.singletonMap(error.getCode(), error.getMessage());
+
+        outboundService.processBusinessErrors(bookingRequestContract, enrichedAttributes, errorsMap, metadata);
 
         subscriptionList.forEach(
                 s -> {
                     List<String> emails = s.getErrorEmailActions().stream().map(Action::getRefId).collect(Collectors.toList());
                     Mockito.verify(outboundEmailSender).sendValidationErrorEmail(any(BookingRequestContract.class),
-                            eq(errors), eq(emails), eq(metadata), eq(format), eq(profile));
+                            eq(errorsMap), eq(emails), eq(metadata), eq(format), eq(profile));
 
                 }
         );

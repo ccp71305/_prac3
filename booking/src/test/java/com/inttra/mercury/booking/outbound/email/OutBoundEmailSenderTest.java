@@ -39,6 +39,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -161,7 +162,9 @@ public class OutBoundEmailSenderTest {
                 .fileName("edialltheway.edi")
                 .projections(projections).build();
 
-        outboundEmailSender.sendValidationErrorEmail(confirmPendingMessage, errors,
+        Map<String, String> errorsMap = errors.stream().collect(Collectors.toMap(e -> e.getCode(), e -> e.getMessage()));
+
+        outboundEmailSender.sendValidationErrorEmail(confirmPendingMessage, errorsMap,
             Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
                 IntegrationProfile.builder().name("CU2000").build());
 
@@ -173,7 +176,6 @@ public class OutBoundEmailSenderTest {
 
         Assert.assertNotNull(actualEmail);
         Assert.assertNotNull(actualEmail.getMessage());
-        Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData().length(), expectedEmailContent.length());
         Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
 
     }

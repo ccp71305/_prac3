@@ -211,7 +211,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         CancelMessage cancelRequest = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
         cancelRequest.setShipmentId(shipmentID);
 
-        res = bookingService.cancel(booker, cancelRequest, Channel.WEB);
+        res = bookingService.cancel(booker, cancelRequest, Channel.EDI);
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
         Assert.assertNotNull(res.getBooking());
@@ -441,7 +441,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         CancelMessage cancel = TestSupport.getJsonResource("cancel_inttrareference.json", CancelMessage.class);
         cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
-        BookingResult res2 = bookingService.cancelByInttraReference(booker, cancel, Channel.WEB);
+        BookingResult res2 = bookingService.cancel(booker, cancel, Channel.WEB);
 
         verifyCancelled(bookingService, booker, request, cancel, res2);
     }
