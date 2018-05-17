@@ -397,7 +397,8 @@ Not Provided
 --------------------------------------------------
 6. CONTAINER DETAILS:
 --------------------------------------------------
-{{#each Contract.equipments }}
+{{~#each Contract.equipments }}
+
 --------------------------------------------------
 Container Number:  {{#if identifierValue ~}}
 {{#if identifierIsActual ~}}
@@ -483,6 +484,7 @@ Container Number:  {{#if identifierValue ~}}
 {{/each ~}}
 
 {{~#each haulage.points }}
+
    --------------------------------------------------
 {{~#equals 'ShipFromDoor' haulageParty.partyRole }}
    SHIP FROM{{/equals ~}}
@@ -510,39 +512,61 @@ Container Number:  {{#if identifierValue ~}}
 {{!-- Clean line break --}}
 
       COMPANY ADDRESS
-{{#if haulageParty.address.unstructuredAddress01 }}      {{ haulageParty.address.unstructuredAddress01 }}
-{{/if ~}}
-{{#if haulageParty.address.unstructuredAddress02 }}      {{ haulageParty.address.unstructuredAddress02 }}
-{{/if ~}}
-{{#if haulageParty.address.unstructuredAddress03 }}      {{ haulageParty.address.unstructuredAddress03 }}
-{{/if ~}}
-{{#if haulageParty.address.unstructuredAddress04 }}      {{ haulageParty.address.unstructuredAddress04 }}
-{{/if ~}}
-{{#if haulageParty.address.street01 }}      {{ haulageParty.address.street01 }}
-{{/if ~}}
-{{#if haulageParty.address.street02 }}      {{ haulageParty.address.street02 }}
-{{/if ~}}
+{{~#if haulageParty.address.unstructuredAddress01 }}
+         {{ haulageParty.address.unstructuredAddress01 }}
+{{~/if ~}}
+{{~#if haulageParty.address.unstructuredAddress02 }}
+         {{ haulageParty.address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if haulageParty.address.unstructuredAddress03 }}
+         {{ haulageParty.address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if haulageParty.address.unstructuredAddress04 }}
+         {{ haulageParty.address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if haulageParty.address.street01 }}
+         {{ haulageParty.address.street01 }}
+{{~/if ~}}
+{{~#if haulageParty.address.street02 }}
+         {{ haulageParty.address.street02 }}
+{{~/if ~}}
 
 {{~#if haulageParty.address.postalCode }}
+
       Postal Code:  {{ haulageParty.address.postalCode }}
-{{/if ~}}
-{{~#if  haulageParty.address.country.countryCodeValue }}      Country Code:  {{ haulageParty.address.country.countryCodeValue }}
-{{/if }}
-      {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM CONTACT{{/equals}}{{#equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO CONTACT{{/equals}}{{#equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF CONTACT{{/equals}}{{#equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP CONTACT{{/equals}}
-{{~#each haulageParty.contacts }}
-{{#if name}}         Name:  {{name}}
-{{/if ~}}
-{{#isNotEmpty emails }}         Email Address:  {{join emails ", " }}
-{{/isNotEmpty ~}}
-{{#isNotEmpty phones }}         Phone Number:  {{join phones ", " }}
-{{/isNotEmpty ~}}
-{{#isNotEmpty faxes }}         Fax Number:  {{join faxes ", " }}
-{{/isNotEmpty ~}}
-{{else }}
-         Not Provided
-{{/each ~}}
+{{~/if ~}}
+{{~#if  haulageParty.address.country.countryCodeValue }}
+      Country Code:  {{ haulageParty.address.country.countryCodeValue }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+      {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM CONTACT
+      {{~else equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO CONTACT
+      {{~else equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF CONTACT
+      {{~else equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP CONTACT
+      {{~/equals ~}}
+
+{{#each haulageParty.contacts }}
+{{!-- Clean line break --}}
+{{~#if name}}
+         Name:  {{name}}
+{{~/if ~}}
+{{~#isNotEmpty emails }}
+         Email Address:  {{join emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty phones }}
+         Phone Number:  {{join phones ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty faxes }}
+         Fax Number:  {{join faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~else }}
+       Not Provided
+{{~/each ~}}
 
 {{~#each dates }}
+
 {{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE
 {{~else equals 'EmptyPositioningDate' haulageDateType }}      EMPTY CONTAINER REQUESTED POSITIONING DATE
 {{~else equals 'FullPickUpDateTime' haulageDateType }}      FULL CONTAINER REQUESTED PICK-UP DATE
@@ -555,7 +579,7 @@ Container Number:  {{#if identifierValue ~}}
 {{~else equals 'StopOffPositioningDate' haulageDateType }}      STOP-OFF POSITIONING DATE
 {{~/equals }}
          {{ formattedDateWithTime }}
-{{/each ~}}
+{{~/each ~}}
 {{/each ~}}
 {{/each ~}}
 

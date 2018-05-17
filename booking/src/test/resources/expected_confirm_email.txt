@@ -216,6 +216,7 @@ Container Number:  HLCU1234567 (Actual)
    _ZAzZu2wi
    _vlt4Soj7D
 
+
    --------------------------------------------------
    INTERMEDIATE EXPORT STOP OFF LOCATION
       Company Pass Thru Code:  PASSTHROUGHCODE_VqWGMtgFP
@@ -223,17 +224,18 @@ Container Number:  HLCU1234567 (Actual)
       Company Name:  PARTYNAME_I51280
 
       COMPANY ADDRESS
-      UNSTRUCTUREDADDRESS01_KTRV1
-      UNSTRUCTUREDADDRESS02_axQ89TY9
-      UNSTRUCTUREDADDRESS03_sxOcE
-      UNSTRUCTUREDADDRESS04_dtmcmbi
-      STREET01_9YV0hL
-      STREET02_osUn7YJH
+         UNSTRUCTUREDADDRESS01_KTRV1
+         UNSTRUCTUREDADDRESS02_axQ89TY9
+         UNSTRUCTUREDADDRESS03_sxOcE
+         UNSTRUCTUREDADDRESS04_dtmcmbi
+         STREET01_9YV0hL
+         STREET02_osUn7YJH
 
       Postal Code:  POSTALCODE_
       Country Code:  DE
 
       INTERMEDIATE EXPORT STOP OFF CONTACT
+
          Name:  NAME_iPMDMmZ2
          Email Address:  _ABKzEp2C, _pNdQsngI
          Phone Number:  _tOCTk2Gr, _jaMUVETMG
@@ -257,17 +259,18 @@ Container Number:  HLCU1234567 (Actual)
       Company Name:  PARTYNAME_lNtKO
 
       COMPANY ADDRESS
-      UNSTRUCTUREDADDRESS01_6snAEkX
-      UNSTRUCTUREDADDRESS02_4SMjcB
-      UNSTRUCTUREDADDRESS03_qaA0iM
-      UNSTRUCTUREDADDRESS04_BpTgS1
-      STREET01_GQ3BADN
-      STREET02_9BJHfe
+         UNSTRUCTUREDADDRESS01_6snAEkX
+         UNSTRUCTUREDADDRESS02_4SMjcB
+         UNSTRUCTUREDADDRESS03_qaA0iM
+         UNSTRUCTUREDADDRESS04_BpTgS1
+         STREET01_GQ3BADN
+         STREET02_9BJHfe
 
       Postal Code:  POSTALCODE_l
       Country Code:  DE
 
       INTERMEDIATE EXPORT STOP OFF CONTACT
+
          Name:  NAME_zPy8LsI7
          Email Address:  _4zP2K, _NVa7hco
          Phone Number:  _7QA2X, _fWGPZRlO
@@ -312,6 +315,7 @@ Container Number:  HLCU1234568 (Actual)
    _ZAzZu2wi
    _vlt4Soj7D
 
+
    --------------------------------------------------
    SHIP TO
       Company Pass Thru Code:  PASSTHROUGHCODE_1K7GpYbb
@@ -319,17 +323,18 @@ Container Number:  HLCU1234568 (Actual)
       Company Name:  PARTYNAME_tdDrqj
 
       COMPANY ADDRESS
-      UNSTRUCTUREDADDRESS01_6dsPUrCg3
-      UNSTRUCTUREDADDRESS02_XfKsl7
-      UNSTRUCTUREDADDRESS03_vPO7bGwAk
-      UNSTRUCTUREDADDRESS04_W8KF5lu4y
-      STREET01_31YD3
-      STREET02_nJ0BpZhOS
+         UNSTRUCTUREDADDRESS01_6dsPUrCg3
+         UNSTRUCTUREDADDRESS02_XfKsl7
+         UNSTRUCTUREDADDRESS03_vPO7bGwAk
+         UNSTRUCTUREDADDRESS04_W8KF5lu4y
+         STREET01_31YD3
+         STREET02_nJ0BpZhOS
 
       Postal Code:  POSTALCODE_3V
       Country Code:  DE
 
       SHIP TO CONTACT
+
          Name:  NAME_6QnrQUv9n
          Email Address:  _NI17v, _ogypRXrEi
          Phone Number:  _ofMDC7, _EGbTx
@@ -353,17 +358,18 @@ Container Number:  HLCU1234568 (Actual)
       Company Name:  PARTYNAME_povhh59zR
 
       COMPANY ADDRESS
-      UNSTRUCTUREDADDRESS01_clVhn1ysr
-      UNSTRUCTUREDADDRESS02_04VzmjGo
-      UNSTRUCTUREDADDRESS03_xnwCtXj
-      UNSTRUCTUREDADDRESS04_qlhX9T
-      STREET01_gfQ2czu1
-      STREET02_X8IoUIKF1
+         UNSTRUCTUREDADDRESS01_clVhn1ysr
+         UNSTRUCTUREDADDRESS02_04VzmjGo
+         UNSTRUCTUREDADDRESS03_xnwCtXj
+         UNSTRUCTUREDADDRESS04_qlhX9T
+         STREET01_gfQ2czu1
+         STREET02_X8IoUIKF1
 
       Postal Code:  POSTALCODE_y
       Country Code:  DE
 
       SHIP FROM CONTACT
+
          Name:  NAME_eAa4Gab
          Email Address:  _t47P9, _AerNETLnV
          Phone Number:  _idPOVlb, _Q8P3kbM0
@@ -379,7 +385,6 @@ Container Number:  HLCU1234568 (Actual)
 
       STOP-OFF POSITIONING DATE
          2018-01-26 00:00
-
 
 --------------------------------------------------
 7. PARTIES:
