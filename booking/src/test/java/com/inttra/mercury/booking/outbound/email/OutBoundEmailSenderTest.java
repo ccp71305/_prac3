@@ -137,19 +137,19 @@ public class OutBoundEmailSenderTest {
         MessageSupport messages = new MessageSupport("MessageSupportTest");
         messages.newELContext("input", confirmPendingMessage);
 
-        String messageTemplate = messages.getString("testResolveMessage");
-        Assert.assertNotNull(messageTemplate);
-
         List<ValidationError> errors = new ArrayList<>();
 
         ValidationError error = ValidationError.builder(messages, "testResolveMessage").build();
+        ValidationError error1 = ValidationError.builder(messages, "testQuotedCharacter").build();
         errors.add(error);
+        errors.add(error1);
 
         InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
 
         ValidationContext context = new ValidationContext(actor, null, null, null, Channel.WEB );
 
         error.calcMessage(confirmPendingMessage, context);
+        error1.calcMessage(confirmPendingMessage, context);
 
         Map projections = new HashMap();
         projections.put(MetaData.Projection.EDIID, "EDIEDIEDIEDI");

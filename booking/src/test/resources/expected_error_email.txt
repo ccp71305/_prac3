@@ -9,6 +9,8 @@ ERROR MESSAGES:  (LOG ID: rootWorkflowGuid)
 --------------------------------------------------
     Error testResolveMessage: The input with carrierId 888999, inttraReference dd435012486e4b33afe5add81d8824ac and state CONFIRM is being tested
 
+    Error testQuotedCharacter: The input with carrierId 888999 has a 'obscure' validation failure!
+
 
 --------------------------------------------------
 TRANSACTION SUMMARY:
@@ -57,7 +59,7 @@ Kind regards,
 INTTRA Support Center
 
 For further assistance, please go to:
-http://www.inttra.com/CustomerService/ContactUs.asp
+https://www.inttra.com/services/customer-service/
 
 INTTRA, INC. TERMS AND CONDITIONS
 --------------------------------------------------
