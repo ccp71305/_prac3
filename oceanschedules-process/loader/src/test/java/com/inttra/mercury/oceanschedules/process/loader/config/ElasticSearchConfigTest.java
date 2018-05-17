@@ -112,4 +112,14 @@ public class ElasticSearchConfigTest {
         assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
     }
 
+    @Test
+    public void testSetEsResourceForSpark() {
+        String expectedValue = "esResourceForSpark";
+        assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
+    }
+    @Test
+    public void testGetEsResourceForSpark() {
+        String expectedValue = "esResourceForSpark";
+        assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
+    }
 }
