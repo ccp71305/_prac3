@@ -67,4 +67,19 @@ public class ServicesTransshipmentPortTest {
         servicesTransshipmentPort.setLeg2ServiceName(expectedValue);
         assertEquals(expectedValue, servicesTransshipmentPort.getLeg2ServiceName());
     }
+
+    /**
+     * Test new instance with all inputs
+     */
+    @Test
+    public void newInstanceWithAllInputs() {
+        ServicesTransshipmentPort servicesTransshipmentPort = new ServicesTransshipmentPort(
+                carrierId,
+                leg1ServiceName,
+                transshipmentPortUncode,
+                leg2ServiceName
+                );
+        assertEquals(transshipmentPortUncode, servicesTransshipmentPort.getTransshipmentPortUncode());
+    }
+
 }

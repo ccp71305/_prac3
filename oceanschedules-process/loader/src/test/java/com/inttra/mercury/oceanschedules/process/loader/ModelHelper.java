@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.process.loader;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRecord;
 import com.inttra.mercury.oceanschedules.process.loader.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.loader.model.ServicesTransshipmentPort;
 import com.inttra.mercury.oceanschedules.process.loader.model.SparkPortPairSchedule;
@@ -10,6 +11,9 @@ import mockit.Deencapsulation;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public class ModelHelper {
     public final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
@@ -106,6 +110,27 @@ public class ModelHelper {
         servicesTransshipmentPort.setLeg2ServiceName(leg2Service);
         servicesTransshipmentPort.setTransshipmentPortUncode(unLocCode);
         return servicesTransshipmentPort;
+    }
+
+    public static ElasticSearchOSRecord createElasticSearchOSRecord(String stringValue, List< Map<String,Object>> legs) {
+        ElasticSearchOSRecord elasticSearchOSRecord = new ElasticSearchOSRecord();
+        elasticSearchOSRecord.setSchedule_id(stringValue);
+        elasticSearchOSRecord.setCarrier_id(stringValue);
+        elasticSearchOSRecord.setCompany_name(stringValue);
+        elasticSearchOSRecord.setVessel_name(stringValue);
+        elasticSearchOSRecord.setVoyage_number(stringValue);
+        elasticSearchOSRecord.setLloyds_number(stringValue);
+        elasticSearchOSRecord.setLoad_port_id(stringValue);
+        elasticSearchOSRecord.setLoad_port_description(stringValue);
+        elasticSearchOSRecord.setLoad_port_un_code(stringValue);
+        elasticSearchOSRecord.setLoad_departure_date(stringValue);
+        elasticSearchOSRecord.setDestination_port_id(stringValue);
+        elasticSearchOSRecord.setDestination_port_description(stringValue);
+        elasticSearchOSRecord.setDestination_port_un_code(stringValue);
+        elasticSearchOSRecord.setDestination_arrival_date(stringValue);
+        elasticSearchOSRecord.setService_name(stringValue);
+        elasticSearchOSRecord.setLegs(legs);
+        return elasticSearchOSRecord;
     }
 
     public static Object get(Object testObject, String fieldName, Object expectedValue) {
