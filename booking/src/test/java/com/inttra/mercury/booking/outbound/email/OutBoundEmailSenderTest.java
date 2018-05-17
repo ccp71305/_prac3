@@ -29,9 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.junit.MockitoJUnitRunner;
 import org.testng.Assert;
 
 import java.io.InputStream;
@@ -63,7 +61,9 @@ public class OutBoundEmailSenderTest {
 
     private TemplateEmailSender templateEmailSender;
 
-    private EmailVariablesConverter emailVariablesConverter;
+    private RequestEmailVariablesConverter requestEmailVariablesConverter;
+
+    private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
 
     private OutboundEmailSender outboundEmailSender;
 
@@ -76,11 +76,13 @@ public class OutBoundEmailSenderTest {
         templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader);
         bookingConfig = new BookingConfig();
         bookingConfig.setEmailSenderConfig(emailSenderConfig);
-        emailVariablesConverter = spy(new EmailVariablesConverter(bookingConfig));
-        outboundEmailSender = new OutboundEmailSender(templateEmailSender, emailVariablesConverter);
+        requestEmailVariablesConverter = spy(new RequestEmailVariablesConverter(bookingConfig));
+        confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig));
+        outboundEmailSender = new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter, confirmPendingEmailVariablesConverter);
 
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
-        when(emailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
+        when(requestEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
+        when(confirmPendingEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(emailSenderConfig.getSourceEmail()).thenReturn("no-reply@booking-alpha.inttra.com");
     }
 
@@ -100,6 +102,26 @@ public class OutBoundEmailSenderTest {
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         outboundEmailSender.sendSuccessEmail(requestContract, Collections.singletonList("xin.wang@inttra.com"));
+
+        // verify
+        verify(amazonSimpleEmailService).sendEmail(request);
+    }
+
+    @Test
+    public void testConfirmEmail() throws Exception {
+        // expected
+        String expectedEmailContent = loadExpectedEmailContent("expected_confirm_email.txt");
+        SendEmailRequest request = new SendEmailRequest()
+            .withSource("no-reply@booking-alpha.inttra.com")
+            .withDestination(new Destination()
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
+            .withMessage(new Message()
+                .withSubject(new Content().withData("TODO"))
+                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+
+        // Send email
+        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        outboundEmailSender.sendSuccessEmail(confirm, Collections.singletonList("xin.wang@inttra.com"));
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);

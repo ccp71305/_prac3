@@ -1,0 +1,113 @@
+BOOKING CONFIRMATION
+--------------------------------------------------
+The following Booking Confirmation was processed by INTTRA on {{ProcessedTimeInGMT }}
+
+--------------------------------------------------
+1. BOOKING SUMMARY:
+--------------------------------------------------
+
+Booking Status:  Confirmed
+Carrier Response Type:  Confirmed - Accepted
+
+{{!-- Clean line break --}}
+{{~#if Contract.shipmentId }}
+Customer Shipment ID:  {{Contract.shipmentId}}
+{{~/if ~}}
+{{~#if Contract.inttraReference}}
+INTTRA Reference Number:  {{Contract.inttraReference}}
+{{~/if ~}}
+{{~#if Contract.carrierReferenceNumber}}
+Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
+{{~/if ~}}
+{{~#if CarrierSourceBookingNumber }}
+Carrier Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
+{{~/if ~}}
+{{~#if Carrier}}
+Carrier/NVOCC/Booking Agent:  {{Carrier.partyName}} {{Carrier.address.unstructuredAddress01}}
+{{~/if ~}}
+{{~#if MainCarriage.vesselName}}
+First Main Carriage (Vessel):   {{MainCarriage.vesselName}}
+{{~/if ~}}
+{{~#if MainCarriage.conveyanceNumber}}
+First Main Carriage (Voyage):  {{MainCarriage.conveyanceNumber}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+{{#equals 'CONFIRM' Contract.bookingState ~}}
+--------------------------------------------------
+CHANGE SUMMARY:
+--------------------------------------------------
+   CARRIER CHANGE SUMMARY
+{{~#each Contract.carrierReasonForChange }}
+   {{ this }}
+{{~ else }}
+   Not Provided
+{{~/each ~}}
+{{~/equals ~}}
+
+{{!-- TODO: INTTRA DETECTED CHANGES --}}
+{{#equals 'PENDING' Contract.bookingState ~}}
+--------------------------------------------------
+PENDING SUMMARY:
+--------------------------------------------------
+   PENDING REASON
+   {{ Contract.pendingReason.description}}
+
+   PENDING COMMENTS
+   {{ Contract.pendingDescription}}
+{{~/equals ~}}
+
+{{!--Clean line break --}}
+--------------------------------------------------
+SPLIT SUMMARY:
+--------------------------------------------------
+   SPLIT REASON
+   Not Provided
+
+   SPLIT SPECIFICS
+   Not Provided
+
+--------------------------------------------------
+BOOKING OFFICE
+{{~#if BookingOffice }}
+    City:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}/{{BookingOffice.city}}
+    Country:  {{BookingOffice.country.countryCodeValue}}/{{BookingOffice.country.countryName}}
+{{~ else }}
+Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break--}}
+
+--------------------------------------------------
+CARRIER
+{{~#if Carrier }}
+    City:  {{#equals 'UNLOC' Carrier.identifierType}}{{Carrier.identifierValue}}{{/equals}}/{{Carrier.city}}
+    Country:  {{Carrier.country.countryCodeValue}}/{{Carrier.country.countryName}}
+{{~#if Carrier.locationDate.dateValue}}
+
+    EARLIEST DEPARTURE DATE
+       {{ Carrier.locationDate.formattedDate }}
+{{~/if ~}}
+{{~ else }}
+Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+    CARRIER INFORMATION CONTACT
+{{~#each Booker.contacts ~}}
+{{~#if name}}
+       Name:  {{name}}
+{{~/if ~}}
+{{~#isNotEmpty emails }}
+       Email Address:  {{join emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty phones }}
+       Phone Number:  {{join phones ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty faxes }}
+       Fax Number:  {{join faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~ else }}
+       Not Provided
+{{~/each~}}

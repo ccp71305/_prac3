@@ -19,6 +19,8 @@ TRANSACTION SUMMARY:
     Format:  format
 
     Carrier Booking Number: 31212323
+    Bill of Lading Numbers: HLCULIV120914654
+
     INTTRA Reference Number:  dd435012486e4b33afe5add81d8824ac
     EDI Details:
         EDI Message Creation Date:  2012-09-21 08:59

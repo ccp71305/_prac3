@@ -11,7 +11,6 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.service.TemplateEmailSender;
@@ -27,14 +26,18 @@ import java.util.Map;
 public class OutboundEmailSender {
 
     private TemplateEmailSender templateEmailSender;
-    private EmailVariablesConverter emailVariablesConverter;
+    private RequestEmailVariablesConverter requestEmailVariablesConverter;
+    private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
+
 
 
     @Inject
     public OutboundEmailSender(TemplateEmailSender templateEmailSender,
-                               EmailVariablesConverter emailVariablesConverter) {
+                               RequestEmailVariablesConverter requestEmailVariablesConverter,
+                               ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter) {
         this.templateEmailSender = templateEmailSender;
-        this.emailVariablesConverter = emailVariablesConverter;
+        this.requestEmailVariablesConverter = requestEmailVariablesConverter;
+        this.confirmPendingEmailVariablesConverter = confirmPendingEmailVariablesConverter;
     }
 
     public void sendSuccessEmail(Contract contract, List<String> recipients) {
@@ -42,10 +45,11 @@ public class OutboundEmailSender {
             return;
         }
 
+        Map<String, Object> vars;
         switch (contract.getBookingStateValue()) {
             case REQUEST:
                 BookingRequestContract request = (BookingRequestContract) contract;
-                Map<String, Object> vars = emailVariablesConverter.convert(request);
+                vars = requestEmailVariablesConverter.convert(request);
                 templateEmailSender.sendTemplateEmail("RequestTemplate", recipients, vars);
                 break;
 
@@ -53,6 +57,9 @@ public class OutboundEmailSender {
                 break;
 
             case CONFIRM:
+                ConfirmPendingMessage confirm = (ConfirmPendingMessage) contract;
+                vars = confirmPendingEmailVariablesConverter.convert(confirm);
+                templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
 
             case AMEND:
@@ -85,29 +92,29 @@ public class OutboundEmailSender {
             case REQUEST:
             case AMEND:
                 BookingRequestContract request = (BookingRequestContract) contract;
-                vars = emailVariablesConverter.convert(request);
+                vars = requestEmailVariablesConverter.convert(request);
                 break;
             case PENDING:
             case CONFIRM:
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
 
-                vars = emailVariablesConverter.convert(confirmPendingMessage);
+                vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage);
                 vars.put("subject", generateValidateEmailSubject(confirmPendingMessage));
                 break;
             case DECLINE:
                 DeclineMessage declineMessage = (DeclineMessage) contract;
-                //vars = emailVariablesConverter.convert(declineMessage);
+                //vars = requestEmailVariablesConverter.convert(declineMessage);
                 break;
             case CANCEL:
                 CancelMessage cancelMessage = (CancelMessage) contract;
-                //vars = emailVariablesConverter.convert(cancelMessage);
+                //vars = requestEmailVariablesConverter.convert(cancelMessage);
                 break;
             default:
                 log.error("No Booking state matched when sending email");
                 break;
         }
 
-        emailVariablesConverter.convert(metaData, format, integrationProfile, vars);
+        requestEmailVariablesConverter.convert(metaData, format, integrationProfile, vars);
         vars.put("ValidationErrors", errors);
         templateEmailSender.sendTemplateEmail("ValidationErrorTemplate", recipients, vars);
 
@@ -120,12 +127,12 @@ public class OutboundEmailSender {
 
         if (contract != null) {
             BookingRequestContract request = (BookingRequestContract) contract;
-            Map<String, Object> vars = emailVariablesConverter.convert(request);
+            Map<String, Object> vars = requestEmailVariablesConverter.convert(request);
         }
         switch (contract.getBookingStateValue()) {
             case REQUEST:
                 BookingRequestContract request = (BookingRequestContract) contract;
-                Map<String, Object> vars = emailVariablesConverter.convert(request);
+                Map<String, Object> vars = requestEmailVariablesConverter.convert(request);
                 vars.put("InternalException", exception);
                 templateEmailSender.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
                 break;

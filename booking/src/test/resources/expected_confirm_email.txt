@@ -1,0 +1,50 @@
+BOOKING CONFIRMATION
+--------------------------------------------------
+The following Booking Confirmation was processed by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT
+
+--------------------------------------------------
+1. BOOKING SUMMARY:
+--------------------------------------------------
+
+Booking Status:  Confirmed
+Carrier Response Type:  Confirmed - Accepted
+
+
+INTTRA Reference Number:  16282-161441519-358590514
+Carrier Booking Number:  CARRIERREFERENCENUMBER_QGQjpmJMj
+Carrier/NVOCC/Booking Agent:  PARTYNAME_Lr2CwD UNSTRUCTUREDADDRESS01_9S6jf
+First Main Carriage (Vessel):   CLEVEL
+--------------------------------------------------
+CHANGE SUMMARY:
+--------------------------------------------------
+   CARRIER CHANGE SUMMARY
+   _T6xN2
+   _dumTY
+
+--------------------------------------------------
+SPLIT SUMMARY:
+--------------------------------------------------
+   SPLIT REASON
+   Not Provided
+
+   SPLIT SPECIFICS
+   Not Provided
+
+--------------------------------------------------
+BOOKING OFFICE
+Not Provided
+
+--------------------------------------------------
+CARRIER
+    City:  /
+    Country:  /
+
+    CARRIER INFORMATION CONTACT
+       Name:  NAME_lMQPiu
+       Email Address:  _IzMg8b, _NMHRNpyb
+       Phone Number:  _EkkBr817, _SK5Pv6
+       Fax Number:  _mwP37, _iSDZx0pv
+       Name:  NAME_ID34fro
+       Email Address:  _DSz7ftdu3, _1EuVkiGK
+       Phone Number:  _GAdHD, _GqAk2Si
+       Fax Number:  _iHoi4FaEB, _QCmLd
