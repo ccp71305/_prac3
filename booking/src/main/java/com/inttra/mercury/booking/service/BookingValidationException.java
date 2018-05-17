@@ -15,8 +15,8 @@ import java.util.List;
 public class BookingValidationException extends RuntimeException {
 
     Contract contract;
-    EnrichedAttributes enrichedAttributes;
     List<ValidationError> errors;
+    EnrichedAttributes enrichedAttributes;
 
     @Override
     public String getMessage() {

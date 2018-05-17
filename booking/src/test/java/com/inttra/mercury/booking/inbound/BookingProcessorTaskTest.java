@@ -1,15 +1,12 @@
 package com.inttra.mercury.booking.inbound;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingConfirmationStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
@@ -21,14 +18,10 @@ import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.rules.ExpectedException;
 import org.mockito.Mockito;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.BeforeTest;
-import org.testng.annotations.ExpectedExceptions;
 import org.testng.annotations.Test;
-import org.testng.collections.Maps;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -38,11 +31,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.verifyZeroInteractions;
 import static org.mockito.Mockito.when;
 import static org.testng.Assert.fail;
 
@@ -193,7 +182,7 @@ public class BookingProcessorTaskTest {
         when(bookingService.request(any(), any(), any())).thenThrow(ex);
         processor.process(Collections.singletonList(message));
 
-        verify(outboundService).processValidationErrors(eq(contract), any(),
+        verify(outboundService).processBusinessErrors(eq(contract), any(),
                 any(), eq(metaData));
 
     }

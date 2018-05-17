@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.exceptions;
 
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -10,10 +12,15 @@ public class AuthorizationException extends SecurityException implements CodedEx
 	private static final long serialVersionUID = 1L;
 	
 	private String code;
-	
-	public AuthorizationException(String code, String message) {
+
+	private Contract contract;
+	private EnrichedAttributes enrichedAttributes;
+
+	public AuthorizationException(String code, String message, Contract contract, EnrichedAttributes enrichedAttributes) {
 		super(message);
 		this.code = code;
+		this.contract = contract;
+		this.enrichedAttributes = enrichedAttributes;
 	}
 
 }

@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.service;
 
 import java.time.Clock;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.Optional;
@@ -9,6 +10,7 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.ws.rs.NotFoundException;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
@@ -97,11 +99,7 @@ public class BookingService {
 
     public BookingView getBooking(InttraPrincipal actor, String inttraReference) {
         Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReference);
-        if (booking != null) {
-            return new BookingView(booking, bookingDetailDao.findByInttraReferenceNumber(inttraReference));
-        } else {
-            return null;
-        }
+        return new BookingView(booking, booking.getDetails());
     }
 
     BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
@@ -289,39 +287,41 @@ public class BookingService {
         return bookingResult;
     }
 
-    public BookingResult cancel(InttraPrincipal actor, CancelMessage contract, Channel channel) {
-        ValidationContext context = validationService.validate(actor, contract, channel);
+    public BookingResult cancel(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel) {
 
+        if (channel == Channel.WEB) {
+            final Booking booking = bookingLocator.findByInttraReferenceNumber(cancelMessage.getInttraReference());
+
+            BookingDetail detail = booking.getDetails().stream().findFirst().get();
+            cancelMessage.setParties(detail.getPayload().getTransactionParties());
+        }
+
+        ValidationContext context = validationService.validate(actor, cancelMessage, channel);
+        Booking booking = context.getBooking();
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         if (context.hasValidationError()) {
             throw new BookingValidationException("Validation errors in cancel.", context.getValidationErrors(),
-                    contract, attributes);
+                    cancelMessage, attributes);
         }
 
-        Booking booking = context.getBooking();
         BookingState state = booking.calcState();
         Optional<BookingState> to =
-                BookingState.calcTransition(state, PartyRole.Carrier_CounterParty, contract.getBookingStateValue());
+                BookingState.calcTransition(state, PartyRole.Carrier_CounterParty, cancelMessage.getBookingStateValue());
 
         if (state == BookingState.CANCEL
                 || state == BookingState.DECLINE
                 || state == BookingState.REPLACE) {
             return ignore(BookingState.CANCEL, booking);
         } else {
-            BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
+            BookingResult bookingResult = update(cancelMessage, attributes, context, to.get(), channel);
 
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                initiateOutbound(contract, context, attributes);
+                initiateOutbound(cancelMessage, context, attributes);
             }
 
             return bookingResult;
         }
-    }
-
-    public BookingResult cancelByInttraReference(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel) {
-       final Booking booking = bookingLocator.getBooking(cancelMessage.getInttraReference());
-       return  cancel(actor,validationService.requestToCancel(cancelMessage,booking),channel);
     }
 
     public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
