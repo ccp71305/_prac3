@@ -66,8 +66,8 @@ public class ValidationService {
     public ValidationContext buildValidationContext(final InttraPrincipal actor,
                                                     final Contract contract, final Channel channel) {
         // Party P would like to take action A on booking B with input I
-        final BookingState action = contract.getBookingStateValue();
-        if (action == null) {
+        final BookingState state = contract.getBookingStateValue();
+        if (state == null) {
             throw new IllegalArgumentException(
                     String.format("Can't determine action for contract %s", contract));
         }
@@ -76,17 +76,17 @@ public class ValidationService {
         TransactionParty carrierParty;
         TransactionParty ownerResolvedParty;
 
-        if (contract.getBookingStateValue().isCarrierStatus()) {
+        if (state.isCarrierStatus()) {
             // Carrier Validation
             carrierParty = partyLocator.resolveParty(contract.getCarrier(), INTTRA_ALIAS_OWNER);
-            partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, contract.getBookingStateValue());
+            partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
             ownerResolvedParty = carrierParty;
         } else {
             // Booker & Carrier Validation with Booker as Owner
             bookerParty = partyLocator.resolveParty(contract.getBooker(), INTTRA_ALIAS_OWNER);
-            partyValidations.verifyBooker(contract.getBooker(), bookerParty, contract.getBookingStateValue());
+            partyValidations.verifyBooker(contract.getBooker(), bookerParty, state);
             carrierParty = partyLocator.resolveParty(contract.getCarrier(), bookerParty.getPartyId());
-            partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, contract.getBookingStateValue());
+            partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
             ownerResolvedParty = bookerParty;
         }
 

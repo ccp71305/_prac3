@@ -37,6 +37,7 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -137,19 +138,19 @@ public class OutBoundEmailSenderTest {
         MessageSupport messages = new MessageSupport("MessageSupportTest");
         messages.newELContext("input", confirmPendingMessage);
 
-        String messageTemplate = messages.getString("testResolveMessage");
-        Assert.assertNotNull(messageTemplate);
-
         List<ValidationError> errors = new ArrayList<>();
 
         ValidationError error = ValidationError.builder(messages, "testResolveMessage").build();
+        ValidationError error1 = ValidationError.builder(messages, "testQuotedCharacter").build();
         errors.add(error);
+        errors.add(error1);
 
         InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
 
         ValidationContext context = new ValidationContext(actor, null, null, null, Channel.WEB );
 
         error.calcMessage(confirmPendingMessage, context);
+        error1.calcMessage(confirmPendingMessage, context);
 
         Map projections = new HashMap();
         projections.put(MetaData.Projection.EDIID, "EDIEDIEDIEDI");
@@ -162,7 +163,8 @@ public class OutBoundEmailSenderTest {
                 .fileName("edialltheway.edi")
                 .projections(projections).build();
 
-        Map<String, String> errorsMap = errors.stream().collect(Collectors.toMap(e -> e.getCode(), e -> e.getMessage()));
+        Map<String, String> errorsMap = errors.stream().collect(
+                Collectors.toMap(e -> e.getCode(), e -> e.getMessage(), (e1, e2) -> e1, () -> new LinkedHashMap<>()));
 
         outboundEmailSender.sendValidationErrorEmail(confirmPendingMessage, errorsMap,
             Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
@@ -171,13 +173,12 @@ public class OutBoundEmailSenderTest {
         ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
         verify(amazonSimpleEmailService).sendEmail(actual.capture());
 
-
         SendEmailRequest actualEmail = actual.getValue();
 
+        log.debug("Actual Email: " + actualEmail.getMessage());
         Assert.assertNotNull(actualEmail);
         Assert.assertNotNull(actualEmail.getMessage());
         Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
-
     }
 
     private String loadExpectedEmailContent(String fileName) throws Exception {

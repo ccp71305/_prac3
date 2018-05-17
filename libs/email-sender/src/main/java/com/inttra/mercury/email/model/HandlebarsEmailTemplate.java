@@ -1,5 +1,6 @@
 package com.inttra.mercury.email.model;
 
+import com.github.jknack.handlebars.EscapingStrategy;
 import com.github.jknack.handlebars.Handlebars;
 import com.github.jknack.handlebars.Options;
 import com.github.jknack.handlebars.Template;
@@ -14,7 +15,7 @@ import java.util.List;
 @Value
 public class HandlebarsEmailTemplate {
 
-    private final Handlebars HANDLEBARS = new Handlebars();
+    private final Handlebars HANDLEBARS = new Handlebars().with(EscapingStrategy.NOOP);
 
     private String templateName;
 

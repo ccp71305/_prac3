@@ -5,9 +5,11 @@ Thank you for using INTTRA's Booking 2.0 product.
 The following error(s) occurred when processing a Booking 2.0 transaction received by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT.
 
 --------------------------------------------------
-ERROR MESSAGES:  (LOG ID: )
+ERROR MESSAGES:  (LOG ID: rootWorkflowGuid)
 --------------------------------------------------
-    Error testResolveMessage:The input with carrierId 888999, inttraReference dd435012486e4b33afe5add81d8824ac and state CONFIRM is being tested
+    Error testResolveMessage: The input with carrierId 888999, inttraReference dd435012486e4b33afe5add81d8824ac and state CONFIRM is being tested
+
+    Error testQuotedCharacter: The input with carrierId 888999 has a 'obscure' validation failure!
 
 
 --------------------------------------------------
@@ -57,7 +59,7 @@ Kind regards,
 INTTRA Support Center
 
 For further assistance, please go to:
-http://www.inttra.com/CustomerService/ContactUs.asp
+https://www.inttra.com/services/customer-service/
 
 INTTRA, INC. TERMS AND CONDITIONS
 --------------------------------------------------
@@ -70,6 +72,5 @@ vessel(s) with another vessel or vessels, at any time.
 3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
 4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
 5. For bookings involving cargo destined for or carried/transshipped via the USA:
-Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and
-178 of October 31, 2002.
-6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Terms and Conditions which are accessible on the INTTRA website at www.inttra.com under "Terms and Conditions".
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
+6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.

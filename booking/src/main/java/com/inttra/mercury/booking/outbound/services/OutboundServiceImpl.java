@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
@@ -23,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -44,13 +46,13 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
 
     @Inject
     public OutboundServiceImpl(
-        EnrichmentService enrichmentService,
-        SubscriptionServiceImpl subscriptionService,
-        TransformerService transformerService,
-        NetworkParticipantServiceImpl networkParticipantService,
-        IntegrationProfileService integrationProfileService,
-        FormatService formatService,
-        OutboundEmailSender outboundEmailSender) {
+            EnrichmentService enrichmentService,
+            SubscriptionServiceImpl subscriptionService,
+            TransformerService transformerService,
+            NetworkParticipantServiceImpl networkParticipantService,
+            IntegrationProfileService integrationProfileService,
+            FormatService formatService,
+            OutboundEmailSender outboundEmailSender) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -62,10 +64,10 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     }
 
     @Override
-	public void processOutbound (T inputContract, EnrichedAttributes enrichedAttributes) {
+    public void processOutbound(T inputContract, EnrichedAttributes enrichedAttributes) {
         CompletableFuture.runAsync(() -> {
             try {
-                process(inputContract,enrichedAttributes);
+                process(inputContract, enrichedAttributes);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
                 processInternalError(inputContract, enrichedAttributes,
@@ -83,7 +85,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
                 enrichedAttributes.getTransactionPartyList(),
                 inputContract.getBookingStateValue());
 
-        log.info("Subscriptions received count {} ", Optional.ofNullable(subscriptionList).map(List::size).orElse(0));
+        log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
 
         String contractJson = Json.toJsonString(inputContract);
 
@@ -92,7 +94,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
 
             Contract copyOfContract = enrich(contractJson, inputContract.getClass(), enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
             // send to transformer
-            transformerService.sendToTransformer(copyOfContract,subscription.getEDIActions(),copyOfContract.getBookingStateValue().getContextCode());
+            transformerService.sendToTransformer(copyOfContract, subscription.getEDIActions(), copyOfContract.getBookingStateValue().getContextCode());
             log.info("Send to transformer (if any).");
 
             // send to email.
@@ -107,15 +109,27 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     @Override
     public void processBusinessErrors(T inputContract, EnrichedAttributes enrichedAttributes,
                                       Map<String, String> errors, MetaData metaData) {
+        if (inputContract == null || enrichedAttributes == null) {
+            processAlert();
+        }
+
+        TransactionParty party = null;
+        if (inputContract.getBookingStateValue().isCarrierStatus()) {
+            party = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Carrier)
+                    .orElseThrow(() -> new InternalException("Expected Carrier Party in EnrichedAttributes during outbound error processing."));
+        } else {
+            party = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker)
+                    .orElseThrow(() -> new InternalException("Expected Booker Party in EnrichedAttributes during outbound error processing"));
+        }
+
         // get subscriptions
-        List<Subscription> subscriptionList = getSubscriptions(inputContract.getTransactionParties(),
-                enrichedAttributes.getTransactionPartyList(), inputContract.getBookingStateValue());
-        log.info("Subscriptions received count {} ", Optional.ofNullable(subscriptionList).map(List::size).orElse(0));
+        List<TransactionParty> parties = Collections.singletonList(party);
+        List<Subscription> subscriptionList = getSubscriptions(parties,
+                parties, inputContract.getBookingStateValue());
+        log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
 
         String contractJson = Json.toJsonString(inputContract);
-
         Format format = getFormat(metaData);
-
         IntegrationProfile profile = getIntegrationProfileById(metaData);
 
         //Send Emails.
@@ -160,6 +174,10 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         }
     }
 
+    public void processAlert() {
+
+    }
+
     private <T extends Contract> T enrich(String contractJson, Class<T> clazz, EnrichedAttributes enrichedAttributes, int networkParticipantId, boolean convertContainerCodes) {
         T copyOfContract = Json.fromJsonString(contractJson, clazz);
 
@@ -168,21 +186,21 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
                 enrichedAttributes,
                 networkParticipantId,
                 convertContainerCodes);
-        log.info("enrichment completed for participantId : {} " , networkParticipantId);
+        log.info("enrichment completed for participantId : {} ", networkParticipantId);
         return copyOfContract;
     }
 
     private Integer getNetworkParticipant(Integer inttraCompanyId) {
         Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByInttraCompanyId(inttraCompanyId.toString());
-        if(!networkParticipant.isPresent())
+        if (!networkParticipant.isPresent())
             throw new RuntimeException("Network participant not found for InttraCompanyId:" + inttraCompanyId.toString());
 
-        return  networkParticipant.get().getId();
+        return networkParticipant.get().getId();
     }
 
     private List<Subscription> getSubscriptions(List<? extends Party> parties,
-                                                             List<? extends Party> resolvedParties,
-                                                             BookingState bookingState) {
+                                                List<? extends Party> resolvedParties,
+                                                BookingState bookingState) {
 
         final Set<PartyRole> transactionRoles = parties.stream().map(x -> x.calcPartyRole()).collect(Collectors.toSet());
         List<Integer> inttraCompanyIdList = resolvedParties.stream()
@@ -190,7 +208,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
                 .map(resolvedParty -> Integer.valueOf(resolvedParty.getPartyId()))
                 .collect(Collectors.toList());
 
-        return subscriptionService.getSubscriptions(inttraCompanyIdList,bookingState.getContextCode());
+        return subscriptionService.getSubscriptions(inttraCompanyIdList, bookingState.getContextCode());
     }
 
 
