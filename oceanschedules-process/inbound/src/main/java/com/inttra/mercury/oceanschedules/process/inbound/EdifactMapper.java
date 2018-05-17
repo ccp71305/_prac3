@@ -34,8 +34,8 @@ public class EdifactMapper {
 
     public List<CanonicalSchedule> getCanonicalObject(String responseString) throws IOException {
         EdifactScheduleWrapper edifactScheduleWrapper = OBJECT_MAPPER.readValue(responseString, EdifactScheduleWrapper.class);
-        if (edifactScheduleWrapper.getSchedule() != null) {
-            List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedule();
+        if (edifactScheduleWrapper.getSchedules() != null) {
+            List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedules();
             List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
             for (EdifactSchedule edifactSchedule : edifactSchedules) {
                 CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
