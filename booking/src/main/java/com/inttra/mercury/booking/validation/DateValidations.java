@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,13 +29,23 @@ public class DateValidations {
         return localDateTime != null;
     }
 
+    public boolean isValidDateValue(Date date) {
+        LocalDateTime localDateTime = null;
+        try{
+            localDateTime = date.toLocalDateTime();
+        }
+        catch (DateTimeParseException ex){
+            logger.error("DateTimeParseException: {}", ex.getLocalizedMessage());
+        }
+        return localDateTime != null;
+    }
+
     protected boolean isDateWithinRange(LocationDate locationDate) {
         try
         {
             // Round off to date part.
             LocalDateTime locationDateTime = locationDate.toLocalDateTime().toLocalDate().atTime(0,0,0);
-            LocalDateTime currentLocalDateTime = LocalDate.now().atTime(0,0,0);
-            return (Math.abs(ChronoUnit.DAYS.between(locationDateTime, currentLocalDateTime)) <= MAX_DATE_RANGE );
+            return isDateWithinRange(locationDateTime);
         }
         catch (DateTimeParseException ex){
             logger.error("DateTimeParseException: {}", ex.getLocalizedMessage());
@@ -43,7 +54,30 @@ public class DateValidations {
         return  false;
     }
 
-    protected String getSystemDate() {
+    private boolean isDateWithinRange(LocalDateTime varDateTime) {
+        try {
+            LocalDateTime currentLocalDateTime = LocalDate.now().atTime(0,0,0);
+            return (Math.abs(ChronoUnit.DAYS.between(varDateTime, currentLocalDateTime)) <= MAX_DATE_RANGE );
+        }
+        catch (Exception ex) {
+            logger.error("Exception: {}", ex.getLocalizedMessage());
+        }
+        return false;
+    }
+
+    public boolean isDateWithinRange(Date date) {
+        try
+        {
+            return isDateWithinRange(date.toLocalDateTime());
+        }
+        catch (DateTimeParseException ex) {
+            logger.error("DateTimeParseException: {}", ex.getLocalizedMessage());
+        }
+
+        return false;
+    }
+
+    public String getSystemDate() {
         return LocalDate.now().format(DateTimeFormatter.ofPattern(DATE_FORMAT));
     }
 }

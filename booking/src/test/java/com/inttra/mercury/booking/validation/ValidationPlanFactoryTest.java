@@ -1,24 +1,25 @@
 package com.inttra.mercury.booking.validation;
 
+
 import com.inttra.mercury.booking.inbound.confirmation.validation.*;
 import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations;
-import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
-import java.util.List;
-import java.util.Set;
-
-import javax.validation.constraints.NotNull;
-
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
-
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
+import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
+import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations;
+import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
+import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
+import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
-
+import java.util.List;
+import java.util.Set;
+import javax.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 public class ValidationPlanFactoryTest {
 
@@ -45,13 +46,15 @@ public class ValidationPlanFactoryTest {
 		EquipmentValidations equipmentValidations =  Mockito.mock(EquipmentValidations.class);
 		CargoValidations cargoValidations = Mockito.mock(CargoValidations.class);
 
-        
-        ValidationPlanFactory factory =
-            new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations,
-                headerLocationValidations, confirmPendingHeaderLocationValidations,
-                confirmPendingPartyValidations, optionalValidations, carrierRuleDao,
-                requestLegValidations, confirmPendingReferenceValidations, confirmPendingLegValidations,
-                declineCommentValidations, equipmentValidations, cargoValidations);
+
+        ValidationPlanFactory factory = ValidationPlanFactory.builder().carrierValidations(carrierValidations)
+            .bookerValidations(bookerValidations).partyValidations(partyValidations)
+            .headerLocationValidations(headerLocationValidations).confirmPendingHeaderLocationValidations(confirmPendingHeaderLocationValidations)
+            .confirmPendingPartyValidations(confirmPendingPartyValidations).optionalValidations(optionalValidations)
+            .carrierRuleDao(carrierRuleDao).requestLegValidations(requestLegValidations)
+            .confirmPendingReferenceValidations(confirmPendingReferenceValidations)
+            .confirmPendingLegValidations(confirmPendingLegValidations).declineCommentValidations(declineCommentValidations)
+            .confirmPendingEquipmentValidations(equipmentValidations).confirmPendingCargoValidations(cargoValidations).build();
 
         TestJsr303Rule input = new TestJsr303Rule();
         ValidationContext context = new ValidationContext();
@@ -105,11 +108,14 @@ public class ValidationPlanFactoryTest {
     		}
     	};
 
-    	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations,
-            partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
-            confirmPendingPartyValidations, optionalValidations,carrierRuleDao,
-            requestLegValidations, confirmPendingReferenceValidations, confirmPendingLegValidations,
-            declineCommentValidations, equipmentValidations, cargoValidations);
+    	ValidationPlanFactory factory = ValidationPlanFactory.builder().carrierValidations(carrierValidations)
+            .bookerValidations(bookerValidations).partyValidations(partyValidations)
+            .headerLocationValidations(headerLocationValidations).confirmPendingHeaderLocationValidations(confirmPendingHeaderLocationValidations)
+            .confirmPendingPartyValidations(confirmPendingPartyValidations).optionalValidations(optionalValidations)
+            .carrierRuleDao(carrierRuleDao).requestLegValidations(requestLegValidations)
+            .confirmPendingReferenceValidations(confirmPendingReferenceValidations)
+            .confirmPendingLegValidations(confirmPendingLegValidations).declineCommentValidations(declineCommentValidations)
+            .confirmPendingEquipmentValidations(equipmentValidations).confirmPendingCargoValidations(cargoValidations).build();
     	
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
     	
@@ -147,10 +153,15 @@ public class ValidationPlanFactoryTest {
 		EquipmentValidations equipmentValidations =  Mockito.mock(EquipmentValidations.class);
 		CargoValidations cargoValidations = Mockito.mock(CargoValidations.class);
 
-    	ValidationPlanFactory factory = new ValidationPlanFactory(carrierValidations, bookerValidations, partyValidations,
-				headerLocationValidations, confirmPendingHeaderLocationValidations, confirmPendingPartyValidations,
-				optionalValidations, carrierRuleDao, requestLegValidations, confirmPendingReferenceValidations,
-                confirmPendingLegValidations, declineCommentValidations, equipmentValidations, cargoValidations);
+
+    	ValidationPlanFactory factory = ValidationPlanFactory.builder().carrierValidations(carrierValidations)
+            .bookerValidations(bookerValidations).partyValidations(partyValidations)
+            .headerLocationValidations(headerLocationValidations).confirmPendingHeaderLocationValidations(confirmPendingHeaderLocationValidations)
+            .confirmPendingPartyValidations(confirmPendingPartyValidations).optionalValidations(optionalValidations)
+            .carrierRuleDao(carrierRuleDao).requestLegValidations(requestLegValidations)
+            .confirmPendingReferenceValidations(confirmPendingReferenceValidations)
+            .confirmPendingLegValidations(confirmPendingLegValidations).declineCommentValidations(declineCommentValidations)
+            .confirmPendingEquipmentValidations(equipmentValidations).confirmPendingCargoValidations(cargoValidations).build();
 
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
 

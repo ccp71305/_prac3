@@ -3,17 +3,18 @@ package com.inttra.mercury.booking.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
+import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -37,9 +38,15 @@ import com.inttra.mercury.booking.validation.CarrierValidations;
 import com.inttra.mercury.booking.validation.OptionalValidations;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.RequestLegValidations;
-import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
@@ -48,14 +55,6 @@ import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
-
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
@@ -126,6 +125,12 @@ public class BookingServiceTest {
     @Mock
     private CommentValidations declineCommentValidations;
 
+    @Mock
+    private HeaderValidations confirmPendingHeaderValidations;
+
+    @Mock
+    private com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations;
+
     private ValidationPlanFactory validationPlanFactory;
 
     private ValidationService validationService;
@@ -151,7 +156,7 @@ public class BookingServiceTest {
                 partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
                 confirmPendingPartyValidations, optionalValidations, carrierRuleDao, requestLegValidations,
                 confirmPendingReferenceValidations, confirmPendingLegValidations, declineCommentValidations,
-                equipmentValidations, cargoValidations);
+                equipmentValidations, cargoValidations,confirmPendingHeaderValidations,declineHeaderValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
         idGenerator = new IdGenerator(taskIdGenerator);
