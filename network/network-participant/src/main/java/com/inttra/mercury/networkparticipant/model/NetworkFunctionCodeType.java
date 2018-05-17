@@ -16,5 +16,8 @@ public enum NetworkFunctionCodeType {
     OriginalShipper,
     Supplier,
     Manufacturer,
-    CustomsBroker
+    CustomsBroker,
+    ContractParty,
+    NotifyParty2,
+    AlliancePartner
 }
