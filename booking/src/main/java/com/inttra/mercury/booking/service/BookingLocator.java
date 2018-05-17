@@ -78,13 +78,9 @@ public class BookingLocator {
             return new Booking(details);
         }
         // UR-3: INTTRA Ref provided must reference a single booking assigned to the carrier.
-        throw new BookingNotFoundException(
-                CODE_206084,
-                messages.resolveMessage(
-                        CODE_206084,
-                        MessageSupport.newELContext("inttraReference", inttraReferenceNumber)),
-                null,
-                null);
+        throw new BookingNotFoundException(CODE_206084, messages.resolveMessage(CODE_206084,
+                MessageSupport.newELContext("inttraReference", inttraReferenceNumber)),
+                null, null);
     }
 
     /**
@@ -101,13 +97,9 @@ public class BookingLocator {
                 return new Booking(details);
             } else {
                 // UR-3: INTTRA Ref provided must reference a single booking assigned to the carrier.
-                throw new BookingNotFoundException(
-                        CODE_206084,
-                        messages.resolveMessage(
-                                CODE_206084,
+                throw new BookingNotFoundException(CODE_206084, messages.resolveMessage(CODE_206084,
                                 MessageSupport.newELContext("inttraReference", input.getInttraReference())),
-                        input,
-                        null);
+                        input, null);
             }
         } else if (BookingState.CARRIER_STATUSES.contains(input.getBookingStateValue())) {
             String carrierReferenceNumber = input.getCarrierReferenceNumber();
@@ -118,12 +110,9 @@ public class BookingLocator {
                 } else {
                     //the booking number provided must be checked when INTTRA Ref is not present.
                     //If the booking number is active and used in another booking, then the transaction must be failed with 224002
-                    throw new ResolutionException(
-                            CODE_224002,
-                            messages.resolveMessage(
+                    throw new ResolutionException(CODE_224002, messages.resolveMessage(
                                     CODE_224002, MessageSupport.newELContext("bookingState", input.getBookingStateValue().name())),
-                            input,
-                            null);
+                            input, null);
                 }
             } else {
                 return null;
@@ -149,9 +138,8 @@ public class BookingLocator {
                     } else {
                         // UR-1: For Bookings, Shipment ID must be Unique among all Active bookings for the booking
                         // Submitter company.
-                        throw new IllegalStateException(
-                                messages.resolveMessage(
-                                        "UR-1", MessageSupport.newELContext("bookerId", bookerId, "input", input)));
+                        throw new IllegalStateException(messages.resolveMessage("UR-1",
+                                MessageSupport.newELContext("bookerId", bookerId, "input", input)));
                     }
                 }
             } else {

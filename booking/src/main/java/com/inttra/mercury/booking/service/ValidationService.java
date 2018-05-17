@@ -171,8 +171,7 @@ public class ValidationService {
     }
 
     //separated validate method for decline
-    public ValidationContext validate(
-            InttraPrincipal actor, DeclineMessage declineMessage, Channel channel) {
+    public ValidationContext validate(InttraPrincipal actor, DeclineMessage declineMessage, Channel channel) {
         log.debug("Validating the booking Decline message contract from companyId {}", actor.getCompanyId());
 
         ValidationContext context = buildValidationContext(actor, declineMessage, channel);
