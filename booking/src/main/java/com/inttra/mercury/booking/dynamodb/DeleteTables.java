@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.dynamodb;
 
 import java.util.List;
 
+import com.inttra.mercury.booking.util.UniqueId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,7 +37,7 @@ public class DeleteTables extends ConfiguredCommand<BookingConfig> {
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig.getDynamoDbConfig());
 
-        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class);
+        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class, UniqueId.class);
 
         for (Class<?> table : tables) {
             DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
