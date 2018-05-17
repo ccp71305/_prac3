@@ -310,173 +310,67 @@ LOCAL BOOKING NUMBER(S)
 --------------------------------------------------
 4. TRANSPORT PLAN DETAILS:
 --------------------------------------------------
+{{~#each Contract.transportLegs }}
 
 --------------------------------------------------
-PRE CARRIAGE:
+{{#equals 'PreCarriage' stage }}PRE CARRIAGE:{{/equals}}{{#equals 'MainCarriage' stage }}MAIN CARRIAGE:{{/equals}}{{#equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
 --------------------------------------------------
-   Transport Mode:  Maritime Transport
-   Conveyance Type:  Ocean Vessel
-   Conveyance Type Description:  OCEAN VESSEL OCEA
-   Carrier:  SCAC
-   Lloyds Code:  LLOYDS CD
-   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
-   Vessel Flag Country Code:  DE
-   Voyage Number:  VOYAGE NUM VOYAGE
+{{~#if mode }}
+   Transport Mode:  {{ mode }}
+{{~/if ~}}
+{{~#if means }}
+   Conveyance Type:  {{ means }}{{!-- TODO: code to description --}}{{!-- TODO: Conveyance Type Description --}}
+{{~/if ~}}
+{{~#if carrierScac }}
+   Carrier:  {{ carrierScac }}
+{{~/if ~}}
+{{~#if lloydsCode }}
+   Lloyds Code:  {{ lloydsCode }}
+{{~/if ~}}
+{{~#if vesselName }}
+   Vessel Name:  {{ vesselName }}
+{{~/if ~}}
+{{~#if vesselFlagCountry.countryCodeValue }}
+   Vessel Flag Country Code:  {{ vesselFlagCountry.countryCodeValue }}
+{{~/if ~}}
+{{~#if conveyanceNumber }}
+   Voyage Number:  {{ conveyanceNumber }}
+{{~/if ~}}
+
+{{!-- clean line break --}}
 
    START LOCATION
-      UNLOC:  SGSIN
-      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
-      Country Code:  US
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      {{#if startLocation.locationResolvedAlias}}UNLOC (Alias):  {{ startLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' startLocation.identifierType}}{{startLocation.identifierValue}}{{/equals}}{{/if }}
+      Name:  {{ startLocation.city }}
+      Country Code:  {{ startLocation.country.countryCodeValue }}
+      Country Name:  {{ startLocation.country.countryName }}
+{{~#if startLocation.subdivision }}
+      Subdivision Name:  {{ startLocation.subdivision }}
+{{~/if ~}}
+
+{{#if startLocation.locationDate.dateValue }}
 
       ESTIMATED DEPARTURE DATE
-         2018-03-23
+         {{ startLocation.locationDate.formattedDate }}{{/if }}
 
-      CLOSING DATE
-         2018-03-23
    END LOCATION
-      UNLOC:  INCOK
-      Name:  Cochin
-      Country Code:  IN
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      {{#if endLocation.locationResolvedAlias}}UNLOC (Alias):  {{ endLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' endLocation.identifierType}}{{endLocation.identifierValue}}{{/equals}}{{/if }}
+      Name:  {{ endLocation.city }}
+      Country Code:  {{ endLocation.country.countryCodeValue }}
+      Country Name:  {{ endLocation.country.countryName }}
+{{~#if endLocation.subdivision }}
+      Subdivision Name:  {{ endLocation.subdivision }}
+{{~/if ~}}
+
+{{#if endLocation.locationDate.dateValue }}
 
       ESTIMATED ARRIVAL DATE
-         2018-04-13
---------------------------------------------------
-PRE CARRIAGE:
---------------------------------------------------
-   Transport Mode:  Rail Transport
-   Conveyance Type:  Rail Express
-   Conveyance Type Description:  Rail Express
-   Carrier:  SCAC
-   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
-   Vessel Flag Country Code:  DE
-   Voyage Number:  VOYAGE NUM VOYAGE
+         {{ endLocation.locationDate.formattedDate }}{{/if }}
+{{~ else }}
+Not Provided
+{{/each ~}}
 
-   START LOCATION
-      UNLOC:  SGSIN
-      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
-      Country Code:  US
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED DEPARTURE DATE
-         2018-04-01
-
-      CLOSING DATE
-         2018-04-01
-   END LOCATION
-      UNLOC:  INCOK
-      Name:  Cochin
-      Country Code:  IN
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED ARRIVAL DATE
-         2018-04-05
-
---------------------------------------------------
-MAIN CARRIAGE:
---------------------------------------------------
-   Transport Mode:  Maritime Transport
-   Conveyance Type:  Ocean Vessel
-   Conveyance Type Description:  OCEAN VESSEL OCEA
-   Carrier:  SCAC
-   Lloyds Code:  LLOYDS CD
-   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
-   Vessel Flag Country Code:  DE
-   Voyage Number:  VOYAGE NUM VOYAGE
-
-   START LOCATION
-      UNLOC:  SGSIN
-      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
-      Country Code:  US
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED DEPARTURE DATE
-         2018-04-10
-
-      CLOSING DATE
-         2018-04-10
-   END LOCATION
-      UNLOC:  INCOK
-      Name:  Cochin
-      Country Code:  IN
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED ARRIVAL DATE
-         2018-04-15
-
---------------------------------------------------
-ON CARRIAGE:
---------------------------------------------------
-   Transport Mode:  Maritime Transport
-   Conveyance Type:  Ocean Vessel
-   Conveyance Type Description:  OCEAN VESSEL OCEA
-   Carrier:  SCAC
-   Lloyds Code:  LLOYDS CD
-   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
-   Vessel Flag Country Code:  DE
-   Voyage Number:  VOYAGE NUM VOYAGE
-
-   START LOCATION
-      UNLOC:  SGSIN
-      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
-      Country Code:  US
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED DEPARTURE DATE
-         2018-09-16
-
-      CLOSING DATE
-         2018-04-16
-   END LOCATION
-      UNLOC:  INCOK
-      Name:  Cochin
-      Country Code:  IN
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED ARRIVAL DATE
-         2018-04-20
---------------------------------------------------
-ON CARRIAGE:
---------------------------------------------------
-   Transport Mode:  Road Transport
-   Conveyance Type:  Truck
-   Conveyance Type Description:  OCEAN VESSEL OCEA
-   Carrier:  SCAC
-   Lloyds Code:  LLOYDS CD
-   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
-   Vessel Flag Country Code:  DE
-   Voyage Number:  VOYAGE NUM VOYAGE
-
-   START LOCATION
-      UNLOC:  SGSIN
-      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
-      Country Code:  US
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED DEPARTURE DATE
-         2018-04-20
-
-      CLOSING DATE
-         2018-04-20
-   END LOCATION
-      UNLOC:  INCOK
-      Name:  Cochin
-      Country Code:  IN
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED ARRIVAL DATE
-         2018-04-25
+{{!-- Clean line break --}}
 
 --------------------------------------------------
 5. CARGO DETAILS:   Not Provided (see carrier summary below)

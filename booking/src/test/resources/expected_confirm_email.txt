@@ -125,169 +125,52 @@ Number_12345_conf
 --------------------------------------------------
 PRE CARRIAGE:
 --------------------------------------------------
-   Transport Mode:  Maritime Transport
-   Conveyance Type:  Ocean Vessel
-   Conveyance Type Description:  OCEAN VESSEL OCEA
-   Carrier:  SCAC
-   Lloyds Code:  LLOYDS CD
-   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
-   Vessel Flag Country Code:  DE
-   Voyage Number:  VOYAGE NUM VOYAGE
+   Vessel Name:  TUGBOAT
 
    START LOCATION
-      UNLOC:  SGSIN
-      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
-      Country Code:  US
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      UNLOC:  CNDAL
+      Name:  Dailan
+      Country Code:  CN
+      Country Name:  China
+      Subdivision Name:  Dailan
 
       ESTIMATED DEPARTURE DATE
-         2018-03-23
+         2018-04-25
 
-      CLOSING DATE
-         2018-03-23
    END LOCATION
-      UNLOC:  INCOK
-      Name:  Cochin
-      Country Code:  IN
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      UNLOC:  CNSHA
+      Name:  Shanghai
+      Country Code:  CN
+      Country Name:  China
+      Subdivision Name:  Shanghai
 
       ESTIMATED ARRIVAL DATE
-         2018-04-13
---------------------------------------------------
-PRE CARRIAGE:
---------------------------------------------------
-   Transport Mode:  Rail Transport
-   Conveyance Type:  Rail Express
-   Conveyance Type Description:  Rail Express
-   Carrier:  SCAC
-   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
-   Vessel Flag Country Code:  DE
-   Voyage Number:  VOYAGE NUM VOYAGE
-
-   START LOCATION
-      UNLOC:  SGSIN
-      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
-      Country Code:  US
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED DEPARTURE DATE
-         2018-04-01
-
-      CLOSING DATE
-         2018-04-01
-   END LOCATION
-      UNLOC:  INCOK
-      Name:  Cochin
-      Country Code:  IN
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED ARRIVAL DATE
-         2018-04-05
+         2018-04-26
 
 --------------------------------------------------
 MAIN CARRIAGE:
 --------------------------------------------------
-   Transport Mode:  Maritime Transport
-   Conveyance Type:  Ocean Vessel
-   Conveyance Type Description:  OCEAN VESSEL OCEA
-   Carrier:  SCAC
-   Lloyds Code:  LLOYDS CD
-   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
-   Vessel Flag Country Code:  DE
-   Voyage Number:  VOYAGE NUM VOYAGE
+   Vessel Name:  CLEVEL
 
    START LOCATION
-      UNLOC:  SGSIN
-      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
-      Country Code:  US
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      UNLOC:  CNSHA
+      Name:  Shanghai
+      Country Code:  CN
+      Country Name:  China
+      Subdivision Name:  Shanghai
 
       ESTIMATED DEPARTURE DATE
-         2018-04-10
+         2018-04-29
 
-      CLOSING DATE
-         2018-04-10
    END LOCATION
-      UNLOC:  INCOK
-      Name:  Cochin
-      Country Code:  IN
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED ARRIVAL DATE
-         2018-04-15
-
---------------------------------------------------
-ON CARRIAGE:
---------------------------------------------------
-   Transport Mode:  Maritime Transport
-   Conveyance Type:  Ocean Vessel
-   Conveyance Type Description:  OCEAN VESSEL OCEA
-   Carrier:  SCAC
-   Lloyds Code:  LLOYDS CD
-   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
-   Vessel Flag Country Code:  DE
-   Voyage Number:  VOYAGE NUM VOYAGE
-
-   START LOCATION
-      UNLOC:  SGSIN
-      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
+      UNLOC:  USSAV
+      Name:  Savannah
       Country Code:  US
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED DEPARTURE DATE
-         2018-09-16
-
-      CLOSING DATE
-         2018-04-16
-   END LOCATION
-      UNLOC:  INCOK
-      Name:  Cochin
-      Country Code:  IN
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
+      Country Name:  USA
+      Subdivision Name:  GA
 
       ESTIMATED ARRIVAL DATE
-         2018-04-20
---------------------------------------------------
-ON CARRIAGE:
---------------------------------------------------
-   Transport Mode:  Road Transport
-   Conveyance Type:  Truck
-   Conveyance Type Description:  OCEAN VESSEL OCEA
-   Carrier:  SCAC
-   Lloyds Code:  LLOYDS CD
-   Vessel Name:  VESSEL NAME VESSEL NAME VESSEL NAME
-   Vessel Flag Country Code:  DE
-   Voyage Number:  VOYAGE NUM VOYAGE
-
-   START LOCATION
-      UNLOC:  SGSIN
-      Name:  New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256
-      Country Code:  US
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED DEPARTURE DATE
-         2018-04-20
-
-      CLOSING DATE
-         2018-04-20
-   END LOCATION
-      UNLOC:  INCOK
-      Name:  Cochin
-      Country Code:  IN
-      Country Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-      Subdivision Name:  UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70
-
-      ESTIMATED ARRIVAL DATE
-         2018-04-25
+         2018-05-18
 
 --------------------------------------------------
 5. CARGO DETAILS:   Not Provided (see carrier summary below)
