@@ -30,6 +30,9 @@ public class ElasticSearchUtil {
     public static final String AWS_SERVICE_NAME = "es";
     public static final Integer DEFAULT_NUMBER_OF_SHARDS = 3;
     public static final Integer DEFAULT_NUMBER_OF_REPLICAS = 1;
+    public static final String OCEANSCHEDULES_ALIAS_NAME = "oceanschedulesdata";
+    public static final String OCEANSCHEDULES_INDEX_PREFIX = "oceanschedulesdata";
+    public static final String OCEANSCHEDULES_RESOURCE_FOR_SPARK = "oceanschedules";
     public static final String INDEX_SEPARATOR = "-";
     private static final String OS_INDEX_RESOURCE_FILENAME = "/config/OceanSchedulesElasticIndexDef.json";
     private static final Integer SLEEP_TIMEOUT = 3000;

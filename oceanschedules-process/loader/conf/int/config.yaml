@@ -6,10 +6,11 @@ awsConfig:
 esConfig:
   endpointUrl: https://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
   region: us-east-1
-  numberOfShards: 3
-  numberOfReplicas: 1
-  esAliasName: oceanschedulesdata
-  esIndexPrefix: oceanschedulesdata
+  #numberOfShards: 3
+  #numberOfReplicas: 1
+  #esAliasName: oceanschedulesdata
+  #esIndexPrefix: oceanschedulesdata
+  #esResourceForSpark: oceanschedules
 
 s3Config:
   s3WorkspaceBucket: inttra-int-workspace
