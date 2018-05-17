@@ -179,6 +179,7 @@ public class CarrierDetailsServiceTest {
     private ContractSummary createContractSummary(String contractId, int totalMqc, int totalBooked,
                                                   int totalSupplied, int totalAllocated) {
         return ContractSummary.builder()
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .carrierId(CARRIER_ID)
                 .contractId(contractId)
                 .contractNumber(contractId + "Number")

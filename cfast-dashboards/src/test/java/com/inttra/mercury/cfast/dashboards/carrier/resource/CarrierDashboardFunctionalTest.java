@@ -179,6 +179,7 @@ public class CarrierDashboardFunctionalTest extends TestFixture {
     private ContractSummary createContractSummary(String contractId, int totalMqc, int totalBooked,
                                                   int totalSupplied, int totalAllocated) {
         return ContractSummary.builder()
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .carrierId(CARRIER_ID)
                 .contractId(contractId)
                 .contractNumber(CONTRACT_ID)

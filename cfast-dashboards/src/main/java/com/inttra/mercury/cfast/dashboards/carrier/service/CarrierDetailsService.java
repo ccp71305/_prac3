@@ -4,8 +4,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cfast.dashboards.carrier.arguments.CarrierDetailsArguments;
 import com.inttra.mercury.cfast.dashboards.carrier.model.ContractSummary;
-import com.inttra.mercury.cfast.dashboards.carrier.predicate.details.ContractPredicate;
-import com.inttra.mercury.cfast.dashboards.carrier.predicate.details.SupplyAggregatePredicate;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggrKey;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggregate;
@@ -36,11 +34,8 @@ public class CarrierDetailsService {
     }
 
     public List<ContractSummary> getContractSummaries(CarrierDetailsArguments arguments) {
-        List<LightContract> contracts = contractStore
-                .query(new ContractPredicate(arguments.getGlobalParticipantId(), arguments.getCarrierId(), arguments.getDate(), arguments.getContractStatus()));
-
-        List<SupplyAggregate> supplyAggregates = supplyAggregateStore
-                .query(new SupplyAggregatePredicate(arguments.getGlobalParticipantId(), arguments.getTradeLane(), arguments.getCarrierId(), arguments.getServiceId()));
+        List<LightContract> contracts = contractStore.query(arguments.getContractsPredicate());
+        List<SupplyAggregate> supplyAggregates = supplyAggregateStore.query(arguments.getSupplyAggregatesPredicate());
 
         Map<String, List<SupplyAggregate>> suppliesByContract = supplyAggregates.stream()
                 .collect(Collectors.groupingBy(supplyAggregate -> supplyAggregate.getKey().getContractId()));
@@ -49,25 +44,27 @@ public class CarrierDetailsService {
                 .map(contract -> {
                     final List<SupplyAggregate> supplyAggregatesForContract =
                             suppliesByContract.getOrDefault(contract.getUniqueId(), Collections.emptyList());
-                    return createContractSummary(arguments.getCarrierId(), contract, supplyAggregatesForContract);
+                    return createContractSummary(contract, supplyAggregatesForContract);
                 })
-                .filter(contractSummary -> arguments.getServiceId() == null || hasQuantities(contractSummary))
+                .filter(arguments.getServiceSuppliedOnlyPredicate())
                 .sorted(Comparator.comparingInt(ContractSummary::getTotalMqc).reversed())
                 .collect(toList());
     }
 
-    private ContractSummary createContractSummary(int carrierId, LightContract contract, List<SupplyAggregate> supplyAggregates) {
+    private ContractSummary createContractSummary(LightContract contract, List<SupplyAggregate> supplyAggregates) {
         final int totalAllocated = supplyAggregates.stream().mapToInt(SupplyAggregate::getTotalAllocated).sum();
         final int totalSupplied = supplyAggregates.stream().mapToInt(SupplyAggregate::getTotalQty).sum();
         final int totalBooked = supplyAggregates.stream().mapToInt(SupplyAggregate::getTotalBooked).sum();
         final int totalMqc = contract.getTotalMqc();
         return ContractSummary.builder()
-                .carrierId(carrierId)
+                .globalParticipantId(contract.getGlobalParticipantId())
+                .carrierId(contract.getCarrierParticipantId())
                 .contractId(contract.getUniqueId())
                 .contractNumber(contract.getContractNumber())
                 .effectiveFrom(contract.getEffectiveFrom())
                 .effectiveUntil(contract.getEffectiveUntil())
                 .totalMqc(totalMqc)
+                .version(contract.getVersion())
                 .allocatedQty(totalAllocated)
                 .suppliedQty(totalSupplied)
                 .bookedQty(totalBooked)
@@ -75,11 +72,5 @@ public class CarrierDetailsService {
                 .suppliedPercentage(divideToPercentage(totalSupplied, totalMqc, PRECISION))
                 .bookedPercentage(divideToPercentage(totalBooked, totalMqc, PRECISION))
                 .build();
-    }
-
-    private boolean hasQuantities(ContractSummary contractSummary) {
-        return contractSummary.getSuppliedQty() != 0
-                || contractSummary.getAllocatedQty() != 0
-                || contractSummary.getBookedQty() != 0;
     }
 }
