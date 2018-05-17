@@ -169,11 +169,11 @@ public class OutboundEmailSender {
         }
 
         String subjectLine = "INTTRA Booking 2.0 Error";
-        if (StringUtil.isNullOrEmpty(contract.getCarrierReferenceNumber())) {
+        if (!StringUtil.isNullOrEmpty(contract.getCarrierReferenceNumber())) {
             subjectLine += " Carrier Booking Number: " + contract.getCarrierReferenceNumber();
         }
 
-        if (StringUtil.isNullOrEmpty(contract.getInttraReference())) {
+        if (!StringUtil.isNullOrEmpty(contract.getInttraReference())) {
             subjectLine +=" INTTRA Reference Number: " + contract.getInttraReference();
         }
 
