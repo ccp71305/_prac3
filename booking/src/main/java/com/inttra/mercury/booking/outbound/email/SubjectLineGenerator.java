@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class SubjectLineGenerator {
+class SubjectLineGenerator {
 
     private static int MAX_SUBJECT_LENGTH = 256;
 
@@ -23,73 +23,82 @@ public class SubjectLineGenerator {
     public void populateSubject(Map<String, Object> vars) {
         List<String> subjectDetails = new ArrayList<>();
 
+        // Common labels
         subjectDetails.addAll(generateCommonLabels(vars));
-        subjectDetails.addAll(generateSubjectLabelsByContractType(vars));
+
+        // Type specific labels
+        Contract contract = (Contract) vars.get("Contract");
+        if (contract instanceof BookingRequestContract) {
+            subjectDetails.addAll(generateRequestSubjectLabels(vars));
+        } else if (contract instanceof ConfirmPendingMessage) {
+            subjectDetails.addAll(generatePendingConfirmSubjectLabels(vars));
+        }
 
         String subject = subjectDetails.stream().collect(Collectors.joining(", "));
         vars.put("Subject", StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH));
     }
 
-    private List<String> generateSubjectLabelsByContractType(Map<String, Object> vars) {
+    @SuppressWarnings("unchecked")
+    private List<String> generateRequestSubjectLabels(Map<String, Object> vars) {
         List<String> subjectDetails = new ArrayList<>();
-        Contract contract = (Contract) vars.get("Contract");
 
-        if (contract instanceof BookingRequestContract) {
+        BookingRequestContract requestContract = (BookingRequestContract) vars.get("Contract");
+        if (requestContract.getMoveType() != null) {
+            subjectDetails.add("MT=" + requestContract.getMoveType().getLabel());
+        }
 
-            BookingRequestContract requestContract = (BookingRequestContract) vars.get("Contract");
-            if (requestContract.getMoveType() != null) {
-                subjectDetails.add("MT=" + requestContract.getMoveType().getLabel());
-            }
+        List<BRReference> carrierBookingNumber = (List<BRReference>) vars.get("BookingNumber");
+        if (carrierBookingNumber != null && carrierBookingNumber.size() == 1) {
+            subjectDetails.add("BN=" + carrierBookingNumber.get(0).getReferenceValue());
+        }
+        List<BRReference> billOfLadingNumbers = (List<BRReference>) vars.get("BillOfLadingNumber");
+        if (billOfLadingNumbers != null && billOfLadingNumbers.size() == 1) {
+            subjectDetails.add("BM=" + billOfLadingNumbers.get(0).getReferenceValue());
+        }
 
-            List<BRReference> carrierBookingNumber = (List<BRReference>) vars.get("BookingNumber");
-            if (carrierBookingNumber != null && carrierBookingNumber.size() == 1) {
-                subjectDetails.add("BN=" + carrierBookingNumber.get(0).getReferenceValue());
-            }
-            List<BRReference> billOfLadingNumbers = (List<BRReference>) vars.get("BillOfLadingNumber");
-            if (billOfLadingNumbers != null && billOfLadingNumbers.size() == 1) {
-                subjectDetails.add("BM=" + billOfLadingNumbers.get(0).getReferenceValue());
-            }
+        if (requestContract.getShipmentId() != null) {
+            subjectDetails.add("SID=" + requestContract.getShipmentId());
+        }
+        List<BRReference> shipperReferenceNumber = (List<BRReference>) vars.get("ShipperReferenceNumber");
+        if (shipperReferenceNumber != null && shipperReferenceNumber.size() > 0) {
+            subjectDetails.add("SN=" + shipperReferenceNumber.get(0).getReferenceValue());
+        }
+        List<BRReference> forwardReferenceNumber = (List<BRReference>) vars.get("FreightForwarderRefNumber");
+        if (forwardReferenceNumber != null && forwardReferenceNumber.size() > 0) {
+            subjectDetails.add("FN=" + forwardReferenceNumber.get(0).getReferenceValue());
+        }
+        return subjectDetails;
+    }
 
-            if (requestContract.getShipmentId() != null) {
-                subjectDetails.add("SID=" + requestContract.getShipmentId());
-            }
-            List<BRReference> shipperReferenceNumber = (List<BRReference>) vars.get("ShipperReferenceNumber");
-            if (shipperReferenceNumber != null && shipperReferenceNumber.size() > 0) {
-                subjectDetails.add("SN=" + shipperReferenceNumber.get(0).getReferenceValue());
-            }
-            List<BRReference> forwardReferenceNumber = (List<BRReference>) vars.get("FreightForwarderRefNumber");
-            if (forwardReferenceNumber != null && forwardReferenceNumber.size() > 0) {
-                subjectDetails.add("FN=" + forwardReferenceNumber.get(0).getReferenceValue());
-            }
+    @SuppressWarnings("unchecked")
+    private List<String> generatePendingConfirmSubjectLabels(Map<String, Object> vars) {
+        List<String> subjectDetails = new ArrayList<>();
 
-        } else if (contract instanceof ConfirmPendingMessage) {
+        ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) vars.get("Contract");
+        if (confirmPendingMessage.getMoveType() != null) {
+            subjectDetails.add("MT=" + confirmPendingMessage.getMoveType().getLabel());
+        }
 
-            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) vars.get("Contract");
-            if (confirmPendingMessage.getMoveType() != null) {
-                subjectDetails.add("MT=" + confirmPendingMessage.getMoveType().getLabel());
-            }
+        List<BCReference> carrierBookingNumber = (List<BCReference>) vars.get("BookingNumber");
+        if (carrierBookingNumber != null && carrierBookingNumber.size() == 1) {
+            subjectDetails.add("BN=" + carrierBookingNumber.get(0).getReferenceValue());
+        }
+        List<BCReference> billOfLadingNumbers = (List<BCReference>) vars.get("BillOfLadingNumber");
+        if (billOfLadingNumbers != null && billOfLadingNumbers.size() == 1) {
+            subjectDetails.add("BM=" + billOfLadingNumbers.get(0).getReferenceValue());
+        }
 
-            List<BCReference> carrierBookingNumber = (List<BCReference>) vars.get("BookingNumber");
-            if (carrierBookingNumber != null && carrierBookingNumber.size() == 1) {
-                subjectDetails.add("BN=" + carrierBookingNumber.get(0).getReferenceValue());
-            }
-            List<BCReference> billOfLadingNumbers = (List<BCReference>) vars.get("BillOfLadingNumber");
-            if (billOfLadingNumbers != null && billOfLadingNumbers.size() == 1) {
-                subjectDetails.add("BM=" + billOfLadingNumbers.get(0).getReferenceValue());
-            }
-
-            //TODO : References values for SID, SR and FFR must be promoted from latest customer version if available.
-            if (confirmPendingMessage.getShipmentId() != null) {
-                subjectDetails.add("SID=" + confirmPendingMessage.getShipmentId());
-            }
-            List<BCReference> shipperReferenceNumber = (List<BCReference>) vars.get("ShipperReferenceNumber");
-            if (shipperReferenceNumber != null && shipperReferenceNumber.size() > 0) {
-                subjectDetails.add("SR=" + shipperReferenceNumber.get(0).getReferenceValue());
-            }
-            List<BCReference> forwardReferenceNumber = (List<BCReference>) vars.get("FreightForwarderRefNumber");
-            if (forwardReferenceNumber != null && forwardReferenceNumber.size() > 0) {
-                subjectDetails.add("FFR=" + forwardReferenceNumber.get(0).getReferenceValue());
-            }
+        //TODO : References values for SID, SR and FFR must be promoted from latest customer version if available.
+        if (confirmPendingMessage.getShipmentId() != null) {
+            subjectDetails.add("SID=" + confirmPendingMessage.getShipmentId());
+        }
+        List<BCReference> shipperReferenceNumber = (List<BCReference>) vars.get("ShipperReferenceNumber");
+        if (shipperReferenceNumber != null && shipperReferenceNumber.size() > 0) {
+            subjectDetails.add("SR=" + shipperReferenceNumber.get(0).getReferenceValue());
+        }
+        List<BCReference> forwardReferenceNumber = (List<BCReference>) vars.get("FreightForwarderRefNumber");
+        if (forwardReferenceNumber != null && forwardReferenceNumber.size() > 0) {
+            subjectDetails.add("FFR=" + forwardReferenceNumber.get(0).getReferenceValue());
         }
 
         return subjectDetails;
@@ -184,10 +193,8 @@ public class SubjectLineGenerator {
     }
 
     private String getAliasScacOrCompanyId(TransactionParty party) {
-        String displayValue = party.getPartyResolvedAlias() != null ? party.getPartyResolvedAlias() :
-            (party.getPartyScac() != null ? party.getPartyScac() :
-                (party.getPartyINTTRACompanyId() != null ? party.getPartyINTTRACompanyId() : null));
-        return displayValue;
+        return party.getPartyResolvedAlias() != null ? party.getPartyResolvedAlias() :
+            (party.getPartyScac() != null ? party.getPartyScac() : party.getPartyINTTRACompanyId());
     }
 
 }
