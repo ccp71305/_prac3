@@ -11,13 +11,13 @@ import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 
 public enum BookingState {
-    REQUEST(true, false,"requestBooking"),
-    PENDING(true, true,"confirmBooking"),
-    CONFIRM(true, true,"confirmBooking"),
-    AMEND(true, false,"requestBooking"),
-    DECLINE(false, true,"confirmBooking"),
-    CANCEL(false, false,"requestBooking"),
-    REPLACE(false, true,"confirmBooking");
+    REQUEST(true, false, "requestBooking", "Requested"),
+    PENDING(true, true, "confirmBooking", "Pending"),
+    CONFIRM(true, true, "confirmBooking", "Confirmed"),
+    AMEND(true, false, "requestBooking", "Amended"),
+    DECLINE(false, true, "confirmBooking", "Declined"),
+    CANCEL(false, false, "requestBooking", "Cancelled"),
+    REPLACE(false, true, "confirmBooking", "Replaced");
 
     public static final Set<BookingState> ACTIVE =
         Arrays.stream(values()).filter(x -> x.isActive()).collect(Collectors.toSet());
@@ -137,11 +137,13 @@ public enum BookingState {
     private boolean active;
     private boolean carrierStatus;
     private String contextCode;
+    private String displayCode;
 
-    private BookingState(boolean active, boolean isCarrierStatus,String contextCode) {
+    private BookingState(boolean active, boolean isCarrierStatus, String contextCode, String displayCode) {
         this.active = active;
         this.carrierStatus = isCarrierStatus;
         this.contextCode = contextCode;
+        this.displayCode = displayCode;
     }
 
     /**
@@ -175,6 +177,10 @@ public enum BookingState {
 
     public String getContextCode() {
         return contextCode;
+    }
+
+    public String toString() {
+        return displayCode;
     }
 
     @EqualsAndHashCode
