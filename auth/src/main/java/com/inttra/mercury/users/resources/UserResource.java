@@ -35,6 +35,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 /**
@@ -252,10 +253,11 @@ public class UserResource {
     @POST
     @Timed
     @Path("/password/change")
-    public void changepassword(ChangePasswordRequest changePasswordRequest){
+    public void changePassword(ChangePasswordRequest changePasswordRequest){
         User user = null;
 
-        if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword())) {
+        if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
+                !(validatePassword(changePasswordRequest.getNewPassword()))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
@@ -394,6 +396,19 @@ public class UserResource {
         } catch (PersistenceException pe) {
             throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    private boolean validatePassword(String password) {
+        List<PasswordValidation> passwordValidations = passwordValidator.validatePassword(password);
+
+        AtomicBoolean validationSuccess = new AtomicBoolean(true);
+        passwordValidations.forEach(passwordValidation -> {
+            if (!passwordValidation.isValidationStatus()) {
+                validationSuccess.set(false);
+            }
+        });
+
+        return validationSuccess.get();
     }
 
 }
