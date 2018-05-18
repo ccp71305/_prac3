@@ -180,10 +180,17 @@ public class AuthResource {
     public Token validateToken(@HeaderParam("Authorization") String access_token, @HeaderParam("rootPath") String rootPath) {
         Token token = tokenService.validateToken(access_token);
         if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-            checkEntitlementAndRoles(rootPath, token, clientService.getClient(token.getClientId()), false);
+            Client client = clientService.getClient(token.getClientId());
+            entitlementsService.checkEntitlements(client.getNetworkParticipantId(), rootPath);
+            checkRoles(token, client);
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
             User user = getUserById(token.getUserId());
-            checkEntitlementAndRoles(rootPath, token, user, user.isLegacyUser());
+            if (user.isLegacyUser()) {
+                entitlementsService.checkLegacyUserEntitlements(user.getNetworkParticipantId(), rootPath);
+            } else {
+                entitlementsService.checkEntitlements(user.getNetworkParticipantId(), rootPath);
+            }
+            checkRoles(token, user);
         } else if (token.getGrantType().equals(SESSION_KEY)) {
             entitlementsService.checkEntitlementsForSessionKeyGrant(rootPath);
         } else {
@@ -304,18 +311,8 @@ public class AuthResource {
         return userJson;
     }
 
-    private void checkEntitlementAndRoles(String rootPath, Token token, InttraPrincipal inttraPrincipal, boolean isLegacyUser) {
-        if (inttraPrincipal == null) {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
-
-        if (isLegacyUser) {
-            entitlementsService.checkLegacyUserEntitlements(inttraPrincipal.getNetworkParticipantId(), rootPath);
-        } else {
-            entitlementsService.checkEntitlements(inttraPrincipal.getNetworkParticipantId(), rootPath);
-        }
-
-        if (inttraPrincipal.getRoles() != null && inttraPrincipal.getRoles().size() > 0) {
+    private void checkRoles(Token token, InttraPrincipal inttraPrincipal) {
+        if (inttraPrincipal != null && inttraPrincipal.getRoles() != null && inttraPrincipal.getRoles().size() > 0) {
             token.setScope(Joiner.on(" ").join(inttraPrincipal.getRoles()));
         } else {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
