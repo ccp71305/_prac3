@@ -2,7 +2,7 @@ package com.inttra.mercury.booking.inbound.decline.validation;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.booking.inbound.confirmation.validation.ValidationHelper;
+import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;

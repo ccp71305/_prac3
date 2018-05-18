@@ -440,11 +440,11 @@
     "fullIndicator": true,
     "netWeight": {
       "weightType": "LBR",
-      "weightValue": 256.95826518387764
+      "weightValue": 256.958
     },
     "netVolume": {
       "volumeType": "FTQ",
-      "volumeValue": 744.8370907279307
+      "volumeValue": 744.837
     },
     "references": [{
       "equipmentReferenceType": "UniqueConsignmentNumber",
@@ -596,7 +596,7 @@
     "fullIndicator": true,
     "netWeight": {
       "weightType": "KGM",
-      "weightValue": 907.462953036992
+      "weightValue": 907.462
     },
     "netVolume": {
       "volumeType": "FTQ",
