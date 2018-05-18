@@ -4,6 +4,8 @@ import com.google.inject.Inject;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 
+import java.util.Date;
+
 public class PTUIUserDao {
 
     @Inject
@@ -18,6 +20,7 @@ public class PTUIUserDao {
     }
 
     public void updateUserLegalAgreement(PTUIUserDetails ptuiUserDetails) {
+        ptuiUserDetails.setLastLegalAgreementDate(new Date());
         mapper.updatePTUIUserLegalAgreement(ptuiUserDetails);
     }
 }

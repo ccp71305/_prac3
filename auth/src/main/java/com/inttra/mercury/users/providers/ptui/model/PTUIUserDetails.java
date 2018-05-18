@@ -43,6 +43,9 @@ public class PTUIUserDetails {
 
     private int lastLegalAgreementId;
 
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date lastLegalAgreementDate;
+
     private String firstName;
 
     private String surname;

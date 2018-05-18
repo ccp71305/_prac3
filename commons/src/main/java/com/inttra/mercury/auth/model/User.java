@@ -1,8 +1,10 @@
 package com.inttra.mercury.auth.model;
 
+import java.util.Date;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.util.CollectionSupport;
@@ -46,6 +48,10 @@ public class User extends InttraPrincipal {
     private Set<String> entitlements;
     private Set<String> roles;
     private int lastLegalAgreementId;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date lastLegalAgreementDate;
+
     private boolean legacyUser;
 
     //TODO: User Account Status, Password Status (Legacy User Activation Flow !?!?!
@@ -58,7 +64,8 @@ public class User extends InttraPrincipal {
                 String primaryPhone, String mobilePhone, String fax,
                 String emailAddress, String secondaryEmailAddress, String taxId, String vatId,
                 Address address, String position, String department, String preferredLanguage,
-                Set<String> entitlements, Set<String> roles, int lastLegalAgreementId, boolean legacyUser) {
+                Set<String> entitlements, Set<String> roles, int lastLegalAgreementId, Date lastLegalAgreementDate,
+                boolean legacyUser) {
         this.userId = userId;
         this.firstName = firstName;
         this.surName = surName;
@@ -81,6 +88,7 @@ public class User extends InttraPrincipal {
         this.roles = roles;
         this.lastLegalAgreementId = lastLegalAgreementId;
         this.legacyUser = legacyUser;
+        this.lastLegalAgreementDate = lastLegalAgreementDate;
     }
 
     /**
