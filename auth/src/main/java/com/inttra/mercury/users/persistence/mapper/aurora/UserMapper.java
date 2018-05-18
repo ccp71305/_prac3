@@ -71,4 +71,10 @@ public interface UserMapper {
 
     @Insert("UPDATE Network.User SET lastLegalAgreementId = #{lastLegalAgreementId} where userId = #{userId} ")
     void updateUserLegalAgreement(User user);
+
+    @Select("SELECT description FROM PasswordSequences where description = #{password}")
+    List<String> getPasswordCommonWordMatches(String password);
+
+    @Select("SELECT description FROM PasswordSequences where description like #{password}")
+    List<String> getPasswordSequenceMatches(String password);
 }

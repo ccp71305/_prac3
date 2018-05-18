@@ -4,7 +4,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
-import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 
 import java.util.List;
 
@@ -49,5 +48,13 @@ public class UserDao {
 
     public void updateUserLegalAgreement(User user) {
         mapper.updateUserLegalAgreement(user);
+    }
+
+    public List<String> getPasswordCommonWords(String password) {
+        return mapper.getPasswordCommonWordMatches(password);
+    }
+
+    public List<String> getPasswordSequences(String password) {
+        return mapper.getPasswordSequenceMatches("%"+password+"%");
     }
 }

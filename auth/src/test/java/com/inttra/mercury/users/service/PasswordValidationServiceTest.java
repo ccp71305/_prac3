@@ -1,10 +1,21 @@
 package com.inttra.mercury.users.service;
 
 import com.inttra.mercury.auth.model.PasswordValidation;
+import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
+import com.inttra.mercury.users.persistence.UserDao;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import org.junit.Assert;
 import org.junit.BeforeClass;
+import org.junit.ClassRule;
 import org.junit.Test;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -13,12 +24,21 @@ public class PasswordValidationServiceTest {
     private static final String VALIDATION_TYPE_LENGTH="PasswordLength";
     private static final String VALIDATION_TYPE_CHARSET="CharsetRequirement";
     private static final String VALIDATION_TYPE_CHAR_UNSUPPORTED="UnsupportedChars";
+    private static final String VALIDATION_TYPE_COMMON_WORDS="CommonWords";
+    private static final String VALIDATION_TYPE_SEQ="KeyboardSequences";
 
     private static PasswordValidationService passwordValidationService;
 
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            Arrays.asList(UserMapper.class),
+            Collections.emptyList(),
+            ServiceName.AUTH
+    );
+
     @BeforeClass
-    public static void before() {
-        passwordValidationService = new PasswordValidationService();
+    public static void setUp() {
+        passwordValidationService = databaseRule.getInstance(PasswordValidationService.class);
     }
 
     @Test
@@ -51,11 +71,20 @@ public class PasswordValidationServiceTest {
         validatePasswordRule("123SDFGHJKL", VALIDATION_TYPE_CHARSET);
     }
 
-    /*@Test
+    @Test
     public void validatePasswordUnsupported() {
-        validatePasswordRule(" 123SD Fghjkl", VALIDATION_TYPE_CHAR_UNSUPPORTED);
-        validatePasswordRule("123SDFghjkl", VALIDATION_TYPE_CHAR_UNSUPPORTED);
-    }*/
+        validatePasswordRule("123SD Fghjkl", VALIDATION_TYPE_CHAR_UNSUPPORTED);
+    }
+
+    @Test
+    public void validatePasswordSequences() {
+        validatePasswordRule("123456789", VALIDATION_TYPE_SEQ);
+    }
+
+    @Test
+    public void validatePasswordCommonWords() {
+        validatePasswordRule("sandrine", VALIDATION_TYPE_COMMON_WORDS);
+    }
 
     @Test
     public void validateRightPassword() {
