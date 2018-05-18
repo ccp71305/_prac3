@@ -367,28 +367,38 @@ public class BookingService {
 
     private void initiateOutbound(Contract contract, ValidationContext context,
                                   EnrichedAttributes enrichedAttributes, List<BookingDetail> bookingDetails) {
-        List<BookingDetail> requestAmendbookingDetails =
-                bookingDetails.stream()
-                        .filter(bookingDetail -> !bookingDetail.getPayload().getBookingStateValue().isCarrierStatus())
-                        .collect(Collectors.toList());
-        BookingDetail mostRecentRequestAmendDetail = requestAmendbookingDetails.get(requestAmendbookingDetails.size() - 1);
-        BookingRequestContract bookingRequestContract = (BookingRequestContract) mostRecentRequestAmendDetail.getPayload();
+
         EmailReferences emailReferences = new EmailReferences();
 
-        for (BRReference brReference : bookingRequestContract.getReferences()) {
+        if (contract.getBookingStateValue().isCarrierStatus()) {
+            // get all bookings for RequestAmend state
+            List<BookingDetail> requestAmendbookingDetails =
+                    bookingDetails.stream()
+                            .filter(bookingDetail -> !bookingDetail.getPayload().getBookingStateValue().isCarrierStatus())
+                            .collect(Collectors.toList());
 
-            if (brReference.getReferenceType() == BRReferenceType.FreightForwarderRefNumber) {
-                emailReferences.setFreightForwarderRefNumber(brReference.getReferenceValue());
-            }
-            if (brReference.getReferenceType() == BRReferenceType.ShipperReferenceNumber) {
-                emailReferences.setShipperReferenceNumber(brReference.getReferenceValue());
-            }
-            if (brReference.getReferenceType() == BRReferenceType.ShipmentID) {
-                emailReferences.setShipmentID(brReference.getReferenceValue());
+            // find most recent booking in Request Amend state
+            BookingDetail mostRecentRequestAmendDetail = requestAmendbookingDetails.get(requestAmendbookingDetails.size() - 1);
+            BookingRequestContract bookingRequestContract = (BookingRequestContract) mostRecentRequestAmendDetail.getPayload();
+
+            // add reference data from most recent request/Amend payload
+            for (BRReference brReference : bookingRequestContract.getReferences()) {
+
+                if (brReference.getReferenceType() == BRReferenceType.FreightForwarderRefNumber) {
+                    emailReferences.setFreightForwarderRefNumber(brReference.getReferenceValue());
+                }
+                if (brReference.getReferenceType() == BRReferenceType.ShipperReferenceNumber) {
+                    emailReferences.setShipperReferenceNumber(brReference.getReferenceValue());
+                }
+                if (brReference.getReferenceType() == BRReferenceType.ShipmentID) {
+                    emailReferences.setShipmentID(brReference.getReferenceValue());
+                }
             }
         }
         try {
-            outboundService.processOutbound(contract, enrichedAttributes, mostRecentRequestAmendDetail.getChannel(), emailReferences);
+            // get Channel from current booking versions details
+            Channel channel = bookingDetails.get(bookingDetails.size() - 1 ).getChannel();
+            outboundService.processOutbound(contract, enrichedAttributes, channel, emailReferences);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             outboundService.processInternalError(contract, enrichedAttributes,

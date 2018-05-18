@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.exceptions.InternalException;
-import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.util.MetaData;
 import org.slf4j.Logger;
@@ -10,7 +9,6 @@ import org.slf4j.LoggerFactory;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 
-import java.util.List;
 import java.util.Map;
 
 /**

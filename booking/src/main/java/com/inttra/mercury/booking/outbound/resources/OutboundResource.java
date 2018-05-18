@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.outbound.resources;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
@@ -16,8 +15,6 @@ import javax.ws.rs.container.Suspended;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import org.glassfish.jersey.server.ManagedAsync;
-
-import java.util.List;
 
 @Path("/outbound")
 @Consumes(MediaType.APPLICATION_JSON)
