@@ -180,9 +180,17 @@ public class AuthResource {
     public Token validateToken(@HeaderParam("Authorization") String access_token, @HeaderParam("rootPath") String rootPath) {
         Token token = tokenService.validateToken(access_token);
         if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-            checkEntitlementAndRoles(rootPath, token, clientService.getClient(token.getClientId()));
+            Client client = clientService.getClient(token.getClientId());
+            entitlementsService.checkEntitlements(client.getNetworkParticipantId(), rootPath);
+            checkRoles(token, client);
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
-            checkEntitlementAndRoles(rootPath, token, getUserById(token.getUserId()));
+            User user = getUserById(token.getUserId());
+            if (user.isLegacyUser()) {
+                entitlementsService.checkLegacyUserEntitlements(user.getNetworkParticipantId(), rootPath);
+            } else {
+                entitlementsService.checkEntitlements(user.getNetworkParticipantId(), rootPath);
+            }
+            checkRoles(token, user);
         } else if (token.getGrantType().equals(SESSION_KEY)) {
             entitlementsService.checkEntitlementsForSessionKeyGrant(rootPath);
         } else {
@@ -220,10 +228,16 @@ public class AuthResource {
                 invalidateToken(authorization);
             }
 
-            if (token.getGrantType().equals(SESSION_KEY)) {
-                return getUserFromToken(token);
-            } else {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            switch (token.getGrantType()) {
+                case SESSION_KEY: {
+                    return getUserFromToken(token);
+                }
+                case PASSWORD: {
+                    return getUserById(token.getUserId());
+                }
+                default: {
+                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                }
             }
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -297,13 +311,8 @@ public class AuthResource {
         return userJson;
     }
 
-    private void checkEntitlementAndRoles(String rootPath, Token token, InttraPrincipal inttraPrincipal) {
-        if (inttraPrincipal == null) {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        } else {
-            entitlementsService.checkEntitlements(inttraPrincipal.getNetworkParticipantId(), rootPath);
-        }
-        if (inttraPrincipal.getRoles() != null && inttraPrincipal.getRoles().size() > 0) {
+    private void checkRoles(Token token, InttraPrincipal inttraPrincipal) {
+        if (inttraPrincipal != null && inttraPrincipal.getRoles() != null && inttraPrincipal.getRoles().size() > 0) {
             token.setScope(Joiner.on(" ").join(inttraPrincipal.getRoles()));
         } else {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
@@ -366,14 +375,17 @@ public class AuthResource {
 
     private User buildUserFromLegacyUser(PTUIUserDetails ptuiUserDetails) {
         User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
-                .userId(ptuiUserDetails.getUserId())
+                .userId(ptuiUserDetails.getUserId()).loginName(ptuiUserDetails.getLoginName())
+                .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId())).networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
+                .primaryPhone(ptuiUserDetails.getPrimaryPhone()).mobilePhone(ptuiUserDetails.getMobilePhone())
                 .emailAddress(ptuiUserDetails.getEmailAddress())
-                .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname())
-                .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId()))
-                .networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
+                .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname()).middleName(ptuiUserDetails.getMiddleName())
+                .position(ptuiUserDetails.getPosition()).department(ptuiUserDetails.getDepartment())
+                .preferredLanguage(ptuiUserDetails.getPreferredLanguage()).lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId())
                 .build();
         inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
         inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
+        inttraUser.setLegacyUser(true);
         return inttraUser;
     }
 }

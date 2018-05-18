@@ -40,6 +40,12 @@ public class EntitlementsService {
         }
     }
 
+    public void checkLegacyUserEntitlements(int networkParticipantId, String rootPath) {
+        if (!(AUTH.equals(rootPath) || NETWORK.equals(rootPath) || OCEANSCHEDULES.equals(rootPath))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
+
     //TODO: Revalidate the entitlements for network
     public void checkEntitlementsForSessionKeyGrant(String rootPath) {
         if (!(AUTH.equals(rootPath) || NETWORK.equals(rootPath) || OCEANSCHEDULES.equals(rootPath))) {
