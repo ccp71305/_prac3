@@ -89,14 +89,8 @@ public class OutBoundEmailSenderTest {
         bookingConfig.setEmailSenderConfig(emailSenderConfig);
         requestEmailVariablesConverter = spy(new RequestEmailVariablesConverter(bookingConfig));
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig));
-<<<<<<< HEAD
         outboundEmailSender = new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter,
             confirmPendingEmailVariablesConverter, subjectLineGenerator);
-        bookingDetail = new BookingDetail();
-=======
-        outboundEmailSender = new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter, confirmPendingEmailVariablesConverter);
->>>>>>> provide additional email params
-
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
         when(requestEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(confirmPendingEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
