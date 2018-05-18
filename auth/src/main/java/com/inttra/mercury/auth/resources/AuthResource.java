@@ -307,9 +307,14 @@ public class AuthResource {
     private void checkEntitlementAndRoles(String rootPath, Token token, InttraPrincipal inttraPrincipal, boolean isLegacyUser) {
         if (inttraPrincipal == null) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        } else {
-            entitlementsService.checkEntitlements(inttraPrincipal.getNetworkParticipantId(), rootPath, isLegacyUser);
         }
+
+        if (isLegacyUser) {
+            entitlementsService.checkLegacyUserEntitlements(inttraPrincipal.getNetworkParticipantId(), rootPath);
+        } else {
+            entitlementsService.checkEntitlements(inttraPrincipal.getNetworkParticipantId(), rootPath);
+        }
+
         if (inttraPrincipal.getRoles() != null && inttraPrincipal.getRoles().size() > 0) {
             token.setScope(Joiner.on(" ").join(inttraPrincipal.getRoles()));
         } else {
