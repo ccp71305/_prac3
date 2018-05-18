@@ -16,7 +16,7 @@ ERROR MESSAGES:  (LOG ID: {{ rootWorkflowId }})
 TRANSACTION SUMMARY:
 --------------------------------------------------
 {{#if Contract.bookingStateValue }}
-    Status:  {{Contract.bookingStateValue}}
+    Status:  {{Contract.bookingStateValue.displayCode}}
 {{/if ~}}
 {{#if format}}
     Format:  {{format}}

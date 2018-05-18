@@ -179,7 +179,7 @@ public enum BookingState {
         return contextCode;
     }
 
-    public String toString() {
+    public String getDisplayCode() {
         return displayCode;
     }
 
