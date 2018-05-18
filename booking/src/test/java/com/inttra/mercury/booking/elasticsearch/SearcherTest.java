@@ -819,7 +819,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		// expect 18 records for 2 states (2 * 3 carriers * 3 lastModifiedDate)
 
 		SearchFilters searchFilters0 = SearchFilters.builder()
-				.state(CollectionSupport.list(BookingState.REQUEST.getDisplayCode(), BookingState.CANCEL.getDisplayCode()).stream().map(x -> x.toString()).collect(Collectors.toList()))
+				.state(CollectionSupport.list(BookingState.REQUEST.getDisplayCode(), BookingState.CANCEL.getDisplayCode()))
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters0, new Long(18));
