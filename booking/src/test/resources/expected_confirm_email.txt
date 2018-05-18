@@ -195,7 +195,7 @@ Container Number:  HLCU1234567 (Actual)
    Size/Type Description:  SIZECODEDESCRIPTION_VzKcdy
 
    Number of Containers:  1
-   Net Weight:  256.95826518387764 Pounds
+   Net Weight:  256.958 Pounds
    Net Volume:  744.8370907279307 CubicFeet
    Equipment Supplier:  Carrier Supplied
    Empty/Full:  Full
@@ -294,7 +294,7 @@ Container Number:  HLCU1234568 (Actual)
    Size/Type Description:  SIZECODEDESCRIPTION_z99Br
 
    Number of Containers:  1
-   Net Weight:  907.462953036992 Kilograms
+   Net Weight:  907.462 Kilograms
    Net Volume:  560.4177854154548 CubicFeet
    Equipment Supplier:  Shipper Supplied
    Empty/Full:  Full
