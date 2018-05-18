@@ -1,20 +1,9 @@
 package com.inttra.mercury.booking.model;
 
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.util.List;
-import java.util.Set;
-
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
-
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
-import com.inttra.mercury.booking.inbound.confirmation.types.BCHaulageDateType;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -25,6 +14,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -40,6 +30,14 @@ import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.util.CollectionSupport;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Set;
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 public class BookingTest {
 
@@ -985,11 +983,11 @@ public class BookingTest {
     	Mockito.when(detail0.getPayload()).thenReturn(request);
 
     	TransactionParty intermediateStopoffParty = TransactionParty.builder().partyRole(String.valueOf(PartyRole.IntermediateStopOff)).partyName(TestSupport.genRandomString("LOCATION_")).build();
-    	HaulageDate intermediateStopoffDate = new HaulageDate(now.plusDays(TestSupport.genRandomInt(5, 10)), BCHaulageDateType.StopOffPositioningDate);
+    	HaulageDate intermediateStopoffDate = new HaulageDate(now.plusDays(TestSupport.genRandomInt(5, 10)), HaulageDateType.StopOffPositioningDate);
     	HaulagePoint intermediateStopoffPoint = new HaulagePoint(intermediateStopoffParty, CollectionSupport.list(intermediateStopoffDate)); 
 
     	TransactionParty fullDropoffParty = TransactionParty.builder().partyRole(String.valueOf(PartyRole.FullDropOFF)).partyName(fullContainerDropoffLocation).build();
-    	HaulageDate fullDropoffDate = new HaulageDate(now.plusDays(TestSupport.genRandomInt(20, 30)), BCHaulageDateType.ClosingDate);
+    	HaulageDate fullDropoffDate = new HaulageDate(now.plusDays(TestSupport.genRandomInt(20, 30)), HaulageDateType.ClosingDate);
     	HaulagePoint fullDropoffPoint = new HaulagePoint(fullDropoffParty, CollectionSupport.list(fullDropoffDate));
     	
     	List<HaulagePoint> points = CollectionSupport.list(intermediateStopoffPoint, fullDropoffPoint);

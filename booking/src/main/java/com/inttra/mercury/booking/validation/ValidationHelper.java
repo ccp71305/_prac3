@@ -8,11 +8,13 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
 public class ValidationHelper {
 
+    @Getter
     private DateValidations dateValidations;
 
     // Regex -> One or more digits + "." (dot) +  1-3 digits EG: XX.XXX
