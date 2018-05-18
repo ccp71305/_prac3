@@ -5,6 +5,7 @@ import com.inttra.mercury.oceanschedules.process.loader.util.ElasticSearchUtil;
 import lombok.Getter;
 import lombok.Setter;
 
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
@@ -14,6 +15,10 @@ public class ElasticSearchConfig implements ElasticSearchServiceConfig {
     @NotNull
     @Size(min = 1)
     private String endpointUrl;
+
+    @NotNull
+    @Min(1)
+    private Integer esPort = ElasticSearchUtil.DEFAULT_PORT;
 
     private String region;
 
