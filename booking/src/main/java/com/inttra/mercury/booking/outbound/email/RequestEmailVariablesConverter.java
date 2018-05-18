@@ -104,13 +104,6 @@ public class RequestEmailVariablesConverter {
         return simpleDateFormat.format(System.currentTimeMillis());
     }
 
-    private String getAliasScacOrCompanyId(TransactionParty party) {
-        String displayValue = party.getPartyResolvedAlias() != null ? party.getPartyResolvedAlias() :
-            (party.getPartyScac() != null ? party.getPartyScac() :
-                (party.getPartyINTTRACompanyId() != null ? party.getPartyINTTRACompanyId() : null));
-        return displayValue;
-    }
-
     private boolean showMultiReferencesBlock(Map<String, Object> vars) {
         return vars.get("ContractPartyReferenceNumber") != null || vars.get("BillOfLadingNumber") != null
             || vars.get("ConsigneeReferenceNumber") != null || vars.get("FreightForwarderRefNumber") != null
