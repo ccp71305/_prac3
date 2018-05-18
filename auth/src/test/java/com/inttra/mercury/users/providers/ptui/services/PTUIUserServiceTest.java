@@ -11,6 +11,7 @@ import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 
+import javax.ws.rs.WebApplicationException;
 import java.util.Arrays;
 import java.util.Collections;
 
@@ -40,8 +41,15 @@ public class PTUIUserServiceTest {
 
     @Test
     public void validateUserLogin() {
-        PTUIUserDetails ptuiUserDetails = instance.validateUserLogin("CU200000", "Password");
+        PTUIUserDetails ptuiUserDetails = instance.validateUserLogin("CU200000", "password");
         Assert.assertTrue(ptuiUserDetails != null);
         Assert.assertTrue(ptuiUserDetails.getLoginName().equals("CU200000"));
+
+        try {
+            instance.validateUserLogin("CU200000", "Password");
+            Assert.assertTrue(false);
+        } catch (WebApplicationException wae) {
+            Assert.assertTrue(true);
+        }
     }
 }
