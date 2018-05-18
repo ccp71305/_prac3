@@ -1,9 +1,11 @@
 package com.inttra.mercury.oceanschedules.process.loader.util;
 
+import com.amazonaws.services.dynamodbv2.xspec.L;
 import com.google.gson.JsonElement;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
+import io.searchbox.indices.IndicesExists;
 import io.searchbox.indices.aliases.ModifyAliases;
 import io.searchbox.indices.mapping.PutMapping;
 import mockit.Deencapsulation;
@@ -18,6 +20,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -25,25 +29,29 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 
 @RunWith(JMockit.class)
 public class ElasticSearchUtilTest {
+    private final String INDEX_DATE_FORMAT = "yyyyMMddHHmmss";
+    private final DateTimeFormatter INDEX_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(INDEX_DATE_FORMAT);
+
     private final String separator = ElasticSearchUtil.INDEX_SEPARATOR;
     private final String scac = "scac";
     private final String indexPrefix = "os_data";
+    private final LocalDateTime processDatetime = LocalDateTime.now();
+    private final String currentIndexName = indexPrefix + separator + scac + separator + INDEX_DATE_TIME_FORMATTER.format(processDatetime);
 
-    private final String key1 = indexPrefix + separator + scac + separator + "20180201" + separator + "1";
-    private final String key2 = indexPrefix + separator + scac + separator + "20180102" + separator + "1";
-    private final String key3 = indexPrefix + separator + scac + separator + "20180202" + separator + "1";
-    private final String key4 = indexPrefix + separator + scac + separator + "20180401" + separator + "2";
-    private final String key5 = indexPrefix + separator + scac + separator + "20180401" + separator + "1";
-    private final String key6 = indexPrefix + separator + scac + separator + "20180451" + separator + "1";
+    private final String key1 = indexPrefix + separator + scac + separator + "20180201123456";
+    private final String key2 = indexPrefix + separator + scac + separator + "20180102235959";
+    private final String key3 = indexPrefix + separator + scac + separator + "20180202101010";
+    private final String key4 = indexPrefix + separator + scac + separator + "20180401111010";
+    private final String key5 = indexPrefix + separator + scac + separator + "20180401000000";
+    private final String key6 = indexPrefix + separator + scac + separator + "20180451121212";
     private final List<String> keys = new ArrayList<>();
 
-
     private final HashSet<Map.Entry<String,JsonElement>> emptyHashSetValues = new HashSet<>();
-
 
     @Mocked
     private JestClient jestClient;
@@ -92,7 +100,7 @@ public class ElasticSearchUtilTest {
      * test getAllAliases - Unsuccessful execution
      */
     @Test(expected = IOException.class)
-    public void getNextCarrierDateIndexIOError() {
+    public void getAllAliasesFail() {
         new Expectations() {{
             jestResult.isSucceeded();
             result = false;
@@ -104,7 +112,7 @@ public class ElasticSearchUtilTest {
      * test getAllAliases - Null Response execution
      */
     @Test
-    public void getNextCarrierDateIndexNullResponse() {
+    public void getAllAliasesNullResponse() {
         new Expectations() {{
             jestResult.isSucceeded();
             result = true;
@@ -119,7 +127,7 @@ public class ElasticSearchUtilTest {
      * test getAllAliases - No aliases found
      */
     @Test
-    public void getNextCarrierDateIndexNoAliases() {
+    public void getAllAliasesNoAliases() {
         new Expectations() {{
             jestResult.isSucceeded();
             result = true;
@@ -127,7 +135,7 @@ public class ElasticSearchUtilTest {
             result = emptyHashSetValues;
         }};
         HashSet set = Deencapsulation.invoke(elasticSearchUtil, "getAllAliases");
-        assertEquals(0,set.size());
+        assertEquals(emptyHashSetValues, set);
     }
 
     /**
@@ -135,7 +143,7 @@ public class ElasticSearchUtilTest {
      */
     @Test
     public void getMatchingIndicesFound() {
-        int expectedResult = 1;
+       int expectedResult = 1;
        new MockUp<ElasticSearchUtil>() {
             @Mock
             Set<Map.Entry<String,JsonElement>> getAllAliases() throws IOException {
@@ -150,30 +158,6 @@ public class ElasticSearchUtilTest {
     }
 
     /**
-     * test getLastCounterFromCarrierIndices - no aliases found
-     */
-    @Test
-    public void getLastCounterFromCarrierIndicesNoAliases() {
-        int expectedResult = 0;
-        int actualResult = Deencapsulation.invoke(elasticSearchUtil
-                ,"getLastCounterFromCarrierIndices"
-                , new ArrayList<String>());
-        assertEquals(expectedResult, actualResult);
-    }
-
-    /**
-     * test getLastCounterFromCarrierIndices - latest entry found
-     */
-    @Test
-    public void getLastCounterFromCarrierIndicesAllScacAliases() {
-        int expectedResult = 2;
-        int actualResult = Deencapsulation.invoke(elasticSearchUtil
-                ,"getLastCounterFromCarrierIndices"
-                , keys);
-        assertEquals(expectedResult, actualResult);
-    }
-
-    /**
      * test sortByAscendingOrder - Sorts as expected
      */
     @Test
@@ -182,51 +166,6 @@ public class ElasticSearchUtilTest {
                 ,"sortByAscendingOrder"
                 , keys);
         assertEquals(key2, keys.get(0));
-    }
-
-    /**
-     * test getNextCarrierDateIndex - counter is 3
-     */
-    @Test
-    public void getNextCarrierDateIndexThirdCount() {
-        String processDate = "20180401";
-        String expectedResult = indexPrefix + separator + scac + separator + processDate + separator + "3";
-        new MockUp<ElasticSearchUtil>() {
-
-            @Mock
-            Set<Map.Entry<String,JsonElement>> getAllAliases() throws IOException {
-                return hasSetValues;
-            }
-        };
-
-        String actualResult = Deencapsulation.invoke(elasticSearchUtil
-                ,"getNextCarrierDateIndex"
-                , scac
-                , processDate);
-
-        assertEquals(expectedResult, actualResult);
-    }
-
-    /**
-     * test getNextCarrierDateIndex - new count (1)
-     */
-    @Test
-    public void getNextCarrierDateIndexFirstCount() {
-        String processDate = "20180501";
-        String expectedResult = indexPrefix + separator + scac + separator + processDate + separator + "1";
-        new MockUp<ElasticSearchUtil>() {
-            @Mock
-            Set<Map.Entry<String,JsonElement>> getAllAliases() throws IOException {
-                return hasSetValues;
-            }
-        };
-
-        String actualResult = Deencapsulation.invoke(elasticSearchUtil
-                ,"getNextCarrierDateIndex"
-                , scac
-                , processDate);
-
-        assertEquals(expectedResult, actualResult);
     }
 
     /**
@@ -257,6 +196,21 @@ public class ElasticSearchUtilTest {
                 ,"createIndex"
                 , scac);
 
+    }
+
+    /**
+     * test indexExists - True
+     */
+    @Test
+    public void indexExistsTrue() {
+        new Expectations() {{
+            jestResult.isSucceeded();
+            result = true;
+        }};
+        boolean expectedValue = Deencapsulation.invoke(elasticSearchUtil
+                ,"indexExists"
+                , "indexName");
+        assertTrue(expectedValue);
     }
 
     /**
@@ -318,75 +272,60 @@ public class ElasticSearchUtilTest {
     }
 
     /**
-     * test createNextCarrierDateIndex - passed
+     * test createCarrierDatetimeIndex - index already exists
      */
-    @Test
-    public void createNextCarrierDateIndexPassed(@Mocked PutMapping putMapping) {
-        String scac = "scac";
-        String processDate = "20180451";
-        String expectedIndexName = indexPrefix + separator + scac + separator + processDate + separator + "1";
+    @Test(expected = IOException.class)
+    public void createCarrierDatetimeIndexIndexExists(@Mocked PutMapping putMapping) {
         new MockUp<ElasticSearchUtil>() {
             @Mock
-            String getNextCarrierDateIndex(String scac, String processDate) throws IOException {
-                return key6;
-            }
-            @Mock
             void setOSMappingToIndex(String indexName) throws IOException {}
+
+            @Mock
+            boolean indexExists(String indexName) throws IOException {
+                return true;
+            }
 
             @Mock
             void createIndex(String indexName) throws IOException {}
 
             @Mock
-            void waitUntilActive(String indexName) throws IOException, InterruptedException {}
+            void waitUntilActive(String indexName, int sleepTimeout) throws IOException, InterruptedException {}
 
         };
 
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = true;
-        }};
        String actualIndexName =  Deencapsulation.invoke(elasticSearchUtil
-                                    ,"createNextCarrierDateIndex"
+                                    ,"createCarrierDatetimeIndex"
                                     , scac
-                                    , processDate);
-        assertEquals(expectedIndexName, actualIndexName);
+                                    , processDatetime);
+        assertEquals(currentIndexName, actualIndexName);
     }
 
     /**
-     * test createNextCarrierDateIndex - create passed
+     * test createCarrierDatetimeIndex - create passed
      */
     @Test
-    public void createNextCarrierDateIndexCreatePassed(@Mocked PutMapping putMapping) {
-        String scac = "scac";
-        String processDate = "20180451";
-        String expectedIndexName = indexPrefix + separator +  scac + separator + processDate + separator + "1";
+    public void createCarrierDatetimeIndexPassed(@Mocked PutMapping putMapping) {
         new MockUp<ElasticSearchUtil>() {
             @Mock
-            String getNextCarrierDateIndex(String scac, String processDate) throws IOException {
-                return key6;
-            }
+            void setOSMappingToIndex(String indexName) throws IOException {}
 
             @Mock
-            void setOSMappingToIndex(String indexName) throws IOException {}
+            boolean indexExists(String indexName) throws IOException {
+                return false;
+            }
 
             @Mock
             void createIndex(String indexName) throws IOException {}
 
             @Mock
-            void waitUntilActive(String indexName) throws IOException, InterruptedException {}
+            void waitUntilActive(String indexName, int sleepTimeout) throws IOException, InterruptedException {}
 
         };
-
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = false;
-            result = true;
-        }};
         String actualIndexName =  Deencapsulation.invoke(elasticSearchUtil
-                ,"createNextCarrierDateIndex"
+                ,"createCarrierDatetimeIndex"
                 , scac
-                , processDate);
-        assertEquals(expectedIndexName, actualIndexName);
+                , processDatetime);
+        assertEquals(currentIndexName, actualIndexName);
     }
 
     /**
@@ -394,18 +333,19 @@ public class ElasticSearchUtilTest {
      */
     @Test
     public void getExpiredIndicesPassed() {
-        String filter = "20180401";
         new MockUp<ElasticSearchUtil>() {
             @Mock
             List<String> getMatchingIndices(String filter) throws IOException {
                 return keys;
             }
         };
+        int indexCount = Deencapsulation.getField(ElasticSearchUtil.class, "VALID_INDEX_COUNT");
+        int expectedSize = keys.size() - indexCount;
 
         List<String> expired = Deencapsulation.invoke(elasticSearchUtil
                 ,"getExpiredIndices"
-                , filter);
-        assertEquals(2, expired.size());
+                , scac);
+        assertEquals(expectedSize, expired.size());
     }
 
     /**
@@ -463,11 +403,11 @@ public class ElasticSearchUtilTest {
     }
 
     /**
-     * test removeAlias - Passed
+     * test removeAliasFromIndices - Passed
      */
     @Test
-    public void removeAliasPassed(@Mocked ModifyAliases modifyAliases) {
-        int size = keys.size() - 1;
+    public void removeAliasFromIndices(@Mocked ModifyAliases modifyAliases) {
+        int size = keys.size();
         String alias = "alias";
         new Expectations() {{
             jestResult.isSucceeded();
@@ -475,10 +415,9 @@ public class ElasticSearchUtilTest {
         }};
 
         Deencapsulation.invoke(elasticSearchUtil
-                ,"removeAlias"
+                ,"removeAliasFromIndices"
                 , alias
-                , keys
-                , size);
+                , keys);
 
         new Verifications() {{
             jestResult.isSucceeded(); times = size;
@@ -487,12 +426,12 @@ public class ElasticSearchUtilTest {
 
     /**
      *
-     * test removeAlias - Failed
+     * test removeAliasFromIndices - Failed
      */
     @Test(expected = IOException.class)
-    public void removeAliasFailed(@Mocked ModifyAliases modifyAliases) {
+    public void removeAliasFromIndicesFailed(@Mocked ModifyAliases modifyAliases) {
         String alias = "alias";
-        int size = keys.size() - 1;
+        int size = keys.size();
         new Expectations() {{
             jestResult.isSucceeded();
             result = true;
@@ -500,10 +439,9 @@ public class ElasticSearchUtilTest {
         }};
 
         Deencapsulation.invoke(elasticSearchUtil
-                ,"removeAlias"
+                ,"removeAliasFromIndices"
                 , alias
-                , keys
-                , size);
+                , keys);
 
         new Verifications() {{
             jestResult.isSucceeded(); times = 2;
@@ -561,7 +499,7 @@ public class ElasticSearchUtilTest {
             }
 
             @Mock
-            void removeAlias(String alias, List<String> indices, int limit) throws IOException {}
+            void removeAliasFromIndices(String alias, List<String> indices) throws IOException {}
 
             @Mock
             void assignAlias(String alias, String indexName) throws IOException {}
