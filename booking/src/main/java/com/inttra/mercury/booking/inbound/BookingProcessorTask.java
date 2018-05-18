@@ -178,7 +178,7 @@ public class BookingProcessorTask {
 
     private Map<String, String> validationErrorsToResponse(List<ValidationError> validationErrors) {
         return validationErrors.stream()
-                .collect(Collectors.toMap(x -> x.getCode(), y -> y.getCode()));
+                .collect(Collectors.toMap(x -> x.getCode(), y -> y.getMessage()));
     }
 
 }
