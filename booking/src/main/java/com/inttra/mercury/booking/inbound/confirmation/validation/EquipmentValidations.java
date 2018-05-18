@@ -4,6 +4,9 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -11,19 +14,31 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
 
 public class EquipmentValidations {
 
     private static final MessageSupport messages = new MessageSupport("EquipmentValidations");
-    private ReferenceDataService referenceDataService;
-    private ValidationHelper validationHelper;
+    private static final MessageSupport haulageLocationTypes = new MessageSupport("HaulageLocationType");
+
+    private final List<HaulageDateType> dateTypeListForValidation = Arrays.asList(HaulageDateType.EstimatedDoorDeliveryDate,
+        HaulageDateType.EarliestDropOffDate, HaulageDateType.ClosingDate, HaulageDateType.EmptyPositioningDate,
+        HaulageDateType.FullPickUpDateTime, HaulageDateType.EmptyPickupDate, HaulageDateType.StopOffPositioningDate);
+
     static final String ERROR_215170 = "215170";
     static final String ERROR_215171 = "215171";
     static final String ERROR_215180 = "215180";
+    static final String ERROR_215294 = "215294";
+    static final String ERROR_215295 = "215295";
+
+    private ReferenceDataService referenceDataService;
+    private ValidationHelper validationHelper;
 
     @Inject
     public EquipmentValidations(ReferenceDataService referenceDataService, ValidationHelper validationHelper) {
@@ -87,5 +102,49 @@ public class EquipmentValidations {
             }
         }
         return  validationErrorList;
+    }
+
+    public List<ValidationError> checkForHaulageDate(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
+        List<ValidationError> validationErrorList = new ArrayList<>();
+        for (int index = 0; index < confirmPendingMessage.calcEquipment().size(); index++) {
+            Equipment equipment = confirmPendingMessage.calcEquipment().get(0);
+            int equipmentNumber = index + 1;
+            if(equipment != null && equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
+                equipment.getHaulage().getPoints().stream().filter(Objects::nonNull).forEach(haulagePoint -> {
+                    TransactionParty haulageParty = haulagePoint.getHaulageParty();
+                    if(haulageParty != null && haulageParty.getPartyRole() != null && haulagePoint.getDates() != null) {
+                     haulagePoint.getDates().stream().filter(Objects::nonNull).forEach(haulageDate -> {
+                         if(dateTypeListForValidation.contains(haulageDate.getDateType()) &&
+                             haulageDate.getDateFormat() != null && !Strings.isNullOrEmpty(haulageDate.getDateValue())) {
+                             if(DateFormat.CCYYMMDD.equals(haulageDate.getDateFormat()) && !validationHelper.getDateValidations().isValidDateValue(haulageDate)) {
+                                 validationErrorList.add(ValidationError.builder(messages, ERROR_215294)
+                                     .locationDateType(haulageDate.getDateType().getDescription())
+                                     .datevalue(haulageDate.getDateValue())
+                                     .locationType(getHaulageLocationTypeDescription(haulageParty.calcPartyRole().toString()))
+                                     .actualLength(equipmentNumber)
+                                     .equipmentSizeCodeType(Optional.ofNullable(equipment).map(Equipment::getEquipmentSizeCode).map(EquipmentSizeCode::getSizeCodeValue).orElse(""))
+                                     .build());
+                             }
+                             else if(DateFormat.CCYYMMDDHHMM.equals(haulageDate.getDateFormat()) && !validationHelper.getDateValidations().isValidDateValue(haulageDate)) {
+                                 validationErrorList.add(ValidationError.builder(messages, ERROR_215295)
+                                     .locationDateType(haulageDate.getDateType().getDescription())
+                                     .datevalue(haulageDate.getDateValue())
+                                     .locationType(getHaulageLocationTypeDescription(haulageParty.calcPartyRole().toString()))
+                                     .actualLength(equipmentNumber)
+                                     .equipmentSizeCodeType(Optional.ofNullable(equipment).map(Equipment::getEquipmentSizeCode).map(EquipmentSizeCode::getSizeCodeValue).orElse(""))
+                                     .build());
+                             }
+                         }
+                     });
+                    }
+                });
+            }
+        }
+        return  validationErrorList;
+    }
+
+
+    private String getHaulageLocationTypeDescription(String locationType) {
+        return haulageLocationTypes.getString(locationType, Locale.getDefault(), "");
     }
 }
