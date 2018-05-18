@@ -12,7 +12,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import io.netty.util.internal.StringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -29,15 +28,18 @@ public class OutboundEmailSender {
     private TemplateEmailSender templateEmailSender;
     private RequestEmailVariablesConverter requestEmailVariablesConverter;
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
+    private SubjectLineGenerator subjectLineGenerator;
 
 
     @Inject
     public OutboundEmailSender(TemplateEmailSender templateEmailSender,
                                RequestEmailVariablesConverter requestEmailVariablesConverter,
-                               ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter) {
+                               ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter,
+                               SubjectLineGenerator subjectLineGenerator) {
         this.templateEmailSender = templateEmailSender;
         this.requestEmailVariablesConverter = requestEmailVariablesConverter;
         this.confirmPendingEmailVariablesConverter = confirmPendingEmailVariablesConverter;
+        this.subjectLineGenerator = subjectLineGenerator;
     }
 
     public void sendSuccessEmail(Contract contract, List<String> recipients) {
@@ -50,6 +52,7 @@ public class OutboundEmailSender {
             case REQUEST:
                 BookingRequestContract request = (BookingRequestContract) contract;
                 vars = requestEmailVariablesConverter.convert(request);
+                subjectLineGenerator.populateSubject(vars);
                 templateEmailSender.sendTemplateEmail("RequestTemplate", recipients, vars);
                 break;
 
@@ -59,6 +62,7 @@ public class OutboundEmailSender {
             case CONFIRM:
                 ConfirmPendingMessage confirm = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(confirm);
+                subjectLineGenerator.populateSubject(vars);
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
 

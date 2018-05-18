@@ -67,6 +67,8 @@ public class OutBoundEmailSenderTest {
 
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
 
+    private SubjectLineGenerator subjectLineGenerator;
+
     private OutboundEmailSender outboundEmailSender;
 
     @Before
@@ -77,10 +79,12 @@ public class OutBoundEmailSenderTest {
         emailTemplatesLoader = new EmailTemplatesLoader();
         templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader);
         bookingConfig = new BookingConfig();
+        subjectLineGenerator = new SubjectLineGenerator();
         bookingConfig.setEmailSenderConfig(emailSenderConfig);
         requestEmailVariablesConverter = spy(new RequestEmailVariablesConverter(bookingConfig));
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig));
-        outboundEmailSender = new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter, confirmPendingEmailVariablesConverter);
+        outboundEmailSender = new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter,
+            confirmPendingEmailVariablesConverter, subjectLineGenerator);
 
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
         when(requestEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
@@ -97,8 +101,9 @@ public class OutBoundEmailSenderTest {
             .withDestination(new Destination()
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
-                .withSubject(new Content().withData("Booking Request, IR=null, REV=1, CARR=888999, BM=BillOfLadingNumber_12345_req, " +
-                    "BPC=999999, PLR=ADSCO, PLD=ADSJL, MT=DP, SN=ShipperReferenceNumber_12345_req, FN=Number_12345_req, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
+                .withSubject(new Content().withData("Booking Request, IR=null, REV=1, CARR=888999, " +
+                    "BPC=999999, PLR=ADSCO, PLD=ADSJL, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU, MT=DP, " +
+                    "BM=BillOfLadingNumber_12345_req, SN=ShipperReferenceNumber_12345_req, FN=Number_12345_req"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
