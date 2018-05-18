@@ -13,7 +13,7 @@ public class PasswordValidationService {
     private static final String VALIDATION_TYPE_LENGTH="PasswordLength";
     private static final String VALIDATION_MESSAGE_LENGTH="Must be 8 - 25 characters in length.";
 
-    private static final String VALIDATION_CHARSET_REGEX="^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{8,25}$";
+    private static final String VALIDATION_CHARSET_REGEX="^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{1,25}$";
     private static final String VALIDATION_TYPE_CHARSET="CharsetRequirement";
     private static final String VALIDATION_MESSAGE_CHARSET="Must include at least 1 number, 1 upper case letter, and 1 lower case letter.";
 
