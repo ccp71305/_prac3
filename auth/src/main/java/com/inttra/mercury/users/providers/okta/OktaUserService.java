@@ -24,10 +24,12 @@ public class OktaUserService {
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String MISSING_USER_ERROR_MESSAGE = "Invalid User Login Name";
     public static final String INTTRA_COMPANY_ID = "inttraCompanyId";
-    private static final String API_USERS_RESETPWD_URL = "/api/v1/users/loginName/lifecycle/reset_password?sendEmail=true";
-    private static final String API_USERS_UNLOCK_URL = "/api/v1/authn/recovery/unlock";
-    private static final String API_USERS_CHNGPWD_URL = "/api/v1/users/loginName/credentials/change_password";
-    private static final String API_USERS_SETPWD_URL = "/api/v1/users/loginName";
+    private final String API_USERS_RESETPWD_URL;
+    private final String API_USERS_UNLOCK_URL;
+    private final String API_USERS_CHNGPWD_URL;
+    private final String API_USERS_SETPWD_URL;
+    private final String API_USERS_SUSPEND_URL;
+    private final String API_USERS_UNSUSPEND_URL;
 
     private javax.ws.rs.client.Client jerseyClient;
     private String octaUrl;
@@ -38,6 +40,12 @@ public class OktaUserService {
         this.jerseyClient = jerseyClient;
         this.octaUrl = applicationConfiguration.getOktaConfig().getOktaUrl();
         this.octaAccessToken = applicationConfiguration.getOktaConfig().getOktaAccessToken();
+        this.API_USERS_RESETPWD_URL = applicationConfiguration.getOktaConfig().getOktaResetPwdURL();
+        this.API_USERS_UNLOCK_URL = applicationConfiguration.getOktaConfig().getOktaUnlockUserURL();
+        this.API_USERS_CHNGPWD_URL = applicationConfiguration.getOktaConfig().getOktaChangePwdURL();
+        this.API_USERS_SETPWD_URL = applicationConfiguration.getOktaConfig().getOktaSetPwdURL();
+        this.API_USERS_SUSPEND_URL = applicationConfiguration.getOktaConfig().getOktaSuspendUserURL();
+        this.API_USERS_UNSUSPEND_URL = applicationConfiguration.getOktaConfig().getOktaUnsuspendUserURL();
     }
 
     public User getUser(String loginName){
@@ -87,6 +95,16 @@ public class OktaUserService {
 
     public void resetPassword(String loginName) {
         String url = octaUrl + API_USERS_RESETPWD_URL.replace("loginName", loginName);
+        executeRequest(url, null, true);
+    }
+
+    public void suspendUser(String loginName) {
+        String url = octaUrl + API_USERS_SUSPEND_URL.replace("loginName", loginName);
+        executeRequest(url, null, true);
+    }
+
+    public void unsuspendUser(String loginName) {
+        String url = octaUrl + API_USERS_UNSUSPEND_URL.replace("loginName", loginName);
         executeRequest(url, null, true);
     }
 

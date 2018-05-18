@@ -11,4 +11,10 @@ import lombok.extern.slf4j.Slf4j;
 public class OktaConfig {
     private String oktaUrl;
     private String oktaAccessToken;
+    private String oktaResetPwdURL;
+    private String oktaUnlockUserURL;
+    private String oktaChangePwdURL;
+    private String oktaSetPwdURL;
+    private String oktaSuspendUserURL;
+    private String oktaUnsuspendUserURL;
 }

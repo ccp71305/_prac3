@@ -258,6 +258,26 @@ public class UserResource {
 
     @POST
     @Timed
+    @Path("/suspend")
+    public void suspendUser(User user){
+        if (Strings.isNullOrEmpty(user.getLoginName()) || (!(emailValidator.validate(user.getLoginName())))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+        oktaUserService.suspendUser(user.getLoginName());
+    }
+
+    @POST
+    @Timed
+    @Path("/unsuspend")
+    public void unsuspendUser(User user){
+        if (Strings.isNullOrEmpty(user.getLoginName()) || (!(emailValidator.validate(user.getLoginName())))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+        oktaUserService.unsuspendUser(user.getLoginName());
+    }
+
+    @POST
+    @Timed
     @Path("/password/change")
     public void changePassword(ChangePasswordRequest changePasswordRequest){
         User user = null;
