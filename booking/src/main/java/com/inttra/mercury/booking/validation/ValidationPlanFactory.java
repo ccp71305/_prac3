@@ -55,7 +55,9 @@ public class ValidationPlanFactory {
 
 	private RequestLegValidations requestLegValidations;
 
-	private ReferenceValidations confirmPendingReferenceValidations;
+	private com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations confirmPendingReferenceValidations;
+
+	private com.inttra.mercury.booking.validation.ReferenceValidations requestAmendReferenceValidations;
 
 	private LegValidations confirmPendingLegValidations;
 
@@ -81,7 +83,8 @@ public class ValidationPlanFactory {
 			OptionalValidations optionalValidations,
 			CarrierRuleDao carrierRuleDao,
 			RequestLegValidations requestLegValidations,
-            ReferenceValidations confirmPendingReferenceValidations,
+			com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations confirmPendingReferenceValidations,
+			com.inttra.mercury.booking.validation.ReferenceValidations requestAmendReferenceValidations,
             LegValidations confirmPendingLegValidations,
             CommentValidations declineCommentValidations,
 			EquipmentValidations confirmPendingEquipmentValidations,
@@ -99,6 +102,7 @@ public class ValidationPlanFactory {
 		this.carrierRuleDao = carrierRuleDao;
 		this.requestLegValidations = requestLegValidations;
 		this.confirmPendingReferenceValidations = confirmPendingReferenceValidations;
+		this.requestAmendReferenceValidations = requestAmendReferenceValidations;
 		this.confirmPendingLegValidations = confirmPendingLegValidations;
 		this.declineCommentValidations = declineCommentValidations;
 		this.confirmPendingEquipmentValidations = confirmPendingEquipmentValidations;
@@ -138,6 +142,7 @@ public class ValidationPlanFactory {
         rules.add(partyValidations::checkShipperFreightForwarderPartyId);
         rules.add(partyValidations::checkParties);
         rules.add(requestLegValidations::executeRequestLegRules);
+        rules.add(requestAmendReferenceValidations::checkNotBothExistContractNumberTarrifNumber);
 
 
         if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {

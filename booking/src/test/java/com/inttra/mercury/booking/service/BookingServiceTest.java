@@ -118,7 +118,10 @@ public class BookingServiceTest {
     private RequestLegValidations requestLegValidations;
 
     @Mock
-    private ReferenceValidations confirmPendingReferenceValidations;
+    private com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations confirmPendingReferenceValidations;
+
+    @Mock
+    private com.inttra.mercury.booking.validation.ReferenceValidations requestAmendReferenceValidations;
 
     @Mock
     private LegValidations confirmPendingLegValidations;
@@ -156,7 +159,7 @@ public class BookingServiceTest {
         validationPlanFactory = new ValidationPlanFactory(carrierValidations, bookerValidations,
                 partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
                 confirmPendingPartyValidations, optionalValidations, carrierRuleDao, requestLegValidations,
-                confirmPendingReferenceValidations, confirmPendingLegValidations, declineCommentValidations,
+                confirmPendingReferenceValidations, requestAmendReferenceValidations, confirmPendingLegValidations, declineCommentValidations,
                 equipmentValidations, cargoValidations,confirmPendingHeaderValidations,declineHeaderValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));

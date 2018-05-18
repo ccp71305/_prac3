@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
