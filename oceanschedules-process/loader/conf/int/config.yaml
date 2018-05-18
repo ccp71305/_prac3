@@ -4,12 +4,13 @@ awsConfig:
   maxNumberOfMessages: 1
 
 esConfig:
-  esNode: search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
-  esPort: 80
-  esResource: oceanschedules
-  esIndexAlias: oceanschedulesdata
-  esIndexBaseName: oceanschedulesdata
-  esRequiresAuthorization: true
+  endpointUrl: https://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
+  region: us-east-1
+  #numberOfShards: 3
+  #numberOfReplicas: 1
+  #esAliasName: oceanschedulesdata
+  #esIndexPrefix: oceanschedulesdata
+  #esResourceForSpark: oceanschedules
 
 s3Config:
   s3WorkspaceBucket: inttra-int-workspace

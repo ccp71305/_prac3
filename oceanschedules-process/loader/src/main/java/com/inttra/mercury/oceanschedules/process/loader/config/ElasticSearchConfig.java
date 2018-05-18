@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.loader.config;
 
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
-import com.inttra.mercury.oceanschedules.process.loader.util.ElasticsearchUtil;
+import com.inttra.mercury.oceanschedules.process.loader.util.ElasticSearchUtil;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,18 +17,29 @@ public class ElasticSearchConfig implements ElasticSearchServiceConfig {
 
     private String region;
 
-    private String service = ElasticsearchUtil.AWS_SERVICE_NAME;
+    @NotNull
+    @Size(min = 1)
+    private String service = ElasticSearchUtil.AWS_SERVICE_NAME;
 
     private String username;
 
     private String password;
 
-    private Integer numberOfShards = 3;
+    @NotNull
+    private Integer numberOfShards = ElasticSearchUtil.DEFAULT_NUMBER_OF_SHARDS;
 
-    private Integer numberOfReplicas = 1;
+    @NotNull
+    private Integer numberOfReplicas = ElasticSearchUtil.DEFAULT_NUMBER_OF_REPLICAS;
 
     @NotNull
     @Size(min = 1)
-    private String esIndexBaseName;
+    private String esAliasName = ElasticSearchUtil.OCEANSCHEDULES_ALIAS_NAME;
 
+    @NotNull
+    @Size(min = 1)
+    private String esIndexPrefix = ElasticSearchUtil.OCEANSCHEDULES_INDEX_PREFIX;
+
+    @NotNull
+    @Size(min = 1)
+    private String esResourceForSpark = ElasticSearchUtil.OCEANSCHEDULES_RESOURCE_FOR_SPARK;
 }
