@@ -31,10 +31,7 @@ import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -365,6 +362,26 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
         return passwordValidator.validatePassword(authRequest.getPassword());
+    }
+
+    @GET
+    @Timed
+    @Path("/list")
+    public List<User> listUsers(@QueryParam("inttraCompanyId") String inttraCompanyId) {
+        if (Strings.isNullOrEmpty(inttraCompanyId)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        //TODO: Need to get requirements for Legacy Users & Mashup of User profile from IAM
+
+        List<Integer> users = persistenceLayer.getUsersOfCompany(inttraCompanyId);
+
+        if (users == null || users.size() == 0) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+
+        List<User> userList = users.stream().map(persistenceLayer::getUserById).collect(Collectors.toList());
+        return userList;
     }
 
     private void validateUserBeforeAdd(User user) {

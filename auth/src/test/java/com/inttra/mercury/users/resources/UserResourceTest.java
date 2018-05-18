@@ -264,4 +264,8 @@ public class UserResourceTest {
     }
 
 
+    @Test
+    public void listUsers() {
+        Assert.assertTrue(instance.listUsers("1000").size() > 0);
+    }
 }
