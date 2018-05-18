@@ -3,10 +3,17 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.validation.DateValidations;
@@ -15,7 +22,9 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationRule;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -37,7 +46,7 @@ public class EquipmentValidationsTest {
     public void setUp() throws Exception {
         confirmPendingMessage = new ConfirmPendingMessage();
         referenceDataService = Mockito.mock(ReferenceDataService.class);
-        DateValidations dateValidations = Mockito.mock(DateValidations.class);
+        DateValidations dateValidations = new DateValidations();
         validationHelper = new ValidationHelper(dateValidations);
         equipmentValidations = new EquipmentValidations(referenceDataService, validationHelper);
         validationContext = new ValidationContext();
@@ -239,5 +248,97 @@ public class EquipmentValidationsTest {
 
         Assert.assertEquals("215180",validationContext.getValidationErrors().stream()
             .map(validationError -> validationError.getKey()).distinct().findFirst().orElse(""));
+    }
+
+    @Test
+    public void testCheckForContainerHaulageDates_Valid(){
+        TransactionParty party;
+        HaulageDate haulageDate;
+        HaulagePoint haulagePoint;
+        Equipment equipment;
+        EquipmentSizeCode equipmentSizeCode;
+
+        equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
+            .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
+        haulageDate = new HaulageDate("20180518", DateFormat.CCYYMMDD, HaulageDateType.EmptyPickupDate);
+        party = TestSupport.getTestTransactionParty();
+        party.setRole(PartyRole.ShipFromDoor);
+        haulagePoint = HaulagePoint.builder().haulageParty(party).dates(Arrays.asList(haulageDate)).build();
+        equipment = Equipment.builder()
+            .equipmentSizeCode(equipmentSizeCode)
+            .haulage(EquipmentHaulage.builder().points(Arrays.asList(haulagePoint)).build())
+            .build();
+
+        confirmPendingMessage.setEquipments(Arrays.asList(equipment));
+        rules.add(equipmentValidations::checkForHaulageDate);
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertFalse(validationContext.hasValidationError());
+    }
+
+    @Test
+    public void testCheckForContainerHaulageDates_SubContractorWithDates(){
+        TransactionParty party;
+        HaulageDate haulageDate;
+        HaulagePoint haulagePoint;
+        Equipment equipment;
+        EquipmentSizeCode equipmentSizeCode;
+
+        equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
+            .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
+        haulageDate = new HaulageDate("20180518", DateFormat.CCYYMMDD, HaulageDateType.EmptyPickupDate);
+        party = TestSupport.getTestTransactionParty();
+        party.setRole(PartyRole.ReeferSubcontractor);
+        haulagePoint = HaulagePoint.builder().haulageParty(party).dates(Arrays.asList(haulageDate)).build();
+        equipment = Equipment.builder()
+            .equipmentSizeCode(equipmentSizeCode)
+            .haulage(EquipmentHaulage.builder().points(Arrays.asList(haulagePoint)).build())
+            .build();
+
+        confirmPendingMessage.setEquipments(Arrays.asList(equipment));
+        rules.add(equipmentValidations::checkForHaulageDate);
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+
+        String errorText = "A Date may not be provided for Subcontractor Party Type. Equipment Loop: 1; Equipment Size/Type: 220BA";
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertTrue(validationContext.hasValidationError());
+        Assert.assertEquals(1, validationContext.getValidationErrors().size());
+        Assert.assertEquals("215343", validationContext.getValidationErrors().get(0).getKey());
+        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
+    }
+
+    @Test
+    public void testCheckForContainerHaulageDates_InvalidDates(){
+        TransactionParty party;
+        HaulagePoint haulagePoint;
+        Equipment equipment;
+        EquipmentSizeCode equipmentSizeCode;
+
+        equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
+            .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
+        party = TestSupport.getTestTransactionParty();
+        party.setRole(PartyRole.ShipFromDoor);
+        haulagePoint = HaulagePoint.builder().haulageParty(party)
+            .dates(Arrays.asList(new HaulageDate("20180518", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate),
+                new HaulageDate("201805181215", DateFormat.CCYYMMDD, HaulageDateType.EarliestDropOffDate))).build();
+        equipment = Equipment.builder()
+            .equipmentSizeCode(equipmentSizeCode)
+            .haulage(EquipmentHaulage.builder().points(Arrays.asList(haulagePoint)).build())
+            .build();
+
+        confirmPendingMessage.setEquipments(Arrays.asList(equipment));
+        rules.add(equipmentValidations::checkForHaulageDate);
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+
+        String errorText = "StopOff Positioning Date '20180518' for Ship From is invalid. When format is 'CCYYMMDDHH24MI' the date must include time component between 0000 and 2359. Equipment Loop: 1; Equipment Size/Type: 220BA";
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertTrue(validationContext.hasValidationError());
+        Assert.assertEquals(2, validationContext.getValidationErrors().size());
+        Assert.assertEquals("215295", validationContext.getValidationErrors().get(0).getKey());
+        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
+
+        errorText = "Earliest DropOff Date '201805181215' for Ship From is invalid. When format is 'CCYYMMDD' the date must not include time. Equipment Loop: 1; Equipment Size/Type: 220BA";
+        Assert.assertEquals("215294", validationContext.getValidationErrors().get(1).getKey());
+        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(1).getMessage());
     }
 }

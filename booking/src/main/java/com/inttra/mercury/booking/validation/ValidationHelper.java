@@ -46,6 +46,4 @@ public class ValidationHelper {
         return numberValue.matches(REGEX_3_DEC_POINT);
     }
 
-
-
 }

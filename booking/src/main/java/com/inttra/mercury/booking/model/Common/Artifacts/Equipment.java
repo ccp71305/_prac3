@@ -21,8 +21,8 @@ import java.util.List;
 
 @Data
 @NoArgsConstructor
-@DynamoDBDocument
 @AllArgsConstructor
+@DynamoDBDocument
 @Builder
 public class Equipment {
     public static final String ERROR_999990 = "999990";

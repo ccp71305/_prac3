@@ -176,6 +176,7 @@ public class ValidationPlanFactory {
         rules.add(confirmPendingHeaderValidations::checkForSIDocumentDate);
         rules.add(confirmPendingHeaderValidations::checkForVGMCutOffDate);
         rules.add(confirmPendingEquipmentValidations::checkForContainerNetWeight);
+        rules.add(confirmPendingEquipmentValidations::checkForHaulageDate);
 
         return new ValidationPlan(rules);
     }
