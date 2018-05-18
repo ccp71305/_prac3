@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
@@ -422,6 +425,13 @@ public final class TestSupport {
     	LocalDateTime localDateTime = LocalDateTime.now().plusDays(TestSupport.genRandomInt(-30, 30));
     	return new LocationDate(locationDateType, dateFormat.toString(localDateTime), dateFormat);
     }
-    
+
+    public static TransactionParty getTestTransactionParty() {
+        return TransactionParty.builder()
+            .partyINTTRACompanyId(TestSupport.genRandomString("ID_"))
+            .partyRole(PartyRole.values()[0].toString())
+            .partyName(TestSupport.genRandomString("PN_"))
+            .build();
+    }
 
 }
