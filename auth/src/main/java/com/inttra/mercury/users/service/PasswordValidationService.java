@@ -56,12 +56,11 @@ public class PasswordValidationService {
         PasswordValidation passwordValidationLength =PasswordValidation.builder()
                 .validationType(VALIDATION_TYPE_LENGTH)
                 .validationMessage(VALIDATION_MESSAGE_LENGTH)
+                .validationStatus(false)
                 .build();
 
         if (!Strings.isNullOrEmpty(password) && password.length() >= 8 && password.length() <= 25) {
             passwordValidationLength.setValidationStatus(true);
-        } else {
-            passwordValidationLength.setValidationStatus(false);
         }
 
         return passwordValidationLength;
@@ -71,6 +70,7 @@ public class PasswordValidationService {
         PasswordValidation passwordValidationSequences =PasswordValidation.builder()
                 .validationType(VALIDATION_TYPE_SEQ)
                 .validationMessage(VALIDATION_MESSAGE_SEQ)
+                .validationStatus(false)
                 .build();
         if (Strings.isNullOrEmpty(password)) {
             passwordValidationSequences.setValidationStatus(false);
@@ -79,8 +79,6 @@ public class PasswordValidationService {
 
             if (passwordSequences == null || passwordSequences.size() == 0) {
                 passwordValidationSequences.setValidationStatus(true);
-            } else {
-                passwordValidationSequences.setValidationStatus(false);
             }
         }
 
@@ -91,6 +89,7 @@ public class PasswordValidationService {
         PasswordValidation passwordValidationCommonWords =PasswordValidation.builder()
                 .validationType(VALIDATION_TYPE_COMMON_WORDS)
                 .validationMessage(VALIDATION_MESSAGE_COMMON_WORDS)
+                .validationStatus(false)
                 .build();
 
         if (Strings.isNullOrEmpty(password)) {
@@ -100,8 +99,6 @@ public class PasswordValidationService {
 
             if (passwordSequences == null || passwordSequences.size() == 0) {
                 passwordValidationCommonWords.setValidationStatus(true);
-            } else {
-                passwordValidationCommonWords.setValidationStatus(false);
             }
         }
 
@@ -112,12 +109,11 @@ public class PasswordValidationService {
         PasswordValidation passwordValidationCharset =PasswordValidation.builder()
                 .validationType(VALIDATION_TYPE_CHARSET)
                 .validationMessage(VALIDATION_MESSAGE_CHARSET)
+                .validationStatus(false)
                 .build();
 
         if (!Strings.isNullOrEmpty(password) && patternCharset.matcher(password).matches()) {
             passwordValidationCharset.setValidationStatus(true);
-        } else {
-            passwordValidationCharset.setValidationStatus(false);
         }
 
         return passwordValidationCharset;
@@ -128,6 +124,7 @@ public class PasswordValidationService {
                 .validationType(VALIDATION_TYPE_CHAR_UNSUPPORTED)
                 .validationMessage(VALIDATION_MESSAGE_CHAR_UNSUPPORTED)
                 .build();
+
         if (Strings.isNullOrEmpty(password)
                 || patternExcludedChars.matcher(password).matches()
                 || password.contains(" ")) {
