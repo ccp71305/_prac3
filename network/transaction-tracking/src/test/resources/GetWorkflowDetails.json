@@ -32,7 +32,9 @@
       "startTimestamp",
       "endTimestamp",
       "type",
-      "eventContent.exitStatus"
+      "eventContent.exitStatus",
+      "eventContent.bucket",
+      "eventContent.fileName"
     ],
     "excludes": []
   },

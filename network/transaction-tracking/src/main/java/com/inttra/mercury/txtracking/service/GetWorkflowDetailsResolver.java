@@ -43,7 +43,10 @@ public class GetWorkflowDetailsResolver {
                 EventStoreConstants.START_TIMESTAMP,
                 EventStoreConstants.END_TIMESTAMP,
                 EventStoreConstants.TYPE,
-                EventStoreConstants.META_DATA_EXIT_STATUS}, new String[]{});
+                EventStoreConstants.META_DATA_EXIT_STATUS,
+                EventStoreConstants.META_DATA_BUCKET,
+                EventStoreConstants.META_DATA_FILENAME
+        }, new String[]{});
         BoolQueryBuilder b = QueryBuilders.boolQuery();
         b.must(QueryBuilders.matchQuery(EventStoreConstants.WORKFLOW_ID,
                 request.getWorkflowId()));

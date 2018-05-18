@@ -14,5 +14,7 @@ public class EventStoreConstants {
     public static final String KEYWORD = ".keyword";
     public static final String META_DATA = "eventContent";
     public static final String META_DATA_EXIT_STATUS = "eventContent.exitStatus";
+    public static final String META_DATA_BUCKET = "eventContent.bucket";
+    public static final String META_DATA_FILENAME = "eventContent.fileName";
 }
 
