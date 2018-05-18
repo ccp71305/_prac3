@@ -224,6 +224,7 @@ Container Number:  20A0 (Actual)
    _ZAzZu2wi
    _vlt4Soj7D
 
+
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
       Company Pass Thru Code:  PASSTHROUGHCODE_NgZSK
@@ -231,17 +232,18 @@ Container Number:  20A0 (Actual)
       Company Name:  PARTYNAME_4IrvOi8
 
       COMPANY ADDRESS
-      UNSTRUCTUREDADDRESS01_8YPULpAkf
-      UNSTRUCTUREDADDRESS02_IeDmlAF5
-      UNSTRUCTUREDADDRESS03_4iVfuiY
-      UNSTRUCTUREDADDRESS04_iEkPO
-      STREET01_C6gPwU
-      STREET02_2GlDr
+         UNSTRUCTUREDADDRESS01_8YPULpAkf
+         UNSTRUCTUREDADDRESS02_IeDmlAF5
+         UNSTRUCTUREDADDRESS03_4iVfuiY
+         UNSTRUCTUREDADDRESS04_iEkPO
+         STREET01_C6gPwU
+         STREET02_2GlDr
 
       Postal Code:  POSTALCODE_BM
       Country Code:  DE
 
       EMPTY CONTAINER PICK-UP CONTACT
+
          Name:  NAME_z65nmmAG
          Email Address:  _amVdttF, _zl5XVKNlt
          Phone Number:  _skuDMJ, _HpVTvKP
@@ -265,17 +267,18 @@ Container Number:  20A0 (Actual)
       Company Name:  PARTYNAME_YcXlO
 
       COMPANY ADDRESS
-      UNSTRUCTUREDADDRESS01_AiS1p
-      UNSTRUCTUREDADDRESS02_xhdf9L0
-      UNSTRUCTUREDADDRESS03_s3T26jfrX
-      UNSTRUCTUREDADDRESS04_OrKyWP3w
-      STREET01_9quBFY
-      STREET02_f7Hfs
+         UNSTRUCTUREDADDRESS01_AiS1p
+         UNSTRUCTUREDADDRESS02_xhdf9L0
+         UNSTRUCTUREDADDRESS03_s3T26jfrX
+         UNSTRUCTUREDADDRESS04_OrKyWP3w
+         STREET01_9quBFY
+         STREET02_f7Hfs
 
       Postal Code:  POSTALCODE_7n
       Country Code:  DE
 
       SHIP TO CONTACT
+
          Name:  NAME_2acp1h
          Email Address:  _wqYrD3c, _HQ4GF
          Phone Number:  _RdhzVR8, _GrHa3Nh
@@ -291,7 +294,6 @@ Container Number:  20A0 (Actual)
 
       EMPTY CONTAINER REQUESTED POSITIONING DATE
          2018-01-04 00:00
-
 
 --------------------------------------------------
 Container Number:  20B0 (Actual)
@@ -327,6 +329,7 @@ Container Number:  20B0 (Actual)
    _l3gfvC
    _KIEDx
 
+
    --------------------------------------------------
    INTERMEDIATE EXPORT STOP OFF LOCATION
       Company Pass Thru Code:  PASSTHROUGHCODE_9up5u
@@ -334,17 +337,18 @@ Container Number:  20B0 (Actual)
       Company Name:  PARTYNAME_E84XkXW
 
       COMPANY ADDRESS
-      UNSTRUCTUREDADDRESS01_PI9Dhh
-      UNSTRUCTUREDADDRESS02_PP1qNjuz
-      UNSTRUCTUREDADDRESS03_7qz03pJ
-      UNSTRUCTUREDADDRESS04_8hWeKu4R
-      STREET01_ZusooFJ
-      STREET02_EoVgW04
+         UNSTRUCTUREDADDRESS01_PI9Dhh
+         UNSTRUCTUREDADDRESS02_PP1qNjuz
+         UNSTRUCTUREDADDRESS03_7qz03pJ
+         UNSTRUCTUREDADDRESS04_8hWeKu4R
+         STREET01_ZusooFJ
+         STREET02_EoVgW04
 
       Postal Code:  POSTALCODE_5W
       Country Code:  DE
 
       INTERMEDIATE EXPORT STOP OFF CONTACT
+
          Name:  NAME_r5zKu0vt
          Email Address:  _Zee1pxeQ, _zTNwPuUvR
          Phone Number:  _W8JoQkp, _DCMLGLbx
@@ -368,17 +372,18 @@ Container Number:  20B0 (Actual)
       Company Name:  PARTYNAME_3vl7fXvCO
 
       COMPANY ADDRESS
-      UNSTRUCTUREDADDRESS01_RZXRfaP
-      UNSTRUCTUREDADDRESS02_1Mfw7
-      UNSTRUCTUREDADDRESS03_JESStJQ
-      UNSTRUCTUREDADDRESS04_zX7l4
-      STREET01_o5xL80
-      STREET02_VTRfNrIz
+         UNSTRUCTUREDADDRESS01_RZXRfaP
+         UNSTRUCTUREDADDRESS02_1Mfw7
+         UNSTRUCTUREDADDRESS03_JESStJQ
+         UNSTRUCTUREDADDRESS04_zX7l4
+         STREET01_o5xL80
+         STREET02_VTRfNrIz
 
       Postal Code:  POSTALCODE_IC
       Country Code:  DE
 
       SHIP FROM CONTACT
+
          Name:  NAME_FfpSyH
          Email Address:  _f6OwP, _FRLH43N8
          Phone Number:  _CFHWUhI, _9ilZgg
@@ -395,9 +400,9 @@ Container Number:  20B0 (Actual)
       REQUESTED DOOR DELIVERY DATE
          2018-01-04 00:00
 
-
 --------------------------------------------------
 7. PARTIES:
+--------------------------------------------------
 --------------------------------------------------
 CARRIER
    Company ID (INTTRA):  888999
@@ -478,6 +483,7 @@ SHIPPER
         Email Address:  _6JUMqR3, _6iHGW
         Phone Number:  _mYrjm9, _xj3ycJo
         Fax Number:  _FYjwR, _e7Y9F9
+
 
 --------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS

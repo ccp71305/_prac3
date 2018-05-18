@@ -189,479 +189,260 @@ _DdmYUu
 --------------------------------------------------
 
 --------------------------------------------------
-Container Number:  ABCD1234567 (Actual)
+Container Number:  HLCU1234567 (Actual)
 --------------------------------------------------
-   Size/Type Code:  42R1
-   Size/Type Description:  40 Reefer (42R1)
-   Container Release Number:  CONTAINER E
+   Size/Type Code:  20A0
+   Size/Type Description:  SIZECODEDESCRIPTION_VzKcdy
 
    Number of Containers:  1
-   Net Weight:  999911111111.99 Kilograms
-   Net Volume:  999911111111.99 CubicFeet
-   Equipment Supplier:  Shipper Supplied
+   Net Weight:  256.958 Pounds
+   Net Volume:  744.8370907279307 CubicFeet
+   Equipment Supplier:  Carrier Supplied
    Empty/Full:  Full
-   Service Arragement:  FCL/FCL
-   Haulage Arragement:  Carrier Haulage At Origin, Carrier Haulage At Destination (CC)
+   Service Arragement:  FCLFCL
+   Haulage Arragement:  CarrierCarrier
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
-      Excess Length:  999911111111.99 Meter
-      Excess Width:  999911111111.99 Meter
-      Excess Height:  999911111111.99 Meter
-
-   --------------------------------------------------
-   REEFER SETTINGS:
-   --------------------------------------------------
-      Temperature:  38 Centigrade
-      Relative Humidity:  999911111111.99 PercentOfMoistureInAir
-      Air Flow:  999911111111.99 CubicMetersPerHour
-
-      CONTROLLED ATMOSPHERE REQUESTED
-         Oxygen Level:  9.99 Percent
-         Nitrogen Level:  9.99 Percent
-         Carbon Dioxide Level:  9.99 Percent
+      Excess Length:  773.5853379704557 Meter
+      Excess Width:  36.594794484288265 Feet
+      Excess Height:  51.09701607560857 Feet
 
    --------------------------------------------------
    ADDITIONAL CONTAINER PREFERENCES
-      Above Deck
-      Cleaned Container Requested
+   Above Deck
+   Food Grade Container Requested
 
    CONTAINER COMMENTS
-GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTIONGOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTIONGOODS DESCRIPTION GOODS DESCRIPTION GOODS DESC
+   _ZAzZu2wi
+   _vlt4Soj7D
 
-   --------------------------------------------------
-   SHIP FROM
-      Company Pass Thru Code:  HY790
-      Company Name:  SHIP TO NAME1 AN35
-
-      COMPANY ADDRESS
-         SHIP FROM NAME2 AN35
-         SHIP FROM NAME3 AN35
-         SHIP FROM NAME4 AN35
-         SHIP FROM NAME5 AN35
-         STREET NUMBER1 AN35
-         STREET NUMBER2 AN35
-
-      Postal Code:  582037
-      Country Code:  US
-
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
-         2018-01-11 00:00
-
-      FULL CONTAINER REQUESTED PICK-UP DATE
-         2018-01-11 00:00
 
    --------------------------------------------------
    INTERMEDIATE EXPORT STOP OFF LOCATION
-      Company Name:  Name and Adreess Name and Adreessna
+      Company Pass Thru Code:  PASSTHROUGHCODE_VqWGMtgFP
+      Company ID (INTTRA):  PARTYINTTRACOMPANYID_StvXI
+      Company Name:  PARTYNAME_I51280
 
       COMPANY ADDRESS
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
+         UNSTRUCTUREDADDRESS01_KTRV1
+         UNSTRUCTUREDADDRESS02_axQ89TY9
+         UNSTRUCTUREDADDRESS03_sxOcE
+         UNSTRUCTUREDADDRESS04_dtmcmbi
+         STREET01_9YV0hL
+         STREET02_osUn7YJH
 
-      REQUESTED POSITIONING DATE
-         2018-01-11 00:00
+      Postal Code:  POSTALCODE_
+      Country Code:  DE
+
+      INTERMEDIATE EXPORT STOP OFF CONTACT
+
+         Name:  NAME_iPMDMmZ2
+         Email Address:  _ABKzEp2C, _pNdQsngI
+         Phone Number:  _tOCTk2Gr, _jaMUVETMG
+         Fax Number:  _hX5sxu, _TbAUc
+
+         Name:  NAME_c9fKCLZ
+         Email Address:  _VFM1R, _ifvQNXC
+         Phone Number:  _g1rYki6, _l5Py2ch54
+         Fax Number:  _PMSuAdE, _fUg6Tb
+
+      STOP-OFF POSITIONING DATE
+         2018-01-26 00:00
+
+      STOP-OFF POSITIONING DATE
+         2018-01-26 00:00
 
    --------------------------------------------------
-   SHIP TO
-      Company Pass Thru Code:  HY790
-      Company Name:  SHIP TO NAME1 AN35
+   INTERMEDIATE EXPORT STOP OFF LOCATION
+      Company Pass Thru Code:  PASSTHROUGHCODE_z31lZ1qT
+      Company ID (INTTRA):  PARTYINTTRACOMPANYID_1GOCsw
+      Company Name:  PARTYNAME_lNtKO
 
       COMPANY ADDRESS
-         SHIP TO NAME2 AN35
-         SHIP TO NAME3 AN35
-         SHIP TO NAME4 AN35
-         SHIP TO NAME5 AN35
-         STREET NUMBER1 AN35
-         STREET NUMBER2 AN35
+         UNSTRUCTUREDADDRESS01_6snAEkX
+         UNSTRUCTUREDADDRESS02_4SMjcB
+         UNSTRUCTUREDADDRESS03_qaA0iM
+         UNSTRUCTUREDADDRESS04_BpTgS1
+         STREET01_GQ3BADN
+         STREET02_9BJHfe
 
-      Postal Code:  582037
-      Country Code:  US
+      Postal Code:  POSTALCODE_l
+      Country Code:  DE
 
-      REQUESTED DELIVERY DATE
-         2018-01-11 00:00
+      INTERMEDIATE EXPORT STOP OFF CONTACT
 
-   --------------------------------------------------
-   EMPTY CONTAINER PICK-UP LOCATION
-      Company Name:  Name and Adreess Name and Adreessna
+         Name:  NAME_zPy8LsI7
+         Email Address:  _4zP2K, _NVa7hco
+         Phone Number:  _7QA2X, _fWGPZRlO
+         Fax Number:  _jh1z5J6, _TKqfB4zc
 
-      COMPANY ADDRESS
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
+         Name:  NAME_KZm0wYk2R
+         Email Address:  _GkXz7, _dvp1ruEJF
+         Phone Number:  _93UWmG3, _d8GPQ
+         Fax Number:  _F6N6os, _Nd36ye82b
 
-      EMPTY CONTAINER REQUESTED PICK-UP DATE
-         2018-01-11 23:45
+      CLOSING DATE
+         2018-01-26 00:00
 
-   --------------------------------------------------
-   FULL CONTAINER DROP OFF LOCATION
-      Company Pass Thru Code:  77847667
-      Company Name:  CONTAINER TERMINAL TTT
-
-      COMPANY ADDRESS
-         CONTACT HANS
-
-      EARLIEST DELIVERY DATE
-         2018-04-12 14:00
-
-      LATEST DELIVERY DATE(CLOSING DATE)
-         2018-04-13 09:00
-
-   --------------------------------------------------
-   REEFER SUB CONTRACTOR
-      Company Name:  Name and Adreess Name and Adreessna
-
-      COMPANY ADDRESS
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
+      ESTIMATED DOOR DELIVERY DATE
+         2018-01-26 00:00
 
 --------------------------------------------------
-Container Number:  ABCDE1234567 (Actual)
+Container Number:  HLCU1234568 (Actual)
 --------------------------------------------------
-   Size/Type Code:  42R1
-   Size/Type Description:  40 Reefer (42R1)
+   Size/Type Code:  20A0
+   Size/Type Description:  SIZECODEDESCRIPTION_z99Br
 
    Number of Containers:  1
-   Net Weight:  999911111111.99 Kilograms
-   Net Volume:  999911111111.99 CubicFeet
+   Net Weight:  907.462 Kilograms
+   Net Volume:  560.4177854154548 CubicFeet
    Equipment Supplier:  Shipper Supplied
    Empty/Full:  Full
-   Service Arragement:  FCL/FCL
-   Haulage Arragement:  Carrier Haulage At Origin, Carrier Haulage At Destination (CC)
+   Service Arragement:  FCLFCL
+   Haulage Arragement:  CarrierCarrier
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
-      Excess Length:  999.999 Meter
-      Excess Width:  888.888 Meter
-      Excess Height:  777.777 Meter
-
-   --------------------------------------------------
-   REEFER SETTINGS:
-   --------------------------------------------------
-      Temperature:  38 Centigrade
-      Relative Humidity:  999911111111.99 PercentOfMoistureInAir
-      Air Flow:  999911111111.99 CubicMetersPerHour
-
-      CONTROLLED ATMOSPHERE REQUESTED
-         Oxygen Level:  9.99 Percent
-         Nitrogen Level:  9.99 Percent
-         Carbon Dioxide Level:  9.99 Percent
+      Excess Length:  255.38335219987317 Meter
+      Excess Width:  670.7902913007747 Feet
+      Excess Height:  211.2424759244742 Feet
 
    --------------------------------------------------
    ADDITIONAL CONTAINER PREFERENCES
-      Above Deck
-      Cleaned Container Requested
+   Above Deck
+   Food Grade Container Requested
 
    CONTAINER COMMENTS
-GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTIONGOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTIONGOODS DESCRIPTION GOODS DESCRIPTION GOODS DESC
+   _ZAzZu2wi
+   _vlt4Soj7D
 
-   --------------------------------------------------
-   SHIP FROM
-      Company Pass Thru Code:  HY790
-      Company Name:  SHIP TO NAME1 AN35
-
-      COMPANY ADDRESS
-         SHIP FROM NAME2 AN35
-         SHIP FROM NAME3 AN35
-         SHIP FROM NAME4 AN35
-         SHIP FROM NAME5 AN35
-         STREET NUMBER1 AN35
-         STREET NUMBER2 AN35
-
-      Postal Code:  582037
-      Country Code:  US
-
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
-         2018-01-11 00:00
-
-      FULL CONTAINER REQUESTED PICK-UP DATE
-         2018-01-11 00:00
-
-   --------------------------------------------------
-   INTERMEDIATE EXPORT STOP OFF LOCATION
-      Company Name:  Name and Adreess Name and Adreessna
-
-      COMPANY ADDRESS
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-
-      REQUESTED POSITIONING DATE
-         2018-01-11 00:00
 
    --------------------------------------------------
    SHIP TO
-      Company Pass Thru Code:  HY790
-      Company Name:  SHIP TO NAME1 AN35
+      Company Pass Thru Code:  PASSTHROUGHCODE_1K7GpYbb
+      Company ID (INTTRA):  PARTYINTTRACOMPANYID_FncSNbbK
+      Company Name:  PARTYNAME_tdDrqj
 
       COMPANY ADDRESS
-         SHIP TO NAME2 AN35
-         SHIP TO NAME3 AN35
-         SHIP TO NAME4 AN35
-         SHIP TO NAME5 AN35
-         STREET NUMBER1 AN35
-         STREET NUMBER2 AN35
+         UNSTRUCTUREDADDRESS01_6dsPUrCg3
+         UNSTRUCTUREDADDRESS02_XfKsl7
+         UNSTRUCTUREDADDRESS03_vPO7bGwAk
+         UNSTRUCTUREDADDRESS04_W8KF5lu4y
+         STREET01_31YD3
+         STREET02_nJ0BpZhOS
 
-      Postal Code:  582037
-      Country Code:  US
+      Postal Code:  POSTALCODE_3V
+      Country Code:  DE
 
-      REQUESTED DELIVERY DATE
-         2018-01-11 00:00
+      SHIP TO CONTACT
+
+         Name:  NAME_6QnrQUv9n
+         Email Address:  _NI17v, _ogypRXrEi
+         Phone Number:  _ofMDC7, _EGbTx
+         Fax Number:  _zkfwoZ, _Vq6fzs
+
+         Name:  NAME_1Z9ep74z2
+         Email Address:  _8SOKN, _TDHhY1b
+         Phone Number:  _mAg01G, _vcZnCCzJ
+         Fax Number:  _8sIgl7, _yjRap
+
+      EMPTY CONTAINER REQUESTED POSITIONING DATE
+         2018-01-26 00:00
+
+      EMPTY PICK-UP DATE
+         2018-01-26 00:00
 
    --------------------------------------------------
-   EMPTY CONTAINER PICK-UP LOCATION
-      Company Name:  Name and Adreess Name and Adreessna
+   SHIP FROM
+      Company Pass Thru Code:  PASSTHROUGHCODE_N0NZjX8L
+      Company ID (INTTRA):  PARTYINTTRACOMPANYID_hynIug
+      Company Name:  PARTYNAME_povhh59zR
 
       COMPANY ADDRESS
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
+         UNSTRUCTUREDADDRESS01_clVhn1ysr
+         UNSTRUCTUREDADDRESS02_04VzmjGo
+         UNSTRUCTUREDADDRESS03_xnwCtXj
+         UNSTRUCTUREDADDRESS04_qlhX9T
+         STREET01_gfQ2czu1
+         STREET02_X8IoUIKF1
 
-      EMPTY CONTAINER REQUESTED PICK-UP DATE
-         2018-01-11 23:45
+      Postal Code:  POSTALCODE_y
+      Country Code:  DE
 
-   --------------------------------------------------
-   REEFER SUB CONTRACTOR
-      Company Name:  Name and Adreess Name and Adreessna
+      SHIP FROM CONTACT
 
-      COMPANY ADDRESS
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
-         Name and Adreess Name and Adreessna
+         Name:  NAME_eAa4Gab
+         Email Address:  _t47P9, _AerNETLnV
+         Phone Number:  _idPOVlb, _Q8P3kbM0
+         Fax Number:  _f7MCN, _WJQ8XH
+
+         Name:  NAME_yjIimzUl2
+         Email Address:  _BQlV26, _wJ3j0R3
+         Phone Number:  _QWkPqcQ, _DEL2zA7d
+         Fax Number:  _kSz8hAcx5, _IxcKXrg
+
+      EMPTY CONTAINER REQUESTED POSITIONING DATE
+         2018-01-26 00:00
+
+      STOP-OFF POSITIONING DATE
+         2018-01-26 00:00
 
 --------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
+--------------------------------------------------
+BOOKER
+   Company ID (INTTRA):  999999
+   Company Name:  PARTYNAME_6ne1E18nD
+
+   COMPANY ADDRESS
+      UNSTRUCTUREDADDRESS01_EBUVMG
+      UNSTRUCTUREDADDRESS02_0FC1Dditj
+      UNSTRUCTUREDADDRESS03_HypIfY
+      UNSTRUCTUREDADDRESS04_YcVt1FAsh
+      STREET01_9u6I3I
+      STREET02_wbPdxiA4m
+
+      Postal Code:  POSTALCODE_x
+      Country Code:  DE
+
+   BOOKER INFORMATION CONTACT
+        Name:  NAME_lMQPiu
+        Email Address:  _IzMg8b, _NMHRNpyb
+        Phone Number:  _EkkBr817, _SK5Pv6
+        Fax Number:  _mwP37, _iSDZx0pv
+
+        Name:  NAME_ID34fro
+        Email Address:  _DSz7ftdu3, _1EuVkiGK
+        Phone Number:  _GAdHD, _GqAk2Si
+        Fax Number:  _iHoi4FaEB, _QCmLd
 
 --------------------------------------------------
 CARRIER
-   Company ID (Alias):  CA20XX
-   Company Name:  Name and Address 35 charactersfield
+   Company ID (INTTRA):  888999
+   Company Name:  PARTYNAME_Lr2CwD
 
    COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
+      UNSTRUCTUREDADDRESS01_9S6jf
+      UNSTRUCTUREDADDRESS02_LHcqXdchZ
+      UNSTRUCTUREDADDRESS03_uXKgcfTDQ
+      UNSTRUCTUREDADDRESS04_gGWldpB
+      STREET01_RGyQ3S
+      STREET02_QoQvkPN
 
-   Postal Code:  Postal code inden
-   Country Code:  US
+      Postal Code:  POSTALCODE_NU
+      Country Code:  DE
 
    CARRIER INFORMATION CONTACT
-      Name:  PARTY CONTACT NAME 1 35  characters
-      Email Address:  test@inttra.com, johanna.mugavero@inttra.com
-      Phone Number:  123 456 7890 123 456, 123 456 7890 123 456
-      Fax Number:  123 456 7890 123 456, 123 456 7890 123 456, 123 456 7890 123 456
+        Name:  NAME_JsWyzX3
+        Email Address:  _sFCRf3, _uUM7t
+        Phone Number:  _BZ0DnG, _rXfulC6dh
+        Fax Number:  _Mb8hhV, _PT3e5V5I2
 
---------------------------------------------------
-BOOKER
-   Company ID (Alias):  CU20A
-   Company Name:  Name and Address 35 charactersfield
+        Name:  NAME_qPdD7KC3
+        Email Address:  _uDemWA, _5zgkU
+        Phone Number:  _f5Bevn2, _bJ9OeX
+        Fax Number:  _4JKN1bk, _GmdbjL
 
-   COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
-
-   Postal Code:  Postal code inden
-   Country Code:  US
-
-   BOOKER INFORMATION CONTACT
-      Name:  PARTY CONTACT NAME 1 35  characters
-      Email Address:  johanna.mugavero@inttra.com
-      Phone Number:  123 456 7890 123 456
-      Fax Number:  123 456 7890 123 456
-
---------------------------------------------------
-SHIPPER
-   Company ID (Alias):  CU20A
-   Company Name:  Name and Address 35 charactersfield
-
-   COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
-
-   Postal Code:  Postal code inden
-   Country Code:  US
-
-   SHIPPER INFORMATION CONTACT
-      Name:  PARTY CONTACT NAME 1 35  characters
-      Email Address:  johanna.mugavero@inttra.com
-      Phone Number:  123 456 7890 123 456
-      Fax Number:  123 456 7890 123 456
-
---------------------------------------------------
-CONSIGNEE
-   Company ID (Alias):  CU20A
-   Company Name:  Name and Address 35 charactersfield
-
-   COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
-
-   Postal Code:  Postal code inden
-   Country Code:  US
-
-   CONSIGNEE INFORMATION CONTACT
-      Name:  PARTY CONTACT NAME 1 35  characters
-      Email Address:  johanna.mugavero@inttra.com
-      Phone Number:  123 456 7890 123 456
-      Fax Number:  123 456 7890 123 456
-
---------------------------------------------------
-FORWARDER
-   Company DUNS Number:  DNSNBMR
-   Company Name:  Name and Address 35 charactersfield
-
-   COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
-
-   Postal Code:  Postal code inden
-   Country Code:  US
-
-   FORWARDER INFORMATION CONTACT
-      Name:  PARTY CONTACT NAME 1 35  characters
-      Email Address:  johanna.mugavero@inttra.com
-      Phone Number:  123 456 7890 123 456
-      Fax Number:  123 456 7890 123 456
-
---------------------------------------------------
-CONTRACT PARTY
-   Company ID (Alias):  CU20A
-   Company Name:  Name and Address 35 charactersfield
-
-   COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
-
-   Postal Code:  Postal code inden
-   Country Code:  US
-
-   CONTRACT PARTY INFORMATION CONTACT
-      Name:  PARTY CONTACT NAME 1 35  characters
-      Email Address:  johanna.mugavero@inttra.com
-      Phone Number:  123 456 7890 123 456
-      Fax Number:  123 456 7890 123 456
-
---------------------------------------------------
-MAIN NOTIFY PARTY
-   Company ID (INTTRA):  804550
-   Company Name:  Name and Address 35 charactersfield
-
-   COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
-
-   Postal Code:  Postal code inden
-   Country Code:  US
-
-   MAIN NOTIFY PARTY INFORMATION CONTACT
-      Name:  PARTY CONTACT NAME 1 35  characters
-      Email Address:  johanna.mugavero@inttra.com
-      Phone Number:  123 456 7890 123 456
-      Fax Number:  123 456 7890 123 456
-
---------------------------------------------------
-FIRST ADDITIONAL NOTIFY PARTY
-   Company ID (INTTRA):  804550
-   Company Name:  Name and Address 35 charactersfield
-
-   COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
-
-   Postal Code:  Postal code inden
-   Country Code:  US
-
-   FIRST ADDITIONAL NOTIFY PARTY INFORMATION CONTACT
-      Name:  PARTY CONTACT NAME 1 35  characters
-      Email Address:  johanna.mugavero@inttra.com
-      Phone Number:  123 456 7890 123 456
-      Fax Number:  123 456 7890 123 456
-
---------------------------------------------------
-SECOND ADDITIONAL NOTIFY PARTY
-   Company Pass Thru Code:  804544
-   Company Name:  Name and Address 35 charactersfield
-
-   COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
-
-   Postal Code:  Postal code inden
-   Country Code:  US
-
-   SECOND ADDITIONAL NOTIFY PARTY INFORMATION CONTACT
-      Name:  PARTY CONTACT NAME 1 35  characters
-      Email Address:  johanna.mugavero@inttra.com
-      Phone Number:  123 456 7890 123 456
-      Fax Number:  123 456 7890 123 456
-
---------------------------------------------------
-FREIGHT PAYER PARTY
-   Company ID (INTTRA):  804550
-   Company Name:  Name and Address 35 charactersfield
-
-   COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
-
-   Postal Code:  Postal code inden
-   Country Code:  US
-
-   FREIGHT PAYER PARTY INFORMATION CONTACT
-      Name:  PARTY CONTACT NAME 1 35  characters
-      Email Address:  johanna.mugavero@inttra.com
-      Phone Number:  123 456 7890 123 456
-      Fax Number:  123 456 7890 123 456
 
 --------------------------------------------------
 8. CHARGES:
@@ -669,23 +450,13 @@ FREIGHT PAYER PARTY
 
 CHARGE ACKNOWLEDGEMENTS
    Charge Type:  Additional Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
+   Charge Note:  CHARGENOTE_2pz1Rm
 
    Charge Type:  Basic Freight
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
+   Charge Note:  CHARGENOTE_gv2nJV4I
 
-   Charge Type:  Destination Haulage Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
 
-   Charge Type:  Destination Port Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
-
-   Charge Type:  Origin Port Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
-
-   Charge Type:  Origin Haulage Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
-
+--------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS
 --------------------------------------------------
 
@@ -696,9 +467,10 @@ vessel(s) with another vessel or vessels, at any time.
    2. Booking response/confirmation is subject to space and equipment availability.
    3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
    4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
-  5. For bookings involving cargo destined for or carried/transshipped via the USA:
-Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
-   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Terms and Conditions which are accessible on the INTTRA website at www.inttra.com under "Terms and Conditions".
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and
+178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
 
 If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
 http://www.inttra.com
@@ -710,10 +482,10 @@ Kind regards,
 INTTRA Support Center
 
 For further assistance, please go to:
-http://www.inttra.com/CustomerService/ContactUs.asp
+https://www.inttra.com/services/customer-service/
 
 
 CARRIER TERMS AND CONDITIONS
 --------------------------------------------------
-
-Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+_mFOfgv
+_zQS7cB
