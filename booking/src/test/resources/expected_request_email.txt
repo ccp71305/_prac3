@@ -403,6 +403,7 @@ Container Number:  20B0 (Actual)
 --------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
+--------------------------------------------------
 CARRIER
    Company ID (INTTRA):  888999
    Company Name:  PARTYNAME_jwGT5iS3
@@ -482,6 +483,7 @@ SHIPPER
         Email Address:  _6JUMqR3, _6iHGW
         Phone Number:  _mYrjm9, _xj3ycJo
         Fax Number:  _FYjwR, _e7Y9F9
+
 
 --------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS

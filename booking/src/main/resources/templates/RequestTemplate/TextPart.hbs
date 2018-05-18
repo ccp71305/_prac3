@@ -619,6 +619,7 @@ Container Number:  {{#if identifierValue ~}}
 7. PARTIES:
 --------------------------------------------------
 {{#each Contract.parties ~}}
+--------------------------------------------------
 {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE
 {{~else equals 'Carrier' partyRole }}CARRIER
 {{~else equals 'Consignee' partyRole }}CONSIGNEE
@@ -706,12 +707,12 @@ Container Number:  {{#if identifierValue ~}}
 {{else }}
        Not Provided
 {{/each}}
---------------------------------------------------
 {{else ~}}
 Not Provided
---------------------------------------------------
 {{/each ~}}
 
+{{!-- Clean line break --}}
+--------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS
 --------------------------------------------------
 

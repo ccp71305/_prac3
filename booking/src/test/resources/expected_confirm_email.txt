@@ -389,6 +389,7 @@ Container Number:  HLCU1234568 (Actual)
 --------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
+--------------------------------------------------
 BOOKER
    Company ID (INTTRA):  999999
    Company Name:  PARTYNAME_6ne1E18nD
@@ -442,29 +443,20 @@ CARRIER
         Phone Number:  _f5Bevn2, _bJ9OeX
         Fax Number:  _4JKN1bk, _GmdbjL
 
+
 --------------------------------------------------
 8. CHARGES:
 --------------------------------------------------
 
 CHARGE ACKNOWLEDGEMENTS
    Charge Type:  Additional Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
+   Charge Note:  CHARGENOTE_2pz1Rm
 
    Charge Type:  Basic Freight
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
+   Charge Note:  CHARGENOTE_gv2nJV4I
 
-   Charge Type:  Destination Haulage Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
 
-   Charge Type:  Destination Port Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
-
-   Charge Type:  Origin Port Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
-
-   Charge Type:  Origin Haulage Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
-
+--------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS
 --------------------------------------------------
 

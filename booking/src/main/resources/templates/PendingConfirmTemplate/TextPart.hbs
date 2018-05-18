@@ -589,6 +589,7 @@ Container Number:  {{#if identifierValue ~}}
 7. PARTIES:
 --------------------------------------------------
 {{#each Contract.parties ~}}
+--------------------------------------------------
 {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE
 {{~else equals 'Carrier' partyRole }}CARRIER
 {{~else equals 'Consignee' partyRole }}CONSIGNEE
@@ -676,33 +677,22 @@ Container Number:  {{#if identifierValue ~}}
 {{else }}
        Not Provided
 {{/each}}
---------------------------------------------------
 {{else ~}}
 Not Provided
---------------------------------------------------
 {{/each ~}}
+
+{{!-- Clean line break --}}
+--------------------------------------------------
 8. CHARGES:
 --------------------------------------------------
 
 CHARGE ACKNOWLEDGEMENTS
-   Charge Type:  Additional Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
+{{~#each Contract.acknowledgedCharges }}
+   Charge Type:  {{ chargeType.description }}
+   Charge Note:  {{ chargeNote }}
+{{/each}}
 
-   Charge Type:  Basic Freight
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
-
-   Charge Type:  Destination Haulage Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
-
-   Charge Type:  Destination Port Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
-
-   Charge Type:  Origin Port Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
-
-   Charge Type:  Origin Haulage Charges
-   Charge Note:  ADDITIONAL CHARGE INFOAN26
-
+--------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS
 --------------------------------------------------
 
