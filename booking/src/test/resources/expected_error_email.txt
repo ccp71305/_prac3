@@ -16,7 +16,7 @@ ERROR MESSAGES:  (LOG ID: rootWorkflowGuid)
 TRANSACTION SUMMARY:
 --------------------------------------------------
 
-    Status:  CONFIRM
+    Status:  Confirmed
 
     Format:  format
 
