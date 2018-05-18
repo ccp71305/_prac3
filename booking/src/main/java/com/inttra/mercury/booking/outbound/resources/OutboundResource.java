@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.outbound.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
@@ -13,6 +14,8 @@ import javax.ws.rs.container.Suspended;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import org.glassfish.jersey.server.ManagedAsync;
+
+import java.util.List;
 
 @Path("/outbound")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -30,8 +33,9 @@ public class OutboundResource {
     @POST
     @Path("/")
     @ManagedAsync
-    void ProcessBookingOutbound(Contract inputContract, EnrichedAttributes enrichedAttributes, @Suspended final AsyncResponse asyncResponse){
+    void ProcessBookingOutbound(Contract inputContract, EnrichedAttributes enrichedAttributes,
+                                List<BookingDetail> bookingDetails, @Suspended final AsyncResponse asyncResponse){
         asyncResponse.resume(Response.ok().build());
-        outboundService.processOutbound(inputContract, enrichedAttributes);
+        outboundService.processOutbound(inputContract, enrichedAttributes, bookingDetails);
     }
 }

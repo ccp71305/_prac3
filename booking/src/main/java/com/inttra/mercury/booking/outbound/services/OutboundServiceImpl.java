@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.exceptions.InternalException;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -64,10 +65,10 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     }
 
     @Override
-    public void processOutbound(T inputContract, EnrichedAttributes enrichedAttributes) {
+    public void processOutbound(T inputContract, EnrichedAttributes enrichedAttributes, List<BookingDetail> bookingDetails) {
         CompletableFuture.runAsync(() -> {
             try {
-                process(inputContract, enrichedAttributes);
+                process(inputContract, enrichedAttributes, bookingDetails);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
                 processInternalError(inputContract, enrichedAttributes,
@@ -76,7 +77,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         });
     }
 
-    void process(T inputContract, EnrichedAttributes enrichedAttributes) {
+    void process(T inputContract, EnrichedAttributes enrichedAttributes, List<BookingDetail> bookingDetails) {
 
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
 
@@ -102,7 +103,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
                     .stream()
                     .map(Action::getRefId)
                     .collect(Collectors.toList());
-            outboundEmailSender.sendSuccessEmail(copyOfContract, recipients);
+            outboundEmailSender.sendSuccessEmail(copyOfContract, recipients, bookingDetails);
         }
     }
 
@@ -149,7 +150,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     }
 
     @Override
-    public void processInternalError(T inputContract, EnrichedAttributes enrichedAttributes, InternalException exception, MetaData metaData) {
+    public void processInternalError(T inputContract, EnrichedAttributes enrichedAttributes,
+                                     InternalException exception, MetaData metaData) {
         // get subscriptions
         List<Subscription> subscriptionList = getSubscriptions(inputContract.getTransactionParties(),
                 enrichedAttributes.getTransactionPartyList(), inputContract.getBookingStateValue());

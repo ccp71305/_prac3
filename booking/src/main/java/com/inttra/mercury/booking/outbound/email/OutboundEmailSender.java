@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
@@ -42,7 +43,7 @@ public class OutboundEmailSender {
         this.subjectLineGenerator = subjectLineGenerator;
     }
 
-    public void sendSuccessEmail(Contract contract, List<String> recipients) {
+    public void sendSuccessEmail(Contract contract, List<String> recipients, List<BookingDetail> bookingDetails) {
         if (recipients == null || recipients.isEmpty()) {
             return;
         }

@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -209,7 +210,7 @@ public class BookingService {
             BookingResult bookingResult =  update(contract, attributes, context, to.get(), channel);
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                initiateOutbound(contract, context, attributes);
+                initiateOutbound(contract, context, attributes, bookingResult.getBookingDetails());
             }
             return bookingResult;
         } else {
@@ -282,7 +283,7 @@ public class BookingService {
         BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-            initiateOutbound(contract, context, attributes);
+            initiateOutbound(contract, context, attributes, bookingResult.getBookingDetails());
         }
         return bookingResult;
     }
@@ -317,7 +318,7 @@ public class BookingService {
             BookingResult bookingResult = update(cancelMessage, attributes, context, to.get(), channel);
 
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                initiateOutbound(cancelMessage, context, attributes);
+                initiateOutbound(cancelMessage, context, attributes, bookingResult.getBookingDetails());
             }
 
             return bookingResult;
@@ -356,18 +357,19 @@ public class BookingService {
         BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST, channel);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-            initiateOutbound(contract, context, attributes);
+            initiateOutbound(contract, context, attributes, bookingResult.getBookingDetails());
         }
         return bookingResult;
     }
 
-    private void initiateOutbound(Contract contract, ValidationContext context, EnrichedAttributes enrichedAttributes){
+    private void initiateOutbound(Contract contract, ValidationContext context, EnrichedAttributes enrichedAttributes, List<BookingDetail> bookingDetails){
         try {
-            outboundService.processOutbound(contract, enrichedAttributes);
+            outboundService.processOutbound(contract, enrichedAttributes, bookingDetails);
         }
         catch (Exception ex){
             log.error(ex.getMessage());
-            outboundService.processInternalError(contract, enrichedAttributes, new InternalException("Error in Outbound Service", ex), null);
+            outboundService.processInternalError(contract, enrichedAttributes,
+                    new InternalException("Error in Outbound Service", ex), null);
         }
     }
 
