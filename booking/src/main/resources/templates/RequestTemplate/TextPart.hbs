@@ -618,8 +618,7 @@ Container Number:  {{#if identifierValue ~}}
 --------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
-{{!-- TODO: Party Name should use enum type description. But enum was replace with string in the modle, so hard code for now--}}
-{{~#each Contract.parties ~}}
+{{#each Contract.parties ~}}
 {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE
 {{~else equals 'Carrier' partyRole }}CARRIER
 {{~else equals 'Consignee' partyRole }}CONSIGNEE
@@ -643,7 +642,9 @@ Container Number:  {{#if identifierValue ~}}
 {{~else equals 'EmptyPickUp' partyRole }}EMPTY PICK UP
 {{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF
 {{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR
-{{~/equals }}
+{{~/equals ~}}
+
+{{!-- Clean line break --}}
 {{#if partyResolvedAlias }}   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
 {{else}}   Company ID (INTTRA):  {{partyINTTRACompanyId}}{{/if}}
    Company Name:  {{ partyName }}
