@@ -18,8 +18,6 @@ import java.util.stream.Collectors;
 
 public class ConfirmPendingEmailVariablesConverter {
 
-    private static int MAX_SUBJECT_LENGTH = 256;
-
     private EmailSenderConfig emailSenderConfig;
 
     @Inject
@@ -40,6 +38,7 @@ public class ConfirmPendingEmailVariablesConverter {
         }
 
         generateEnumTypeVariables(vars);
+
         return vars;
     }
 
