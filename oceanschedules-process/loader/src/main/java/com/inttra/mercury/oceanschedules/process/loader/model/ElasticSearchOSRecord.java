@@ -13,6 +13,8 @@ import java.util.Map;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
+//TODO: Test theory: Use json properties to rename field (replace _ with camelCase)
+//TODO: Also adjust spark config not to auto create es index
 public class ElasticSearchOSRecord implements Serializable {
     private String schedule_id;
     private String carrier_id;
