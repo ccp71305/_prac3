@@ -2,20 +2,19 @@ package com.inttra.mercury.emailservice.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.emailservice.model.BlacklistEmail;
 import com.inttra.mercury.emailservice.service.BlacklistEmailService;
 import java.util.List;
-import java.util.Optional;
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -50,8 +49,14 @@ public class BlacklistEmailResource {
     @POST
     @Timed
     @Path("/delete")
-    public void deleteFromBlackList(@Valid @NotNull @NotEmpty String emailAddress) {
-        blacklistEmailService.deleteFromBlackListEmails(emailAddress);
+    @RolesAllowed("NETWORK_ADMIN")
+    public void deleteFromBlackList(@Valid @NotNull @NotEmpty String emailAddress){
+        try {
+            blacklistEmailService.deleteFromBlackListEmails(emailAddress);
+        }
+        catch (DBRecordNotFoundException  ex){
+            throw new NotFoundException(String.format("EmailAddress not found in db %s",emailAddress));
+        }
     }
 
     @POST
