@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.util.MetaData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +22,8 @@ public class DummyOutboundService<T extends Contract> implements OutboundService
 	private static final Logger logger = LoggerFactory.getLogger(DummyOutboundService.class);
 	
 	@Override
-	public void processOutbound(T inputContract, EnrichedAttributes enrichedAttributes, List<BookingDetail> bookingDetails) {
+	public void processOutbound(T inputContract, EnrichedAttributes enrichedAttributes,
+								Channel channel, EmailReferences emailReferences) {
 		logger.info("OutboundService disabled, not handling processBookingOutbound()");
 	}
 

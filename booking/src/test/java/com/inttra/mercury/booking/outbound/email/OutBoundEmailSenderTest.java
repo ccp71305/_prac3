@@ -17,6 +17,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -31,7 +32,6 @@ import org.apache.commons.io.IOUtils;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Mock;
 import org.testng.Assert;
 
 import java.io.InputStream;
@@ -73,7 +73,9 @@ public class OutBoundEmailSenderTest {
 
     private OutboundEmailSender outboundEmailSender;
 
-    private BookingDetail bookingDetail;
+    private EmailReferences emailReferences;
+
+    private Channel channel;
 
     @Before
     public void setUp() throws Exception {
@@ -87,9 +89,13 @@ public class OutBoundEmailSenderTest {
         bookingConfig.setEmailSenderConfig(emailSenderConfig);
         requestEmailVariablesConverter = spy(new RequestEmailVariablesConverter(bookingConfig));
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig));
+<<<<<<< HEAD
         outboundEmailSender = new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter,
             confirmPendingEmailVariablesConverter, subjectLineGenerator);
         bookingDetail = new BookingDetail();
+=======
+        outboundEmailSender = new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter, confirmPendingEmailVariablesConverter);
+>>>>>>> provide additional email params
 
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
         when(requestEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
@@ -114,7 +120,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         outboundEmailSender.sendSuccessEmail(requestContract, Collections.singletonList("xin.wang@inttra.com"),
-                Collections.singletonList(bookingDetail));
+                channel, emailReferences);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
@@ -135,7 +141,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, Collections.singletonList("xin.wang@inttra.com"),
-                Collections.singletonList(bookingDetail));
+                channel, emailReferences);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);

@@ -28,7 +28,10 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.resources.BookingView;
 import com.inttra.mercury.booking.util.IdGenerator;
@@ -362,11 +365,31 @@ public class BookingService {
         return bookingResult;
     }
 
-    private void initiateOutbound(Contract contract, ValidationContext context, EnrichedAttributes enrichedAttributes, List<BookingDetail> bookingDetails){
-        try {
-            outboundService.processOutbound(contract, enrichedAttributes, bookingDetails);
+    private void initiateOutbound(Contract contract, ValidationContext context,
+                                  EnrichedAttributes enrichedAttributes, List<BookingDetail> bookingDetails) {
+        List<BookingDetail> requestAmendbookingDetails =
+                bookingDetails.stream()
+                        .filter(bookingDetail -> !bookingDetail.getPayload().getBookingStateValue().isCarrierStatus())
+                        .collect(Collectors.toList());
+        BookingDetail mostRecentRequestAmendDetail = requestAmendbookingDetails.get(requestAmendbookingDetails.size() - 1);
+        BookingRequestContract bookingRequestContract = (BookingRequestContract) mostRecentRequestAmendDetail.getPayload();
+        EmailReferences emailReferences = new EmailReferences();
+
+        for (BRReference brReference : bookingRequestContract.getReferences()) {
+
+            if (brReference.getReferenceType() == BRReferenceType.FreightForwarderRefNumber) {
+                emailReferences.setFreightForwarderRefNumber(brReference.getReferenceValue());
+            }
+            if (brReference.getReferenceType() == BRReferenceType.ShipperReferenceNumber) {
+                emailReferences.setShipperReferenceNumber(brReference.getReferenceValue());
+            }
+            if (brReference.getReferenceType() == BRReferenceType.ShipmentID) {
+                emailReferences.setShipmentID(brReference.getReferenceValue());
+            }
         }
-        catch (Exception ex){
+        try {
+            outboundService.processOutbound(contract, enrichedAttributes, mostRecentRequestAmendDetail.getChannel(), emailReferences);
+        } catch (Exception ex) {
             log.error(ex.getMessage());
             outboundService.processInternalError(contract, enrichedAttributes,
                     new InternalException("Error in Outbound Service", ex), null);

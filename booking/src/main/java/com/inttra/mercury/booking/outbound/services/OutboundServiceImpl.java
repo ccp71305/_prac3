@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
@@ -65,10 +66,10 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     }
 
     @Override
-    public void processOutbound(T inputContract, EnrichedAttributes enrichedAttributes, List<BookingDetail> bookingDetails) {
+    public void processOutbound(T inputContract, EnrichedAttributes enrichedAttributes, Channel channel, EmailReferences emailReferences) {
         CompletableFuture.runAsync(() -> {
             try {
-                process(inputContract, enrichedAttributes, bookingDetails);
+                process(inputContract, enrichedAttributes, channel, emailReferences);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
                 processInternalError(inputContract, enrichedAttributes,
@@ -77,7 +78,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         });
     }
 
-    void process(T inputContract, EnrichedAttributes enrichedAttributes, List<BookingDetail> bookingDetails) {
+    void process(T inputContract, EnrichedAttributes enrichedAttributes, Channel channel, EmailReferences emailReferences) {
 
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
 
@@ -103,7 +104,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
                     .stream()
                     .map(Action::getRefId)
                     .collect(Collectors.toList());
-            outboundEmailSender.sendSuccessEmail(copyOfContract, recipients, bookingDetails);
+            outboundEmailSender.sendSuccessEmail(copyOfContract, recipients, channel, emailReferences);
         }
     }
 

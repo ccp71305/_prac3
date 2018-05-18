@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
@@ -11,7 +12,7 @@ import java.util.Map;
 
 public interface OutboundService<T extends Contract> {
 
-	public void processOutbound(T inputContract, EnrichedAttributes enrichedAttributes, List<BookingDetail> bookingDetails);
+	public void processOutbound(T inputContract, EnrichedAttributes enrichedAttributes, Channel channel, EmailReferences emailReferences);
 
 	public void processBusinessErrors(T inputContract, EnrichedAttributes enrichedAttributes,
 									  Map<String, String> errors, MetaData metaData);

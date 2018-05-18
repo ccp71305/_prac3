@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -82,7 +83,8 @@ public class OutboundServiceTest {
     String equipmentSizeCodeValue;
     String equipmentGroupCodeValue;
     List<Subscription> subscriptionList;
-    List<BookingDetail> bookingDetails;
+    Channel channel;
+    EmailReferences emailReferences;
 
     @BeforeTest
     private void setUp() throws  Exception {
@@ -202,7 +204,7 @@ public class OutboundServiceTest {
         OutboundServiceImpl outboundService =
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                     integrationProfileService, formatService, outboundEmailSender);
-        outboundService.process(bookingRequestContract, enrichedAttributes, bookingDetails);
+        outboundService.process(bookingRequestContract, enrichedAttributes, channel, emailReferences);
 
 
         subscriptionList.forEach(

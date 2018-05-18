@@ -5,13 +5,14 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
-import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import io.netty.util.internal.StringUtil;
@@ -43,7 +44,7 @@ public class OutboundEmailSender {
         this.subjectLineGenerator = subjectLineGenerator;
     }
 
-    public void sendSuccessEmail(Contract contract, List<String> recipients, List<BookingDetail> bookingDetails) {
+    public void sendSuccessEmail(Contract contract, List<String> recipients, Channel channel, EmailReferences emailReferences) {
         if (recipients == null || recipients.isEmpty()) {
             return;
         }
@@ -52,7 +53,7 @@ public class OutboundEmailSender {
         switch (contract.getBookingStateValue()) {
             case REQUEST:
                 BookingRequestContract request = (BookingRequestContract) contract;
-                vars = requestEmailVariablesConverter.convert(request);
+                vars = requestEmailVariablesConverter.convert(request, channel, emailReferences);
                 subjectLineGenerator.populateSubject(vars);
                 templateEmailSender.sendTemplateEmail("RequestTemplate", recipients, vars);
                 break;
@@ -62,7 +63,7 @@ public class OutboundEmailSender {
 
             case CONFIRM:
                 ConfirmPendingMessage confirm = (ConfirmPendingMessage) contract;
-                vars = confirmPendingEmailVariablesConverter.convert(confirm);
+                vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, emailReferences);
                 subjectLineGenerator.populateSubject(vars);
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
@@ -97,13 +98,12 @@ public class OutboundEmailSender {
             case REQUEST:
             case AMEND:
                 BookingRequestContract request = (BookingRequestContract) contract;
-                vars = requestEmailVariablesConverter.convert(request);
+                vars = requestEmailVariablesConverter.convert(request, null, null);
                 break;
             case PENDING:
             case CONFIRM:
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-
-                vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage);
+                vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null);
                 vars.put("subject", generateValidateEmailSubject(confirmPendingMessage));
                 break;
             case DECLINE:
@@ -132,12 +132,12 @@ public class OutboundEmailSender {
 
         if (contract != null) {
             BookingRequestContract request = (BookingRequestContract) contract;
-            Map<String, Object> vars = requestEmailVariablesConverter.convert(request);
+            Map<String, Object> vars = requestEmailVariablesConverter.convert(request, null, null);
         }
         switch (contract.getBookingStateValue()) {
             case REQUEST:
                 BookingRequestContract request = (BookingRequestContract) contract;
-                Map<String, Object> vars = requestEmailVariablesConverter.convert(request);
+                Map<String, Object> vars = requestEmailVariablesConverter.convert(request, null, null);
                 vars.put("InternalException", exception);
                 templateEmailSender.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
                 break;

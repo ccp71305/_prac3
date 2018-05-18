@@ -5,9 +5,11 @@ import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 
 import java.text.SimpleDateFormat;
@@ -27,7 +29,7 @@ public class ConfirmPendingEmailVariablesConverter {
         this.emailSenderConfig = bookingConfig.getEmailSenderConfig();
     }
 
-    public Map<String, Object> convert(ConfirmPendingMessage contract) {
+    public Map<String, Object> convert(ConfirmPendingMessage contract, Channel channel, EmailReferences emailReferences) {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
