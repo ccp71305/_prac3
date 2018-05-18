@@ -105,27 +105,28 @@ BOOKER
 2. GENERAL INFORMATION:
 --------------------------------------------------
 
-{{#if Contract.moveType ~}}
+{{~#if Contract.moveType }}
 Move Type:  {{ Contract.moveType.description }}
-{{/if ~}}
+{{~/if ~}}
 
-{{#if UniqueConsignmentNumber.referenceValue ~}}
+{{~#if UniqueConsignmentNumber.referenceValue }}
 Unique Consignment Number:  {{ UniqueConsignmentNumber.referenceValue }}
-{{/if ~}}
+{{~/if ~}}
 
-{{#if CanadianCargoControlNumber.referenceValue ~}}
+{{~#if CanadianCargoControlNumber.referenceValue }}
 Cargo Control Number:  {{CanadianCargoControlNumber.referenceValue}}
-{{/if ~}}
+{{~/if ~}}
 
-{{#if Contract.creationDate.dateValue ~}}
+{{~#if Contract.creationDate.dateValue }}
 Customer Transaction Assembled Date:  {{ Contract.creationDate.formattedDate }}
-{{/if ~}}
+{{~/if ~}}
 
-{{#if Contract.complianceDetails.filerId ~}}
+{{~#if Contract.complianceDetails.filerId }}
 NVOCC Filing US Customs AMS:  {{ Contract.complianceDetails.filerId }}
-{{/if ~}}
+{{~/if ~}}
 
-{{#if ShowCustomerPreference }}
+{{~#if ShowCustomerPreference }}
+
 CUSTOMER PREFERENCES
 {{~#if Contract.perContainerReleaseFlag }}
    Per Container Release Requested
@@ -133,7 +134,9 @@ CUSTOMER PREFERENCES
 {{~#if Contract.complianceDetails.filerID }}
    Customer to Perform AMS Filing
 {{~/if ~}}
-{{/if }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
 CUSTOMER COMMENTS
 {{#each Contract.generalComments }}   {{ this }}
