@@ -95,7 +95,7 @@ public class PasswordValidationService {
         if (Strings.isNullOrEmpty(password)) {
             passwordValidationCommonWords.setValidationStatus(false);
         } else {
-            List<String> passwordSequences = userDao.getPasswordSequences(password);
+            List<String> passwordSequences = userDao.getPasswordCommonWords(password);
 
             if (passwordSequences == null || passwordSequences.size() == 0) {
                 passwordValidationCommonWords.setValidationStatus(true);

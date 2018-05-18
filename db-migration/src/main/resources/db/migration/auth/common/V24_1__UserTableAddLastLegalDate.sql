@@ -1,0 +1,2 @@
+ALTER TABLE Network.User ADD COLUMN lastLegalAgreementDate datetime NULL ;
+ALTER TABLE Network.LEGACY_USERS ADD COLUMN LAST_LEGAL_AGREEMENT_DATE datetime NULL ;

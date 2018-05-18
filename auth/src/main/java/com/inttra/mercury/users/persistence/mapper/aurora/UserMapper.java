@@ -16,13 +16,13 @@ import java.util.List;
 public interface UserMapper {
 
     @Select("SELECT u.userId, u.login as loginName, u.networkParticipantId, npi.value as companyId, u.firstName, u.surName, " +
-            "u.companyName, u.emailAddress, u.primaryPhone, u.lastModifiedDate, u.lastModifiedBy, u.lastLegalAgreementId " +
+            "u.companyName, u.emailAddress, u.primaryPhone, u.lastModifiedDate, u.lastModifiedBy, u.lastLegalAgreementId, u.lastLegalAgreementDate " +
             "FROM `User` u LEFT OUTER JOIN Identifier npi on npi.networkParticipantId = u.networkParticipantId " +
             "and npi.type = 'inttraCompanyId' where u.userId = #{userId}")
     User getUserById(int userId);
 
     @Select("SELECT u.userId, u.login as loginName, u.networkParticipantId, npi.value as companyId, u.firstName, u.surName, " +
-            "u.companyName, u.emailAddress, u.primaryPhone, u.lastModifiedDate, u.lastModifiedBy, u.lastLegalAgreementId " +
+            "u.companyName, u.emailAddress, u.primaryPhone, u.lastModifiedDate, u.lastModifiedBy, u.lastLegalAgreementId, u.lastLegalAgreementDate " +
             "FROM `User` u LEFT OUTER JOIN Identifier npi on npi.networkParticipantId = u.networkParticipantId " +
             "and npi.type = 'inttraCompanyId' where u.login = #{loginName}")
     User getUserByLogin(String loginName);
@@ -45,9 +45,9 @@ public interface UserMapper {
     List<UserRole> getUserRoles(int userId);
 
     @Insert("INSERT INTO `User` " +
-            "(userId, login, networkParticipantId, firstName, surName, companyName, emailAddress, primaryPhone, lastLegalAgreementId) " +
+            "(userId, login, networkParticipantId, firstName, surName, companyName, emailAddress, primaryPhone, lastLegalAgreementId, lastLegalAgreementDate) " +
             "VALUES(null, #{loginName}, (Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId})," +
-            " #{firstName}, #{surName}, #{companyName}, #{emailAddress}, #{primaryPhone}, #{lastLegalAgreementId})")
+            " #{firstName}, #{surName}, #{companyName}, #{emailAddress}, #{primaryPhone}, #{lastLegalAgreementId}, #{lastLegalAgreementDate})")
     @Options(useGeneratedKeys = true, keyProperty = "userId")
     int addUser(User user);
 
@@ -59,7 +59,7 @@ public interface UserMapper {
     @Update("UPDATE `User` " +
             "SET login=#{loginName}, networkParticipantId=#{networkParticipantId}, firstName=#{firstName}, surName=#{surName}, " +
             "companyName=#{companyName}, emailAddress=#{emailAddress}, primaryPhone=#{primaryPhone}, lastModifiedDate=CURRENT_TIMESTAMP, " +
-            "lastModifiedBy=#{lastModifiedBy}, lastLegalAgreementId=#{lastLegalAgreementId}" +
+            "lastModifiedBy=#{lastModifiedBy}, lastLegalAgreementId=#{lastLegalAgreementId}, lastLegalAgreementDate=#{lastLegalAgreementDate} " +
             "WHERE userId=#{userId}")
     void updateUser(int userId, User user);
 
@@ -69,7 +69,7 @@ public interface UserMapper {
     @Delete("Delete from User where userId=#{userId}")
     void deleteUser(int userId);
 
-    @Insert("UPDATE Network.User SET lastLegalAgreementId = #{lastLegalAgreementId} where userId = #{userId} ")
+    @Insert("UPDATE Network.User SET lastLegalAgreementId = #{lastLegalAgreementId}, lastLegalAgreementDate = #{lastLegalAgreementDate} where userId = #{userId} ")
     void updateUserLegalAgreement(User user);
 
     @Select("SELECT description FROM PasswordSequences where description = #{password}")

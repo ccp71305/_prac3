@@ -146,13 +146,19 @@ public class UserResource {
                 if (ptuiUserDetails.getLastLegalAgreementId() == 0) {
                     throw new WebApplicationException(Response.Status.NOT_FOUND);
                 }
-                return UserLegalAgreement.builder().lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId()).build();
+                return UserLegalAgreement.builder()
+                        .lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId())
+                        .lastLegalAgreementDate(ptuiUserDetails.getLastLegalAgreementDate())
+                        .build();
             }
         } else {
             if (user.getLastLegalAgreementId() == 0) {
                 throw new WebApplicationException(Response.Status.NOT_FOUND);
             }
-            return UserLegalAgreement.builder().lastLegalAgreementId(user.getLastLegalAgreementId()).build();
+            return UserLegalAgreement.builder()
+                    .lastLegalAgreementId(user.getLastLegalAgreementId())
+                    .lastLegalAgreementDate(user.getLastLegalAgreementDate())
+                    .build();
         }
     }
 

@@ -218,11 +218,14 @@ public class UserResourceTest {
     @Test
     public void addUserLegalAgreement() {
         instance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(1).build());
-        System.out.println(instance.getUserLegalAgreement(expectedUserResult.getUserId()));
-        Assert.assertTrue(instance.getUserLegalAgreement(expectedUserResult.getUserId()).getLastLegalAgreementId() == 1);
+        UserLegalAgreement userLegalAgreement = instance.getUserLegalAgreement(expectedUserResult.getUserId());
+        Assert.assertTrue(userLegalAgreement.getLastLegalAgreementId() == 1);
+        Assert.assertTrue(userLegalAgreement.getLastLegalAgreementDate().before(new Date()));
 
         instance.addUserLegalAgreement(123456, UserLegalAgreement.builder().lastLegalAgreementId(1).build());
-        Assert.assertTrue(instance.getUserLegalAgreement(123456).getLastLegalAgreementId() == 1);
+        UserLegalAgreement userLegalAgreement1 = instance.getUserLegalAgreement(123456);
+        Assert.assertTrue(userLegalAgreement1.getLastLegalAgreementId() == 1);
+        Assert.assertTrue(userLegalAgreement1.getLastLegalAgreementDate().before(new Date()));
     }
 
     @Test

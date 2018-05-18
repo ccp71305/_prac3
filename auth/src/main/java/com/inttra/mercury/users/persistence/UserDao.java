@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 
+import java.util.Date;
 import java.util.List;
 
 public class UserDao {
@@ -47,6 +48,7 @@ public class UserDao {
     }
 
     public void updateUserLegalAgreement(User user) {
+        user.setLastLegalAgreementDate(new Date());
         mapper.updateUserLegalAgreement(user);
     }
 
