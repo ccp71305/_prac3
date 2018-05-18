@@ -70,14 +70,14 @@ public class EquipmentValidations {
 
     public List<ValidationError> checkForContainerNetWeight(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
         List<ValidationError> validationErrorList = new ArrayList<>();
-        for (int index = 1; index <= confirmPendingMessage.calcEquipment().size(); index++) {
+        for (int index = 0; index < confirmPendingMessage.calcEquipment().size(); index++) {
             Equipment equipment = confirmPendingMessage.calcEquipment().get(index);
             if(equipment != null && equipment.getNetWeight() != null) {
                 String weightValue = equipment.getNetWeight().getWeightValue();
                 if(!Strings.isNullOrEmpty(weightValue)) {
                     if(!(validationHelper.checkForPositiveWholeNumber(weightValue) || validationHelper.checkForThreeDecimalPoint(weightValue))) {
                         validationErrorList.add(ValidationError.builder(messages, ERROR_215180)
-                            .identifierValue(weightValue).actualLength(index)
+                            .identifierValue(weightValue).actualLength(index + 1)
                             .equipmentSizeCodeType(Optional.ofNullable(equipment)
                                 .map(Equipment::getEquipmentSizeCode).map(EquipmentSizeCode::getSizeCodeValue)
                                 .orElse(""))
