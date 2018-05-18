@@ -50,9 +50,10 @@ public class BlacklistEmailResource {
     @Timed
     @Path("/delete")
     @RolesAllowed("NETWORK_ADMIN")
-    public void deleteFromBlackList(@Valid @NotNull @NotEmpty String emailAddress){
+    public boolean deleteFromBlackList(@Valid @NotNull @NotEmpty String emailAddress){
         try {
             blacklistEmailService.deleteFromBlackListEmails(emailAddress);
+            return true;
         }
         catch (DBRecordNotFoundException  ex){
             throw new NotFoundException(String.format("EmailAddress not found in db %s",emailAddress));
