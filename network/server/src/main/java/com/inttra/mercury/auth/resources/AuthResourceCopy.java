@@ -304,7 +304,7 @@ public class AuthResourceCopy {
         if (inttraPrincipal == null) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         } else {
-            entitlementsService.checkEntitlements(inttraPrincipal.getNetworkParticipantId(), rootPath, false);
+            entitlementsService.checkEntitlements(inttraPrincipal.getNetworkParticipantId(), rootPath);
         }
         if (inttraPrincipal.getRoles() != null && inttraPrincipal.getRoles().size() > 0) {
             token.setScope(Joiner.on(" ").join(inttraPrincipal.getRoles()));
