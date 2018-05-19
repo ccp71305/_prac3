@@ -36,7 +36,7 @@ public class IndexedBooking implements Record {
 	
 	private OffsetDateTime lastModifiedDateUtc;
 	
-	private BookingState state;
+	private String state;
 	
 	private String bookerName;
 	
@@ -226,7 +226,7 @@ public class IndexedBooking implements Record {
 		
 		createdDateUtc = booking.calcCreatedDateUtc() != null ? booking.calcCreatedDateUtc() : null; // 1
 		lastModifiedDateUtc = booking.calcLastModifiedDateUtc() != null ? booking.calcLastModifiedDateUtc() : null; // 2
-		state = booking.calcState(); // 4
+		state = booking.calcState() != null ? booking.calcState().getDisplayCode() : null; // 4
 		bookerName = booking.getBookerName(); // 5
 		shipperName = booking.getShipperName(); // 6
 		forwarderName = booking.getForwarderName(); // 7

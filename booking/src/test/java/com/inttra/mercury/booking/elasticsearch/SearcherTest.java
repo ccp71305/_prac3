@@ -819,7 +819,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		// expect 18 records for 2 states (2 * 3 carriers * 3 lastModifiedDate)
 
 		SearchFilters searchFilters0 = SearchFilters.builder()
-				.state(CollectionSupport.list(BookingState.REQUEST, BookingState.CANCEL).stream().map(x -> x.toString()).collect(Collectors.toList()))
+				.state(CollectionSupport.list(BookingState.REQUEST.getDisplayCode(), BookingState.CANCEL.getDisplayCode()))
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters0, new Long(18));
@@ -835,7 +835,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		// expect 9 records for these 2 states (1 valid * 3 carriers * 3 lastModifiedDate)
 
 		SearchFilters searchFilters2 = SearchFilters.builder()
-				.state(CollectionSupport.list(TestSupport.genRandomString("STATE_"), BookingState.CONFIRM.toString()))
+				.state(CollectionSupport.list(TestSupport.genRandomString("STATE_"), BookingState.CONFIRM.getDisplayCode()))
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters2, new Long(9));
@@ -843,7 +843,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		// expect 54 records for this state (3 carriers * 5 states * 3 lastModifiedDate)
 		
 		SearchFilters searchFilters3 = SearchFilters.builder()
-				.state(CollectionSupport.list(BookingState.CONFIRM.toString(), BookingState.AMEND.toString()))
+				.state(CollectionSupport.list(BookingState.CONFIRM.getDisplayCode(), BookingState.AMEND.getDisplayCode()))
 				.stateMode(FilterMode.NOT_IN)
 				.build();
 
@@ -852,7 +852,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		// expect 0 records 
 		
 		SearchFilters searchFilters4 = SearchFilters.builder()
-				.state(Arrays.stream(BookingState.values()).map(x -> x.toString()).collect(Collectors.toList()))
+				.state(Arrays.stream(BookingState.values()).map(x -> x.getDisplayCode()).collect(Collectors.toList()))
 				.stateMode(FilterMode.NOT_IN)
 				.build();
 
@@ -1002,7 +1002,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		SearchFilters searchFilters0 = SearchFilters.builder()
 				.carrierId(CollectionSupport.list(spec.getCarrierIds().get(1), spec.getCarrierIds().get(2)))
-				.state(CollectionSupport.list(BookingState.REQUEST.toString(), BookingState.AMEND.toString()))
+				.state(CollectionSupport.list(BookingState.REQUEST.getDisplayCode(), BookingState.AMEND.getDisplayCode()))
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters0, new Long(12));
@@ -1011,7 +1011,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		SearchFilters searchFilters1 = SearchFilters.builder()
 				.carrierId(CollectionSupport.list(spec.getCarrierIds().get(1), spec.getCarrierIds().get(2)))
-				.state(CollectionSupport.list(BookingState.REQUEST.toString(), BookingState.AMEND.toString()))
+				.state(CollectionSupport.list(BookingState.REQUEST.getDisplayCode(), BookingState.AMEND.getDisplayCode()))
 				.lastModifiedDateUtc(Searcher.LAST_15_DAYS_EXPRESSION)
 				.build();
 		
