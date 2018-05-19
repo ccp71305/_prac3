@@ -377,27 +377,32 @@ public class BookingService {
                             .filter(bookingDetail -> !bookingDetail.getPayload().getBookingStateValue().isCarrierStatus())
                             .collect(Collectors.toList());
 
-            // find most recent booking in Request Amend state
-            BookingDetail mostRecentRequestAmendDetail = requestAmendbookingDetails.get(requestAmendbookingDetails.size() - 1);
-            BookingRequestContract bookingRequestContract = (BookingRequestContract) mostRecentRequestAmendDetail.getPayload();
+            if (!requestAmendbookingDetails.isEmpty()) {
+                // find most recent booking in Request Amend state
+                BookingDetail mostRecentRequestAmendDetail = requestAmendbookingDetails.get(requestAmendbookingDetails.size() - 1);
+                BookingRequestContract bookingRequestContract = (BookingRequestContract) mostRecentRequestAmendDetail.getPayload();
 
-            // add reference data from most recent request/Amend payload
-            for (BRReference brReference : bookingRequestContract.getReferences()) {
+                // add reference data from most recent request/Amend payload
+                for (BRReference brReference : bookingRequestContract.getReferences()) {
 
-                if (brReference.getReferenceType() == BRReferenceType.FreightForwarderRefNumber) {
-                    emailReferences.setFreightForwarderRefNumber(brReference.getReferenceValue());
-                }
-                if (brReference.getReferenceType() == BRReferenceType.ShipperReferenceNumber) {
-                    emailReferences.setShipperReferenceNumber(brReference.getReferenceValue());
-                }
-                if (brReference.getReferenceType() == BRReferenceType.ShipmentID) {
-                    emailReferences.setShipmentID(brReference.getReferenceValue());
+                    if (brReference.getReferenceType() == BRReferenceType.FreightForwarderRefNumber) {
+                        emailReferences.setFreightForwarderRefNumber(brReference.getReferenceValue());
+                    }
+                    if (brReference.getReferenceType() == BRReferenceType.ShipperReferenceNumber) {
+                        emailReferences.setShipperReferenceNumber(brReference.getReferenceValue());
+                    }
+                    if (brReference.getReferenceType() == BRReferenceType.ShipmentID) {
+                        emailReferences.setShipmentID(brReference.getReferenceValue());
+                    }
                 }
             }
         }
         try {
             // get Channel from current booking versions details
-            Channel channel = bookingDetails.get(bookingDetails.size() - 1 ).getChannel();
+            Channel channel = null;
+            if (!bookingDetails.isEmpty()) {
+                channel = bookingDetails.get(bookingDetails.size() - 1).getChannel();
+            }
             outboundService.processOutbound(contract, enrichedAttributes, channel, emailReferences);
         } catch (Exception ex) {
             log.error(ex.getMessage());
