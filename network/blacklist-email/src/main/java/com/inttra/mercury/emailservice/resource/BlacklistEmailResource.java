@@ -26,6 +26,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Log
+// This resource uses Posts for all URIs to avoid passing sensitive emails in the clear.
 public class BlacklistEmailResource {
 
     private BlacklistEmailService blacklistEmailService;
