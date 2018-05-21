@@ -15,4 +15,8 @@ public enum BookingRequestStateType {
     public BookingState getValue() {
         return this.state;
     }
+
+    public String toString() {
+        return state.toString();
+    }
 }

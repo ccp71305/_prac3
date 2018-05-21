@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.util.MessageSupport;
 import java.util.List;
 import org.slf4j.Logger;
@@ -30,8 +31,8 @@ public class ValidationPlan<T> {
             			.rule(rule)
             			.build();
             	error.calcMessage(contract, context);
-                context.addValidationError(error);
-                logger.error(e.toString(), e);
+
+                throw new InternalException(error.getMessage(), e);
             }
         }
     }
