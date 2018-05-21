@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Map;
 
 /**
@@ -33,7 +34,7 @@ public class DummyOutboundService<T extends Contract> implements OutboundService
 
 	@Override
 	public void processBusinessErrors(T inputContract, EnrichedAttributes enrichedAttributes,
-									  Map<String, String> list, MetaData metaData) {
+									  MultivaluedHashMap<String, String> list, MetaData metaData) {
 		logger.info("OutboundService disabled, not handling processBusinessErrors()");
 	}
 

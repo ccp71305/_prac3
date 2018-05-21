@@ -9,9 +9,8 @@ ERROR MESSAGES:  (LOG ID: {{ rootWorkflowId }})
 --------------------------------------------------
 
 {{~#each ValidationErrors }}
-    Error {{@key}}: {{this}}
+    {{# each this }}Error {{@key}}: {{this}}{{/each}}
 {{/each}}
-
 --------------------------------------------------
 TRANSACTION SUMMARY:
 --------------------------------------------------

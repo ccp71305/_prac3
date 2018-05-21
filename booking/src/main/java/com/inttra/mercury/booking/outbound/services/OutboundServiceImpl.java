@@ -26,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -110,7 +111,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
 
     @Override
     public void processBusinessErrors(T inputContract, EnrichedAttributes enrichedAttributes,
-                                      Map<String, String> errors, MetaData metaData) {
+                                      MultivaluedHashMap<String, String> errors, MetaData metaData) {
         if (inputContract == null || enrichedAttributes == null) {
             processAlert();
         }

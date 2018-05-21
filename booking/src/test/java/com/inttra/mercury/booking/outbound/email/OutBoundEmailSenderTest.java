@@ -35,6 +35,7 @@ import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.testng.Assert;
 
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -290,8 +291,10 @@ public class OutBoundEmailSenderTest {
             .fileName("edialltheway.edi")
             .projections(projections).build();
 
-        Map<String, String> errorsMap = errors.stream().collect(
-            Collectors.toMap(e -> e.getCode(), e -> e.getMessage(), (e1, e2) -> e1, () -> new LinkedHashMap<>()));
+        MultivaluedHashMap<String, String> errorsMap = new MultivaluedHashMap<String, String>();
+
+        errorsMap.add(error.getCode(), error.getMessage());
+        errorsMap.add(error1.getCode(), error1.getMessage());
 
         outboundEmailSender.sendValidationErrorEmail(confirmPendingMessage, errorsMap,
         Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
