@@ -14,7 +14,6 @@ import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
@@ -76,10 +75,6 @@ public class OutBoundEmailSenderTest {
 
     private OutboundEmailSender outboundEmailSender;
 
-    private EmailReferences emailReferences;
-
-    private Channel channel;
-
     @Before
     public void setUp() throws Exception {
         amazonSimpleEmailService = mock(AmazonSimpleEmailService.class);
@@ -106,6 +101,7 @@ public class OutBoundEmailSenderTest {
     @Test
     public void testRequestEmail() throws Exception {
         // expected
+        Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_request_email.txt");
         SendEmailRequest request = new SendEmailRequest()
             .withSource("no-reply@booking-alpha.inttra.com")
@@ -114,13 +110,13 @@ public class OutBoundEmailSenderTest {
             .withMessage(new Message()
                 .withSubject(new Content().withData("Booking Request, IR=null, REV=1, CARR=888999, " +
                     "BPC=999999, PLR=ADSCO, PLD=ADSJL, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU, MT=DP, " +
-                    "BM=BillOfLadingNumber_12345_req, SN=ShipperReferenceNumber_12345_req, FN=Number_12345_req"))
+                    "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, FFR=Number_12345_req"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         outboundEmailSender.sendSuccessEmail(requestContract, Collections.singletonList("xin.wang@inttra.com"),
-                channel, emailReferences);
+            channel, null);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
@@ -129,19 +125,26 @@ public class OutBoundEmailSenderTest {
     @Test
     public void testConfirmEmail() throws Exception {
         // expected
+        EmailReferences emailReferences = new EmailReferences("1",
+            "2", "3");
+        Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_confirm_email.txt");
         SendEmailRequest request = new SendEmailRequest()
             .withSource("no-reply@booking-alpha.inttra.com")
             .withDestination(new Destination()
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
-                .withSubject(new Content().withData("TODO"))
+                .withSubject(new Content().withData("Your Booking Confirmed, " +
+                    "IR=16282-161441519-358590514, REV=1, CARR=888999, BPC=999999, " +
+                    "POL=CNSHA, POD=USSAV, VES=CLEVEL, BP=PARTYNAME_6ne1E18nD, MT=DP, " +
+                    "BN=ExportLicenseNumber_12345_conf, BM=LadingNumber_12345_conf, SID=1, " +
+                    "SR=2, FFR=3"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, Collections.singletonList("xin.wang@inttra.com"),
-                channel, emailReferences);
+            channel, emailReferences);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
@@ -271,7 +274,7 @@ public class OutBoundEmailSenderTest {
 
         InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
 
-        ValidationContext context = new ValidationContext(actor, null, null, null, Channel.WEB );
+        ValidationContext context = new ValidationContext(actor, null, null, null, Channel.WEB);
 
         error.calcMessage(confirmPendingMessage, context);
         error1.calcMessage(confirmPendingMessage, context);
@@ -283,16 +286,16 @@ public class OutBoundEmailSenderTest {
         projections.put(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER, "ICN_2394234");
 
         MetaData metadata = MetaData.builder()
-                .rootWorkflowId("rootWorkflowGuid")
-                .fileName("edialltheway.edi")
-                .projections(projections).build();
+            .rootWorkflowId("rootWorkflowGuid")
+            .fileName("edialltheway.edi")
+            .projections(projections).build();
 
         Map<String, String> errorsMap = errors.stream().collect(
-                Collectors.toMap(e -> e.getCode(), e -> e.getMessage(), (e1, e2) -> e1, () -> new LinkedHashMap<>()));
+            Collectors.toMap(e -> e.getCode(), e -> e.getMessage(), (e1, e2) -> e1, () -> new LinkedHashMap<>()));
 
         outboundEmailSender.sendValidationErrorEmail(confirmPendingMessage, errorsMap,
-                Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
-                IntegrationProfile.builder().name("CU2000").build());
+        Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
+        IntegrationProfile.builder().name("CU2000").build());
 
         ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
         verify(amazonSimpleEmailService, times(2)).sendEmail(actual.capture());

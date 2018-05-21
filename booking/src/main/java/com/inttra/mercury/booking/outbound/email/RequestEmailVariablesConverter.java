@@ -33,12 +33,13 @@ public class RequestEmailVariablesConverter {
         this.emailSenderConfig = bookingConfig.getEmailSenderConfig();
     }
 
-    public Map<String, Object> convert(BookingRequestContract contract, Channel channel, EmailReferences emailReferences) {
+    public Map<String, Object> convert(BookingRequestContract contract, Channel channel) {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
         vars.put("ProcessedTimeInGMT", generateProcessedTime());
         vars.put("Contract", contract);
+        vars.put("Channel", channel);
         vars.put("transactionContact", contract.getTransactionContact());
         vars.put("ShowCustomerPreference", contract.isPerContainerReleaseFlag()
             || (contract.getComplianceDetails() != null && StringUtils.isNotEmpty(contract.getComplianceDetails().getFilerID()))

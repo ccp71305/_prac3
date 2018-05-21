@@ -27,12 +27,14 @@ public class ConfirmPendingEmailVariablesConverter {
         this.emailSenderConfig = bookingConfig.getEmailSenderConfig();
     }
 
-    public Map<String, Object> convert(ConfirmPendingMessage contract, Channel channel, EmailReferences emailReferences) {
+    public Map<String, Object> convert(ConfirmPendingMessage contract, Channel channel, EmailReferences referenceNumberFromRequest) {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
         vars.put("ProcessedTimeInGMT", generateProcessedTime());
         vars.put("Contract", contract);
+        vars.put("Channel", channel);
+        vars.put("ReferenceNumberFromRequest", referenceNumberFromRequest);
         vars.put("transactionContact", contract.getTransactionContact());
 
         for (TransactionParty party : contract.getParties()) {
