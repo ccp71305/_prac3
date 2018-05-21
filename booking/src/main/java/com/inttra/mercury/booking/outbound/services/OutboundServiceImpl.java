@@ -151,30 +151,10 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     }
 
     @Override
-    public void processInternalError(T inputContract, EnrichedAttributes enrichedAttributes,
-                                     InternalException exception, MetaData metaData) {
-        // get subscriptions
-        List<Subscription> subscriptionList = getSubscriptions(inputContract.getTransactionParties(),
-                enrichedAttributes.getTransactionPartyList(), inputContract.getBookingStateValue());
-        log.info("Subscriptions received count {} ", Optional.ofNullable(subscriptionList).map(List::size).orElse(0));
-
-        String contractJson = Json.toJsonString(inputContract);
-
-        //Send Emails.
-        for (Subscription subscription : subscriptionList) {
-            List<Action> actions = subscription.getErrorEmailActions();
-            Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
-
-            if (actions != null && !actions.isEmpty()) {
-                Contract enrichedContract = enrich(contractJson, inputContract.getClass(), enrichedAttributes,
-                        ownerNetworkParticipantId, subscription.isConvertContainerCodes());
-
-                List<String> emails = actions.stream().map(Action::getRefId).collect(Collectors.toList());
-
-                outboundEmailSender.sendInternalErrorEmail(enrichedContract, exception, metaData);
-            }
-
-        }
+    public void processInternalError(T inputContract, EnrichedAttributes enrichedAttributes, InternalException exception, MetaData metaData) {
+        Format format = getFormat(metaData);
+        IntegrationProfile profile = getIntegrationProfileById(metaData);
+        outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile);
     }
 
     public void processAlert() {

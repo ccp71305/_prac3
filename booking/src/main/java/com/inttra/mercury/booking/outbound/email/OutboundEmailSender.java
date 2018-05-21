@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.email;
 
+import com.amazonaws.util.CollectionUtils;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.exceptions.InternalException;
@@ -8,15 +9,20 @@ import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import io.netty.util.internal.StringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,17 +37,19 @@ public class OutboundEmailSender {
     private RequestEmailVariablesConverter requestEmailVariablesConverter;
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
     private SubjectLineGenerator subjectLineGenerator;
-
+    private EmailSenderConfig emailSenderConfig;
 
     @Inject
     public OutboundEmailSender(TemplateEmailSender templateEmailSender,
                                RequestEmailVariablesConverter requestEmailVariablesConverter,
                                ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter,
-                               SubjectLineGenerator subjectLineGenerator) {
+                               SubjectLineGenerator subjectLineGenerator,
+                               EmailSenderConfig emailSenderConfig) {
         this.templateEmailSender = templateEmailSender;
         this.requestEmailVariablesConverter = requestEmailVariablesConverter;
         this.confirmPendingEmailVariablesConverter = confirmPendingEmailVariablesConverter;
         this.subjectLineGenerator = subjectLineGenerator;
+        this.emailSenderConfig = emailSenderConfig;
     }
 
     public void sendSuccessEmail(Contract contract, List<String> recipients, Channel channel, EmailReferences emailReferences) {
@@ -105,6 +113,7 @@ public class OutboundEmailSender {
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null);
                 vars.put("subject", generateValidateEmailSubject(confirmPendingMessage));
+                vars.put("submitter_party", confirmPendingMessage.getCarrier());
                 break;
             case DECLINE:
                 DeclineMessage declineMessage = (DeclineMessage) contract;
@@ -122,53 +131,71 @@ public class OutboundEmailSender {
         requestEmailVariablesConverter.convert(metaData, format, integrationProfile, vars);
         vars.put("ValidationErrors", errors);
         templateEmailSender.sendTemplateEmail("ValidationErrorTemplate", recipients, vars);
-
+        sendExternalEmailInternally(vars);
     }
 
-    public void sendInternalErrorEmail(Contract contract, InternalException exception, MetaData metaData) {
+    private void sendExternalEmailInternally(Map<String, Object> vars) {
+        if (CollectionUtils.isNullOrEmpty(emailSenderConfig.getInternalEmails())) {
+            return;
+        }
+        vars.put("notification", "Y");
+        vars.put("environment", "PROD");
 
-        List<String> internalRecipients = new ArrayList<>();
-        internalRecipients.add("appianway@inttra.com");
+        templateEmailSender.sendTemplateEmail("InternalErrorTemplate", emailSenderConfig.getInternalEmails(), vars);
+    }
+
+    public void sendInternalErrorEmail(Contract contract, InternalException exception, MetaData metaData, Format format,
+                                       IntegrationProfile integrationProfile) {
+        if (CollectionUtils.isNullOrEmpty(emailSenderConfig.getInternalEmails())) {
+            return;
+        }
+        List<String> internalRecipients = emailSenderConfig.getInternalEmails();
+        Map<String, Object> vars = new HashMap<>();
+
+        vars.put("subject", generateValidateEmailSubject(contract)
+                + generateInternalSubjectAppend(contract));
 
         if (contract != null) {
-            BookingRequestContract request = (BookingRequestContract) contract;
-            Map<String, Object> vars = requestEmailVariablesConverter.convert(request, null, null);
+            switch (contract.getBookingStateValue()) {
+                case REQUEST:
+                case AMEND:
+                    BookingRequestContract request = (BookingRequestContract) contract;
+                    vars = requestEmailVariablesConverter.convert(request, Channel.EDI, null);
+                    break;
+                case PENDING:
+                case CONFIRM:
+                    ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, Channel.EDI, null);
+                    vars.put("submitter", confirmPendingMessage.getCarrier());
+                    break;
+                case DECLINE:
+                    DeclineMessage declineMessage = (DeclineMessage) contract;
+                    //vars = requestEmailVariablesConverter.convert(declineMessage);
+                    break;
+                case CANCEL:
+                    CancelMessage cancelMessage = (CancelMessage) contract;
+                    //vars = requestEmailVariablesConverter.convert(cancelMessage);
+                    break;
+                default:
+                    log.error("No Booking state matched when sending email");
+                    break;
+            }
         }
-        switch (contract.getBookingStateValue()) {
-            case REQUEST:
-                BookingRequestContract request = (BookingRequestContract) contract;
-                Map<String, Object> vars = requestEmailVariablesConverter.convert(request, null, null);
-                vars.put("InternalException", exception);
-                templateEmailSender.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
-                break;
-            case PENDING:
-                break;
 
-            case CONFIRM:
-                break;
+        requestEmailVariablesConverter.convert(metaData, format, integrationProfile, vars);
 
-            case AMEND:
-                break;
+        vars.put("message", exception.getMessage());
+        vars.put("stacktrace", ExceptionUtils.getStackTrace(exception));
+        vars.put("notification", "N");
+        vars.put("environment", "PROD");
 
-            case DECLINE:
-                break;
-
-            case CANCEL:
-                break;
-
-            case REPLACE:
-                break;
-
-            default:
-                log.error("No Booking state matched when sending email");
-                break;
-        }
+        templateEmailSender.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
     }
 
     public void sendAlertEmail(Contract contract, List<String> recipients) {
     }
 
-    private String generateValidateEmailSubject(ConfirmPendingMessage contract) {
+    private String generateValidateEmailSubject(Contract contract) {
         if (contract == null) {
             return "INTTRA Booking 2.0 Error";
         }
@@ -179,7 +206,7 @@ public class OutboundEmailSender {
         }
 
         if (!StringUtil.isNullOrEmpty(contract.getInttraReference())) {
-            subjectLine +=" INTTRA Reference Number: " + contract.getInttraReference();
+            subjectLine += " INTTRA Reference Number: " + contract.getInttraReference();
         }
 
         String portOfLoad = getMainCarriagePortOfLoad(contract);
@@ -189,12 +216,35 @@ public class OutboundEmailSender {
         return subjectLine;
     }
 
-    private String getMainCarriagePortOfLoad(ConfirmPendingMessage contract) {
+    private String generateInternalSubjectAppend(Contract message) {
+        String subjectLine = " Internal Email";
+
+        if (message != null && message.getCarrier() != null && message.getCarrier().getPartyScac() != null) {
+            subjectLine = " " + message.getCarrier().getPartyScac() + subjectLine;
+        }
+        return subjectLine;
+    }
+
+    private String getMainCarriagePortOfLoad(Contract contract) {
         try {
-            return contract.getTransportLegs().stream()
-                    .filter(l -> l.getStage() == TransportStageType.MainCarriage )
+            List<Leg> legs;
+            if (contract.getBookingStateValue().isCarrierStatus()) {
+                legs = ((ConfirmPendingMessage) contract).getTransportLegs();
+            } else {
+                legs = ((BookingRequestContract) contract).getTransportLegs();
+            }
+
+            return legs.stream()
+                    .filter(l -> l.getStage() == TransportStageType.MainCarriage)
                     .findFirst()
-                    .map(l -> l.getStartLocation().getIdentifierValue()).orElse(null);
+                    .map(l -> {
+                        Location startLocation = l.getStartLocation();
+                        if (startLocation.getIdentifierValue() != null) {
+                            return startLocation.getIdentifierValue();
+                        }
+                        return (startLocation.getCity().length() > 35)
+                                ? startLocation.getCity().substring(0, 34) : startLocation.getCity();
+                    }).orElse(null);
         } catch (Exception e) {
             //eat it.
         }
