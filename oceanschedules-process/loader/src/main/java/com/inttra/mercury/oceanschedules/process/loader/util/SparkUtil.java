@@ -167,6 +167,40 @@ public class SparkUtil {
         return rec;
     };
 
+    /**
+     * Create SparkConf object with the following configuration:
+     * <p>
+     *     Configurable SparkConf keys<br>
+     *     Values set by SparkConfig object<br>
+     *     <li>spark.app.name</li>
+     *     <li>spark.driver.maxResultSize</li>
+     *     <li>spark.driver.memory</li>
+     *     <li>spark.executor.memory</li>
+     *     <li>spark.hadoop.fs.s3a.attempts.maximum</li>
+     *     <li>spark.hadoop.fs.s3a.fast.upload</li>
+     *     <li>spark.hadoop.validateOutputSpecs</li>
+     *     <li>spark.kryoserializer.buffer</li>
+     *     <li>spark.executor.instance</li>
+     *     <li>spark.executor.cores</li>
+     *     <li>spark.local.dir</li><br>
+     *     Values set by ElasticSearchConfig object<br>
+     *     <li>es.resource</li>
+     *     <li>es.nodes</li><br><br>
+     *     Non-configurable SparkConf keys<br>
+     *     <li>spark.hadoop.fs.s3a.aws.credentials.provider</li>
+     *     <li>spark.serializer</li>
+     *     <li>es.nodes.wan.only</li>
+     *     <li>es.nodes.discovery</li>
+     *     <li>es.nodes.ingest.only</li><br><br>
+     * </p>
+     *
+     * @param appName - Name of Spark application
+     * @param currentElasticSearchIndexName - Name of ElasticSearch index, which will have data uploaded to it
+     * @param sparkConfig - Customizable settings for spark configuration
+     * @param esConfig - Customizable settings for Elasticsearch
+     * @param registeredClasses - Array of classes to be serialized/deserialized by kryo
+     * @return - Configured SparkConf object
+     */
     public static SparkConf createSparkConf(String appName,
                                             String currentElasticSearchIndexName,
                                             SparkConfig sparkConfig,
@@ -204,33 +238,74 @@ public class SparkUtil {
         return conf;
     }
 
+    /**
+     * Creates a Dataset with a view name of "portPairs" containing port pairs loaded from the given source folder
+     * (one or more files will be uploaded).
+     * Assumes each source file is in JSON format, matching PortPairSchedule structure
+     * @param sparkSession - SparkSession which will have a reference to the dataset
+     * @param sourceFolder - S3 "path" of source files.
+     *                     S3 path assumes to be s3a://[bucket]/[path_to_file]/
+     * @return Dataset containing port pairs
+     */
     public static Dataset<Row> createPortPairDataset(SparkSession sparkSession, String sourceFolder)  {
         Dataset<Row> dataset =  sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(sourceFolder);
         persistDataset(dataset, PORT_PAIR_VIEW);
         return dataset;
     }
 
+    /**
+     * Creates a Dataset with a view name of "allServiceTsPorts" containing service transshipment ports
+     * loaded from the given source file.
+     * Assumes source file is a tab-delimited file appropriately defined to satisfy ServicesTransshipmentPort
+     * @param sparkSession - SparkSession which will have a reference to the dataset
+     * @param sourceFile - S3 "path" of source file.
+     *                     S3 path assumes to be s3a://[bucket]/[path_to_file]/[filename]
+     * @return Dataset containing service transshipment ports
+     */
     public static Dataset<ServicesTransshipmentPort> createTransshipmentDataset(SparkSession sparkSession, String sourceFile) {
         Dataset<ServicesTransshipmentPort> dataset =  sparkSession.read().text(sourceFile).map(fileToServicesTransshipmentPort, Encoders.bean(ServicesTransshipmentPort.class));
         persistDataset(dataset, ALL_SERVICE_TS_PORT_VIEW);
         return dataset;
     }
 
+    /**
+     * Returns first carrier ID from distinct list of Carrier ID's from "portPairs" view
+     * Assumes only one carrier ID will be found in "portPairs" view
+     * @param portPairs - "portPairs" dataset
+     * @return String - selected carrier ID
+     */
     public static String getCarrierIdFromPortPairs(Dataset<Row> portPairs) {
         List<String> carrierIdList = portPairs.select(CARRIER_ID_FIELD_NAME).distinct().as(Encoders.STRING()).collectAsList();
         return carrierIdList.get(0);
     }
 
+    /**
+     * Creates a Dataset with a view name of "carrierServiceTsPorts", containing service transshipment ports for the given carrier id
+     * @param sparkSession - SparkSession which will have a reference to the dataset
+     * @param carrierId - Carrier ID selection criteria
+     * @return Dataset containing filtered service transshipment ports
+     */
     public static Dataset<Row> createServiceTsPortForCarrier(SparkSession sparkSession, String carrierId) {
         String sqlCode = String.format("SELECT * FROM %s WHERE %s = %s", ALL_SERVICE_TS_PORT_VIEW, CARRIER_ID_FIELD_NAME, carrierId);
         return createDatasetFromSql(sparkSession, sqlCode, CARRIER_SERVICE_TS_PORT_VIEW);
     }
 
+    /**
+     * Creates a Dataset with a view name of "serviceLoadPort", containing a distinct list of carrierId, serviceName, loadPort
+     * @param sparkSession - SparkSession which will have a reference to the dataset
+     * @return Dataset containing distinct carrierId, serviceName, loadPort values.
+     */
     public static Dataset<Row> createServiceLoadPostFromPostPair(SparkSession sparkSession) {
         String sqlCode = String.format("SELECT DISTINCT carrierId, serviceName, loadPortLocationId FROM %s", PORT_PAIR_VIEW);
         return createDatasetFromSql(sparkSession, sqlCode, SERVICE_LOAD_PORT_VIEW);
     }
 
+    /**
+     * Creates a Dataset with a view name of "destinationLegs", containing port-pairs where
+     * load_port of leg 2 is the same as the destination port of leg 1
+     * @param sparkSession - SparkSession which will have a reference to the dataset
+     * @return Dataset containing port-pairs representing the second leg of a transshipment
+     */
     public static Dataset<Row> createDestinationLegs(SparkSession sparkSession) {
         String sqlCode = String.format("SELECT os.* " +
                 "FROM %s os, %s all_srv_lp" +
@@ -240,6 +315,13 @@ public class SparkUtil {
         return createDatasetFromSql(sparkSession, sqlCode, DESTINATION_LEGS_VIEW);
     }
 
+    /**
+     * Creates a Dataset with a view name of "portPairWithLegs", containing two sets of port-pairs
+     * Where the first set of port-pairs represents the first leg of a transshipment and the
+     * second set of port-pairs represents the second leg
+     * @param sparkSession - SparkSession which will have a reference to the dataset
+     * @return Dataset containing all possible combinations of leg1 to leg2 transshipments
+     */
     public static Dataset<Row> createPortPairsWithLegs(SparkSession sparkSession) {
         String sqlCode = String.format("select lp.SCHEDULE_ID as leg1_SCHEDULE_ID, " +
                 " lp.CARRIER_ID as leg1_CARRIER_ID, " +
@@ -279,6 +361,13 @@ public class SparkUtil {
         return createDatasetFromSql(sparkSession, sqlCode, PORT_PAIRS_WITH_LEGS_VIEW);
     }
 
+    /**
+     * Creates a Dataset with a view name of "potentialTS", containing two sets of port-pairs
+     * which represent potential transshipments.
+     * "portPairWithLegs' view is filtered by 'serviceLoadPort' view reducing the number of possible transshipments
+     * @param sparkSession - SparkSession which will have a reference to the dataset
+     * @return Dataset containing potential transshipments
+     */
     public static Dataset<Row> createPotentialTransshipments(SparkSession sparkSession) {
         String sqlCode = String.format("select all_legs.leg1_SCHEDULE_ID, " +
                 " all_legs.leg1_CARRIER_ID, " +
@@ -320,6 +409,14 @@ public class SparkUtil {
         return createDatasetFromSql(sparkSession, sqlCode, POTENTIAL_TS_VIEW);
     }
 
+    /**
+     * Creates a Dataset with a view name of "validTS", containing two sets of port-pairs
+     * which represent valid transshipments.
+     * "potentialTS' view is filtered by 'carrierServiceTsPorts' view reducing the number of possible transshipments
+     * to contain only valid transshipments
+     * @param sparkSession - SparkSession which will have a reference to the dataset
+     * @return Dataset containing valid transshipments
+     */
     public static Dataset<Row> createValidTransshipments(SparkSession sparkSession) {
         String sqlCode = String.format("SELECT ts_legs.leg1_SCHEDULE_ID, " +
                 " ts_legs.leg1_CARRIER_ID, " +
@@ -362,6 +459,12 @@ public class SparkUtil {
         return createDatasetFromSql(sparkSession, sqlCode, VALID_TS_VIEW);
     }
 
+    /**
+     * Creates a Dataset with a view name of "directWithTs", containing a complete list of posrt-pairs
+     * Those with no legs (direct port-pair) and those with transshipments
+     * @param sparkSession - SparkSession which will have a reference to the dataset
+     * @return Dataset containing direct schedules and schedules with transshipments
+     */
     public static Dataset<Row> createDirectPortPairWithValidTransshipments(SparkSession sparkSession) {
         String sqlCode = String.format("SELECT os.SCHEDULE_ID as direct_SCHEDULE_ID, " +
                         " os.CARRIER_ID as direct_CARRIER_ID, " +
@@ -420,13 +523,24 @@ public class SparkUtil {
         return createDatasetFromSql(sparkSession, sqlCode, DIRECT_WITH_TS_VIEW);
     }
 
-
+    /**
+     * Creates a Dataset within the given SparkSession, from the given SQL Code, assigning it the given viewName
+     * @param sparkSession - SparkSession which will have a reference to the dataset
+     * @param sqlCode - SQL Code to be executed within the given SparkSession
+     * @param resultViewName - View name to be assigned to the resulting dataset
+     * @return Dataset containing the results of the given SQL code
+     */
     public static Dataset<Row> createDatasetFromSql(SparkSession sparkSession, String sqlCode, String resultViewName) {
         Dataset<Row> resultDataset = sparkSession.sql(sqlCode);
         persistDataset(resultDataset, resultViewName);
         return resultDataset;
     }
 
+    /**
+     * Persists the dataset and assigns the given name to the dataset
+     * @param dataset - Dataset to be persisted
+     * @param viewName - Name of view to be assigned to the dataset
+     */
     public static void persistDataset(Dataset dataset, String viewName) {
         dataset.persist(STORAGE_LEVEL);
         dataset.createOrReplaceTempView(viewName);
@@ -434,6 +548,12 @@ public class SparkUtil {
         log.info("Row count {} from view {}", dataset.count(), viewName);
     }
 
+    /**
+     * Convenience method that will perform the required tasks to create a dataset
+     * representing a complete list of direct and transshipment port pairs
+     * @param sparkSession - SparkSession which will have a reference to the dataset
+     * @return Dataset containing direct schedules and schedules with transshipments converted to a JavaRDD
+     */
     public static JavaRDD<ElasticSearchOSRecord> createDirectWithTransshipment(SparkSession sparkSession) {
         createServiceLoadPostFromPostPair(sparkSession);
         createDestinationLegs(sparkSession);
@@ -444,10 +564,20 @@ public class SparkUtil {
         return mapDirectPortPairWithTransshipmentDatasetToJavaRDD(directWithTs);
     }
 
+    /**
+     * Maps a dataset containing only Direct Port-Pairs to a JavaRDD object
+     * @param directPortPair - Dataset containing direct port-pairs only
+     * @return JavaRDD object where the rows have ElasticSearchOSRecord type
+     */
     public static JavaRDD<ElasticSearchOSRecord> mapDirectPortPairDatasetToJavaRDD(Dataset<Row> directPortPair) {
         return directPortPair.map(directPortPairOnlyMap, Encoders.bean(ElasticSearchOSRecord.class)).toJavaRDD();
     }
 
+    /**
+     * Maps a dataset containing Direct and Transshipment Port-Pairs to a JavaRDD object
+     * @param directPortPairWithTranshipment - Dataset containing direct and transshipment port-pairs
+     * @return JavaRDD object where the rows have ElasticSearchOSRecord type
+     */
     public static JavaRDD<ElasticSearchOSRecord> mapDirectPortPairWithTransshipmentDatasetToJavaRDD(Dataset<Row> directPortPairWithTranshipment) {
         return directPortPairWithTranshipment.map(sqlResultsToOSRecord, Encoders.bean(ElasticSearchOSRecord.class)).toJavaRDD();
     }
