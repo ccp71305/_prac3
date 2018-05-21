@@ -13,6 +13,7 @@ import com.inttra.mercury.oceanschedules.process.loader.model.ServicesTransshipm
 import com.inttra.mercury.oceanschedules.process.loader.model.SparkPortPairSchedule;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
+import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.function.MapFunction;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
@@ -27,27 +28,25 @@ import java.util.Map;
 
 @Slf4j
 public class SparkUtil {
+    private static final ObjectMapper MAPPER = ObjectMapperUtil.defaultMapper().setPropertyNamingStrategy(PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
+
     private static final String SERIVCE_TRANSSHIPMENT_DELIMITER = "\t";
     private static final String CARRIER_ID_FIELD_NAME = "carrierId";
-
-    private static final StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
-    private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
 
     // View Names
     private static final String PORT_PAIR_VIEW = "portPairs";
     private static final String ALL_SERVICE_TS_PORT_VIEW = "allServiceTsPorts";
     private static final String CARRIER_SERVICE_TS_PORT_VIEW = "carrierServiceTsPorts";
-    private static final String SERVICE_LOAD_PORT = "serviceLoadPort";
-    private static final String DESTINATION_LEGS = "destinationLegs";
-    private static final String PORT_PAIRS_WITH_LEGS = "portPairWithLegs";
-    private static final String POTENTIAL_TS = "potentialTS";
-    private static final String VALID_TS = "validTS";
-    private static final String DIRECT_WITH_TS = "directWithTs";
+    private static final String SERVICE_LOAD_PORT_VIEW = "serviceLoadPort";
+    private static final String DESTINATION_LEGS_VIEW = "destinationLegs";
+    private static final String PORT_PAIRS_WITH_LEGS_VIEW = "portPairWithLegs";
+    private static final String POTENTIAL_TS_VIEW = "potentialTS";
+    private static final String VALID_TS_VIEW = "validTS";
+    private static final String DIRECT_WITH_TS_VIEW = "directWithTs";
 
-
-    // Maps
-    private static final ObjectMapper MAPPER = ObjectMapperUtil.defaultMapper().setPropertyNamingStrategy(PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
-
+    // SPARK Maps
+    private static final StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
+    private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
     private static final MapFunction directPortPairOnlyMap = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
         return new ElasticSearchOSRecord(
                 Integer.toString(row.getAs("scheduleId")),
@@ -211,8 +210,8 @@ public class SparkUtil {
         return dataset;
     }
 
-    public static Dataset<Row> createTransshipmentDataset(SparkSession sparkSession, String sourceFile) {
-        Dataset<Row> dataset =  sparkSession.read().text(sourceFile).map(fileToServicesTransshipmentPort, Encoders.bean(ServicesTransshipmentPort.class));
+    public static Dataset<ServicesTransshipmentPort> createTransshipmentDataset(SparkSession sparkSession, String sourceFile) {
+        Dataset<ServicesTransshipmentPort> dataset =  sparkSession.read().text(sourceFile).map(fileToServicesTransshipmentPort, Encoders.bean(ServicesTransshipmentPort.class));
         persistDataset(dataset, ALL_SERVICE_TS_PORT_VIEW);
         return dataset;
     }
@@ -229,7 +228,7 @@ public class SparkUtil {
 
     public static Dataset<Row> createServiceLoadPostFromPostPair(SparkSession sparkSession) {
         String sqlCode = String.format("SELECT DISTINCT carrierId, serviceName, loadPortLocationId FROM %s", PORT_PAIR_VIEW);
-        return createDatasetFromSql(sparkSession, sqlCode, SERVICE_LOAD_PORT);
+        return createDatasetFromSql(sparkSession, sqlCode, SERVICE_LOAD_PORT_VIEW);
     }
 
     public static Dataset<Row> createDestinationLegs(SparkSession sparkSession) {
@@ -237,8 +236,8 @@ public class SparkUtil {
                 "FROM %s os, %s all_srv_lp" +
                 "WHERE os.CARRIER_ID = all_srv_lp.CARRIER_ID " +
                 "AND os.SERVICE_NAME = all_srv_lp.SERVICE_NAME " +
-                "AND os.DESTINATION_PORT_ID = all_srv_lp.LOAD_PORT_ID", PORT_PAIR_VIEW, SERVICE_LOAD_PORT);
-        return createDatasetFromSql(sparkSession, sqlCode, DESTINATION_LEGS);
+                "AND os.DESTINATION_PORT_ID = all_srv_lp.LOAD_PORT_ID", PORT_PAIR_VIEW, SERVICE_LOAD_PORT_VIEW);
+        return createDatasetFromSql(sparkSession, sqlCode, DESTINATION_LEGS_VIEW);
     }
 
     public static Dataset<Row> createPortPairsWithLegs(SparkSession sparkSession) {
@@ -276,8 +275,8 @@ public class SparkUtil {
                 "where dp.load_port_id = lp.destination_port_id " +
                 "and TO_DATE(dp.load_departure_date) >= date_add(TO_DATE(lp.destination_arrival_date)   ,1) " +
                 "and TO_DATE(dp.load_departure_date) < date_add(TO_DATE(lp.destination_arrival_date)   ,11) " +
-                "and dp.vessel_name != lp.vessel_name ", PORT_PAIR_VIEW, DESTINATION_LEGS);
-        return createDatasetFromSql(sparkSession, sqlCode, PORT_PAIRS_WITH_LEGS);
+                "and dp.vessel_name != lp.vessel_name ", PORT_PAIR_VIEW, DESTINATION_LEGS_VIEW);
+        return createDatasetFromSql(sparkSession, sqlCode, PORT_PAIRS_WITH_LEGS_VIEW);
     }
 
     public static Dataset<Row> createPotentialTransshipments(SparkSession sparkSession) {
@@ -317,8 +316,8 @@ public class SparkUtil {
                 "	from %s cs " +
                 "	where cs.SERVICE_NAME = all_legs.leg1_SERVICE_NAME " +
                 "	and cs.LOAD_PORT_ID = all_legs.leg2_DESTINATION_PORT_ID " +
-                ")", PORT_PAIRS_WITH_LEGS, SERVICE_LOAD_PORT);
-        return createDatasetFromSql(sparkSession, sqlCode, POTENTIAL_TS);
+                ")", PORT_PAIRS_WITH_LEGS_VIEW, SERVICE_LOAD_PORT_VIEW);
+        return createDatasetFromSql(sparkSession, sqlCode, POTENTIAL_TS_VIEW);
     }
 
     public static Dataset<Row> createValidTransshipments(SparkSession sparkSession) {
@@ -359,8 +358,8 @@ public class SparkUtil {
                 "   WHERE f.leg1ServiceName = ts_legs.leg1_SERVICE_NAME " +
                 "   AND f.leg2ServiceName = ts_legs.leg2_SERVICE_NAME " +
                 "   AND f.transshipmentPortUncode = ts_legs.leg2_LOAD_PORT_UN_CODE " +
-                ")", POTENTIAL_TS, CARRIER_SERVICE_TS_PORT_VIEW);
-        return createDatasetFromSql(sparkSession, sqlCode, VALID_TS);
+                ")", POTENTIAL_TS_VIEW, CARRIER_SERVICE_TS_PORT_VIEW);
+        return createDatasetFromSql(sparkSession, sqlCode, VALID_TS_VIEW);
     }
 
     public static Dataset<Row> createDirectPortPairWithValidTransshipments(SparkSession sparkSession) {
@@ -417,8 +416,8 @@ public class SparkUtil {
                         "AND ts.leg1_SERVICE_NAME = os.SERVICE_NAME " +
                         "AND ts.leg2_DESTINATION_PORT_ID = os.DESTINATION_PORT_ID " +
                         "AND ts.leg2_DESTINATION_ARRIVAL_DATE = os.DESTINATION_ARRIVAL_DATE "
-                , PORT_PAIR_VIEW, VALID_TS);
-        return createDatasetFromSql(sparkSession, sqlCode, DIRECT_WITH_TS);
+                , PORT_PAIR_VIEW, VALID_TS_VIEW);
+        return createDatasetFromSql(sparkSession, sqlCode, DIRECT_WITH_TS_VIEW);
     }
 
 
@@ -435,13 +434,13 @@ public class SparkUtil {
         log.info("Row count {} from view {}", dataset.count(), viewName);
     }
 
-    public static JavaRDD<ElasticSearchOSRecord>  createDirectWithTransshipment(SparkSession sparkSession) {
+    public static JavaRDD<ElasticSearchOSRecord> createDirectWithTransshipment(SparkSession sparkSession) {
         createServiceLoadPostFromPostPair(sparkSession);
         createDestinationLegs(sparkSession);
         createPortPairsWithLegs(sparkSession);
         createPotentialTransshipments(sparkSession);
         createValidTransshipments(sparkSession);
-        Dataset<Row> directWithTs =  SparkUtil.createDirectPortPairWithValidTransshipments(sparkSession);
+        Dataset<Row> directWithTs =  createDirectPortPairWithValidTransshipments(sparkSession);
         return mapDirectPortPairWithTransshipmentDatasetToJavaRDD(directWithTs);
     }
 

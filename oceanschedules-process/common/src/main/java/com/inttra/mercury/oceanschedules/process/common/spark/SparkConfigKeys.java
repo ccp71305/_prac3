@@ -12,7 +12,13 @@ public enum SparkConfigKeys {
     SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER("spark.hadoop.fs.s3a.aws.credentials.provider"),
     SPARK_SERIALIZER("spark.serializer"),
     SPARK_EXECUTOR_INSTANCE("spark.executor.instance"),
-    SPARK_EXECUTOR_CORES("spark.executor.cores");
+    SPARK_EXECUTOR_CORES("spark.executor.cores"),
+    SPARK_LOCAL_TEMP("spark.local.dir"),
+    ES_RESOURCE("es.resource"),
+    ES_NODES("es.nodes"),
+    ES_NODES_WAN_ONLY("es.nodes.wan.only"),
+    ES_NODES_DISCOVERY("es.nodes.discovery"),
+    ES_NODES_INGEST_ONLY("es.nodes.ingest.only");
 
     private String key;
 
