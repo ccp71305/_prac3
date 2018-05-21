@@ -11,6 +11,8 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.exceptions.InternalException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -47,6 +49,7 @@ import java.util.stream.Collectors;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -90,11 +93,14 @@ public class OutBoundEmailSenderTest {
         requestEmailVariablesConverter = spy(new RequestEmailVariablesConverter(bookingConfig));
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig));
         outboundEmailSender = new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter,
-            confirmPendingEmailVariablesConverter, subjectLineGenerator);
+            confirmPendingEmailVariablesConverter, subjectLineGenerator, emailSenderConfig);
+
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
         when(requestEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(confirmPendingEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(emailSenderConfig.getSourceEmail()).thenReturn("no-reply@booking-alpha.inttra.com");
+        when(emailSenderConfig.getInternalEmails()).thenReturn(Collections.singletonList("pritesh.motipara+spam@inttra.com"));
+
     }
 
     @Test
@@ -142,6 +148,112 @@ public class OutBoundEmailSenderTest {
     }
 
     @Test
+    public void testInternalError() throws Exception {
+        ConfirmPendingMessage confirmPendingMessage = TestSupport.getJsonResource("confirm_ca2000.json", ConfirmPendingMessage.class);
+
+        String expectedEmailContent = loadExpectedEmailContent("expected_internal_error.txt");
+
+        InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
+
+        Map projections = new HashMap();
+        projections.put(MetaData.Projection.EDIID, "EDIEDIEDIEDI");
+        projections.put(MetaData.Projection.MFT_ID, "FTPFTPFTP");
+        projections.put(MetaData.Projection.FORMAT_ID, "FORMATID");
+        projections.put(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER, "ICN_2394234");
+
+        MetaData metadata = MetaData.builder()
+                .rootWorkflowId("rootWorkflowGuid")
+                .fileName("edialltheway.edi")
+                .projections(projections).build();
+
+        InternalException exception;
+        try {
+            throw new RuntimeException("Random exception.");
+        } catch (Exception e) {
+            exception = new InternalException("Error occurred in processing message");
+        }
+
+        outboundEmailSender.sendInternalErrorEmail(confirmPendingMessage, exception,
+                metadata, Format.builder().description("format").build(),
+                IntegrationProfile.builder().name("CU2000").build());
+
+        ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
+        verify(amazonSimpleEmailService).sendEmail(actual.capture());
+
+        SendEmailRequest actualEmail = actual.getValue();
+
+        System.out.println(actualEmail.getMessage().getSubject().getData());
+        Assert.assertNotNull(actualEmail);
+        Assert.assertNotNull(actualEmail.getMessage());
+        //Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
+    }
+
+    @Test
+    public void testInternalError_NoContract() throws Exception {
+        String expectedEmailContent = loadExpectedEmailContent("expected_internal_error.txt");
+
+        InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
+
+        Map projections = new HashMap();
+        projections.put(MetaData.Projection.EDIID, "EDIEDIEDIEDI");
+        projections.put(MetaData.Projection.MFT_ID, "FTPFTPFTP");
+        projections.put(MetaData.Projection.FORMAT_ID, "FORMATID");
+        projections.put(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER, "ICN_2394234");
+
+        MetaData metadata = MetaData.builder()
+                .rootWorkflowId("rootWorkflowGuid")
+                .fileName("edialltheway.edi")
+                .projections(projections).build();
+
+        InternalException exception;
+        try {
+            throw new RuntimeException("Random exception.");
+        } catch (Exception e) {
+            exception = new InternalException("Error occurred in processing message");
+        }
+
+        outboundEmailSender.sendInternalErrorEmail(null, exception,
+                metadata, Format.builder().description("format").build(),
+                IntegrationProfile.builder().name("CU2000").build());
+
+        ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
+        verify(amazonSimpleEmailService).sendEmail(actual.capture());
+
+        SendEmailRequest actualEmail = actual.getValue();
+        System.out.println(actualEmail.getMessage().getSubject().getData());
+
+        Assert.assertNotNull(actualEmail);
+        Assert.assertNotNull(actualEmail.getMessage());
+    }
+
+    @Test
+    public void testInternalError_NoContractMetadata() throws Exception {
+        String expectedEmailContent = loadExpectedEmailContent("expected_internal_error.txt");
+
+        InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
+
+        InternalException exception;
+        try {
+            throw new RuntimeException("Random exception.");
+        } catch (Exception e) {
+            exception = new InternalException("Error occurred in processing message");
+        }
+
+        outboundEmailSender.sendInternalErrorEmail(null, exception,
+                null, Format.builder().description("format").build(),
+                IntegrationProfile.builder().name("CU2000").build());
+
+        ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
+        verify(amazonSimpleEmailService).sendEmail(actual.capture());
+
+        SendEmailRequest actualEmail = actual.getValue();
+
+        System.out.println(actualEmail.getMessage());
+        Assert.assertNotNull(actualEmail);
+        Assert.assertNotNull(actualEmail.getMessage());
+    }
+
+    @Test
     public void testValidationErrorEmail() throws Exception {
         ConfirmPendingMessage confirmPendingMessage = TestSupport.getJsonResource("confirm_ca2000.json", ConfirmPendingMessage.class);
 
@@ -179,13 +291,15 @@ public class OutBoundEmailSenderTest {
                 Collectors.toMap(e -> e.getCode(), e -> e.getMessage(), (e1, e2) -> e1, () -> new LinkedHashMap<>()));
 
         outboundEmailSender.sendValidationErrorEmail(confirmPendingMessage, errorsMap,
-            Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
+                Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
                 IntegrationProfile.builder().name("CU2000").build());
 
         ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
-        verify(amazonSimpleEmailService).sendEmail(actual.capture());
+        verify(amazonSimpleEmailService, times(2)).sendEmail(actual.capture());
 
-        SendEmailRequest actualEmail = actual.getValue();
+        List<SendEmailRequest> emails = actual.getAllValues();
+
+        SendEmailRequest actualEmail = emails.get(0);
 
         log.debug("Actual Email: " + actualEmail.getMessage());
         Assert.assertNotNull(actualEmail);

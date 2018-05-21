@@ -129,5 +129,6 @@ appianWayConfig:
 
 emailSenderConfig:
   sourceEmail: no-reply@booking-beta.inttra.com
-
+  internalEmails:
+    - appianway+bkqa@inttra.com
 
