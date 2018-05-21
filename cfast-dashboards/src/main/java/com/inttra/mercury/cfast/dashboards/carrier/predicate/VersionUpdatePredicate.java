@@ -7,7 +7,8 @@ import java.util.function.BiPredicate;
 public class VersionUpdatePredicate<T extends Versioned> implements BiPredicate<T, T> {
     @Override
     public boolean test(T oldItem, T newItem) {
-        return oldItem.getVersion() != null && newItem.getVersion() != null
-                && oldItem.getVersion() < newItem.getVersion();
+        final int oldVersion = oldItem.getVersion() == null ? 0 : oldItem.getVersion();
+        final int newVersion = newItem.getVersion() == null ? 0 : newItem.getVersion();
+        return oldVersion < newVersion;
     }
 }

@@ -52,6 +52,22 @@ public class ConditionalStoreProcessorTest {
     }
 
     @Test
+    public void shouldUpdateToHigherFromNullVersion() {
+        //given
+        Contract initialContract = createContract("abc", null, 20);
+        conditionalStoreProcessor.onAdd(initialContract);
+
+        //when
+        Contract recentUpdate = createContract("abc", 1, 50);
+        Contract oldUpdate = createContract("abc", null, 60);
+        conditionalStoreProcessor.onUpdate(oldUpdate, recentUpdate);
+
+        // then
+        assertThat(contractsStore.getItem("abc"))
+                .isPresent().hasValue(recentUpdate);
+    }
+
+    @Test
     public void shouldIgnoreOldVersionOnRemove() {
         //given
         Contract initialContract = createContract("xyz", 10, 20);
