@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -23,11 +24,17 @@ class SubjectLineGenerator {
     public void populateSubject(Map<String, Object> vars) {
         List<String> subjectDetails = new ArrayList<>();
 
+        Contract contract = (Contract) vars.get("Contract");
+        if (contract instanceof BookingRequestContract) {
+            subjectDetails.add("Booking Request");
+        } else if (contract instanceof ConfirmPendingMessage) {
+            subjectDetails.add("Your Booking Confirmed");
+        }
+
         // Common labels
         subjectDetails.addAll(generateCommonLabels(vars));
 
         // Type specific labels
-        Contract contract = (Contract) vars.get("Contract");
         if (contract instanceof BookingRequestContract) {
             subjectDetails.addAll(generateRequestSubjectLabels(vars));
         } else if (contract instanceof ConfirmPendingMessage) {
@@ -61,11 +68,11 @@ class SubjectLineGenerator {
         }
         List<BRReference> shipperReferenceNumber = (List<BRReference>) vars.get("ShipperReferenceNumber");
         if (shipperReferenceNumber != null && shipperReferenceNumber.size() > 0) {
-            subjectDetails.add("SN=" + shipperReferenceNumber.get(0).getReferenceValue());
+            subjectDetails.add("SR=" + shipperReferenceNumber.get(0).getReferenceValue());
         }
         List<BRReference> forwardReferenceNumber = (List<BRReference>) vars.get("FreightForwarderRefNumber");
         if (forwardReferenceNumber != null && forwardReferenceNumber.size() > 0) {
-            subjectDetails.add("FN=" + forwardReferenceNumber.get(0).getReferenceValue());
+            subjectDetails.add("FFR=" + forwardReferenceNumber.get(0).getReferenceValue());
         }
         return subjectDetails;
     }
@@ -88,26 +95,25 @@ class SubjectLineGenerator {
             subjectDetails.add("BM=" + billOfLadingNumbers.get(0).getReferenceValue());
         }
 
-        //TODO : References values for SID, SR and FFR must be promoted from latest customer version if available.
-        if (confirmPendingMessage.getShipmentId() != null) {
-            subjectDetails.add("SID=" + confirmPendingMessage.getShipmentId());
+        // References values for SID, SR and FFR must be promoted from latest customer version if available.
+        EmailReferences referenceNumberFromRequest = (EmailReferences) vars.get("ReferenceNumberFromRequest");
+        if (referenceNumberFromRequest != null) {
+            if (referenceNumberFromRequest.getShipmentID() != null) {
+                subjectDetails.add("SID=" + referenceNumberFromRequest.getShipmentID());
+            }
+            if (referenceNumberFromRequest.getShipperReferenceNumber() != null) {
+                subjectDetails.add("SR=" + referenceNumberFromRequest.getShipperReferenceNumber());
+            }
+            if (referenceNumberFromRequest.getFreightForwarderRefNumber() != null) {
+                subjectDetails.add("FFR=" + referenceNumberFromRequest.getFreightForwarderRefNumber());
+            }
         }
-        List<BCReference> shipperReferenceNumber = (List<BCReference>) vars.get("ShipperReferenceNumber");
-        if (shipperReferenceNumber != null && shipperReferenceNumber.size() > 0) {
-            subjectDetails.add("SR=" + shipperReferenceNumber.get(0).getReferenceValue());
-        }
-        List<BCReference> forwardReferenceNumber = (List<BCReference>) vars.get("FreightForwarderRefNumber");
-        if (forwardReferenceNumber != null && forwardReferenceNumber.size() > 0) {
-            subjectDetails.add("FFR=" + forwardReferenceNumber.get(0).getReferenceValue());
-        }
-
         return subjectDetails;
     }
 
     private List<String> generateCommonLabels(Map<String, Object> vars) {
         List<String> subjectDetails = new ArrayList<>();
         Contract contract = (Contract) vars.get("Contract");
-        subjectDetails.add("Booking Request");
         subjectDetails.add("IR=" + contract.getInttraReference());
         subjectDetails.add("REV=1");
         TransactionParty carrierParty = (TransactionParty) vars.get("Carrier");
