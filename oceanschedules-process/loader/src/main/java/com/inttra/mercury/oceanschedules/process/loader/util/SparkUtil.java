@@ -47,6 +47,8 @@ public class SparkUtil {
     // SPARK Maps
     private static final StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
     private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
+
+    //TODO: remove descriptions fields (those with empty values - "") if there is no impact to OS API
     private static final MapFunction directPortPairOnlyMap = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
         return new ElasticSearchOSRecord(
                 Integer.toString(row.getAs("scheduleId")),
@@ -98,6 +100,7 @@ public class SparkUtil {
         return servicesTransshipmentPort;
     };
 
+    //TODO: remove descriptions fields (those with empty values - "") if there is no impact to OS API
     private static final MapFunction sqlResultsToOSRecord = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
         List<Map<String, Object>> legs = new ArrayList<>();
         ElasticSearchOSRecord rec = new ElasticSearchOSRecord(
