@@ -12,10 +12,12 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -71,6 +73,10 @@ public class OutBoundEmailSenderTest {
 
     private OutboundEmailSender outboundEmailSender;
 
+    private EmailReferences emailReferences;
+
+    private Channel channel;
+
     @Before
     public void setUp() throws Exception {
         amazonSimpleEmailService = mock(AmazonSimpleEmailService.class);
@@ -85,7 +91,6 @@ public class OutBoundEmailSenderTest {
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig));
         outboundEmailSender = new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter,
             confirmPendingEmailVariablesConverter, subjectLineGenerator);
-
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
         when(requestEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(confirmPendingEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
@@ -108,7 +113,8 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, Collections.singletonList("xin.wang@inttra.com"));
+        outboundEmailSender.sendSuccessEmail(requestContract, Collections.singletonList("xin.wang@inttra.com"),
+                channel, emailReferences);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
@@ -128,7 +134,8 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
-        outboundEmailSender.sendSuccessEmail(confirm, Collections.singletonList("xin.wang@inttra.com"));
+        outboundEmailSender.sendSuccessEmail(confirm, Collections.singletonList("xin.wang@inttra.com"),
+                channel, emailReferences);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);

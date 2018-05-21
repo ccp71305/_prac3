@@ -1,8 +1,10 @@
 package com.inttra.mercury.booking.outbound.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import javax.inject.Inject;
 import javax.ws.rs.Consumes;
@@ -30,8 +32,9 @@ public class OutboundResource {
     @POST
     @Path("/")
     @ManagedAsync
-    void ProcessBookingOutbound(Contract inputContract, EnrichedAttributes enrichedAttributes, @Suspended final AsyncResponse asyncResponse){
+    void ProcessBookingOutbound(Contract inputContract, EnrichedAttributes enrichedAttributes,
+                                Channel channel, EmailReferences emailReferences, @Suspended final AsyncResponse asyncResponse){
         asyncResponse.resume(Response.ok().build());
-        outboundService.processOutbound(inputContract, enrichedAttributes);
+        outboundService.processOutbound(inputContract, enrichedAttributes, channel, emailReferences);
     }
 }

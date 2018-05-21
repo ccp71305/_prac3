@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -27,7 +28,10 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.resources.BookingView;
 import com.inttra.mercury.booking.util.IdGenerator;
@@ -209,7 +213,7 @@ public class BookingService {
             BookingResult bookingResult =  update(contract, attributes, context, to.get(), channel);
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                initiateOutbound(contract, context, attributes);
+                initiateOutbound(contract, context, attributes, bookingResult.getBookingDetails());
             }
             return bookingResult;
         } else {
@@ -282,7 +286,7 @@ public class BookingService {
         BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-            initiateOutbound(contract, context, attributes);
+            initiateOutbound(contract, context, attributes, bookingResult.getBookingDetails());
         }
         return bookingResult;
     }
@@ -317,7 +321,7 @@ public class BookingService {
             BookingResult bookingResult = update(cancelMessage, attributes, context, to.get(), channel);
 
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                initiateOutbound(cancelMessage, context, attributes);
+                initiateOutbound(cancelMessage, context, attributes, bookingResult.getBookingDetails());
             }
 
             return bookingResult;
@@ -356,18 +360,54 @@ public class BookingService {
         BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST, channel);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-            initiateOutbound(contract, context, attributes);
+            initiateOutbound(contract, context, attributes, bookingResult.getBookingDetails());
         }
         return bookingResult;
     }
 
-    private void initiateOutbound(Contract contract, ValidationContext context, EnrichedAttributes enrichedAttributes){
-        try {
-            outboundService.processOutbound(contract, enrichedAttributes);
+    private void initiateOutbound(Contract contract, ValidationContext context,
+                                  EnrichedAttributes enrichedAttributes, List<BookingDetail> bookingDetails) {
+
+        EmailReferences emailReferences = new EmailReferences();
+
+        if (contract.getBookingStateValue().isCarrierStatus()) {
+            // get all bookings for RequestAmend state
+            List<BookingDetail> requestAmendbookingDetails =
+                    bookingDetails.stream()
+                            .filter(bookingDetail -> !bookingDetail.getPayload().getBookingStateValue().isCarrierStatus())
+                            .collect(Collectors.toList());
+
+            if (!requestAmendbookingDetails.isEmpty()) {
+                // find most recent booking in Request Amend state
+                BookingDetail mostRecentRequestAmendDetail = requestAmendbookingDetails.get(requestAmendbookingDetails.size() - 1);
+                BookingRequestContract bookingRequestContract = (BookingRequestContract) mostRecentRequestAmendDetail.getPayload();
+
+                // add reference data from most recent request/Amend payload
+                for (BRReference brReference : bookingRequestContract.getReferences()) {
+
+                    if (brReference.getReferenceType() == BRReferenceType.FreightForwarderRefNumber) {
+                        emailReferences.setFreightForwarderRefNumber(brReference.getReferenceValue());
+                    }
+                    if (brReference.getReferenceType() == BRReferenceType.ShipperReferenceNumber) {
+                        emailReferences.setShipperReferenceNumber(brReference.getReferenceValue());
+                    }
+                    if (brReference.getReferenceType() == BRReferenceType.ShipmentID) {
+                        emailReferences.setShipmentID(brReference.getReferenceValue());
+                    }
+                }
+            }
         }
-        catch (Exception ex){
+        try {
+            // get Channel from current booking versions details
+            Channel channel = null;
+            if (!bookingDetails.isEmpty()) {
+                channel = bookingDetails.get(bookingDetails.size() - 1).getChannel();
+            }
+            outboundService.processOutbound(contract, enrichedAttributes, channel, emailReferences);
+        } catch (Exception ex) {
             log.error(ex.getMessage());
-            outboundService.processInternalError(contract, enrichedAttributes, new InternalException("Error in Outbound Service", ex), null);
+            outboundService.processInternalError(contract, enrichedAttributes,
+                    new InternalException("Error in Outbound Service", ex), null);
         }
     }
 

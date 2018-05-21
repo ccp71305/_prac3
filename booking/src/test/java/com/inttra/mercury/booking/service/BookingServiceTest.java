@@ -166,8 +166,7 @@ public class BookingServiceTest {
         idGenerator = new IdGenerator(taskIdGenerator);
 
         outboundService = Mockito.mock(OutboundService.class);
-        bookingService = new BookingService(
-                bookingDetailDao,
+        bookingService = new BookingService(bookingDetailDao,
                 bookingLocator,
                 bookingEventRelay,
                 validationService,
