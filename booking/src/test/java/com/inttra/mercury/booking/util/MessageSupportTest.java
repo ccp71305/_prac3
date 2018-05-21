@@ -90,6 +90,6 @@ public class MessageSupportTest {
         Assert.assertNotNull(value);
         Assert.assertEquals(
             value,
-            "The input with carrierId 800000, inttraReference 12345 and state BookingRequest is being tested");
+            "The input with carrierId 800000, inttraReference 12345 and state REQUEST is being tested");
     }
 }

@@ -19,7 +19,7 @@ import com.inttra.mercury.util.CollectionSupport;
 
 public class ValidationPlanTest {
 
-    @Test
+    @Test(expectedExceptions = { RuntimeException.class })
     public void testUnhandledException() {
     	
     	MessageSupport messageSupport = Mockito.mock(MessageSupport.class);
@@ -53,22 +53,6 @@ public class ValidationPlanTest {
             new ValidationContext(actor, booking, Collections.emptySet(),Collections.emptySet(), Channel.WEB);
 
         plan.execute(input, vc);
-        List<ValidationError> errors = vc.getValidationErrors();
-
-                Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 3);
-        Assert.assertEquals(errors.get(0).getCode(), "code0");
-        Assert.assertEquals(errors.get(0).getMessage(), "code0_message");
-
-        Assert.assertEquals(errors.get(1).getCode(), ValidationPlan.UNHANDLED_EXCEPTION_KEY);
-        Assert.assertEquals(
-            errors.get(1).getMessage(),
-            String.format(
-                "An unhandled exception occurred during the application of validation rule %s: %s",
-                rule1, "message1"));
-
-        Assert.assertEquals(errors.get(2).getCode(), "code2");
-        Assert.assertEquals(errors.get(2).getMessage(), "code2_message");
     }
 
     @Test
