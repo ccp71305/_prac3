@@ -262,7 +262,7 @@ public class EquipmentValidationsTest {
             .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
         haulageDate = new HaulageDate("20180518", DateFormat.CCYYMMDD, HaulageDateType.EmptyPickupDate);
         party = TestSupport.getTestTransactionParty();
-        party.setRole(PartyRole.ShipFromDoor);
+        party.setRole(PartyRole.EmptyPickUp);
         haulagePoint = HaulagePoint.builder().haulageParty(party).dates(Arrays.asList(haulageDate)).build();
         equipment = Equipment.builder()
             .equipmentSizeCode(equipmentSizeCode)
@@ -302,7 +302,7 @@ public class EquipmentValidationsTest {
         String errorText = "A Date may not be provided for Subcontractor Party Type. Equipment Loop: 1; Equipment Size/Type: 220BA";
         Assert.assertNotNull(validationContext.getValidationErrors());
         Assert.assertTrue(validationContext.hasValidationError());
-        Assert.assertEquals(1, validationContext.getValidationErrors().size());
+        Assert.assertEquals(2, validationContext.getValidationErrors().size());
         Assert.assertEquals("215343", validationContext.getValidationErrors().get(0).getKey());
         Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
     }
@@ -333,7 +333,7 @@ public class EquipmentValidationsTest {
         String errorText = "StopOff Positioning Date '20180518' for Ship From is invalid. When format is 'CCYYMMDDHH24MI' the date must include time component between 0000 and 2359. Equipment Loop: 1; Equipment Size/Type: 220BA";
         Assert.assertNotNull(validationContext.getValidationErrors());
         Assert.assertTrue(validationContext.hasValidationError());
-        Assert.assertEquals(2, validationContext.getValidationErrors().size());
+        Assert.assertEquals(4, validationContext.getValidationErrors().size());
         Assert.assertEquals("215295", validationContext.getValidationErrors().get(0).getKey());
         Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
 
@@ -341,4 +341,72 @@ public class EquipmentValidationsTest {
         Assert.assertEquals("215294", validationContext.getValidationErrors().get(1).getKey());
         Assert.assertEquals(errorText, validationContext.getValidationErrors().get(1).getMessage());
     }
+
+    @Test
+    public void testCheckForHaulageDate_215289() {
+        String errorText = "Date type Empty Positioning Date at Ship From Location may only be provided for party type Ship From. Equipment Loop: 1; Equipment Size/Type: 220BA";
+        checkForHaulageDate_PartyType(HaulageDateType.EmptyPositioningDate, PartyRole.IntermediateStopOff, "215289", errorText);
+    }
+
+    @Test
+    public void testCheckForHaulageDate_215291() {
+        String errorText = "Date type Full Pick Up Date may only be provided for party type Ship From or party type Intermediate Export Stop Off location. Equipment Loop: 1; Equipment Size/Type: 220BA";
+        checkForHaulageDate_PartyType(HaulageDateType.FullPickUpDateTime, PartyRole.FullDropOFF, "215291", errorText);
+    }
+
+    @Test
+    public void testCheckForHaulageDate_224139() {
+        String errorText = "Date type Stop Off Positioning Date may only be provided for party type Intermediate Export Stop-Off Point. Equipment Loop: 1; Equipment Size/Type: 220BA";
+        checkForHaulageDate_PartyType(HaulageDateType.StopOffPositioningDate, PartyRole.FullDropOFF, "224139", errorText);
+    }
+
+    @Test
+    public void testCheckForHaulageDate_224141() {
+        String errorText = "Date Type Estimated Delivery Date may only be provided for Party Type Ship To. Equipment Loop: 1; Equipment Size/Type: 220BA";
+        checkForHaulageDate_PartyType(HaulageDateType.EstimatedDoorDeliveryDate, PartyRole.FullDropOFF, "224141", errorText);
+    }
+
+    @Test
+    public void testCheckForHaulageDate_224143() {
+        String errorText = "Date Type Empty Pick Up Date may only be provided for Party Type Empty Pick Up Location. Equipment Loop: 1; Equipment Size/Type: 220BA";
+        checkForHaulageDate_PartyType(HaulageDateType.EmptyPickupDate, PartyRole.FullDropOFF, "224143", errorText);
+    }
+
+    @Test
+    public void testCheckForHaulageDate_224145() {
+        String errorText = "Date Type Earliest Drop Off Date may only be provided for Party Type Full Drop Off Location. Equipment Loop: 1; Equipment Size/Type: 220BA";
+        checkForHaulageDate_PartyType(HaulageDateType.EarliestDropOffDate, PartyRole.ShipFromDoor, "224145", errorText);
+    }
+
+    @Test
+    public void testCheckForHaulageDate_224147() {
+        String errorText = "Date Type Closing Date may only be provided for Party Type Full Drop Off Location. Equipment Loop: 1; Equipment Size/Type: 220BA";
+        checkForHaulageDate_PartyType(HaulageDateType.ClosingDate, PartyRole.ShipFromDoor, "224147", errorText);
+    }
+
+    private void checkForHaulageDate_PartyType(HaulageDateType haulageDateType, PartyRole partyRole, String errorKey, String errorText) {
+        TransactionParty party;
+        HaulagePoint haulagePoint;
+        Equipment equipment;
+        EquipmentSizeCode equipmentSizeCode;
+
+        equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
+            .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
+        party = TestSupport.getTestTransactionParty();
+        party.setRole(partyRole);
+        haulagePoint = HaulagePoint.builder().haulageParty(party)
+            .dates(Arrays.asList(new HaulageDate("20180518", DateFormat.CCYYMMDDHHMM, haulageDateType))).build();
+        equipment = Equipment.builder()
+            .equipmentSizeCode(equipmentSizeCode)
+            .haulage(EquipmentHaulage.builder().points(Arrays.asList(haulagePoint)).build())
+            .build();
+
+        confirmPendingMessage.setEquipments(Arrays.asList(equipment));
+        rules.add(equipmentValidations::checkForHaulageDate);
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertTrue(validationContext.getValidationErrors().stream().anyMatch(validationError -> validationError.getKey().equals(errorKey)));
+        Assert.assertTrue(validationContext.getValidationErrors().stream().anyMatch(validationError -> validationError.getMessage().equals(errorText)));
+    }
+
 }

@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
@@ -23,6 +24,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 
 public class EquipmentValidations {
@@ -34,12 +38,21 @@ public class EquipmentValidations {
         HaulageDateType.EarliestDropOffDate, HaulageDateType.ClosingDate, HaulageDateType.EmptyPositioningDate,
         HaulageDateType.FullPickUpDateTime, HaulageDateType.EmptyPickupDate, HaulageDateType.StopOffPositioningDate);
 
+    final List<HaulageDateValidationParams> haulageDateValidationParamsList = getHaulageDateValidationParams();
+
     static final String ERROR_215170 = "215170";
     static final String ERROR_215171 = "215171";
     static final String ERROR_215180 = "215180";
     static final String ERROR_215294 = "215294";
     static final String ERROR_215295 = "215295";
     static final String ERROR_215343 = "215343";
+    static final String ERROR_215289 = "215289";
+    static final String ERROR_215291 = "215291";
+    static final String ERROR_224139 = "224139";
+    static final String ERROR_224141 = "224141";
+    static final String ERROR_224143 = "224143";
+    static final String ERROR_224145 = "224145";
+    static final String ERROR_224147 = "224147";
 
     private ReferenceDataService referenceDataService;
     private ValidationHelper validationHelper;
@@ -111,18 +124,39 @@ public class EquipmentValidations {
     public List<ValidationError> checkForHaulageDate(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
         List<ValidationError> validationErrorList = new ArrayList<>();
         for (int index = 0; index < confirmPendingMessage.calcEquipment().size(); index++) {
-            Equipment equipment = confirmPendingMessage.calcEquipment().get(0);
+            Equipment equipment = confirmPendingMessage.calcEquipment().get(index);
             String equipmentSizeCode = Optional.ofNullable(equipment).map(Equipment::getEquipmentSizeCode).map(EquipmentSizeCode::getSizeCodeValue).orElse("");
             int equipmentNumber = index + 1;
             if(equipment != null && equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
                 equipment.getHaulage().getPoints().stream().filter(Objects::nonNull).forEach(haulagePoint -> {
                     validationErrorList.addAll(checkHaulageDateForSubcontractorParty(haulagePoint, equipmentSizeCode, equipmentNumber));
                     validationErrorList.addAll(checkHaulageDateFormat(haulagePoint, equipmentSizeCode, equipmentNumber));
+                    validationErrorList.addAll(checkHaulageDateForPartyType(haulagePoint, equipmentSizeCode, equipmentNumber));
                 });
             }
         }
         return  validationErrorList;
     }
+
+    private List<ValidationError> checkHaulageDateForPartyType(HaulagePoint haulagePoint, String equipmentSizeCode,
+                                                               int equipmentNumber) {
+        List<ValidationError> validationErrorList = new ArrayList<>();
+        if(haulagePoint != null && haulagePoint.getDates() != null &&
+            haulagePoint.getHaulageParty() != null && haulagePoint.getHaulageParty().calcPartyRole() != null) {
+            PartyRole partyRole = haulagePoint.getHaulageParty().calcPartyRole();
+            for (HaulageDate haulageDate : haulagePoint.getDates()) {
+                Optional<HaulageDateValidationParams> haulageDateValidationParams = haulageDateValidationParamsList.stream()
+                    .filter(params -> params.haulageDateType.equals(haulageDate.getDateType())).findFirst();
+                if(haulageDateValidationParams.isPresent() && !haulageDateValidationParams.get().isPartyInAcceptedList(partyRole)) {
+                    validationErrorList.add(ValidationError.builder(messages, haulageDateValidationParams.get().errorCode)
+                        .equipmentSizeCodeType(equipmentSizeCode).actualLength(equipmentNumber).build());
+                }
+            }
+        }
+        return validationErrorList;
+    }
+
+
 
     private List<ValidationError> checkHaulageDateForSubcontractorParty(HaulagePoint haulagePoint,
                                                                         String equipmentSizeCode,
@@ -174,5 +208,53 @@ public class EquipmentValidations {
 
     private String getHaulageLocationTypeDescription(String locationType) {
         return haulageLocationTypes.getString(locationType, Locale.getDefault(), "");
+    }
+
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    private class HaulageDateValidationParams {
+        private HaulageDateType haulageDateType;
+        private List<PartyRole> acceptedPartyRoleList;
+        private String errorCode;
+
+        private boolean isPartyInAcceptedList(PartyRole partyRole) {
+            return acceptedPartyRoleList.contains(partyRole);
+        }
+    }
+
+    private List<HaulageDateValidationParams> getHaulageDateValidationParams() {
+        List<HaulageDateValidationParams> haulageDateValidationParamsList = new ArrayList<>();
+
+        //ERROR:215289 Date type Empty Positioning Date at Ship From Location may only be provided for party type Ship From.
+        haulageDateValidationParamsList.add(new HaulageDateValidationParams(HaulageDateType.EmptyPositioningDate,
+            Arrays.asList(PartyRole.ShipFromDoor), ERROR_215289 ));
+
+        // ERROR:215291 Date type Full Pick Up Date, may only be provided for party type
+        // Ship From or party type Intermediate Export Stop Off location.
+        haulageDateValidationParamsList.add(new HaulageDateValidationParams(HaulageDateType.FullPickUpDateTime,
+            Arrays.asList(PartyRole.ShipFromDoor, PartyRole.IntermediateStopOff), ERROR_215291));
+
+        //ERROR:224139 Date type Stop Off Positioning Date may only be provided for Party Type Intermediate Export Stop Off Point Party.
+        haulageDateValidationParamsList.add(new HaulageDateValidationParams(HaulageDateType.StopOffPositioningDate,
+            Arrays.asList(PartyRole.IntermediateStopOff), ERROR_224139));
+
+        //ERROR:224141 Date Type Estimated Door Delivery Date, may only be provided for Party Type Ship To.
+        haulageDateValidationParamsList.add(new HaulageDateValidationParams(HaulageDateType.EstimatedDoorDeliveryDate,
+            Arrays.asList(PartyRole.ShipToDoor), ERROR_224141));
+
+        //ERROR:224143 Date Type Empty Pick Up Date may only be provided for Party Type Empty Pick Up Location Party.
+        haulageDateValidationParamsList.add(new HaulageDateValidationParams(HaulageDateType.EmptyPickupDate,
+            Arrays.asList(PartyRole.EmptyPickUp), ERROR_224143));
+
+        //ERROR:224145 Date Type Earliest Drop Off Date may only be provided for Party Type Full Drop Off Location.
+        haulageDateValidationParamsList.add(new HaulageDateValidationParams(HaulageDateType.EarliestDropOffDate,
+            Arrays.asList(PartyRole.FullDropOFF), ERROR_224145));
+
+        //ERROR:224147 Date Type Closing Date may only be provided for Party Type Full Drop Off Location.
+        haulageDateValidationParamsList.add(new HaulageDateValidationParams(HaulageDateType.ClosingDate,
+            Arrays.asList(PartyRole.FullDropOFF), ERROR_224147));
+
+        return haulageDateValidationParamsList;
     }
 }

@@ -523,10 +523,6 @@
           "dateValue": "201801260000",
           "dateFormat": "CCYYMMDDHHMM",
           "haulageDateType": "StopOffPositioningDate"
-        }, {
-          "dateValue": "201801260000",
-          "dateFormat": "CCYYMMDDHHMM",
-          "haulageDateType": "StopOffPositioningDate"
         }
         ]
       }, {
@@ -571,11 +567,7 @@
         "dates": [{
           "dateValue": "20180126",
           "dateFormat": "CCYYMMDD",
-          "haulageDateType": "ClosingDate"
-        }, {
-          "dateValue": "201801260000",
-          "dateFormat": "CCYYMMDDHHMM",
-          "haulageDateType": "EstimatedDoorDeliveryDate"
+          "haulageDateType": "StopOffPositioningDate"
         }
         ]
       }
@@ -678,11 +670,7 @@
         "dates": [{
           "dateValue": "20180126000000",
           "dateFormat": "CCYYMMDDHHMMSS",
-          "haulageDateType": "EmptyPositioningDate"
-        }, {
-          "dateValue": "20180126000000",
-          "dateFormat": "CCYYMMDDHHMMSS",
-          "haulageDateType": "EmptyPickupDate"
+          "haulageDateType": "EstimatedDoorDeliveryDate"
         }
         ]
       }, {
@@ -728,10 +716,6 @@
           "dateValue": "20180126000000",
           "dateFormat": "CCYYMMDDHHMMSS",
           "haulageDateType": "EmptyPositioningDate"
-        }, {
-          "dateValue": "20180126",
-          "dateFormat": "CCYYMMDD",
-          "haulageDateType": "StopOffPositioningDate"
         }
         ]
       }

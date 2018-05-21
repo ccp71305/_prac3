@@ -249,9 +249,6 @@ Container Number:  HLCU1234567 (Actual)
       STOP-OFF POSITIONING DATE
          2018-01-26 00:00
 
-      STOP-OFF POSITIONING DATE
-         2018-01-26 00:00
-
    --------------------------------------------------
    INTERMEDIATE EXPORT STOP OFF LOCATION
       Company Pass Thru Code:  PASSTHROUGHCODE_z31lZ1qT
@@ -281,10 +278,7 @@ Container Number:  HLCU1234567 (Actual)
          Phone Number:  _93UWmG3, _d8GPQ
          Fax Number:  _F6N6os, _Nd36ye82b
 
-      CLOSING DATE
-         2018-01-26 00:00
-
-      ESTIMATED DOOR DELIVERY DATE
+      STOP-OFF POSITIONING DATE
          2018-01-26 00:00
 
 --------------------------------------------------
@@ -345,10 +339,7 @@ Container Number:  HLCU1234568 (Actual)
          Phone Number:  _mAg01G, _vcZnCCzJ
          Fax Number:  _8sIgl7, _yjRap
 
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
-         2018-01-26 00:00
-
-      EMPTY PICK-UP DATE
+      ESTIMATED DOOR DELIVERY DATE
          2018-01-26 00:00
 
    --------------------------------------------------
@@ -381,9 +372,6 @@ Container Number:  HLCU1234568 (Actual)
          Fax Number:  _kSz8hAcx5, _IxcKXrg
 
       EMPTY CONTAINER REQUESTED POSITIONING DATE
-         2018-01-26 00:00
-
-      STOP-OFF POSITIONING DATE
          2018-01-26 00:00
 
 --------------------------------------------------
