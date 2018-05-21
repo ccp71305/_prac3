@@ -54,6 +54,8 @@ import org.mockito.Mockito;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
 
+import javax.ws.rs.core.MultivaluedHashMap;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -256,7 +258,8 @@ public class OutboundServiceTest {
 
         MetaData metadata = MetaData.builder().projections(projections).build();
 
-        Map<String, String> errorsMap = Collections.singletonMap(error.getCode(), error.getMessage());
+        MultivaluedHashMap<String, String> errorsMap = new MultivaluedHashMap<>();
+        errorsMap.putSingle(error.getCode(), error.getMessage());
 
         outboundService.processBusinessErrors(bookingRequestContract, enrichedAttributes, errorsMap, metadata);
 

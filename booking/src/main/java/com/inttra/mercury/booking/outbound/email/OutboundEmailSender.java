@@ -24,6 +24,7 @@ import io.netty.util.internal.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -94,7 +95,7 @@ public class OutboundEmailSender {
         }
     }
 
-    public void sendValidationErrorEmail(Contract contract, Map<String, String> errors,
+    public void sendValidationErrorEmail(Contract contract, MultivaluedHashMap<String, String> errors,
                                          List<String> recipients, MetaData metaData, Format format,
                                          IntegrationProfile integrationProfile) {
         if (recipients == null || recipients.isEmpty()) {

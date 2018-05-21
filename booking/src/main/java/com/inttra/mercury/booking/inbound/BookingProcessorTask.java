@@ -30,6 +30,7 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -172,13 +173,19 @@ public class BookingProcessorTask {
         BookingResult accept(InttraPrincipal t, T u, Channel v);
     }
 
-    private <T extends CodedException> Map<String, String> codedToResponse(CodedException coded) {
-        return Collections.singletonMap(coded.getCode(), coded.getMessage());
+    private <T extends CodedException> MultivaluedHashMap<String, String> codedToResponse(CodedException coded) {
+        MultivaluedHashMap<String, String> errors = new MultivaluedHashMap<>(1);
+
+        errors.putSingle(coded.getCode(), coded.getMessage());
+        return errors;
     }
 
-    private Map<String, String> validationErrorsToResponse(List<ValidationError> validationErrors) {
-        return validationErrors.stream()
-                .collect(Collectors.toMap(x -> x.getCode(), y -> y.getMessage()));
+    private MultivaluedHashMap<String, String> validationErrorsToResponse(List<ValidationError> validationErrors) {
+        MultivaluedHashMap<String, String> errors = new MultivaluedHashMap<>();
+        for (ValidationError error: validationErrors) {
+            errors.add(error.getCode(), error.getMessage());
+        }
+        return errors;
     }
 
 }
