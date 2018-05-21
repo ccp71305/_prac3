@@ -3,9 +3,12 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.util.MessageSupport;
 import java.util.List;
+
+import lombok.NoArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@NoArgsConstructor
 public class ValidationPlan<T> {
 
     static final MessageSupport messages = new MessageSupport("ValidationPlan");

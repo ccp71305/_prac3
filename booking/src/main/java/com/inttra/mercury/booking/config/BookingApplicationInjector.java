@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.outbound.services.DummyOutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.module.JestModule;
 import io.dropwizard.setup.Environment;
 
@@ -80,6 +81,7 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(Listener.class).to(SQSListener.class);
         
         bind(ElasticsearchConfig.class).toInstance(bookingConfig.getElasticsearchConfig());
+        bind(EmailSenderConfig.class).toInstance(bookingConfig.getEmailSenderConfig());
         
         AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
         if (appianWayConfig.isOutboundEnabled()) {

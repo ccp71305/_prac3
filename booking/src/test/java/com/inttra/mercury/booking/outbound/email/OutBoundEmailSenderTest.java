@@ -85,8 +85,8 @@ public class OutBoundEmailSenderTest {
         bookingConfig = new BookingConfig();
         subjectLineGenerator = new SubjectLineGenerator();
         bookingConfig.setEmailSenderConfig(emailSenderConfig);
-        requestEmailVariablesConverter = spy(new RequestEmailVariablesConverter(bookingConfig));
-        confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig));
+        requestEmailVariablesConverter = spy(new RequestEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
+        confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         outboundEmailSender = new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter,
             confirmPendingEmailVariablesConverter, subjectLineGenerator, emailSenderConfig);
 

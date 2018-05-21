@@ -183,7 +183,7 @@ public class OutboundEmailSender {
         }
 
         requestEmailVariablesConverter.convert(metaData, format, integrationProfile, vars);
-
+        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
         vars.put("message", exception.getMessage());
         vars.put("stacktrace", ExceptionUtils.getStackTrace(exception));
         vars.put("notification", "N");
