@@ -5,35 +5,28 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.model.Common.Artifacts.LocationNetworkInfo;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
-import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import static com.inttra.mercury.booking.service.BookingLocator.CODE_224002;
 
 @Slf4j
 @Singleton
@@ -105,8 +98,20 @@ public class ValidationService {
                 .map(Party::getPartyId).findFirst().orElse(null);
         ;
 
-        final Booking booking = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
-        return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel, locationNetworkInfo);
+        try {
+            final Booking booking = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
+            return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel, locationNetworkInfo);
+        } catch (ResolutionException e) {
+            throw new ResolutionException(e.getCode(),
+                    e.getMessage(),
+                    contract,
+                    buildEnrichedAttributes(resolvedParties, locationAdditionalInfos));
+        } catch (BookingNotFoundException e) {
+            throw new BookingNotFoundException(e.getCode(),
+                    e.getMessage(),
+                    contract,
+                    buildEnrichedAttributes(resolvedParties, locationAdditionalInfos));
+        }
     }
 
     private Set<TransactionParty> collectParties(Contract contract, TransactionParty resolvedOwnerParty) {
@@ -180,5 +185,13 @@ public class ValidationService {
 
         bookingAuthorizer.checkAccess(context, declineMessage);
         return context;
+    }
+
+
+    private EnrichedAttributes buildEnrichedAttributes(Set<TransactionParty> resolvedParties, List<LocationAdditionalInfo> locationAdditionalInfos){
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.setTransactionLocationInfoList(locationAdditionalInfos);
+        enrichedAttributes.setTransactionPartyList(new ArrayList<>(resolvedParties));
+        return enrichedAttributes;
     }
 }
