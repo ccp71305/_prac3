@@ -3,10 +3,15 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
+import org.apache.commons.lang3.StringUtils;
+
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 @Singleton
@@ -22,6 +27,7 @@ public class HeaderValidations {
     static final String ERROR_206010 = "206010";
     static final String ERROR_206012 = "206012";
     static final String ERROR_200100 = "200100";
+    static final String ERROR_224018 = "224018";
 
     private static final MessageSupport messages = new MessageSupport("HeaderValidations");
 
@@ -39,4 +45,14 @@ public class HeaderValidations {
                                                         ValidationContext validationContext) {
         return validationHelper.checkForDateRange(confirmPendingMessage.getVgmDueDate(), messages, ERROR_200100);
     }
+
+    public List<ValidationError> checkResponseType(ConfirmPendingMessage confirmPendingMessage,
+                                                   ValidationContext validationContext) {
+        if (confirmPendingMessage.getBookingState().equals(BookingState.CONFIRM)
+                && confirmPendingMessage.getBookingResponseType() == null) {
+            return Arrays.asList(ValidationError.builder(messages, ERROR_224018).identifierValue(confirmPendingMessage.getBookingState().name()).build());
+        }
+        return Collections.emptyList();
+    }
+
 }
