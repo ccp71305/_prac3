@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.service;
 
 import java.time.Clock;
-import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.List;
@@ -11,10 +10,8 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import javax.ws.rs.NotFoundException;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.exceptions.InternalException;
@@ -27,6 +24,7 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -129,24 +127,28 @@ public class BookingService {
             detail.setShipmentId(contract.getShipmentId());
         }
 
-        if (contract.getShipperId() != null) {
-            detail.setShipperId(context.getShipper().getPartyId());
-            detail.setShipperName(context.getShipper().getPartyName());
+        Party shipper = context.getShipper(contract);
+        if (shipper != null) {
+            detail.setShipperId(shipper.getPartyId());
+            detail.setShipperName(shipper.getPartyName());
         }
 
-        if (contract.getForwarderId() != null) {
-            detail.setForwarderId(context.getForwarder().getPartyId());
-            detail.setForwarderName(context.getForwarder().getPartyName());
+        Party forwarder = context.getForwarder(contract);
+        if (forwarder != null) {
+            detail.setForwarderId(forwarder.getPartyId());
+            detail.setForwarderName(forwarder.getPartyName());
         }
         
-        if (context.getConsignee() != null) {
-        	detail.setConsigneeName(context.getConsignee().getPartyName());
-        	detail.setConsigneeId(context.getConsignee().getPartyId());
+        Party consignee = context.getConsignee(contract);
+        if (consignee != null) {
+        	detail.setConsigneeName(consignee.getPartyName());
+        	detail.setConsigneeId(consignee.getPartyId());
         }
 
-        if (context.getContractParty() != null) {
-        	detail.setContractPartyName(context.getContractParty().getPartyName());
-        	detail.setContractPartyId(context.getContractParty().getPartyId());
+        Party contractParty = context.getContractParty(contract);
+        if (contractParty != null) {
+        	detail.setContractPartyName(contractParty.getPartyName());
+        	detail.setContractPartyId(contractParty.getPartyId());
         }
 
         bookingDetailDao.save(detail);

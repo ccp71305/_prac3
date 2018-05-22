@@ -1,9 +1,5 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.LocationNetworkInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.networkservices.geography.model.Country;
-import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -18,14 +14,19 @@ import java.util.stream.Collectors;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionOperator;
 import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.LocationNetworkInfo;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.util.CollectionSupport;
 
 import lombok.Getter;
@@ -90,20 +91,34 @@ public class ValidationContext {
 		return resolvedParties.getOrDefault(PartyRole.Booker, null);
 	}
 
-	public Party getShipper() {
-		return resolvedParties.getOrDefault(PartyRole.Shipper, null);
+	public Party getShipper(Contract contract) {
+		return getResolvedPartyOrFallback(PartyRole.Shipper, contract);
 	}
 
-	public Party getForwarder() {
-		return resolvedParties.getOrDefault(PartyRole.Forwarder, null);
+	public Party getForwarder(Contract contract) {
+		return getResolvedPartyOrFallback(PartyRole.Forwarder, contract);
+	}
+	
+	/**
+	 * Return a resolved party of the supplied role, or attempt to find one from
+	 * the contract.
+	 */
+	Party getResolvedPartyOrFallback(PartyRole partyRole, Contract contract) {
+		TransactionParty party = resolvedParties.getOrDefault(partyRole, null);
+		if (party != null) {
+			return party;
+		}
+		else {
+			return contract.getParty(partyRole);
+		}
 	}
 
-	public Party getConsignee() {
-		return resolvedParties.getOrDefault(PartyRole.Consignee, null);
+	public Party getConsignee(Contract contract) {
+		return getResolvedPartyOrFallback(PartyRole.Consignee, contract);
 	}
 
-	public Party getContractParty() {
-		return resolvedParties.getOrDefault(PartyRole.ContractParty, null);
+	public Party getContractParty(Contract contract) {
+		return getResolvedPartyOrFallback(PartyRole.ContractParty, contract);
 	}
 
 	public void addValidationRule(ValidationRule validationRule) {

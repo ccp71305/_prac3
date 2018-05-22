@@ -16,6 +16,8 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionOperator;
 import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
@@ -547,6 +549,43 @@ public class ValidationContextTest {
 						"304030",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context3.isActivated(conditions));
+	}
+	
+	@Test
+	public void testGetResolvedPartyOrFallback() {
+		
+		Set<TransactionParty> resolvedParties = CollectionSupport.set(
+				TransactionParty.builder().partyRole(String.valueOf(PartyRole.Forwarder)).partyINTTRACompanyId("999998").partyName("ResolvedForwarder").build());
+		
+		ValidationContext context = newValidationContextWithMocks(resolvedParties);
+		
+		Contract contract0 = Mockito.mock(Contract.class);
+		Mockito.when(contract0.getParty(Mockito.eq(PartyRole.Forwarder))).thenReturn(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Forwarder)).partyINTTRACompanyId("999998").partyName("UnresolvedForwarder").build());
+		Mockito.when(contract0.getParty(Mockito.eq(PartyRole.ContractParty))).thenReturn(TransactionParty.builder().partyRole(String.valueOf(PartyRole.ContractParty)).partyName("UnresolvedContractParty").build());
+		Mockito.when(contract0.getParty(Mockito.eq(PartyRole.Shipper))).thenReturn(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Shipper)).partyINTTRACompanyId("XXXYYY").partyName("UnresolvedShipper").build());
+				
+		Party forwarder = context.getResolvedPartyOrFallback(PartyRole.Forwarder, contract0);
+		Assert.assertNotNull(forwarder);
+		Assert.assertEquals(forwarder.calcPartyRole(), PartyRole.Forwarder);
+		Assert.assertEquals(forwarder.getPartyName(), "ResolvedForwarder");
+		Assert.assertNotNull(forwarder.getPartyId());
+		Assert.assertEquals(forwarder.getPartyId(), "999998");
+		
+		Party contractParty = context.getResolvedPartyOrFallback(PartyRole.ContractParty, contract0);
+		Assert.assertNotNull(contractParty);
+		Assert.assertEquals(contractParty.calcPartyRole(), PartyRole.ContractParty);
+		Assert.assertEquals(contractParty.getPartyName(), "UnresolvedContractParty");
+		Assert.assertNull(contractParty.getPartyId());
+		
+		Party shipper = context.getResolvedPartyOrFallback(PartyRole.Shipper, contract0);
+		Assert.assertNotNull(shipper);
+		Assert.assertEquals(shipper.calcPartyRole(), PartyRole.Shipper);
+		Assert.assertEquals(shipper.getPartyName(), "UnresolvedShipper");
+		Assert.assertNotNull(shipper.getPartyId());
+		
+		Party consignee = context.getResolvedPartyOrFallback(PartyRole.Consignee, contract0);
+		Assert.assertNull(consignee);
+		
 	}
 
 }
