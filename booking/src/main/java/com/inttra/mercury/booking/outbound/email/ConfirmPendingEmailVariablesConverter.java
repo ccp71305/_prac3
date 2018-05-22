@@ -23,8 +23,8 @@ public class ConfirmPendingEmailVariablesConverter {
     private EmailSenderConfig emailSenderConfig;
 
     @Inject
-    public ConfirmPendingEmailVariablesConverter(BookingConfig bookingConfig) {
-        this.emailSenderConfig = bookingConfig.getEmailSenderConfig();
+    public ConfirmPendingEmailVariablesConverter(EmailSenderConfig emailSenderConfig) {
+        this.emailSenderConfig = emailSenderConfig;
     }
 
     public Map<String, Object> convert(ConfirmPendingMessage contract, Channel channel, EmailReferences referenceNumberFromRequest) {

@@ -29,8 +29,8 @@ public class RequestEmailVariablesConverter {
     private EmailSenderConfig emailSenderConfig;
 
     @Inject
-    public RequestEmailVariablesConverter(BookingConfig bookingConfig) {
-        this.emailSenderConfig = bookingConfig.getEmailSenderConfig();
+    public RequestEmailVariablesConverter(EmailSenderConfig emailSenderConfig) {
+        this.emailSenderConfig = emailSenderConfig;
     }
 
     public Map<String, Object> convert(BookingRequestContract contract, Channel channel) {
