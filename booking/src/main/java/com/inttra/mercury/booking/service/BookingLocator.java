@@ -111,7 +111,7 @@ public class BookingLocator {
                     //the booking number provided must be checked when INTTRA Ref is not present.
                     //If the booking number is active and used in another booking, then the transaction must be failed with 224002
                     throw new ResolutionException(CODE_224002, messages.resolveMessage(
-                                    CODE_224002, MessageSupport.newELContext("bookingState", input.getBookingStateValue().name())),
+                                    CODE_224002, MessageSupport.newELContext("bookingState", input.getBookingStateValue().getDisplayCode())),
                             input, null);
                 }
             } else {
