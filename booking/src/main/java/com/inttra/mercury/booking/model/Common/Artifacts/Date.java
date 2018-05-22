@@ -4,17 +4,15 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import javax.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
-import javax.validation.constraints.Size;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 
 @Data
 @NoArgsConstructor
@@ -41,7 +39,11 @@ public class Date {
 
 
     public String formatDate(String newDateFormat) {
-        return this.toLocalDateTime().format(DateTimeFormatter.ofPattern(newDateFormat));
+        try {
+            return this.toLocalDateTime().format(DateTimeFormatter.ofPattern(newDateFormat));
+        } catch (DateTimeParseException e) {
+            return this.getDateValue();
+        }
     }
 
     @JsonIgnore

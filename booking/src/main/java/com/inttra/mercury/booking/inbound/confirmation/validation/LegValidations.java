@@ -186,13 +186,13 @@ public class LegValidations extends DateValidations {
             if(!isValidDateValue(locationDate)) {
                 if(DateFormat.CCYYMMDD.equals(locationDate.getDateFormat())){
                     return Arrays.asList(ValidationError.builder(messages,ERROR_215051)
-                        .locationDateType(locationDate.getType().toString()).datevalue(locationDate.getDateValue())
+                        .locationDateType(locationDate.getType().getDescription()).datevalue(locationDate.getDateValue())
                         .locationType(locationType.getDescription()).transportsequenceNo(transportSequenceNumber)
                         .transportstage(transportStage.getDescription()).build());
                 }
                 else if(DateFormat.CCYYMMDDHHMM.equals(locationDate.getDateFormat())) {
                     return Arrays.asList(ValidationError.builder(messages,ERROR_215052)
-                        .locationDateType(locationDate.getType().toString()).datevalue(locationDate.getDateValue())
+                        .locationDateType(locationDate.getType().getDescription()).datevalue(locationDate.getDateValue())
                         .locationType(locationType.getDescription()).transportsequenceNo(transportSequenceNumber)
                         .transportstage(transportStage.getDescription()).build());
                 }
