@@ -79,6 +79,7 @@ AMS FILING INFORMATION:
    UNLOC:  ADESC
    Name:  CITY_fa9JXZazH
    Country Code:  AD
+   Country Name:  TEST_CNTRY_NAME
    Subdivision Name:  SUBDIVISION_DBcvtcCJ4
 
    --------------------------------------------------
@@ -86,6 +87,7 @@ AMS FILING INFORMATION:
    UNLOC:  ADEAC
    Name:  CITY_bZkBMiBly
    Country Code:  AD
+   Country Name:  TEST_CNTRY_NAME
    Subdivision Name:  SUBDIVISION_rEL2l0Hi
 
 --------------------------------------------------
