@@ -42,7 +42,7 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: booking_app
-    clientSecret: ${awsps:/inttra/test/booking/mercuryservices/authclientsecret}
+    clientSecret: ${awsps:/inttra2/cvt/booking/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://api-test.inttra.com
   - name: network-participants
@@ -76,10 +76,10 @@ metrics:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - booking-local                      # Optional. Defaults to (empty)
+        - booking-test                      # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
       #excludes:                             # Optional. Defaults to (none).
-      prefix: inttra.local.booking          # Optional. Defaults to (none).
+      prefix: inttra.test.booking          # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).
@@ -99,13 +99,13 @@ dynamoDbConfig:
   writeCapacityUnits: 25
 
   # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
-  environment: inttra_test_booking
+  environment: inttra2_test_booking
 
   # set this to enable encryption at rest
   sseEnabled: false
 
 elasticsearchConfig:
-  endpointUrl: https://search-inttra-test-es-bk-search-nbigubh4436bqk67srjemj25uu.us-east-1.es.amazonaws.com
+  endpointUrl: https://search-inttra2-cv-es-bk-search-gzjtzu5v2lkdhfwucwm43f5x5e.us-east-1.es.amazonaws.com
   numberOfShards: 3
   numberOfReplicas: 1
 
@@ -124,9 +124,9 @@ enableSwaggerUI: true
 
 
 appianWayConfig:
-  s3WorkSpaceLocation: inttra-test-workspace
-  transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_test_sqs_transformer_inbound
-  inQueueUrl: https://queue.amazonaws.com/081020446316/inttra_test_sqs_bk_inbound
+  s3WorkSpaceLocation: inttra2-cv-workspace
+  transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_transformer_inbound
+  inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_bk_inbound
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
 
