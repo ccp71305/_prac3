@@ -24,15 +24,15 @@ public class OceanScheduleLoaderTask {
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.defaultMapper();
     private final S3WorkspaceService s3WorkspaceService;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
-    private final StagedPortPairProcessor stagedPortPairProcessor;
+    private final TransshipmentAndUploadTask transshipmentAndUploadTask;
 
     @Inject
     public OceanScheduleLoaderTask(S3WorkspaceService s3WorkspaceService,
                                    OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-                                   StagedPortPairProcessor stagedPortPairProcessor) {
+                                   TransshipmentAndUploadTask transshipmentAndUploadTask) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
-        this.stagedPortPairProcessor = stagedPortPairProcessor;
+        this.transshipmentAndUploadTask = transshipmentAndUploadTask;
     }
 
     public void process(List<Message> messages) {
@@ -43,7 +43,7 @@ public class OceanScheduleLoaderTask {
             MetaData metaData = getMetaData(message);
             messageId = getMessageId(metaData);
             scac = getScac(metaData, messageId);
-            stagedPortPairProcessor.process(scac);
+            transshipmentAndUploadTask.process(scac);
 
         } catch (Exception ex) {
             log.error("Exception processing OS loader", ex);
