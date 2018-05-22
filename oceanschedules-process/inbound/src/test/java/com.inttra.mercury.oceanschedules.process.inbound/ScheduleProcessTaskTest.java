@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.google.common.collect.Lists;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
@@ -26,6 +27,9 @@ public class ScheduleProcessTaskTest {
 
     @Mocked
     private JsonMapper jsonMapper;
+
+    @Mocked
+    private ExceptionEventHandler exceptionEventHandler;
 
     @Mocked
     private S3WorkspaceService s3WorkspaceService;
@@ -105,7 +109,8 @@ public class ScheduleProcessTaskTest {
             }
         }).getMockInstance();
 
-        scheduleProcessorTask = new ScheduleProcessorTask(s3WorkspaceService, jsonMapper, portPairGenerator, formatServiceImpl, portPairPersister);
+        scheduleProcessorTask = new ScheduleProcessorTask(exceptionEventHandler, s3WorkspaceService, jsonMapper, portPairGenerator, formatServiceImpl,
+                portPairPersister);
         message = new Message();
         message.setBody("{  \n" +
                 "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
@@ -138,8 +143,8 @@ public class ScheduleProcessTaskTest {
         scheduleProcessorTask.process(Lists.newArrayList(message));
     }
 
-    @Test(expected = Exception.class)
-    public void testProcessFailure() throws Exception {
+    @Test()
+    public void testProcessFailure() {
         System.out.println("testProcessFailure");
         message.setBody("");
         scheduleProcessorTask.process(Lists.newArrayList(message));

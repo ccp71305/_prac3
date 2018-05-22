@@ -12,6 +12,9 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.QueueExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
@@ -47,6 +50,8 @@ public class OceanSchedulesInboundProcessInjector extends AbstractModule {
 
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
+        bind(EventHandlerConfig.class).toInstance(configuration.getEventHandlerConfig());
+        bind(ExceptionEventHandler.class).to(QueueExceptionEventHandler.class);
 
         this.configuration.getServiceDefinitions().forEach(serviceDefinition -> {
             bind(ServiceDefinition.class)
