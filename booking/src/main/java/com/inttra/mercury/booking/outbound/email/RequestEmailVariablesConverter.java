@@ -53,29 +53,7 @@ public class RequestEmailVariablesConverter {
 
         return vars;
     }
-
-    public Map<String, Object> convert(MetaData metaData, Format format, IntegrationProfile profile, Map<String, Object> vars) {
-
-        if (metaData != null) {
-            vars.put("rootWorkflowId", metaData.getRootWorkflowId());
-            vars.put("ediId", metaData.getProjections().get(MetaData.Projection.EDIID));
-            vars.put("ftpId", metaData.getProjections().get(MetaData.Projection.MFT_ID));
-            vars.put("interchangeControlNumber", metaData.getProjections().get(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER));
-            vars.put("fileName", metaData.getFileName());
-        }
-
-        if (format != null) {
-            vars.put("format", format.getDescription());
-        }
-
-        if (profile != null) {
-            vars.put("ediName", profile.getName());
-        }
-
-        return vars;
-    }
-
-
+    
     private void generateEnumTypeVariables(Map<String, Object> vars) {
         BookingRequestContract contract = (BookingRequestContract) vars.get("Contract");
 
