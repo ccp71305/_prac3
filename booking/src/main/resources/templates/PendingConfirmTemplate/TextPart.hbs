@@ -132,7 +132,7 @@ CARRIER
 {{!-- Clean line break--}}
 
     CARRIER INFORMATION CONTACT
-{{~#each Carrier.contacts }}
+{{~#each Carrier.contacts }}{{#equals 'InformationContact' contactType }}
 {{#if name}}       Name:  {{name}}
 {{/if ~}}
 {{#isNotEmpty emails }}       Email Address:  {{join emails ", " }}
@@ -140,7 +140,7 @@ CARRIER
 {{#isNotEmpty phones }}       Phone Number:  {{join phones ", " }}
 {{/isNotEmpty ~}}
 {{#isNotEmpty faxes }}       Fax Number:  {{join faxes ", " }}
-{{/isNotEmpty ~}}
+{{/isNotEmpty ~}}{{/equals ~}}
 {{ else }}
        Not Provided
 {{/each}}
