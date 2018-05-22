@@ -253,22 +253,11 @@ AMS FILING INFORMATION:
 --------------------------------------------------
 3. REFERENCE NUMBERS:
 --------------------------------------------------
-{{#if Contract.inttraReference }}INTTRA Reference Number:  {{ Contract.inttraReference }}
-{{/if ~}}
-
-{{~#if CarrierSourceBookingNumber }}
-Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
-{{/if ~}}
-
-{{~#if ContractLineItemNumber }}
-Contract Line Item Number:  {{#each ContractLineItemNumber }}{{ referenceValue }}{{/each }}
-{{/if ~}}
-
 {{#if FreightTariffNumber }}{{#each FreightTariffNumber }}Tariff Number:  {{ referenceValue }}
 {{#if issueDate }}   Issue Date:  {{ issueDate }}
 {{/if ~}}
 {{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
-{{/if }}{{/each ~}}
+{{/if ~}}{{/each ~}}
 {{/if ~}}
 
 {{~#if ContractNumber }}{{#each ContractNumber }}Contract Number:  {{ referenceValue }}
@@ -276,6 +265,17 @@ Contract Line Item Number:  {{#each ContractLineItemNumber }}{{ referenceValue }
 {{/if ~}}
 {{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
 {{/if ~}}{{/each ~}}
+{{/if ~}}
+
+{{~#if ContractLineItemNumber }}
+Contract Line Item Number:  {{#each ContractLineItemNumber }}{{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each }}
+{{/if ~}}
+
+{{#if Contract.inttraReference }}INTTRA Reference Number:  {{ Contract.inttraReference }}
 {{/if ~}}
 
 {{~#if OutboundBookingAgentRefNumber }}{{#each OutboundBookingAgentRefNumber }}Agent's Reference Number:  {{ referenceValue }}
@@ -290,6 +290,14 @@ Contract Line Item Number:  {{#each ContractLineItemNumber }}{{ referenceValue }
 {{/if ~}}
 {{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
 {{/if ~}}{{/each ~}}
+{{/if ~}}
+
+{{~#if CarrierSourceBookingNumber }}
+Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each }}
 {{/if ~}}
 
 {{~#if ExportLicenseNumber }}{{#each ExportLicenseNumber }}Export License Number:  {{ referenceValue }}
