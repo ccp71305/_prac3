@@ -34,14 +34,11 @@ import static org.junit.Assert.assertTrue;
 
 @RunWith(JMockit.class)
 public class ElasticSearchUtilTest {
-    private final String INDEX_DATE_FORMAT = "yyyyMMddHHmmss";
-    private final DateTimeFormatter INDEX_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(INDEX_DATE_FORMAT);
-
     private final String separator = ElasticSearchUtil.INDEX_SEPARATOR;
     private final String scac = "scac";
     private final String indexPrefix = "os_data";
     private final LocalDateTime processDatetime = LocalDateTime.now();
-    private final String currentIndexName = indexPrefix + separator + scac + separator + INDEX_DATE_TIME_FORMATTER.format(processDatetime);
+    private final String currentIndexName = indexPrefix + separator + scac + separator + ElasticSearchUtil.INDEX_DATE_TIME_FORMATTER.format(processDatetime);
 
     private final String key1 = indexPrefix + separator + scac + separator + "20180201123456";
     private final String key2 = indexPrefix + separator + scac + separator + "20180102235959";

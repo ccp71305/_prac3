@@ -9,7 +9,6 @@ import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
-import mockit.Verifications;
 import mockit.integration.junit4.JMockit;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
@@ -28,6 +27,15 @@ import org.junit.runner.RunWith;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.ALL_SERVICE_TS_PORT_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.CARRIER_SERVICE_TS_PORT_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.DESTINATION_LEGS_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.DIRECT_WITH_TS_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.PORT_PAIRS_WITH_LEGS_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.PORT_PAIR_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.POTENTIAL_TS_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.SERVICE_LOAD_PORT_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.VALID_TS_VIEW;
 import static org.junit.Assert.assertEquals;
 
 @RunWith(JMockit.class)
@@ -55,16 +63,6 @@ public class SparkUtilTest {
 
     private List<String> carrierIdList = new ArrayList<>();
     private String scac = "SCAC";
-    private final String CARRIER_ID_FIELD_NAME = Deencapsulation.getField(SparkUtil.class,"CARRIER_ID_FIELD_NAME");
-    private final String PORT_PAIR_VIEW = Deencapsulation.getField(SparkUtil.class,"PORT_PAIR_VIEW");
-    private final String ALL_SERVICE_TS_PORT_VIEW = Deencapsulation.getField(SparkUtil.class,"ALL_SERVICE_TS_PORT_VIEW");
-    private final String CARRIER_SERVICE_TS_PORT_VIEW = Deencapsulation.getField(SparkUtil.class,"CARRIER_SERVICE_TS_PORT_VIEW");
-    private final String SERVICE_LOAD_PORT_VIEW = Deencapsulation.getField(SparkUtil.class,"SERVICE_LOAD_PORT_VIEW");
-    private final String DESTINATION_LEGS_VIEW = Deencapsulation.getField(SparkUtil.class,"DESTINATION_LEGS_VIEW");
-    private final String PORT_PAIRS_WITH_LEGS_VIEW = Deencapsulation.getField(SparkUtil.class,"PORT_PAIRS_WITH_LEGS_VIEW");
-    private final String POTENTIAL_TS_VIEW = Deencapsulation.getField(SparkUtil.class,"POTENTIAL_TS_VIEW");
-    private final String VALID_TS_VIEW = Deencapsulation.getField(SparkUtil.class,"VALID_TS_VIEW");
-    private final String DIRECT_WITH_TS_VIEW = Deencapsulation.getField(SparkUtil.class,"DIRECT_WITH_TS_VIEW");
     private final MapFunction fileToServicesTransshipmentPort = Deencapsulation.getField(SparkUtil.class,"fileToServicesTransshipmentPort");
 
     @Before
@@ -185,10 +183,10 @@ public class SparkUtilTest {
         esConfig.setEsResourceForSpark("L");
 
         SparkConf actualSparkConf = SparkUtil.createSparkConf(appName,
-                                    currentElasticSearchIndexName,
-                                    sparkConfig,
-                                    esConfig,
-                                    registeredClasses);
+                currentElasticSearchIndexName,
+                sparkConfig,
+                esConfig,
+                registeredClasses);
         assertEquals(appName, actualSparkConf.get("spark.app.name") );
     }
 

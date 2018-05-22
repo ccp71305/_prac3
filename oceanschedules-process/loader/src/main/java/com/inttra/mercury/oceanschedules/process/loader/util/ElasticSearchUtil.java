@@ -36,8 +36,8 @@ public class ElasticSearchUtil {
     public static final String OCEANSCHEDULES_INDEX_PREFIX = "oceanschedulesdata";
     public static final String OCEANSCHEDULES_RESOURCE_FOR_SPARK = "oceanschedules";
     public static final String INDEX_SEPARATOR = "-";
-    private static final String INDEX_DATE_FORMAT = "yyyyMMddhhmmss";
-    private static final DateTimeFormatter INDEX_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(INDEX_DATE_FORMAT);
+    public static final String INDEX_DATE_FORMAT = "yyyyMMddhhmmss";
+    public static final DateTimeFormatter INDEX_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(INDEX_DATE_FORMAT);
     private static final String OS_INDEX_RESOURCE_FILENAME = "/config/OceanSchedulesElasticIndexDef.json";
     private static final Integer SLEEP_TIMEOUT = 3000;
     private static final String INDEX_SETTINGS_PATTERN = "{\"settings\":{\"number_of_shards\":%d, \"number_of_replicas\":%d}}";
