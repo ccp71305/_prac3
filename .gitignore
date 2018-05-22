@@ -81,3 +81,4 @@ oceanschedules-process/common/native-libs/libsqlite4java-linux-i386-1.0.392.so
 oceanschedules-process/common/native-libs/libsqlite4java-linux-amd64-1.0.392.so
 booking/generated/
 
+/oceanschedules-process/inbound/nbactions.xml

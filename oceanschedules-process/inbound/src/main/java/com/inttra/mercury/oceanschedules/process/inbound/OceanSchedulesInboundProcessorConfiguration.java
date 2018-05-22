@@ -10,7 +10,6 @@ import lombok.Setter;
 public class OceanSchedulesInboundProcessorConfiguration extends ApplicationConfiguration {
 
     private String inQueueUrl;
-    private String errorQueueUrl;
     private int waitTimeSeconds;
     private int maxNumberOfMessages;
 
