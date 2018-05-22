@@ -22,6 +22,7 @@ import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
+import javax.ws.rs.ProcessingException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -282,6 +283,10 @@ public class SparkUtil {
      */
     public static String getCarrierIdFromPortPairs(Dataset<Row> portPairs) {
         List<String> carrierIdList = portPairs.select(CARRIER_ID_FIELD_NAME).distinct().as(Encoders.STRING()).collectAsList();
+        int carrierCount = carrierIdList.size();
+        if ( carrierCount != 1) {
+            throw new ProcessingException(String.format("Was expecting to find only one carrierID, but found %s", carrierCount));
+        }
         return carrierIdList.get(0);
     }
 
