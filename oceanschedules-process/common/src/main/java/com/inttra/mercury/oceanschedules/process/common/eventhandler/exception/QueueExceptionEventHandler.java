@@ -13,7 +13,7 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 @Singleton
 public class QueueExceptionEventHandler implements ExceptionEventHandler<ExceptionEvent> {
 
-    private static final String EMPTY_STRING = "";
+    static final String NO_MESSAGE_CONTENT = "No message content.";
     private final SQSClient sqsClient;
     private final String errorQueueUrl;
 
@@ -33,10 +33,12 @@ public class QueueExceptionEventHandler implements ExceptionEventHandler<Excepti
     }
 
     private String mapExceptionEvent(ExceptionEvent exceptionEvent) {
-        Message message = exceptionEvent.getMessage();
-        if (message != null) {
-            return message.toString();
+        if (exceptionEvent != null) {
+            Message message = exceptionEvent.getMessage();
+            if (message != null) {
+                return message.toString();
+            }
         }
-        return EMPTY_STRING;
+        return NO_MESSAGE_CONTENT;
     }
 }
