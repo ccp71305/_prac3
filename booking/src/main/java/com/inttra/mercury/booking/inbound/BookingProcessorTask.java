@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.validation.RawFieldValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -105,6 +106,7 @@ public class BookingProcessorTask {
                             }
                             break;
                         case CPD:
+                            //enumerationValidation(responseString);
                             ConfirmPendingMessage carrierRequest = convertFromJson(responseString, ConfirmPendingMessage.class);
                             switch (carrierRequest.getBookingState()) {
                                 case CONFIRM:
@@ -152,6 +154,11 @@ public class BookingProcessorTask {
             }
         }
         return true;
+    }
+
+    private BookingValidationException enumerationValidation (String responseString) {
+    RawFieldValidations rawFieldValidations = new RawFieldValidations();
+        return null;//enumValidations.validator(responseString);
     }
 
     private <T extends Contract> void applyService(T message, PartyRole role,
