@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
@@ -59,7 +60,12 @@ public class TestContract implements Contract {
     public List<Location> getTransactionLocations() {
     	return Collections.emptyList();
     }
-    
+
+    @Override
+    public Contact getTransactionContact() {
+        return null;
+    }
+
     @Override
     public List<CargoLine> getCargoLines()  {
         return Collections.emptyList();
