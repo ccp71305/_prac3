@@ -82,3 +82,6 @@ s3WorkspaceBucket: inttra-int-workspace
 s3PortPairDestinationPrefix: os/staging
 
 portPairSchedulesPerFileLimit: 500000
+
+eventHandlerConfig:
+  errorQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_inbound_error

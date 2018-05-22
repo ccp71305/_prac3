@@ -1,13 +1,14 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.inttra.mercury.config.ApplicationConfiguration;
-import lombok.Data;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
 import lombok.Getter;
 import lombok.Setter;
 
 @Setter
 @Getter
 public class OceanSchedulesInboundProcessorConfiguration extends ApplicationConfiguration {
+
     private String inQueueUrl;
     private int waitTimeSeconds;
     private int maxNumberOfMessages;
@@ -16,4 +17,6 @@ public class OceanSchedulesInboundProcessorConfiguration extends ApplicationConf
     private String s3PortPairDestinationPrefix;
 
     private int portPairSchedulesPerFileLimit;
+
+    private EventHandlerConfig eventHandlerConfig;
 }
