@@ -387,9 +387,9 @@
     "outerPackage": {
       "packageDetails": {
         "count": 1,
-        "typeCode": "TYPECODE_KLiZN",
-        "typeValue": "TYPEVALUE_rRSGD",
-        "typeDescription": "TYPEVALUE_Sy12345",
+        "typeCode": "ShortName",
+        "typeValue": "AC",
+        "typeDescription": "Aerosol",
         "goodsDescription": "GOODSDESCRIPTION_w0llbu9O",
         "goodsClassificationType": "SchedB",
         "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_2Qdwm3FYs",
