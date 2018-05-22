@@ -164,8 +164,8 @@ Unique Consignment Number: {{#each UniqueConsignmentNumber }} {{ referenceValue 
 Cargo Control Number: {{#each CanadianCargoControlNumber }} {{ referenceValue }}{{/each }}
 {{~/if ~}}
 
-{{~#if Contract.messageDate }}
-Carrier Response Date:  {{ Contract.messageDate.formattedDateWithTime }}
+{{~#if Contract.creationDate }}
+Carrier Response Date:  {{ Contract.creationDate.formattedDateWithTime }}
 {{~/if ~}}
 
 {{~#if Contract.vgmDueDate }}
