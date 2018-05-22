@@ -70,50 +70,85 @@ SPLIT SUMMARY:
 --------------------------------------------------
 BOOKING OFFICE
 {{~#if BookingOffice }}
-    City:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}/{{BookingOffice.city}}
-    Country:  {{BookingOffice.country.countryCodeValue}}/{{BookingOffice.country.countryName}}
+{{~#if BookingOffice.partyResolvedAlias }}
+      Company ID (Alias):  {{ BookingOffice.partyResolvedAlias }}{{~#if BookingOffice.partyScac}}/{{BookingOffice.partyScac}}{{/if ~}}
+{{~ else if BookingOffice.partyINTTRACompanyId}}
+      Company ID (INTTRA):  {{BookingOffice.partyINTTRACompanyId}}
+{{~ else ~}}{{~/if }}
+
+{{~#if BookingOffice.partyName }}
+      Company Name:  {{ BookingOffice.partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+      COMPANY ADDRESS
+{{~#if BookingOffice.address.unstructuredAddress01 }}
+         {{ BookingOffice.address.unstructuredAddress01 }}
+{{~/if ~}}
+{{~#if BookingOffice.address.unstructuredAddress02 }}
+         {{ BookingOffice.address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if BookingOffice.address.unstructuredAddress03 }}
+         {{ BookingOffice.address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if BookingOffice.address.unstructuredAddress04 }}
+         {{ BookingOffice.address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if BookingOffice.address.street01 }}
+         {{ BookingOffice.address.street01 }}
+{{~/if ~}}
+{{~#if BookingOffice.address.street02 }}
+         {{ BookingOffice.address.street02 }}
+{{~/if ~}}
+
+{{~#if BookingOffice.address.postalCode }}
+
+      Postal Code:  {{ BookingOffice.address.postalCode }}
+{{~/if ~}}
+{{~#if  BookingOffice.address.country.countryCodeValue }}
+      Country Code:  {{ BookingOffice.address.country.countryCodeValue }}
+{{~/if ~}}
 {{~ else }}
 Not Provided
 {{~/if ~}}
-
 {{!-- Clean line break--}}
 
 --------------------------------------------------
 CARRIER
 {{~#if Carrier }}
-    City:  {{#equals 'UNLOC' Carrier.identifierType}}{{Carrier.identifierValue}}{{/equals}}/{{Carrier.city}}
-    Country:  {{Carrier.country.countryCodeValue}}/{{Carrier.country.countryName}}
-{{~#if Carrier.locationDate.dateValue}}
-
-    EARLIEST DEPARTURE DATE
-       {{ Carrier.locationDate.formattedDate }}
+    {{#if Carrier.partyResolvedAlias }}Company (Alias):  {{ Carrier.partyResolvedAlias ~}}
+    {{else}}Company:  {{Carrier.partyINTTRACompanyId}}{{/if}}{{#if Carrier.partyName}}/{{Carrier.partyName}}{{/if}}
+{{~#if Carrier.address.postalCode}}
+    Postal Code:  {{Carrier.address.postalCode}}
 {{~/if ~}}
-{{~ else }}
-Not Provided
+{{~#if Carrier.address.country.countryCodeValue}}
+    Country Code:  {{Carrier.address.country.countryCodeValue}}
+{{~/if ~}}
+{{~#if Carrier.address.country.countryName}}
+    Country Name:  {{Carrier.address.country.countryName}}
 {{~/if ~}}
 
-{{!-- Clean line break --}}
+{{!-- Clean line break--}}
 
     CARRIER INFORMATION CONTACT
-{{~#each Booker.contacts ~}}
-{{~#if name}}
-       Name:  {{name}}
-{{~/if ~}}
-{{~#isNotEmpty emails }}
-       Email Address:  {{join emails ", " }}
-{{~/isNotEmpty ~}}
-{{~#isNotEmpty phones }}
-       Phone Number:  {{join phones ", " }}
-{{~/isNotEmpty ~}}
-{{~#isNotEmpty faxes }}
-       Fax Number:  {{join faxes ", " }}
-{{~/isNotEmpty ~}}
-{{~ else }}
+{{~#each Carrier.contacts }}
+{{#if name}}       Name:  {{name}}
+{{/if ~}}
+{{#isNotEmpty emails }}       Email Address:  {{join emails ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty phones }}       Phone Number:  {{join phones ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty faxes }}       Fax Number:  {{join faxes ", " }}
+{{/isNotEmpty ~}}
+{{ else }}
+       Not Provided
+{{/each}}
+{{else }}
     Not Provided
-{{~/each~}}
+{{~/if ~}}
 
 {{!-- Clean line break --}}
-
 --------------------------------------------------
 2. GENERAL INFORMATION:
 --------------------------------------------------
@@ -121,16 +156,16 @@ Not Provided
 Move Type:  {{ Contract.moveType.description }}
 {{~/if ~}}
 
-{{~#if UniqueConsignmentNumber.referenceValue }}
-Unique Consignment Number:  {{ UniqueConsignmentNumber.referenceValue }}
+{{~#if UniqueConsignmentNumber }}
+Unique Consignment Number: {{#each UniqueConsignmentNumber }} {{ referenceValue }}{{/each }}
 {{~/if ~}}
 
-{{~#if CanadianCargoControlNumber.referenceValue }}
-Cargo Control Number:  {{CanadianCargoControlNumber.referenceValue}}
+{{~#if CanadianCargoControlNumber }}
+Cargo Control Number: {{#each CanadianCargoControlNumber }} {{ referenceValue }}{{/each }}
 {{~/if ~}}
 
-{{~#if Contract.messageDate }}
-Carrier Response Date:  {{ Contract.messageDate.formattedDateWithTime }}
+{{~#if Contract.creationDate }}
+Carrier Response Date:  {{ Contract.creationDate.formattedDateWithTime }}
 {{~/if ~}}
 
 {{~#if Contract.vgmDueDate }}
@@ -196,6 +231,9 @@ AMS FILING INFORMATION:
 {{~/if }}
    Name:  {{ city }}
    Country Code:  {{ country.countryCodeValue }}
+{{~#if country.countryName }}
+   Country Name:  {{ country.countryName }}
+{{~/if ~}}
 {{~#if subdivision }}
    Subdivision Name:  {{ subdivision }}
 {{~/if ~}}
@@ -218,22 +256,11 @@ AMS FILING INFORMATION:
 --------------------------------------------------
 3. REFERENCE NUMBERS:
 --------------------------------------------------
-{{#if Contract.inttraReference }}INTTRA Reference Number:  {{ Contract.inttraReference }}
-{{/if ~}}
-
-{{~#if CarrierSourceBookingNumber }}
-Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
-{{/if ~}}
-
-{{~#if ContractLineItemNumber }}
-Contract Line Item Number:  {{#each ContractLineItemNumber }}{{ referenceValue }}{{/each }}
-{{/if ~}}
-
 {{#if FreightTariffNumber }}{{#each FreightTariffNumber }}Tariff Number:  {{ referenceValue }}
 {{#if issueDate }}   Issue Date:  {{ issueDate }}
 {{/if ~}}
 {{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
-{{/if }}{{/each ~}}
+{{/if ~}}{{/each ~}}
 {{/if ~}}
 
 {{~#if ContractNumber }}{{#each ContractNumber }}Contract Number:  {{ referenceValue }}
@@ -241,6 +268,17 @@ Contract Line Item Number:  {{#each ContractLineItemNumber }}{{ referenceValue }
 {{/if ~}}
 {{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
 {{/if ~}}{{/each ~}}
+{{/if ~}}
+
+{{~#if ContractLineItemNumber }}
+Contract Line Item Number:  {{#each ContractLineItemNumber }}{{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each }}
+{{/if ~}}
+
+{{#if Contract.inttraReference }}INTTRA Reference Number:  {{ Contract.inttraReference }}
 {{/if ~}}
 
 {{~#if OutboundBookingAgentRefNumber }}{{#each OutboundBookingAgentRefNumber }}Agent's Reference Number:  {{ referenceValue }}
@@ -255,6 +293,14 @@ Contract Line Item Number:  {{#each ContractLineItemNumber }}{{ referenceValue }
 {{/if ~}}
 {{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
 {{/if ~}}{{/each ~}}
+{{/if ~}}
+
+{{~#if CarrierSourceBookingNumber }}
+Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}
+{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{/if ~}}
+{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{/if ~}}{{/each }}
 {{/if ~}}
 
 {{~#if ExportLicenseNumber }}{{#each ExportLicenseNumber }}Export License Number:  {{ referenceValue }}
