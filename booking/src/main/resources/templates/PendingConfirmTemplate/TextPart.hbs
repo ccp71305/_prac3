@@ -156,12 +156,12 @@ CARRIER
 Move Type:  {{ Contract.moveType.description }}
 {{~/if ~}}
 
-{{~#if UniqueConsignmentNumber.referenceValue }}
-Unique Consignment Number:  {{ UniqueConsignmentNumber.referenceValue }}
+{{~#if UniqueConsignmentNumber }}
+Unique Consignment Number: {{#each UniqueConsignmentNumber }} {{ referenceValue }}{{/each }}
 {{~/if ~}}
 
-{{~#if CanadianCargoControlNumber.referenceValue }}
-Cargo Control Number:  {{CanadianCargoControlNumber.referenceValue}}
+{{~#if CanadianCargoControlNumber }}
+Cargo Control Number: {{#each CanadianCargoControlNumber }} {{ referenceValue }}{{/each }}
 {{~/if ~}}
 
 {{~#if Contract.messageDate }}
