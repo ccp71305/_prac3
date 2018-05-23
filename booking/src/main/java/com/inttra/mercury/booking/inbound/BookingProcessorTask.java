@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
+import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
@@ -129,6 +130,9 @@ public class BookingProcessorTask {
                     }
                 } catch (AuthorizationException e) {
                     log.error("Authorization Exception occurred in processing message: ", e);
+                    outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
+                } catch (BookingNotFoundException e) {
+                    log.error("Booking Not Found Exception occurred in processing message: ", e);
                     outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
                 } catch (ResolutionException e) {
                     log.error("Authorization Exception occurred in processing message: ", e);
