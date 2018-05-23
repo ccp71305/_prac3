@@ -16,6 +16,7 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.validation.ReferenceValidations;
 import org.apache.commons.lang.StringUtils;
 
 /**
@@ -26,6 +27,9 @@ public class BookingLocator {
 
     static final String CODE_206084 = "206084";
     static final String CODE_224002 = "224002";
+    static final String CODE_224160 = "224160";
+    static final String CODE_224003 = "224003";
+    
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     private BookingDetailDao bookingDetailDao;
 
@@ -115,7 +119,9 @@ public class BookingLocator {
                             input, null);
                 }
             } else {
-                return null;
+                throw new ResolutionException(CODE_224160, messages.resolveMessage(
+                        CODE_224160, MessageSupport.newELContext()),
+                        input, null);
             }
         } else {
             String shipmentId = input.getShipmentId();
@@ -138,12 +144,14 @@ public class BookingLocator {
                     } else {
                         // UR-1: For Bookings, Shipment ID must be Unique among all Active bookings for the booking
                         // Submitter company.
-                        throw new IllegalStateException(messages.resolveMessage("UR-1",
-                                MessageSupport.newELContext("bookerId", bookerId, "input", input)));
+                        throw new BookingNotFoundException("UR-1", messages.resolveMessage("UR-1",
+                                MessageSupport.newELContext("bookerId", bookerId, "input", input)), input, null);
                     }
                 }
             } else {
-                return null;
+                throw new ResolutionException(CODE_224003, messages.resolveMessage(
+                        CODE_224003, MessageSupport.newELContext()),
+                        input, null);
             }
         }
     }

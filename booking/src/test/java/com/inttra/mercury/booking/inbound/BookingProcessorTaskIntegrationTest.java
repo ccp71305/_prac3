@@ -152,6 +152,42 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             fail();
         }
     }
+    
+    @Test(groups = {"integration"})
+    public void testNonInttraBooking() {
+        try {
+            s3WorkspaceService = mock(S3WorkspaceService.class);
+            partyLocator = mock(PartyLocator.class);
+            service = getInstance(BookingService.class);
+
+            outboundService = getInstance(OutboundServiceImpl.class);
+
+            processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService);
+
+            //Given
+            Map<String, String> projections = new HashMap<>();
+            projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+            projections.put(MetaData.Projection.FORMAT_ID, "124");
+            projections.put(MetaData.Projection.INTEGRATION_PROFILE_FORMAT_ID, "8");
+            projections.put(MetaData.Projection.INTEGRATION_PROFILE_ID, "2");
+
+
+            MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+            ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_missingcompanyname.json", ConfirmPendingMessage.class);
+
+            //When
+            Message message = mock(Message.class);
+            when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+            when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
+            when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+            processor.process(Collections.singletonList(message));
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
 
 
 }
