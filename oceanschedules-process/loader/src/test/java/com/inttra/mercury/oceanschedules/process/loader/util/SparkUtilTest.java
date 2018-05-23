@@ -12,6 +12,8 @@ import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
+import org.apache.spark.api.java.JavaSparkContext;
+import org.apache.spark.api.java.function.Function;
 import org.apache.spark.api.java.function.MapFunction;
 import org.apache.spark.sql.DataFrameReader;
 import org.apache.spark.sql.Dataset;
@@ -47,6 +49,9 @@ public class SparkUtilTest {
     private SparkSession sparkSession;
 
     @Mocked
+    private JavaSparkContext javaSparkContext;
+
+    @Mocked
     private DataFrameReader dataFrameReader;
 
     @Mocked
@@ -63,7 +68,7 @@ public class SparkUtilTest {
 
     private List<String> carrierIdList = new ArrayList<>();
     private String scac = "SCAC";
-    private final MapFunction fileToServicesTransshipmentPort = Deencapsulation.getField(SparkUtil.class,"fileToServicesTransshipmentPort");
+    private final Function fileToServicesTransshipmentPort = Deencapsulation.getField(SparkUtil.class,"fileToServicesTransshipmentPort");
 
     @Before
     public void setUp() {
@@ -203,14 +208,17 @@ public class SparkUtilTest {
     }
 
     @Test
-    public void testCreateTransshipmentDataset() {
+    public void testCreateTransshipmentDataset(@Mocked JavaRDD javaRDD) {
         String sourceFolder = "sourceFolder";
         new Expectations() {{
-            dataFrameReader.text(sourceFolder); times = 1;
-            stpDataset.createOrReplaceTempView(ALL_SERVICE_TS_PORT_VIEW); times = 1;
+            javaSparkContext.textFile(anyString).map(fileToServicesTransshipmentPort);
+            result = javaRDD;
+            sparkSession.createDataFrame((JavaRDD)any, ServicesTransshipmentPort.class);
+            result = rowDataset;
+            rowDataset.createOrReplaceTempView(ALL_SERVICE_TS_PORT_VIEW); times = 1;
         }};
-        Dataset<ServicesTransshipmentPort> actualDataset = SparkUtil.createTransshipmentDataset(sparkSession, sourceFolder);
-        assertEquals(stpDataset, actualDataset);
+        Dataset<Row> actualDataset = SparkUtil.createTransshipmentDataset(javaSparkContext, sparkSession, sourceFolder);
+        assertEquals(rowDataset, actualDataset);
     }
 
     @Test

@@ -14,6 +14,8 @@ import com.inttra.mercury.oceanschedules.process.loader.model.SparkPortPairSched
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
+import org.apache.spark.api.java.JavaSparkContext;
+import org.apache.spark.api.java.function.Function;
 import org.apache.spark.api.java.function.MapFunction;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
@@ -52,27 +54,35 @@ public class SparkUtil {
     private static final StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
     private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
 
+    private static final String integerToString(Integer i) {
+        if (i == null) {
+            return null;
+        }
+        return Integer.toString(i);
+    }
+
     //TODO: remove descriptions fields (those with empty values - "") if there is no impact to OS API
     private static final MapFunction directPortPairOnlyMap = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
         return new ElasticSearchOSRecord(
-                Integer.toString(row.getAs("scheduleId")),
-                Integer.toString(row.getAs("carrierId")),
-                "",
+                integerToString(row.getAs("scheduleId")),
+                integerToString(row.getAs("carrierId")),
+                null,
                 row.getAs("vesselName"),
                 row.getAs("voyageNumber"),
                 row.getAs("lloydsNumber"),
-                Integer.toString(row.getAs("loadPortLocationId")),
-                "",
+                integerToString(row.getAs("loadPortLocationId")),
+                null,
                 row.getAs("loadPortUnLocCode"),
                 row.getAs("loadPortDepartureDate"),
-                Integer.toString(row.getAs("destinationPortLocationId")),
-                "",
+                integerToString(row.getAs("destinationPortLocationId")),
+                null,
                 row.getAs("destinationPortUnLocCode"),
                 row.getAs("destinationPortArrivalDate"),
                 row.getAs("serviceName"),
                 null);
     };
 
+    /*
     private static final MapFunction fileToServicesTransshipmentPort = (MapFunction<String, ServicesTransshipmentPort>) line -> {
         ServicesTransshipmentPort servicesTransshipmentPort = new ServicesTransshipmentPort();
         if (!Strings.isNullOrEmpty(line)) {
@@ -103,45 +113,77 @@ public class SparkUtil {
         }
         return servicesTransshipmentPort;
     };
+    */
+    private static final Function fileToServicesTransshipmentPort = (Function<String, ServicesTransshipmentPort>) line -> {
+        ServicesTransshipmentPort servicesTransshipmentPort = new ServicesTransshipmentPort();
+        if (!Strings.isNullOrEmpty(line)) {
+            String[] servicesTSFields = line.split(SERIVCE_TRANSSHIPMENT_DELIMITER, -1);
+            // ensure all fields exist and have non empty values
+            if (servicesTSFields.length == 4) {
+                boolean missingFields = false;
+                for (int i = 0; i < servicesTSFields.length; i++) {
+                    if (!Strings.isNullOrEmpty(servicesTSFields[i])) {
+                        servicesTSFields[i] = servicesTSFields[i].trim();
+                    } else {
+                        missingFields = true;
+                    }
+                }
+                servicesTransshipmentPort.setCarrierId(servicesTSFields[0]);
+                servicesTransshipmentPort.setLeg1ServiceName(servicesTSFields[1]);
+                servicesTransshipmentPort.setTransshipmentPortUncode(servicesTSFields[2]);
+                servicesTransshipmentPort.setLeg2ServiceName(servicesTSFields[3]);
+                if (missingFields) {
+                    log.warn("Line has missing fields: {}", line);
+                }
+            } else {
+                log.warn("Line does not have 4 fields: " + servicesTSFields.length);
+                log.warn("Line -> '{}'", line);
+            }
+        } else {
+            log.warn("Line format error. Line -> '{}'", line);
+        }
+        return servicesTransshipmentPort;
+    };
+
 
     //TODO: remove descriptions fields (those with empty values - "") if there is no impact to OS API
     private static final MapFunction sqlResultsToOSRecord = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
         List<Map<String, Object>> legs = new ArrayList<>();
         ElasticSearchOSRecord rec = new ElasticSearchOSRecord(
-                Integer.toString(row.getAs("direct_scheduleId")),
-                Integer.toString(row.getAs("direct_carrierId")),
-                "",
-                row.getAs("direct_vesselName"),
-                row.getAs("direct_voyageNumber"),
-                row.getAs("direct_lloydsNumber"),
-                Integer.toString(row.getAs("direct_loadPortLocationId")),
-                "",
-                row.getAs("direct_loadPortUnLocCode"),
-                row.getAs("direct_loadPortDepartureDate"),
-                Integer.toString(row.getAs("direct_destinationPortLocationId")),
-                "",
-                row.getAs("direct_destinationPortUnLocCode"),
-                row.getAs("direct_destinationPortArrivalDate"),
-                row.getAs("direct_serviceName"),
+                integerToString(row.getAs("direct_SCHEDULE_ID")),
+                integerToString(row.getAs("direct_CARRIER_ID")),
+                row.getAs("direct_COMPANY_NAME"),
+                row.getAs("direct_VESSEL_NAME"),
+                row.getAs("direct_VOYAGE_NUMBER"),
+                row.getAs("direct_LLOYDS_NUMBER"),
+                integerToString(row.getAs("direct_LOAD_PORT_ID")),
+                row.getAs("direct_LOAD_PORT_DESCRIPTION"),
+                row.getAs("direct_LOAD_PORT_UN_CODE"),
+                row.getAs("direct_LOAD_DEPARTURE_DATE"),
+                integerToString(row.getAs("direct_DESTINATION_PORT_ID")),
+                row.getAs("direct_DESTINATION_PORT_DESCRIPTION"),
+                row.getAs("direct_DESTINATION_PORT_UN_CODE"),
+                row.getAs("direct_DESTINATION_ARRIVAL_DATE"),
+                row.getAs("direct_SERVICE_NAME"),
                 null);
 
-        if (!Strings.isNullOrEmpty(row.<String>getAs("leg1_scheduleId"))) {
+        if (!Strings.isNullOrEmpty(row.<String>getAs("leg1_SCHEDULE_ID"))) {
             ElasticSearchOSRecord leg1 = new ElasticSearchOSRecord(
-                    Integer.toString(row.getAs("leg1_scheduleId")),
-                    Integer.toString(row.getAs("leg1_carrierId")),
-                    "",
-                    row.getAs("leg1_vesselName"),
-                    row.getAs("leg1_voyageNumber"),
-                    row.getAs("leg1_lloydsNumber"),
-                    Integer.toString(row.getAs("leg1_loadPortLocationId")),
-                    "",
-                    row.getAs("leg1_loadPortUnLocCode"),
-                    row.getAs("leg1_loadPortDepartureDate"),
-                    Integer.toString(row.getAs("leg1_destinationPortLocationId")),
-                    "",
-                    row.getAs("leg1_destinationPortUnLocCode"),
-                    row.getAs("leg1_destinationPortArrivalDate"),
-                    row.getAs("leg1_serviceName"),
+                    integerToString(row.getAs("leg1_SCHEDULE_ID")),
+                    integerToString(row.getAs("leg1_CARRIER_ID")),
+                    row.getAs("leg1_COMPANY_NAME"),
+                    row.getAs("leg1_VESSEL_NAME"),
+                    row.getAs("leg1_VOYAGE_NUMBER"),
+                    row.getAs("leg1_LLOYDS_NUMBER"),
+                    integerToString(row.getAs("leg1_LOAD_PORT_ID")),
+                    row.getAs("leg1_LOAD_PORT_DESCRIPTION"),
+                    row.getAs("leg1_LOAD_PORT_UN_CODE"),
+                    row.getAs("leg1_LOAD_DEPARTURE_DATE"),
+                    integerToString(row.getAs("leg1_DESTINATION_PORT_ID")),
+                    row.getAs("leg1_DESTINATION_PORT_DESCRIPTION"),
+                    row.getAs("leg1_DESTINATION_PORT_UN_CODE"),
+                    row.getAs("leg1_DESTINATION_ARRIVAL_DATE"),
+                    row.getAs("leg1_SERVICE_NAME"),
                     null);
             Map<String, Object> leg1Map = MAPPER.convertValue(leg1, Map.class);
             leg1Map.remove("legs");
@@ -149,21 +191,21 @@ public class SparkUtil {
             legs.add(leg1Map);
 
             ElasticSearchOSRecord leg2 = new ElasticSearchOSRecord(
-                    Integer.toString(row.getAs("leg2_scheduleId")),
-                    Integer.toString(row.getAs("leg2_carrierId")),
-                    "",
-                    row.getAs("leg2_vesselName"),
-                    row.getAs("leg2_voyageNumber"),
-                    row.getAs("leg2_lloydsNumber"),
-                    Integer.toString(row.getAs("leg2_loadPortLocationId")),
-                    "",
-                    row.getAs("leg2_loadPortUnLocCode"),
-                    row.getAs("leg2_loadPortDepartureDate"),
-                    Integer.toString(row.getAs("leg2_destinationPortLocationId")),
-                    "",
-                    row.getAs("leg2_destinationPortUnLocCode"),
-                    row.getAs("leg2_destinationPortArrivalDate"),
-                    row.getAs("leg2_serviceName"),
+                    integerToString(row.getAs("leg2_SCHEDULE_ID")),
+                    integerToString(row.getAs("leg2_CARRIER_ID")),
+                    row.getAs("leg2_COMPANY_NAME"),
+                    row.getAs("leg2_VESSEL_NAME"),
+                    row.getAs("leg2_VOYAGE_NUMBER"),
+                    row.getAs("leg2_LLOYDS_NUMBER"),
+                    integerToString(row.getAs("leg2_LOAD_PORT_ID")),
+                    row.getAs("leg2_LOAD_PORT_DESCRIPTION"),
+                    row.getAs("leg2_LOAD_PORT_UN_CODE"),
+                    row.getAs("leg2_LOAD_DEPARTURE_DATE"),
+                    integerToString(row.getAs("leg2_DESTINATION_PORT_ID")),
+                    row.getAs("leg2_DESTINATION_PORT_DESCRIPTION"),
+                    row.getAs("leg2_DESTINATION_PORT_UN_CODE"),
+                    row.getAs("leg2_DESTINATION_ARRIVAL_DATE"),
+                    row.getAs("leg2_SERVICE_NAME"),
                     null);
             Map<String, Object> leg2Map = MAPPER.convertValue(leg2, Map.class);
             leg2Map.remove("legs");
@@ -227,9 +269,14 @@ public class SparkUtil {
         conf.set(SparkConfigKeys.SPARK_KRYOSERIALIZER_BUFFER.getKey(), sparkConfig.getKryoserializerBuffer());
         conf.set(SparkConfigKeys.SPARK_EXECUTOR_INSTANCE.getKey(), sparkConfig.getExecutorInstance());
         conf.set(SparkConfigKeys.SPARK_EXECUTOR_CORES.getKey(), sparkConfig.getExecutorCores());
-        conf.set(SparkConfigKeys.SPARK_LOCAL_TEMP.getKey(), sparkConfig.getLocalTempDir());
 
-        String esNodes = esConfig.getEndpointUrl() + ":" + String.valueOf(esConfig.getEsPort().intValue());
+        String tempFolder = sparkConfig.getLocalTempDir();
+        if (!Strings.isNullOrEmpty(tempFolder)) {
+            conf.set(SparkConfigKeys.SPARK_LOCAL_TEMP.getKey(), tempFolder);
+        }
+
+        String esNodes = esConfig.getEndpointUrl().replaceAll("^.*://","") + ":" + String.valueOf(esConfig.getEsPort().intValue());
+        log.info("ES Node = {}", esNodes);
         conf.set(SparkConfigKeys.ES_NODES.getKey(), esNodes);
         conf.set(SparkConfigKeys.ES_NODES_WAN_ONLY.getKey(),"true");
         conf.set(SparkConfigKeys.ES_NODES_DISCOVERY.getKey(),"false");
@@ -269,8 +316,9 @@ public class SparkUtil {
      *                     S3 path assumes to be s3a://[bucket]/[path_to_file]/[filename]
      * @return Dataset containing service transshipment ports
      */
-    public static Dataset<ServicesTransshipmentPort> createTransshipmentDataset(SparkSession sparkSession, String sourceFile) {
-        Dataset<ServicesTransshipmentPort> dataset =  sparkSession.read().text(sourceFile).map(fileToServicesTransshipmentPort, Encoders.bean(ServicesTransshipmentPort.class));
+    public static Dataset<Row> createTransshipmentDataset(JavaSparkContext javaSparkContext, SparkSession sparkSession, String sourceFile) {
+        JavaRDD<ServicesTransshipmentPort> service_ts_rdd_records = javaSparkContext.textFile(sourceFile).map(fileToServicesTransshipmentPort);
+        Dataset<Row> dataset = sparkSession.createDataFrame(service_ts_rdd_records, ServicesTransshipmentPort.class);
         persistDataset(dataset, ALL_SERVICE_TS_PORT_VIEW);
         return dataset;
     }

@@ -93,7 +93,7 @@ public class TransshipmentAndUploadTask {
             try (SparkSession sparkSession = SparkSession.builder().sparkContext(javaSparkContext.sc()).getOrCreate()) {
 
                 Dataset<Row> portPairs = createPortPairDataset(sparkSession, scac);
-                createTransshipmentDataset(sparkSession);
+                createTransshipmentDataset(javaSparkContext, sparkSession);
 
                 // Get carrier ID from port pairs
                 String carrierId = SparkUtil.getCarrierIdFromPortPairs(portPairs);
@@ -157,12 +157,12 @@ public class TransshipmentAndUploadTask {
     }
 
     @SuppressWarnings("unchecked")
-    private void createTransshipmentDataset(SparkSession sparkSession) {
+    private void createTransshipmentDataset(JavaSparkContext javaSparkContext, SparkSession sparkSession) {
         S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
         final String s3TransshipmentBucket = s3Config.getS3ConfigBucket();
         final String s3TransshipmentFile = s3Config.getS3ServiceTranshipment();
-        String s3SourceFile = createSparkPath(s3TransshipmentBucket, s3TransshipmentFile);
-        SparkUtil.createTransshipmentDataset(sparkSession, s3SourceFile);
+        String s3SourceFile = S3A_PREFIX + concatenateByS3PathDelimiter(s3TransshipmentBucket, s3TransshipmentFile);
+        SparkUtil.createTransshipmentDataset(javaSparkContext, sparkSession, s3SourceFile);
     }
 
     private String createSparkPath(String sourceBucket, String carrierSourceFolder) {
