@@ -14,12 +14,22 @@ INTTRA Reference Number:  16282-161441519-358590514
 Carrier Booking Number:  CARRIERREFERENCENUMBER_QGQjpmJMj
 Carrier/NVOCC/Booking Agent:  PARTYNAME_Lr2CwD UNSTRUCTUREDADDRESS01_9S6jf
 First Main Carriage (Vessel):   CLEVEL
+
 --------------------------------------------------
 CHANGE SUMMARY:
 --------------------------------------------------
    CARRIER CHANGE SUMMARY
    _T6xN2
    _dumTY
+
+--------------------------------------------------
+PENDING SUMMARY:
+--------------------------------------------------
+   PENDING REASON
+   Equipment
+
+   PENDING COMMENTS
+   PENDINGDESCRIPTION_oulBS6s
 
 --------------------------------------------------
 SPLIT SUMMARY:
