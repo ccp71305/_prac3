@@ -7,22 +7,23 @@ The following Booking Request was processed by INTTRA on {{ProcessedTimeInGMT }}
 --------------------------------------------------
 
 Provided Via:  INTTRA {{ Channel.description }}
-{{#if Contract.shipmentId }}
+{{!-- Clean line break --}}
+{{~#if Contract.shipmentId }}
 Customer Shipment ID:  {{Contract.shipmentId}}
 {{~/if ~}}
-{{#if Contract.inttraReference}}
+{{~#if Contract.inttraReference}}
 INTTRA Reference Number:  {{Contract.inttraReference}}
 {{~/if ~}}
-{{#if Contract.carrierReferenceNumber}}
+{{~#if Contract.carrierReferenceNumber}}
 Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
 {{~/if ~}}
-{{#if Carrier}}
+{{~#if Carrier}}
 Carrier/NVOCC/Booking Agent:  {{Carrier.partyName}} {{Carrier.address.unstructuredAddress01}}
 {{~/if ~}}
-{{#if MainCarriage.vesselName}}
+{{~#if MainCarriage.vesselName}}
 First Main Carriage (Vessel):   {{MainCarriage.vesselName}}
 {{~/if ~}}
-{{#if MainCarriage.conveyanceNumber}}
+{{~#if MainCarriage.conveyanceNumber}}
 First Main Carriage (Voyage):  {{MainCarriage.conveyanceNumber}}
 {{~/if ~}}
 
@@ -189,44 +190,63 @@ PLACE OF DELIVERY
 3. REFERENCE NUMBERS:
 --------------------------------------------------
 
-{{#if Contract.inttraReference }}INTTRA Reference Number:  {{ Contract.inttraReference }}
-{{/if ~}}
+{{~#if Contract.inttraReference }}
+INTTRA Reference Number:  {{ Contract.inttraReference }}
+{{~/if ~}}
 
-{{#if FreightTariffNumber }}{{#each FreightTariffNumber }}Tariff Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
-{{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
-{{/if }}{{/each ~}}
-{{/if ~}}
+{{~#if FreightTariffNumber }}
+{{#each FreightTariffNumber }}Tariff Number:  {{ referenceValue }}
+{{~#if issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
+{{~/if ~}}
+{{~#if expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
+{{~/if ~}}{{/each ~}}
+{{~/if ~}}
 
-{{~#if ContractNumber }}{{#each ContractNumber }}Contract Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
-{{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
-{{/if ~}}{{/each ~}}
-{{/if ~}}
+{{~#if ContractNumber }}
+{{#each ContractNumber }}Contract Number:  {{ referenceValue }}
+{{~#if issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
+{{~/if ~}}
+{{~#if expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
+{{~/if ~}}{{/each ~}}
+{{~/if ~}}
 
-{{~#if OutboundBookingAgentRefNumber }}{{#each OutboundBookingAgentRefNumber }}Agent's Reference Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
-{{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
-{{/if ~}}{{/each ~}}
-{{/if ~}}
+{{~#if OutboundBookingAgentRefNumber }}
+{{#each OutboundBookingAgentRefNumber }}Agent's Reference Number:  {{ referenceValue }}
+{{~#if issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
+{{~/if ~}}
+{{~#if expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
+{{~/if ~}}{{/each ~}}
+{{~/if ~}}
 
-{{~#if BookingNumber }}{{#each BookingNumber }}Carrier Booking Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
-{{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
-{{/if ~}}{{/each ~}}
-{{/if ~}}
+{{~#if BookingNumber }}
+{{#each BookingNumber }}Carrier Booking Number:  {{ referenceValue }}
+{{~#if issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
+{{~/if ~}}
+{{~#if expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
+{{~/if ~}}{{/each ~}}
+{{~/if ~}}
 
-{{~#if ExportLicenseNumber }}{{#each ExportLicenseNumber }}Export License Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
-{{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
-{{/if ~}}{{/each ~}}
-{{/if }}
-{{#if ShowMultiReferencesBlock }}--------------------------------------------------
+{{~#if ExportLicenseNumber }}
+{{#each ExportLicenseNumber }}Export License Number:  {{ referenceValue }}
+{{~#if issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
+{{~/if ~}}
+{{~#if expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
+{{~/if ~}}{{/each ~}}
+{{~/if ~}}
+
+{{~#if ShowMultiReferencesBlock }}
+
+--------------------------------------------------
 {{~#if ContractPartyReferenceNumber }}
 CONTRACT PARTY REFERENCE NUMBER(S)
 {{#each ContractPartyReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
@@ -454,10 +474,9 @@ Container Number:  {{#if identifierValue ~}}
 {{~#if netVolume.volumeValue }}
    Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}
 {{~/if ~}}
-{{~#if supplierType }}{{!-- TODO: should use enum description --}}
-   Equipment Supplier:  {{#equals 'ShipperSupplied' supplierType }}Shipper Supplied{{/equals ~}}
-   {{~#equals 'CarrierSupplied' supplierType }}Carrier Supplied{{/equals }}
-{{~/if ~}}
+{{~#equals 'ShipperSupplied' supplierType }}
+   Equipment Supplier:  Shipper Supplied
+{{~/equals ~}}
 {{~#if fullIndicator }}
    Empty/Full:  {{#if fullIndicator }}Full{{/if }}
 {{~/if ~}}
@@ -465,7 +484,11 @@ Container Number:  {{#if identifierValue ~}}
    Service Arragement:  {{ serviceType }}
 {{~/if ~}}
 {{~#if haulage.arrangement }}
-   Haulage Arragement:  {{ haulage.arrangement }}
+   Haulage Arragement:  {{#equals 'CarrierCarrier' haulage.arrangement }}Carrier haulage at Origin, Carrier haulage at Destination (CC)
+                        {{~else equals 'CarrierMerchant' haulage.arrangement }}Carrier haulage at Origin, Merchant haulage at Destination (CM)
+                        {{~else equals 'MerchantCarrier' haulage.arrangement }}Merchant haulage at Origin, Carrier haulage at Destination (MC)
+                        {{~else equals 'MerchantMerchant' haulage.arrangement }}Merchant haulage at Origin, Merchant haulage at Destination (MM)
+                        {{~/equals ~}}
 {{~/if ~}}
 
 {{!-- Clean line break --}}
@@ -724,8 +747,7 @@ vessel(s) with another vessel or vessels, at any time.
    3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
    4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
    5. For bookings involving cargo destined for or carried/transshipped via the USA:
-Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and
-178 of October 31, 2002.
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
    6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
 
 If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
