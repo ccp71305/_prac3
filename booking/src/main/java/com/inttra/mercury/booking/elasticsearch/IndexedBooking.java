@@ -9,7 +9,6 @@ import java.util.stream.Collectors;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
@@ -407,7 +406,7 @@ public class IndexedBooking implements Record {
 	}
 	
 	static LocalDateTime toLocalDateTime(Date date) {
-		return date != null ? date.toLocalDateTime() : null;
+		return date != null ? date.getLocalDateTime() : null;
 	}
 	
 	public static final String calcNameAndDisplayName(String name, String displayName) {

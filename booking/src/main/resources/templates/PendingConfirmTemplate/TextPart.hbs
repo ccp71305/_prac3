@@ -257,24 +257,24 @@ AMS FILING INFORMATION:
 3. REFERENCE NUMBERS:
 --------------------------------------------------
 {{#if FreightTariffNumber }}{{#each FreightTariffNumber }}Tariff Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{#if issueDate }}   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
 {{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{#if expiryDate }}   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
 {{/if ~}}{{/each ~}}
 {{/if ~}}
 
 {{~#if ContractNumber }}{{#each ContractNumber }}Contract Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{#if issueDate }}   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
 {{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{#if expiryDate }}   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
 {{/if ~}}{{/each ~}}
 {{/if ~}}
 
 {{~#if ContractLineItemNumber }}
 Contract Line Item Number:  {{#each ContractLineItemNumber }}{{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{#if issueDate }}   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
 {{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{#if expiryDate }}   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
 {{/if ~}}{{/each }}
 {{/if ~}}
 
@@ -282,31 +282,31 @@ Contract Line Item Number:  {{#each ContractLineItemNumber }}{{ referenceValue }
 {{/if ~}}
 
 {{~#if OutboundBookingAgentRefNumber }}{{#each OutboundBookingAgentRefNumber }}Agent's Reference Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{#if issueDate }}   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
 {{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{#if expiryDate }}   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
 {{/if ~}}{{/each ~}}
 {{/if ~}}
 
 {{~#if BookingNumber }}{{#each BookingNumber }}Carrier Booking Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{#if issueDate }}   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
 {{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{#if expiryDate }}   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
 {{/if ~}}{{/each ~}}
 {{/if ~}}
 
 {{~#if CarrierSourceBookingNumber }}
 Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{#if issueDate }}   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
 {{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{#if expiryDate }}   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
 {{/if ~}}{{/each }}
 {{/if ~}}
 
 {{~#if ExportLicenseNumber }}{{#each ExportLicenseNumber }}Export License Number:  {{ referenceValue }}
-{{#if issueDate }}   Issue Date:  {{ issueDate }}
+{{#if issueDate }}   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
 {{/if ~}}
-{{#if expiryDate }}   Expiry Date:  {{ expiryDate }}
+{{#if expiryDate }}   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
 {{/if ~}}{{/each ~}}
 {{/if }}
 

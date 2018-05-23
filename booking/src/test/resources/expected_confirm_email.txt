@@ -89,12 +89,12 @@ AMS FILING INFORMATION:
 3. REFERENCE NUMBERS:
 --------------------------------------------------
 Tariff Number:  Number_12345_conf
-   Issue Date:  ISSUEDATE_rZ9RG0LT
-   Expiry Date:  EXPIRYDATE_n6zxn
+   Issue Date:  2018-05-04
+   Expiry Date:  2018-10-04
 INTTRA Reference Number:  16282-161441519-358590514
 Carrier Booking Number:  ExportLicenseNumber_12345_conf
-   Issue Date:  ISSUEDATE_k46UN
-   Expiry Date:  EXPIRYDATE_MOjBoFxDw
+   Issue Date:  2018-05-04
+   Expiry Date:  2018-10-04
 
 
 --------------------------------------------------

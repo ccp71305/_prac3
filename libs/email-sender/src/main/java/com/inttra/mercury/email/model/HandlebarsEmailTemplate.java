@@ -8,10 +8,14 @@ import com.github.jknack.handlebars.helper.StringHelpers;
 import com.google.common.base.Objects;
 import lombok.Builder;
 import lombok.Value;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+@Slf4j
 @Value
 public class HandlebarsEmailTemplate {
 
@@ -51,7 +55,7 @@ public class HandlebarsEmailTemplate {
 
     public static class HandlebarsSelfDefinedExpressionHelpers {
 
-        public CharSequence equals(final Object obj1, final Options options) throws IOException {
+        public CharSequence equals(Object obj1, Options options) throws IOException {
             Object obj2 = options.param(0);
             if (obj2 != null && obj2.getClass().isEnum()) {
                 Enum<?> e = (Enum) obj2;
@@ -61,7 +65,7 @@ public class HandlebarsEmailTemplate {
             }
         }
 
-        public CharSequence isNotEmpty(final Object obj, final Options options) throws IOException {
+        public CharSequence isNotEmpty(Object obj, Options options) throws IOException {
             if (obj != null && obj instanceof List) {
                 List list = (List) obj;
                 return !list.isEmpty() ? options.fn() : options.inverse();
@@ -70,5 +74,17 @@ public class HandlebarsEmailTemplate {
             }
         }
 
+        public CharSequence formatLocalDateTime(String inputFormat, Options options) throws IOException {
+            try {
+                Object obj1 = options.param(0);
+                if (obj1 != null && obj1 instanceof LocalDateTime) {
+                    LocalDateTime localDateTime = (LocalDateTime) obj1;
+                    return localDateTime.format(DateTimeFormatter.ofPattern(inputFormat));
+                }
+            } catch (Exception e) {
+                log.warn("Not able to format date", e);
+            }
+            return options.inverse();
+        }
     }
 }
