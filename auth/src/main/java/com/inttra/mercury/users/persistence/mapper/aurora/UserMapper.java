@@ -77,4 +77,7 @@ public interface UserMapper {
 
     @Select("SELECT description FROM PasswordSequences where description like #{password}")
     List<String> getPasswordSequenceMatches(String password);
+
+    @Select("select userId from `User` where networkParticipantId = (select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{inttraCompanyId})")
+    List<Integer> getUserIdsForCompany(String inttraCompanyId);
 }

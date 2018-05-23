@@ -71,6 +71,12 @@ securityResources:
 oktaConfig:
   oktaUrl: https://dev-454110.oktapreview.com
   oktaAccessToken: 00hKvhmmV8o_CFRtiIGGzHZ4QOoPDr3luF7LzOKPI6
+  oktaResetPwdURL: /api/v1/users/loginName/lifecycle/reset_password?sendEmail=true
+  oktaSuspendUserURL: /api/v1/users/loginName/lifecycle/suspend
+  oktaUnsuspendUserURL: /api/v1/users/loginName/lifecycle/unsuspend
+  oktaChangePwdURL: /api/v1/users/loginName/credentials/change_password
+  oktaSetPwdURL: /api/v1/users/loginName
+  oktaUnlockUserURL: /api/v1/authn/recovery/unlock
 
 mailConfig:
   senderEmailAddress: no-reply@developer-test.inttra.com

@@ -59,4 +59,8 @@ public class UserDao {
     public List<String> getPasswordSequences(String password) {
         return mapper.getPasswordSequenceMatches("%"+password+"%");
     }
+
+    public List<Integer> getUsersOfCompany(String inttraCompanyId) {
+        return mapper.getUserIdsForCompany(inttraCompanyId);
+    }
 }
