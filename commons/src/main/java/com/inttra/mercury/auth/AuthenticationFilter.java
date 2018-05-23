@@ -101,6 +101,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                     || "/auth".equals(path)
                     || "/auth/validate".equals(path)
                     || "/auth/token".equals(path)
+                    || "/auth/users/activate".equals(path)
                     || "/auth/users/password/reset".equals(path)
                     || "/auth/users/password/change".equals(path)
                     || "/auth/users/password/validate".equals(path)
