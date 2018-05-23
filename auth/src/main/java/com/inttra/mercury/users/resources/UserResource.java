@@ -193,6 +193,13 @@ public class UserResource {
         try {
             newUser = createInttraUser(user);
             oktaUserService.createUser(newUser);
+            tokenService.invalidateActiveOTTForUser(newUser.getUserId());
+            Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+
+            String activationLink = resetPasswordLink + "?token=" + token.getAccessToken() + "&activate=true";
+            emailSender.sendUserActivationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
+                    user.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
+                    userMgmtCommEmailAddress);
         } catch (WebApplicationException wae) {
             //TODO: delete user or not - depending on decision to share same identity across environments
             if (newUser != null) {
@@ -307,6 +314,29 @@ public class UserResource {
             oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword(), changePasswordRequest.getNewPassword());
         }
         emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+    }
+
+    @POST
+    @Timed
+    @Path("/activate")
+    public void activateUser(ChangePasswordRequest changePasswordRequest){
+        if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) ||
+                Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
+                !(validatePassword(changePasswordRequest.getNewPassword())) ||
+                Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        User user = getUser(changePasswordRequest.getLoginName());
+        Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
+
+        if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
+            oktaUserService.activateUser(changePasswordRequest.getLoginName(), changePasswordRequest.getNewPassword());
+            tokenService.invalidateToken(changePasswordRequest.getToken());
+            emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
     }
 
     @PUT

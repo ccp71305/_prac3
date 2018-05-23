@@ -17,4 +17,5 @@ public class OktaConfig {
     private String oktaSetPwdURL;
     private String oktaSuspendUserURL;
     private String oktaUnsuspendUserURL;
+    private String oktaActivateUserURL;
 }

@@ -11,6 +11,7 @@ public class EmailSender {
 
     public static final String RESET_PASSWORD_EMAIL_TEMPLATE_NAME = "ResetPasswordEmailTemplate";
     public static final String CHANGE_PASSWORD_CONF_EMAIL_TEMPLATE_NAME = "ChangePasswordConfirmationEmailTemplate";
+    public static final String ACTIVATE_USER_EMAIL_TEMPLATE_NAME = "ActivateUserEmailTemplate";
     private final HandlebarsTemplateEmailSender emailSender;
 
     @Inject
@@ -18,22 +19,13 @@ public class EmailSender {
         emailSender = handlebarsTemplateEmailSender;
     }
 
-    public void sendResetPwdEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail){
-        Map<String, Object> vars = new HashMap<>();
-        vars.put("firstName", firstName);
-        vars.put("lastName", lastName);
-        vars.put("loginName", loginName);
-        vars.put("communicationEmail", communicationEmail);
-        vars.put("resetPasswordLink", resetPasswordLink);
-        vars.put("resetPasswordLinkExpiryTime", resetPasswordLinkExpiryTime);
-        vars.put("fromEmail", fromEmail);
-
-        EmailSendResult result = emailSender.sendTemplateEmail(RESET_PASSWORD_EMAIL_TEMPLATE_NAME, communicationEmail, firstName + " " + lastName, vars);
+    public void sendResetPwdEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail) {
+        sendPasswordEmail(firstName, lastName, loginName, communicationEmail, resetPasswordLink, resetPasswordLinkExpiryTime, fromEmail, RESET_PASSWORD_EMAIL_TEMPLATE_NAME);
 
         //TODO: Handle Message Send Failure
     }
 
-    public void sendChangePwdConfirmationEmail(String firstName, String lastName, String loginName, String communicationEmail, String fromEmail){
+    public void sendChangePwdConfirmationEmail(String firstName, String lastName, String loginName, String communicationEmail, String fromEmail) {
         Map<String, Object> vars = new HashMap<>();
         vars.put("firstName", firstName);
         vars.put("lastName", lastName);
@@ -45,4 +37,22 @@ public class EmailSender {
 
         //TODO: Handle Message Send Failure
     }
+
+    public void sendUserActivationEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail) {
+        sendPasswordEmail(firstName, lastName, loginName, communicationEmail, resetPasswordLink, resetPasswordLinkExpiryTime, fromEmail, ACTIVATE_USER_EMAIL_TEMPLATE_NAME);
+    }
+
+    private void sendPasswordEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail, String templateToUse) {
+        Map<String, Object> vars = new HashMap<>();
+        vars.put("firstName", firstName);
+        vars.put("lastName", lastName);
+        vars.put("loginName", loginName);
+        vars.put("communicationEmail", communicationEmail);
+        vars.put("resetPasswordLink", resetPasswordLink);
+        vars.put("resetPasswordLinkExpiryTime", resetPasswordLinkExpiryTime);
+        vars.put("fromEmail", fromEmail);
+
+        EmailSendResult result = emailSender.sendTemplateEmail(templateToUse, communicationEmail, firstName + " " + lastName, vars);
+    }
+
 }

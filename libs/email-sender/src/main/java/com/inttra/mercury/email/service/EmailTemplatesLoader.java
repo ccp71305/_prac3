@@ -25,6 +25,7 @@ public class EmailTemplatesLoader {
         loadEmailTemplates("RequestTemplate.json");
         loadEmailTemplates("PendingConfirmTemplate.json");
         loadEmailTemplates("ResetPasswordEmailTemplate.json");
+        loadEmailTemplates("ActivateUserEmailTemplate.json");
         loadEmailTemplates("ChangePasswordConfirmationEmailTemplate.json");
         loadEmailTemplates("ValidationErrorTemplate.json");
         loadEmailTemplates("InternalErrorTemplate.json");
