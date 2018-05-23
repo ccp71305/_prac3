@@ -1,0 +1,259 @@
+{
+  "bookingState": "CONFIRM",
+  "messageDate": {
+    "dateValue": "2018031406",
+    "dateFormat": "YYMMDDHHMM"
+  },
+  "creationDate": {
+    "dateValue": "201804101455",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "inttraReference": "02912912702080007",
+  "bookingResponseType": "Accepted",
+  "carrierReferenceNumber": "CABKNUM001",
+  "siDueDate": {
+    "dateValue": "201804121900",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "transactionContact": {
+    "name": "CODACK, PETER",
+    "contactType": "ConfirmedWith",
+    "phones": ["0151 331 2316"],
+    "emails": ["a1@beta.COM"]
+  },
+  "cargoHazardousIndicator": false,
+  "cargoControlledEnvironmentIndicator": false,
+  "cargoEnvironmentalPollutantIndicator": false,
+  "cargoOutofGaugeIndicator": false,
+  "moveType": "PortToPort",
+  "carrierCommoditySummary": ["CARGO"],
+  "transactionLocations": [
+    {"identifierType": "UNLOC",
+      "identifierValue": "USNYC",
+      "city": "NEW YORK",
+      "locationType": "FirstForeignPortOfAcceptance"
+    },
+    {"identifierType": "UNLOC",
+      "identifierValue": "HKHKG",
+      "city": "HONG KONG",
+      "locationType": "LastNonUSPort"
+    },
+    {"identifierType": "UNLOC",
+      "identifierValue": "USBOS",
+      "city": "BOSTON",
+      "locationType": "FirstUSPort",
+      "locationDate": {
+        "dateValue": "201804120800",
+        "dateFormat": "CCYYMMDDHHMM",
+        "type": "EstimatedArrivalDate"
+      }
+    },
+    {"identifierType": "UNLOC",
+      "identifierValue": "HKHKG",
+      "city": "HONG KONG",
+      "locationType": "FinalPortForAMSDocumentation",
+      "locationDate": {
+        "dateValue": "20180414",
+        "dateFormat": "CCYYMMDD",
+        "type": "AMSFilingDueDate"
+      }
+    }],
+  "references": [
+    {"referenceType": "BookingNumber",
+      "referenceValue": "CABKNUM001"
+    },
+    {"referenceType": "LocalBookingNumber",
+      "referenceValue": "LOCABKNUM001"
+    },
+    {"referenceType": "BillOfLadingNumber",
+      "referenceValue": "BOL002"
+    },
+    {"referenceType": "BillOfLadingNumber",
+      "referenceValue": "BOL001"
+    },
+    {"referenceType": "FreightForwarderRefNumber",
+      "referenceValue": "FWD23"
+    },
+    {"referenceType": "FreightForwarderRefNumber",
+      "referenceValue": "FWD45"
+    },
+    {"referenceType": "ShipperReferenceNumber",
+      "referenceValue": "SI1223"
+    },
+    {"referenceType": "ShipperReferenceNumber",
+      "referenceValue": "SI334"
+    }],
+  "parties": [
+    {"partyRole": "Booker",
+      "partyName": "QATest-Booking-Shipper",
+      "dunsNumber": "909093",
+      "address": {
+        "street01": "1 Upper Pond Rd",
+        "city": "Parsippany",
+        "country": {
+          "countryName": "USA"
+        }
+      },
+      "contacts": [
+        {"name": "Test user",
+          "contactType": "InformationContact",
+          "phones": ["(973) 973 9730"],
+          "emails": ["parul.bhardwaj@inttra.com"]
+        }]
+    },
+    {"partyRole": "BookingOffice",
+      "partyINTTRACompanyId": "909091",
+      "partyName": "QATest-Booking-Carrier1",
+      "contacts": [
+        {"name": "Test user",
+          "contactType": "InformationContact",
+          "phones": ["(973) 973 9730"]
+        }]
+    },
+    {"partyRole": "Carrier",
+      "partyINTTRACompanyId": "909091",
+      "partyName": "QATest-Booking-Carrier1",
+      "contacts": [
+        {"name": "Test user",
+          "contactType": "InformationContact",
+          "phones": ["(973) 973 9730"],
+          "emails": ["parul.bhardwaj@inttra.com"]
+        }]
+    },
+    {"partyRole": "Shipper",
+      "partyINTTRACompanyId": "909093",
+      "partyName": "QATest-Booking-Shipper",
+      "contacts": [
+        {"name": "Test user",
+          "contactType": "InformationContact",
+          "phones": ["(973) 973 9730"],
+          "emails": ["parul.bhardwaj@inttra.com"]
+        }]
+    },
+    {"partyRole": "Consignee"
+    },
+    {"partyRole": "ContractParty",
+      "partyAlias": "ALI",
+      "partyName": "QATest-Booking-Shipper"
+    },
+    {"partyRole": "FreightPayer",
+      "partyINTTRACompanyId": "909",
+      "partyName": "QATest-Booking-Shipper"
+    },
+    {"partyRole": "Forwarder",
+      "partyName": "QATest-Booking-Shipper"
+    },
+    {"partyRole": "MessageRecipient",
+      "partyINTTRACompanyId": "909093",
+      "partyName": "QATest-Booking-Shipper"
+    },
+    {"partyRole": "FirstAdditionalNotifyParty",
+      "partyINTTRACompanyId": "909093",
+      "partyName": "QATest-Booking-Shipper"
+    },
+    {"partyRole": "SecondAdditionalNotifyParty",
+      "partyINTTRACompanyId": "909093",
+      "partyName": "QATest-Booking-Shipper"
+    },
+    {"partyRole": "MainNotifyParty",
+      "partyINTTRACompanyId": "909093",
+      "partyName": "QATest-Booking-Shipper"
+    }],
+  "transportLegs": [
+    {"sequenceNumber": "1",
+      "stage": "MainCarriage",
+      "carrierScac": "TCA1",
+      "mode": "MaritimeTransport",
+      "means": "OceanVessel",
+      "vesselName": "VIENNA EXPRESS",
+      "lloydsCode": "9450416",
+      "vesselFlagCountry": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "DE"
+      },
+      "conveyanceNumber": "016E38",
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "locationDates": [
+          {"dateValue": "201209200700",
+            "dateFormat": "CCYYMMDDHHMM",
+            "type": "EstimatedDepartureDate"
+          }],
+        "city": "NEW YORK"
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "locationDates": [
+          {"dateValue": "201211050001",
+            "dateFormat": "CCYYMMDDHHMM",
+            "type": "EstimatedArrivalDate"
+          }],
+        "identifierType": "UNLOC",
+        "identifierValue": "HKHKG",
+        "city": "HONG KONG"
+      }
+    }],
+  "cargoLines": [
+    {"lineNumber": 1
+    }],
+  "equipments": [
+    {"count": 1,
+      "identifierIsActual": true,
+      "identifierValue": "HHLO",
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22B0"
+      },
+      "supplierType": "Carrier Supplied",
+      "serviceType": "FCLFCL",
+      "references": [
+        {"equipmentReferenceType": "ContainerReleaseNumber",
+          "equipmentReferenceValue": "31212323"
+        }],
+      "haulage": {
+        "points": [
+          {"haulageParty": {
+            "partyINTTRACompanyId": "909093",
+            "address": {
+              "unstructuredAddress01": "FORD MOTOR CO UK",
+              "unstructuredAddress02": "ROOM 18/307 V/C AFS7A",
+              "unstructuredAddress03": "ROYAL OAK WAY SOUTH",
+              "unstructuredAddress04": "DAVENTRY NN11 8NT"
+            },
+            "role": "ShipFromDoor"
+          },
+            "dates": [
+              {"dateValue": "201804151448",
+                "dateFormat": "CCYYMMDDHHMM",
+                "haulageDateType": "EmptyPositioningDate"
+              },
+              {"dateValue": "201804101448",
+                "dateFormat": "CCYYMMDDHHMM",
+                "haulageDateType": "FullPickUpDateTime"
+              }]
+          },
+          {"haulageParty": {
+            "passThroughCode": "255869",
+            "address": {
+              "unstructuredAddress01": "SOUTHAMPTON CONTAINER TERMINAL LTD",
+              "unstructuredAddress02": "204-207 BERTH",
+              "unstructuredAddress03": "SOUTHAMPTON",
+              "unstructuredAddress04": "HAMPSHIRE SO9 1DA"
+            },
+            "role": "FullDropOFF"
+          }
+          },
+          {"haulageParty": {
+            "passThroughCode": "658481",
+            "address": {
+              "unstructuredAddress01": "CENTRAL CONTAINER SERVICES LTD",
+              "unstructuredAddress02": "WEST BROMWICH STREET",
+              "unstructuredAddress03": "OLDBURY/W.MIDLANDS",
+              "unstructuredAddress04": "WEST MIDLANDS B69 3AY"
+            },
+            "role": "EmptyPickUp"
+          }
+          }]
+      }
+    }]
+}

@@ -193,7 +193,8 @@ public class OutboundEmailSender {
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
         vars.put("message", exception.getMessage());
-        vars.put("stacktrace", ExceptionUtils.getStackTrace(exception));
+        vars.put("stacktrace", (exception.getException() != null) 
+                ? ExceptionUtils.getStackTrace(exception.getException()) : ExceptionUtils.getStackTrace(exception));
         vars.put("notification", "N");
         vars.put("environment", "PROD");
 

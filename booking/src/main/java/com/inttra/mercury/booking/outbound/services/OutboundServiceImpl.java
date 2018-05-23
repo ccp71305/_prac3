@@ -113,7 +113,9 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     public void processBusinessErrors(T inputContract, EnrichedAttributes enrichedAttributes,
                                       MultivaluedHashMap<String, String> errors, MetaData metaData) {
         if (inputContract == null || enrichedAttributes == null) {
+            //TODO
             processAlert();
+            return;
         }
 
         TransactionParty party = null;
@@ -141,11 +143,15 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
 
             if (actions != null && !actions.isEmpty()) {
-                Contract enrichedContract = enrich(contractJson, inputContract.getClass(), enrichedAttributes,
-                        ownerNetworkParticipantId, subscription.isConvertContainerCodes());
-
+                Contract enrichedContract = null;
+                try {
+                    enrichedContract = enrich(contractJson, inputContract.getClass(), enrichedAttributes,
+                            ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+                } catch (Exception e) {
+                    // eat it. sending errors on a bad contract so enrichment might fail.
+                    enrichedContract = Json.fromJsonString(contractJson, inputContract.getClass());
+                }
                 List<String> emails = actions.stream().map(Action::getRefId).collect(Collectors.toList());
-
                 outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, emails, metaData, format, profile);
             }
         }

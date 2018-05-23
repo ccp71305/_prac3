@@ -105,7 +105,6 @@ public class ValidationService {
         String bookerPartyId = resolvedParties.stream()
                 .filter(p -> p.calcPartyRole() == Booker)
                 .map(Party::getPartyId).findFirst().orElse(null);
-        ;
 
         try {
             final Booking booking = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
