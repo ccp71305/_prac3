@@ -110,7 +110,6 @@ Carrier Booking Number:  ExportLicenseNumber_12345_conf
    Issue Date:  2018-05-04
    Expiry Date:  2018-10-04
 
-
 --------------------------------------------------
 CONTRACT PARTY REFERENCE NUMBER(S)
 ReferenceNumber_12345_conf
@@ -215,7 +214,7 @@ Container Number:  HLCU1234567 (Actual)
    Equipment Supplier:  Carrier Supplied
    Empty/Full:  Full
    Service Arragement:  FCLFCL
-   Haulage Arragement:  CarrierCarrier
+   Haulage Arragement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
       Excess Length:  773.5853379704557 Meter
@@ -308,7 +307,7 @@ Container Number:  HLCU1234568 (Actual)
    Equipment Supplier:  Shipper Supplied
    Empty/Full:  Full
    Service Arragement:  FCLFCL
-   Haulage Arragement:  CarrierCarrier
+   Haulage Arragement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
       Excess Length:  255.38335219987317 Meter

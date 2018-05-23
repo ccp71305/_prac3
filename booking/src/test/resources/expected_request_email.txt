@@ -76,7 +76,6 @@ PLACE OF DELIVERY
 --------------------------------------------------
 3. REFERENCE NUMBERS:
 --------------------------------------------------
-
 Tariff Number:  FreightTariffNumber_12345_req
    Issue Date:  ISSUEDATE_rZ9RG0LT
    Expiry Date:  EXPIRYDATE_n6zxn
@@ -197,7 +196,7 @@ Container Number:  20A0 (Actual)
    Equipment Supplier:  Shipper Supplied
    Empty/Full:  Full
    Service Arragement:  FCLFCL
-   Haulage Arragement:  CarrierMerchant
+   Haulage Arragement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
       Excess Length:  278.6471695821601 Feet
@@ -302,7 +301,7 @@ Container Number:  20B0 (Actual)
    Equipment Supplier:  Carrier Supplied
    Empty/Full:  Full
    Service Arragement:  FCLFCL
-   Haulage Arragement:  MerchantCarrier
+   Haulage Arragement:  Merchant haulage at Origin, Carrier haulage at Destination (MC)
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
       Excess Length:  6.789741123906845 Meter
