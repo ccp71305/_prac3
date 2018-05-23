@@ -34,4 +34,4 @@ sparkConfig:
   executorInstance: 1
   executorCores: 5
   outputPartitionCount: 10
-  localTempDir:
+  localTempDir: /app/tmp
