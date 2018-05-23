@@ -117,14 +117,25 @@ Not Provided
 --------------------------------------------------
 CARRIER
 {{~#if Carrier }}
-    {{#if Carrier.partyResolvedAlias }}Company (Alias):  {{ Carrier.partyResolvedAlias ~}}
-    {{else}}Company:  {{Carrier.partyINTTRACompanyId}}{{/if}}{{#if Carrier.partyName}}/{{Carrier.partyName}}{{/if}}
+
+{{~#if Carrier.partyResolvedAlias }}
+    Company ID (Alias):  {{ Carrier.partyResolvedAlias }}{{~#if Carrier.partyScac}}/{{Carrier.partyScac}}{{/if ~}}
+{{~ else if Carrier.partyINTTRACompanyId}}
+    Company ID (INTTRA):  {{Carrier.partyINTTRACompanyId}}
+{{~ else ~}}{{~/if }}
+
+{{~#if Carrier.partyName }}
+    Company Name:  {{ Carrier.partyName }}
+{{~/if ~}}
+
 {{~#if Carrier.address.postalCode}}
     Postal Code:  {{Carrier.address.postalCode}}
 {{~/if ~}}
+
 {{~#if Carrier.address.country.countryCodeValue}}
     Country Code:  {{Carrier.address.country.countryCodeValue}}
 {{~/if ~}}
+
 {{~#if Carrier.address.country.countryName}}
     Country Name:  {{Carrier.address.country.countryName}}
 {{~/if ~}}
@@ -141,14 +152,30 @@ CARRIER
 {{/isNotEmpty ~}}
 {{#isNotEmpty faxes }}       Fax Number:  {{join faxes ", " }}
 {{/isNotEmpty ~}}
-{{ else }}
+{{~ else }}
        Not Provided
-{{/each}}
+{{~/each ~}}
+
+{{!-- Clean line break --}}
+    MESSAGE CONTACT(S)
+{{~#each Carrier.notificationContacts }}
+{{#if name}}       Name:  {{name}}
+{{/if ~}}
+{{#isNotEmpty emails }}       Email Address:  {{join emails ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty phones }}       Phone Number:  {{join phones ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty faxes }}       Fax Number:  {{join faxes ", " }}
+{{/isNotEmpty ~}}
+{{~ else }}
+    Not Provided
+{{~/each ~}}
 {{else }}
     Not Provided
 {{~/if ~}}
 
 {{!-- Clean line break --}}
+
 --------------------------------------------------
 2. GENERAL INFORMATION:
 --------------------------------------------------
