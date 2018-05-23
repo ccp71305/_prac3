@@ -157,19 +157,19 @@ CARRIER
 {{~/each ~}}
 
 {{!-- Clean line break --}}
-    MESSAGE CONTACT(S)
-{{~#each Carrier.notificationContacts }}
-{{#if name}}       Name:  {{name}}
+MESSAGE CONTACT(S)
+{{~#if Contract.transactionContact }}
+{{#if Contract.transactionContact.name}}    Name:  {{Contract.transactionContact.name}}
 {{/if ~}}
-{{#isNotEmpty emails }}       Email Address:  {{join emails ", " }}
+{{#isNotEmpty Contract.transactionContact.emails }}    Email Address:  {{join Contract.transactionContact.emails ", " }}
 {{/isNotEmpty ~}}
-{{#isNotEmpty phones }}       Phone Number:  {{join phones ", " }}
+{{#isNotEmpty Contract.transactionContact.phones }}    Phone Number:  {{join Contract.transactionContact.phones ", " }}
 {{/isNotEmpty ~}}
-{{#isNotEmpty faxes }}       Fax Number:  {{join faxes ", " }}
+{{#isNotEmpty Contract.transactionContact.faxes }}    Fax Number:  {{join Contract.transactionContact.faxes ", " }}
 {{/isNotEmpty ~}}
 {{~ else }}
-    Not Provided
-{{~/each ~}}
+Not Provided
+{{~/if ~}}
 {{else }}
     Not Provided
 {{~/if ~}}

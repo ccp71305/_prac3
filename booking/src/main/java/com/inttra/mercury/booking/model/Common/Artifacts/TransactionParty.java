@@ -133,17 +133,6 @@ public class TransactionParty implements Party{
             .collect(Collectors.toList());
     }
 
-    /**
-     * Used by email template
-     */
-    @JsonIgnore
-    @DynamoDBIgnore
-    public List<Contact> getNotificationContacts() {
-        return this.contacts.stream()
-            .filter(c -> c.getContactType() == ContactType.NotificationContact)
-            .collect(Collectors.toList());
-    }
-
     public static class TransactionPartyBuilder {
         protected String partyRole;
         protected String partyINTTRACompanyId;
