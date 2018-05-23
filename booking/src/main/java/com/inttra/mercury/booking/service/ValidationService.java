@@ -166,8 +166,12 @@ public class ValidationService {
 
         ValidationPlan<ConfirmPendingMessage> plan = validationPlanFactory.newValidationPlan(confirmPendingMessage, context);
         plan.execute(confirmPendingMessage, context);
+        
+        //TODO What is the authorization for NON-INTTRA? There is no prior booking so current checkAccess isn't useful. 
+        if (context.getBooking() != null) {
+            bookingAuthorizer.checkAccess(context, confirmPendingMessage);
+        }
 
-        bookingAuthorizer.checkAccess(context, confirmPendingMessage);
         return context;
     }
 

@@ -1,14 +1,7 @@
 package com.inttra.mercury.booking.service;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
-import javax.ws.rs.NotFoundException;
-
+import com.amazonaws.services.devicefarm.model.Resolution;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
-import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.model.Booking;
@@ -16,7 +9,11 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
-import org.apache.commons.lang.StringUtils;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Logic for deriving booking records from inputs.
@@ -26,6 +23,10 @@ public class BookingLocator {
 
     static final String CODE_206084 = "206084";
     static final String CODE_224002 = "224002";
+    static final String CODE_224160 = "224160";
+    static final String CODE_224003 = "224003";
+    static final String CODE_206085 = "206085";
+    
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     private BookingDetailDao bookingDetailDao;
 
@@ -90,7 +91,7 @@ public class BookingLocator {
     public Booking getBooking(String carrierId, String bookerId, Contract input) {
 
         String inttraReference = input.getInttraReference();
-
+        
         if (inttraReference != null) {
             List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReference);
             if (details != null && details.size() > 0) {
@@ -115,7 +116,9 @@ public class BookingLocator {
                             input, null);
                 }
             } else {
-                return null;
+                throw new ResolutionException(CODE_224160, messages.resolveMessage(
+                        CODE_224160, MessageSupport.newELContext()),
+                        input, null);
             }
         } else {
             String shipmentId = input.getShipmentId();
@@ -128,22 +131,40 @@ public class BookingLocator {
                         .collect(Collectors.toList());
 
                 if (bookings.isEmpty()) {
-                    return null;
-                } else if (bookings.size() == 1) {
-                    return bookings.get(0);
-                } else {
-                    List<Booking> active = bookings.stream().filter(x -> x.calcState().isActive()).collect(Collectors.toList());
-                    if (active.size() == 1) {
-                        return active.get(0);
+                    if (input.getBookingStateValue() == BookingState.REQUEST) {
+                        return null;
                     } else {
-                        // UR-1: For Bookings, Shipment ID must be Unique among all Active bookings for the booking
-                        // Submitter company.
-                        throw new IllegalStateException(messages.resolveMessage("UR-1",
-                                MessageSupport.newELContext("bookerId", bookerId, "input", input)));
+                        throw new BookingNotFoundException(CODE_206085, messages.resolveMessage(CODE_206085,
+                                MessageSupport.newELContext("bookerId", bookerId, "input", input)),
+                                input, null);
+                    }
+                } else {
+                    if (input.getBookingStateValue() == BookingState.REQUEST) {
+                        throw new ResolutionException("UR-1", messages.resolveMessage("UR-1",
+                                MessageSupport.newELContext("bookerId", bookerId, "input", input)), input, null);
+                    }
+                    if (bookings.size() == 1) {
+                        return bookings.get(0);
+                    } else {
+                        List<Booking> active = bookings.stream().filter(x -> x.calcState().isActive()).collect(Collectors.toList());
+                        if (active.size() == 1) {
+                            return active.get(0);
+                        } else {
+                            // UR-1: For Bookings, Shipment ID must be Unique among all Active bookings for the booking
+                            // Submitter company.
+                            throw new ResolutionException("UR-1", messages.resolveMessage("UR-1",
+                                    MessageSupport.newELContext("bookerId", bookerId, "input", input)), input, null);
+                        }
                     }
                 }
             } else {
-                return null;
+                if (BookingState.REQUEST == input.getBookingStateValue()) {
+                    return null;
+                } else {
+                    throw new ResolutionException(CODE_224003, messages.resolveMessage(
+                            CODE_224003, MessageSupport.newELContext()),
+                            input, null);
+                }
             }
         }
     }

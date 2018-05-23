@@ -1,0 +1,43 @@
+{
+  "bookingState": "CONFIRM",
+  "messageDate": {
+    "dateValue": "1804181706",
+    "dateFormat": "YYMMDDHHMM"
+  },
+  "bookingResponseType": "ConditionallyAccepted",
+  "carrierReferenceNumber": "B-2193600308535303",
+  "transactionContact": {
+    "name": "CODACK, PETER CODACK, PETERCODACK",
+    "contactType": "ConfirmedWith",
+    "phones": ["0151 331 2316"],
+    "faxes": ["01234 534"],
+    "emails": ["appianway+ex@inttra.com"]
+  },
+  "cargoHazardousIndicator": false,
+  "cargoControlledEnvironmentIndicator": false,
+  "cargoEnvironmentalPollutantIndicator": false,
+  "cargoOutofGaugeIndicator": false,
+  "references": [
+    {"referenceType": "BookingNumber",
+      "referenceValue": "B-2193600308535303"
+    }],
+  "parties": [
+    {"partyRole": "Booker",
+      "partyINTTRACompanyId": "909093",
+      "contacts": [
+        {"name": "Test user",
+          "contactType": "InformationContact",
+          "phones": ["(973) 973 9730"],
+          "emails": ["parul.bhardwaj@inttra.com"]
+        }]
+    },
+    {"partyRole": "Carrier",
+      "partyINTTRACompanyId": "909091",
+      "contacts": [
+        {"name": "Test user",
+          "contactType": "InformationContact",
+          "phones": ["0151 331 2316"],
+          "emails": ["a1@beta.COM"]
+        }]
+    }]
+}

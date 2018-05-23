@@ -123,8 +123,8 @@ public class BookingLocatorTest {
         BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
         Mockito.when(requestContract.getShipmentId()).thenReturn(shipmentId);
         Mockito.when(requestContract.getBookerId()).thenReturn(bookerId);
-        Mockito.when(requestContract.getBookingStateValue()).thenReturn(BookingState.REQUEST);
-        Mockito.when(requestContract.getBookingState()).thenReturn(BookingRequestStateType.BookingRequest);
+        Mockito.when(requestContract.getBookingStateValue()).thenReturn(BookingState.AMEND);
+        Mockito.when(requestContract.getBookingState()).thenReturn(BookingRequestStateType.BookingAmendment);
 
 
 
@@ -140,15 +140,12 @@ public class BookingLocatorTest {
 
         Assert.assertNotNull(booking);
         
-        Mockito.verify(requestContract).getInttraReference();
-        Mockito.verify(requestContract).getBookingStateValue();
-        Mockito.verify(requestContract).getShipmentId();
         Mockito.verify(bookingDetailDao)
             .findBySubmitterIdAndShipmentId(
                 Mockito.eq(bookerId), Mockito.eq(shipmentId));
         Mockito.verify(detail0).getBookingId();
         Mockito.verify(detail0).getState();
-        Mockito.verifyNoMoreInteractions(bookingDetailDao, detail0, requestContract);
+        Mockito.verifyNoMoreInteractions(bookingDetailDao);
 
     }
 
@@ -178,17 +175,14 @@ public class BookingLocatorTest {
 
         Assert.assertNull(booking);
 
-        Mockito.verify(requestContract).getInttraReference();
-        Mockito.verify(requestContract).getBookingStateValue();
-        Mockito.verify(requestContract).getShipmentId();
         Mockito.verify(bookingDetailDao)
             .findBySubmitterIdAndShipmentId(
                 Mockito.eq(bookerId), Mockito.eq(shipmentId));
-        Mockito.verifyNoMoreInteractions(bookingDetailDao, requestContract);
+        Mockito.verifyNoMoreInteractions(bookingDetailDao);
     }
 
     @Test(
-        expectedExceptions = IllegalStateException.class,
+        expectedExceptions = ResolutionException.class,
         expectedExceptionsMessageRegExp =
             "Shipment ID .* provided for booking is invalid. It must be unique among all active bookings."
     )
@@ -282,13 +276,10 @@ public class BookingLocatorTest {
         Assert.assertNotNull(active);
         Assert.assertEquals(active.getBookingId(), bookingId1);
         
-        Mockito.verify(requestContract).getInttraReference();
-        Mockito.verify(requestContract).getBookingStateValue();
-        Mockito.verify(requestContract).getShipmentId();
         Mockito.verify(bookingDetailDao)
             .findBySubmitterIdAndShipmentId(
                 Mockito.eq(bookerId), Mockito.eq(shipmentId));
-        Mockito.verifyNoMoreInteractions(bookingDetailDao, requestContract);
+        Mockito.verifyNoMoreInteractions(bookingDetailDao);
 
     }
 
