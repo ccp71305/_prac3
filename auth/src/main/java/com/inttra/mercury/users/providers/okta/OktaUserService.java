@@ -24,12 +24,12 @@ public class OktaUserService {
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String MISSING_USER_ERROR_MESSAGE = "Invalid User Login Name";
     public static final String INTTRA_COMPANY_ID = "inttraCompanyId";
-    private final String API_USERS_RESETPWD_URL;
-    private final String API_USERS_UNLOCK_URL;
-    private final String API_USERS_CHNGPWD_URL;
-    private final String API_USERS_SETPWD_URL;
-    private final String API_USERS_SUSPEND_URL;
-    private final String API_USERS_UNSUSPEND_URL;
+    private final String apiUsersResetPwdUrl;
+    private final String apiUsersUnlockUrl;
+    private final String apiUsersChangePwdUrl;
+    private final String apiUsersSetPwdUrl;
+    private final String apiUsersSuspendUrl;
+    private final String apiUsersUnsuspendUrl;
 
     private javax.ws.rs.client.Client jerseyClient;
     private String octaUrl;
@@ -40,12 +40,12 @@ public class OktaUserService {
         this.jerseyClient = jerseyClient;
         this.octaUrl = applicationConfiguration.getOktaConfig().getOktaUrl();
         this.octaAccessToken = applicationConfiguration.getOktaConfig().getOktaAccessToken();
-        this.API_USERS_RESETPWD_URL = applicationConfiguration.getOktaConfig().getOktaResetPwdURL();
-        this.API_USERS_UNLOCK_URL = applicationConfiguration.getOktaConfig().getOktaUnlockUserURL();
-        this.API_USERS_CHNGPWD_URL = applicationConfiguration.getOktaConfig().getOktaChangePwdURL();
-        this.API_USERS_SETPWD_URL = applicationConfiguration.getOktaConfig().getOktaSetPwdURL();
-        this.API_USERS_SUSPEND_URL = applicationConfiguration.getOktaConfig().getOktaSuspendUserURL();
-        this.API_USERS_UNSUSPEND_URL = applicationConfiguration.getOktaConfig().getOktaUnsuspendUserURL();
+        this.apiUsersResetPwdUrl = applicationConfiguration.getOktaConfig().getOktaResetPwdURL();
+        this.apiUsersUnlockUrl = applicationConfiguration.getOktaConfig().getOktaUnlockUserURL();
+        this.apiUsersChangePwdUrl = applicationConfiguration.getOktaConfig().getOktaChangePwdURL();
+        this.apiUsersSetPwdUrl = applicationConfiguration.getOktaConfig().getOktaSetPwdURL();
+        this.apiUsersSuspendUrl = applicationConfiguration.getOktaConfig().getOktaSuspendUserURL();
+        this.apiUsersUnsuspendUrl = applicationConfiguration.getOktaConfig().getOktaUnsuspendUserURL();
     }
 
     public User getUser(String loginName){
@@ -94,34 +94,34 @@ public class OktaUserService {
     }
 
     public void resetPassword(String loginName) {
-        String url = octaUrl + API_USERS_RESETPWD_URL.replace("loginName", loginName);
+        String url = octaUrl + apiUsersResetPwdUrl.replace("loginName", loginName);
         executeRequest(url, null, true);
     }
 
     public void suspendUser(String loginName) {
-        String url = octaUrl + API_USERS_SUSPEND_URL.replace("loginName", loginName);
+        String url = octaUrl + apiUsersSuspendUrl.replace("loginName", loginName);
         executeRequest(url, null, true);
     }
 
     public void unsuspendUser(String loginName) {
-        String url = octaUrl + API_USERS_UNSUSPEND_URL.replace("loginName", loginName);
+        String url = octaUrl + apiUsersUnsuspendUrl.replace("loginName", loginName);
         executeRequest(url, null, true);
     }
 
     public void unlockUser(String loginName) {
-        String url = octaUrl + API_USERS_UNLOCK_URL.replace("loginName", loginName);
+        String url = octaUrl + apiUsersUnlockUrl.replace("loginName", loginName);
         String body = "{\"username\": \"" + loginName + "\", \"factorType\": \"EMAIL\"}";
         executeRequest(url, body, false);
     }
 
     public void changePassword(String loginName, String oldPassword, String newPassword) {
-        String url = octaUrl + API_USERS_CHNGPWD_URL.replace("loginName", loginName);
+        String url = octaUrl + apiUsersChangePwdUrl.replace("loginName", loginName);
         String body = "{\"oldPassword\": { \"value\": \"" + oldPassword + "\" },\"newPassword\": { \"value\": \"" + newPassword + "\" }}";
         executeRequest(url, body, true);
     }
 
     public void changePassword(String loginName, String newPassword) {
-        String url = octaUrl + API_USERS_SETPWD_URL.replace("loginName", loginName);
+        String url = octaUrl + apiUsersSetPwdUrl.replace("loginName", loginName);
         String body = "{\"credentials\": {\"password\" : { \"value\": \"" + newPassword + "\" }}}";
         executeRequest(url, body, true);
     }
