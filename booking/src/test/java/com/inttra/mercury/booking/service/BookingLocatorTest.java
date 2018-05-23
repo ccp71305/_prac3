@@ -152,7 +152,8 @@ public class BookingLocatorTest {
 
     }
 
-    @Test
+    @Test(expectedExceptions = BookingNotFoundException.class,
+    expectedExceptionsMessageRegExp = "Booking with Shipment ID.*")
     public void testGetBookingWithBookerIdAndShipmentIdNotFound() throws Exception {
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
@@ -188,7 +189,7 @@ public class BookingLocatorTest {
     }
 
     @Test(
-        expectedExceptions = IllegalStateException.class,
+        expectedExceptions = ResolutionException.class,
         expectedExceptionsMessageRegExp =
             "Shipment ID .* provided for booking is invalid. It must be unique among all active bookings."
     )
@@ -282,13 +283,10 @@ public class BookingLocatorTest {
         Assert.assertNotNull(active);
         Assert.assertEquals(active.getBookingId(), bookingId1);
         
-        Mockito.verify(requestContract).getInttraReference();
-        Mockito.verify(requestContract).getBookingStateValue();
-        Mockito.verify(requestContract).getShipmentId();
         Mockito.verify(bookingDetailDao)
             .findBySubmitterIdAndShipmentId(
                 Mockito.eq(bookerId), Mockito.eq(shipmentId));
-        Mockito.verifyNoMoreInteractions(bookingDetailDao, requestContract);
+        Mockito.verifyNoMoreInteractions(bookingDetailDao);
 
     }
 

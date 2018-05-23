@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.service;
 
+import com.amazonaws.services.devicefarm.model.Resolution;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
@@ -24,6 +25,7 @@ public class BookingLocator {
     static final String CODE_224002 = "224002";
     static final String CODE_224160 = "224160";
     static final String CODE_224003 = "224003";
+    static final String CODE_206085 = "206085";
     
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     private BookingDetailDao bookingDetailDao;
@@ -129,7 +131,9 @@ public class BookingLocator {
                         .collect(Collectors.toList());
 
                 if (bookings.isEmpty()) {
-                    return null;
+                    throw new BookingNotFoundException(CODE_206085, messages.resolveMessage(CODE_206085,
+                            MessageSupport.newELContext("bookerId", bookerId, "input", input)),
+                            input, null);
                 } else if (bookings.size() == 1) {
                     return bookings.get(0);
                 } else {
@@ -139,7 +143,7 @@ public class BookingLocator {
                     } else {
                         // UR-1: For Bookings, Shipment ID must be Unique among all Active bookings for the booking
                         // Submitter company.
-                        throw new BookingNotFoundException("UR-1", messages.resolveMessage("UR-1",
+                        throw new ResolutionException("UR-1", messages.resolveMessage("UR-1",
                                 MessageSupport.newELContext("bookerId", bookerId, "input", input)), input, null);
                     }
                 }
