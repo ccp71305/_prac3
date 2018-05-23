@@ -54,7 +54,5 @@ public class SparkConfig {
     @Min(1)
     private Integer outputPartitionCount;
 
-    @NotNull
-    @Size(min = 1)
     private String localTempDir;
 }

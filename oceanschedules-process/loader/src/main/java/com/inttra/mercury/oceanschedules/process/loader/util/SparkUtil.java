@@ -235,7 +235,7 @@ public class SparkUtil {
         conf.set(SparkConfigKeys.ES_NODES_DISCOVERY.getKey(),"false");
         conf.set(SparkConfigKeys.ES_NODES_INGEST_ONLY.getKey(),"false");
 
-        String esResource = currentElasticSearchIndexName + "/" + esConfig.getEsResourceForSpark();
+        String esResource = currentElasticSearchIndexName + "/" + esConfig.getEsResourceType();
         conf.set(SparkConfigKeys.ES_RESOURCE.getKey(), esResource);
 
         // Non yaml configurable
