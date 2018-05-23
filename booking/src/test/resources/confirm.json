@@ -293,7 +293,7 @@
     },
     "contacts": [{
       "name": "NAME_JsWyzX3",
-      "contactType": "NotificationContact",
+      "contactType": "InformationContact",
       "phones": ["_BZ0DnG", "_rXfulC6dh"],
       "faxes": ["_Mb8hhV", "_PT3e5V5I2"],
       "emails": ["_sFCRf3", "_uUM7t"]

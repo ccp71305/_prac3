@@ -132,7 +132,7 @@ CARRIER
 {{!-- Clean line break--}}
 
     CARRIER INFORMATION CONTACT
-{{~#each Carrier.contacts }}
+{{~#each Carrier.informationContacts }}
 {{#if name}}       Name:  {{name}}
 {{/if ~}}
 {{#isNotEmpty emails }}       Email Address:  {{join emails ", " }}
@@ -711,7 +711,7 @@ Container Number:  {{#if identifierValue ~}}
 {{~else equals 'EmptyPickUp' partyRole }}EMPTY PICK UP INFORMATION CONTACT
 {{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF INFORMATION CONTACT
 {{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR INFORMATION CONTACT{{/equals}}
-{{~#each contacts }}
+{{~#each informationContacts }}
 {{#if name}}        Name:  {{name}}
 {{/if ~}}
 {{#isNotEmpty emails }}        Email Address:  {{join emails ", " }}
