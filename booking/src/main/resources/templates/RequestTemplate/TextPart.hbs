@@ -72,7 +72,7 @@ BOOKER
 {{~/if ~}}
 {{~#if Booker }}
     {{#if Booker.partyResolvedAlias }}Company (Alias):  {{ Booker.partyResolvedAlias ~}}
-    {{else}}Company:  {{Booker.partyINTTRACompanyId}}{{/if}}{{#if Booker.partyName}}/{{Booker.partyName}}{{/if}}
+    {{else if Booker.partyINTTRACompanyId}}Company:  {{Booker.partyINTTRACompanyId}}{{/if}}{{#if Booker.partyName}}/{{Booker.partyName}}{{/if}}
 {{~#if Booker.address.postalCode}}
     Postal Code:  {{Booker.address.postalCode}}
 {{~/if ~}}
@@ -670,7 +670,7 @@ Container Number:  {{#if identifierValue ~}}
 
 {{!-- Clean line break --}}
 {{#if partyResolvedAlias }}   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
-{{else}}   Company ID (INTTRA):  {{partyINTTRACompanyId}}{{/if}}
+{{else if partyINTTRACompanyId }}   Company ID (INTTRA):  {{partyINTTRACompanyId}}{{/if}}
    Company Name:  {{ partyName }}
 
    COMPANY ADDRESS
