@@ -11,16 +11,16 @@ server:
       port: 8081
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
-      level: INFO
+      level: ERROR
     "org.apache.http":
-      level: INFO
+      level: ERROR
     "org.coursera.metrics.datadog.transport":
-      level: INFO
+      level: ERROR
     "com.amazonaws":
-      level: INFO
+      level: ERROR
 
 securityResources:
   ptuiAuthenticationUri: https://www.test.inttra.com/portalservices/v1/user/session
@@ -118,10 +118,6 @@ elasticsearchConfig:
 
   # uncommment this to enable indexing
   indexingEnabled: true
-
-# uncomment to enable the Swagger UI for this environment
-enableSwaggerUI: true
-
 
 appianWayConfig:
   s3WorkSpaceLocation: inttra2-cv-workspace
