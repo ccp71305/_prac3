@@ -33,6 +33,8 @@ public class Date {
         dateFormat = DateFormat.CCYYMMDDHHMMSS;
     }
 
+    @JsonIgnore
+    @DynamoDBIgnore
     public LocalDateTime getLocalDateTime() {
         return dateFormat != null && dateValue != null ? dateFormat.toLocalDateTime(dateValue) : null;
     }
