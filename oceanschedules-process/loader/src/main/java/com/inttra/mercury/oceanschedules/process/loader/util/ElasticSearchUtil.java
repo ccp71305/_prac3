@@ -34,7 +34,7 @@ public class ElasticSearchUtil {
     public static final Integer DEFAULT_NUMBER_OF_REPLICAS = 1;
     public static final String OCEANSCHEDULES_ALIAS_NAME = "oceanschedulesdata";
     public static final String OCEANSCHEDULES_INDEX_PREFIX = "oceanschedulesdata";
-    public static final String OCEANSCHEDULES_RESOURCE_FOR_SPARK = "oceanschedules";
+    public static final String OCEANSCHEDULES_RESOURCE_TYPE = "oceanschedules";
     public static final String INDEX_SEPARATOR = "-";
     public static final String INDEX_DATE_FORMAT = "yyyyMMddhhmmss";
     public static final DateTimeFormatter INDEX_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(INDEX_DATE_FORMAT);

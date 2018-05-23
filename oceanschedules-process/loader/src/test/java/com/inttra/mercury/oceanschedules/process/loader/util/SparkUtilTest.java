@@ -180,7 +180,7 @@ public class SparkUtilTest {
 
         esConfig.setEndpointUrl("K");
         esConfig.setEsPort(1);
-        esConfig.setEsResourceForSpark("L");
+        esConfig.setEsResourceType("L");
 
         SparkConf actualSparkConf = SparkUtil.createSparkConf(appName,
                 currentElasticSearchIndexName,

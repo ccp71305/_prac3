@@ -46,5 +46,5 @@ public class ElasticSearchConfig implements ElasticSearchServiceConfig {
 
     @NotNull
     @Size(min = 1)
-    private String esResourceForSpark = ElasticSearchUtil.OCEANSCHEDULES_RESOURCE_FOR_SPARK;
+    private String esResourceType = ElasticSearchUtil.OCEANSCHEDULES_RESOURCE_TYPE;
 }
