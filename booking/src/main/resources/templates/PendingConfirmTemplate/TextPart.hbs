@@ -306,7 +306,7 @@ AMS FILING INFORMATION:
    Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
 {{~/if ~}}
 {{~#if expiryDate }}
-   Expiry Date:  {{ expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
 {{~/if ~}}{{/each ~}}
 {{~/if ~}}
 

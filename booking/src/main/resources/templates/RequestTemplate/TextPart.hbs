@@ -197,50 +197,50 @@ INTTRA Reference Number:  {{ Contract.inttraReference }}
 {{~#if FreightTariffNumber }}
 {{#each FreightTariffNumber }}Tariff Number:  {{ referenceValue }}
 {{~#if issueDate }}
-   Issue Date:  {{ issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
 {{~/if ~}}
 {{~#if expiryDate }}
-   Expiry Date:  {{ expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
 {{~/if ~}}{{/each ~}}
 {{~/if ~}}
 
 {{~#if ContractNumber }}
 {{#each ContractNumber }}Contract Number:  {{ referenceValue }}
 {{~#if issueDate }}
-   Issue Date:  {{ issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
 {{~/if ~}}
 {{~#if expiryDate }}
-   Expiry Date:  {{ expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
 {{~/if ~}}{{/each ~}}
 {{~/if ~}}
 
 {{~#if OutboundBookingAgentRefNumber }}
 {{#each OutboundBookingAgentRefNumber }}Agent's Reference Number:  {{ referenceValue }}
 {{~#if issueDate }}
-   Issue Date:  {{ issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
 {{~/if ~}}
 {{~#if expiryDate }}
-   Expiry Date:  {{ expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
 {{~/if ~}}{{/each ~}}
 {{~/if ~}}
 
 {{~#if BookingNumber }}
 {{#each BookingNumber }}Carrier Booking Number:  {{ referenceValue }}
 {{~#if issueDate }}
-   Issue Date:  {{ issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
 {{~/if ~}}
 {{~#if expiryDate }}
-   Expiry Date:  {{ expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
 {{~/if ~}}{{/each ~}}
 {{~/if ~}}
 
 {{~#if ExportLicenseNumber }}
 {{#each ExportLicenseNumber }}Export License Number:  {{ referenceValue }}
 {{~#if issueDate }}
-   Issue Date:  {{ issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
 {{~/if ~}}
 {{~#if expiryDate }}
-   Expiry Date:  {{ expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
 {{~/if ~}}{{/each ~}}
 {{~/if ~}}
 

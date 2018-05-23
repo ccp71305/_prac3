@@ -77,8 +77,8 @@ PLACE OF DELIVERY
 3. REFERENCE NUMBERS:
 --------------------------------------------------
 Tariff Number:  FreightTariffNumber_12345_req
-   Issue Date:  ISSUEDATE_rZ9RG0LT
-   Expiry Date:  EXPIRYDATE_n6zxn
+   Issue Date:  2018-05-04
+   Expiry Date:  2018-10-14
 
 --------------------------------------------------
 CONTRACT PARTY REFERENCE NUMBER(S)
