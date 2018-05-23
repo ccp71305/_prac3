@@ -1,6 +1,4 @@
 {
-  "mappings": {
-    "oceanschedules": {
       "properties": {
         "CARRIER_ID": {
           "type": "keyword"
@@ -147,6 +145,4 @@
           }
         }
       }
-    }
-  }
-}
+ }
