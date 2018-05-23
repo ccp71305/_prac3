@@ -16,7 +16,7 @@ ERROR MESSAGES:  (LOG ID: {{ rootWorkflowId }})
     {{stacktrace}}
 {{/if}}
 {{~#each ValidationErrors }}
-    Error {{@key}}: {{this}}
+    {{# each this }}Error {{@key}}: {{this}}{{/each}}
 {{/each}}
 
 --------------------------------------------------

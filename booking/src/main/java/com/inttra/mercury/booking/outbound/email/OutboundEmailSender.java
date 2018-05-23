@@ -38,6 +38,7 @@ public class OutboundEmailSender {
     private RequestEmailVariablesConverter requestEmailVariablesConverter;
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
     private SubjectLineGenerator subjectLineGenerator;
+    private MetadataVariableConverter metadataVariableConverter;
     private EmailSenderConfig emailSenderConfig;
 
     @Inject
@@ -45,11 +46,13 @@ public class OutboundEmailSender {
                                RequestEmailVariablesConverter requestEmailVariablesConverter,
                                ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter,
                                SubjectLineGenerator subjectLineGenerator,
+                               MetadataVariableConverter metadataVariableConverter,
                                EmailSenderConfig emailSenderConfig) {
         this.templateEmailSender = templateEmailSender;
         this.requestEmailVariablesConverter = requestEmailVariablesConverter;
         this.confirmPendingEmailVariablesConverter = confirmPendingEmailVariablesConverter;
         this.subjectLineGenerator = subjectLineGenerator;
+        this.metadataVariableConverter = metadataVariableConverter;
         this.emailSenderConfig = emailSenderConfig;
     }
 
@@ -114,7 +117,7 @@ public class OutboundEmailSender {
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null);
                 vars.put("subject", generateValidateEmailSubject(confirmPendingMessage));
-                vars.put("submitter_party", confirmPendingMessage.getCarrier());
+                vars.put("submitter", confirmPendingMessage.getCarrier());
                 break;
             case DECLINE:
                 DeclineMessage declineMessage = (DeclineMessage) contract;
@@ -129,16 +132,19 @@ public class OutboundEmailSender {
                 break;
         }
 
-        requestEmailVariablesConverter.convert(metaData, format, integrationProfile, vars);
+        metadataVariableConverter.convert(metaData, format, integrationProfile, vars);
         vars.put("ValidationErrors", errors);
         templateEmailSender.sendTemplateEmail("ValidationErrorTemplate", recipients, vars);
-        sendExternalEmailInternally(vars);
+        sendExternalEmailInternally(contract, vars);
     }
 
-    private void sendExternalEmailInternally(Map<String, Object> vars) {
+    private void sendExternalEmailInternally(Contract contract, Map<String, Object> vars) {
         if (CollectionUtils.isNullOrEmpty(emailSenderConfig.getInternalEmails())) {
             return;
         }
+        vars.put("subject", generateValidateEmailSubject(contract)
+                + generateInternalSubjectAppend(contract));
+
         vars.put("notification", "Y");
         vars.put("environment", "PROD");
 
@@ -183,7 +189,8 @@ public class OutboundEmailSender {
             }
         }
 
-        requestEmailVariablesConverter.convert(metaData, format, integrationProfile, vars);
+        metadataVariableConverter.convert(metaData, format, integrationProfile, vars);
+
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
         vars.put("message", exception.getMessage());
         vars.put("stacktrace", ExceptionUtils.getStackTrace(exception));

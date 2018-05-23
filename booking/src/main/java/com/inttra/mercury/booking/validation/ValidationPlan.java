@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.exceptions.InternalException;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
 import java.util.List;
 
@@ -9,7 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 @NoArgsConstructor
-public class ValidationPlan<T> {
+public class ValidationPlan<T extends Contract> {
 
     static final MessageSupport messages = new MessageSupport("ValidationPlan");
     static final String UNHANDLED_EXCEPTION_KEY = "unhandledException";
@@ -35,7 +36,7 @@ public class ValidationPlan<T> {
             			.build();
             	error.calcMessage(contract, context);
 
-                throw new InternalException(error.getMessage(), e);
+                throw new InternalException(error.getMessage(), e, contract);
             }
         }
     }

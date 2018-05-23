@@ -30,6 +30,7 @@ import com.inttra.mercury.email.service.SimpleEmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang.StringUtils;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
@@ -71,6 +72,8 @@ public class OutBoundEmailSenderTest {
     private RequestEmailVariablesConverter requestEmailVariablesConverter;
 
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
+    
+    private MetadataVariableConverter metadataVariablesConverter;
 
     private SubjectLineGenerator subjectLineGenerator;
 
@@ -88,12 +91,14 @@ public class OutBoundEmailSenderTest {
         bookingConfig.setEmailSenderConfig(emailSenderConfig);
         requestEmailVariablesConverter = spy(new RequestEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
+        metadataVariablesConverter = spy(new MetadataVariableConverter());
         outboundEmailSender = new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter,
-            confirmPendingEmailVariablesConverter, subjectLineGenerator, emailSenderConfig);
+            confirmPendingEmailVariablesConverter,  subjectLineGenerator, metadataVariablesConverter, emailSenderConfig);
 
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
         when(requestEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(confirmPendingEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
+        when(metadataVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(emailSenderConfig.getSourceEmail()).thenReturn("no-reply@booking-alpha.inttra.com");
         when(emailSenderConfig.getInternalEmails()).thenReturn(Collections.singletonList("pritesh.motipara+spam@inttra.com"));
 
@@ -310,6 +315,9 @@ public class OutBoundEmailSenderTest {
         log.debug("Actual Email: " + actualEmail.getMessage());
         Assert.assertNotNull(actualEmail);
         Assert.assertNotNull(actualEmail.getMessage());
+
+        System.out.println("index: " + StringUtils.difference(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent));
+        
         Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
     }
 

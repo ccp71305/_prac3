@@ -139,7 +139,7 @@ public class BookingProcessorTask {
                             validationErrorsToResponse(e.getErrors()), metaData);
                 } catch (InternalException e) {
                     log.error(e.getMessage());
-                    outboundService.processInternalError(null, null, e, metaData);
+                    outboundService.processInternalError(e.getContract(), null, e, metaData);
                 } catch (Exception e) {
                     log.error("Unexpected exception occurred", e);
                     InternalException internalException = new InternalException("Unexpected exception occurred.", e);
