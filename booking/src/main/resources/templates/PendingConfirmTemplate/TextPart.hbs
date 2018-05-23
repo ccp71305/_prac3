@@ -71,43 +71,43 @@ SPLIT SUMMARY:
 BOOKING OFFICE
 {{~#if BookingOffice }}
 {{~#if BookingOffice.partyResolvedAlias }}
-      Company ID (Alias):  {{ BookingOffice.partyResolvedAlias }}{{~#if BookingOffice.partyScac}}/{{BookingOffice.partyScac}}{{/if ~}}
+   Company ID (Alias):  {{ BookingOffice.partyResolvedAlias }}{{~#if BookingOffice.partyScac}}/{{BookingOffice.partyScac}}{{/if ~}}
 {{~ else if BookingOffice.partyINTTRACompanyId}}
-      Company ID (INTTRA):  {{BookingOffice.partyINTTRACompanyId}}
+   Company ID (INTTRA):  {{BookingOffice.partyINTTRACompanyId}}
 {{~ else ~}}{{~/if }}
 
 {{~#if BookingOffice.partyName }}
-      Company Name:  {{ BookingOffice.partyName }}
+   Company Name:  {{ BookingOffice.partyName }}
 {{~/if ~}}
 
 {{!-- Clean line break --}}
 
-      COMPANY ADDRESS
+   COMPANY ADDRESS
 {{~#if BookingOffice.address.unstructuredAddress01 }}
-         {{ BookingOffice.address.unstructuredAddress01 }}
+      {{ BookingOffice.address.unstructuredAddress01 }}
 {{~/if ~}}
 {{~#if BookingOffice.address.unstructuredAddress02 }}
-         {{ BookingOffice.address.unstructuredAddress02 }}
+      {{ BookingOffice.address.unstructuredAddress02 }}
 {{~/if ~}}
 {{~#if BookingOffice.address.unstructuredAddress03 }}
-         {{ BookingOffice.address.unstructuredAddress03 }}
+      {{ BookingOffice.address.unstructuredAddress03 }}
 {{~/if ~}}
 {{~#if BookingOffice.address.unstructuredAddress04 }}
-         {{ BookingOffice.address.unstructuredAddress04 }}
+      {{ BookingOffice.address.unstructuredAddress04 }}
 {{~/if ~}}
 {{~#if BookingOffice.address.street01 }}
-         {{ BookingOffice.address.street01 }}
+      {{ BookingOffice.address.street01 }}
 {{~/if ~}}
 {{~#if BookingOffice.address.street02 }}
-         {{ BookingOffice.address.street02 }}
+      {{ BookingOffice.address.street02 }}
 {{~/if ~}}
 
 {{~#if BookingOffice.address.postalCode }}
 
-      Postal Code:  {{ BookingOffice.address.postalCode }}
+   Postal Code:  {{ BookingOffice.address.postalCode }}
 {{~/if ~}}
 {{~#if  BookingOffice.address.country.countryCodeValue }}
-      Country Code:  {{ BookingOffice.address.country.countryCodeValue }}
+   Country Code:  {{ BookingOffice.address.country.countryCodeValue }}
 {{~/if ~}}
 {{~ else }}
 Not Provided
@@ -117,38 +117,82 @@ Not Provided
 --------------------------------------------------
 CARRIER
 {{~#if Carrier }}
-    {{#if Carrier.partyResolvedAlias }}Company (Alias):  {{ Carrier.partyResolvedAlias ~}}
-    {{else}}Company:  {{Carrier.partyINTTRACompanyId}}{{/if}}{{#if Carrier.partyName}}/{{Carrier.partyName}}{{/if}}
-{{~#if Carrier.address.postalCode}}
-    Postal Code:  {{Carrier.address.postalCode}}
+
+{{~#if Carrier.partyResolvedAlias }}
+   Company ID (Alias):  {{ Carrier.partyResolvedAlias }}{{~#if Carrier.partyScac}}/{{Carrier.partyScac}}{{/if ~}}
+{{~ else if Carrier.partyINTTRACompanyId}}
+   Company ID (INTTRA):  {{Carrier.partyINTTRACompanyId}}
+{{~ else ~}}{{~/if }}
+
+{{~#if Carrier.partyName }}
+   Company Name:  {{ Carrier.partyName }}
 {{~/if ~}}
-{{~#if Carrier.address.country.countryCodeValue}}
-    Country Code:  {{Carrier.address.country.countryCodeValue}}
+
+{{!-- Clean line break --}}
+   COMPANY ADDRESS
+{{~#if Carrier.address.unstructuredAddress01 }}
+      {{ Carrier.address.unstructuredAddress01 }}
 {{~/if ~}}
-{{~#if Carrier.address.country.countryName}}
-    Country Name:  {{Carrier.address.country.countryName}}
+{{~#if Carrier.address.unstructuredAddress02 }}
+      {{ Carrier.address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress03 }}
+      {{ Carrier.address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress04 }}
+      {{ Carrier.address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if Carrier.address.street01 }}
+      {{ Carrier.address.street01 }}
+{{~/if ~}}
+{{~#if Carrier.address.street02 }}
+      {{ Carrier.address.street02 }}
+{{~/if ~}}
+
+{{~#if Carrier.address.postalCode }}
+
+   Postal Code:  {{ Carrier.address.postalCode }}
+{{~/if ~}}
+{{~#if  Carrier.address.country.countryCodeValue }}
+   Country Code:  {{ Carrier.address.country.countryCodeValue }}
 {{~/if ~}}
 
 {{!-- Clean line break--}}
 
-    CARRIER INFORMATION CONTACT
+   CARRIER INFORMATION CONTACT
 {{~#each Carrier.informationContacts }}
-{{#if name}}       Name:  {{name}}
+{{#if name}}      Name:  {{name}}
 {{/if ~}}
-{{#isNotEmpty emails }}       Email Address:  {{join emails ", " }}
+{{#isNotEmpty emails }}      Email Address:  {{join emails ", " }}
 {{/isNotEmpty ~}}
-{{#isNotEmpty phones }}       Phone Number:  {{join phones ", " }}
+{{#isNotEmpty phones }}      Phone Number:  {{join phones ", " }}
 {{/isNotEmpty ~}}
-{{#isNotEmpty faxes }}       Fax Number:  {{join faxes ", " }}
+{{#isNotEmpty faxes }}      Fax Number:  {{join faxes ", " }}
 {{/isNotEmpty ~}}
-{{ else }}
-       Not Provided
-{{/each}}
+{{~ else }}
+   Not Provided
+{{~/each ~}}
+
+{{!-- Clean line break --}}
+MESSAGE CONTACT(S)
+{{~#if Contract.transactionContact }}
+{{#if Contract.transactionContact.name}}   Name:  {{Contract.transactionContact.name}}
+{{/if ~}}
+{{#isNotEmpty Contract.transactionContact.emails }}   Email Address:  {{join Contract.transactionContact.emails ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty Contract.transactionContact.phones }}   Phone Number:  {{join Contract.transactionContact.phones ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty Contract.transactionContact.faxes }}   Fax Number:  {{join Contract.transactionContact.faxes ", " }}
+{{/isNotEmpty ~}}
+{{~ else }}
+Not Provided
+{{~/if ~}}
 {{else }}
-    Not Provided
+   Not Provided
 {{~/if ~}}
 
 {{!-- Clean line break --}}
+
 --------------------------------------------------
 2. GENERAL INFORMATION:
 --------------------------------------------------
@@ -662,9 +706,25 @@ Container Number:  {{#if identifierValue ~}}
 {{~/equals ~}}
 
 {{!-- Clean line break --}}
-{{#if partyResolvedAlias }}   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
-{{else}}   Company ID (INTTRA):  {{partyINTTRACompanyId}}{{/if}}
+{{~#if passThroughCode }}
+   Company Pass Through Code:  {{ passThroughCode }}
+{{~/if ~}}
+
+{{~#if dunsNumber }}
+   Company DUNS Number:  {{ dunsNumber }}
+{{~/if ~}}
+
+{{~#if partyResolvedAlias }}
+   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
+{{~ else}}
+   Company ID (INTTRA):  {{partyINTTRACompanyId}}
+{{~/if ~}}
+
+{{~#if partyName }}
    Company Name:  {{ partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
    COMPANY ADDRESS
 {{#if address ~}}
