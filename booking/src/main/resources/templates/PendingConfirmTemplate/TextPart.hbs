@@ -716,7 +716,7 @@ Container Number:  {{#if identifierValue ~}}
 
 {{~#if partyResolvedAlias }}
    Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
-{{~ else}}
+{{~ else if partyINTTRACompanyId}}
    Company ID (INTTRA):  {{partyINTTRACompanyId}}
 {{~/if ~}}
 
