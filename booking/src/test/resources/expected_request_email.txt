@@ -39,11 +39,6 @@ BOOKER
         Phone Number:  _rB4Rz0gNQ, _zkbqW
         Fax Number:  _rrZ2Gsso9, _RMo5iWo
 
-        Name:  NAME_XsT0w
-        Email Address:  _6JUMqR3, _6iHGW
-        Phone Number:  _mYrjm9, _xj3ycJo
-        Fax Number:  _FYjwR, _e7Y9F9
-
 
 --------------------------------------------------
 2. GENERAL INFORMATION:
@@ -420,15 +415,7 @@ CARRIER
       Country Code:  DE
 
    CARRIER INFORMATION CONTACT
-        Name:  NAME_aJgJohC
-        Email Address:  _0zDXa1BQ4, _5MfAzCy
-        Phone Number:  _ZQkqz56a, _6goVWw8Ps
-        Fax Number:  _Dy4yK, _fe9XCb
-
-        Name:  NAME_wKiWVCc
-        Email Address:  _74fs6bw2D, _4P1oCu
-        Phone Number:  _QQL0I, _c8bc88y6
-        Fax Number:  _vZKzHdCk, _atvAnkAH
+   Not Provided
 
 --------------------------------------------------
 BOOKER
@@ -447,15 +434,10 @@ BOOKER
       Country Code:  DE
 
    BOOKER INFORMATION CONTACT
-        Name:  NAME_UxQNu8bP
-        Email Address:  _4KszE, _wFYfc8
-        Phone Number:  _rB4Rz0gNQ, _zkbqW
-        Fax Number:  _rrZ2Gsso9, _RMo5iWo
-
-        Name:  NAME_XsT0w
-        Email Address:  _6JUMqR3, _6iHGW
-        Phone Number:  _mYrjm9, _xj3ycJo
-        Fax Number:  _FYjwR, _e7Y9F9
+      Name:  NAME_UxQNu8bP
+      Email Address:  _4KszE, _wFYfc8
+      Phone Number:  _rB4Rz0gNQ, _zkbqW
+      Fax Number:  _rrZ2Gsso9, _RMo5iWo
 
 --------------------------------------------------
 SHIPPER
@@ -474,15 +456,10 @@ SHIPPER
       Country Code:  DE
 
    SHIPPER INFORMATION CONTACT
-        Name:  NAME_UxQNu8bP
-        Email Address:  _4KszE, _wFYfc8
-        Phone Number:  _rB4Rz0gNQ, _zkbqW
-        Fax Number:  _rrZ2Gsso9, _RMo5iWo
-
-        Name:  NAME_XsT0w
-        Email Address:  _6JUMqR3, _6iHGW
-        Phone Number:  _mYrjm9, _xj3ycJo
-        Fax Number:  _FYjwR, _e7Y9F9
+      Name:  NAME_UxQNu8bP
+      Email Address:  _4KszE, _wFYfc8
+      Phone Number:  _rB4Rz0gNQ, _zkbqW
+      Fax Number:  _rrZ2Gsso9, _RMo5iWo
 
 
 --------------------------------------------------

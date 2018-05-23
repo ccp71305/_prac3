@@ -1,8 +1,10 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
@@ -18,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Data
 @DynamoDBDocument
@@ -119,6 +122,17 @@ public class TransactionParty implements Party{
         return (resolvedParty.isPresent() && resolvedParty.get().getPartyId() != null);
     }
 
+    /**
+     * Used by email template
+     */
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<Contact> getInformationContacts() {
+        return this.contacts.stream()
+            .filter(c -> c.getContactType() == ContactType.InformationContact)
+            .collect(Collectors.toList());
+    }
+
     public static class TransactionPartyBuilder {
         protected String partyRole;
         protected String partyINTTRACompanyId;
@@ -203,5 +217,6 @@ public class TransactionParty implements Party{
         public String toString() {
             return "com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty.TransactionPartyBuilder(partyRole=" + this.partyRole + ", partyINTTRACompanyId=" + this.partyINTTRACompanyId + ", partyAlias=" + this.partyAlias + ", partyName=" + this.partyName + ", dunsNumber=" + this.dunsNumber + ", passThroughCode=" + this.passThroughCode + ", address=" + this.address + ", contacts=" + this.contacts + ", requestedDocuments=" + this.requestedDocuments + ", charges=" + this.charges + ", partyResolvedAlias=" + this.partyResolvedAlias + ", partyScac=" + this.partyScac + ")";
         }
+
     }
 }
