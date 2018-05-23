@@ -39,6 +39,7 @@ public class BlacklistEmailResource {
     @POST
     @Timed
     @Path("/add")
+    @RolesAllowed("NETWORK_ADMIN")
     public BlacklistEmail addToBlackListEmail(@Valid BlacklistEmail blacklistEmail) {
         if (!blacklistEmailService.isValidRequest(blacklistEmail)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
