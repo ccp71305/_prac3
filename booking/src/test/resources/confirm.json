@@ -172,64 +172,64 @@
     "referenceType": "BookingNumber",
     "referenceValue": "ExportLicenseNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_k46UN",
-    "expiryDate": "EXPIRYDATE_MOjBoFxDw"
+    "issueDate": "20180504",
+    "expiryDate": "20181004"
   }, {
-      "referenceType": "VehicleIdentificationNumber",
-      "referenceValue" : "Number_12345_conf",
+    "referenceType": "VehicleIdentificationNumber",
+    "referenceValue" : "Number_12345_conf",
     "dateFormat": "CCYYMMDDHHMM",
-    "issueDate": "ISSUEDATE_fgD4DR4HY",
-    "expiryDate": "EXPIRYDATE_W1WYq"
+    "issueDate": "20180504",
+    "expiryDate": "20181004"
   },
 {
-      "referenceType": "ShipperReferenceNumber",
-      "referenceValue" : "ShipperReferenceNumber_12345_conf",
+    "referenceType": "ShipperReferenceNumber",
+    "referenceValue" : "ShipperReferenceNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_TT21Y",
-    "expiryDate": "EXPIRYDATE_Ufxux7"
+    "issueDate": "20180504",
+    "expiryDate": "20181004"
   },
  {
     "referenceType": "FreightTariffNumber",
-      "referenceValue" : "Number_12345_conf",
+    "referenceValue" : "Number_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
+    "issueDate": "20180504",
+    "expiryDate": "20181004"
  },
  {
     "referenceType": "PurchaseOrderNumber",
-      "referenceValue" : "Number_12345_conf",
+    "referenceValue" : "Number_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
+    "issueDate": "20180504",
+    "expiryDate": "20181004"
  },
  {
     "referenceType": "BillOfLadingNumber",
-      "referenceValue" : "LadingNumber_12345_conf",
+    "referenceValue" : "LadingNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
+    "issueDate": "20180504",
+    "expiryDate": "20181004"
  },
  {
     "referenceType": "FreightForwarderRefNumber",
-      "referenceValue" : "Number_12345_conf",
+    "referenceValue" : "Number_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
+    "issueDate": "20180504",
+    "expiryDate": "20181004"
  },
  {
     "referenceType": "ConsigneeReferenceNumber",
-      "referenceValue" : "ConsigneeReferenceNumber_12345_conf",
+    "referenceValue" : "ConsigneeReferenceNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
+    "issueDate": "20180504",
+    "expiryDate": "20181004"
  },
 		 
  {
     "referenceType": "ContractPartyReferenceNumber",
-      "referenceValue" : "ReferenceNumber_12345_conf",
+    "referenceValue" : "ReferenceNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
+    "issueDate": "20180504",
+    "expiryDate": "20181004"
   }		 
   ],
   "parties": [{
@@ -331,14 +331,14 @@
           "type": "UniqueConsignmentNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_phwxt1jrw",
-          "issueDate": "ISSUEDATE_gUWa8d",
-          "expiryDate": "EXPIRYDATE_JXp6UjdiE"
+          "issueDate": "20180504",
+          "expiryDate": "20181004"
         }, {
           "type": "VehicleIdentificationNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_MzCte4p",
-          "issueDate": "ISSUEDATE_utjLTU7Rg",
-          "expiryDate": "EXPIRYDATE_liydUt"
+          "issueDate": "20180504",
+          "expiryDate": "20181004"
         }
         ],
         "marks": ["_EHMhlXiy", "_xIDJEMa"],
@@ -405,14 +405,14 @@
           "type": "UniqueConsignmentNumber",
           "dateFormat": "CCYYMMDDHHMM",
           "value": "VALUE_EhEWDrH",
-          "issueDate": "ISSUEDATE_MDrjN3D8",
-          "expiryDate": "EXPIRYDATE_DwYerzo"
+          "issueDate": "20180504",
+          "expiryDate": "20181004"
         }, {
           "type": "UniqueConsignmentNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_Gzndnui",
-          "issueDate": "ISSUEDATE_oi0YDf7Za",
-          "expiryDate": "EXPIRYDATE_8fvMnvH"
+          "issueDate": "20180504",
+          "expiryDate": "20181004"
         }
         ],
         "marks": ["_0ACfFgLr", "_G63D6No8"],

@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,7 +21,7 @@ public class DateValidations {
     protected boolean isValidDateValue(LocationDate locationDate) {
         LocalDateTime localDateTime = null;
         try{
-            localDateTime = locationDate.toLocalDateTime();
+            localDateTime = locationDate.getLocalDateTime();
         }
         catch (DateTimeParseException ex){
             logger.error("DateTimeParseException: {}", ex.getLocalizedMessage());
@@ -33,7 +32,7 @@ public class DateValidations {
     public boolean isValidDateValue(Date date) {
         LocalDateTime localDateTime = null;
         try{
-            localDateTime = date.toLocalDateTime();
+            localDateTime = date.getLocalDateTime();
         }
         catch (DateTimeParseException ex){
             logger.error("DateTimeParseException: {}", ex.getLocalizedMessage());
@@ -45,7 +44,7 @@ public class DateValidations {
         try
         {
             // Round off to date part.
-            LocalDateTime locationDateTime = locationDate.toLocalDateTime().toLocalDate().atTime(0,0,0);
+            LocalDateTime locationDateTime = locationDate.getLocalDateTime().toLocalDate().atTime(0,0,0);
             return isDateWithinRange(locationDateTime);
         }
         catch (DateTimeParseException ex){
@@ -69,7 +68,7 @@ public class DateValidations {
     public boolean isDateWithinRange(Date date) {
         try
         {
-            return isDateWithinRange(date.toLocalDateTime());
+            return isDateWithinRange(date.getLocalDateTime());
         }
         catch (DateTimeParseException ex) {
             logger.error("DateTimeParseException: {}", ex.getLocalizedMessage());
