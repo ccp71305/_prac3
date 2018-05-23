@@ -394,6 +394,8 @@ Container Number:  HLCU1234568 (Actual)
 --------------------------------------------------
 --------------------------------------------------
 BOOKER
+   Company Pass Through Code:  PASSTHROUGHCODE_l9BC1vs
+   Company DUNS Number:  DUNSNUMBER_0krZqCW
    Company ID (INTTRA):  999999
    Company Name:  PARTYNAME_6ne1E18nD
 
@@ -416,6 +418,8 @@ BOOKER
 
 --------------------------------------------------
 CARRIER
+   Company Pass Through Code:  PASSTHROUGHCODE_iTdnhq
+   Company DUNS Number:  DUNSNUMBER_mHgYNwN1
    Company ID (INTTRA):  888999
    Company Name:  PARTYNAME_Lr2CwD
 

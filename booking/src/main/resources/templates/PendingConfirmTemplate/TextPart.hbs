@@ -706,9 +706,25 @@ Container Number:  {{#if identifierValue ~}}
 {{~/equals ~}}
 
 {{!-- Clean line break --}}
-{{#if partyResolvedAlias }}   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
-{{else}}   Company ID (INTTRA):  {{partyINTTRACompanyId}}{{/if}}
+{{~#if passThroughCode }}
+   Company Pass Through Code:  {{ passThroughCode }}
+{{~/if ~}}
+
+{{~#if dunsNumber }}
+   Company DUNS Number:  {{ dunsNumber }}
+{{~/if ~}}
+
+{{~#if partyResolvedAlias }}
+   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
+{{~ else}}
+   Company ID (INTTRA):  {{partyINTTRACompanyId}}
+{{~/if ~}}
+
+{{~#if partyName }}
    Company Name:  {{ partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
    COMPANY ADDRESS
 {{#if address ~}}
