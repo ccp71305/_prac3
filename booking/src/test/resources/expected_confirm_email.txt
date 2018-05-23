@@ -36,23 +36,30 @@ Not Provided
 
 --------------------------------------------------
 CARRIER
-    Company ID (INTTRA):  888999
-    Company Name:  PARTYNAME_Lr2CwD
-    Postal Code:  POSTALCODE_NU
-    Country Code:  DE
-    Country Name:  TEST_CNTRY_NAME
+   Company ID (INTTRA):  888999
+   Company Name:  PARTYNAME_Lr2CwD
+   COMPANY ADDRESS
+      UNSTRUCTUREDADDRESS01_9S6jf
+      UNSTRUCTUREDADDRESS02_LHcqXdchZ
+      UNSTRUCTUREDADDRESS03_uXKgcfTDQ
+      UNSTRUCTUREDADDRESS04_gGWldpB
+      STREET01_RGyQ3S
+      STREET02_QoQvkPN
 
-    CARRIER INFORMATION CONTACT
-       Name:  NAME_JsWyzX3
-       Email Address:  _sFCRf3, _uUM7t
-       Phone Number:  _BZ0DnG, _rXfulC6dh
-       Fax Number:  _Mb8hhV, _PT3e5V5I2
+   Postal Code:  POSTALCODE_NU
+   Country Code:  DE
+
+   CARRIER INFORMATION CONTACT
+      Name:  NAME_JsWyzX3
+      Email Address:  _sFCRf3, _uUM7t
+      Phone Number:  _BZ0DnG, _rXfulC6dh
+      Fax Number:  _Mb8hhV, _PT3e5V5I2
 
 MESSAGE CONTACT(S)
-    Name:  NAME_DXWG4jO
-    Email Address:  _gj0QyGQ59, _akFW2ZyxF
-    Phone Number:  _lqxUU, _yud9MJP
-    Fax Number:  _lfaZKHA9, _Woh3bbM5H
+   Name:  NAME_DXWG4jO
+   Email Address:  _gj0QyGQ59, _akFW2ZyxF
+   Phone Number:  _lqxUU, _yud9MJP
+   Fax Number:  _lfaZKHA9, _Woh3bbM5H
 
 
 --------------------------------------------------
