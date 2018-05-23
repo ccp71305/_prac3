@@ -40,6 +40,11 @@
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
+            <artifactId>blacklist-email</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
             <artifactId>subscriptions</artifactId>
             <version>1.0</version>
         </dependency>
