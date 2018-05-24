@@ -45,6 +45,7 @@ BOOKER
 --------------------------------------------------
 Move Type:  Door To Port
 Customer Transaction Assembled Date:  2018-01-04
+NVOCC Filing US Customs AMS:  FILERID_MxfP14UAx
 
 CUSTOMER PREFERENCES
    Customer to Perform AMS Filing

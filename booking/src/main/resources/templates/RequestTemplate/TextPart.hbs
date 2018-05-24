@@ -122,8 +122,8 @@ Cargo Control Number:  {{CanadianCargoControlNumber.referenceValue}}
 Customer Transaction Assembled Date:  {{ Contract.creationDate.formattedDate }}
 {{~/if ~}}
 
-{{~#if Contract.complianceDetails.filerId }}
-NVOCC Filing US Customs AMS:  {{ Contract.complianceDetails.filerId }}
+{{~#if Contract.complianceDetails.filerID }}
+NVOCC Filing US Customs AMS:  {{ Contract.complianceDetails.filerID }}
 {{~/if ~}}
 
 {{~#if ShowCustomerPreference }}
