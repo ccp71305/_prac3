@@ -87,10 +87,9 @@ public class SearchResource {
 
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
 
-		BookingView bookingView = bookingService.getBooking(actor, inttraReferenceNumber);
+		Booking booking = bookingService.getBooking(actor, inttraReferenceNumber);
 
-		if (bookingView != null) {
-			Booking booking = bookingView.getBooking();
+		if (booking != null) {
 			List<BookingDetail> details = booking.getDetails();
 			BookingDetail lastDetail = details.get(details.size() - 1);
 			Contract lastContract = lastDetail.getPayload();

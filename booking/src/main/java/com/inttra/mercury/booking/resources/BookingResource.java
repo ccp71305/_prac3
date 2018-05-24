@@ -18,6 +18,8 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -77,11 +79,11 @@ public class BookingResource {
     @Path("/{inttraReferenceId}")
     @ApiOperation("Retrieve a booking given its INTTRA reference ID")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-    public BookingResponse<BookingView> getBooking(@Context SecurityContext sc,
-                                                   @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference) {
-        BookingView bookingView = bookingService.getBooking((InttraPrincipal) sc.getUserPrincipal(), inttraReference);
-        if (bookingView != null) {
-            return new BookingResponse<>(bookingView);
+    public List<BookingDetail> getBooking(@Context SecurityContext sc,
+                                          @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference) {
+        Booking booking = bookingService.getBooking((InttraPrincipal) sc.getUserPrincipal(), inttraReference);
+        if (booking != null) {
+            return booking.getDetails();
         } else {
             throw new NotFoundException(
                 messages.resolveMessage(
