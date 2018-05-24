@@ -55,7 +55,7 @@ public class EmailTemplatesLoader {
                 .contentTextTemplateExpression(templateDefinition.getTextPart())
                 .build());
         } catch (Exception e) {
-            log.error("Unable to find template {}", fileName);
+            log.error("Unable to find template {}", fileName, e);
         }
     }
 
