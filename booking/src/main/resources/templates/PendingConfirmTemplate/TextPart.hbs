@@ -51,7 +51,11 @@ CHANGE SUMMARY:
 PENDING SUMMARY:
 --------------------------------------------------
    PENDING REASON
-   {{ Contract.pendingReason.description}}
+   {{~#each Contract.pendingReason }}
+   {{ this.description }}
+   {{~ else }}
+   Not Provided
+   {{~/each }}
 
    PENDING COMMENTS
    {{ Contract.pendingDescription}}
