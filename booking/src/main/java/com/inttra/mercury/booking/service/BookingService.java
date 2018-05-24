@@ -99,9 +99,9 @@ public class BookingService {
         return a;
     }
 
-    public BookingView getBooking(InttraPrincipal actor, String inttraReference) {
+    public Booking getBooking(InttraPrincipal actor, String inttraReference) {
         Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReference);
-        return new BookingView(booking, booking.getDetails());
+        return booking;
     }
 
     BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,

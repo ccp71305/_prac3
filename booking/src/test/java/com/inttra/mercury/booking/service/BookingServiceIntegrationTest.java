@@ -136,11 +136,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
 
         String inttraReference = bookingResult.getBooking().getInttraReferenceNumber();
-        BookingView resultView = bookingService.getBooking(booker,inttraReference);
+        Booking booking = bookingService.getBooking(booker,inttraReference);
 
-        Assert.assertNotNull(resultView);
-        Assert.assertNotNull(resultView.getBooking());
-        Assert.assertEquals(resultView.getBooking(),bookingResult.getBooking());
+        Assert.assertNotNull(booking);
+        Assert.assertEquals(booking,bookingResult.getBooking());
 
 
 
