@@ -173,7 +173,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
 
 
             MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
-            ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_missingcompanyname.json", ConfirmPendingMessage.class);
+            ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_mastersupplement.json", ConfirmPendingMessage.class);
 
             //When
             Message message = mock(Message.class);

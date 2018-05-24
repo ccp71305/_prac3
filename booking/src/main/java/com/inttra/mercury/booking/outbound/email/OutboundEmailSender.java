@@ -252,7 +252,7 @@ public class OutboundEmailSender {
                             return startLocation.getIdentifierValue();
                         }
                         return (startLocation.getCity().length() > 35)
-                                ? startLocation.getCity().substring(0, 34) : startLocation.getCity();
+                                ? startLocation.getCity().substring(0, 35) : startLocation.getCity();
                     }).orElse(null);
         } catch (Exception e) {
             //eat it.

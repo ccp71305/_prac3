@@ -18,27 +18,39 @@
   "transactionContact": {
     "name": "CODACK, PETER",
     "contactType": "ConfirmedWith",
-    "phones": ["0151 331 2316"],
-    "emails": ["a1@beta.COM"]
+    "phones": [
+      "0151 331 2316"
+    ],
+    "emails": [
+      "a1@beta.COM"
+    ]
   },
   "cargoHazardousIndicator": false,
   "cargoControlledEnvironmentIndicator": false,
   "cargoEnvironmentalPollutantIndicator": false,
   "cargoOutofGaugeIndicator": false,
   "moveType": "PortToPort",
-  "carrierCommoditySummary": ["CARGO"],
+  "complianceDetails": {
+    "filer": "Carrier"
+  },
+  "carrierCommoditySummary": [
+    "CARGO"
+  ],
   "transactionLocations": [
-    {"identifierType": "UNLOC",
+    {
+      "identifierType": "UNLOC",
       "identifierValue": "USNYC",
       "city": "NEW YORK",
       "locationType": "FirstForeignPortOfAcceptance"
     },
-    {"identifierType": "UNLOC",
+    {
+      "identifierType": "UNLOC",
       "identifierValue": "HKHKG",
       "city": "HONG KONG",
       "locationType": "LastNonUSPort"
     },
-    {"identifierType": "UNLOC",
+    {
+      "identifierType": "UNLOC",
       "identifierValue": "USBOS",
       "city": "BOSTON",
       "locationType": "FirstUSPort",
@@ -48,7 +60,8 @@
         "type": "EstimatedArrivalDate"
       }
     },
-    {"identifierType": "UNLOC",
+    {
+      "identifierType": "UNLOC",
       "identifierValue": "HKHKG",
       "city": "HONG KONG",
       "locationType": "FinalPortForAMSDocumentation",
@@ -57,89 +70,133 @@
         "dateFormat": "CCYYMMDD",
         "type": "AMSFilingDueDate"
       }
-    }],
+    }
+  ],
   "references": [
-    {"referenceType": "BookingNumber",
+    {
+      "referenceType": "BookingNumber",
       "referenceValue": "BN2193597095474181"
     },
-    {"referenceType": "LocalBookingNumber",
+    {
+      "referenceType": "LocalBookingNumber",
       "referenceValue": "LOCABKNUM001"
     },
-    {"referenceType": "BillOfLadingNumber",
+    {
+      "referenceType": "BillOfLadingNumber",
       "referenceValue": "BOL002"
     },
-    {"referenceType": "BillOfLadingNumber",
+    {
+      "referenceType": "BillOfLadingNumber",
       "referenceValue": "BOL001"
     },
-    {"referenceType": "FreightForwarderRefNumber",
+    {
+      "referenceType": "FreightForwarderRefNumber",
       "referenceValue": "FWD23"
     },
-    {"referenceType": "FreightForwarderRefNumber",
+    {
+      "referenceType": "FreightForwarderRefNumber",
       "referenceValue": "FWD45"
     },
-    {"referenceType": "ShipperReferenceNumber",
+    {
+      "referenceType": "ShipperReferenceNumber",
       "referenceValue": "SI1223"
     },
-    {"referenceType": "ShipperReferenceNumber",
+    {
+      "referenceType": "ShipperReferenceNumber",
       "referenceValue": "SI334"
-    }],
+    }
+  ],
   "parties": [
-    {"partyRole": "Booker",
+    {
+      "partyRole": "Booker",
       "partyINTTRACompanyId": "909093",
       "contacts": [
-        {"name": "Test user",
+        {
+          "name": "Test user",
           "contactType": "InformationContact",
-          "phones": ["(973) 973 9730"],
-          "emails": ["parul.bhardwaj@inttra.com"]
-        }]
+          "phones": [
+            "(973) 973 9730"
+          ],
+          "emails": [
+            "parul.bhardwaj@inttra.com"
+          ]
+        }
+      ]
     },
-    {"partyRole": "BookingOffice",
+    {
+      "partyRole": "BookingOffice",
       "partyINTTRACompanyId": "909091",
       "contacts": [
-        {"name": "Test user",
+        {
+          "name": "Test user",
           "contactType": "InformationContact",
-          "phones": ["(973) 973 9730"]
-        }]
+          "phones": [
+            "(973) 973 9730"
+          ]
+        }
+      ]
     },
-    {"partyRole": "Carrier",
+    {
+      "partyRole": "Carrier",
       "partyINTTRACompanyId": "909091",
       "contacts": [
-        {"name": "Test user",
+        {
+          "name": "Test user",
           "contactType": "InformationContact",
-          "phones": ["(973) 973 9730"],
-          "emails": ["parul.bhardwaj@inttra.com"]
-        }]
+          "phones": [
+            "(973) 973 9730"
+          ],
+          "emails": [
+            "parul.bhardwaj@inttra.com"
+          ]
+        }
+      ]
     },
-    {"partyRole": "Shipper",
+    {
+      "partyRole": "Shipper",
       "partyINTTRACompanyId": "909093",
       "contacts": [
-        {"name": "Test user",
+        {
+          "name": "Test user",
           "contactType": "InformationContact",
-          "phones": ["(973) 973 9730"],
-          "emails": ["parul.bhardwaj@inttra.com"]
-        }]
+          "phones": [
+            "(973) 973 9730"
+          ],
+          "emails": [
+            "parul.bhardwaj@inttra.com"
+          ]
+        }
+      ]
     },
-    {"partyRole": "FreightPayer",
+    {
+      "partyRole": "FreightPayer",
       "partyINTTRACompanyId": "909093"
     },
-    {"partyRole": "Forwarder",
+    {
+      "partyRole": "Forwarder",
       "partyName": "QATest-Booking-Shipper"
     },
-    {"partyRole": "MessageRecipient",
+    {
+      "partyRole": "MessageRecipient",
       "partyINTTRACompanyId": "909093"
     },
-    {"partyRole": "FirstAdditionalNotifyParty",
+    {
+      "partyRole": "FirstAdditionalNotifyParty",
       "partyINTTRACompanyId": "909093"
     },
-    {"partyRole": "SecondAdditionalNotifyParty",
+    {
+      "partyRole": "SecondAdditionalNotifyParty",
       "partyINTTRACompanyId": "909093"
     },
-    {"partyRole": "MainNotifyParty",
+    {
+      "partyRole": "MainNotifyParty",
       "partyINTTRACompanyId": "909093",
       "partyName": "QATest-Booking-Shipper"
-    }],
+    }
+  ],
   "transportLegs": [
-    {"sequenceNumber": "1",
+    {
+      "sequenceNumber": "1",
       "stage": "MainCarriage",
       "carrierScac": "TCA1",
       "mode": "MaritimeTransport",
@@ -154,10 +211,12 @@
       "startLocation": {
         "locationType": "PlaceOfLoad",
         "locationDates": [
-          {"dateValue": "201809200700",
+          {
+            "dateValue": "201809200700",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedDepartureDate"
-          }],
+          }
+        ],
         "identifierType": "UNLOC",
         "identifierValue": "USBOS",
         "city": "NEW YORK"
@@ -165,20 +224,26 @@
       "endLocation": {
         "locationType": "PlaceOfDischarge",
         "locationDates": [
-          {"dateValue": "201811050001",
+          {
+            "dateValue": "201811050001",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedArrivalDate"
-          }],
+          }
+        ],
         "identifierType": "UNLOC",
         "identifierValue": "HKHKG",
         "city": "HONG KONG"
       }
-    }],
+    }
+  ],
   "cargoLines": [
-    {"lineNumber": 1
-    }],
+    {
+      "lineNumber": 1
+    }
+  ],
   "equipments": [
-    {"count": 1,
+    {
+      "count": 1,
       "identifierIsActual": true,
       "identifierValue": "HHLO",
       "equipmentSizeCode": {
@@ -188,56 +253,66 @@
       "supplierType": "Carrier Supplied",
       "serviceType": "FCLFCL",
       "references": [
-        {"equipmentReferenceType": "ContainerReleaseNumber",
+        {
+          "equipmentReferenceType": "ContainerReleaseNumber",
           "equipmentReferenceValue": "31212323"
-        }],
+        }
+      ],
       "haulage": {
         "points": [
-          {"haulageParty": {
-            "partyINTTRACompanyId": "909093",
-            "address": {
-              "unstructuredAddress01": "FORD MOTOR CO UK",
-              "unstructuredAddress02": "ROOM 18/307 V/C AFS7A",
-              "unstructuredAddress03": "ROYAL OAK WAY SOUTH",
-              "unstructuredAddress04": "DAVENTRY NN11 8NT"
+          {
+            "haulageParty": {
+              "partyINTTRACompanyId": "909093",
+              "partyName": "FORD MOTOR CO UK",
+              "address": {
+                "unstructuredAddress01": "ROOM 18/307 V/C AFS7A",
+                "unstructuredAddress02": "ROYAL OAK WAY SOUTH",
+                "unstructuredAddress03": "DAVENTRY NN11 8NT"
+              },
+              "role": "ShipFromDoor"
             },
-            "role": "ShipFromDoor"
-          },
             "dates": [
-              {"dateValue": "201804151448",
+              {
+                "dateValue": "201804151448",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "EmptyPositioningDate"
               },
-              {"dateValue": "201804101448",
+              {
+                "dateValue": "201804101448",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "FullPickUpDateTime"
-              }]
+              }
+            ]
           },
-          {"haulageParty": {
-            "passThroughCode": "255869",
-            "address": {
-              "unstructuredAddress01": "SOUTHAMPTON CONTAINER TERMINAL LTD",
-              "unstructuredAddress02": "204-207 BERTH",
-              "unstructuredAddress03": "SOUTHAMPTON",
-              "unstructuredAddress04": "HAMPSHIRE SO9 1DA"
-            },
-            "role": "FullDropOFF"
-          }
+          {
+            "haulageParty": {
+              "partyName": "SOUTHAMPTON CONTAINER TERMINAL LTD",
+              "passThroughCode": "255869",
+              "address": {
+                "unstructuredAddress01": "204-207 BERTH",
+                "unstructuredAddress02": "SOUTHAMPTON",
+                "unstructuredAddress03": "HAMPSHIRE SO9 1DA"
+              },
+              "role": "FullDropOFF"
+            }
           },
-          {"haulageParty": {
-            "passThroughCode": "658481",
-            "address": {
-              "unstructuredAddress01": "CENTRAL CONTAINER SERVICES LTD",
-              "unstructuredAddress02": "WEST BROMWICH STREET",
-              "unstructuredAddress03": "OLDBURY/W.MIDLANDS",
-              "unstructuredAddress04": "WEST MIDLANDS B69 3AY"
-            },
-            "role": "EmptyPickUp"
+          {
+            "haulageParty": {
+              "partyName": "CENTRAL CONTAINER SERVICES LTD",
+              "passThroughCode": "658481",
+              "address": {
+                "unstructuredAddress01": "WEST BROMWICH STREET",
+                "unstructuredAddress02": "OLDBURY/W.MIDLANDS",
+                "unstructuredAddress03": "WEST MIDLANDS B69 3AY"
+              },
+              "role": "EmptyPickUp"
+            }
           }
-          }]
+        ]
       }
     },
-    {"count": 1,
+    {
+      "count": 1,
       "identifierIsActual": true,
       "identifierValue": "H1",
       "equipmentSizeCode": {
@@ -246,18 +321,21 @@
       },
       "supplierType": "Carrier Supplied"
     },
-    {"count": 1,
+    {
+      "count": 1,
       "equipmentSizeCode": {
         "sizeCodeType": "ISO",
         "sizeCodeValue": "22BU"
       },
       "supplierType": "Carrier Supplied"
     },
-    {"count": 1,
+    {
+      "count": 1,
       "equipmentSizeCode": {
         "sizeCodeType": "ISO",
         "sizeCodeValue": "ER"
       },
       "supplierType": "Carrier Supplied"
-    }]
+    }
+  ]
 }
