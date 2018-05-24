@@ -125,6 +125,9 @@ public class PartyEnrichment {
             Optional<Alias> alias = networkParticipantService.findAlias(participant.get().getId(), ownerNetworkId);
             if(alias.isPresent()) {
                 return alias.get().getAlias();
+            }//TODO remove this by updatiing outbound map. 
+            else if(PartyRole.Carrier.equals(party.calcPartyRole())) {
+                return participant.get().getScacCode();
             }
         }
         return null;

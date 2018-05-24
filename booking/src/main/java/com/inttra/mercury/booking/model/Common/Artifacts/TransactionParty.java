@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 @DynamoDBDocument
 @NoArgsConstructor
 @AllArgsConstructor
-public class TransactionParty implements Party{
+public class TransactionParty implements Party {
     public static final String ERROR_999990 = "999990";
 
     @JsonProperty
