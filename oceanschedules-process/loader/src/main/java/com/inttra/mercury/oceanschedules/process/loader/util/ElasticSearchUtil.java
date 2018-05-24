@@ -1,14 +1,17 @@
 package com.inttra.mercury.oceanschedules.process.loader.util;
 
-import com.google.gson.JsonElement;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
+import io.searchbox.core.Cat;
+import io.searchbox.core.CatResult;
+import io.searchbox.indices.CreateIndex;
 import io.searchbox.indices.DeleteIndex;
 import io.searchbox.indices.IndicesExists;
 import io.searchbox.indices.aliases.AddAliasMapping;
-import io.searchbox.indices.aliases.GetAliases;
+import io.searchbox.indices.aliases.AliasExists;
 import io.searchbox.indices.aliases.ModifyAliases;
 import io.searchbox.indices.aliases.RemoveAliasMapping;
 import io.searchbox.indices.mapping.PutMapping;
@@ -20,11 +23,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Scanner;
-import java.util.Set;
 
 @Slf4j
 public class ElasticSearchUtil {
@@ -38,10 +38,9 @@ public class ElasticSearchUtil {
     public static final String INDEX_SEPARATOR = "-";
     public static final String INDEX_DATE_FORMAT = "yyyyMMddhhmmss";
     public static final DateTimeFormatter INDEX_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(INDEX_DATE_FORMAT);
-    private static final String OS_INDEX_RESOURCE_FILENAME = "/config/OceanSchedulesElasticIndexDef.json";
+    private static final String OS_INDEX_RESOURCE_FILENAME = "OceanSchedulesElasticIndexDef.json";
     private static final Integer SLEEP_TIMEOUT = 3000;
-    private static final String INDEX_SETTINGS_PATTERN = "{\"settings\":{\"number_of_shards\":%d, \"number_of_replicas\":%d}}";
-    private static final int VALID_INDEX_COUNT = 2;
+    private static final int VALID_INDEX_COUNT = 3;
 
     private final JestClient jestClient;
     private final ElasticSearchConfig elasticSearchConfig;
@@ -71,28 +70,11 @@ public class ElasticSearchUtil {
     }
 
     private String createIndexName(String scac, String processDatetime) {
-        return elasticSearchConfig.getEsIndexPrefix() +
+        return (elasticSearchConfig.getEsIndexPrefix() +
                 INDEX_SEPARATOR +
                 scac +
                 INDEX_SEPARATOR +
-                processDatetime;
-    }
-
-    /**
-     * Get all indices and associated aliases from Elasticsearch
-     * @return Map where key in the index name and value is JSON Object listing aliases
-     * @throws IOException
-     */
-    private Set<Map.Entry<String,JsonElement>> getAllAliases() throws IOException {
-        JestResult aliasResult = jestClient.execute(new GetAliases.Builder().build());
-        if (!aliasResult.isSucceeded()) {
-            throw new IOException(String.format("Unable to retrieve aliases %s", aliasResult.getErrorMessage()));
-        } else if (aliasResult.getJsonObject() == null || aliasResult.getJsonObject().entrySet().size() == 0) {
-            log.warn("No Elasticsearch indices found!");
-        } else if (aliasResult.isSucceeded()) {
-            return aliasResult.getJsonObject().entrySet();
-        }
-        return new HashSet<>();
+                processDatetime).toLowerCase();
     }
 
     /**
@@ -102,11 +84,19 @@ public class ElasticSearchUtil {
      * @throws IOException
      */
     private List<String> getMatchingIndices(String filter) throws IOException {
-        Set<Map.Entry<String,JsonElement>> entries = getAllAliases();
+        CatResult result = jestClient.execute(new Cat.IndicesBuilder().build());
         List<String> carrierDateIndices = new ArrayList<>();
-        for (Map.Entry<String, JsonElement> entry : entries) {
-            if (entry.getKey().contains(filter)) {
-                carrierDateIndices.add(entry.getKey());
+        if (!result.isSucceeded()) {
+            throw new IOException(String.format("Unable to retrieve list of indices %s", result.getErrorMessage()));
+        } else if (result.getJsonObject() == null || result.getJsonObject().entrySet().size() == 0) {
+            log.warn("No Elasticsearch indices found!");
+            return carrierDateIndices;
+        }
+        filter = filter.toLowerCase();
+        String[][] indicesArray = result.getPlainText();
+        for (String[] elements : indicesArray) {
+            if (elements.length > 2 && !Strings.isNullOrEmpty(elements[2]) && elements[2].contains(filter)) {
+                carrierDateIndices.add(elements[2]);
             }
         }
         return carrierDateIndices;
@@ -117,8 +107,7 @@ public class ElasticSearchUtil {
     }
 
     private void createIndex(String indexName) throws IOException {
-        String indexSettings = String.format(INDEX_SETTINGS_PATTERN, elasticSearchConfig.getNumberOfShards(), elasticSearchConfig.getNumberOfReplicas());
-        JestResult create = jestClient.execute(new io.searchbox.indices.CreateIndex.Builder(indexName).settings(indexSettings).build());
+        JestResult create = jestClient.execute(new CreateIndex.Builder(indexName).build());
         if (!create.isSucceeded()) {
             throw new IOException(String.format("Unable to create index: %s due to %s", indexName, create.getErrorMessage()));
         }
@@ -147,13 +136,13 @@ public class ElasticSearchUtil {
     }
 
     private void setOSMappingToIndex(String indexName) throws IOException {
-        JestResult mapping = jestClient.execute(new PutMapping.Builder(indexName,
-                elasticSearchConfig.getEsAliasName(),
+        JestResult mappingResult = jestClient.execute(new PutMapping.Builder(indexName,
+                elasticSearchConfig.getEsResourceType(),
                 getIndexMapping(OS_INDEX_RESOURCE_FILENAME)).build());
-
-        if (!mapping.isSucceeded()) {
-            throw new IOException(String.format("Unable to create mapping: for index %s, with error %s", indexName, mapping.getErrorMessage()));
+        if (!mappingResult.isSucceeded()) {
+            throw new IOException(String.format("Unable to create mapping: for index %s, with error %s", indexName, mappingResult.getErrorMessage()));
         }
+        log.info(String.format("Set mapping for %s", indexName));
     }
 
     /**
@@ -179,7 +168,6 @@ public class ElasticSearchUtil {
         log.info("Created index {}", indexName);
 
         setOSMappingToIndex(indexName);
-        log.info(String.format("Created mapping for %s", elasticSearchConfig.getEsAliasName()));
         return indexName;
     }
 
@@ -210,7 +198,20 @@ public class ElasticSearchUtil {
             if (!deleteResult.isSucceeded()) {
                 throw new IOException(String.format("Unable to delete index %s, due to %s", indexName, deleteResult.getErrorMessage()));
             }
+            log.info("Deleted expired index {}", indexName);
         }
+    }
+
+    /**
+     * Determines if an alias is assigned to an index
+     * @param alias: Alias name to be checked
+     * @param indexName: Name of index to be checked
+     * @throws IOException
+     */
+    private boolean isAliasAssignedToIndex(String alias, String indexName) throws IOException {
+        AliasExists aliasExists = new AliasExists.Builder().addIndex(indexName).alias(alias).build();
+        JestResult aliasResult = jestClient.execute(aliasExists);
+        return aliasResult.isSucceeded();
     }
 
     /**
@@ -221,10 +222,15 @@ public class ElasticSearchUtil {
      */
     private void removeAliasFromIndices(String alias, List<String> indices) throws IOException {
         for(String indexName : indices) {
-            ModifyAliases modifyAliases = new ModifyAliases.Builder(new RemoveAliasMapping.Builder(indexName, alias).build()).build();
-            JestResult aliasResult = jestClient.execute(modifyAliases);
-            if (!aliasResult.isSucceeded()) {
-                throw new IOException(String.format("Unable to remove alias %s from index %s, due to %s", alias, indexName, aliasResult.getErrorMessage()));
+            if (isAliasAssignedToIndex(alias, indexName)) {
+                ModifyAliases modifyAliases = new ModifyAliases.Builder(new RemoveAliasMapping.Builder(indexName, alias).build()).build();
+                JestResult aliasResult = jestClient.execute(modifyAliases);
+                if (!aliasResult.isSucceeded()) {
+                    throw new IOException(String.format("Unable to remove alias %s from index %s, due to %s", alias, indexName, aliasResult.getErrorMessage()));
+                }
+                log.info("Removed alias from {}", indexName);
+            } else {
+                log.info("No alias for {}", indexName);
             }
         }
     }
@@ -235,6 +241,7 @@ public class ElasticSearchUtil {
         if (!aliasResult.isSucceeded()) {
             throw new IOException(String.format("Unable to add alias %s to index %s, due to %s", alias, indexName, aliasResult.getErrorMessage()));
         }
+        log.info("Added alias {} to {}", alias, indexName);
     }
 
     /**

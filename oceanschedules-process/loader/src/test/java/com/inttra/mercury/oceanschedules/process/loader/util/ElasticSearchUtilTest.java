@@ -1,11 +1,11 @@
 package com.inttra.mercury.oceanschedules.process.loader.util;
 
-import com.amazonaws.services.dynamodbv2.xspec.L;
 import com.google.gson.JsonElement;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
+import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
-import io.searchbox.indices.IndicesExists;
+import io.searchbox.core.CatResult;
 import io.searchbox.indices.aliases.ModifyAliases;
 import io.searchbox.indices.mapping.PutMapping;
 import mockit.Deencapsulation;
@@ -21,12 +21,10 @@ import org.junit.runner.RunWith;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -84,9 +82,9 @@ public class ElasticSearchUtilTest {
     public void testCreateIndexName() {
         String scac = "scac";
         String processDate = "processDate";
-        String expectedResult = indexPrefix + separator +
+        String expectedResult = (indexPrefix + separator +
                 scac + separator  +
-                processDate;
+                processDate).toLowerCase();
 
         String actualResult = Deencapsulation.invoke(elasticSearchUtil,
                 "createIndexName", scac, processDate);
@@ -94,59 +92,31 @@ public class ElasticSearchUtilTest {
     }
 
     /**
-     * test getAllAliases - Unsuccessful execution
-     */
-    @Test(expected = IOException.class)
-    public void getAllAliasesFail() {
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = false;
-        }};
-        Deencapsulation.invoke(elasticSearchUtil, "getAllAliases");
-    }
-
-    /**
-     * test getAllAliases - Null Response execution
-     */
-    @Test
-    public void getAllAliasesNullResponse() {
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = true;
-            jestResult.getJsonObject();
-            result = null;
-        }};
-        HashSet set = Deencapsulation.invoke(elasticSearchUtil, "getAllAliases");
-        assertEquals(0,set.size());
-    }
-
-    /**
-     * test getAllAliases - No aliases found
-     */
-    @Test
-    public void getAllAliasesNoAliases() {
-        new Expectations() {{
-            jestResult.isSucceeded();
-            result = true;
-            jestResult.getJsonObject();
-            result = emptyHashSetValues;
-        }};
-        HashSet set = Deencapsulation.invoke(elasticSearchUtil, "getAllAliases");
-        assertEquals(emptyHashSetValues, set);
-    }
-
-    /**
      * test getMatchingIndices - found
      */
     @Test
-    public void getMatchingIndicesFound() {
-       int expectedResult = 1;
-       new MockUp<ElasticSearchUtil>() {
-            @Mock
-            Set<Map.Entry<String,JsonElement>> getAllAliases() throws IOException {
-                return hasSetValues;
-            }
-        };
+    public void getMatchingIndicesFound(@Mocked CatResult catResult,
+                                        @Mocked com.google.gson.JsonObject jsonObject) throws IOException {
+        int expectedResult = 1;
+        String[][] indexResults = new String[][]{
+                new String[]{"title 1", "title 2", "index"},
+                new String[]{"value 1", "value 1", key1},
+                new String[]{"value 2", "value 2", key2},
+                new String[]{"value 3", "value 3", key3},
+                new String[]{"value 4", "value 4", key4}};
+
+        new Expectations() {{
+            jestClient.execute((Action)any);
+            result = catResult;
+            catResult.getJsonObject();
+            result = jsonObject;
+            jsonObject.entrySet().size();
+            result = 1;
+            catResult.isSucceeded();
+            result = true;
+            catResult.getPlainText();
+            result = indexResults;
+        }};
 
         List<String> actualResult = Deencapsulation.invoke(elasticSearchUtil
                 ,"getMatchingIndices"
@@ -290,10 +260,10 @@ public class ElasticSearchUtilTest {
 
         };
 
-       String actualIndexName =  Deencapsulation.invoke(elasticSearchUtil
-                                    ,"createCarrierDatetimeIndex"
-                                    , scac
-                                    , processDatetime);
+        String actualIndexName =  Deencapsulation.invoke(elasticSearchUtil
+                ,"createCarrierDatetimeIndex"
+                , scac
+                , processDatetime);
         assertEquals(currentIndexName, actualIndexName);
     }
 
@@ -417,7 +387,7 @@ public class ElasticSearchUtilTest {
                 , keys);
 
         new Verifications() {{
-            jestResult.isSucceeded(); times = size;
+            jestResult.isSucceeded(); times = size * 2;
         }};
     }
 
@@ -508,22 +478,22 @@ public class ElasticSearchUtilTest {
     }
 
     private Map.Entry<String, JsonElement> createMapEntry(String key) {
-            return new Map.Entry<String, JsonElement>() {
-                @Override
-                public String getKey() {
-                    return key;
-                }
+        return new Map.Entry<String, JsonElement>() {
+            @Override
+            public String getKey() {
+                return key;
+            }
 
-                @Override
-                public JsonElement getValue() {
-                    return null;
-                }
+            @Override
+            public JsonElement getValue() {
+                return null;
+            }
 
-                @Override
-                public JsonElement setValue(JsonElement value) {
-                    return null;
-                }
-            };
+            @Override
+            public JsonElement setValue(JsonElement value) {
+                return null;
+            }
+        };
     };
 
 }
