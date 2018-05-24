@@ -12,6 +12,8 @@ import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.ServiceHelper;
+import com.mysql.jdbc.StringUtils;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -93,6 +95,9 @@ public class PartyEnrichment {
 
         if(resolvedParty.isPresent()) {
             party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get(), ownerNetworkParticipantId));
+            if (StringUtils.isNullOrEmpty(party.getPartyScac())) {
+                party.setPartyScac(resolvedParty.get().getPartyScac());
+            }
         }
 
         return party;
@@ -120,9 +125,6 @@ public class PartyEnrichment {
             Optional<Alias> alias = networkParticipantService.findAlias(participant.get().getId(), ownerNetworkId);
             if(alias.isPresent()) {
                 return alias.get().getAlias();
-            }
-            else if(PartyRole.Carrier.equals(party.calcPartyRole())) {
-                return participant.get().getScacCode();
             }
         }
         return null;
