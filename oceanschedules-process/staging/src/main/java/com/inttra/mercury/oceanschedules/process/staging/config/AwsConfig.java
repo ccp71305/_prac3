@@ -19,4 +19,8 @@ public class AwsConfig {
 
     @Min(1)
     private int maxNumberOfMessages;
+
+    @NotNull
+    @Size(min=1)
+    private String osLoaderQueueUrl;
 }

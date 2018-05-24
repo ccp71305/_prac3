@@ -45,4 +45,15 @@ public class AwsConfigTest {
         assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
     }
 
+    @Test
+    public void testSetOsLoaderQueueUrl() {
+        String expectedValue = "osLoaderQueueUrl";
+        assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
+    }
+    @Test
+    public void testGetOsLoaderQueueUrl() {
+        String expectedValue = "osLoaderQueueUrl";
+        assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
+    }
+
 }
