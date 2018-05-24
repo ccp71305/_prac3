@@ -1,25 +1,87 @@
 {
   "bookingState": "CONFIRM",
   "messageDate": {
-    "dateValue": "1804181706",
+    "dateValue": "2018031406",
     "dateFormat": "YYMMDDHHMM"
   },
-  "bookingResponseType": "ConditionallyAccepted",
-  "carrierReferenceNumber": "B-2193600308535303",
+  "creationDate": {
+    "dateValue": "201804101455",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "inttraReference": "2193597095474181",
+  "bookingResponseType": "Accepted",
+  "carrierReferenceNumber": "BN2193597095474181",
+  "siDueDate": {
+    "dateValue": "201804121900",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
   "transactionContact": {
-    "name": "CODACK, PETER CODACK, PETERCODACK",
+    "name": "CODACK, PETER",
     "contactType": "ConfirmedWith",
     "phones": ["0151 331 2316"],
-    "faxes": ["01234 534"],
-    "emails": ["appianway+ex@inttra.com"]
+    "emails": ["a1@beta.COM"]
   },
   "cargoHazardousIndicator": false,
   "cargoControlledEnvironmentIndicator": false,
   "cargoEnvironmentalPollutantIndicator": false,
   "cargoOutofGaugeIndicator": false,
+  "moveType": "PortToPort",
+  "carrierCommoditySummary": ["CARGO"],
+  "transactionLocations": [
+    {"identifierType": "UNLOC",
+      "identifierValue": "USNYC",
+      "city": "NEW YORK",
+      "locationType": "FirstForeignPortOfAcceptance"
+    },
+    {"identifierType": "UNLOC",
+      "identifierValue": "HKHKG",
+      "city": "HONG KONG",
+      "locationType": "LastNonUSPort"
+    },
+    {"identifierType": "UNLOC",
+      "identifierValue": "USBOS",
+      "city": "BOSTON",
+      "locationType": "FirstUSPort",
+      "locationDate": {
+        "dateValue": "201804120800",
+        "dateFormat": "CCYYMMDDHHMM",
+        "type": "EstimatedArrivalDate"
+      }
+    },
+    {"identifierType": "UNLOC",
+      "identifierValue": "HKHKG",
+      "city": "HONG KONG",
+      "locationType": "FinalPortForAMSDocumentation",
+      "locationDate": {
+        "dateValue": "20180414",
+        "dateFormat": "CCYYMMDD",
+        "type": "AMSFilingDueDate"
+      }
+    }],
   "references": [
     {"referenceType": "BookingNumber",
-      "referenceValue": "B-2193600308535303"
+      "referenceValue": "BN2193597095474181"
+    },
+    {"referenceType": "LocalBookingNumber",
+      "referenceValue": "LOCABKNUM001"
+    },
+    {"referenceType": "BillOfLadingNumber",
+      "referenceValue": "BOL002"
+    },
+    {"referenceType": "BillOfLadingNumber",
+      "referenceValue": "BOL001"
+    },
+    {"referenceType": "FreightForwarderRefNumber",
+      "referenceValue": "FWD23"
+    },
+    {"referenceType": "FreightForwarderRefNumber",
+      "referenceValue": "FWD45"
+    },
+    {"referenceType": "ShipperReferenceNumber",
+      "referenceValue": "SI1223"
+    },
+    {"referenceType": "ShipperReferenceNumber",
+      "referenceValue": "SI334"
     }],
   "parties": [
     {"partyRole": "Booker",
@@ -31,13 +93,171 @@
           "emails": ["parul.bhardwaj@inttra.com"]
         }]
     },
+    {"partyRole": "BookingOffice",
+      "partyINTTRACompanyId": "909091",
+      "contacts": [
+        {"name": "Test user",
+          "contactType": "InformationContact",
+          "phones": ["(973) 973 9730"]
+        }]
+    },
     {"partyRole": "Carrier",
       "partyINTTRACompanyId": "909091",
       "contacts": [
         {"name": "Test user",
           "contactType": "InformationContact",
-          "phones": ["0151 331 2316"],
-          "emails": ["a1@beta.COM"]
+          "phones": ["(973) 973 9730"],
+          "emails": ["parul.bhardwaj@inttra.com"]
         }]
+    },
+    {"partyRole": "Shipper",
+      "partyINTTRACompanyId": "909093",
+      "contacts": [
+        {"name": "Test user",
+          "contactType": "InformationContact",
+          "phones": ["(973) 973 9730"],
+          "emails": ["parul.bhardwaj@inttra.com"]
+        }]
+    },
+    {"partyRole": "FreightPayer",
+      "partyINTTRACompanyId": "909093"
+    },
+    {"partyRole": "Forwarder",
+      "partyName": "QATest-Booking-Shipper"
+    },
+    {"partyRole": "MessageRecipient",
+      "partyINTTRACompanyId": "909093"
+    },
+    {"partyRole": "FirstAdditionalNotifyParty",
+      "partyINTTRACompanyId": "909093"
+    },
+    {"partyRole": "SecondAdditionalNotifyParty",
+      "partyINTTRACompanyId": "909093"
+    },
+    {"partyRole": "MainNotifyParty",
+      "partyINTTRACompanyId": "909093",
+      "partyName": "QATest-Booking-Shipper"
+    }],
+  "transportLegs": [
+    {"sequenceNumber": "1",
+      "stage": "MainCarriage",
+      "carrierScac": "TCA1",
+      "mode": "MaritimeTransport",
+      "means": "OceanVessel",
+      "vesselName": "VIENNA EXPRESS",
+      "lloydsCode": "9450416",
+      "vesselFlagCountry": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "DE"
+      },
+      "conveyanceNumber": "016E38",
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "locationDates": [
+          {"dateValue": "201809200700",
+            "dateFormat": "CCYYMMDDHHMM",
+            "type": "EstimatedDepartureDate"
+          }],
+        "identifierType": "UNLOC",
+        "identifierValue": "USBOS",
+        "city": "NEW YORK"
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "locationDates": [
+          {"dateValue": "201811050001",
+            "dateFormat": "CCYYMMDDHHMM",
+            "type": "EstimatedArrivalDate"
+          }],
+        "identifierType": "UNLOC",
+        "identifierValue": "HKHKG",
+        "city": "HONG KONG"
+      }
+    }],
+  "cargoLines": [
+    {"lineNumber": 1
+    }],
+  "equipments": [
+    {"count": 1,
+      "identifierIsActual": true,
+      "identifierValue": "HHLO",
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22B0"
+      },
+      "supplierType": "Carrier Supplied",
+      "serviceType": "FCLFCL",
+      "references": [
+        {"equipmentReferenceType": "ContainerReleaseNumber",
+          "equipmentReferenceValue": "31212323"
+        }],
+      "haulage": {
+        "points": [
+          {"haulageParty": {
+            "partyINTTRACompanyId": "909093",
+            "address": {
+              "unstructuredAddress01": "FORD MOTOR CO UK",
+              "unstructuredAddress02": "ROOM 18/307 V/C AFS7A",
+              "unstructuredAddress03": "ROYAL OAK WAY SOUTH",
+              "unstructuredAddress04": "DAVENTRY NN11 8NT"
+            },
+            "role": "ShipFromDoor"
+          },
+            "dates": [
+              {"dateValue": "201804151448",
+                "dateFormat": "CCYYMMDDHHMM",
+                "haulageDateType": "EmptyPositioningDate"
+              },
+              {"dateValue": "201804101448",
+                "dateFormat": "CCYYMMDDHHMM",
+                "haulageDateType": "FullPickUpDateTime"
+              }]
+          },
+          {"haulageParty": {
+            "passThroughCode": "255869",
+            "address": {
+              "unstructuredAddress01": "SOUTHAMPTON CONTAINER TERMINAL LTD",
+              "unstructuredAddress02": "204-207 BERTH",
+              "unstructuredAddress03": "SOUTHAMPTON",
+              "unstructuredAddress04": "HAMPSHIRE SO9 1DA"
+            },
+            "role": "FullDropOFF"
+          }
+          },
+          {"haulageParty": {
+            "passThroughCode": "658481",
+            "address": {
+              "unstructuredAddress01": "CENTRAL CONTAINER SERVICES LTD",
+              "unstructuredAddress02": "WEST BROMWICH STREET",
+              "unstructuredAddress03": "OLDBURY/W.MIDLANDS",
+              "unstructuredAddress04": "WEST MIDLANDS B69 3AY"
+            },
+            "role": "EmptyPickUp"
+          }
+          }]
+      }
+    },
+    {"count": 1,
+      "identifierIsActual": true,
+      "identifierValue": "H1",
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "WER"
+      },
+      "supplierType": "Carrier Supplied"
+    },
+    {"count": 1,
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22BU"
+      },
+      "supplierType": "Carrier Supplied"
+    },
+    {"count": 1,
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "ER"
+      },
+      "supplierType": "Carrier Supplied"
     }]
 }
