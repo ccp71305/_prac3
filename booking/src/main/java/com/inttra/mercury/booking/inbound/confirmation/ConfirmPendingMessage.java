@@ -306,7 +306,7 @@ public class ConfirmPendingMessage implements Contract {
 
     @JsonIgnore
     public List<TransactionParty> getTransactionParties() {
-        return this.parties.stream().map(party -> getTransactionParty(party)).collect(Collectors.toList());
+        return this.parties;
     }
 
     @DynamoDBIgnore
