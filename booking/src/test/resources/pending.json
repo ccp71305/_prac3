@@ -29,7 +29,7 @@
   "cargoEnvironmentalPollutantIndicator": null,
   "cargoOutofGaugeIndicator": null,
   "moveType": "DoorToPort",
-  "pendingReason": "EquipmentAvailabilityVerification",
+  "pendingReason": ["EquipmentAvailabilityVerification"],
   "pendingDescription": "PENDINGDESCRIPTION_oulBS6s",
   "complianceDetails": {
     "filer": "NotCarrier",
