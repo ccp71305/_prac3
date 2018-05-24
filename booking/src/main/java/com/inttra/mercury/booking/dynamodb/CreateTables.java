@@ -1,9 +1,7 @@
 package com.inttra.mercury.booking.dynamodb;
 
 import java.util.List;
-import java.util.Optional;
 
-import com.inttra.mercury.booking.util.UniqueId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,12 +11,15 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.SSESpecification;
+import com.amazonaws.services.dynamodbv2.model.StreamSpecification;
 import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
 import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.util.UniqueId;
+import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -85,6 +86,14 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
         CreateTableRequest createTableReq = mapper.generateCreateTableRequest(clazz)
         		.withProvisionedThroughput(provisionedThroughput)
         		.withSSESpecification(new SSESpecification().withEnabled(dynamoDbConfig.isSseEnabled()));
+        
+        if (clazz.isAnnotationPresent(DynamoDBStream.class)) {
+        	DynamoDBStream annotation = clazz.getAnnotation(DynamoDBStream.class);
+        	StreamSpecification streamSpec = new StreamSpecification()
+        			.withStreamEnabled(true)
+        			.withStreamViewType(annotation.value());
+        	createTableReq.setStreamSpecification(streamSpec);
+        }
         
         if (createTableReq.getGlobalSecondaryIndexes() != null) {
         	createTableReq.getGlobalSecondaryIndexes().forEach(x -> x.setProvisionedThroughput(provisionedThroughput));
