@@ -37,10 +37,11 @@ public class TransshipmentAndUploadTaskTest {
     @Mocked
     private ElasticSearchUtil elasticsearchUtil;
 
-
-
     @Mocked
     SparkSession sparkSession;
+
+    @Mocked
+    JavaSparkContext javaSparkContext;
 
     private TransshipmentAndUploadTask transshipmentAndUploadTask;
 
@@ -100,14 +101,14 @@ public class TransshipmentAndUploadTaskTest {
         oceanSchedulesLoaderConfig.setS3Config(s3Config);
         new Expectations() {{
             oceanSchedulesLoaderConfig.getS3Config(); times = 1;
-            SparkUtil.createTransshipmentDataset(sparkSession, anyString); times = 1;
+            SparkUtil.createTransshipmentDataset(javaSparkContext, sparkSession, anyString); times = 1;
             result = new IOException("fake error");
         }};
 
         String actualResult = Deencapsulation.invoke(
                 transshipmentAndUploadTask,
                 "createTransshipmentDataset",
-                sparkSession
+                javaSparkContext, sparkSession
         );
     }
 
@@ -119,13 +120,13 @@ public class TransshipmentAndUploadTaskTest {
         oceanSchedulesLoaderConfig.setS3Config(s3Config);
         new Expectations() {{
             oceanSchedulesLoaderConfig.getS3Config(); times = 1;
-            SparkUtil.createTransshipmentDataset(sparkSession, anyString); times = 1;
+            SparkUtil.createTransshipmentDataset(javaSparkContext, sparkSession, anyString); times = 1;
         }};
 
         String actualResult = Deencapsulation.invoke(
                 transshipmentAndUploadTask,
                 "createTransshipmentDataset",
-                sparkSession
+                javaSparkContext, sparkSession
         );
     }
 
