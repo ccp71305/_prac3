@@ -116,9 +116,15 @@ public class BookingLocator {
                             input, null);
                 }
             } else {
-                throw new ResolutionException(CODE_224160, messages.resolveMessage(
-                        CODE_224160, MessageSupport.newELContext()),
-                        input, null);
+                if (BookingState.CONFIRM == input.getBookingStateValue()) {
+                    throw new ResolutionException(CODE_224160, messages.resolveMessage(
+                            CODE_224160, MessageSupport.newELContext()),
+                            input, null);                    
+                } else {
+                    throw new ResolutionException(CODE_224002, messages.resolveMessage(
+                            CODE_224002, MessageSupport.newELContext("bookingState", input.getBookingStateValue().getDisplayCode())),
+                            input, null);
+                }
             }
         } else {
             String shipmentId = input.getShipmentId();
