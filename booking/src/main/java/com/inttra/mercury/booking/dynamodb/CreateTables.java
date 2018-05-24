@@ -34,6 +34,8 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
 
     private static final Logger logger = LoggerFactory.getLogger(CreateTables.class);
 
+    private static final Long lowerThroughPutCapacity = 5L;
+
     public CreateTables() {
         super("create-tables", "Create all of the booking DynamoDB tables");
     }
@@ -51,6 +53,13 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
         List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class, UniqueId.class);
 
         for (Class<?> table : tables) {
+
+            // Override default configs to lower limits for Unique Id table
+            if (table == UniqueId.class) {
+                dynamoDbConfig.setWriteCapacityUnits(lowerThroughPutCapacity);
+                dynamoDbConfig.setReadCapacityUnits(lowerThroughPutCapacity);
+            }
+
         	DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
             if (createTableIfNotExists(client, mapper, table, dynamoDbConfig)) {
                 String tableName = tableMapper.describeTable().getTableName();
@@ -67,7 +76,7 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
                         logger.info(String.format("Set TTL on table %s", tableName));
                     }
                 } catch (Exception e) {
-                    logger.warn(String.format("Unable to set TTL on table %s", tableName));
+                    logger.error(String.format("Unable to set TTL on table %s", tableName));
                 }
             } else {
                 logger.warn(String.format("Table for class %s already exists, skipping", table));
