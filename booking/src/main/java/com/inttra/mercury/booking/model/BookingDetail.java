@@ -59,7 +59,7 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     private ContractEnum payloadType;
 
     @DynamoDBAttribute
-    @DynamoDBTypeConvertedEpochDate
+    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
     private Date expiresOn;
 
     @DynamoDBIndexHashKey(globalSecondaryIndexName = BOOKER_ID_SHIPMENT_ID_INDEX)
