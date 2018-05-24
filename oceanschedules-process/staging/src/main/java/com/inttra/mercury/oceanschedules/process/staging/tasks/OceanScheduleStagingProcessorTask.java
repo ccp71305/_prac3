@@ -7,12 +7,14 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
+import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.RejectedExecutionException;
 
 /**
@@ -21,15 +23,15 @@ import java.util.concurrent.RejectedExecutionException;
 @Slf4j
 public class OceanScheduleStagingProcessorTask {
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.defaultMapper();
-    private final S3WorkspaceService s3WorkspaceService;
+    private final SQSClient sqsClient;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final StagedPortPairProcessor stagedPortPairProcessor;
 
     @Inject
-    public OceanScheduleStagingProcessorTask(S3WorkspaceService s3WorkspaceService,
+    public OceanScheduleStagingProcessorTask(SQSClient sqsClient,
                                              OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
                                              StagedPortPairProcessor stagedPortPairProcessor) {
-        this.s3WorkspaceService = s3WorkspaceService;
+        this.sqsClient = sqsClient;
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.stagedPortPairProcessor = stagedPortPairProcessor;
     }
@@ -43,6 +45,7 @@ public class OceanScheduleStagingProcessorTask {
             messageId = getMessageId(metaData);
             scac = getScac(metaData, messageId);
             stagedPortPairProcessor.process(scac);
+            sendOsLoaderMessage(metaData);
 
         } catch (Exception ex) {
             log.error("Exception processing OS loader", ex);
@@ -77,7 +80,6 @@ public class OceanScheduleStagingProcessorTask {
         return messageId;
     }
 
-
     private String getScac(MetaData metaData, String messageId) {
         Projection projections = metaData.getProjections();
         if (projections == null ) {
@@ -88,5 +90,20 @@ public class OceanScheduleStagingProcessorTask {
             throw new NullPointerException("Projetion containing a SCAC code is missing from meta data for message " + messageId);
         }
         return scac;
+    }
+
+    private void sendOsLoaderMessage(MetaData stagingMetaData) throws IOException {
+        MetaData osLoaderMetaData = new MetaData(
+                UUID.randomUUID().toString(),
+                UUID.randomUUID().toString(),
+                stagingMetaData.getRootWorkflowId(),
+                stagingMetaData.getParentWorkflowId(),
+                null,
+                null,
+                stagingMetaData.getProjections()
+        );
+        String content = OBJECT_MAPPER.writeValueAsString(osLoaderMetaData);
+        sqsClient.sendMessage(oceanSchedulesLoaderConfig.getAwsConfig().getOsLoaderQueueUrl(), content);
+        log.info("Submitted message to OS Loader");
     }
 }
