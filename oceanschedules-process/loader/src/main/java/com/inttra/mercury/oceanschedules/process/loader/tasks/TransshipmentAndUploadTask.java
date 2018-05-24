@@ -133,6 +133,7 @@ public class TransshipmentAndUploadTask {
 
         String sourceFolder = getLatestCarrierSubFolder(s3WorkspaceBucket, carrierCurrentFolder);
         sourceFolder = createSparkPath(s3WorkspaceBucket, sourceFolder);
+        log.info("Reading from {}", sourceFolder);
 
         return SparkUtil.createPortPairDataset(sparkSession, sourceFolder);
     }
