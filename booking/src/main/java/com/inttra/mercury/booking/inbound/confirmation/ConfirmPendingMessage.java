@@ -109,7 +109,7 @@ public class ConfirmPendingMessage implements Contract {
 
     @JsonProperty
     @Valid
-    private BCPendingReasonType pendingReason;
+    private List<BCPendingReasonType> pendingReason;
 
     @JsonProperty
     @Valid

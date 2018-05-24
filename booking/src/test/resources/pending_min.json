@@ -35,7 +35,6 @@
     "cargoEnvironmentalPollutantIndicator": false,
     "cargoOutofGaugeIndicator": false,
     "moveType": null,
-    "pendingReason": null,
     "pendingDescription": null,
     "complianceDetails": null,
     "generalComments": [],
