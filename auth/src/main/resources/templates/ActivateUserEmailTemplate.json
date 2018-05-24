@@ -1,0 +1,9 @@
+{
+  "Source": "{{ fromEmail }}",
+  "Template": {
+    "TemplateName": "ActivateUserEmailTemplate",
+    "SubjectPart": "Please Complete Your INTTRA User Account Activation",
+    "HtmlPart": "{{> templates/ChangePasswordConfirmationEmailTemplate/HtmlPart}}",
+    "TextPart": null
+  }
+}

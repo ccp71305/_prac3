@@ -30,6 +30,7 @@ public class OktaUserService {
     private final String apiUsersSetPwdUrl;
     private final String apiUsersSuspendUrl;
     private final String apiUsersUnsuspendUrl;
+    private final String apiUsersActivateUrl;
 
     private javax.ws.rs.client.Client jerseyClient;
     private String octaUrl;
@@ -46,6 +47,7 @@ public class OktaUserService {
         this.apiUsersSetPwdUrl = applicationConfiguration.getOktaConfig().getOktaSetPwdURL();
         this.apiUsersSuspendUrl = applicationConfiguration.getOktaConfig().getOktaSuspendUserURL();
         this.apiUsersUnsuspendUrl = applicationConfiguration.getOktaConfig().getOktaUnsuspendUserURL();
+        this.apiUsersActivateUrl = applicationConfiguration.getOktaConfig().getOktaActivateUserURL();
     }
 
     public User getUser(String loginName){
@@ -85,12 +87,18 @@ public class OktaUserService {
                     .setEmail(user.getEmailAddress())
                     .setSecondEmail(user.getSecondaryEmailAddress())
                     .putProfileProperty(INTTRA_COMPANY_ID, user.getCompanyId())
-                    .setActive(Boolean.TRUE)
+                    .setActive(Boolean.FALSE)
                     .buildAndCreate(client);
         } catch (ResourceException re) {
             log.error("User Creation Failed", re);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    public void activateUser(String loginName, String password) {
+        String url = octaUrl + apiUsersActivateUrl.replace("loginName", loginName);
+        executeRequest(url, null, true);
+        changePassword(loginName, password);
     }
 
     public void resetPassword(String loginName) {

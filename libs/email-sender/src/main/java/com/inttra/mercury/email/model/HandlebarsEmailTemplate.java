@@ -37,18 +37,29 @@ public class HandlebarsEmailTemplate {
         String contentTextTemplateExpression) throws IOException {
 
         if (templateName == null || sourceTemplateExpression == null
-            || subjectTemplateExpression == null || contentTextTemplateExpression == null) {
+            || subjectTemplateExpression == null) {
             throw new IllegalArgumentException("Aws Templates elements required");
         }
+
+        if (contentTextTemplateExpression == null && contentHtmlTemplateExpression == null)  {
+            throw new IllegalArgumentException("Aws Templates elements required");
+        }
+
         this.templateName = templateName;
         this.source = HANDLEBARS.compileInline(sourceTemplateExpression);
         this.subject = HANDLEBARS.compileInline(subjectTemplateExpression);
-        this.contentText = HANDLEBARS.compileInline(contentTextTemplateExpression);
+
+        if (contentTextTemplateExpression != null) {
+            this.contentText = HANDLEBARS.compileInline(contentTextTemplateExpression);
+        } else {
+            this.contentText = null;
+        }
         if (contentHtmlTemplateExpression != null) {
             this.contentHtml = HANDLEBARS.compileInline(contentHtmlTemplateExpression);
         } else {
             this.contentHtml = null;
         }
+
         HANDLEBARS.registerHelpers(StringHelpers.class);
         HANDLEBARS.registerHelpers(new HandlebarsSelfDefinedExpressionHelpers());
     }

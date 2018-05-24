@@ -25,6 +25,7 @@ public class EmailTemplatesLoader {
         loadEmailTemplates("RequestTemplate.json");
         loadEmailTemplates("PendingConfirmTemplate.json");
         loadEmailTemplates("ResetPasswordEmailTemplate.json");
+        loadEmailTemplates("ActivateUserEmailTemplate.json");
         loadEmailTemplates("ChangePasswordConfirmationEmailTemplate.json");
         loadEmailTemplates("ValidationErrorTemplate.json");
         loadEmailTemplates("InternalErrorTemplate.json");
@@ -54,7 +55,7 @@ public class EmailTemplatesLoader {
                 .contentTextTemplateExpression(templateDefinition.getTextPart())
                 .build());
         } catch (Exception e) {
-            log.error("Unable to find template {}", fileName);
+            log.error("Unable to find template {}", fileName, e);
         }
     }
 
