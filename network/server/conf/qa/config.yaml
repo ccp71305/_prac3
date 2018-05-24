@@ -80,6 +80,7 @@ oktaConfig:
   oktaChangePwdURL: /api/v1/users/loginName/credentials/change_password
   oktaSetPwdURL: /api/v1/users/loginName
   oktaUnlockUserURL: /api/v1/authn/recovery/unlock
+  oktaActivateUserURL: /api/v1/users/loginName/lifecycle/activate?sendEmail=false
 
 mailConfig:
   senderEmailAddress: no-reply@developer-beta.inttra.com
