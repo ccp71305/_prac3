@@ -76,6 +76,7 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
                     }
                 } catch (Exception e) {
                     logger.error(String.format("Unable to set TTL on table %s", tableName));
+                    e.printStackTrace();
                 }
             } else {
                 logger.warn(String.format("Table for class %s already exists, skipping", table));
