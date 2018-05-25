@@ -2,6 +2,9 @@ package com.inttra.mercury.bouncebackemail.networkservices.blacklistemail;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.bouncebackemail.StringHelper;
+import com.inttra.mercury.bouncebackemail.networkservices.blacklistemail.model.BlacklistEmail;
+import com.inttra.mercury.bouncebackemail.networkservices.blacklistemail.model.Token;
 import java.io.IOException;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.client.Entity;
@@ -10,9 +13,7 @@ import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import lombok.NoArgsConstructor;
 
-@NoArgsConstructor
 public class BlacklistService {
 
     private static final String BLACKLIST_SERVICE_ENDPOINT = "network/blacklist-email/add";
@@ -25,10 +26,22 @@ public class BlacklistService {
     private Token token;
     private static final ObjectMapper om = new ObjectMapper();
 
-    public BlacklistEmail addToBlacklist(BlacklistEmail blacklistEmail) {
-        System.out.println("Adding to Service");
+    public BlacklistService() throws Exception {
+        if(StringHelper.isNullOrEmpty(NETWORK_SERVICE_URI)) {
+            throw  new Exception("NETWORK_SERVICE_URI cannot be empty.");
+        }
+
+        if(StringHelper.isNullOrEmpty(CLIENT_ID)) {
+            throw  new Exception("CLIENT_ID cannot be empty.");
+        }
+
+        if(StringHelper.isNullOrEmpty(CLIENT_SECRET)) {
+            throw  new Exception("CLIENT_SECRET cannot be empty.");
+        }
+    }
+
+    public BlacklistEmail addToBlacklist(BlacklistEmail blacklistEmail) throws Exception {
         final Token token = getToken();
-        System.out.println("Token received");
         final Invocation.Builder request = ClientBuilder.newClient().target(NETWORK_SERVICE_URI + "/" + BLACKLIST_SERVICE_ENDPOINT)
             .request(MediaType.APPLICATION_JSON_TYPE)
             .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
@@ -40,19 +53,18 @@ public class BlacklistService {
             return om.readValue(responseMessage, BlacklistEmail.class);
         }
         catch (JsonProcessingException e) {
-            e.printStackTrace();
+            throw e;
         } catch (IOException e) {
-            e.printStackTrace();
+            throw e;
         }
 
-        return null;
     }
 
     private synchronized Token getToken(){
         if (token == null || !token.isValid()) {
             token = generateNewToken();
         }
-        System.out.println(token);
+        System.out.println(JsonToString(token));
         return token;
     }
 
@@ -68,6 +80,15 @@ public class BlacklistService {
             Response response = invocation.get();
             return om.readValue(response.readEntity(String.class),Token.class);
         } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    private String JsonToString(Object object) {
+        try {
+            return om.writeValueAsString(object);
+        } catch (JsonProcessingException e) {
             e.printStackTrace();
         }
         return null;
