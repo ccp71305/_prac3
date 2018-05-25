@@ -283,13 +283,12 @@ VEHICLE IDENTIFICATION NUMBER(S)
 {{/if ~}}
 {{/if~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 --------------------------------------------------
 4. TRANSPORT PLAN DETAILS:
 --------------------------------------------------
-{{/if ~}}
-
 {{~#each Contract.transportLegs }}
+
 --------------------------------------------------
 {{#equals 'PreCarriage' stage }}PRE CARRIAGE:{{/equals}}{{#equals 'MainCarriage' stage }}MAIN CARRIAGE:{{/equals}}{{#equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
 --------------------------------------------------
@@ -315,7 +314,7 @@ VEHICLE IDENTIFICATION NUMBER(S)
    Voyage Number:  {{ conveyanceNumber }}
 {{~/if ~}}
 
-{{#if true }}{{!-- clean line break --}}{{/if}}
+{{!-- clean line break --}}
 
    START LOCATION
       {{#if startLocation.locationResolvedAlias}}UNLOC (Alias):  {{ startLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' startLocation.identifierType}}{{startLocation.identifierValue}}{{/equals}}{{/if }}
@@ -344,8 +343,8 @@ VEHICLE IDENTIFICATION NUMBER(S)
 
       ESTIMATED ARRIVAL DATE
          {{ endLocation.locationDate.formattedDate }}{{/if }}
-{{else ~}}
-   Not Provided
+{{~ else }}
+Not Provided
 {{/each ~}}
 
 {{~#if ProhibitedTransshipmentLocation }}
@@ -370,11 +369,10 @@ REQUESTED TRANSSHIPMENT PORT
 {{~/if ~}}
 {{/if ~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 --------------------------------------------------
 5. CARGO DETAILS:
 --------------------------------------------------
-{{/if ~}}
 {{#each Contract.cargoLines }}
 --------------------------------------------------
 OUTER PACK {{ @index_1 }} DETAILS:
@@ -669,9 +667,25 @@ Container Number:  {{#if identifierValue ~}}
 {{~/equals ~}}
 
 {{!-- Clean line break --}}
-{{#if partyResolvedAlias }}   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
-{{else if partyINTTRACompanyId }}   Company ID (INTTRA):  {{partyINTTRACompanyId}}{{/if}}
+{{~#if passThroughCode }}
+   Company Pass Through Code:  {{ passThroughCode }}
+{{~/if ~}}
+
+{{~#if dunsNumber }}
+   Company DUNS Number:  {{ dunsNumber }}
+{{~/if ~}}
+
+{{~#if partyResolvedAlias }}
+   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
+{{~ else if partyINTTRACompanyId}}
+   Company ID (INTTRA):  {{partyINTTRACompanyId}}
+{{~/if ~}}
+
+{{~#if partyName }}
    Company Name:  {{ partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
    COMPANY ADDRESS
 {{#if address ~}}

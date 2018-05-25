@@ -801,16 +801,16 @@ Container Number:  {{#if identifierValue ~}}
 {{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF INFORMATION CONTACT
 {{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR INFORMATION CONTACT{{/equals}}
 {{~#each informationContacts }}
-{{#if name}}        Name:  {{name}}
+{{#if name}}      Name:  {{name}}
 {{/if ~}}
-{{#isNotEmpty emails }}        Email Address:  {{join emails ", " }}
+{{#isNotEmpty emails }}      Email Address:  {{join emails ", " }}
 {{/isNotEmpty ~}}
-{{#isNotEmpty phones }}        Phone Number:  {{join phones ", " }}
+{{#isNotEmpty phones }}      Phone Number:  {{join phones ", " }}
 {{/isNotEmpty ~}}
-{{#isNotEmpty faxes }}        Fax Number:  {{join faxes ", " }}
+{{#isNotEmpty faxes }}      Fax Number:  {{join faxes ", " }}
 {{/isNotEmpty ~}}
 {{else }}
-       Not Provided
+   Not Provided
 {{/each}}
 {{else ~}}
 Not Provided
