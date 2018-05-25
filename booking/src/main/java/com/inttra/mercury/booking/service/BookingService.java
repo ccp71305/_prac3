@@ -1,20 +1,8 @@
 package com.inttra.mercury.booking.service;
 
-import java.time.Clock;
-import java.time.OffsetDateTime;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.stream.Collectors;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
-
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.Booking;
@@ -24,18 +12,22 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.request.artifacts.BRReference;
-import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.outbound.services.EmailReferences;
-import com.inttra.mercury.booking.outbound.services.OutboundService;
-import com.inttra.mercury.booking.resources.BookingView;
+import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.validation.ValidationContext;
-
 import lombok.extern.slf4j.Slf4j;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.util.Date;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 @Singleton
@@ -46,7 +38,7 @@ public class BookingService {
     private BookingLocator bookingLocator;
     private BookingEventRelay relay;
     private ValidationService validationService;
-    private OutboundService outboundService;
+    private OutboundServiceImpl outboundService;
     private IdGenerator idGenerator;
 
     @Inject
@@ -55,7 +47,7 @@ public class BookingService {
             BookingLocator bookingLocator,
             BookingEventRelay relay,
             ValidationService validationService,
-            OutboundService outboundService,
+            OutboundServiceImpl outboundService,
             IdGenerator idGenerator) {
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
@@ -215,7 +207,7 @@ public class BookingService {
             BookingResult bookingResult =  update(contract, attributes, context, to.get(), channel);
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                initiateOutbound(contract, context, attributes, bookingResult.getBookingDetails());
+                outboundService.processOutbound(bookingResult.getBooking());
             }
             return bookingResult;
         } else {
@@ -288,7 +280,7 @@ public class BookingService {
         BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-            initiateOutbound(contract, context, attributes, bookingResult.getBookingDetails());
+            outboundService.processOutbound(bookingResult.getBooking());
         }
         return bookingResult;
     }
@@ -323,7 +315,7 @@ public class BookingService {
             BookingResult bookingResult = update(cancelMessage, attributes, context, to.get(), channel);
 
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                initiateOutbound(cancelMessage, context, attributes, bookingResult.getBookingDetails());
+                outboundService.processOutbound(bookingResult.getBooking());
             }
 
             return bookingResult;
@@ -362,12 +354,12 @@ public class BookingService {
         BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST, channel);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-            initiateOutbound(contract, context, attributes, bookingResult.getBookingDetails());
+            outboundService.processOutbound(bookingResult.getBooking());
         }
         return bookingResult;
     }
 
-    private void initiateOutbound(Contract contract, ValidationContext context,
+/*    private void initiateOutbound(Contract contract, ValidationContext context,
                                   EnrichedAttributes enrichedAttributes, List<BookingDetail> bookingDetails) {
 
         EmailReferences emailReferences = new EmailReferences();
@@ -411,7 +403,7 @@ public class BookingService {
             outboundService.processInternalError(contract, enrichedAttributes,
                     new InternalException("Error in Outbound Service", ex), null);
         }
-    }
+    }*/
 
     private EnrichedAttributes getEnrichedAttributes(ValidationContext context){
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
