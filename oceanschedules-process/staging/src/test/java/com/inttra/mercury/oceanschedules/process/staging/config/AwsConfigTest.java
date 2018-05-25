@@ -56,4 +56,16 @@ public class AwsConfigTest {
         assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
     }
 
+    @Test
+    public void testSetExitOnEmptyQueue() {
+        String fieldName = "exitOnEmptyQueue";
+        Boolean expectedValue = false;
+        assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
+    }
+    @Test
+    public void testGetExitOnEmptyQueue() {
+        String fieldName = "exitOnEmptyQueue";
+        Boolean expectedValue = true;
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
 }
