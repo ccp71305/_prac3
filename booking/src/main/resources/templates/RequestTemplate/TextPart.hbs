@@ -27,10 +27,9 @@ First Main Carriage (Vessel):   {{MainCarriage.vesselName}}
 First Main Carriage (Voyage):  {{MainCarriage.conveyanceNumber}}
 {{~/if ~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 
 BOOKING OFFICE
-{{~/if ~}}
 {{~#if BookingOffice }}
     City:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}/{{BookingOffice.city}}
     Country:  {{BookingOffice.country.countryCodeValue}}/{{BookingOffice.country.countryName}}
@@ -38,10 +37,9 @@ BOOKING OFFICE
     Not Provided
 {{~/if ~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 
 PLACE OF RECEIPT
-{{~/if ~}}
 {{~#if PlaceOfReceipt }}
     City:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}/{{PlaceOfReceipt.city}}
     Country:  {{PlaceOfReceipt.country.countryCodeValue}}/{{PlaceOfReceipt.country.countryName}}
@@ -52,10 +50,9 @@ PLACE OF RECEIPT
     Not Provided
 {{~/if ~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 
 PLACE OF DELIVERY
-{{~/if ~}}
 {{~#if PlaceOfDelivery }}
     City:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}/{{PlaceOfDelivery.city}}
     Country:  {{PlaceOfDelivery.country.countryCodeValue}}/{{PlaceOfDelivery.country.countryName}}
@@ -66,10 +63,9 @@ PLACE OF DELIVERY
     Not Provided
 {{~/if ~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 
 BOOKER
-{{~/if ~}}
 {{~#if Booker }}
     {{#if Booker.partyResolvedAlias }}Company (Alias):  {{ Booker.partyResolvedAlias ~}}
     {{else if Booker.partyINTTRACompanyId}}Company:  {{Booker.partyINTTRACompanyId}}{{/if}}{{#if Booker.partyName}}/{{Booker.partyName}}{{/if}}
@@ -83,10 +79,9 @@ BOOKER
     Country Name:  {{Booker.address.country.countryName}}
 {{~/if ~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 
     BOOKER INFORMATION CONTACT
-{{~/if ~}}
 {{~#each Booker.informationContacts }}
 {{#if name}}        Name:  {{name}}
 {{/if ~}}
@@ -689,27 +684,41 @@ Container Number:  {{#if identifierValue ~}}
 {{!-- Clean line break --}}
 
    COMPANY ADDRESS
-{{#if address ~}}
-{{#if address.unstructuredAddress01 }}      {{ address.unstructuredAddress01 }}
-{{/if ~}}
-{{#if address.unstructuredAddress02 }}      {{ address.unstructuredAddress02 }}
-{{/if ~}}
-{{#if address.unstructuredAddress03 }}      {{ address.unstructuredAddress03 }}
-{{/if ~}}
-{{#if address.unstructuredAddress04 }}      {{ address.unstructuredAddress04 }}
-{{/if ~}}
-{{#if address.street01 }}      {{ address.street01 }}
-{{/if ~}}
-{{#if address.street02 }}      {{ address.street02 }}
-{{/if ~}}
+{{~#if address ~}}
+{{~#if address.unstructuredAddress01 }}
+      {{ address.unstructuredAddress01 }}
+{{~/if ~}}
+{{~#if address.unstructuredAddress02 }}
+      {{ address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if address.unstructuredAddress03 }}
+      {{ address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if address.unstructuredAddress04 }}
+      {{ address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if address.street01 }}
+      {{ address.street01 }}
+{{~/if ~}}
+{{~#if address.street02 }}
+      {{ address.street02 }}
+{{~/if ~}}
+
+{{!-- Start line break --}}
+{{!-- End line break --}}
 
 {{~#if address.postalCode }}
       Postal Code:  {{ address.postalCode }}
-{{/if ~}}
-{{~#if  address.country.countryCodeValue }}      Country Code:  {{ address.country.countryCodeValue }}
-{{/if ~}}
-{{else }}      Not Provided
-{{/if }}
+{{~/if ~}}
+{{~#if  address.country.countryCodeValue }}
+      Country Code:  {{ address.country.countryCodeValue }}
+{{~/if ~}}
+{{~else }}
+      Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
    {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE INFORMATION CONTACT
 {{~else equals 'Carrier' partyRole }}CARRIER INFORMATION CONTACT
 {{~else equals 'Consignee' partyRole }}CONSIGNEE INFORMATION CONTACT
