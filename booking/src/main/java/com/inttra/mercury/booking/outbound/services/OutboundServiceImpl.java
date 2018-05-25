@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
 
 @Singleton
 @Slf4j
-public class OutboundServiceImpl<T extends Contract> {
+public class OutboundServiceImpl<T extends Contract> implements OutboundService {
 
     private BookingViewService bookingViewService;
     private EnrichmentService enrichmentService;
