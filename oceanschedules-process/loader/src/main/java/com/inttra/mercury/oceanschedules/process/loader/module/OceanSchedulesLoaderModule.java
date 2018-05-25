@@ -58,7 +58,8 @@ public class OceanSchedulesLoaderModule extends AbstractModule {
                 configuration.getAwsConfig().getWaitTimeSeconds(),
                 configuration.getAwsConfig().getMaxNumberOfMessages(),
                 configuration.getAwsConfig().getInQueueUrl(),
-                processorTask::process);
+                processorTask::process,
+                configuration.getAwsConfig().getExitOnEmptyQueue());
     }
 
 }
