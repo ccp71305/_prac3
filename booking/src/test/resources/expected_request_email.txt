@@ -397,6 +397,7 @@ Container Number:  20B0 (Actual)
 --------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
+
 --------------------------------------------------
 CARRIER
    Company Pass Through Code:  PASSTHROUGHCODE_SeQvh9Tv
@@ -465,7 +466,6 @@ SHIPPER
       Email Address:  _4KszE, _wFYfc8
       Phone Number:  _rB4Rz0gNQ, _zkbqW
       Fax Number:  _rrZ2Gsso9, _RMo5iWo
-
 
 --------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS
