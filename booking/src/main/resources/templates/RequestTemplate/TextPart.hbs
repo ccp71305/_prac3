@@ -442,12 +442,317 @@ OUTER PACK {{ @index_1 }} DETAILS:
 
 {{!-- Clean line break --}}
 
-{{> templates/CommonTemplateParts/ContainerDetailTextPart ~}}
+--------------------------------------------------
+6. CONTAINER DETAILS:
+--------------------------------------------------
+{{~#each Contract.equipments }}
+
+--------------------------------------------------
+Container Number:  {{#if identifierValue ~}}
+{{#if identifierIsActual ~}}
+    {{ identifierValue }} (Actual)
+{{~ else ~}}
+    {{@index_1 }} (Logical)
+{{~/if ~}}
+{{~else ~}}Not Provided{{~/if}}
+--------------------------------------------------
+{{~#if equipmentSizeCode.sizeCodeValue }}
+   Size/Type Code:  {{ equipmentSizeCode.sizeCodeValue }}
+{{~/if ~}}
+{{~#if equipmentSizeCode.sizeCodeDescription }}
+   Size/Type Description:  {{ equipmentSizeCode.sizeCodeDescription }}
+{{~/if ~}}
+{{~#if count }}
+
+   Number of Containers:  {{ count }}
+{{~/if ~}}
+{{~#if netWeight.weightValue }}
+   Net Weight:  {{ netWeight.weightValue }} {{ netWeight.weightType.description }}
+{{~/if ~}}
+{{~#if netVolume.volumeValue }}
+   Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}
+{{~/if ~}}
+{{~#equals 'ShipperSupplied' supplierType }}
+   Equipment Supplier:  Shipper Supplied
+{{~/equals ~}}
+{{~#if fullIndicator }}
+   Empty/Full:  {{#if fullIndicator }}Full{{/if }}
+{{~/if ~}}
+   {{~#if serviceType }}
+   Service Arragement:  {{ serviceType }}
+{{~/if ~}}
+{{~#if haulage.arrangement }}
+   Haulage Arragement:  {{#equals 'CarrierCarrier' haulage.arrangement }}Carrier haulage at Origin, Carrier haulage at Destination (CC)
+                        {{~else equals 'CarrierMerchant' haulage.arrangement }}Carrier haulage at Origin, Merchant haulage at Destination (CM)
+                        {{~else equals 'MerchantCarrier' haulage.arrangement }}Merchant haulage at Origin, Carrier haulage at Destination (MC)
+                        {{~else equals 'MerchantMerchant' haulage.arrangement }}Merchant haulage at Origin, Merchant haulage at Destination (MM)
+                        {{~/equals ~}}
+{{~/if ~}}
 
 {{!-- Clean line break --}}
 
-{{> templates/CommonTemplateParts/PartiesTextPart ~}}
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+{{~#if equipmentOutOfGaugeDetails }}
+{{~#if equipmentOutOfGaugeDetails.length.value }}
+      Excess Length:  {{ equipmentOutOfGaugeDetails.length.value }} {{ equipmentOutOfGaugeDetails.length.type }}
+{{~/if ~}}
+{{~#if equipmentOutOfGaugeDetails.width.value }}
+      Excess Width:  {{ equipmentOutOfGaugeDetails.width.value }} {{ equipmentOutOfGaugeDetails.width.type }}
+{{~/if ~}}
+{{~#if equipmentOutOfGaugeDetails.height.value }}
+      Excess Height:  {{ equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}
+{{~/if ~}}
+{{~ else }}
+      Not Provided
+{{~/if~}}
+
+{{!-- TODO: REEFER SETTINGS: --}}
+
+   --------------------------------------------------
+{{#if specialServices }}   ADDITIONAL CONTAINER PREFERENCES{{!-- TODO: possible values? --}}
+{{#equals 'AboveDeck' specialServices.stowage }}   Above Deck
+{{/equals ~}}
+{{#equals 'BelowDeck' specialServices.stowage }}   Below Deck
+{{/equals ~}}
+{{#if specialServices.foodGradeEquipmentRequested}}   Food Grade Container Requested
+{{/if ~}}
+{{#if specialServices.fumigationRequested}}   Fumigation Requested
+{{/if ~}}
+{{#if specialServices.garmentOnHangersRequested}}   Garment On Hangers Requested
+{{/if ~}}
+{{#if specialServices.heavyWeightTestedRequested}}   Heavy Weight Tested Requested
+{{/if ~}}
+{{#if specialServices.sweptEquipmentRequested}}   Swept Container Requested
+{{/if ~}}
+{{#if specialServices.cleanEquipmentRequested}}   Clean Container Requested
+{{/if ~}}
+{{#if specialServices.equipmentSubstituted}}   Equipment Substituted
+{{/if ~}}
+{{/if }}
+   CONTAINER COMMENTS
+{{#each comments }}   {{ this }}
+{{else }}   Not Provided
+{{/each ~}}
+
+{{~#each haulage.points }}
+
+   --------------------------------------------------
+{{~#equals 'ShipFromDoor' haulageParty.partyRole }}
+   SHIP FROM{{/equals ~}}
+{{~#equals 'ShipToDoor' haulageParty.partyRole }}
+   SHIP TO{{/equals ~}}
+{{~#equals 'IntermediateStopOff' haulageParty.partyRole }}
+   INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals ~}}
+{{~#equals 'EmptyPickUp' haulageParty.partyRole }}
+   EMPTY CONTAINER PICK-UP LOCATION{{/equals ~}}
+
+{{~#if haulageParty.passThroughCode }}
+      Company Pass Thru Code:  {{ haulageParty.passThroughCode }}
+{{~/if ~}}
+
+{{~#if haulageParty.partyResolvedAlias }}
+      Company ID (Alias):  {{ haulageParty.partyResolvedAlias }}{{~#if haulageParty.partyScac}}/{{haulageParty.partyScac}}{{/if ~}}
+{{~ else if haulageParty.partyINTTRACompanyId}}
+      Company ID (INTTRA):  {{haulageParty.partyINTTRACompanyId}}
+{{~ else ~}}{{~/if }}
+
+{{~#if haulageParty.partyName }}
+      Company Name:  {{ haulageParty.partyName }}
+{{~/if ~}}
 
 {{!-- Clean line break --}}
 
-{{> templates/CommonTemplateParts/TermsAndConditionTextParts ~}}
+      COMPANY ADDRESS
+{{~#if haulageParty.address.unstructuredAddress01 }}
+         {{ haulageParty.address.unstructuredAddress01 }}
+{{~/if ~}}
+{{~#if haulageParty.address.unstructuredAddress02 }}
+         {{ haulageParty.address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if haulageParty.address.unstructuredAddress03 }}
+         {{ haulageParty.address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if haulageParty.address.unstructuredAddress04 }}
+         {{ haulageParty.address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if haulageParty.address.street01 }}
+         {{ haulageParty.address.street01 }}
+{{~/if ~}}
+{{~#if haulageParty.address.street02 }}
+         {{ haulageParty.address.street02 }}
+{{~/if ~}}
+
+{{~#if haulageParty.address.postalCode }}
+
+      Postal Code:  {{ haulageParty.address.postalCode }}
+{{~/if ~}}
+{{~#if  haulageParty.address.country.countryCodeValue }}
+      Country Code:  {{ haulageParty.address.country.countryCodeValue }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+      {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM CONTACT
+      {{~else equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO CONTACT
+      {{~else equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF CONTACT
+      {{~else equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP CONTACT
+      {{~/equals ~}}
+
+{{#each haulageParty.contacts }}
+{{!-- Clean line break --}}
+{{~#if name}}
+         Name:  {{name}}
+{{~/if ~}}
+{{~#isNotEmpty emails }}
+         Email Address:  {{join emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty phones }}
+         Phone Number:  {{join phones ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty faxes }}
+         Fax Number:  {{join faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~else }}
+       Not Provided
+{{~/each ~}}
+
+{{~#each dates }}
+
+{{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE
+{{~else equals 'EmptyPositioningDate' haulageDateType }}      EMPTY CONTAINER REQUESTED POSITIONING DATE
+{{~else equals 'FullPickUpDateTime' haulageDateType }}      FULL CONTAINER REQUESTED PICK-UP DATE
+{{~else equals 'RequestedPositionDateAtStopOff' haulageDateType }}      REQUESTED POSITION STOP-OFF DATE
+{{~else equals 'RequestedEmptyPickUpDate' haulageDateType }}      EMPTY CONTAINER REQUESTED PICK-UP DATE
+{{~else equals 'EstimatedDoorDeliveryDate' haulageDateType }}      ESTIMATED DOOR DELIVERY DATE
+{{~else equals 'EarliestDropOffDate' haulageDateType }}      EARLIEST DROP-OFF DATE
+{{~else equals 'ClosingDate' haulageDateType }}      CLOSING DATE
+{{~else equals 'EmptyPickupDate' haulageDateType }}      EMPTY PICK-UP DATE
+{{~else equals 'StopOffPositioningDate' haulageDateType }}      STOP-OFF POSITIONING DATE
+{{~/equals }}
+         {{ formattedDateWithTime }}
+{{~/each ~}}
+{{/each ~}}
+{{/each ~}}
+
+{{!-- Clean line break --}}
+
+--------------------------------------------------
+7. PARTIES:
+--------------------------------------------------
+{{~#each Contract.parties }}
+
+--------------------------------------------------
+{{#equals 'BookingOffice' partyRole }}BOOKING OFFICE
+{{~else equals 'Carrier' partyRole }}CARRIER
+{{~else equals 'Consignee' partyRole }}CONSIGNEE
+{{~else equals 'ContractParty' partyRole }}CONTRACT PARTY
+{{~else equals 'Forwarder' partyRole }}FORWARDER
+{{~else equals 'FreightPayer' partyRole }}FreightPayer
+{{~else equals 'Booker' partyRole }}BOOKER
+{{~else equals 'Shipper' partyRole }}SHIPPER
+{{~else equals 'MessageRecipient' partyRole }}MESSAGE RECIPIENT
+{{~else equals 'MainNotifyParty' partyRole }}MAIN NOTIFY PARTY
+{{~else equals 'FirstAdditionalNotifyParty' partyRole }}FIRST ADDITIONAL NOTIFY PARTY
+{{~else equals 'SecondAdditionalNotifyParty' partyRole }}SECOND ADDITIONAL NOTIFY PARTY
+{{~else equals 'Requestor' partyRole }}REQUESTOR
+{{~else equals 'Exporter' partyRole }}EXPORTER
+{{~else equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE
+{{~else equals 'ShipFromDoor' partyRole }}SHIP FROM DOOR
+{{~else equals 'ShipToDoor' partyRole }}SHIP TO DOOR
+{{~else equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY
+{{~else equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY
+{{~else equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF
+{{~else equals 'EmptyPickUp' partyRole }}EMPTY PICK UP
+{{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF
+{{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR
+{{~/equals ~}}
+
+{{!-- Clean line break --}}
+{{~#if passThroughCode }}
+   Company Pass Through Code:  {{ passThroughCode }}
+{{~/if ~}}
+
+{{~#if dunsNumber }}
+   Company DUNS Number:  {{ dunsNumber }}
+{{~/if ~}}
+
+{{~#if partyResolvedAlias }}
+   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
+{{~ else if partyINTTRACompanyId}}
+   Company ID (INTTRA):  {{partyINTTRACompanyId}}
+{{~/if ~}}
+
+{{~#if partyName }}
+   Company Name:  {{ partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+   COMPANY ADDRESS
+{{#if address ~}}
+{{#if address.unstructuredAddress01 }}      {{ address.unstructuredAddress01 }}
+{{/if ~}}
+{{#if address.unstructuredAddress02 }}      {{ address.unstructuredAddress02 }}
+{{/if ~}}
+{{#if address.unstructuredAddress03 }}      {{ address.unstructuredAddress03 }}
+{{/if ~}}
+{{#if address.unstructuredAddress04 }}      {{ address.unstructuredAddress04 }}
+{{/if ~}}
+{{#if address.street01 }}      {{ address.street01 }}
+{{/if ~}}
+{{#if address.street02 }}      {{ address.street02 }}
+{{/if ~}}
+
+{{~#if address.postalCode }}
+      Postal Code:  {{ address.postalCode }}
+{{/if ~}}
+{{~#if  address.country.countryCodeValue }}      Country Code:  {{ address.country.countryCodeValue }}
+{{/if ~}}
+{{else }}      Not Provided
+{{/if }}
+   {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE INFORMATION CONTACT
+{{~else equals 'Carrier' partyRole }}CARRIER INFORMATION CONTACT
+{{~else equals 'Consignee' partyRole }}CONSIGNEE INFORMATION CONTACT
+{{~else equals 'ContractParty' partyRole }}CONTRACT PARTY INFORMATION CONTACT
+{{~else equals 'Forwarder' partyRole }}FORWARDER INFORMATION CONTACT
+{{~else equals 'FreightPayer' partyRole }}FreightPayer INFORMATION CONTACT
+{{~else equals 'Booker' partyRole }}BOOKER INFORMATION CONTACT
+{{~else equals 'Shipper' partyRole }}SHIPPER INFORMATION CONTACT
+{{~else equals 'MessageRecipient' partyRole }}MESSAGE RECIPIENT INFORMATION CONTACT
+{{~else equals 'MainNotifyParty' partyRole }}MAIN NOTIFY PARTY INFORMATION CONTACT
+{{~else equals 'FirstAdditionalNotifyParty' partyRole }}FIRST ADDITIONAL NOTIFY PARTY INFORMATION CONTACT
+{{~else equals 'SecondAdditionalNotifyParty' partyRole }}SECOND ADDITIONAL NOTIFY PARTY INFORMATION CONTACT
+{{~else equals 'Requestor' partyRole }}REQUESTOR INFORMATION CONTACT
+{{~else equals 'Exporter' partyRole }}EXPORTER INFORMATION CONTACT
+{{~else equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE INFORMATION CONTACT
+{{~else equals 'ShipFromDoor' partyRole }}SHIP FROM DOOR INFORMATION CONTACT
+{{~else equals 'ShipToDoor' partyRole }}SHIP TO DOOR INFORMATION CONTACT
+{{~else equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY INFORMATION CONTACT
+{{~else equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY INFORMATION CONTACT
+{{~else equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF INFORMATION CONTACT
+{{~else equals 'EmptyPickUp' partyRole }}EMPTY PICK UP INFORMATION CONTACT
+{{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF INFORMATION CONTACT
+{{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR INFORMATION CONTACT{{/equals}}
+{{~#each informationContacts }}
+{{~#if name}}
+      Name:  {{name}}
+{{~/if ~}}
+{{~#isNotEmpty emails }}
+      Email Address:  {{join emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty phones }}
+      Phone Number:  {{join phones ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty faxes }}
+      Fax Number:  {{join faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~else }}
+   Not Provided
+{{~/each ~}}
+{{~else }}
+Not Provided
+{{~/each ~}}
+
+{{!-- Clean line break --}}
+
+{{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}
