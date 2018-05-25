@@ -14,8 +14,7 @@ import org.slf4j.LoggerFactory;
  * AWS Recommends using Long Polling, also recommends polling for
  * messages in batches. The max is 10 messages in a poll.
  *
- * Added an option to limit the number of attempts to read SQS
- * If limit is not provided, continue polling until shutdown
+ * Added an option to exit immediately when SQS is empty
  */
 public class SQSListener implements Listener {
 
