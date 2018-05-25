@@ -27,10 +27,9 @@ First Main Carriage (Vessel):   {{MainCarriage.vesselName}}
 First Main Carriage (Voyage):  {{MainCarriage.conveyanceNumber}}
 {{~/if ~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 
 BOOKING OFFICE
-{{~/if ~}}
 {{~#if BookingOffice }}
     City:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}/{{BookingOffice.city}}
     Country:  {{BookingOffice.country.countryCodeValue}}/{{BookingOffice.country.countryName}}
@@ -38,10 +37,9 @@ BOOKING OFFICE
     Not Provided
 {{~/if ~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 
 PLACE OF RECEIPT
-{{~/if ~}}
 {{~#if PlaceOfReceipt }}
     City:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}/{{PlaceOfReceipt.city}}
     Country:  {{PlaceOfReceipt.country.countryCodeValue}}/{{PlaceOfReceipt.country.countryName}}
@@ -52,10 +50,9 @@ PLACE OF RECEIPT
     Not Provided
 {{~/if ~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 
 PLACE OF DELIVERY
-{{~/if ~}}
 {{~#if PlaceOfDelivery }}
     City:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}/{{PlaceOfDelivery.city}}
     Country:  {{PlaceOfDelivery.country.countryCodeValue}}/{{PlaceOfDelivery.country.countryName}}
@@ -66,10 +63,9 @@ PLACE OF DELIVERY
     Not Provided
 {{~/if ~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 
 BOOKER
-{{~/if ~}}
 {{~#if Booker }}
     {{#if Booker.partyResolvedAlias }}Company (Alias):  {{ Booker.partyResolvedAlias ~}}
     {{else if Booker.partyINTTRACompanyId}}Company:  {{Booker.partyINTTRACompanyId}}{{/if}}{{#if Booker.partyName}}/{{Booker.partyName}}{{/if}}
@@ -83,10 +79,9 @@ BOOKER
     Country Name:  {{Booker.address.country.countryName}}
 {{~/if ~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 
     BOOKER INFORMATION CONTACT
-{{~/if ~}}
 {{~#each Booker.informationContacts }}
 {{#if name}}        Name:  {{name}}
 {{/if ~}}
@@ -283,13 +278,12 @@ VEHICLE IDENTIFICATION NUMBER(S)
 {{/if ~}}
 {{/if~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 --------------------------------------------------
 4. TRANSPORT PLAN DETAILS:
 --------------------------------------------------
-{{/if ~}}
-
 {{~#each Contract.transportLegs }}
+
 --------------------------------------------------
 {{#equals 'PreCarriage' stage }}PRE CARRIAGE:{{/equals}}{{#equals 'MainCarriage' stage }}MAIN CARRIAGE:{{/equals}}{{#equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
 --------------------------------------------------
@@ -315,7 +309,7 @@ VEHICLE IDENTIFICATION NUMBER(S)
    Voyage Number:  {{ conveyanceNumber }}
 {{~/if ~}}
 
-{{#if true }}{{!-- clean line break --}}{{/if}}
+{{!-- clean line break --}}
 
    START LOCATION
       {{#if startLocation.locationResolvedAlias}}UNLOC (Alias):  {{ startLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' startLocation.identifierType}}{{startLocation.identifierValue}}{{/equals}}{{/if }}
@@ -344,8 +338,8 @@ VEHICLE IDENTIFICATION NUMBER(S)
 
       ESTIMATED ARRIVAL DATE
          {{ endLocation.locationDate.formattedDate }}{{/if }}
-{{else ~}}
-   Not Provided
+{{~ else }}
+Not Provided
 {{/each ~}}
 
 {{~#if ProhibitedTransshipmentLocation }}
@@ -370,11 +364,10 @@ REQUESTED TRANSSHIPMENT PORT
 {{~/if ~}}
 {{/if ~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 --------------------------------------------------
 5. CARGO DETAILS:
 --------------------------------------------------
-{{/if ~}}
 {{#each Contract.cargoLines }}
 --------------------------------------------------
 OUTER PACK {{ @index_1 }} DETAILS:
@@ -641,7 +634,8 @@ Container Number:  {{#if identifierValue ~}}
 --------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
-{{#each Contract.parties ~}}
+{{~#each Contract.parties }}
+
 --------------------------------------------------
 {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE
 {{~else equals 'Carrier' partyRole }}CARRIER
@@ -669,32 +663,62 @@ Container Number:  {{#if identifierValue ~}}
 {{~/equals ~}}
 
 {{!-- Clean line break --}}
-{{#if partyResolvedAlias }}   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
-{{else if partyINTTRACompanyId }}   Company ID (INTTRA):  {{partyINTTRACompanyId}}{{/if}}
+{{~#if passThroughCode }}
+   Company Pass Through Code:  {{ passThroughCode }}
+{{~/if ~}}
+
+{{~#if dunsNumber }}
+   Company DUNS Number:  {{ dunsNumber }}
+{{~/if ~}}
+
+{{~#if partyResolvedAlias }}
+   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
+{{~ else if partyINTTRACompanyId}}
+   Company ID (INTTRA):  {{partyINTTRACompanyId}}
+{{~/if ~}}
+
+{{~#if partyName }}
    Company Name:  {{ partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
    COMPANY ADDRESS
-{{#if address ~}}
-{{#if address.unstructuredAddress01 }}      {{ address.unstructuredAddress01 }}
-{{/if ~}}
-{{#if address.unstructuredAddress02 }}      {{ address.unstructuredAddress02 }}
-{{/if ~}}
-{{#if address.unstructuredAddress03 }}      {{ address.unstructuredAddress03 }}
-{{/if ~}}
-{{#if address.unstructuredAddress04 }}      {{ address.unstructuredAddress04 }}
-{{/if ~}}
-{{#if address.street01 }}      {{ address.street01 }}
-{{/if ~}}
-{{#if address.street02 }}      {{ address.street02 }}
-{{/if ~}}
+{{~#if address ~}}
+{{~#if address.unstructuredAddress01 }}
+      {{ address.unstructuredAddress01 }}
+{{~/if ~}}
+{{~#if address.unstructuredAddress02 }}
+      {{ address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if address.unstructuredAddress03 }}
+      {{ address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if address.unstructuredAddress04 }}
+      {{ address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if address.street01 }}
+      {{ address.street01 }}
+{{~/if ~}}
+{{~#if address.street02 }}
+      {{ address.street02 }}
+{{~/if ~}}
+
+{{!-- Start line break --}}
+{{!-- End line break --}}
 
 {{~#if address.postalCode }}
       Postal Code:  {{ address.postalCode }}
-{{/if ~}}
-{{~#if  address.country.countryCodeValue }}      Country Code:  {{ address.country.countryCodeValue }}
-{{/if ~}}
-{{else }}      Not Provided
-{{/if }}
+{{~/if ~}}
+{{~#if  address.country.countryCodeValue }}
+      Country Code:  {{ address.country.countryCodeValue }}
+{{~/if ~}}
+{{~else }}
+      Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
    {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE INFORMATION CONTACT
 {{~else equals 'Carrier' partyRole }}CARRIER INFORMATION CONTACT
 {{~else equals 'Consignee' partyRole }}CONSIGNEE INFORMATION CONTACT
@@ -719,45 +743,25 @@ Container Number:  {{#if identifierValue ~}}
 {{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF INFORMATION CONTACT
 {{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR INFORMATION CONTACT{{/equals}}
 {{~#each informationContacts }}
-{{#if name}}      Name:  {{name}}
-{{/if ~}}
-{{#isNotEmpty emails }}      Email Address:  {{join emails ", " }}
-{{/isNotEmpty ~}}
-{{#isNotEmpty phones }}      Phone Number:  {{join phones ", " }}
-{{/isNotEmpty ~}}
-{{#isNotEmpty faxes }}      Fax Number:  {{join faxes ", " }}
-{{/isNotEmpty ~}}
-{{else }}
+{{~#if name}}
+      Name:  {{name}}
+{{~/if ~}}
+{{~#isNotEmpty emails }}
+      Email Address:  {{join emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty phones }}
+      Phone Number:  {{join phones ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty faxes }}
+      Fax Number:  {{join faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~else }}
    Not Provided
-{{/each}}
-{{else ~}}
+{{~/each ~}}
+{{~else }}
 Not Provided
-{{/each ~}}
+{{~/each ~}}
 
 {{!-- Clean line break --}}
---------------------------------------------------
-INTTRA, INC. TERMS AND CONDITIONS
---------------------------------------------------
 
-This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
-
-   1. The carrier reserves the right to substitute the named and/or performing
-vessel(s) with another vessel or vessels, at any time.
-   2. Booking response/confirmation is subject to space and equipment availability.
-   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
-   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
-   5. For bookings involving cargo destined for or carried/transshipped via the USA:
-Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
-   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
-
-If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
-http://www.inttra.com
-
-Thank you for using INTTRA.
-
-Kind regards,
-
-INTTRA Support Center
-
-For further assistance, please go to:
-https://www.inttra.com/services/customer-service/
+{{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}

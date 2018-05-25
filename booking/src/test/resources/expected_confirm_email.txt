@@ -401,6 +401,7 @@ Container Number:  HLCU1234568 (Actual)
 --------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
+
 --------------------------------------------------
 BOOKER
    Company Pass Through Code:  PASSTHROUGHCODE_l9BC1vs
@@ -420,10 +421,10 @@ BOOKER
       Country Code:  DE
 
    BOOKER INFORMATION CONTACT
-        Name:  NAME_ID34fro
-        Email Address:  _DSz7ftdu3, _1EuVkiGK
-        Phone Number:  _GAdHD, _GqAk2Si
-        Fax Number:  _iHoi4FaEB, _QCmLd
+      Name:  NAME_ID34fro
+      Email Address:  _DSz7ftdu3, _1EuVkiGK
+      Phone Number:  _GAdHD, _GqAk2Si
+      Fax Number:  _iHoi4FaEB, _QCmLd
 
 --------------------------------------------------
 CARRIER
@@ -444,11 +445,10 @@ CARRIER
       Country Code:  DE
 
    CARRIER INFORMATION CONTACT
-        Name:  NAME_JsWyzX3
-        Email Address:  _sFCRf3, _uUM7t
-        Phone Number:  _BZ0DnG, _rXfulC6dh
-        Fax Number:  _Mb8hhV, _PT3e5V5I2
-
+      Name:  NAME_JsWyzX3
+      Email Address:  _sFCRf3, _uUM7t
+      Phone Number:  _BZ0DnG, _rXfulC6dh
+      Fax Number:  _Mb8hhV, _PT3e5V5I2
 
 --------------------------------------------------
 8. CHARGES:

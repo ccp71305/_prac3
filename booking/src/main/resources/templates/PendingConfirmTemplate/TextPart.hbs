@@ -707,7 +707,8 @@ Container Number:  {{#if identifierValue ~}}
 --------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
-{{#each Contract.parties ~}}
+{{~#each Contract.parties }}
+
 --------------------------------------------------
 {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE
 {{~else equals 'Carrier' partyRole }}CARRIER
@@ -756,27 +757,41 @@ Container Number:  {{#if identifierValue ~}}
 {{!-- Clean line break --}}
 
    COMPANY ADDRESS
-{{#if address ~}}
-{{#if address.unstructuredAddress01 }}      {{ address.unstructuredAddress01 }}
-{{/if ~}}
-{{#if address.unstructuredAddress02 }}      {{ address.unstructuredAddress02 }}
-{{/if ~}}
-{{#if address.unstructuredAddress03 }}      {{ address.unstructuredAddress03 }}
-{{/if ~}}
-{{#if address.unstructuredAddress04 }}      {{ address.unstructuredAddress04 }}
-{{/if ~}}
-{{#if address.street01 }}      {{ address.street01 }}
-{{/if ~}}
-{{#if address.street02 }}      {{ address.street02 }}
-{{/if ~}}
+{{~#if address ~}}
+{{~#if address.unstructuredAddress01 }}
+      {{ address.unstructuredAddress01 }}
+{{~/if ~}}
+{{~#if address.unstructuredAddress02 }}
+      {{ address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if address.unstructuredAddress03 }}
+      {{ address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if address.unstructuredAddress04 }}
+      {{ address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if address.street01 }}
+      {{ address.street01 }}
+{{~/if ~}}
+{{~#if address.street02 }}
+      {{ address.street02 }}
+{{~/if ~}}
+
+{{!-- Start line break --}}
+{{!-- End line break --}}
 
 {{~#if address.postalCode }}
       Postal Code:  {{ address.postalCode }}
-{{/if ~}}
-{{~#if  address.country.countryCodeValue }}      Country Code:  {{ address.country.countryCodeValue }}
-{{/if ~}}
-{{else }}      Not Provided
-{{/if }}
+{{~/if ~}}
+{{~#if  address.country.countryCodeValue }}
+      Country Code:  {{ address.country.countryCodeValue }}
+{{~/if ~}}
+{{~else }}
+      Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
    {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE INFORMATION CONTACT
 {{~else equals 'Carrier' partyRole }}CARRIER INFORMATION CONTACT
 {{~else equals 'Consignee' partyRole }}CONSIGNEE INFORMATION CONTACT
@@ -801,22 +816,27 @@ Container Number:  {{#if identifierValue ~}}
 {{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF INFORMATION CONTACT
 {{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR INFORMATION CONTACT{{/equals}}
 {{~#each informationContacts }}
-{{#if name}}        Name:  {{name}}
-{{/if ~}}
-{{#isNotEmpty emails }}        Email Address:  {{join emails ", " }}
-{{/isNotEmpty ~}}
-{{#isNotEmpty phones }}        Phone Number:  {{join phones ", " }}
-{{/isNotEmpty ~}}
-{{#isNotEmpty faxes }}        Fax Number:  {{join faxes ", " }}
-{{/isNotEmpty ~}}
-{{else }}
-       Not Provided
-{{/each}}
-{{else ~}}
+{{~#if name}}
+      Name:  {{name}}
+{{~/if ~}}
+{{~#isNotEmpty emails }}
+      Email Address:  {{join emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty phones }}
+      Phone Number:  {{join phones ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty faxes }}
+      Fax Number:  {{join faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~else }}
+   Not Provided
+{{~/each ~}}
+{{~else }}
 Not Provided
-{{/each ~}}
+{{~/each ~}}
 
 {{!-- Clean line break --}}
+
 --------------------------------------------------
 8. CHARGES:
 --------------------------------------------------
@@ -825,35 +845,13 @@ CHARGE ACKNOWLEDGEMENTS
 {{~#each Contract.acknowledgedCharges }}
    Charge Type:  {{ chargeType.description }}
    Charge Note:  {{ chargeNote }}
-{{/each}}
+{{/each ~}}
 
---------------------------------------------------
-INTTRA, INC. TERMS AND CONDITIONS
---------------------------------------------------
+{{!-- Clean line break --}}
 
-This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+{{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}
 
-   1. The carrier reserves the right to substitute the named and/or performing
-vessel(s) with another vessel or vessels, at any time.
-   2. Booking response/confirmation is subject to space and equipment availability.
-   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
-   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
-   5. For bookings involving cargo destined for or carried/transshipped via the USA:
-Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
-   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
-
-If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
-http://www.inttra.com
-
-Thank you for using INTTRA.
-
-Kind regards,
-
-INTTRA Support Center
-
-For further assistance, please go to:
-https://www.inttra.com/services/customer-service/
-
+{{!-- Clean line break --}}
 
 CARRIER TERMS AND CONDITIONS
 --------------------------------------------------

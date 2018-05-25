@@ -397,8 +397,11 @@ Container Number:  20B0 (Actual)
 --------------------------------------------------
 7. PARTIES:
 --------------------------------------------------
+
 --------------------------------------------------
 CARRIER
+   Company Pass Through Code:  PASSTHROUGHCODE_SeQvh9Tv
+   Company DUNS Number:  DUNSNUMBER_jxXlxaR
    Company ID (INTTRA):  888999
    Company Name:  PARTYNAME_jwGT5iS3
 
@@ -418,6 +421,8 @@ CARRIER
 
 --------------------------------------------------
 BOOKER
+   Company Pass Through Code:  PASSTHROUGHCODE_k24uoIqG2
+   Company DUNS Number:  DUNSNUMBER_lD6cYt
    Company ID (INTTRA):  999999
    Company Name:  PARTYNAME_eXVJEU
 
@@ -440,6 +445,8 @@ BOOKER
 
 --------------------------------------------------
 SHIPPER
+   Company Pass Through Code:  PASSTHROUGHCODE_k24uoIqG2
+   Company DUNS Number:  DUNSNUMBER_lD6cYt
    Company ID (INTTRA):  999999
    Company Name:  PARTYNAME_eXVJEU
 
@@ -459,7 +466,6 @@ SHIPPER
       Email Address:  _4KszE, _wFYfc8
       Phone Number:  _rB4Rz0gNQ, _zkbqW
       Fax Number:  _rrZ2Gsso9, _RMo5iWo
-
 
 --------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS
