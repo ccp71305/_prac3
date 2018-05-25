@@ -2,6 +2,7 @@ awsConfig:
   inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_loader
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
+  exitOnEmptyQueue: true
 
 esConfig:
   endpointUrl: http://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com

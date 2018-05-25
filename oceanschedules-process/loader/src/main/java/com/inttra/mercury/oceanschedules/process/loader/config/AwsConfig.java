@@ -19,4 +19,7 @@ public class AwsConfig {
 
     @Min(1)
     private int maxNumberOfMessages;
+
+    @NotNull
+    private Boolean exitOnEmptyQueue;
 }
