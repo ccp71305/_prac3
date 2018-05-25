@@ -13,6 +13,8 @@ import org.slf4j.LoggerFactory;
  * Listener Implementation - fetches AWS SQS messages.
  * AWS Recommends using Long Polling, also recommends polling for
  * messages in batches. The max is 10 messages in a poll.
+ *
+ * Added an option to exit immediately when SQS is empty
  */
 public class SQSListener implements Listener {
 
@@ -22,6 +24,7 @@ public class SQSListener implements Listener {
     private final Consumer<List<Message>> taskProcessor;
     private final String queueUrl;
     private final int maxNumberOfMessages;
+    private final boolean exitOnEmptyQueue;
     private volatile boolean interrupted = false;
     private boolean processed = false;
 
@@ -38,10 +41,28 @@ public class SQSListener implements Listener {
      */
     public SQSListener(SQSClient sqs, int waitTimeSeconds, int maxNumberOfMessages,
             String queueUrl, Consumer<List<Message>> taskProcessor) {
+        this(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, false);
+    }
+
+    /**
+     * Constructs an SQS Listener
+     *
+     * @param sqs amazon SQS client
+     * @param waitTimeSeconds no of seconds to wait in polling
+     * when 0-short polling, 1-20 long polling
+     * @param maxNumberOfMessages maximum number of messages to return
+     * @param queueUrl SQS queue Url
+     * @param taskProcessor process the message
+     * @param exitOnEmptyQueue Exit when queue is empty (do not wait for new messages)
+     * @throws IllegalArgumentException if the specified queueUrl is
+     */
+    public SQSListener(SQSClient sqs, int waitTimeSeconds, int maxNumberOfMessages,
+                       String queueUrl, Consumer<List<Message>> taskProcessor, boolean exitOnEmptyQueue) {
         this.sqs = sqs;
         this.waitTimeSeconds = waitTimeSeconds;
         this.taskProcessor = taskProcessor;
         this.maxNumberOfMessages = maxNumberOfMessages;
+        this.exitOnEmptyQueue = exitOnEmptyQueue;
 
         if (Strings.isNullOrEmpty(queueUrl)) {
             throw new IllegalArgumentException("Queue URL cannot be null or empty.");
@@ -72,6 +93,8 @@ public class SQSListener implements Listener {
         if (!messages.isEmpty()) {
             taskProcessor.accept(messages);
             sqs.deleteMessage(this.queueUrl, messages.get(0).getReceiptHandle());
+        } else if (exitOnEmptyQueue) {
+            shutdown();
         }
     }
 
@@ -91,6 +114,7 @@ public class SQSListener implements Listener {
      * Starts the listener
      * The listeners run a loop polling for messages & submitting the received
      * messages to the dispatcher
+     * Will long poll forever, or if a limit is provided, up to the limit amount
      */
     @Override
     public void startup() {
