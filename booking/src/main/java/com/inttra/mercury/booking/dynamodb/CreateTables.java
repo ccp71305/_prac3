@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.dynamodb;
 
 import java.util.List;
-import java.util.Optional;
 
 import com.inttra.mercury.booking.util.UniqueId;
 import org.slf4j.Logger;
@@ -26,7 +25,7 @@ import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
 
-
+import static com.amazonaws.services.dynamodbv2.util.TableUtils.waitUntilActive;
 
 
 public class CreateTables extends ConfiguredCommand<BookingConfig> {
@@ -63,6 +62,7 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
             if (createTableIfNotExists(client, mapper, table, dynamoDbConfig)) {
                 String tableName = tableMapper.describeTable().getTableName();
                 logger.info(String.format("Created %s", tableName));
+                waitUntilActive(client,tableName);
                 try {
                     if (Expires.class.isAssignableFrom(table)) {
                         UpdateTimeToLiveRequest updateTimeToLiveRequest = new UpdateTimeToLiveRequest();
