@@ -260,7 +260,7 @@ public class LegValidations extends DateValidations {
     private Optional<LocationAdditionalInfo> getSpecificLocationAdditionalInfo(Location location, Set<LocationAdditionalInfo> locationAdditionalInfoList) {
         return locationAdditionalInfoList.stream()
                 .filter(locationAdditionalInfo ->
-                        locationAdditionalInfo.getIdentifierValue() != null &&
+                        locationAdditionalInfo.getIdentifierValue() != null && locationAdditionalInfo.getLocationType() != null &&
                         locationAdditionalInfo.getIdentifierValue().equals(location.getIdentifierValue()) &&
                         locationAdditionalInfo.getLocationType().equals(location.getLocationType()))
                 .findFirst();
