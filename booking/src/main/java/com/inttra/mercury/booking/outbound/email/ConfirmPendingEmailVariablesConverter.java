@@ -8,12 +8,14 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.stream.Collectors;
@@ -49,12 +51,7 @@ public class ConfirmPendingEmailVariablesConverter {
     private void generateEnumTypeVariables(Map<String, Object> vars) {
         ConfirmPendingMessage contract = (ConfirmPendingMessage) vars.get("Contract");
 
-        for (Leg leg : contract.getTransportLegs()) {
-            vars.put(leg.getStage().name(), leg);
-        }
-        for (Location location : contract.getTransactionLocations()) {
-            vars.put(location.getLocationType().name(), location);
-        }
+        firstAndLastMainCarriage(vars);
 
         // convert reference to a map of list in case reference contains multiple values
         contract.getReferences().stream()
@@ -84,5 +81,17 @@ public class ConfirmPendingEmailVariablesConverter {
             || vars.get("ConsigneeReferenceNumber") != null || vars.get("FreightForwarderRefNumber") != null
             || vars.get("ShipperReferenceNumber") != null || vars.get("PurchaseOrderNumber") != null
             || vars.get("VehicleIdentificationNumber") != null || vars.get("LocalBookingNumber") != null;
+    }
+
+    private void firstAndLastMainCarriage(Map<String, Object> vars) {
+        ConfirmPendingMessage contract = (ConfirmPendingMessage) vars.get("Contract");
+        List<Leg> mainCarriages = contract.getTransportLegs().stream()
+            .filter(l -> l.getStage() == TransportStageType.MainCarriage)
+            .collect(Collectors.toList());
+
+        if (!mainCarriages.isEmpty()) {
+            vars.put("FirstMainCarriage", mainCarriages.get(0));
+            vars.put("LastMainCarriage", mainCarriages.get(mainCarriages.size() - 1));
+        }
     }
 }

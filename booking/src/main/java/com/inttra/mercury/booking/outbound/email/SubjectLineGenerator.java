@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.outbound.email;
 
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -110,20 +109,25 @@ class SubjectLineGenerator {
         if (placeOfReceipt != null) {
             subjectDetails.add("PLR=" + placeOfReceipt.getIdentifierValue());
         }
+        Leg firstMainCarriage = (Leg) vars.get("FirstMainCarriage");
+        if (firstMainCarriage != null) {
+            Location startLocation = firstMainCarriage.getStartLocation();
+            if (startLocation != null) {
+                String pol = startLocation.getIdentifierValue() != null ? startLocation.getIdentifierValue() : startLocation.getCity();
+                subjectDetails.add("POL=" + pol);
+            }
+        }
+        Leg lastMainCarriage = (Leg) vars.get("LastMainCarriage");
+        if (lastMainCarriage != null) {
+            Location endLocation = lastMainCarriage.getEndLocation();
+            if (endLocation != null) {
+                String pod = endLocation.getIdentifierValue() != null ? endLocation.getIdentifierValue() : endLocation.getCity();
+                subjectDetails.add("POD=" + pod);
+            }
+        }
         Location placeOfDelivery = (Location) vars.get("PlaceOfDelivery");
         if (placeOfDelivery != null) {
             subjectDetails.add("PLD=" + placeOfDelivery.getIdentifierValue());
-        }
-        Leg mainCarriage = (Leg) vars.get("MainCarriage");
-        if (mainCarriage != null) {
-            Location startLocation = mainCarriage.getStartLocation();
-            Location endLocation = mainCarriage.getEndLocation();
-            if (startLocation != null) {
-                subjectDetails.add("POL=" + startLocation.getIdentifierValue());
-            }
-            if (endLocation != null) {
-                subjectDetails.add("POD=" + endLocation.getIdentifierValue());
-            }
         }
 
         Object bookingOffice = vars.get("BookingOffice");
@@ -137,9 +141,9 @@ class SubjectLineGenerator {
                 }
             }
         }
-        if (mainCarriage != null) {
-            String vesselName = mainCarriage.getVesselName();
-            String conveyanceNumber = mainCarriage.getConveyanceNumber();
+        if (firstMainCarriage != null) {
+            String vesselName = firstMainCarriage.getVesselName();
+            String conveyanceNumber = firstMainCarriage.getConveyanceNumber();
             if (vesselName != null) {
                 subjectDetails.add("VES=" + vesselName);
             }

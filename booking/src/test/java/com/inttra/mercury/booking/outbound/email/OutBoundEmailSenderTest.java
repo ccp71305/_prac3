@@ -143,8 +143,7 @@ public class OutBoundEmailSenderTest {
             .withMessage(new Message()
                 .withSubject(new Content().withData("Your Booking Confirmed, IR=16282-161441519-358590514, " +
                     "REV=1, CARR=888999, BN=ExportLicenseNumber_12345_conf, BM=LadingNumber_12345_conf, " +
-                    "SID=1, SR=2, FFR=3, BPC=999999, POL=CNSHA, POD=USSAV, VES=CLEVEL, MT=DP, " +
-                    "BP=PARTYNAME_6ne1E18nD"))
+                    "SID=1, SR=2, FFR=3, BPC=999999, POL=CNSHA, POD=USSAV, VES=CLEVEL, MT=DP, BP=PARTYNAME_6ne1E18nD"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
