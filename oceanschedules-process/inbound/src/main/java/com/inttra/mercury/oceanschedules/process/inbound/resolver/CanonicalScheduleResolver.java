@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.inbound;
+package com.inttra.mercury.oceanschedules.process.inbound.resolver;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;

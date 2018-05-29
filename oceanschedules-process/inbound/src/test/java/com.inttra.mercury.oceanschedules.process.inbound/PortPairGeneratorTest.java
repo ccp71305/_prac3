@@ -1,8 +1,11 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;

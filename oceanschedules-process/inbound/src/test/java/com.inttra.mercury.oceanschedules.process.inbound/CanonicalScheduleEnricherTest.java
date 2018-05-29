@@ -1,7 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
+import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
@@ -12,7 +14,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.function.Predicate;
 
-import static com.inttra.mercury.oceanschedules.process.inbound.CanonicalScheduleEnricher.enrichCanonicalSchedule;
+import static com.inttra.mercury.oceanschedules.process.inbound.tasks.CanonicalScheduleEnricher.enrichCanonicalSchedule;
 import static com.inttra.mercury.oceanschedules.process.inbound.predicates.CanonicalPredicates.buildCanonicalScheduleValidator;
 import static com.inttra.mercury.oceanschedules.process.inbound.predicates.FilterSchedules.filterCanonicalSchedules;
 import static com.inttra.mercury.oceanschedules.process.inbound.predicates.PortPredicates.buildPortValidator;

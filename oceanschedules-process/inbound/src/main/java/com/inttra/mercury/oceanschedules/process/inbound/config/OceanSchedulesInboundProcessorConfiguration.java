@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.inbound;
+package com.inttra.mercury.oceanschedules.process.inbound.config;
 
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;

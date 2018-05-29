@@ -1,12 +1,13 @@
-package com.inttra.mercury.oceanschedules.process.inbound;
+package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
+import com.inttra.mercury.oceanschedules.process.inbound.resolver.CanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.util.MessageType;
 
-import static com.inttra.mercury.oceanschedules.process.inbound.CanonicalScheduleEnricher.enrichCanonicalSchedule;
+import static com.inttra.mercury.oceanschedules.process.inbound.tasks.CanonicalScheduleEnricher.enrichCanonicalSchedule;
 import static com.inttra.mercury.oceanschedules.process.inbound.predicates.CanonicalPredicates.buildCanonicalScheduleValidator;
 import static com.inttra.mercury.oceanschedules.process.inbound.predicates.PortPredicates.buildPortValidator;
 import static com.inttra.mercury.oceanschedules.process.inbound.predicates.FilterSchedules.filterCanonicalSchedules;

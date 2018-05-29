@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.inbound;
+package com.inttra.mercury.oceanschedules.process.inbound.module;
 
 import com.amazonaws.ClientConfiguration;
 import com.amazonaws.services.s3.AmazonS3;
@@ -19,6 +19,8 @@ import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
+import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import io.dropwizard.setup.Environment;
 
 /**

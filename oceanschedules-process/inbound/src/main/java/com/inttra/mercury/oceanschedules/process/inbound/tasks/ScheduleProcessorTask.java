@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.inbound;
+package com.inttra.mercury.oceanschedules.process.inbound.tasks;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -12,6 +12,7 @@ import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.JsonMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
 import java.util.List;

@@ -7,6 +7,8 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiDate;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiScheduleWrapper;
+import com.inttra.mercury.oceanschedules.process.inbound.util.AnsiDateTypeId;
+import com.inttra.mercury.oceanschedules.process.inbound.util.AnsiPortTypeId;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import lombok.extern.slf4j.Slf4j;
 
