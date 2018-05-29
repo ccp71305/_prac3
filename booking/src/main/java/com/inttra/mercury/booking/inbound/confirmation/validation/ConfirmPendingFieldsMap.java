@@ -32,11 +32,8 @@ import java.util.HashMap;
 @NoArgsConstructor
 public final class ConfirmPendingFieldsMap {
 
-    private static HashMap<String, Class> map;
-
-    public static HashMap<String, Class> getMap() {
-        map = new HashMap<>();
-
+    public static HashMap<String, Class> getEnumMap() {
+        HashMap<String, Class> map = new HashMap<>();
         // Add all enums
         map.put("bookingState", BookingState.class);
         map.put("bookingResponseType", BookingResponseType.class);
@@ -80,7 +77,11 @@ public final class ConfirmPendingFieldsMap {
         map.put("volumeType", VolumeType.class);
         map.put("type", GoodsReferenceType.class);
 
+        return map;
+    }
 
+    public static HashMap<String, Class> getNumberMap() {
+        HashMap<String, Class> map = new HashMap<>();
         // Add all Integer
         map.put("quantity", Integer.class);
         map.put("lineNumber", Long.class);

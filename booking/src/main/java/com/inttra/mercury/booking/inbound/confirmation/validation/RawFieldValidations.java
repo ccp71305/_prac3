@@ -17,6 +17,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.EnumUtils;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -48,17 +49,20 @@ public class RawFieldValidations {
         List<ValidationError> errors = new ArrayList<>();
 
         if (clazz == ConfirmPendingMessage.class) {
-            HashMap<String, Class> fieldsMap;
-            fieldsMap = ConfirmPendingFieldsMap.getMap();
+            HashMap<String, Class> enumFieldsMap;
+            enumFieldsMap = ConfirmPendingFieldsMap.getEnumMap();
+            HashMap<String, Class> numberFieldsMap;
+            numberFieldsMap = ConfirmPendingFieldsMap.getNumberMap();
             JsonFactory factory = new JsonFactory();
             JsonParser parser = factory.createParser(responseString);
             while (!parser.isClosed()) {
                 JsonToken jsonToken = parser.nextToken();
                 if (JsonToken.VALUE_STRING.equals(jsonToken)) {
                     String fieldName = parser.getCurrentName();
-                    if (fieldsMap.containsKey(fieldName)) {
+                    if (enumFieldsMap.containsKey(fieldName)) {
                         String fieldValue = parser.getValueAsString();
-                        validateField(fieldName, fieldValue, fieldsMap.get(fieldName), errors);
+                        validateEnumFields(fieldName, fieldValue, enumFieldsMap.get(fieldName), errors);
+                        validateNumberFields(fieldName, fieldValue, numberFieldsMap.get(fieldName), errors);
                     }
                 }
             }
@@ -66,38 +70,40 @@ public class RawFieldValidations {
         return new BookingValidationException(responseString, errors, null, null);
     }
 
-    private void validateField(String fieldName, String fieldValue, Class clazz, List<ValidationError> errors) {
-        if (clazz.isEnum()) {
-            List<Object> validEnumValues = Arrays.stream(clazz.getEnumConstants()).collect(Collectors.toList());
+    private void validateEnumFields(String fieldName, String fieldValue, Class<? extends Enum<?>> clazz, List<ValidationError> errors) {
+            List<Object> validEnumValues =
+                    Arrays.stream(clazz.getEnumConstants())
+                            .map(Enum::name)
+                            .collect(Collectors.toList());
+
             if (!validEnumValues.contains(fieldValue)) {
                 errors.add(ValidationError.builder(messages, ERROR_333333)
-                        .invalidFieldName(clazz.getName())
-                        .invalidFieldValue(fieldValue)
-                        .build());
-            }
-        }
-
-        if (clazz == Integer.class || clazz == Double.class || clazz == Long.class) {
-            boolean isError = false;
-
-            if (clazz == Integer.class) {
-                isError = !isInt(fieldValue);
-            }
-            if (clazz == Double.class) {
-                isError = !isDouble(fieldValue);
-            }
-            if (clazz == Long.class) {
-                isError = !isLong(fieldValue);
-            }
-
-            if (isError) {
-                errors.add(ValidationError.builder(messages, ERROR_444444)
                         .invalidFieldName(fieldName)
                         .invalidFieldValue(fieldValue)
                         .build());
             }
         }
-    }
+
+     private void validateNumberFields(String fieldName, String fieldValue, Class clazz, List<ValidationError> errors) {
+         boolean isError = false;
+
+         if (clazz == Integer.class) {
+             isError = !isInt(fieldValue);
+         }
+         if (clazz == Double.class) {
+             isError = !isDouble(fieldValue);
+         }
+         if (clazz == Long.class) {
+             isError = !isLong(fieldValue);
+         }
+
+         if (isError) {
+             errors.add(ValidationError.builder(messages, ERROR_444444)
+                     .invalidFieldName(fieldName)
+                     .invalidFieldValue(fieldValue)
+                     .build());
+         }
+     }
     private static boolean isInt(String s) {
         try {
             int i = Integer.parseInt(s);

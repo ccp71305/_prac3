@@ -107,7 +107,11 @@ public class BookingProcessorTask {
                             }
                             break;
                         case CPD:
-                            //enumerationValidation(responseString, ConfirmPendingMessage.class);
+                            RawFieldValidations rawFieldValidations = new RawFieldValidations(responseString, ConfirmPendingMessage.class);
+                            BookingValidationException bookingValidationException = rawFieldValidations.validator();
+                            if (!bookingValidationException.getErrors().isEmpty()) {
+                                throw bookingValidationException;
+                            }
                             ConfirmPendingMessage carrierRequest = convertFromJson(responseString, ConfirmPendingMessage.class);
                             switch (carrierRequest.getBookingState()) {
                                 case CONFIRM:
@@ -155,11 +159,6 @@ public class BookingProcessorTask {
             }
         }
         return true;
-    }
-
-    private BookingValidationException enumerationValidation (String responseString, Class clazz) throws IOException {
-    RawFieldValidations rawFieldValidations = new RawFieldValidations(responseString, clazz);
-        return rawFieldValidations.validator();
     }
 
     private <T extends Contract> void applyService(T message, PartyRole role,
