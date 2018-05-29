@@ -50,7 +50,7 @@ public class CanonicalScheduleEnricherTest {
     public void testServiceNameEnricherSuccess() throws IOException{
         System.out.println("testServiceNameEnricherSuccess");
         String responseString = 		"{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -100,7 +100,7 @@ public class CanonicalScheduleEnricherTest {
     public void testVesselNameEnricherSuccess() throws IOException{
         System.out.println("testVesselNameEnricherSuccess");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -150,7 +150,7 @@ public class CanonicalScheduleEnricherTest {
     public void testLloydsNumberEnricherSuccess() throws IOException{
         System.out.println("testLloydsNumberEnricherSuccess");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +

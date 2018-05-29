@@ -46,7 +46,7 @@ public class PortPairGeneratorTest {
     public void testGetPortPairsSucess() throws Exception {
         System.out.println("testGetPortPairsSucess");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -95,7 +95,7 @@ public class PortPairGeneratorTest {
     public void testGetPortPairsFailure() throws Exception {
         System.out.println("testGetPortPairsFailure");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -145,7 +145,7 @@ public class PortPairGeneratorTest {
     public void testGetPortPairsMultiplePermutations() throws Exception {
         System.out.println("testGetPortPairsMultiplePermutations");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -202,7 +202,7 @@ public class PortPairGeneratorTest {
     @Test
     public void testGetMultipleSchedulesPortPairs() throws Exception {
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -306,7 +306,7 @@ public class PortPairGeneratorTest {
     @Test
     public void testGetDuplicateSchedulesPortPairs() throws Exception{
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +

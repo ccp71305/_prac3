@@ -46,7 +46,7 @@ public class PortPairValidationTest {
     public void testGetPortPairsValidationSucess() throws Exception {
         System.out.println("testGetPortPairsValidationSucess");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -95,7 +95,7 @@ public class PortPairValidationTest {
     public void testGetPortPairsValidationLocationIdFailure() throws Exception {
         System.out.println("testGetPortPairsValidationLocationIdFailure");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -145,7 +145,7 @@ public class PortPairValidationTest {
     public void testGetPortPairsValidationOriginDestinationTransitDurationLengthFailure() throws Exception {
         System.out.println("testGetPortPairsValidationOriginDestinationTransitDurationLengthFailure");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -194,7 +194,7 @@ public class PortPairValidationTest {
     public void testGetPortPairsValidationOriginDateAfterDestinationDateFailure() throws Exception {
         System.out.println("testGetPortPairsValidationOriginDateAfterDestinationDateFailure");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -243,7 +243,7 @@ public class PortPairValidationTest {
     public void testGetPortPairsValidationOriginDateDestinationDateHoursFailure() throws Exception {
         System.out.println("testGetPortPairsValidationOriginDateDestinationDateHoursFailure");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -292,7 +292,7 @@ public class PortPairValidationTest {
     public void testGetPortPairsValidationOriginDateDestinationDateHoursSuccess() throws Exception {
         System.out.println("testGetPortPairsValidationOriginDateDestinationDateHoursSuccess");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +

@@ -92,7 +92,7 @@ public class PortPairPersisterTest {
     public void testGetPortPairsPersisterSucess() throws Exception {
         System.out.println("testGetPortPairsPersisterSucess");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -142,7 +142,7 @@ public class PortPairPersisterTest {
     public void testGetPortPairsPersisterFailure() throws Exception {
         System.out.println("testGetPortPairsPersisterFailure");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +

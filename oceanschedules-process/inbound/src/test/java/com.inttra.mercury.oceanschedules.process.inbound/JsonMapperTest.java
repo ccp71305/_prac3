@@ -73,7 +73,7 @@ public class JsonMapperTest {
     public void testGetCanonicalObjectSuccess() throws Exception {
         System.out.println("testGetCanonicalObjectSuccess");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -122,7 +122,7 @@ public class JsonMapperTest {
     public void testGetCanonicalObjectInterchangeDateFailure() throws IOException {
         System.out.println("testGetCanonicalObjectInterchangeDateFailure");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -172,7 +172,7 @@ public class JsonMapperTest {
     public void testGetCanonicalObjectActionTypeFailure() throws IOException {
         System.out.println("testGetCanonicalObjectActionTypeFailure");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"\",\n" +
                 "\"documentDate\": {\n" +
@@ -221,7 +221,7 @@ public class JsonMapperTest {
     public void testGetCanonicalObjectScacCodeFailure() throws IOException {
         System.out.println("testGetCanonicalObjectScacCodeFailure");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -270,7 +270,7 @@ public class JsonMapperTest {
     public void testGetCanonicalObjectConveyanceReferenceNummberFailure() throws IOException {
         System.out.println("testGetCanonicalObjectConveyanceReferenceNummberFailure");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -319,7 +319,7 @@ public class JsonMapperTest {
     public void testGetCanonicalObjectVoyageNumberFailure() throws IOException {
         System.out.println("testGetCanonicalObjectVoyageNumberFailure");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -368,7 +368,7 @@ public class JsonMapperTest {
     public void testGetCanonicalObjectOriginDeparturePortFailure() throws IOException {
         System.out.println("testGetCanonicalObjectOriginDeparturePortFailure");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -417,7 +417,7 @@ public class JsonMapperTest {
     public void testGetPortObjectSuccess() throws IOException {
         System.out.println("testGetPortObjectSuccess");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -467,7 +467,7 @@ public class JsonMapperTest {
     public void testGetPortObjectPortTypeFailure() throws IOException {
         System.out.println("testGetPortObjectPortTypeFailure");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -526,7 +526,7 @@ public class JsonMapperTest {
     public void testGetPortObjectUnLocCodeFailure() throws IOException {
         System.out.println("testGetPortObjectUnLocCodeFailure");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -585,7 +585,7 @@ public class JsonMapperTest {
     public void testGetPortObjectDateFailure() throws IOException {
         System.out.println("testGetPortObjectDateFailure");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -644,7 +644,7 @@ public class JsonMapperTest {
     public void testCanonicalObjectMappingSuccess() throws IOException {
         System.out.println("testCanonicalObjectMappingSuccess");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -692,7 +692,7 @@ public class JsonMapperTest {
     public void testInterchangeTimestampMappingSuccess() throws IOException {
         System.out.println("testInterchangeTimestampMappingSuccess");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -740,7 +740,7 @@ public class JsonMapperTest {
     public void testInterchangeTimestampValueSuccess() throws IOException {
         System.out.println("testInterchangeTimestampValueSuccess");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
