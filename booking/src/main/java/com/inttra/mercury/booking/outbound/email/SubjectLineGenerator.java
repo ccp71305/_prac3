@@ -158,7 +158,7 @@ class SubjectLineGenerator {
             if (bookingOffice instanceof Location) {
                 subjectDetails.add("BO=" + ((Location) bookingOffice).getIdentifierValue());
             } else if (bookingOffice instanceof TransactionParty) {
-                subjectDetails.add("BO=" + ((TransactionParty) bookingOffice).getPartyScac());
+                subjectDetails.add("BO=" + ((TransactionParty) bookingOffice).getPartyName());
             }
         }
         if (mainCarriage != null) {
