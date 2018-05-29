@@ -19,6 +19,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -33,7 +34,6 @@ public class RawFieldValidations {
     private ObjectMapper mapper;
     private String responseString;
     private Class clazz;
-    private HashMap<String, Class> fieldsMap;
 
     static final String ERROR_333333 = "333333";
     static final String ERROR_444444 = "444444";
@@ -48,11 +48,14 @@ public class RawFieldValidations {
         List<ValidationError> errors = new ArrayList<>();
 
         if (clazz == ConfirmPendingMessage.class) {
-            fieldsMap = new HashMap<>();
-            fieldsMap.put("bookingResponseType", BookingResponseType.class);
-            fieldsMap.put("moveType", MoveType.class);
-            fieldsMap.put("pendingReason", BCPendingReasonType.class);
-            fieldsMap.put("count", Integer.class);
+            HashMap<String, Class> fieldsMap = new HashMap<>();
+            List<Field> confirmPendingFields =
+                    Arrays.stream(ConfirmPendingMessage.class.getDeclaredFields())
+                            .filter(field -> field.getType().isEnum() || field.getType() == Integer.class)
+                            // To do - recursively get all enums and integer types form sub classes
+                            .collect(Collectors.toList());
+            confirmPendingFields.forEach(field ->
+                    fieldsMap.put(field.getName(), field.getType()));
 
             JsonFactory factory = new JsonFactory();
             JsonParser parser = factory.createParser(responseString);

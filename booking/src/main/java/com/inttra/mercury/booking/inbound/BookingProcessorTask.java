@@ -33,6 +33,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -106,7 +107,7 @@ public class BookingProcessorTask {
                             }
                             break;
                         case CPD:
-                            //enumerationValidation(responseString);
+                            //enumerationValidation(responseString, ConfirmPendingMessage.class);
                             ConfirmPendingMessage carrierRequest = convertFromJson(responseString, ConfirmPendingMessage.class);
                             switch (carrierRequest.getBookingState()) {
                                 case CONFIRM:
@@ -156,9 +157,9 @@ public class BookingProcessorTask {
         return true;
     }
 
-    private BookingValidationException enumerationValidation (String responseString) {
-    RawFieldValidations rawFieldValidations = new RawFieldValidations();
-        return null;//enumValidations.validator(responseString);
+    private BookingValidationException enumerationValidation (String responseString, Class clazz) throws IOException {
+    RawFieldValidations rawFieldValidations = new RawFieldValidations(responseString, clazz);
+        return rawFieldValidations.validator();
     }
 
     private <T extends Contract> void applyService(T message, PartyRole role,
