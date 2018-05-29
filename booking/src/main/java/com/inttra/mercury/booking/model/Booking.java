@@ -499,7 +499,7 @@ public class Booking {
 		List<Equipment> equipment = CollectionSupport.lastOrNull(details.stream()
 				.map(BookingDetail::getPayload)
 				.collect(Collectors.toList()), Contract::calcEquipment);
-		return equipment.stream().collect(Collectors.summingInt(x -> x.getCount() != null ? Integer.valueOf(x.getCount()) : 0));
+		return equipment.stream().collect(Collectors.summingInt(x -> x.getCount() != null ? x.getCount() : 0));
 	}
 	
 	public Date calcFullContainerDropoffLocationCutoffDate() {

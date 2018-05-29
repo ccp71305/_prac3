@@ -18,7 +18,6 @@ public class EquipmentValidations {
     private ValidationHelper validationHelper;
     private ReferenceDataService referenceDataService;
 
-    static final String ERROR_215175 = "215175";
     static final String ERROR_215171 = "215171";
 
     @Inject
@@ -26,22 +25,6 @@ public class EquipmentValidations {
         this.referenceDataService = referenceDataService;
         this.validationHelper = validationHelper;
     }
-
-    public List<ValidationError> checkForEquipmentCount(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
-        for(int index = 0; index < bookingRequestContract.calcEquipment().size(); index++){
-            Equipment equipment = bookingRequestContract.calcEquipment().get(index);
-            if(equipment != null) {
-                String equipmentSizeCode = getEquipmentSizeCodeValue(equipment);
-                if(!validationHelper.checkForPositiveWholeNumber(equipment.getCount())) {
-                    return Arrays.asList(ValidationError.builder(messages, ERROR_215175)
-                        .identifierValue(equipment.getCount()).actualLength(index + 1)
-                        .equipmentSizeCodeType(equipmentSizeCode).build());
-                }
-            }
-        }
-        return Collections.emptyList();
-    }
-
 
     public List<ValidationError> checkForEquipmentSizeCode(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
         for(int index = 0; index < bookingRequestContract.calcEquipment().size(); index++){

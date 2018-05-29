@@ -42,51 +42,11 @@ public class EquipmentValidationsTest {
     }
 
     @Test
-    public void testCheckForEquipmentCount_Valid() {
-        Equipment equipment = getTestEquipment();
-        equipment.setCount("1");
-        bookingRequestContract.setEquipments(Arrays.asList(equipment));
-        rules.add(equipmentValidations::checkForEquipmentCount);
-        new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
-        Assert.assertNotNull(validationContext);
-        Assert.assertFalse(validationContext.hasValidationError());
-    }
-
-    @Test
-    public void testCheckForEquipmentCount_Negative() {
-        Equipment equipment = getTestEquipment();
-        equipment.setCount("-1");
-        ValidateInvalidEquipmentCount(equipment);
-    }
-
-    @Test
-    public void testCheckForEquipmentCount_Decimal() {
-        Equipment equipment = getTestEquipment();
-        equipment.setCount("1.000");
-        ValidateInvalidEquipmentCount(equipment);
-    }
-
-    @Test
-    public void testCheckForEquipmentCount_WithComma() {
-        Equipment equipment = getTestEquipment();
-        equipment.setCount("1,000");
-        ValidateInvalidEquipmentCount(equipment);
-    }
-
-    @Test
-    public void testCheckForEquipmentCount_AllInvalid() {
-        Equipment equipment = getTestEquipment();
-        equipment.setCount("-5,000.253");
-        ValidateInvalidEquipmentCount(equipment);
-    }
-
-
-    @Test
     public void testcheckForEquipmentSizeCode() {
-        Equipment equipment1 = getTestEquipment();
+        Equipment equipment1 = TestSupport.getTestEquipment();
         equipment1.getEquipmentSizeCode().setSizeCodeValue("22B0");
 
-        Equipment equipment2 = getTestEquipment();
+        Equipment equipment2 = TestSupport.getTestEquipment();
         equipment2.getEquipmentSizeCode().setSizeCodeValue("22B1");
 
         bookingRequestContract.setEquipments(Arrays.asList(equipment1, equipment2));
@@ -109,25 +69,4 @@ public class EquipmentValidationsTest {
 
     }
 
-
-    private void ValidateInvalidEquipmentCount(Equipment equipment) {
-        ValidationContext validationContext = new ValidationContext();
-        bookingRequestContract.setEquipments(Arrays.asList(equipment));
-        rules.add(equipmentValidations::checkForEquipmentCount);
-        new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
-        String errorValue = String.format("Equipment Count '%s' is invalid. Equipment Count must be a whole number (non-negative integer) and may not contain any decimals ('.') or comma's (','). Equipment Loop: 1; Size/Type Code: 22BO",
-            equipment.getCount());
-        Assert.assertNotNull(validationContext);
-        Assert.assertTrue(validationContext.hasValidationError());
-        Assert.assertEquals(1, validationContext.getValidationErrors().size());
-        Assert.assertEquals("215175", validationContext.getValidationErrors().get(0).getKey());
-        Assert.assertEquals(errorValue, validationContext.getValidationErrors().get(0).getMessage());
-    }
-
-
-    private Equipment getTestEquipment(){
-        EquipmentSizeCode equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeType(EquipmentSizeCodeType.ISO.toString())
-            .sizeCodeValue("22BO").build();
-        return Equipment.builder().equipmentSizeCode(equipmentSizeCode).identifierValue("HLCU7645231").count("1").build();
-    }
 }

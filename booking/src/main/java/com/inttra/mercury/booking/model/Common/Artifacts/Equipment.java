@@ -27,7 +27,7 @@ import java.util.List;
 public class Equipment {
     public static final String ERROR_999990 = "999990";
 
-    private String count;
+    private Integer count;
 
     private boolean identifierIsActual;
 
