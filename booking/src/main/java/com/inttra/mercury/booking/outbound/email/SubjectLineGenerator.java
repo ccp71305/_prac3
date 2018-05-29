@@ -135,9 +135,9 @@ class SubjectLineGenerator {
             if (bookingOffice instanceof Location) {
                 subjectDetails.add("BO=" + ((Location) bookingOffice).getIdentifierValue());
             } else if (bookingOffice instanceof TransactionParty) {
-                TransactionParty bo = (TransactionParty) bookingOffice;
-                if (StringUtils.isNotEmpty(bo.getPartyName())) {
-                    subjectDetails.add("BO=" + bo.getPartyName());
+                TransactionParty transactionParty = (TransactionParty) bookingOffice;
+                if (StringUtils.isNotEmpty(transactionParty.getPartyName())) {
+                    subjectDetails.add("BO=" + transactionParty.getPartyName());
                 }
             }
         }
