@@ -40,9 +40,9 @@ public class Location {
 
     private LocationType locationType;
 
-    private LocationDate locationDate;
+    private LocationDate locationDate; // request
 
-    private List<LocationDate> locationDates;
+    private List<LocationDate> locationDates; // pending confirm
 
     private LocationIdentifierType identifierType;
 

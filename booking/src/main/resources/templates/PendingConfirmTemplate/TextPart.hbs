@@ -465,10 +465,21 @@ LOCAL BOOKING NUMBER(S)
       Subdivision Name:  {{ startLocation.subdivision }}
 {{~/if ~}}
 
-{{#if startLocation.locationDate.dateValue }}
+{{~#each startLocation.locationDates }}
 
-      ESTIMATED DEPARTURE DATE
-         {{ startLocation.locationDate.formattedDate }}{{/if }}
+      {{#equals 'EarliestDepartureDate' this.type}}ESTIMATED DEPARTURE DATE
+      {{~ else equals 'LatestDeliveryDate' this.type}}LATEST DELIVERY DATE
+      {{~ else equals 'BLReleaseDate' this.type}}BL RELEASE DATE
+      {{~ else equals 'EstimatedArrivalDate' this.type}}ESTIMATED ARRIVAL DATE
+      {{~ else equals 'AMSFilingDueDate' this.type}}AMS FILING DUE DATE
+      {{~ else equals 'EstimatedDepartureDate' this.type}}ESTIMATED DEPARTURE DATE
+      {{~ else equals 'ClosingDate' this.type}}CLOSING DATE
+      {{~ else equals 'EarliestDepartureDate' this.type}}EARLIEST DEPARTURE DATE
+      {{~/equals}}
+         {{ this.formattedDate }}
+{{~/each ~}}
+
+{{!-- Clean line break --}}
 
    END LOCATION
       {{#if endLocation.locationResolvedAlias}}UNLOC (Alias):  {{ endLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' endLocation.identifierType}}{{endLocation.identifierValue}}{{/equals}}{{/if }}
@@ -479,10 +490,19 @@ LOCAL BOOKING NUMBER(S)
       Subdivision Name:  {{ endLocation.subdivision }}
 {{~/if ~}}
 
-{{#if endLocation.locationDate.dateValue }}
+{{~#each endLocation.locationDates }}
 
-      ESTIMATED ARRIVAL DATE
-         {{ endLocation.locationDate.formattedDate }}{{/if }}
+      {{#equals 'EarliestDepartureDate' this.type}}ESTIMATED DEPARTURE DATE
+      {{~ else equals 'LatestDeliveryDate' this.type}}LATEST DELIVERY DATE
+      {{~ else equals 'BLReleaseDate' this.type}}BL RELEASE DATE
+      {{~ else equals 'EstimatedArrivalDate' this.type}}ESTIMATED ARRIVAL DATE
+      {{~ else equals 'AMSFilingDueDate' this.type}}AMS FILING DUE DATE
+      {{~ else equals 'EstimatedDepartureDate' this.type}}ESTIMATED DEPARTURE DATE
+      {{~ else equals 'ClosingDate' this.type}}CLOSING DATE
+      {{~ else equals 'EarliestDepartureDate' this.type}}EARLIEST DEPARTURE DATE
+      {{~/equals}}
+         {{ this.formattedDate }}
+{{~/each ~}}
 {{~ else }}
 Not Provided
 {{/each ~}}
