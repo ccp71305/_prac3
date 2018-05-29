@@ -223,8 +223,8 @@ Container Number:  HLCU1234567 (Actual)
    Net Weight:  256.958 Pounds
    Net Volume:  744.8370907279307 CubicFeet
    Empty/Full:  Full
-   Service Arragement:  FCLFCL
-   Haulage Arragement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
       Excess Length:  773.5853379704557 Meter
@@ -316,8 +316,8 @@ Container Number:  HLCU1234568 (Actual)
    Net Volume:  560.4177854154548 CubicFeet
    Equipment Supplier:  Shipper Supplied
    Empty/Full:  Full
-   Service Arragement:  FCLFCL
-   Haulage Arragement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
       Excess Length:  255.38335219987317 Meter
