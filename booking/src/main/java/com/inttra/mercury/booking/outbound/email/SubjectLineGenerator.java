@@ -46,9 +46,9 @@ class SubjectLineGenerator {
         TransactionParty carrierParty = (TransactionParty) vars.get("Carrier");
         if (carrierParty != null) {
             // Display alias or scac or company id
-            String carr = getAliasScacOrCompanyId(carrierParty);
-            if (carr != null) {
-                subjectDetails.add("CARR=" + carr);
+            String displayValue = getAliasScacOrCompanyId(carrierParty);
+            if (displayValue != null) {
+                subjectDetails.add("CARR=" + displayValue);
             }
         }
 
@@ -131,7 +131,10 @@ class SubjectLineGenerator {
             if (bookingOffice instanceof Location) {
                 subjectDetails.add("BO=" + ((Location) bookingOffice).getIdentifierValue());
             } else if (bookingOffice instanceof TransactionParty) {
-                subjectDetails.add("BO=" + ((TransactionParty) bookingOffice).getPartyName());
+                TransactionParty bo = (TransactionParty) bookingOffice;
+                if (StringUtils.isNotEmpty(bo.getPartyName())) {
+                    subjectDetails.add("BO=" + bo.getPartyName());
+                }
             }
         }
         if (mainCarriage != null) {
@@ -156,26 +159,22 @@ class SubjectLineGenerator {
             }
         }
         TransactionParty shipperParty = (TransactionParty) vars.get("Shipper");
-        if (shipperParty != null) {
-            String displayValue = getAliasScacOrCompanyId(shipperParty);
-            if (displayValue != null) {
-                subjectDetails.add("SH=" + shipperParty.getPartyName());
-            }
+        if (shipperParty != null && StringUtils.isNotEmpty(shipperParty.getPartyName())) {
+            subjectDetails.add("SH=" + shipperParty.getPartyName());
         }
         TransactionParty consigneeParty = (TransactionParty) vars.get("Consignee");
-        if (consigneeParty != null) {
+        if (consigneeParty != null && StringUtils.isNotEmpty(consigneeParty.getPartyName())) {
             subjectDetails.add("CN=" + consigneeParty.getPartyName());
         }
-        if (bookerParty != null) {
+        if (bookerParty != null && StringUtils.isNotEmpty(bookerParty.getPartyName())) {
             subjectDetails.add("BP=" + bookerParty.getPartyName());
         }
         TransactionParty forwarderParty = (TransactionParty) vars.get("Forwarder");
-        if (forwarderParty != null) {
+        if (forwarderParty != null && StringUtils.isNotEmpty(forwarderParty.getPartyName())) {
             subjectDetails.add("FW=" + forwarderParty.getPartyName());
         }
-
         TransactionParty notifyParty = (TransactionParty) vars.get("MainNotifyParty");
-        if (notifyParty != null) {
+        if (notifyParty != null && StringUtils.isNotEmpty(notifyParty.getPartyName())) {
             subjectDetails.add("NP=" + notifyParty.getPartyName());
         }
         return subjectDetails;
