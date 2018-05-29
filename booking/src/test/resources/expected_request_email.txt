@@ -300,7 +300,6 @@ Container Number:  20B0 (Actual)
    Number of Containers:  6891
    Net Weight:  477.28358673794344 Kilograms
    Net Volume:  7.338955590763696 CubicMetres
-   Equipment Supplier:  Carrier Supplied
    Empty/Full:  Full
    Service Arrangement:  FCL/FCL
    Haulage Arrangement:  Merchant haulage at Origin, Carrier haulage at Destination (MC)
