@@ -48,15 +48,8 @@ public class RawFieldValidations {
         List<ValidationError> errors = new ArrayList<>();
 
         if (clazz == ConfirmPendingMessage.class) {
-            HashMap<String, Class> fieldsMap = new HashMap<>();
-            List<Field> confirmPendingFields =
-                    Arrays.stream(ConfirmPendingMessage.class.getDeclaredFields())
-                            .filter(field -> field.getType().isEnum() || field.getType() == Integer.class)
-                            // To do - recursively get all enums and integer types form sub classes
-                            .collect(Collectors.toList());
-            confirmPendingFields.forEach(field ->
-                    fieldsMap.put(field.getName(), field.getType()));
-
+            HashMap<String, Class> fieldsMap;
+            fieldsMap = ConfirmPendingFieldsMap.getMap();
             JsonFactory factory = new JsonFactory();
             JsonParser parser = factory.createParser(responseString);
             while (!parser.isClosed()) {
