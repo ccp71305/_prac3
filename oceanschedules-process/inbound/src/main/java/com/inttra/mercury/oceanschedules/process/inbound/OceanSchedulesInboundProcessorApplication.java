@@ -4,6 +4,8 @@ import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.support.ListenerManager;
+import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
+import com.inttra.mercury.oceanschedules.process.inbound.module.OceanSchedulesInboundProcessInjector;
 import io.dropwizard.setup.Environment;
 
 public class OceanSchedulesInboundProcessorApplication {

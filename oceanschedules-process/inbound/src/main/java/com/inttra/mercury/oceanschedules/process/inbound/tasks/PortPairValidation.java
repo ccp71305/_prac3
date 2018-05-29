@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.inbound;
+package com.inttra.mercury.oceanschedules.process.inbound.tasks;
 
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
 

@@ -1,8 +1,11 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
@@ -43,7 +46,7 @@ public class PortPairValidationTest {
     public void testGetPortPairsValidationSucess() throws Exception {
         System.out.println("testGetPortPairsValidationSucess");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -92,7 +95,7 @@ public class PortPairValidationTest {
     public void testGetPortPairsValidationLocationIdFailure() throws Exception {
         System.out.println("testGetPortPairsValidationLocationIdFailure");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -142,7 +145,7 @@ public class PortPairValidationTest {
     public void testGetPortPairsValidationOriginDestinationTransitDurationLengthFailure() throws Exception {
         System.out.println("testGetPortPairsValidationOriginDestinationTransitDurationLengthFailure");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -191,7 +194,7 @@ public class PortPairValidationTest {
     public void testGetPortPairsValidationOriginDateAfterDestinationDateFailure() throws Exception {
         System.out.println("testGetPortPairsValidationOriginDateAfterDestinationDateFailure");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -240,7 +243,7 @@ public class PortPairValidationTest {
     public void testGetPortPairsValidationOriginDateDestinationDateHoursFailure() throws Exception {
         System.out.println("testGetPortPairsValidationOriginDateDestinationDateHoursFailure");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -289,7 +292,7 @@ public class PortPairValidationTest {
     public void testGetPortPairsValidationOriginDateDestinationDateHoursSuccess() throws Exception {
         System.out.println("testGetPortPairsValidationOriginDateDestinationDateHoursSuccess");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +

@@ -1,7 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
+import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
@@ -25,7 +27,7 @@ public class EdifactCanonicalScheduleResolverTest {
     public void testVoyageNumberResolverSuccess() throws IOException {
         System.out.println("testVoyageNumberResolverSuccess");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -72,7 +74,7 @@ public class EdifactCanonicalScheduleResolverTest {
     public void testDocumentDateResolverSuccess() throws IOException {
         System.out.println("testDocumentDateResolverSuccess");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -119,7 +121,7 @@ public class EdifactCanonicalScheduleResolverTest {
     public void testPortObjectResolverSuccess() throws IOException {
         System.out.println("testPortObjectResolverSuccess");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -167,7 +169,7 @@ public class EdifactCanonicalScheduleResolverTest {
     public void testEstimatedArrivalFlagResolverSuccess() throws IOException {
         System.out.println("testEstimatedArrivalFlagResolverSuccess");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -215,7 +217,7 @@ public class EdifactCanonicalScheduleResolverTest {
     public void testActualArrivalDateResolverSuccess() throws IOException {
         System.out.println("testActualArrivalDateResolverSuccess");
         String responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +

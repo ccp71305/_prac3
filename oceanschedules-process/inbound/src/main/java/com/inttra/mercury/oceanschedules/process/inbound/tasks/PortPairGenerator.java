@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.inbound;
+package com.inttra.mercury.oceanschedules.process.inbound.tasks;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.HashMap;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.oceanschedules.process.inbound.PortPairValidation.validatePortPair;
+import static com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairValidation.validatePortPair;
 
 @Singleton
 public class PortPairGenerator {

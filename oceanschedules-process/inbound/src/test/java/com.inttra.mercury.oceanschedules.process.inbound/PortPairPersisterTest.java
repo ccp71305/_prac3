@@ -2,9 +2,14 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairPersister;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
@@ -87,7 +92,7 @@ public class PortPairPersisterTest {
     public void testGetPortPairsPersisterSucess() throws Exception {
         System.out.println("testGetPortPairsPersisterSucess");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +
@@ -137,7 +142,7 @@ public class PortPairPersisterTest {
     public void testGetPortPairsPersisterFailure() throws Exception {
         System.out.println("testGetPortPairsPersisterFailure");
         responseString = "{\n" +
-                "\"schedule\": [{\n" +
+                "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
                 "\"actionType\": \"18\",\n" +
                 "\"documentDate\": {\n" +

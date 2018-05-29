@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.inbound.mappers;
+package com.inttra.mercury.oceanschedules.process.inbound.util;
 
 public enum AnsiDateTypeId {
     ESTIMATED_DEPARTURE("369"),
