@@ -27,7 +27,7 @@
 		    "dateValue" : "20180425012345",
 		    "dateFormat" : "CCYYMMDDHHMMSS"
 		}],
-		"locationType" : "PlaceOfReceipt",
+		"locationType" : "PlaceOfLoad",
 		"identifierType": "UNLOC",
 		"identifierValue": "CNDAL",
 		"city" : "Dailan",
@@ -45,7 +45,7 @@
 		    "dateValue" : "20180426184300",
 		    "dateFormat" : "CCYYMMDDHHMMSS"
 		}],
-		"locationType" : "PlaceOfLoad",
+		"locationType" : "PlaceOfDischarge",
 		"identifierType": "UNLOC",
 		"identifierValue": "CNSHA",
 		"city" : "Shanghai",
