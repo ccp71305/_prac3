@@ -77,8 +77,20 @@ public class RawFieldValidations {
             }
         }
 
-        if (clazz == Integer.class) {
-            if (!isInt(fieldValue)) {
+        if (clazz == Integer.class || clazz == Double.class || clazz == Long.class) {
+            boolean isError = false;
+
+            if (clazz == Integer.class) {
+                isError = !isInt(fieldValue);
+            }
+            if (clazz == Double.class) {
+                isError = !isDouble(fieldValue);
+            }
+            if (clazz == Long.class) {
+                isError = !isLong(fieldValue);
+            }
+
+            if (isError) {
                 errors.add(ValidationError.builder(messages, ERROR_444444)
                         .invalidFieldName(fieldName)
                         .invalidFieldValue(fieldValue)
@@ -89,6 +101,22 @@ public class RawFieldValidations {
     private static boolean isInt(String s) {
         try {
             int i = Integer.parseInt(s);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+    private static boolean isLong(String s) {
+        try {
+            long i = Long.parseLong(s);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+    private static boolean isDouble(String s) {
+        try {
+            double i = Double.parseDouble(s);
             return true;
         } catch (NumberFormatException e) {
             return false;
