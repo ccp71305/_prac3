@@ -84,4 +84,14 @@ public class S3ConfigTest {
         String expectedValue = "s3LoaderPath";
         assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
     }
+    @Test
+    public void testSetS3LoaderArchivePath() {
+        String expectedValue = "s3LoaderArchivePath";
+        assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
+    }
+    @Test
+    public void testGetS3LoaderArchivePath() {
+        String expectedValue = "s3LoaderArchivePath";
+        assertEquals(expectedValue, ModelHelper.get(config, expectedValue, expectedValue));
+    }
 }
