@@ -29,7 +29,7 @@ public class ObjectMapperUtil {
 
     public static final String EMPTY_OBJ = "{}";
 
-    public static ObjectMapper defaultMapper() {
+    public static ObjectMapper getDefaultMapper() {
         final ObjectMapper mapper = new ObjectMapper()
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
                 .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
@@ -42,7 +42,7 @@ public class ObjectMapperUtil {
         return mapper;
     }
 
-    private static final ObjectMapper mapper = defaultMapper();
+    private static final ObjectMapper mapper = getDefaultMapper();
     private static final ObjectWriter writer = mapper.writer();
     private static final ObjectWriter prettyWriter = mapper.writerWithDefaultPrettyPrinter();
 

@@ -120,7 +120,7 @@ public class StagedPortPairProcessor {
 
     private final static MapPartitionsFunction<Row, String> mapPartitionToSparkPortPairSchedule = (MapPartitionsFunction<Row, String>) rows -> {
         ArrayList<String> text = new ArrayList<>();
-        ObjectMapper mapper = ObjectMapperUtil.defaultMapper();
+        ObjectMapper mapper = ObjectMapperUtil.getDefaultMapper();
         while (rows.hasNext()) {
             Row row = rows.next();
             SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule(
