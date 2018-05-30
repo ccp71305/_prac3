@@ -77,8 +77,9 @@ public class SpilScheduleRequestConfigurator implements ApiRequestConfiguratorFu
             destinationValues.stream().forEach((String destination) -> {
                 ServiceDiscoveryConfig serviceDiscoveryConfigClone = SerializationUtils.clone(serviceDiscoveryConfig);
                 SpilRequestBody clonedRequestBody = SerializationUtils.clone(spilRequestBody);
-                clonedRequestBody.setUnLoadPortId(origin);
-                clonedRequestBody.setUnDiscPortId(destination);
+                clonedRequestBody.setUnLoadPortId(origin.toUpperCase());
+                clonedRequestBody.setUnDiscPortId(destination.toUpperCase());
+                serviceDiscoveryConfigClone.setPayload(clonedRequestBody);
                 serviceDiscoveryConfigClone.setHandledRequestParameters(buildHandledRequestParameters(requestQueryParameters, origin, destination));
                 serviceDiscoveryConfigs.add(serviceDiscoveryConfigClone);
             });

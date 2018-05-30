@@ -3,6 +3,8 @@ package com.inttra.mercury.oceanschedules.request.spil;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.ORIGIN_PORT;
+import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.SEARCH_DATE;
+import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.WEEKS_OUT;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -200,4 +202,88 @@ public class SpilScheduleRequestConfiguratorTest {
         Set<ServiceDiscoveryConfig> result = spilScheduleRequestConfigurator.apply(serviceDiscoveryConfig, requestQueryParameters);
         Assert.assertEquals(1, result.size());
     }
+
+    /**
+     * Test of apply method, of class SpilScheduleRequestConfigurator.
+     * test uppercase enforcement origin port
+     */
+    @Test
+    public void testApplyUppercaseEnforcementOriginPort() {
+        System.out.println("testApplyUppercaseEnforcementOriginPort");
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        Map<String, Object> requestQueryParameters = new HashMap<>();
+        requestQueryParameters.put(ORIGIN_PORT.getAttribute(), "usnyc");
+        requestQueryParameters.put(DESTINATION_PORT.getAttribute(), "usfll");
+        Set<ServiceDiscoveryConfig> result = spilScheduleRequestConfigurator.apply(serviceDiscoveryConfig, requestQueryParameters);
+        SpilRequestBody spilRequestBody = (SpilRequestBody) result.iterator().next().getPayload();
+        Assert.assertEquals("USNYC", spilRequestBody.getUnLoadPortId());
+    }
+
+    /**
+     * Test of apply method, of class SpilScheduleRequestConfigurator.
+     * test uppercase enforcement destination port
+     */
+    @Test
+    public void testApplyUppercaseEnforcementDestinationPort() {
+        System.out.println("testApplyUppercaseEnforcementDestinationPort");
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        Map<String, Object> requestQueryParameters = new HashMap<>();
+        requestQueryParameters.put(ORIGIN_PORT.getAttribute(), "usnyc");
+        requestQueryParameters.put(DESTINATION_PORT.getAttribute(), "usfll");
+        Set<ServiceDiscoveryConfig> result = spilScheduleRequestConfigurator.apply(serviceDiscoveryConfig, requestQueryParameters);
+        SpilRequestBody spilRequestBody = (SpilRequestBody) result.iterator().next().getPayload();
+        Assert.assertEquals("USFLL", spilRequestBody.getUnDiscPortId());
+    }
+
+    /**
+     * Test of apply method, of class SpilScheduleRequestConfigurator.
+     * test platform is inttra
+     */
+    @Test
+    public void testApplyPlatformEqualsInttra() {
+        System.out.println("testApplyPlatformEqualsInttra");
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        Map<String, Object> requestQueryParameters = new HashMap<>();
+        requestQueryParameters.put(ORIGIN_PORT.getAttribute(), "usnyc");
+        requestQueryParameters.put(DESTINATION_PORT.getAttribute(), "usfll");
+        Set<ServiceDiscoveryConfig> result = spilScheduleRequestConfigurator.apply(serviceDiscoveryConfig, requestQueryParameters);
+        SpilRequestBody spilRequestBody = (SpilRequestBody) result.iterator().next().getPayload();
+        Assert.assertEquals("inttra", spilRequestBody.getPlatform());
+    }
+
+    /**
+     * Test of apply method, of class SpilScheduleRequestConfigurator.
+     * test start date
+     */
+    @Test
+    public void testApplyStartDate() {
+        System.out.println("testApplyStartDate");
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        Map<String, Object> requestQueryParameters = new HashMap<>();
+        requestQueryParameters.put(SEARCH_DATE.getAttribute(), "2018-05-30");
+        requestQueryParameters.put(ORIGIN_PORT.getAttribute(), "usnyc");
+        requestQueryParameters.put(DESTINATION_PORT.getAttribute(), "usfll");
+        Set<ServiceDiscoveryConfig> result = spilScheduleRequestConfigurator.apply(serviceDiscoveryConfig, requestQueryParameters);
+        SpilRequestBody spilRequestBody = (SpilRequestBody) result.iterator().next().getPayload();
+        Assert.assertEquals("20180530", spilRequestBody.getStartDate());
+    }
+
+    /**
+     * Test of apply method, of class SpilScheduleRequestConfigurator.
+     * test end date
+     */
+    @Test
+    public void testApplyEndDate() {
+        System.out.println("testApplyEndDate");
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        Map<String, Object> requestQueryParameters = new HashMap<>();
+        requestQueryParameters.put(SEARCH_DATE.getAttribute(), "2018-05-30");
+        requestQueryParameters.put(WEEKS_OUT.getAttribute(), "2");
+        requestQueryParameters.put(ORIGIN_PORT.getAttribute(), "usnyc");
+        requestQueryParameters.put(DESTINATION_PORT.getAttribute(), "usfll");
+        Set<ServiceDiscoveryConfig> result = spilScheduleRequestConfigurator.apply(serviceDiscoveryConfig, requestQueryParameters);
+        SpilRequestBody spilRequestBody = (SpilRequestBody) result.iterator().next().getPayload();
+        Assert.assertEquals("20180613", spilRequestBody.getEndDate());
+    }
+
 }
