@@ -10,7 +10,7 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
-import com.inttra.mercury.oceanschedules.process.staging.model.SparkPortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.spark.SparkConf;

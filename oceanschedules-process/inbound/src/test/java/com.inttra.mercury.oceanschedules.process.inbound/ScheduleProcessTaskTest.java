@@ -7,7 +7,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.format.F
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.JsonMapper;
-import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;

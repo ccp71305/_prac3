@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.loader.tasks;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
@@ -9,7 +10,6 @@ import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoa
 import com.inttra.mercury.oceanschedules.process.loader.config.S3Config;
 import com.inttra.mercury.oceanschedules.process.loader.config.SparkConfig;
 import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRecord;
-import com.inttra.mercury.oceanschedules.process.loader.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.loader.util.ElasticSearchUtil;
 import com.inttra.mercury.oceanschedules.process.loader.util.SparkUtil;
 import lombok.extern.slf4j.Slf4j;

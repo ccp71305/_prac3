@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.staging.model;
+package com.inttra.mercury.oceanschedules.process.common.model;
 
 
 import lombok.AllArgsConstructor;
@@ -18,8 +18,8 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SparkPortPairSchedule implements Serializable {
-    private Integer scheduleId;
-    private Integer shortenedScheduleId;
+    private Long scheduleId;
+    private String shortenedScheduleId;
     private String interchangeTimestamp;
     private String actionType;
     private String documentTimestamp;
