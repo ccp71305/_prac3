@@ -60,8 +60,18 @@ public class Token {
     @JsonIgnore
     private String userDetails;
 
+    @JsonProperty("sessionCompanyId")
+    private Integer sessionCompanyId;
+
+    @JsonProperty("sessionLoginName")
+    private String sessionLoginName;
+
+    @JsonProperty("sessionSwitchType")
+    private String sessionSwitchType;
+
     public Token(String clientId, int userId, String accessToken, String tokenType, String grantType, String tokenExpiryType,
-                 int tokenTtl, String scope, Date tokenGeneratedUtc, Date tokenLastAccessUtc, String userDetails) {
+                 int tokenTtl, String scope, Date tokenGeneratedUtc, Date tokenLastAccessUtc, String userDetails,
+                 Integer sessionCompanyId, String sessionLoginName, String sessionSwitchType) {
         this.clientId = clientId;
         this.userId = userId;
         this.accessToken = accessToken;
@@ -73,6 +83,8 @@ public class Token {
         this.tokenGeneratedUtc = tokenGeneratedUtc;
         this.tokenLastAccessUtc = tokenLastAccessUtc;
         this.userDetails = userDetails;
+        this.sessionCompanyId = sessionCompanyId;
+        this.sessionSwitchType = sessionSwitchType;
     }
 
     public Token() {

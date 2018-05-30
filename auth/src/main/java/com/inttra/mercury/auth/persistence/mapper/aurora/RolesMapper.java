@@ -8,4 +8,7 @@ public interface RolesMapper {
 
     @Select("Select role from `Role` where Module=#{module}")
     Set<String> getRolesForModule(String module);
+
+    @Select("Select role from `Role` where Module=#{module} and readOnly = true")
+    Set<String> getReadOnlyRolesForModule(String module);
 }

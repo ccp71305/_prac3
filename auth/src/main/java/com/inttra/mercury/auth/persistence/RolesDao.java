@@ -13,4 +13,8 @@ public class RolesDao {
     public Set<String> getRolesForModule(String module){
         return mapper.getRolesForModule(module);
     }
+
+    public Set<String> getReadOnlyRolesForModule(String module){
+        return mapper.getReadOnlyRolesForModule(module);
+    }
 }
