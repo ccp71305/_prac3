@@ -10,13 +10,17 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.Valid;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @DynamoDBDocument
 @Builder
 public class HaulagePoint {
+    @Valid
     private TransactionParty haulageParty;
 
+    @Valid
     private List<HaulageDate> dates = new ArrayList<>();
 }

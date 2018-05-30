@@ -43,7 +43,7 @@ public class Leg implements TransportLeg {
 
     private TransportStageType stage;
 
-    @Size(max = 17, message = ERROR_999990)
+    @Size(max = 4, message = ERROR_999990)
     private String carrierScac;
 
     private TransportModeType mode;
