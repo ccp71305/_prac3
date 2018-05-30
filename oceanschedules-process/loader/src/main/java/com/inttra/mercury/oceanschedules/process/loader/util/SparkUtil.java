@@ -4,13 +4,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.SparkConfig;
 import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRecord;
 import com.inttra.mercury.oceanschedules.process.loader.model.ServicesTransshipmentPort;
-import com.inttra.mercury.oceanschedules.process.loader.model.SparkPortPairSchedule;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
@@ -46,7 +46,7 @@ import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedul
  * Provides method to create dataset associated with OS Loader
  */
 public class SparkUtil {
-    private static final ObjectMapper MAPPER = ObjectMapperUtil.defaultMapper().setPropertyNamingStrategy(PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
+    private static final ObjectMapper MAPPER = ObjectMapperUtil.getDefaultMapper().setPropertyNamingStrategy(PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
 
     private static final String SERIVCE_TRANSSHIPMENT_DELIMITER = "\t";
 

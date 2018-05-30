@@ -2,6 +2,8 @@ package com.inttra.mercury.booking;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import java.io.IOException;
 import java.io.InputStream;
@@ -432,6 +434,12 @@ public final class TestSupport {
             .partyRole(PartyRole.values()[0].toString())
             .partyName(TestSupport.genRandomString("PN_"))
             .build();
+    }
+
+    public static Equipment getTestEquipment(){
+        EquipmentSizeCode equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeType(EquipmentSizeCodeType.ISO.toString())
+            .sizeCodeValue("22BO").build();
+        return Equipment.builder().equipmentSizeCode(equipmentSizeCode).identifierValue("HLCU7645231").count(1).build();
     }
 
 }

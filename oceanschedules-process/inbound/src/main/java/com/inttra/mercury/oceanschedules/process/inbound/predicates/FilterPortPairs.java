@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound.predicates;
 
-import com.inttra.mercury.oceanschedules.process.inbound.models.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 
 import java.util.List;
 import java.util.function.Predicate;

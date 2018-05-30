@@ -20,7 +20,7 @@ import java.util.concurrent.RejectedExecutionException;
  */
 @Slf4j
 public class OceanScheduleLoaderTask {
-    private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.defaultMapper();
+    private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
     private final S3WorkspaceService s3WorkspaceService;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final TransshipmentAndUploadTask transshipmentAndUploadTask;

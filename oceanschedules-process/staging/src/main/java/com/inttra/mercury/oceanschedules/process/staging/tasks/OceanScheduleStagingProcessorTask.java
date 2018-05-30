@@ -21,7 +21,7 @@ import java.util.concurrent.RejectedExecutionException;
  */
 @Slf4j
 public class OceanScheduleStagingProcessorTask {
-    private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.defaultMapper();
+    private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
     private final SQSClient sqsClient;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final StagedPortPairProcessor stagedPortPairProcessor;
