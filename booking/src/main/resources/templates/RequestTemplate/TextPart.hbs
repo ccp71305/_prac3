@@ -276,9 +276,10 @@ PURCHASE ORDER NUMBER(S)
 VEHICLE IDENTIFICATION NUMBER(S)
 {{#each VehicleIdentificationNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
 {{/if ~}}
-{{/if~}}
+{{~/if~}}
 
 {{!-- Clean line break --}}
+
 --------------------------------------------------
 4. TRANSPORT PLAN DETAILS:
 --------------------------------------------------
@@ -474,10 +475,14 @@ Container Number:  {{#if identifierValue ~}}
    Empty/Full:  {{#if fullIndicator }}Full{{/if }}
 {{~/if ~}}
    {{~#if serviceType }}
-   Service Arragement:  {{ serviceType }}
-{{~/if ~}}
+   Service Arrangement:  {{#equals 'FCLFCL' serviceType ~}}
+                            FCL/FCL
+                         {{~ else equals 'LCLLCL' serviceType ~}}
+                            LCL/LCL
+                         {{~/equals }}
+   {{~/if ~}}
 {{~#if haulage.arrangement }}
-   Haulage Arragement:  {{#equals 'CarrierCarrier' haulage.arrangement }}Carrier haulage at Origin, Carrier haulage at Destination (CC)
+   Haulage Arrangement:  {{#equals 'CarrierCarrier' haulage.arrangement }}Carrier haulage at Origin, Carrier haulage at Destination (CC)
                         {{~else equals 'CarrierMerchant' haulage.arrangement }}Carrier haulage at Origin, Merchant haulage at Destination (CM)
                         {{~else equals 'MerchantCarrier' haulage.arrangement }}Merchant haulage at Origin, Carrier haulage at Destination (MC)
                         {{~else equals 'MerchantMerchant' haulage.arrangement }}Merchant haulage at Origin, Merchant haulage at Destination (MM)
