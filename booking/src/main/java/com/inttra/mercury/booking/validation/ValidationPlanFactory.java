@@ -71,6 +71,8 @@ public class ValidationPlanFactory {
 
     private com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations;
 
+    private com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations;
+
 
 	@Inject
 	public ValidationPlanFactory(
@@ -90,7 +92,8 @@ public class ValidationPlanFactory {
 			EquipmentValidations confirmPendingEquipmentValidations,
 			CargoValidations confirmPendingCargoValidations,
 	        HeaderValidations confirmPendingHeaderValidations,
-            com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations) {
+            com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations,
+            com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations) {
 
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
@@ -109,6 +112,7 @@ public class ValidationPlanFactory {
 		this.confirmPendingCargoValidations = confirmPendingCargoValidations;
 		this.confirmPendingHeaderValidations = confirmPendingHeaderValidations;
 		this.declineHeaderValidations = declineHeaderValidations;
+		this.requestAmendEquipmentValidations = requestAmendEquipmentValidations;
 	}
 
     public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -154,6 +158,9 @@ public class ValidationPlanFactory {
             rules.add(bookerValidations::carrierReferenceNumberMustMatch);
             addCarrierRules(rules, context);
         }
+
+        rules.add(requestAmendEquipmentValidations::checkForEquipmentSizeCode);
+
         return new ValidationPlan(rules);
     }
 

@@ -135,6 +135,9 @@ public class BookingServiceTest {
     @Mock
     private com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations;
 
+    @Mock
+    private com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations;
+
     private ValidationPlanFactory validationPlanFactory;
 
     private ValidationService validationService;
@@ -160,7 +163,8 @@ public class BookingServiceTest {
                 partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
                 confirmPendingPartyValidations, optionalValidations, carrierRuleDao, requestLegValidations,
                 confirmPendingReferenceValidations, requestAmendReferenceValidations, confirmPendingLegValidations, declineCommentValidations,
-                equipmentValidations, cargoValidations,confirmPendingHeaderValidations,declineHeaderValidations);
+                equipmentValidations, cargoValidations,confirmPendingHeaderValidations,declineHeaderValidations,
+                requestAmendEquipmentValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
         idGenerator = new IdGenerator(taskIdGenerator);
