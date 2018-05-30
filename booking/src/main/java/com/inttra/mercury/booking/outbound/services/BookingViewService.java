@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.outbound.services;
 
 
+import com.google.inject.Inject;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
@@ -14,12 +16,18 @@ import java.util.Map;
 @Slf4j
 public class BookingViewService {
 
-    private ObjectMapper objectMapper;
+    private static ObjectMapper objectMapper = new ObjectMapper();
     private EnrichmentService enrichmentService;
 
-    public Map<String, String> getBookingView(List<BookingDetail> details) {
+    @Inject
+    public BookingViewService(EnrichmentService enrichmentService) {
+        this.enrichmentService = enrichmentService;
+    }
+
+    public Map<String, String> getBookingView(List<BookingDetail> bookingDetails) {
         //TODO
-        return objectMapper.convertValue(details, Map.class);
+        Map<String, String>[] test = objectMapper.convertValue(bookingDetails, Map[].class);
+        return null;
     }
 
     public <T extends Contract> Contract enrich(T contract, EnrichedAttributes enrichedAttributes, int networkParticipantId, boolean convertContainerCodes) {

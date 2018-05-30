@@ -31,6 +31,7 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.TaskIdGenerator;
 import com.inttra.mercury.booking.validation.BookerValidations;
@@ -144,7 +145,8 @@ public class BookingServiceTest {
 
     private BookingService bookingService;
 
-    private OutboundService outboundService;
+    @Mock
+    private OutboundServiceImpl outboundService;
 
     @Mock
     private IdGenerator idGenerator;
@@ -169,7 +171,6 @@ public class BookingServiceTest {
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
         idGenerator = new IdGenerator(taskIdGenerator);
 
-        outboundService = Mockito.mock(OutboundService.class);
         bookingService = new BookingService(bookingDetailDao,
                 bookingLocator,
                 bookingEventRelay,

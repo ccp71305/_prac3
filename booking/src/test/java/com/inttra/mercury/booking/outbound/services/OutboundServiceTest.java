@@ -4,6 +4,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
@@ -89,6 +90,8 @@ public class OutboundServiceTest {
     Channel channel;
     EmailReferences emailReferences;
     BlacklistEmailService blacklistEmailService;
+    BookingViewService bookingViewService;
+
 
     @BeforeTest
     private void setUp() throws  Exception {
@@ -208,8 +211,13 @@ public class OutboundServiceTest {
     public void testProcessBookingOutbound() throws Exception {
         OutboundServiceImpl outboundService =
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+<<<<<<< HEAD
                     integrationProfileService, formatService, outboundEmailSender, blacklistEmailService);
         outboundService.process(bookingRequestContract, enrichedAttributes, channel, emailReferences);
+=======
+                    integrationProfileService, formatService, outboundEmailSender, bookingViewService);
+        //outboundService.process(bookingRequestContract, enrichedAttributes, channel, emailReferences);
+>>>>>>> Pancake view draft
 
         List<String> subErrorEmailList = subscriptionList.stream().map(Subscription::getErrorEmailActions)
             .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
@@ -244,7 +252,11 @@ public class OutboundServiceTest {
     public void testProcessValidationErrorOutbound() throws Exception {
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+<<<<<<< HEAD
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService);
+=======
+                        integrationProfileService, formatService, outboundEmailSender, bookingViewService);
+>>>>>>> Pancake view draft
 
         MessageSupport messages = new MessageSupport("MessageSupportTest");
 

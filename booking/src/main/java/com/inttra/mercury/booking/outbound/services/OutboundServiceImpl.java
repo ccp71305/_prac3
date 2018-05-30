@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
 
 @Singleton
 @Slf4j
-public class OutboundServiceImpl<T extends Contract> implements OutboundService {
+public class OutboundServiceImpl<T extends Contract> implements OutboundService<T> {
 
     private BookingViewService bookingViewService;
     private EnrichmentService enrichmentService;
@@ -70,6 +70,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService 
         this.integrationProfileService = integrationProfileService;
         this.outboundEmailSender = outboundEmailSender;
         this.blacklistEmailService = blacklistEmailService;
+        this.bookingViewService = bookingViewService;
+
     }
 
     @Override
@@ -79,6 +81,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService 
                 process(booking);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
+                BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
+                Contract inputContract = detail.getPayload();
                 processInternalError(booking,
                         new InternalException("Error in Outbound Service", ex), null);
             }
@@ -110,7 +114,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService 
             log.info("Send to transformer (if any).");
 
             
-            // Map<String, String> vars = bookingViewService.getBookingView(booking) 
+            Map<String, String> vars = bookingViewService.getBookingView(booking.getDetails());
+            EmailReferences emailReferences = new EmailReferences();
             // String html = bookingViewService.getBookingViewHTML(vars)
             // Modify outbound email sender to accept vars, html.
             // send to email.
@@ -174,13 +179,16 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService 
     }
 
     @Override
-    public void processInternalError(Booking booking, InternalException exception, MetaData metaData) {
-        BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
-        Contract inputContract = detail.getPayload();
-
+    public void processInternalError(T inputContract, InternalException exception, MetaData metaData) {
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
         outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile);
+    }
+
+    private void processInternalError(Booking booking, InternalException exception, MetaData metaData) {
+        BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
+        Contract inputContract = detail.getPayload();
+        processInternalError((T) inputContract, exception, metaData);
     }
 
     public void processAlert() {
@@ -228,5 +236,4 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService 
         }
         return null;
     }
-
 }
