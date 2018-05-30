@@ -951,9 +951,9 @@ public class BookingTest {
     	Mockito.when(detail0.getPayload()).thenReturn(request);
     	
     	Equipment e0 = new Equipment();
-    	e0.setCount("2");
+    	e0.setCount(2);
     	Equipment e1 = new Equipment();
-    	e1.setCount("3");
+    	e1.setCount(3);
     	List<Equipment> equipment = CollectionSupport.list(e0, e1);
     	
     	ConfirmPendingMessage confirm = Mockito.mock(ConfirmPendingMessage.class);
