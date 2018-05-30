@@ -46,7 +46,7 @@ import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedul
  * Provides method to create dataset associated with OS Loader
  */
 public class SparkUtil {
-    private static final ObjectMapper MAPPER = ObjectMapperUtil.defaultMapper().setPropertyNamingStrategy(PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
+    private static final ObjectMapper MAPPER = ObjectMapperUtil.getDefaultMapper().setPropertyNamingStrategy(PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
 
     private static final String SERIVCE_TRANSSHIPMENT_DELIMITER = "\t";
 

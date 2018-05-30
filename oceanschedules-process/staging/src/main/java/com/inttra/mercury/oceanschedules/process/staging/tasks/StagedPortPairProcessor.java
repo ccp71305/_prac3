@@ -17,7 +17,6 @@ import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.api.java.function.MapPartitionsFunction;
-import org.apache.spark.rdd.RDD;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
@@ -121,7 +120,7 @@ public class StagedPortPairProcessor {
 
     private final static MapPartitionsFunction<Row, String> mapPartitionToSparkPortPairSchedule = (MapPartitionsFunction<Row, String>) rows -> {
         ArrayList<String> text = new ArrayList<>();
-        ObjectMapper mapper = ObjectMapperUtil.defaultMapper();
+        ObjectMapper mapper = ObjectMapperUtil.getDefaultMapper();
         while (rows.hasNext()) {
             Row row = rows.next();
             SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule(

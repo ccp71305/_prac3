@@ -13,7 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.RejectedExecutionException;
 
 /**
@@ -21,7 +20,7 @@ import java.util.concurrent.RejectedExecutionException;
  */
 @Slf4j
 public class OceanScheduleLoaderTask {
-    private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.defaultMapper();
+    private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
     private final S3WorkspaceService s3WorkspaceService;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final TransshipmentAndUploadTask transshipmentAndUploadTask;
