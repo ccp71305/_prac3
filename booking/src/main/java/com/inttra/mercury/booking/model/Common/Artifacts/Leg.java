@@ -50,6 +50,9 @@ public class Leg implements TransportLeg {
 
     private TransportMeansType means;
 
+    @Size(max = 17, message = ERROR_999990)
+    private String meansDescription;
+
     @Size(max = 35, message = ERROR_999990)
     private String vesselName;
 

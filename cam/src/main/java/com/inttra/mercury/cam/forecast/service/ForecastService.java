@@ -73,10 +73,9 @@ public class ForecastService {
         return forecasts;
     }
 
-    public List<Forecast> findAllocated(final int inttraCompanyId,
+    public List<Forecast> findAllocated(final int globalParticipantId,
                                         final YearAndWeek from,
                                         final YearAndWeek to) {
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         List<Forecast> forecasts = forecastDao.findAllocatedForecasts(globalParticipantId, from, to);
         forecastOutboundEnricher.enrich(forecasts);
         return forecasts;

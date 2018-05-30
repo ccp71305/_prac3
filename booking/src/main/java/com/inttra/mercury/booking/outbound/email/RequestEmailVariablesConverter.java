@@ -2,23 +2,21 @@ package com.inttra.mercury.booking.outbound.email;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
-import com.inttra.mercury.booking.networkservices.format.model.Format;
-import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.booking.outbound.services.EmailReferences;
-import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.stream.Collectors;
@@ -57,9 +55,8 @@ public class RequestEmailVariablesConverter {
     private void generateEnumTypeVariables(Map<String, Object> vars) {
         BookingRequestContract contract = (BookingRequestContract) vars.get("Contract");
 
-        for (Leg leg : contract.getTransportLegs()) {
-            vars.put(leg.getStage().name(), leg);
-        }
+        firstAndLastMainCarriage(vars);
+
         for (Location location : contract.getTransactionLocations()) {
             vars.put(location.getLocationType().name(), location);
         }
@@ -92,5 +89,17 @@ public class RequestEmailVariablesConverter {
             || vars.get("ConsigneeReferenceNumber") != null || vars.get("FreightForwarderRefNumber") != null
             || vars.get("ShipperReferenceNumber") != null || vars.get("PurchaseOrderNumber") != null
             || vars.get("VehicleIdentificationNumber") != null;
+    }
+
+    private void firstAndLastMainCarriage(Map<String, Object> vars) {
+        BookingRequestContract contract = (BookingRequestContract) vars.get("Contract");
+        List<Leg> mainCarriages = contract.getTransportLegs().stream()
+            .filter(l -> l.getStage() == TransportStageType.MainCarriage)
+            .collect(Collectors.toList());
+
+        if (!mainCarriages.isEmpty()) {
+            vars.put("FirstMainCarriage", mainCarriages.get(0));
+            vars.put("LastMainCarriage", mainCarriages.get(mainCarriages.size() - 1));
+        }
     }
 }

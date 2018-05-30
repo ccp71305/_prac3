@@ -87,29 +87,26 @@ public class AllocationServiceMatchingTest {
                 contractService, new ForecastToRichAllocationsMapper(supplyDao), null, auditService, allocationDao, null);
     }
 
-    private AllocationSearchCriteria createSearchCriteria(int teu) {
-        return new AllocationSearchCriteria(
-                120,
-                "Contract #2",
-                201747,
-                Collections.singletonList("USNYC"),
-                Collections.singletonList("USMIA"),
-                teu,
-                190,
-                834286,
-                "216",
-                "333",
-                "22G0"
-        );
+    private AllocationSearchCriteria createSearchCriteria() {
+        return AllocationSearchCriteria.builder()
+                .carrierParticipantId(120)
+                .contractNumber("Contract #2")
+                .sailDate(YearAndWeek.valueOf(201747))
+                .portOfLoadLocationCodes(Collections.singletonList("USNYC"))
+                .portOfDischargeLocationCodes(Collections.singletonList("USMIA"))
+                .globalParticipantId(834286)
+                .consignor("216")
+                .consignee("333")
+                .build();
     }
 
     @Test
-    public void shouldFindAllocationSupplyPortMatch() throws Exception {
+    public void shouldFindAllocationSupplyPortMatch() {
         //given
         supply.getDetails().setSupplyBy(SupplyBy.PORT);
         supply.getPort().setLocationId(304030);
         forecast.getDetails().getPortOfLoad().setLocationId(0);
-        AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
+        AllocationSearchCriteria searchCriteria = createSearchCriteria();
 
         //when
         List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);
@@ -119,13 +116,13 @@ public class AllocationServiceMatchingTest {
     }
 
     @Test
-    public void shouldNotFindAllocationSupplyPortMatch() throws Exception {
+    public void shouldNotFindAllocationSupplyPortMatch() {
         //given
         supply.getDetails().setSupplyBy(SupplyBy.PORT);
         supply.getPort().setUnlocCode("SGSIN");
         forecast.getDetails().getPortOfLoad().setLocationId(0);
         forecast.getDetails().getPortOfLoad().setUnlocCode("USBAL");
-        AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
+        AllocationSearchCriteria searchCriteria = createSearchCriteria();
 
         //when
         List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);
@@ -135,12 +132,12 @@ public class AllocationServiceMatchingTest {
     }
 
     @Test
-    public void shouldFindAllocationForecastPortMatch() throws Exception {
+    public void shouldFindAllocationForecastPortMatch() {
         //given
         supply.getDetails().setSupplyBy(SupplyBy.SERVICE);
         supply.getPort().setUnlocCode("SGSIN");
         forecast.getDetails().getPortOfLoad().setUnlocCode("USNYC");
-        AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
+        AllocationSearchCriteria searchCriteria = createSearchCriteria();
 
         //when
         List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);
@@ -150,12 +147,12 @@ public class AllocationServiceMatchingTest {
     }
 
     @Test
-    public void shouldNotFindAllocationForecastPortMatch() throws Exception {
+    public void shouldNotFindAllocationForecastPortMatch() {
         //given
         supply.getDetails().setSupplyBy(SupplyBy.SERVICE);
         supply.getPort().setLocationId(304031);
         forecast.getDetails().getPortOfLoad().setLocationId(304031);
-        AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
+        AllocationSearchCriteria searchCriteria = createSearchCriteria();
 
         //when
         List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);
@@ -165,11 +162,11 @@ public class AllocationServiceMatchingTest {
     }
 
     @Test
-    public void shouldFindAllocationConsigneeMatch() throws Exception {
+    public void shouldFindAllocationConsigneeMatch() {
         //given
         forecast.getDetails().setCustomerKey("216");
 
-        AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
+        AllocationSearchCriteria searchCriteria = createSearchCriteria();
 
         //when
         List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);
@@ -179,11 +176,11 @@ public class AllocationServiceMatchingTest {
     }
 
     @Test
-    public void shouldFindAllocationConsignorMatch() throws Exception {
+    public void shouldFindAllocationConsignorMatch() {
         //given
         forecast.getDetails().setCustomerKey("333");
 
-        AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
+        AllocationSearchCriteria searchCriteria = createSearchCriteria();
 
         //when
         List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);
@@ -193,11 +190,11 @@ public class AllocationServiceMatchingTest {
     }
 
     @Test
-    public void shouldNotFindAllocationCustomerMatch() throws Exception {
+    public void shouldNotFindAllocationCustomerMatch() {
         //given
         forecast.getDetails().setCustomerKey("123");
 
-        AllocationSearchCriteria searchCriteria = createSearchCriteria(5);
+        AllocationSearchCriteria searchCriteria = createSearchCriteria();
 
         //when
         List<Allocation> allocations = allocationService.findAllocations("", searchCriteria);

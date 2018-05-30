@@ -25,11 +25,11 @@ Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenc
 {{~#if Carrier}}
 Carrier/NVOCC/Booking Agent:  {{Carrier.partyName}} {{Carrier.address.unstructuredAddress01}}
 {{~/if ~}}
-{{~#if MainCarriage.vesselName}}
-First Main Carriage (Vessel):   {{MainCarriage.vesselName}}
+{{~#if FirstMainCarriage.vesselName}}
+First Main Carriage (Vessel):   {{FirstMainCarriage.vesselName}}
 {{~/if ~}}
-{{~#if MainCarriage.conveyanceNumber}}
-First Main Carriage (Voyage):  {{MainCarriage.conveyanceNumber}}
+{{~#if FirstMainCarriage.conveyanceNumber}}
+First Main Carriage (Voyage):  {{FirstMainCarriage.conveyanceNumber}}
 {{~/if ~}}
 
 {{!-- Clean line break --}}
@@ -415,14 +415,15 @@ PURCHASE ORDER NUMBER(S)
 VEHICLE IDENTIFICATION NUMBER(S)
 {{#each VehicleIdentificationNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
 {{/if ~}}
-{{/if~}}
 
 {{~#if LocalBookingNumber }}
 LOCAL BOOKING NUMBER(S)
 {{#each LocalBookingNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
 {{/if ~}}
+{{~/if~}}
 
 {{!-- Clean line break --}}
+
 --------------------------------------------------
 4. TRANSPORT PLAN DETAILS:
 --------------------------------------------------
@@ -464,10 +465,21 @@ LOCAL BOOKING NUMBER(S)
       Subdivision Name:  {{ startLocation.subdivision }}
 {{~/if ~}}
 
-{{#if startLocation.locationDate.dateValue }}
+{{~#each startLocation.locationDates }}
 
-      ESTIMATED DEPARTURE DATE
-         {{ startLocation.locationDate.formattedDate }}{{/if }}
+      {{#equals 'EarliestDepartureDate' this.type}}ESTIMATED DEPARTURE DATE
+      {{~ else equals 'LatestDeliveryDate' this.type}}LATEST DELIVERY DATE
+      {{~ else equals 'BLReleaseDate' this.type}}BL RELEASE DATE
+      {{~ else equals 'EstimatedArrivalDate' this.type}}ESTIMATED ARRIVAL DATE
+      {{~ else equals 'AMSFilingDueDate' this.type}}AMS FILING DUE DATE
+      {{~ else equals 'EstimatedDepartureDate' this.type}}ESTIMATED DEPARTURE DATE
+      {{~ else equals 'ClosingDate' this.type}}CLOSING DATE
+      {{~ else equals 'EarliestDepartureDate' this.type}}EARLIEST DEPARTURE DATE
+      {{~/equals}}
+         {{ this.formattedDate }}
+{{~/each ~}}
+
+{{!-- Clean line break --}}
 
    END LOCATION
       {{#if endLocation.locationResolvedAlias}}UNLOC (Alias):  {{ endLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' endLocation.identifierType}}{{endLocation.identifierValue}}{{/equals}}{{/if }}
@@ -478,10 +490,19 @@ LOCAL BOOKING NUMBER(S)
       Subdivision Name:  {{ endLocation.subdivision }}
 {{~/if ~}}
 
-{{#if endLocation.locationDate.dateValue }}
+{{~#each endLocation.locationDates }}
 
-      ESTIMATED ARRIVAL DATE
-         {{ endLocation.locationDate.formattedDate }}{{/if }}
+      {{#equals 'EarliestDepartureDate' this.type}}ESTIMATED DEPARTURE DATE
+      {{~ else equals 'LatestDeliveryDate' this.type}}LATEST DELIVERY DATE
+      {{~ else equals 'BLReleaseDate' this.type}}BL RELEASE DATE
+      {{~ else equals 'EstimatedArrivalDate' this.type}}ESTIMATED ARRIVAL DATE
+      {{~ else equals 'AMSFilingDueDate' this.type}}AMS FILING DUE DATE
+      {{~ else equals 'EstimatedDepartureDate' this.type}}ESTIMATED DEPARTURE DATE
+      {{~ else equals 'ClosingDate' this.type}}CLOSING DATE
+      {{~ else equals 'EarliestDepartureDate' this.type}}EARLIEST DEPARTURE DATE
+      {{~/equals}}
+         {{ this.formattedDate }}
+{{~/each ~}}
 {{~ else }}
 Not Provided
 {{/each ~}}
@@ -547,10 +568,14 @@ Container Number:  {{#if identifierValue ~}}
    Empty/Full:  {{#if fullIndicator }}Full{{/if }}
 {{~/if ~}}
    {{~#if serviceType }}
-   Service Arragement:  {{ serviceType }}
-{{~/if ~}}
+   Service Arrangement:  {{#equals 'FCLFCL' serviceType ~}}
+                            FCL/FCL
+                         {{~ else equals 'LCLLCL' serviceType ~}}
+                            LCL/LCL
+                         {{~/equals }}
+   {{~/if ~}}
 {{~#if haulage.arrangement }}
-   Haulage Arragement:  {{#equals 'CarrierCarrier' haulage.arrangement }}Carrier haulage at Origin, Carrier haulage at Destination (CC)
+   Haulage Arrangement:  {{#equals 'CarrierCarrier' haulage.arrangement }}Carrier haulage at Origin, Carrier haulage at Destination (CC)
                         {{~else equals 'CarrierMerchant' haulage.arrangement }}Carrier haulage at Origin, Merchant haulage at Destination (CM)
                         {{~else equals 'MerchantCarrier' haulage.arrangement }}Merchant haulage at Origin, Carrier haulage at Destination (MC)
                         {{~else equals 'MerchantMerchant' haulage.arrangement }}Merchant haulage at Origin, Merchant haulage at Destination (MM)
