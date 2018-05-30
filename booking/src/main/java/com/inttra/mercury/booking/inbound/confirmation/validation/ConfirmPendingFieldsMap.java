@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
@@ -25,57 +26,69 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportMeansType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import lombok.Builder;
 import lombok.NoArgsConstructor;
 
+import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 
 @NoArgsConstructor
 public final class ConfirmPendingFieldsMap {
 
-    public static HashMap<String, Class> getEnumMap() {
-        HashMap<String, Class> map = new HashMap<>();
+    public static HashMap<String, List<HashMap<String, Class<? extends Enum<?>>>>> getEnumMap() {
+        HashMap<String, List<HashMap<String, Class<? extends Enum<?>>>>> map = new HashMap<>();
         // Add all enums
-        map.put("bookingState", BookingState.class);
-        map.put("bookingResponseType", BookingResponseType.class);
-        map.put("moveType", MoveType.class);
-        map.put("pendingReason", BCPendingReasonType.class);
+        map.put("bookingState", Collections.singletonList(innerMap("", BookingState.class)));
+        map.put("bookingResponseType", Collections.singletonList(innerMap("", BookingResponseType.class)));
+        map.put("moveType", Collections.singletonList(innerMap("", MoveType.class)));
+        map.put("pendingReason", Collections.singletonList(innerMap("", BCPendingReasonType.class)));
 
         //transactionContact
-        map.put("contactType", ContactType.class);
+        map.put("contactType", Collections.singletonList(innerMap("", ContactType.class)));
 
         //complianceDetails
-        map.put("filer", ManifestFilerType.class);
+        map.put("filer", Collections.singletonList(innerMap("", ManifestFilerType.class)));
 
         // location
-        map.put("locationType", LocationType.class);
-        map.put("locationDateType", LocationDateType.class);
-        map.put("dateFormat", DateFormat.class);
-        map.put("identifierType", LocationIdentifierType.class);
+        map.put("locationType", Collections.singletonList(innerMap("", LocationType.class)));
+        map.put("dateFormat", Collections.singletonList(innerMap("", DateFormat.class)));
+        map.put("identifierType", Collections.singletonList(innerMap("", LocationIdentifierType.class)));
 
         //charges
-        map.put("chargeType", ChargeType.class);
-        map.put("paymentTerm", PaymentTermType.class);
+        map.put("chargeType", Collections.singletonList(innerMap("", ChargeType.class)));
+        map.put("paymentTerm", Collections.singletonList(innerMap("", PaymentTermType.class)));
 
         // References
-        map.put("referenceType", BCReferenceType.class);
+        map.put("referenceType", Collections.singletonList(innerMap("", BCReferenceType.class)));
 
         // parties - TODO when enum
-        map.put("partyRole", PartyRole.class);
+        map.put("partyRole", Collections.singletonList(innerMap("", PartyRole.class)));
 
         // document
-        map.put("blType", BillOfLadingType.class);
-        map.put("blStatusType", BillOfLadingStatusType.class);
+        map.put("blType", Collections.singletonList(innerMap("", BillOfLadingType.class)));
+        map.put("blStatusType", Collections.singletonList(innerMap("", BillOfLadingStatusType.class)));
 
         // Leg
-        map.put("stage", TransportStageType.class);
-        map.put("mode", TransportModeType.class);
-        map.put("means", TransportMeansType.class);
+        map.put("stage", Collections.singletonList(innerMap("", TransportStageType.class)));
+        map.put("mode", Collections.singletonList(innerMap("", TransportModeType.class)));
+        map.put("means", Collections.singletonList(innerMap("", TransportMeansType.class)));
 
         // Cargo
-        map.put("goodsClassificationType", GoodsClassificationType.class);
-        map.put("weightType", WeightType.class);
-        map.put("volumeType", VolumeType.class);
-        map.put("type", GoodsReferenceType.class);
+        map.put("goodsClassificationType", Collections.singletonList(innerMap("", GoodsClassificationType.class)));
+        map.put("weightType", Collections.singletonList(innerMap("", WeightType.class)));
+        map.put("volumeType", Collections.singletonList(innerMap("", VolumeType.class)));
+
+        List<HashMap<String, Class<? extends Enum<?>>>> sameKeyList = new ArrayList<>();
+        sameKeyList.add(innerMap("locationDates", LocationDateType.class));
+        sameKeyList.add(innerMap("goodsReferences", GoodsReferenceType.class));
+        sameKeyList.add(innerMap("length", DimensionType.class));
+        sameKeyList.add(innerMap("width", DimensionType.class));
+        sameKeyList.add(innerMap("height", DimensionType.class));
+
+        map.put("type", sameKeyList);
 
         return map;
     }
@@ -91,5 +104,11 @@ public final class ConfirmPendingFieldsMap {
         map.put("packageCount", Integer.class);
 
         return map;
+    }
+
+    private static HashMap<String, Class<? extends Enum<?>>> innerMap (String parentName, Class<? extends Enum<?>> clazz) {
+        HashMap<String, Class<? extends Enum<?>>> innerMap = new HashMap<>();
+        innerMap.put(parentName, clazz);
+        return innerMap;
     }
 }

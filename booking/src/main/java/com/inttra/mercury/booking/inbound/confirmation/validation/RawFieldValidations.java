@@ -49,7 +49,7 @@ public class RawFieldValidations {
         List<ValidationError> errors = new ArrayList<>();
 
         if (clazz == ConfirmPendingMessage.class) {
-            HashMap<String, Class> enumFieldsMap;
+            HashMap<String, List<HashMap<String, Class<? extends Enum<?>>>>> enumFieldsMap;
             enumFieldsMap = ConfirmPendingFieldsMap.getEnumMap();
             HashMap<String, Class> numberFieldsMap;
             numberFieldsMap = ConfirmPendingFieldsMap.getNumberMap();
@@ -59,9 +59,36 @@ public class RawFieldValidations {
                 JsonToken jsonToken = parser.nextToken();
                 if (JsonToken.VALUE_STRING.equals(jsonToken)) {
                     String fieldName = parser.getCurrentName();
+                    String fieldValue = parser.getValueAsString();
+
+                    Object parentName = null;
                     if (enumFieldsMap.containsKey(fieldName)) {
-                        String fieldValue = parser.getValueAsString();
-                        validateEnumFields(fieldName, fieldValue, enumFieldsMap.get(fieldName), errors);
+                        if (enumFieldsMap.get(fieldName).size() > 1) {
+                            if (parser.getParsingContext().getParent().inArray())
+                            {
+                                parentName = parser.getParsingContext().getParent().getParent().getCurrentName();
+                            }
+                            else {
+                                parentName = parser.getParsingContext().getParent().getCurrentName();
+                            }
+                            System.out.println(parentName);
+                            String finalParentName = String.valueOf(parentName);
+                            Class<? extends Enum<?>> relevantClass =
+                                    enumFieldsMap.get(fieldName).stream()
+                                            .filter(item ->
+                                                    item.containsKey(finalParentName))
+                                            .map(item -> item.get(finalParentName)).findFirst().get();
+
+                            validateEnumFields(fieldName, fieldValue, relevantClass, errors);
+                        }
+                        else {
+                            // list size is one, get first item from list, then get first key value of map.
+                            Class<? extends Enum<?>> currentClass =
+                                    enumFieldsMap.get(fieldName).get(0).get("");
+                            validateEnumFields(fieldName, fieldValue, currentClass, errors);
+                        }
+                    }
+                    if (numberFieldsMap.containsKey(fieldName)) {
                         validateNumberFields(fieldName, fieldValue, numberFieldsMap.get(fieldName), errors);
                     }
                 }
@@ -71,7 +98,7 @@ public class RawFieldValidations {
     }
 
     private void validateEnumFields(String fieldName, String fieldValue, Class<? extends Enum<?>> clazz, List<ValidationError> errors) {
-            List<Object> validEnumValues =
+            List<String> validEnumValues =
                     Arrays.stream(clazz.getEnumConstants())
                             .map(Enum::name)
                             .collect(Collectors.toList());
