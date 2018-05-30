@@ -6,6 +6,10 @@ import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.Container;
+import com.inttra.mercury.cam.core.TeuUtil;
+import com.inttra.mercury.cam.core.model.ContainerType;
+import com.inttra.mercury.cam.core.service.external.ContainerTypeServiceClient;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import lombok.extern.slf4j.Slf4j;
@@ -20,16 +24,19 @@ import static java.util.stream.Collectors.toList;
 @Slf4j
 public class AllocationMatchingService {
     private final AllocationService allocationService;
-    private final AllocationCriteriaBuilder allocationMatchingHelper;
+    private final AllocationSearchCriteriaBuilder allocationSearchCriteriaBuilder;
     private final ForecastService forecastService;
+    private final ContainerTypeServiceClient containerTypeService;
 
     @Inject
     public AllocationMatchingService(AllocationService allocationService,
-                                     AllocationCriteriaBuilder allocationCriteriaBuilder,
-                                     ForecastService forecastService) {
+                                     AllocationSearchCriteriaBuilder allocationSearchCriteriaBuilder,
+                                     ForecastService forecastService,
+                                     ContainerTypeServiceClient containerTypeService) {
         this.allocationService = allocationService;
-        this.allocationMatchingHelper = allocationCriteriaBuilder;
+        this.allocationSearchCriteriaBuilder = allocationSearchCriteriaBuilder;
         this.forecastService = forecastService;
+        this.containerTypeService = containerTypeService;
     }
 
     public Allocation matchAllocation(BookingNotice bookingNotice) throws UnableToMatchAllocationException {
@@ -48,7 +55,7 @@ public class AllocationMatchingService {
     private Optional<Allocation> findMatch(BookingNotice requestNotice) {
         AllocationSearchCriteria searchCriteria;
         try {
-            searchCriteria = allocationMatchingHelper.prepareAllocationSearchCriteria(requestNotice);
+            searchCriteria = allocationSearchCriteriaBuilder.createFromBookingNoticeHeader(requestNotice);
             log.info("Allocation Matching by Request Params -> FFRef : {} -> {}",
                     requestNotice.getFreightForwarderReference(),
                     searchCriteria);
@@ -56,13 +63,35 @@ public class AllocationMatchingService {
             log.error(e.getMessage());
             return Optional.empty();
         }
+
         List<Allocation> allocations = allocationService.findAllocations(requestNotice.getFreightForwarderReference(), searchCriteria).stream()
                 .filter(allocation -> Objects.isNull(allocation.getFFReferenceNumber()))
                 .collect(toList());
         log.info("Allocations which are currently not allocated  -> FFRef : {} -> {}", allocations.size(), requestNotice.getFreightForwarderReference());
-        Optional<Allocation> allocationsReducedByTeu = reduceAllocationChoicesByTeu(allocations, searchCriteria.getTeuQuantity());
+
+        int teuQuantity = getTeuQuantity(requestNotice);
+        Optional<Allocation> allocationsReducedByTeu = reduceAllocationChoicesByTeu(allocations, teuQuantity);
         log.info("Allocations selected(true/false) after applying Teu rules  -> FFRef : {} -> {}", requestNotice.getFreightForwarderReference(), allocationsReducedByTeu.isPresent());
+
         return allocationsReducedByTeu;
+    }
+
+    private int getTeuQuantity(BookingNotice bookingNotice) {
+        Container container = getContainer(bookingNotice);
+
+        ContainerType containerType = containerTypeService.getContainerType(container.getContainerISOCode())
+                .orElseThrow(() -> new InvalidBookingNoticeException("Unable to find container: " + container.getContainerISOCode()));
+
+        Float teu = TeuUtil.calculateTeu(containerType, container.getCount());
+        return teu.intValue();
+    }
+
+    private Container getContainer(BookingNotice bookingNotice) {
+        List<Container> containers = bookingNotice.getContainers();
+        if (containers.isEmpty() || containers.size() > 1) {
+            throw new InvalidBookingNoticeException("Only one container per bookingNotice is supported.");
+        }
+        return containers.get(0);
     }
 
     private Optional<Allocation> reduceAllocationChoicesByTeu(List<Allocation> allocations, Integer teuQuantity) {

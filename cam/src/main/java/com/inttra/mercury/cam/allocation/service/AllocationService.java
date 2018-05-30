@@ -12,7 +12,6 @@ import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.allocation.search.PortOfDischargePredicate;
 import com.inttra.mercury.cam.allocation.search.PortOfLoadPredicate;
 import com.inttra.mercury.cam.contract.model.Booking;
-import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
@@ -25,10 +24,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -93,38 +90,46 @@ public class AllocationService {
         return saveAllocation(quantity, optionalAllocation, latestAllocation, forecast.getAllocations(), supply.getAllocations(), supply.getDetails().getContractId());
     }
 
-    public List<Allocation> findAllocations(final String ffRef, final AllocationSearchCriteria searchCriteria) {
-        List<Forecast> forecasts = forecastService.findAllocated(searchCriteria.getInttraCompanyId(), YearAndWeek.valueOf(searchCriteria.getYearWeek()),
-                YearAndWeek.valueOf(searchCriteria.getYearWeek()));
+    public List<RichAllocation> findRichAllocations(final String ffRef, final AllocationSearchCriteria searchCriteria) {
+        List<Forecast> forecasts = forecastService.findAllocated(searchCriteria.getGlobalParticipantId(),
+                searchCriteria.getSailDate(), searchCriteria.getSailDate());
 
-        List<Forecast> forecastsFiltered = filterByForecast(searchCriteria, forecasts);
-        log.info("Forecasts filtered based on forecast params -> FFRef : {} -> {}", forecastsFiltered.size(), ffRef);
+        List<Forecast> filteredForecasts = filterByForecastParameters(searchCriteria, forecasts);
+        log.info("Forecasts filtered based on forecast params -> FFRef : {} -> {}", filteredForecasts.size(), ffRef);
 
-        List<RichAllocation> richAllocations = filterBySupply(searchCriteria, forecastsFiltered);
-        log.info("Allocations filtered based on supply params -> FFRef : {} -> {}", richAllocations.size(), ffRef);
+        List<RichAllocation> richAllocations = filteredForecasts.stream()
+                .flatMap(forecastToRichAllocationsMapper).collect(toList());
 
-        List<Allocation> allocations = filterAllocationByPOL(searchCriteria, richAllocations);
+        List<RichAllocation> filteredRichAllocations = filterBySupplyParameters(searchCriteria, richAllocations);
+        log.info("Allocations filtered based on supply params  -> FFRef : {} -> {}", filteredRichAllocations.size(), ffRef);
+
+        List<RichAllocation> allocations = filterByPortOfLoad(searchCriteria, filteredRichAllocations);
         log.info("Allocations filtered based on forecast pol -> FFRef : {} -> {}", allocations.size(), ffRef);
 
         return allocations;
     }
 
-    private List<RichAllocation> filterBySupply(final AllocationSearchCriteria searchCriteria,
-                                                final List<Forecast> forecastsFiltered) {
-        return forecastsFiltered.stream()
-                .flatMap(forecastToRichAllocationsMapper)
+    public List<Allocation> findAllocations(final String ffRef, final AllocationSearchCriteria searchCriteria) {
+        return findRichAllocations(ffRef, searchCriteria).stream()
+                .map(RichAllocation::getAllocation)
+                .collect(toList());
+    }
+
+    private List<RichAllocation> filterBySupplyParameters(final AllocationSearchCriteria searchCriteria,
+                                                          final List<RichAllocation> richAllocations) {
+        return richAllocations.stream()
                 .filter(allocation -> searchCriteria.getCarrierParticipantId().equals(allocation.getSupply().getDetails().getCarrierParticipantId()))
                 .filter(allocation -> searchCriteria.getContractNumber().equalsIgnoreCase(allocation.getSupply().getDetails().getContractNumber()))
                 .collect(toList());
     }
 
-    private List<Allocation> filterAllocationByPOL(AllocationSearchCriteria searchCriteria, List<RichAllocation> richAllocations) {
+    private List<RichAllocation> filterByPortOfLoad(AllocationSearchCriteria searchCriteria, List<RichAllocation> richAllocations) {
         return richAllocations.stream()
                 .filter(new PortOfLoadPredicate(searchCriteria.getPortOfLoadLocationCodes(), false))
-                .map(RichAllocation::getAllocation).collect(toList());
+                .collect(toList());
     }
 
-    private List<Forecast> filterByForecast(AllocationSearchCriteria searchCriteria, List<Forecast> forecasts) {
+    private List<Forecast> filterByForecastParameters(AllocationSearchCriteria searchCriteria, List<Forecast> forecasts) {
         return forecasts.stream()
                 .filter(forecast -> filterByParties(searchCriteria, forecast))
                 .filter(new PortOfDischargePredicate(searchCriteria.getPortOfDischargeLocationCodes(), false))
@@ -159,7 +164,8 @@ public class AllocationService {
     }
 
     public List<AllocationDetails> getAllocationDetails(InttraPrincipal user, YearAndWeek yearAndWeekFrom, YearAndWeek yearAndWeekTo) {
-        List<Forecast> forecasts = forecastService.findAllocated(user.getCompanyId(), yearAndWeekFrom, yearAndWeekTo);
+        final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
+        List<Forecast> forecasts = forecastService.findAllocated(globalParticipantId, yearAndWeekFrom, yearAndWeekTo);
 
         return forecasts.stream()
                 .flatMap(forecastToRichAllocationsMapper)
