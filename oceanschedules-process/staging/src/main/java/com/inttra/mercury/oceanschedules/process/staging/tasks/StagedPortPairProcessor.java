@@ -25,6 +25,7 @@ import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -185,10 +186,12 @@ public class StagedPortPairProcessor {
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String stagingFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath();
             final String loaderFolder = oceanSchedulesLoaderConfig.getS3Config().getS3LoaderPath();
+            final String loaderArchiveFolder = oceanSchedulesLoaderConfig.getS3Config().getS3LoaderArchivePath();
             final String currentFolder = oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath();
 
             final String carrierStagingFolder = concatenateByS3PathDelimiter(stagingFolder, scac);
             final String carrierLoaderFolder = concatenateByS3PathDelimiter(loaderFolder, scac);
+            final String carrierLoaderArchiveFolder = concatenateByS3PathDelimiter(loaderArchiveFolder, scac);
             final String carrierCurrentFolder = concatenateByS3PathDelimiter(currentFolder, scac);
 
             if (!moveStagingFilesToLoader(s3WorkspaceBucket, carrierStagingFolder, s3WorkspaceBucket, carrierLoaderFolder)) {
@@ -197,6 +200,7 @@ public class StagedPortPairProcessor {
             }
 
             validateAndSavePortPairs(s3WorkspaceBucket, carrierLoaderFolder, s3WorkspaceBucket, carrierCurrentFolder, scac, processDate);
+            moveLoaderFilesToArchive(s3WorkspaceBucket, carrierLoaderFolder, s3WorkspaceBucket, carrierLoaderArchiveFolder);
             log.info("OS Stage File Processor - Completed Successfully");
         } catch (Exception e) {
             log.warn("OS Stage File Processor - Failed");
@@ -222,6 +226,24 @@ public class StagedPortPairProcessor {
             s3WorkspaceService.deleteObject(objectSummary.getBucketName(), objectSummary.getKey());
         }
         return true;
+    }
+
+    private void moveLoaderFilesToArchive(String sourceBucket,
+                                             String carrierLoaderFolder,
+                                             String destinationBucket,
+                                             String carrierLoaderArchiveFolder) throws IOException {
+        ObjectListing s3CarrierLoaderObjects = s3WorkspaceService.getObjectListing(sourceBucket, carrierLoaderFolder, null);
+        if (s3CarrierLoaderObjects == null || s3CarrierLoaderObjects.getObjectSummaries().size() == 0) {
+            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierLoaderFolder);
+            throw new IOException(String.format("Could not find loader files in S3 Path %s",s3Location));
+        }
+
+        List<S3ObjectSummary> objectSummaries = s3CarrierLoaderObjects.getObjectSummaries();
+        for (S3ObjectSummary objectSummary: objectSummaries) {
+            String destinationKey = objectSummary.getKey().replace(carrierLoaderFolder, carrierLoaderArchiveFolder);
+            s3WorkspaceService.copyObject(objectSummary.getBucketName(), objectSummary.getKey(), destinationBucket, destinationKey);
+            s3WorkspaceService.deleteObject(objectSummary.getBucketName(), objectSummary.getKey());
+        }
     }
 
     private void validateAndSavePortPairs(String sourceBucket,
