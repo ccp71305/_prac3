@@ -37,9 +37,12 @@ public class ScheduleProcessorTask {
     private final ExceptionEventHandler exceptionEventHandler;
 
     @Inject
-    public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler, S3WorkspaceService s3WorkspaceService, JsonMapper jsonMapper,
-            PortPairGenerator portPairGenerator, FormatServiceImpl formatServiceImpl,
-            PortPairPersister portPairPersister) {
+    public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler,
+                                 S3WorkspaceService s3WorkspaceService,
+                                 JsonMapper jsonMapper,
+                                 PortPairGenerator portPairGenerator,
+                                 FormatServiceImpl formatServiceImpl,
+                                 PortPairPersister portPairPersister) {
         this.exceptionEventHandler = exceptionEventHandler;
         this.s3WorkspaceService = s3WorkspaceService;
         this.jsonMapper = jsonMapper;

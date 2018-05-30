@@ -1,19 +1,30 @@
 package com.inttra.mercury.oceanschedules.process.common;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.Objects;
 
 public class ObjectMapperUtil {
     public final static String DATE_FORMAT = "yyyy-MM-dd";
     public final static String DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
+    public static final String DATE_TIME_PATTERN_WITH_MILLISEC = "yyyy-MM-dd HH:mm:ss.SS";
+
     public final static DateTimeFormatter UTC_DATE_FORMATTER = DateTimeFormatter.ofPattern(DATE_FORMAT).withZone(ZoneOffset.UTC);
     public final static DateTimeFormatter UTC_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT).withZone(ZoneOffset.UTC);
     public final static DateTimeFormatter LOCAL_DATE_FORMATTER = DateTimeFormatter.ofPattern(DATE_FORMAT);
     public final static DateTimeFormatter LOCAL_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT);
+    public static final DateTimeFormatter DATE_TIME_FORMATTER_WITH_MILLISEC = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN_WITH_MILLISEC);
+
+    public static final String EMPTY_OBJ = "{}";
 
     public static ObjectMapper defaultMapper() {
         final ObjectMapper mapper = new ObjectMapper()
@@ -23,5 +34,59 @@ public class ObjectMapperUtil {
         return mapper;
     }
 
+    private static final ObjectMapper mapper = defaultMapper();
+    private static final ObjectWriter writer = mapper.writer();
+    private static final ObjectWriter prettyWriter = mapper.writerWithDefaultPrettyPrinter();
+
+    /**
+     * Serialize a given object to JSON string
+     */
+    public static String toJsonString(Object object) {
+
+        if (Objects.isNull(object)) {
+            return EMPTY_OBJ;
+        }
+
+        try {
+            return writer.writeValueAsString(object);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static String toJsonStringPretty(Object object) {
+
+        if (Objects.isNull(object)) {
+            return EMPTY_OBJ;
+        }
+
+        try {
+            return prettyWriter.writeValueAsString(object);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static <T> T fromJsonString(String jsonString, Class<T> type) {
+        if (Objects.isNull(jsonString) || jsonString.isEmpty()) {
+            throw new IllegalArgumentException("Empty JSON content not allowed");
+        }
+        try {
+            return mapper.readValue(jsonString, type);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    public static <T> T fromJsonArrayString(String jsonString, TypeReference<T> type) {
+        if (Objects.isNull(jsonString) || jsonString.isEmpty()) {
+            throw new IllegalArgumentException("Empty JSON content not allowed");
+        }
+        try {
+            return mapper.readValue(jsonString, type);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
 
 }
