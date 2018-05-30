@@ -6,9 +6,12 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
@@ -22,7 +25,7 @@ public class ObjectMapperUtil {
     public final static DateTimeFormatter UTC_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT).withZone(ZoneOffset.UTC);
     public final static DateTimeFormatter LOCAL_DATE_FORMATTER = DateTimeFormatter.ofPattern(DATE_FORMAT);
     public final static DateTimeFormatter LOCAL_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT);
-    public static final DateTimeFormatter DATE_TIME_FORMATTER_WITH_MILLISEC = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN_WITH_MILLISEC);
+    public static final DateTimeFormatter DATE_TIME_WITH_MILLISEC_FORMATTER = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN_WITH_MILLISEC);
 
     public static final String EMPTY_OBJ = "{}";
 
@@ -31,6 +34,11 @@ public class ObjectMapperUtil {
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
                 .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
                 .findAndRegisterModules();
+
+        // Default LocalDateTimeDeserializer does not respect @JsonFormat setting on the POJO, so registering the formatter is required here
+        JavaTimeModule javaTimeModule = new JavaTimeModule();
+        javaTimeModule.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer(DATE_TIME_WITH_MILLISEC_FORMATTER));
+        mapper.registerModule(javaTimeModule);
         return mapper;
     }
 

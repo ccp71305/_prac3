@@ -64,17 +64,17 @@ public final class Event implements WorkflowAware {
 
     @JsonIgnore
     public String getTimestampAsString() {
-        return ObjectMapperUtil.DATE_TIME_FORMATTER_WITH_MILLISEC.format(getTimestamp());
+        return ObjectMapperUtil.DATE_TIME_WITH_MILLISEC_FORMATTER.format(getTimestamp());
     }
 
     @JsonIgnore
     public String getStartTimestampAsString() {
-        return ObjectMapperUtil.DATE_TIME_FORMATTER_WITH_MILLISEC.format(getStartTimestamp());
+        return ObjectMapperUtil.DATE_TIME_WITH_MILLISEC_FORMATTER.format(getStartTimestamp());
     }
 
     @JsonIgnore
     public String getEndTimestampAsString() {
-        return ObjectMapperUtil.DATE_TIME_FORMATTER_WITH_MILLISEC.format(getEndTimestamp());
+        return ObjectMapperUtil.DATE_TIME_WITH_MILLISEC_FORMATTER.format(getEndTimestamp());
     }
 
     @JsonPOJOBuilder(buildMethodName = "build", withPrefix = "set")
