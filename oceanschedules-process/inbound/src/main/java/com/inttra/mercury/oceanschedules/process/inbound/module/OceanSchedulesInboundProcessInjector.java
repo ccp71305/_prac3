@@ -67,9 +67,9 @@ public class OceanSchedulesInboundProcessInjector extends AbstractModule {
     public SQSListener sqsListener(final SQSClient sqsClient, final ScheduleProcessorTask processorTask) {
         return new SQSListener(
                 sqsClient,
-                configuration.getWaitTimeSeconds(),
-                configuration.getMaxNumberOfMessages(),
-                configuration.getInQueueUrl(),
+                configuration.getAwsConfig().getWaitTimeSeconds(),
+                configuration.getAwsConfig().getMaxNumberOfMessages(),
+                configuration.getAwsConfig().getInQueueUrl(),
                 processorTask::process
         );
     }

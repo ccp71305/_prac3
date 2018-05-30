@@ -41,7 +41,7 @@ public class PortPairPersister {
     public boolean savePortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode) {
         if (portPairSchedulesByScacCode != null) {
             bucketName = oceanSchedulesInboundProcessorConfiguration.getS3WorkspaceBucket();
-            destinationPrefix = oceanSchedulesInboundProcessorConfiguration.getS3PortPairDestinationPrefix();
+            destinationPrefix = oceanSchedulesInboundProcessorConfiguration.getS3StagingPath();
             schedulesPerFileLimit = oceanSchedulesInboundProcessorConfiguration.getPortPairSchedulesPerFileLimit();
             List<String> fileNameList = new ArrayList<>();
             try {

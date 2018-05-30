@@ -15,7 +15,7 @@ import static org.junit.Assert.assertTrue;
 
 
 public class PortPairScheduleTest {
-    private static final ObjectMapper mapper = ObjectMapperUtil.defaultMapper();
+    private static final ObjectMapper mapper = ObjectMapperUtil.getDefaultMapper();
 
     private PortPairSchedule portPairSchedule;
     private String stringValue = "A";

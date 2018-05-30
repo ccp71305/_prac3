@@ -7,9 +7,9 @@ import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.inttra.mercury.oceanschedules.process.common.config.BaseAWSConfig;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
-import com.inttra.mercury.oceanschedules.process.loader.config.AwsConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.tasks.OceanScheduleLoaderTask;
@@ -44,7 +44,7 @@ public class OceanSchedulesLoaderModuleTest {
     ElasticSearchConfig elasticSearchConfig;
 
     @Mocked
-    AwsConfig awsConfig;
+    BaseAWSConfig awsConfig;
 
     @Mocked
     SQSClient sqsClient;
@@ -87,7 +87,7 @@ public class OceanSchedulesLoaderModuleTest {
     @Test
     public void tnewSqsListener() throws  Exception {
         String inQueueUrl = "inQueueUrl";
-        new MockUp<AwsConfig>() {
+        new MockUp<BaseAWSConfig>() {
             @Mock
             public String getInQueueUrl() {
                 return inQueueUrl;
