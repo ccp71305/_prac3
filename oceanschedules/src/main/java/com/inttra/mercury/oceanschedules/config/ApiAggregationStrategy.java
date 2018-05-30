@@ -11,6 +11,7 @@ import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
 import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.HamburgSudScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.WeccLinesScheduleRequestConfigurator;
+import com.inttra.mercury.oceanschedules.request.spil.SpilScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.translator.ElasticSearchScheduleTranslatorFunction;
@@ -71,6 +72,8 @@ public final class ApiAggregationStrategy {
                         hamburgSudScheduleRequestConfigurator)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.WECC_LINES.getOwner()),
                         new WeccLinesScheduleRequestConfigurator())
+                .put(buildScheduleFunctionMapKey(ResourceOwner.SPIL.getOwner()),
+                        new SpilScheduleRequestConfigurator())
                 .build();
     }
 
