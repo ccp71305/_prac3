@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServi
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
+import com.inttra.mercury.booking.outbound.model.BookingKey;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
@@ -114,8 +115,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             log.info("Send to transformer (if any).");
 
             
-            Map<String, String> vars = bookingViewService.getBookingView(booking.getDetails());
-            EmailReferences emailReferences = new EmailReferences();
+            Map<String, String> bookingKeyStringMap = bookingViewService.getBookingView(booking);
+            EmailReferences emailReferences = getEmailReferences(bookingKeyStringMap);
             // String html = bookingViewService.getBookingViewHTML(vars)
             // Modify outbound email sender to accept vars, html.
             // send to email.
@@ -235,5 +236,13 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             log.warn("Unable to resolve Format: ", e);
         }
         return null;
+    }
+
+    private EmailReferences getEmailReferences(Map<String, String> bookingKeyStringMap) {
+        return EmailReferences.builder()
+            .shipmentID(bookingKeyStringMap.getOrDefault(BookingKey.ShipmentID.toString(), ""))
+            .shipperReferenceNumber(bookingKeyStringMap.getOrDefault(BookingKey.ShipperReferenceNumber.toString(), ""))
+            .freightForwarderRefNumber(bookingKeyStringMap.getOrDefault(BookingKey.FreightForwarderRefNumber.toString(), ""))
+            .build();
     }
 }

@@ -58,6 +58,6 @@ public class OutboundResource {
     public Map<String, String> pancakeView(@Context SecurityContext sc,
                                            @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference) {
         Booking booking = bookingService.getBooking((InttraPrincipal)sc.getUserPrincipal(), inttraReference);
-        return bookingViewService.getBookingView(booking.getDetails());
+        return bookingViewService.getBookingView(booking);
     }
 }
