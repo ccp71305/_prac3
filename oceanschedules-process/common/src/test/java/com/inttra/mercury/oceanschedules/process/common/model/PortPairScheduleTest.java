@@ -26,7 +26,7 @@ public class PortPairScheduleTest {
 
 
     @Before
-    public void setUp() throws Exception {
+    public void setUp()  {
         portPairSchedule = createPortPairSchedule(stringValue, intValue, longValue, dateTimeValue, boolValue);
     }
 
@@ -200,7 +200,7 @@ public class PortPairScheduleTest {
      */
     @Test
     public void serializedDate() throws Exception {
-        LocalDateTime dt = LocalDateTime.of(2018, 01, 01, 01, 01, 01);
+        LocalDateTime dt = LocalDateTime.of(2018, 1, 1, 1, 1, 1);
         portPairSchedule = createPortPairSchedule(null,null, null, dt,null);
         String value = mapper.writeValueAsString(portPairSchedule);
         assertTrue(value.contains("\"interchangeTimestamp\":\"2018-01-01 01:01:01\""));
@@ -212,7 +212,7 @@ public class PortPairScheduleTest {
      */
     @Test
     public void deserialize() throws Exception {
-        LocalDateTime dt = LocalDateTime.of(2018, 01, 01, 01, 01, 01);
+        LocalDateTime dt = LocalDateTime.of(2018, 1, 1, 1, 1, 1);
         portPairSchedule = createPortPairSchedule(null,null, null, dt,null);
         String value = mapper.writeValueAsString(portPairSchedule);
         PortPairSchedule pps = mapper.readValue(value,PortPairSchedule.class );
@@ -229,9 +229,9 @@ public class PortPairScheduleTest {
 
         List<PortPairSchedule> portPairList = new ArrayList<>();
         portPairSchedule = new PortPairSchedule();
-        portPairSchedule.setInterchangeTimestamp(LocalDateTime.of(2018, 01, 04, 02, 55, 00));
+        portPairSchedule.setInterchangeTimestamp(LocalDateTime.of(2018, 1, 4, 2, 55, 0));
         portPairSchedule.setActionType("Reissue");
-        portPairSchedule.setDocumentTimestamp(LocalDateTime.of(2018, 01, 04, 02, 55, 00));
+        portPairSchedule.setDocumentTimestamp(LocalDateTime.of(2018, 1, 4, 2, 55, 0));
         portPairSchedule.setScacCode("CMDU");
         portPairSchedule.setNetworkParticipantId(124);
         portPairSchedule.setCarrierId(6);
@@ -245,13 +245,13 @@ public class PortPairScheduleTest {
         portPairSchedule.setLoadPortUnLocCode("CNNGB");
         portPairSchedule.setLoadPortLocationId(221930);
         portPairSchedule.setLoadPortName("LAUNCESTON");
-        portPairSchedule.setLoadPortDepartureDate(LocalDateTime.of(2018, 01, 06, 20, 00, 00));
+        portPairSchedule.setLoadPortDepartureDate(LocalDateTime.of(2018, 1, 6, 20, 0, 0));
         portPairSchedule.setLoadPortActualDepartureIndicator(Boolean.FALSE);
         portPairSchedule.setDestinationPortType("Port of Discharge");
         portPairSchedule.setDestinationPortUnLocCode("USNYC");
         portPairSchedule.setDestinationPortLocationId(304030);
         portPairSchedule.setDestinationPortName("LAUNCESTON");
-        portPairSchedule.setDestinationPortArrivalDate(LocalDateTime.of(2018, 02, 07, 00, 00, 00));
+        portPairSchedule.setDestinationPortArrivalDate(LocalDateTime.of(2018, 2, 7, 0, 0, 0));
         portPairSchedule.setDestinationPortActualArrivalIndicator(Boolean.FALSE);
         portPairList.add(portPairSchedule);
 

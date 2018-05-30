@@ -1,36 +1,44 @@
 package com.inttra.mercury.oceanschedules.process.common.model;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 
 public class SparkPortPairScheduleTest {
+    private static final ObjectMapper mapper = ObjectMapperUtil.defaultMapper();
     private SparkPortPairSchedule sparkPortPairSchedule;
     private String stringValue = "A";
     private Integer intValue = 1;
-    private String dateTimeValueAsString = LocalDateTime.now().format(ModelHelper.formatter);
+    private Long longValue = 10L;
+    private DateTimeFormatter formatter = ObjectMapperUtil.LOCAL_DATE_TIME_FORMATTER;
+    private String dateTimeValueAsString = LocalDateTime.now().format(formatter);
     private Boolean boolValue = Boolean.TRUE;
 
 
     @Before
-    public void setUp() throws Exception {
-        sparkPortPairSchedule = ModelHelper.createSparkPortPairSchedule(stringValue, intValue, dateTimeValueAsString, boolValue);
+    public void setUp() {
+        sparkPortPairSchedule = createSparkPortPairSchedule(stringValue, intValue, longValue, dateTimeValueAsString, boolValue);
     }
 
     @Test
     public void getScheduleId() {
-        assertEquals(sparkPortPairSchedule.getScheduleId(), intValue);
+        assertEquals(sparkPortPairSchedule.getScheduleId(), longValue);
     }
 
     @Test
     public void getShortenedScheduleId() {
-        assertEquals(sparkPortPairSchedule.getShortenedScheduleId(), intValue);
+        assertEquals(sparkPortPairSchedule.getShortenedScheduleId(), stringValue);
     }
 
     @Test
@@ -183,8 +191,8 @@ public class SparkPortPairScheduleTest {
      */
     @Test
     public void serialize() throws Exception {
-        sparkPortPairSchedule = ModelHelper.createSparkPortPairSchedule(null,null,dateTimeValueAsString,null);
-        String value = OBJECT_MAPPER.writeValueAsString(sparkPortPairSchedule);
+        sparkPortPairSchedule = createSparkPortPairSchedule(null,null, null, dateTimeValueAsString,null);
+        String value = mapper.writeValueAsString(sparkPortPairSchedule);
         assertNotNull(value);
     }
 
@@ -193,9 +201,9 @@ public class SparkPortPairScheduleTest {
      */
     @Test
     public void serializedDate() throws Exception {
-        String dateAsString = LocalDateTime.of(2018, 01, 01, 01, 01, 01).format(formatter);
-        sparkPortPairSchedule = ModelHelper.createSparkPortPairSchedule(null,null, dateAsString,null);
-        String value = OBJECT_MAPPER.writeValueAsString(sparkPortPairSchedule);
+        String dateAsString = LocalDateTime.of(2018, 1, 1, 1, 1, 1).format(formatter);
+        sparkPortPairSchedule = createSparkPortPairSchedule(null,null, null, dateAsString,null);
+        String value = mapper.writeValueAsString(sparkPortPairSchedule);
         assertTrue(value.contains("\"interchangeTimestamp\":\"2018-01-01 01:01:01\""));
     }
 
@@ -205,10 +213,10 @@ public class SparkPortPairScheduleTest {
      */
     @Test
     public void deserialize() throws Exception {
-        String dateAsString = LocalDateTime.of(2018, 01, 01, 01, 01, 01).format(formatter);
-        sparkPortPairSchedule = ModelHelper.createSparkPortPairSchedule(null,null, dateAsString,null);
-        String value = OBJECT_MAPPER.writeValueAsString(sparkPortPairSchedule);
-        SparkPortPairSchedule sparkPortPairSchedule2 = OBJECT_MAPPER.readValue(value,SparkPortPairSchedule.class );
+        String dateAsString = LocalDateTime.of(2018, 1, 1, 1, 1, 1).format(formatter);
+        sparkPortPairSchedule = createSparkPortPairSchedule(null,null, null, dateAsString,null);
+        String value = mapper.writeValueAsString(sparkPortPairSchedule);
+        SparkPortPairSchedule sparkPortPairSchedule2 = mapper.readValue(value,SparkPortPairSchedule.class );
         assertEquals(sparkPortPairSchedule.getInterchangeTimestamp(), sparkPortPairSchedule2.getInterchangeTimestamp());
     }
 
@@ -219,10 +227,10 @@ public class SparkPortPairScheduleTest {
     @Test
     public void arrayListSerializedTest() throws Exception {
         String expectedResult = "[{\"scheduleId\":null,\"shortenedScheduleId\":null,\"interchangeTimestamp\":\"2018-01-04 02:55:00\",\"actionType\":\"Reissue\",\"documentTimestamp\":\"2018-01-04 02:55:00\",\"scacCode\":\"CMDU\",\"networkParticipantId\":124,\"carrierId\":6,\"conveyanceReferenceNumber\":\"NGBLST129AJS\",\"vesselOwner\":\"CMDU\",\"lloydsNumber\":\"9235103\",\"vesselName\":\"ANL WAHROONGA\",\"voyageNumber\":\"129AJS\",\"alternateVoyageNumber\":null,\"serviceName\":\"A3CANL\",\"loadPortType\":\"Port of Load\",\"loadPortUnLocCode\":\"CNNGB\",\"loadPortLocationId\":221930,\"loadPortName\":\"LAUNCESTON\",\"loadPortDepartureDate\":\"2018-01-06 20:00:00\",\"loadPortActualDepartureIndicator\":false,\"loadPortArrivalDate\":null,\"loadPortActualArrivalIndicator\":null,\"destinationPortType\":\"Port of Discharge\",\"destinationPortUnLocCode\":\"USNYC\",\"destinationPortLocationId\":304030,\"destinationPortName\":\"LAUNCESTON\",\"destinationPortDepartureDate\":null,\"destinationPortActualDepartureIndicator\":null,\"destinationPortArrivalDate\":\"2018-02-07 00:00:00\",\"destinationPortActualArrivalIndicator\":false}]";
-        String interchangeTimestamp = LocalDateTime.of(2018, 01, 04, 02, 55, 00).format(formatter);
-        String documentTimestamp = LocalDateTime.of(2018, 01, 04, 02, 55, 00).format(formatter);
-        String loadPortDepartureDate = LocalDateTime.of(2018, 01, 06, 20, 00, 00).format(formatter);
-        String destinationPortArrivalDate = LocalDateTime.of(2018, 02, 07, 00, 00, 00).format(formatter);
+        String interchangeTimestamp = LocalDateTime.of(2018, 1, 4, 2, 55, 0).format(formatter);
+        String documentTimestamp = LocalDateTime.of(2018, 1, 4, 2, 55, 0).format(formatter);
+        String loadPortDepartureDate = LocalDateTime.of(2018, 1, 6, 20, 0, 0).format(formatter);
+        String destinationPortArrivalDate = LocalDateTime.of(2018, 2, 7, 0, 0, 0).format(formatter);
 
         List<SparkPortPairSchedule> portPairList = new ArrayList<>();
         sparkPortPairSchedule = new SparkPortPairSchedule();
@@ -252,10 +260,10 @@ public class SparkPortPairScheduleTest {
         sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(Boolean.FALSE);
         portPairList.add(sparkPortPairSchedule);
 
-        String value = OBJECT_MAPPER.writeValueAsString(portPairList);
+        String value = mapper.writeValueAsString(portPairList);
         assertEquals(expectedResult, value);
 
-        List<SparkPortPairSchedule> portPairList2 = OBJECT_MAPPER.readValue(value, OBJECT_MAPPER.getTypeFactory().constructCollectionType(List.class, SparkPortPairSchedule.class));
+        List<SparkPortPairSchedule> portPairList2 = mapper.readValue(value, mapper.getTypeFactory().constructCollectionType(List.class, SparkPortPairSchedule.class));
         assertEquals(portPairList.get(0).getInterchangeTimestamp(), portPairList2.get(0).getInterchangeTimestamp());
 
     }
@@ -264,11 +272,11 @@ public class SparkPortPairScheduleTest {
      * Test new instance with all inputs
      */
     @Test
-    public void newInstanceWithAllInputs() throws Exception {
+    public void newInstanceWithAllInputs() {
 
         SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule(
-                0,
-                0,
+                0L,
+                "A",
                 "A",
                 "A",
                 "A",
@@ -299,8 +307,48 @@ public class SparkPortPairScheduleTest {
                 "A",
                 Boolean.FALSE);
         assertEquals("A", sparkPortPairSchedule.getActionType());
-        assertEquals(Integer.valueOf(0), sparkPortPairSchedule.getScheduleId());
+        assertEquals(Long.valueOf(0), sparkPortPairSchedule.getScheduleId());
 
+    }
+
+    private SparkPortPairSchedule createSparkPortPairSchedule(String stringValue,
+                                                              Integer intValue,
+                                                              Long longValue,
+                                                              String dateValueAsString,
+                                                              Boolean boolValue) {
+        SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule();
+        sparkPortPairSchedule.setActionType(stringValue);
+        sparkPortPairSchedule.setAlternateVoyageNumber(stringValue);
+        sparkPortPairSchedule.setCarrierId(intValue);
+        sparkPortPairSchedule.setConveyanceReferenceNumber(stringValue);
+        sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(boolValue);
+        sparkPortPairSchedule.setDestinationPortActualDepartureIndicator(boolValue);
+        sparkPortPairSchedule.setDestinationPortArrivalDate(dateValueAsString);
+        sparkPortPairSchedule.setDestinationPortDepartureDate(dateValueAsString);
+        sparkPortPairSchedule.setDestinationPortLocationId(intValue);
+        sparkPortPairSchedule.setDestinationPortName(stringValue);
+        sparkPortPairSchedule.setDestinationPortType(stringValue);
+        sparkPortPairSchedule.setDestinationPortUnLocCode(stringValue);
+        sparkPortPairSchedule.setDocumentTimestamp(dateValueAsString);
+        sparkPortPairSchedule.setInterchangeTimestamp(dateValueAsString);
+        sparkPortPairSchedule.setLloydsNumber(stringValue);
+        sparkPortPairSchedule.setLoadPortActualArrivalIndicator(boolValue);
+        sparkPortPairSchedule.setLoadPortActualDepartureIndicator(boolValue);
+        sparkPortPairSchedule.setLoadPortArrivalDate(dateValueAsString);
+        sparkPortPairSchedule.setLoadPortDepartureDate(dateValueAsString);
+        sparkPortPairSchedule.setLoadPortLocationId(intValue);
+        sparkPortPairSchedule.setLoadPortName(stringValue);
+        sparkPortPairSchedule.setLoadPortType(stringValue);
+        sparkPortPairSchedule.setLoadPortUnLocCode(stringValue);
+        sparkPortPairSchedule.setNetworkParticipantId(intValue);
+        sparkPortPairSchedule.setScacCode(stringValue);
+        sparkPortPairSchedule.setScheduleId(longValue);
+        sparkPortPairSchedule.setServiceName(stringValue);
+        sparkPortPairSchedule.setShortenedScheduleId(stringValue);
+        sparkPortPairSchedule.setVesselName(stringValue);
+        sparkPortPairSchedule.setVesselOwner(stringValue);
+        sparkPortPairSchedule.setVoyageNumber(stringValue);
+        return sparkPortPairSchedule;
     }
 
 }
