@@ -3,8 +3,8 @@ package com.inttra.mercury.oceanschedules.process.staging;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.inttra.mercury.oceanschedules.process.staging.model.PortPairSchedule;
-import com.inttra.mercury.oceanschedules.process.staging.model.SparkPortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import mockit.Deencapsulation;
 
 import java.time.LocalDateTime;
@@ -19,6 +19,7 @@ public class ModelHelper {
 
     public static PortPairSchedule createPortPairSchedule(String stringValue,
                                                           Integer intValue,
+                                                          Long longValue,
                                                           LocalDateTime dateTimeValue,
                                                           Boolean boolValue) {
         PortPairSchedule portPairSchedule = new PortPairSchedule();
@@ -47,9 +48,9 @@ public class ModelHelper {
         portPairSchedule.setLoadPortUnLocCode(stringValue);
         portPairSchedule.setNetworkParticipantId(intValue);
         portPairSchedule.setScacCode(stringValue);
-        portPairSchedule.setScheduleId(intValue);
+        portPairSchedule.setScheduleId(longValue);
         portPairSchedule.setServiceName(stringValue);
-        portPairSchedule.setShortenedScheduleId(intValue);
+        portPairSchedule.setShortenedScheduleId(stringValue);
         portPairSchedule.setVesselName(stringValue);
         portPairSchedule.setVesselOwner(stringValue);
         portPairSchedule.setVoyageNumber(stringValue);

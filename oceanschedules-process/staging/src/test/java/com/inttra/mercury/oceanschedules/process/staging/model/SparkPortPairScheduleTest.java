@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.staging.model;
 
+import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.staging.ModelHelper;
 import org.junit.Before;
 import org.junit.Test;

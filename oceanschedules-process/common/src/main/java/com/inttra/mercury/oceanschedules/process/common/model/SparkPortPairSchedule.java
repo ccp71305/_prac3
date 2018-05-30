@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.staging.model;
+package com.inttra.mercury.oceanschedules.process.common.model;
 
 
 import lombok.AllArgsConstructor;

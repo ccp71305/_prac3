@@ -1,6 +1,7 @@
-package com.inttra.mercury.oceanschedules.process.staging.model;
+package com.inttra.mercury.oceanschedules.process.common.model;
 
-import com.inttra.mercury.oceanschedules.process.staging.ModelHelper;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -8,32 +9,35 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.inttra.mercury.oceanschedules.process.staging.ModelHelper.OBJECT_MAPPER;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+
 public class PortPairScheduleTest {
+    private static final ObjectMapper mapper = ObjectMapperUtil.defaultMapper();
+
     private PortPairSchedule portPairSchedule;
     private String stringValue = "A";
     private Integer intValue = 1;
+    private Long longValue = 10L;
     private LocalDateTime dateTimeValue = LocalDateTime.now();
     private Boolean boolValue = Boolean.TRUE;
 
 
     @Before
     public void setUp() throws Exception {
-        portPairSchedule = ModelHelper.createPortPairSchedule(stringValue, intValue, dateTimeValue, boolValue);
+        portPairSchedule = createPortPairSchedule(stringValue, intValue, longValue, dateTimeValue, boolValue);
     }
 
     @Test
     public void getScheduleId() {
-        assertEquals(portPairSchedule.getScheduleId(), intValue);
+        assertEquals(portPairSchedule.getScheduleId(), longValue);
     }
 
     @Test
     public void getShortenedScheduleId() {
-        assertEquals(portPairSchedule.getShortenedScheduleId(), intValue);
+        assertEquals(portPairSchedule.getShortenedScheduleId(), stringValue);
     }
 
     @Test
@@ -186,8 +190,8 @@ public class PortPairScheduleTest {
      */
     @Test
     public void serialize() throws Exception {
-        portPairSchedule = ModelHelper.createPortPairSchedule(null,null,dateTimeValue,null);
-        String value = OBJECT_MAPPER.writeValueAsString(portPairSchedule);
+        portPairSchedule = createPortPairSchedule(null,null,  null, dateTimeValue,null);
+        String value = mapper.writeValueAsString(portPairSchedule);
         assertNotNull(value);
     }
 
@@ -197,8 +201,8 @@ public class PortPairScheduleTest {
     @Test
     public void serializedDate() throws Exception {
         LocalDateTime dt = LocalDateTime.of(2018, 01, 01, 01, 01, 01);
-        portPairSchedule = ModelHelper.createPortPairSchedule(null,null, dt,null);
-        String value = OBJECT_MAPPER.writeValueAsString(portPairSchedule);
+        portPairSchedule = createPortPairSchedule(null,null, null, dt,null);
+        String value = mapper.writeValueAsString(portPairSchedule);
         assertTrue(value.contains("\"interchangeTimestamp\":\"2018-01-01 01:01:01\""));
     }
 
@@ -209,9 +213,9 @@ public class PortPairScheduleTest {
     @Test
     public void deserialize() throws Exception {
         LocalDateTime dt = LocalDateTime.of(2018, 01, 01, 01, 01, 01);
-        portPairSchedule = ModelHelper.createPortPairSchedule(null,null, dt,null);
-        String value = OBJECT_MAPPER.writeValueAsString(portPairSchedule);
-        PortPairSchedule pps = OBJECT_MAPPER.readValue(value,PortPairSchedule.class );
+        portPairSchedule = createPortPairSchedule(null,null, null, dt,null);
+        String value = mapper.writeValueAsString(portPairSchedule);
+        PortPairSchedule pps = mapper.readValue(value,PortPairSchedule.class );
         assertEquals(portPairSchedule.getInterchangeTimestamp(), pps.getInterchangeTimestamp());
     }
 
@@ -251,11 +255,51 @@ public class PortPairScheduleTest {
         portPairSchedule.setDestinationPortActualArrivalIndicator(Boolean.FALSE);
         portPairList.add(portPairSchedule);
 
-        String value = OBJECT_MAPPER.writeValueAsString(portPairList);
+        String value = mapper.writeValueAsString(portPairList);
         assertEquals(expectedResult, value);
 
-        List<PortPairSchedule> portPairList2 = OBJECT_MAPPER.readValue(value, OBJECT_MAPPER.getTypeFactory().constructCollectionType(List.class, PortPairSchedule.class));
+        List<PortPairSchedule> portPairList2 = mapper.readValue(value, mapper.getTypeFactory().constructCollectionType(List.class, PortPairSchedule.class));
         assertEquals(portPairList.get(0).getInterchangeTimestamp(), portPairList2.get(0).getInterchangeTimestamp());
 
+    }
+
+    private PortPairSchedule createPortPairSchedule(String stringValue,
+                                                    Integer intValue,
+                                                    Long longValue,
+                                                    LocalDateTime dateTimeValue,
+                                                    Boolean boolValue) {
+        PortPairSchedule portPairSchedule = new PortPairSchedule();
+        portPairSchedule.setActionType(stringValue);
+        portPairSchedule.setAlternateVoyageNumber(stringValue);
+        portPairSchedule.setCarrierId(intValue);
+        portPairSchedule.setConveyanceReferenceNumber(stringValue);
+        portPairSchedule.setDestinationPortActualArrivalIndicator(boolValue);
+        portPairSchedule.setDestinationPortActualDepartureIndicator(boolValue);
+        portPairSchedule.setDestinationPortArrivalDate(dateTimeValue);
+        portPairSchedule.setDestinationPortDepartureDate(dateTimeValue);
+        portPairSchedule.setDestinationPortLocationId(intValue);
+        portPairSchedule.setDestinationPortName(stringValue);
+        portPairSchedule.setDestinationPortType(stringValue);
+        portPairSchedule.setDestinationPortUnLocCode(stringValue);
+        portPairSchedule.setDocumentTimestamp(dateTimeValue);
+        portPairSchedule.setInterchangeTimestamp(dateTimeValue);
+        portPairSchedule.setLloydsNumber(stringValue);
+        portPairSchedule.setLoadPortActualArrivalIndicator(boolValue);
+        portPairSchedule.setLoadPortActualDepartureIndicator(boolValue);
+        portPairSchedule.setLoadPortArrivalDate(dateTimeValue);
+        portPairSchedule.setLoadPortDepartureDate(dateTimeValue);
+        portPairSchedule.setLoadPortLocationId(intValue);
+        portPairSchedule.setLoadPortName(stringValue);
+        portPairSchedule.setLoadPortType(stringValue);
+        portPairSchedule.setLoadPortUnLocCode(stringValue);
+        portPairSchedule.setNetworkParticipantId(intValue);
+        portPairSchedule.setScacCode(stringValue);
+        portPairSchedule.setScheduleId(longValue);
+        portPairSchedule.setServiceName(stringValue);
+        portPairSchedule.setShortenedScheduleId(stringValue);
+        portPairSchedule.setVesselName(stringValue);
+        portPairSchedule.setVesselOwner(stringValue);
+        portPairSchedule.setVoyageNumber(stringValue);
+        return portPairSchedule;
     }
 }
