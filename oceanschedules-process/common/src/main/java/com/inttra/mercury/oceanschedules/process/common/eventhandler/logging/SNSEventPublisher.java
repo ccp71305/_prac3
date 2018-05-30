@@ -25,6 +25,7 @@ public class SNSEventPublisher implements EventPublisher {
             messageSender.sendMessage(topicArn, ObjectMapperUtil.toJsonString(events));
         } catch (Exception ex) {
             log.info("SNS_Failed_AFTER_RETRY :" + ObjectMapperUtil.toJsonString(events));
+            log.error("Retry error", ex);
         }
     }
 }
