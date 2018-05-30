@@ -280,8 +280,8 @@
     "outerPackage": {
       "packageDetails": {
         "count": null,
-        "typeCode": "TYPECODE_97Q48iFsJ",
-        "typeValue": "TYPEVALUE_1qZavEOX",
+        "typeCode": "ShortName",
+        "typeValue": "Aerosol",
         "typeDescription": "TYPEVALUE_Sy12345",
         "goodsDescription": "GOODSDESCRIPTION_8ZiaCfL",
         "goodsClassificationType": "SchedB",
@@ -354,8 +354,8 @@
     "outerPackage": {
       "packageDetails": {
         "count": null,
-        "typeCode": "TYPECODE_KLiZN",
-        "typeValue": "TYPEVALUE_rRSGD",
+        "typeCode": "ShortName",
+        "typeValue": "Aerosol",
         "typeDescription": "TYPEVALUE_Sy12345",
         "goodsDescription": "GOODSDESCRIPTION_w0llbu9O",
         "goodsClassificationType": "SchedB",

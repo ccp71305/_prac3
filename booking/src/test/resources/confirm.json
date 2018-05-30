@@ -314,7 +314,7 @@
       "packageDetails": {
         "count": 1,
         "typeCode": "ShortName",
-        "typeValue": "TYPEVALUE_1qZavEOX",
+        "typeValue": "Aerosol",
         "typeDescription": "TYPEVALUE_Sy12345",
         "goodsDescription": "GOODSDESCRIPTION_8ZiaCfL",
         "goodsClassificationType": "SchedB",
@@ -388,7 +388,7 @@
       "packageDetails": {
         "count": 1,
         "typeCode": "ShortName",
-        "typeValue": "AC",
+        "typeValue": "Aerosol",
         "typeDescription": "Aerosol",
         "goodsDescription": "GOODSDESCRIPTION_w0llbu9O",
         "goodsClassificationType": "SchedB",
