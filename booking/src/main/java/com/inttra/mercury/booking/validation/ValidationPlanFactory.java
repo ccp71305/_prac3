@@ -173,7 +173,7 @@ public class ValidationPlanFactory {
 		rules.add(confirmPendingReferenceValidations::checkCandianControlNumberLength);
 		rules.add(confirmPendingReferenceValidations::checkUniqueConsignmentNumberLength);
 		rules.add(confirmPendingEquipmentValidations::equipmentNumberDuplicateCheck);
-		rules.add(confirmPendingCargoValidations::checkGrossWeight);
+		rules.add(confirmPendingCargoValidations::executeCargoValidations);
 		rules.add(confirmPendingEquipmentValidations::checkEquipmentCodes);
         if(BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
             rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);

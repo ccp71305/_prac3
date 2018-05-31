@@ -8,11 +8,14 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.Valid;
+
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
 @Builder
 @AllArgsConstructor
 public class OuterPackage {
+    @Valid
     private PackageDetails packageDetails;
 }

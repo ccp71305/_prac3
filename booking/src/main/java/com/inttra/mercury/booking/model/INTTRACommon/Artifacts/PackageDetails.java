@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationTy
 import java.util.ArrayList;
 import java.util.List;
 
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.util.StringListPattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -26,7 +27,7 @@ public class PackageDetails {
 
     private Integer count;
 
-    @Size(max = 6, message = ERROR_999990)
+    @Size(max = 17, message = ERROR_999990)
     private String typeCode;
 
     @Size(max = 17, message = ERROR_999990)
@@ -82,5 +83,14 @@ public class PackageDetails {
 
         marks.add(mark);
     }
+
+    public PackageTypeCodeType calcPackageTypeCodeType() {
+        try {
+            return PackageTypeCodeType.valueOf(typeCode);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
 }
 

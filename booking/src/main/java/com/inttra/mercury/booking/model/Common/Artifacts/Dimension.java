@@ -6,12 +6,17 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
+
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @DynamoDBDocument
 public class Dimension {
+    public static final String ERROR_999990 = "999990";
+
     private DimensionType type;
+
     private double value;
 }

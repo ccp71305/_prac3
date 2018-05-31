@@ -1,6 +1,10 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -10,34 +14,65 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CargoValidations {
+
+    private ReferenceDataService referenceDataService;
     private static final String ERROR_215094 = "215094";
+    private static final String ERROR_215079 = "215079";
+
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
+    List<ValidationError> errors = new ArrayList<>();
 
-    public List<ValidationError> checkGrossWeight(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
-        List<ValidationError> errors = new ArrayList<>();
-        Double weight;
+    @Inject
+    public CargoValidations(ReferenceDataService referenceDataService) {
+        this.referenceDataService = referenceDataService;
+    }
 
-        if (confirmPendingMessage.getCargoLines() != null) {
-            for (int i = 0; i < confirmPendingMessage.getCargoLines().size(); i++) {
-                if (confirmPendingMessage.getCargoLines().get(i).getOuterPackage() != null
-                        && confirmPendingMessage.getCargoLines().get(i).getOuterPackage().getPackageDetails() != null
-                        && confirmPendingMessage.getCargoLines().get(i).getOuterPackage().getPackageDetails().getGoodsGrossWeight() != null
-                        && StringUtils.isNotBlank(confirmPendingMessage.getCargoLines().get(i).getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue())) {
-                    try {
-                        weight = Double.parseDouble(confirmPendingMessage.getCargoLines().get(i).getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue());
-                        if (weight < 0
-                                || confirmPendingMessage.getCargoLines().get(i).getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue().contains(",")
-                                || (weight.toString().contains(".") && (weight.toString().length() - weight.toString().indexOf(".") - 1) > 3)) {
-                            errors.add(ValidationError.builder(messages, ERROR_215094).identifierValue(weight.toString()).actualLength(i + 1).build());
-                        }
-                    } catch (Exception ex) {
-                        errors.add(ValidationError.builder(messages, ERROR_215094)
-                                .identifierValue(confirmPendingMessage.getCargoLines().get(i).getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue())
-                                .actualLength(i + 1).build());
-                    }
+    public List<ValidationError> executeCargoValidations(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
+        List<CargoLine> cargoLineList = confirmPendingMessage.getCargoLines();
+
+        if (cargoLineList != null) {
+            for (int i = 0; i < cargoLineList.size(); i++) {
+                if (cargoLineList.get(i).getOuterPackage() != null
+                        && cargoLineList.get(i).getOuterPackage().getPackageDetails() != null) {
+                    checkPackageType(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i);
+                    checkGrossWeight(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i);
                 }
             }
         }
         return errors;
     }
+
+    public void checkGrossWeight(PackageDetails packageDetails, int loopIndex) {
+
+        double weight;
+        if (packageDetails.getGoodsGrossWeight() != null
+                && StringUtils.isNotBlank(packageDetails.getGoodsGrossWeight().getWeightValue())) {
+            try {
+                weight = Double.parseDouble(packageDetails.getGoodsGrossWeight().getWeightValue());
+                if (weight < 0
+                        || packageDetails.getGoodsGrossWeight().getWeightValue().contains(",")
+                        || (packageDetails.getGoodsGrossWeight().getWeightValue().contains(".")
+                        && (packageDetails.getGoodsGrossWeight().getWeightValue().length() - packageDetails.getGoodsGrossWeight().getWeightValue().indexOf(".") - 1) > 3)) {
+                    errors.add(ValidationError.builder(messages, ERROR_215094).identifierValue(packageDetails.getGoodsGrossWeight().getWeightValue()).actualLength(loopIndex + 1).build());
+                }
+            } catch (Exception ex) {
+                errors.add(ValidationError.builder(messages, ERROR_215094)
+                        .identifierValue(packageDetails.getGoodsGrossWeight().getWeightValue())
+                        .actualLength(loopIndex + 1).build());
+            }
+        }
+    }
+
+    public void checkPackageType(PackageDetails packageDetails, int loopIndex) {
+        if (packageDetails.calcPackageTypeCodeType() != null
+                && StringUtils.isNotBlank(packageDetails.calcPackageTypeCodeType().name())
+                && StringUtils.isNotBlank(packageDetails.getTypeValue())) {
+            if (!referenceDataService.getPackageType(packageDetails.calcPackageTypeCodeType(), packageDetails.getTypeValue()).isPresent()) {
+                errors.add(ValidationError.builder(messages, ERROR_215079)
+                        .identifierValue(packageDetails.getTypeValue())
+                        .actualLength(loopIndex + 1).build());
+            }
+        }
+    }
+
 }
