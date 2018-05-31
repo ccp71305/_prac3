@@ -193,14 +193,11 @@ public class OutBoundEmailSenderTest {
         System.out.println(actualEmail.getMessage().getSubject().getData());
         Assert.assertNotNull(actualEmail);
         Assert.assertNotNull(actualEmail.getMessage());
-        //Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
+        Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
     }
 
     @Test
     public void testInternalError_NoContract() throws Exception {
-        String expectedEmailContent = loadExpectedEmailContent("expected_internal_error.txt");
-
-        InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
 
         Map projections = new HashMap();
         projections.put(MetaData.Projection.EDIID, "EDIEDIEDIEDI");
@@ -236,9 +233,6 @@ public class OutBoundEmailSenderTest {
 
     @Test
     public void testInternalError_NoContractMetadata() throws Exception {
-        String expectedEmailContent = loadExpectedEmailContent("expected_internal_error.txt");
-
-        InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
 
         InternalException exception;
         try {
