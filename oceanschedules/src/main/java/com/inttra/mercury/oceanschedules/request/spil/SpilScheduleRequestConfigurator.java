@@ -63,7 +63,7 @@ public class SpilScheduleRequestConfigurator implements ApiRequestConfiguratorFu
      * @param originDestinationPermutations
      * @param serviceDiscoveryConfig
      * @param weccLinesQueryParameters
-     * @return
+     * @return set of configured service discovery config objects
      */
     private Set<ServiceDiscoveryConfig> buildServiceDiscoveryConfigPortPermutations(
             Multimap<String, String> originDestinationPermutations,
