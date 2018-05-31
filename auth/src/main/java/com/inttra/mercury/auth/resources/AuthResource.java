@@ -165,49 +165,51 @@ public class AuthResource {
                                         @HeaderParam("sudoModule") String sudoModule) {
         Token token = tokenService.validateToken(access_token);
 
-        if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-            return getInttraPrincipalForClient(token.getClientId(), sudoInttraCompanyId, sudoModule);
-        }
-
-        if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD))) {
-            if (!(Strings.isNullOrEmpty(token.getSessionSwitchType()))) {
-                switch (SessionSwitchType.valueOf(token.getSessionSwitchType())) {
-                    case adminSudo: {
-                        Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(token.getSessionCompanyId()));
-                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSessionCompanyId()));
+        switch (token.getGrantType()) {
+            case CLIENT_CREDENTIALS: {
+                return getInttraPrincipalForClient(token.getClientId(), sudoInttraCompanyId, sudoModule);
+            }
+            case PASSWORD: {
+                if (Strings.isNullOrEmpty(token.getContextSwitchType())) {
+                    return getUserById(token.getUserId());
+                }
+                switch (ContextSwitchType.valueOf(token.getContextSwitchType())) {
+                    case AdminSudo: {
+                        Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(token.getSwitchCompanyId()));
+                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSwitchCompanyId()));
                         Set<String> userRoles = new HashSet<>();
                         entitlements.forEach(entitlement -> userRoles.addAll(rolesDao.getRolesForModule(entitlement)));
                         User user = getUserById(token.getUserId());
-                        user.setCompanyId(token.getSessionCompanyId());
+                        user.setCompanyId(token.getSwitchCompanyId());
                         user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
                         user.setEntitlements(entitlements);
                         user.setRoles(userRoles);
                         return user;
                     }
-                    case adminReadOnly: {
-                        Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(token.getSessionCompanyId()));
-                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSessionCompanyId()));
+                    case AdminReadOnly: {
+                        Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(token.getSwitchCompanyId()));
+                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSwitchCompanyId()));
                         Set<String> userRoles = new HashSet<>();
                         entitlements.forEach(entitlement -> userRoles.addAll(rolesDao.getReadOnlyRolesForModule(entitlement)));
                         User user = getUserById(token.getUserId());
-                        user.setCompanyId(token.getSessionCompanyId());
+                        user.setCompanyId(token.getSwitchCompanyId());
                         user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
                         user.setEntitlements(entitlements);
                         user.setRoles(userRoles);
                         return user;
                     }
-                    case adminUserSwitch: {
-                        if (Strings.isNullOrEmpty(token.getSessionLoginName())) {
+                    case AdminUserSwitch: {
+                        if (Strings.isNullOrEmpty(token.getSwitchLoginName())) {
                             throw new WebApplicationException(Response.Status.BAD_REQUEST);
                         }
-                        return userService.getUser(token.getSessionLoginName());
+                        return userService.getUser(token.getSwitchLoginName());
                     }
-                    case userCompanySwitch: {
-                        Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(token.getSessionCompanyId()));
-                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSessionCompanyId()));
+                    case UserCompanySwitch: {
+                        Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(token.getSwitchCompanyId()));
+                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSwitchCompanyId()));
                         User user = getUserById(token.getUserId());
                         user.setEntitlements(entitlements);
-                        user.setCompanyId(token.getSessionCompanyId());
+                        user.setCompanyId(token.getSwitchCompanyId());
                         user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
                         return user;
                     }
@@ -215,12 +217,11 @@ public class AuthResource {
                         return getUserById(token.getUserId());
                     }
                 }
-            } else {
-                return getUserById(token.getUserId());
+            }
+            default: {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
         }
-
-        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
     }
 
     @GET
@@ -302,13 +303,13 @@ public class AuthResource {
 
     @POST
     @Timed
-    @Path("/switchSession")
+    @Path("/switch-context")
     public Token switchSession(@Context SecurityContext securityContext,
                                @HeaderParam("Authorization") String authorization,
-                               SessionSwitchRequest sessionSwitchRequest) {
-        if (sessionSwitchRequest.getSessionSwitchType() == null
-                || sessionSwitchRequest.getSessionCompanyId() == null
-                || sessionSwitchRequest.getSessionCompanyId() == 0) {
+                               ContextSwitchRequest contextSwitchRequest) {
+        if (contextSwitchRequest.getContextSwitchType() == null
+                || contextSwitchRequest.getSwitchCompanyId() == null
+                || contextSwitchRequest.getSwitchCompanyId() == 0) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
@@ -319,16 +320,16 @@ public class AuthResource {
         final User currentUser = (User) securityContext.getUserPrincipal();
 
         // Get entitlements of the company to switch to (Even for Admin Sudo - Modules restricted @ company level
-        Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(sessionSwitchRequest.getSessionCompanyId()));
+        Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(contextSwitchRequest.getSwitchCompanyId()));
         if (currentUser.getCompanyId().equals(INTTRA_COMPANY_ID)) {
-            switch (sessionSwitchRequest.getSessionSwitchType()) {
-                case adminSudo: { //get all roles possible for entitlements of the company
+            switch (contextSwitchRequest.getContextSwitchType()) {
+                case AdminSudo: { //get all roles possible for entitlements of the company
                     Set<String> userRoles = new HashSet<>();
                     entitlements.forEach(entitlement -> userRoles.addAll(rolesDao.getRolesForModule(entitlement)));
                     scope = (Joiner.on(" ").join(userRoles) + " " + Joiner.on(" ").join(entitlements));
                     break;
                 }
-                case adminReadOnly: { //Get only the Read Only Roles for entitlements of the company
+                case AdminReadOnly: { //Get only the Read Only Roles for entitlements of the company
                     Set<String> userRoles = new HashSet<>();
                     entitlements.forEach(entitlement -> {
                         Set<String> rolesForModule = rolesDao.getReadOnlyRolesForModule(entitlement);
@@ -339,31 +340,31 @@ public class AuthResource {
                     scope = (Joiner.on(" ").join(userRoles) + " " + Joiner.on(" ").join(entitlements));
                     break;
                 }
-                case adminUserSwitch: { // Admin capability to switch to any user of any company
-                    if (!(Strings.isNullOrEmpty(sessionSwitchRequest.getSessionLoginName()))) {
-                        User switchUser = userService.getUser(sessionSwitchRequest.getSessionLoginName());
+                case AdminUserSwitch: { // Admin capability to switch to any user of any company
+                    if (!(Strings.isNullOrEmpty(contextSwitchRequest.getSwitchLoginName()))) {
+                        User switchUser = userService.getUser(contextSwitchRequest.getSwitchLoginName());
                         scope = (Joiner.on(" ").join(switchUser.getRoles()) + " " + Joiner.on(" ").join(entitlements));
                     } else {
                         throw new WebApplicationException(Response.Status.BAD_REQUEST);
                     }
                     break;
                 }
-                case userCompanySwitch: { // As User - just switch companies with same roles (user level roles)
+                case UserCompanySwitch: { // As User - just switch companies with same roles (user level roles)
                     scope = (Joiner.on(" ").join(currentUser.getRoles()) + " " + Joiner.on(" ").join(entitlements));
                     break;
                 }
             }
-            switchedToken = tokenService.setSessionSwitch(authorization, sessionSwitchRequest);
+            switchedToken = tokenService.setSessionSwitch(authorization, contextSwitchRequest);
             switchedToken.setScope(scope);
             return switchedToken;
         }
 
-        if (sessionSwitchRequest.getSessionSwitchType().equals(SessionSwitchType.userCompanySwitch)) {
+        if (contextSwitchRequest.getContextSwitchType().equals(ContextSwitchType.UserCompanySwitch)) {
             //TODO: Validate if the user is available in requested company (1 User:Many Companies scenario)
             //TODO: Roles are still @ User Level (not User-Company) - Revisit this
 
             scope = (Joiner.on(" ").join(currentUser.getRoles()) + " " + Joiner.on(" ").join(entitlements));
-            switchedToken = tokenService.setSessionSwitch(authorization, sessionSwitchRequest);
+            switchedToken = tokenService.setSessionSwitch(authorization, contextSwitchRequest);
             switchedToken.setScope(scope);
             return switchedToken;
         } else {
@@ -373,7 +374,7 @@ public class AuthResource {
 
     @POST
     @Timed
-    @Path("/restoreSession")
+    @Path("/restore-context")
     public Token restoreSession(@Context SecurityContext securityContext,
                                @HeaderParam("Authorization") String authorization) {
         Token token = tokenService.validateToken(authorization);
