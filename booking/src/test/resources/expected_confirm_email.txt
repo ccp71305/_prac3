@@ -199,16 +199,77 @@ MAIN CARRIAGE:
          2018-05-18
 
 --------------------------------------------------
-5. CARGO DETAILS:   Not Provided (see carrier summary below)
+5. CARGO DETAILS:
 --------------------------------------------------
 
-CARRIER CARGO SUMMARY
-_1qi8MEX
-_azeTSn2
+--------------------------------------------------
+OUTER PACK 1 DETAILS:
+--------------------------------------------------
+   Cargo Item:  1
+   Number of Packages:  1
+   Package Type:  TYPEVALUE_Sy12345
+   Schedule B Number:  GOODSCLASSIFICATIONVALUE_DVKJcnoK4
 
-CARRIER HAZARDOUS SUMMARY
-_E8rzi9bP
-_DdmYUu
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 1):
+   --------------------------------------------------
+   GOODSDESCRIPTION_8ZiaCfL
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  598.796 Pounds
+   Gross Volume:  655.6088500839614 CubicFeet
+
+   OUT OF GAUGE CARGO DIMENSIONS
+      Cargo Length:  407.81579390505897 Meter
+      Cargo Width:  702.3248847225609 Meter
+      Cargo Height:  392.16500750027126 Meter
+
+   --------------------------------------------------
+   EQUIPMENTIDENTIFIER_T02PLIADP (OUTER PACK 1):
+   --------------------------------------------------
+      Number of Packages:  1
+      Cargo Weight (Excluding Tare):  76.33416745464783 Pounds
+      Gross Volume:  905.8314766491642 CubicFeet
+   --------------------------------------------------
+   EQUIPMENTIDENTIFIER_RFVZ6ILF (OUTER PACK 1):
+   --------------------------------------------------
+      Number of Packages:  1
+      Cargo Weight (Excluding Tare):  101.2124362026432 Pounds
+      Gross Volume:  140.13899229921245 CubicFeet
+--------------------------------------------------
+OUTER PACK 2 DETAILS:
+--------------------------------------------------
+   Cargo Item:  2
+   Number of Packages:  1
+   Package Type:  Aerosol
+   Schedule B Number:  GOODSCLASSIFICATIONVALUE_2Qdwm3FYs
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 2):
+   --------------------------------------------------
+   GOODSDESCRIPTION_w0llbu9O
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  317.001 Pounds
+   Gross Volume:  368.2041023057261 CubicFeet
+
+   OUT OF GAUGE CARGO DIMENSIONS
+      Cargo Length:  264.52645051055055 Feet
+      Cargo Width:  521.4986682994462 Feet
+      Cargo Height:  229.27648271054403 Meter
+
+   --------------------------------------------------
+   EQUIPMENTIDENTIFIER_XJI6H3PLD (OUTER PACK 2):
+   --------------------------------------------------
+      Number of Packages:  1
+      Cargo Weight (Excluding Tare):  30.030399986825216 Kilograms
+      Gross Volume:  940.2931357331463 CubicMetres
+   --------------------------------------------------
+   EQUIPMENTIDENTIFIER_0KJIVW (OUTER PACK 2):
+   --------------------------------------------------
+      Number of Packages:  1
+      Cargo Weight (Excluding Tare):  805.6892868031791 Pounds
+      Gross Volume:  470.7307505499008 CubicMetres
 
 --------------------------------------------------
 6. CONTAINER DETAILS:
