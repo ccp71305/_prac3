@@ -34,10 +34,13 @@ import org.apache.commons.lang.StringUtils;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 import org.testng.Assert;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.InputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -92,8 +95,8 @@ public class OutBoundEmailSenderTest {
         requestEmailVariablesConverter = spy(new RequestEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         metadataVariablesConverter = spy(new MetadataVariableConverter());
-        outboundEmailSender = new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter,
-            confirmPendingEmailVariablesConverter,  subjectLineGenerator, metadataVariablesConverter, emailSenderConfig);
+        outboundEmailSender = spy(new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter,
+            confirmPendingEmailVariablesConverter,  subjectLineGenerator, metadataVariablesConverter, emailSenderConfig));
 
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
         when(requestEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
@@ -101,7 +104,7 @@ public class OutBoundEmailSenderTest {
         when(metadataVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(emailSenderConfig.getSourceEmail()).thenReturn("no-reply@booking-alpha.inttra.com");
         when(emailSenderConfig.getInternalEmails()).thenReturn(Collections.singletonList("pritesh.motipara+spam@inttra.com"));
-
+        when(outboundEmailSender.getStackTrace(any())).thenReturn("Stacktrace Example");
     }
 
     @Test
@@ -161,8 +164,6 @@ public class OutBoundEmailSenderTest {
 
         String expectedEmailContent = loadExpectedEmailContent("expected_internal_error.txt");
 
-        InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
-
         Map projections = new HashMap();
         projections.put(MetaData.Projection.EDIID, "EDIEDIEDIEDI");
         projections.put(MetaData.Projection.MFT_ID, "FTPFTPFTP");
@@ -174,12 +175,7 @@ public class OutBoundEmailSenderTest {
                 .fileName("edialltheway.edi")
                 .projections(projections).build();
 
-        InternalException exception;
-        try {
-            throw new RuntimeException("Random exception.");
-        } catch (Exception e) {
-            exception = new InternalException("Error occurred in processing message");
-        }
+        InternalException exception = new InternalException("Error occurred in processing message");
 
         outboundEmailSender.sendInternalErrorEmail(confirmPendingMessage, exception,
                 metadata, Format.builder().description("format").build(),
@@ -193,7 +189,7 @@ public class OutBoundEmailSenderTest {
         System.out.println(actualEmail.getMessage().getSubject().getData());
         Assert.assertNotNull(actualEmail);
         Assert.assertNotNull(actualEmail.getMessage());
-        //Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
+        Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
     }
 
     @Test
@@ -210,12 +206,7 @@ public class OutBoundEmailSenderTest {
                 .fileName("edialltheway.edi")
                 .projections(projections).build();
 
-        InternalException exception;
-        try {
-            throw new RuntimeException("Random exception.");
-        } catch (Exception e) {
-            exception = new InternalException("Error occurred in processing message");
-        }
+        InternalException exception = new InternalException("Error occurred in processing message");
 
         outboundEmailSender.sendInternalErrorEmail(null, exception,
                 metadata, Format.builder().description("format").build(),
@@ -234,12 +225,7 @@ public class OutBoundEmailSenderTest {
     @Test
     public void testInternalError_NoContractMetadata() throws Exception {
 
-        InternalException exception;
-        try {
-            throw new RuntimeException("Random exception.");
-        } catch (Exception e) {
-            exception = new InternalException("Error occurred in processing message");
-        }
+        InternalException exception = new InternalException("Error occurred in processing message");
 
         outboundEmailSender.sendInternalErrorEmail(null, exception,
                 null, Format.builder().description("format").build(),

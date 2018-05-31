@@ -17,7 +17,6 @@ import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import io.netty.util.internal.StringUtil;
@@ -25,7 +24,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import javax.ws.rs.core.MultivaluedHashMap;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -143,7 +141,7 @@ public class OutboundEmailSender {
             return;
         }
         vars.put("subject", generateValidateEmailSubject(contract)
-                + generateInternalSubjectAppend(contract));
+            + generateInternalSubjectAppend(contract));
 
         vars.put("notification", "Y");
         vars.put("environment", "PROD");
@@ -160,7 +158,7 @@ public class OutboundEmailSender {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("subject", generateValidateEmailSubject(contract)
-                + generateInternalSubjectAppend(contract));
+            + generateInternalSubjectAppend(contract));
 
         if (contract != null) {
             switch (contract.getBookingStateValue()) {
@@ -193,8 +191,7 @@ public class OutboundEmailSender {
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
         vars.put("message", exception.getMessage());
-        vars.put("stacktrace", (exception.getException() != null) 
-                ? ExceptionUtils.getStackTrace(exception.getException()) : ExceptionUtils.getStackTrace(exception));
+        vars.put("stacktrace", getStackTrace(exception));
         vars.put("notification", "N");
         vars.put("environment", "PROD");
 
@@ -244,20 +241,28 @@ public class OutboundEmailSender {
             }
 
             return legs.stream()
-                    .filter(l -> l.getStage() == TransportStageType.MainCarriage)
-                    .findFirst()
-                    .map(l -> {
-                        Location startLocation = l.getStartLocation();
-                        if (startLocation.getIdentifierValue() != null) {
-                            return startLocation.getIdentifierValue();
-                        }
-                        return (startLocation.getCity().length() > 35)
-                                ? startLocation.getCity().substring(0, 35) : startLocation.getCity();
-                    }).orElse(null);
+                .filter(l -> l.getStage() == TransportStageType.MainCarriage)
+                .findFirst()
+                .map(l -> {
+                    Location startLocation = l.getStartLocation();
+                    if (startLocation.getIdentifierValue() != null) {
+                        return startLocation.getIdentifierValue();
+                    }
+                    return (startLocation.getCity().length() > 35)
+                        ? startLocation.getCity().substring(0, 35) : startLocation.getCity();
+                }).orElse(null);
         } catch (Exception e) {
             //eat it.
         }
         return null;
+    }
+
+    String getStackTrace(InternalException exception) {
+        if (exception == null) return null;
+
+        return exception.getException() != null
+            ? ExceptionUtils.getStackTrace(exception.getException())
+            : ExceptionUtils.getStackTrace(exception);
     }
 
 }
