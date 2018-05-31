@@ -17,6 +17,7 @@ import java.util.Optional;
 import javax.inject.Singleton;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
 @Singleton
 @NoArgsConstructor
@@ -77,7 +78,7 @@ public class ReferenceValidations {
                     switch (reference.calcReferenceType()) {
                         case "UniqueConsignmentNumber":
                         case "CanadianCargoControlNumber":
-                            if (reference.getReferenceValue().length() > 45) {
+                            if (StringUtils.isNotBlank(reference.getReferenceValue()) && reference.getReferenceValue().length() > 45) {
                                 errors.add(ValidationError.builder(messages, ERROR_999990)
                                         .identifierValue(BCReferenceType.valueOf(reference.calcReferenceType()).getDescription())
                                         .actualLength(45).build());
@@ -85,14 +86,14 @@ public class ReferenceValidations {
                             break;
                         case "CarrierSourceBookingNumber":
                         case "BookingNumber":
-                            if (reference.getReferenceValue().length() > 30) {
+                            if (StringUtils.isNotBlank(reference.getReferenceValue()) && reference.getReferenceValue().length() > 30) {
                                 errors.add(ValidationError.builder(messages, ERROR_999990)
                                         .identifierValue(BCReferenceType.valueOf(reference.calcReferenceType()).getDescription())
                                         .actualLength(30).build());
                             }
                             break;
                         default:
-                            if (reference.getReferenceValue().length() > 35) {
+                            if (StringUtils.isNotBlank(reference.getReferenceValue()) && reference.getReferenceValue().length() > 35) {
                                 errors.add(ValidationError.builder(messages, ERROR_999990)
                                         .identifierValue(BCReferenceType.valueOf(reference.calcReferenceType()).getDescription())
                                         .actualLength(35).build());
