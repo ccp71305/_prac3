@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -29,10 +30,8 @@ public class ReferenceValidations {
     private static final String ERROR_215351 = "215351";
     @Getter
     private static final String ERROR_224160 = "224160";
-    @Getter
-    private static final String ERROR_206034 = "206034";
-    @Getter
-    private static final String ERROR_206031 = "206031";
+
+    private static final String ERROR_999990 = "999990";
 
     private static final List<String> validListForError_224165 = Arrays.asList(BCReferenceType.LocalBookingNumber.toString(),
         BCReferenceType.BillOfLadingNumber.toString(), BCReferenceType.ContainerReleaseNumber.toString());
@@ -72,37 +71,37 @@ public class ReferenceValidations {
         return Collections.emptyList();
     }
 
-    public List<ValidationError> checkCandianControlNumberLength(ConfirmPendingMessage confirmPendingMessage,
-                                                                  ValidationContext validationContext) {
-        Optional<BCReference> references = confirmPendingMessage.getReferences()
-                .stream()
-                .filter(
-                        ref -> ref.getReferenceType()
-                                .equals(BCReferenceType.CanadianCargoControlNumber.toString()))
-                .findAny();
-        if (references.isPresent()) {
-            if (references.get().getReferenceValue().length() > 45) {
-                return Arrays.asList(ValidationError.builder(messages, ERROR_206034).build());
-            }
-        }
+    public List<ValidationError> checkReferenceLength(ConfirmPendingMessage confirmPendingMessage, ValidationContext validationContext) {
+        List<ValidationError> errors = new ArrayList<>();
+        confirmPendingMessage.calcTransactionReferences().stream().forEach(reference -> {
+                    switch (reference.calcReferenceType()) {
+                        case "UniqueConsignmentNumber":
+                        case "CanadianCargoControlNumber":
+                            if (reference.getReferenceValue().length() > 45) {
+                                errors.add(ValidationError.builder(messages, ERROR_999990)
+                                        .identifierValue(BCReferenceType.valueOf(reference.calcReferenceType()).getDescription())
+                                        .actualLength(45).build());
+                            }
+                            break;
+                        case "CarrierSourceBookingNumber":
+                        case "BookingNumber":
+                            if (reference.getReferenceValue().length() > 30) {
+                                errors.add(ValidationError.builder(messages, ERROR_999990)
+                                        .identifierValue(BCReferenceType.valueOf(reference.calcReferenceType()).getDescription())
+                                        .actualLength(30).build());
+                            }
+                            break;
+                        default:
+                            if (reference.getReferenceValue().length() > 35) {
+                                errors.add(ValidationError.builder(messages, ERROR_999990)
+                                        .identifierValue(BCReferenceType.valueOf(reference.calcReferenceType()).getDescription())
+                                        .actualLength(35).build());
+                            }
+                            break;
 
-        return Collections.emptyList();
-    }
-
-    public List<ValidationError> checkUniqueConsignmentNumberLength(ConfirmPendingMessage confirmPendingMessage,
-                                                                  ValidationContext validationContext) {
-        Optional<BCReference> references = confirmPendingMessage.getReferences()
-                .stream()
-                .filter(
-                        ref -> ref.getReferenceType()
-                                .equals(BCReferenceType.UniqueConsignmentNumber.toString()))
-                .findAny();
-        if (references.isPresent()) {
-            if (references.get().getReferenceValue().length() > 45) {
-                return Arrays.asList(ValidationError.builder(messages, ERROR_206031).build());
-            }
-        }
-
-        return Collections.emptyList();
+                    }
+                }
+        );
+        return errors;
     }
 }

@@ -170,8 +170,7 @@ public class ValidationPlanFactory {
         rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
         rules.add(confirmPendingPartyValidations::executeConfirmPendingPartyValidations);
         rules.add(confirmPendingReferenceValidations::checkReferencesTypeLimit);
-		rules.add(confirmPendingReferenceValidations::checkCandianControlNumberLength);
-		rules.add(confirmPendingReferenceValidations::checkUniqueConsignmentNumberLength);
+		rules.add(confirmPendingReferenceValidations::checkReferenceLength);
 		rules.add(confirmPendingEquipmentValidations::equipmentNumberDuplicateCheck);
 		rules.add(confirmPendingCargoValidations::executeCargoValidations);
 		rules.add(confirmPendingEquipmentValidations::checkEquipmentCodes);

@@ -25,7 +25,6 @@ public class BCReference implements TransactionReference {
 
     private String referenceType;
 
-    @Size(max = 35, message = ERROR_999990)
     private String referenceValue;
 
     private DateFormat dateFormat;
