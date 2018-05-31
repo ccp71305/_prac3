@@ -79,7 +79,7 @@ public class TokenService {
         return token;
     }
 
-    public Token setSessionSwitch(String authorization, ContextSwitchRequest contextSwitchRequest) {
+    public Token setContextSwitch(String authorization, ContextSwitchRequest contextSwitchRequest) {
         Token token = tokenDao.getToken(authorization.contains(TOKEN_TYPE_BEARER)?authorization.substring(7):authorization);
         token.setSwitchCompanyId(contextSwitchRequest.getSwitchCompanyId());
         token.setSwitchLoginName(contextSwitchRequest.getSwitchLoginName());
@@ -87,7 +87,7 @@ public class TokenService {
         return tokenDao.updateToken(token);
     }
 
-    public Token restoreSessionSwitch(String authorization) {
+    public Token restoreContextSwitch(String authorization) {
         Token token = tokenDao.getToken(authorization.contains(TOKEN_TYPE_BEARER)?authorization.substring(7):authorization);
         token.setSwitchCompanyId(null);
         token.setSwitchLoginName(null);

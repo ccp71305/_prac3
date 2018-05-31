@@ -303,8 +303,8 @@ public class AuthResource {
 
     @POST
     @Timed
-    @Path("/switch-context")
-    public Token switchSession(@Context SecurityContext securityContext,
+    @Path("/context")
+    public Token switchContext(@Context SecurityContext securityContext,
                                @HeaderParam("Authorization") String authorization,
                                ContextSwitchRequest contextSwitchRequest) {
         if (contextSwitchRequest.getContextSwitchType() == null
@@ -354,7 +354,7 @@ public class AuthResource {
                     break;
                 }
             }
-            switchedToken = tokenService.setSessionSwitch(authorization, contextSwitchRequest);
+            switchedToken = tokenService.setContextSwitch(authorization, contextSwitchRequest);
             switchedToken.setScope(scope);
             return switchedToken;
         }
@@ -364,7 +364,7 @@ public class AuthResource {
             //TODO: Roles are still @ User Level (not User-Company) - Revisit this
 
             scope = (Joiner.on(" ").join(currentUser.getRoles()) + " " + Joiner.on(" ").join(entitlements));
-            switchedToken = tokenService.setSessionSwitch(authorization, contextSwitchRequest);
+            switchedToken = tokenService.setContextSwitch(authorization, contextSwitchRequest);
             switchedToken.setScope(scope);
             return switchedToken;
         } else {
@@ -374,15 +374,15 @@ public class AuthResource {
 
     @POST
     @Timed
-    @Path("/restore-context")
-    public Token restoreSession(@Context SecurityContext securityContext,
-                               @HeaderParam("Authorization") String authorization) {
+    @Path("/reset")
+    public Token restoreContext(@Context SecurityContext securityContext,
+                                @HeaderParam("Authorization") String authorization) {
         Token token = tokenService.validateToken(authorization);
 
         User inttraUser = getUserById(token.getUserId());
         String scope = Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements());
 
-        Token restoredToken = tokenService.restoreSessionSwitch(authorization);
+        Token restoredToken = tokenService.restoreContextSwitch(authorization);
         restoredToken.setScope(scope);
         return restoredToken;
     }
