@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model.request.validation;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
@@ -30,12 +31,14 @@ public class CargoValidations {
                 if (cargoLine != null&& cargoLine.getOuterPackage() != null &&
                     cargoLine.getOuterPackage().getPackageDetails() != null &&
                     cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossWeight() != null) {
-                    Weight grossWeight = cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossWeight();
-                    if (!(validationHelper.checkForPositiveWholeNumber(grossWeight.getWeightValue()) ||
-                        validationHelper.checkForThreeDecimalPoint(grossWeight.getWeightValue()))) {
-                        return Arrays.asList(ValidationError.builder(messages, ERROR_215094)
-                                .identifierValue(grossWeight.getWeightValue()).actualLength(index + 1)
+                    String grossWeightValue = cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue();
+                    if(!Strings.isNullOrEmpty(grossWeightValue)) {
+                        if (!(validationHelper.checkForPositiveWholeNumber(grossWeightValue) ||
+                            validationHelper.checkForThreeDecimalPoint(grossWeightValue))) {
+                            return Arrays.asList(ValidationError.builder(messages, ERROR_215094)
+                                .identifierValue(grossWeightValue).actualLength(index + 1)
                                 .build());
+                        }
                     }
                 }
             }

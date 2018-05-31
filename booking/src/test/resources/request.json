@@ -341,7 +341,7 @@
         "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
         "goodsGrossWeight": {
           "weightType": "LBR",
-          "weightValue": 617.0940752162867
+          "weightValue": 617.094
         },
         "goodsGrossVolume": {
           "volumeType": "FTQ",
@@ -381,7 +381,7 @@
           "packageCount": 4601,
           "grossWeight": {
             "weightType": "LBR",
-            "weightValue": 669.5268073524294
+            "weightValue": 669.526
           },
           "grossVolume": {
             "volumeType": "FTQ",
@@ -392,7 +392,7 @@
           "packageCount": 3334,
           "grossWeight": {
             "weightType": "LBR",
-            "weightValue": 752.2345275438463
+            "weightValue": 752.234
           },
           "grossVolume": {
             "volumeType": "FTQ",
@@ -415,7 +415,7 @@
         "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_B1LooD8wx",
         "goodsGrossWeight": {
           "weightType": "LBR",
-          "weightValue": 152.3198766200835
+          "weightValue": 152.319
         },
         "goodsGrossVolume": {
           "volumeType": "FTQ",
@@ -455,7 +455,7 @@
           "packageCount": 1957,
           "grossWeight": {
             "weightType": "KGM",
-            "weightValue": 273.43631493751195
+            "weightValue": 273.436
           },
           "grossVolume": {
             "volumeType": "MTQ",
@@ -466,7 +466,7 @@
           "packageCount": 4984,
           "grossWeight": {
             "weightType": "LBR",
-            "weightValue": 772.7853445591506
+            "weightValue": 772.785
           },
           "grossVolume": {
             "volumeType": "FTQ",
