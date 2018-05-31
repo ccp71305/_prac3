@@ -1,16 +1,25 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Types;
 
+import lombok.Getter;
+
 public enum TransportMeansType {
-    ContainerShip,
-    BulkCarrier,
-    OceanVessel,
-    FeederVessel,
-    Ship,
-    Rail,
-    Road,
-    RailOrRoad,
-    Barge,
-    Truck,
-    Other,
-    NotSpecified
+    ContainerShip("Container Ship"),
+    BulkCarrier("Bulk Carrier"),
+    OceanVessel("Ocean Vessel"),
+    FeederVessel("Feeder Vessel"),
+    Ship("Ship"),
+    Rail("Rail"),
+    Road("Road"),
+    RailOrRoad("Rail or Road"),
+    Barge("Barge"),
+    Truck("Truck"),
+    Other("Other"),
+    NotSpecified("Not Specified");
+
+    @Getter
+    private String description;
+
+    TransportMeansType(String description) {
+        this.description = description;
+    }
 }

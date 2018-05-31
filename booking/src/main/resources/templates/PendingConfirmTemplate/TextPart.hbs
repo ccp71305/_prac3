@@ -433,10 +433,10 @@ LOCAL BOOKING NUMBER(S)
 {{#equals 'PreCarriage' stage }}PRE CARRIAGE:{{/equals}}{{#equals 'MainCarriage' stage }}MAIN CARRIAGE:{{/equals}}{{#equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
 --------------------------------------------------
 {{~#if mode }}
-   Transport Mode:  {{ mode }}
+   Transport Mode:  {{ mode.description }}
 {{~/if ~}}
 {{~#if means }}
-   Conveyance Type:  {{ means }}{{!-- TODO: code to description --}}{{!-- TODO: Conveyance Type Description --}}
+   Conveyance Type:  {{ means.description }}
 {{~/if ~}}
 {{~#if carrierScac }}
    Carrier:  {{ carrierScac }}
