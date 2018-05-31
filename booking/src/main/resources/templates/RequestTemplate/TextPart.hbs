@@ -477,8 +477,8 @@ Container Number:  {{#if identifierValue ~}}
    {{~#if serviceType }}
    Service Arrangement:  {{#equals 'FCLFCL' serviceType ~}}
                             FCL/FCL
-                         {{~ else equals 'LCLLCL' serviceType ~}}
-                            LCL/LCL
+                         {{~ else equals 'FCLLCL' serviceType ~}}
+                            FCL/LCL
                          {{~/equals }}
    {{~/if ~}}
 {{~#if haulage.arrangement }}
