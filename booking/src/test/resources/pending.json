@@ -435,7 +435,7 @@
       "sizeCodeDescription": "SIZECODEDESCRIPTION_VzKcdy"
     },
     "supplierType": "CarrierSupplied",
-    "serviceType": "LCLLCL",
+    "serviceType": "FCLLCL",
     "fullIndicator": null,
     "netWeight": {
       "weightType": "LBR",
