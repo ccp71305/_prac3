@@ -60,9 +60,9 @@ public class BlacklistEmailService {
             if(blacklistEmailDBResult.getEmailMessageStorageLink() == null){
                 blacklistEmailDBResult.setEmailMessageStorageLink( new ArrayList<>());
             }
-            blacklistEmailDBResult.getEmailMessageStorageLink().addAll(blacklistEmail.getEmailMessageStorageLink());
-            blacklistEmailDBResult.setEmailMessageStorageLink(blacklistEmail.getEmailMessageStorageLink()
-                .stream().distinct().collect(Collectors.toList()));
+            List<String> emailStorageLink = blacklistEmailDBResult.getEmailMessageStorageLink();
+            emailStorageLink.addAll(blacklistEmail.getEmailMessageStorageLink());
+            blacklistEmailDBResult.setEmailMessageStorageLink(emailStorageLink.stream().distinct().collect(Collectors.toList()));
             return blacklistEmailDao.save(blacklistEmailDBResult);
         }
     }
