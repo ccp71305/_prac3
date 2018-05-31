@@ -4,7 +4,7 @@ import lombok.Getter;
 
 public enum ServiceType {
     FCLFCL("FCL/FCL"),
-    LCLLCL("LCL/LCL");
+    FCLLCL("FCL/LCL");
 
     @Getter
     private String description;
