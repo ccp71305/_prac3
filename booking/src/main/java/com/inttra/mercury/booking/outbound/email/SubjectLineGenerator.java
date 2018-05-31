@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import org.apache.commons.lang3.StringUtils;
@@ -113,7 +114,7 @@ class SubjectLineGenerator {
         if (firstMainCarriage != null) {
             Location startLocation = firstMainCarriage.getStartLocation();
             if (startLocation != null) {
-                String pol = startLocation.getIdentifierValue() != null ? startLocation.getIdentifierValue() : startLocation.getCity();
+                String pol = getUnlocOrCityName(startLocation);
                 subjectDetails.add("POL=" + pol);
             }
         }
@@ -121,7 +122,7 @@ class SubjectLineGenerator {
         if (lastMainCarriage != null) {
             Location endLocation = lastMainCarriage.getEndLocation();
             if (endLocation != null) {
-                String pod = endLocation.getIdentifierValue() != null ? endLocation.getIdentifierValue() : endLocation.getCity();
+                String pod = getUnlocOrCityName(endLocation);
                 subjectDetails.add("POD=" + pod);
             }
         }
@@ -189,4 +190,9 @@ class SubjectLineGenerator {
             (party.getPartyScac() != null ? party.getPartyScac() : party.getPartyINTTRACompanyId());
     }
 
+    private String getUnlocOrCityName(Location location) {
+        return (location.getIdentifierValue() != null
+            && location.getIdentifierType() == LocationIdentifierType.UNLOC) ?
+            location.getIdentifierValue() : location.getCity();
+    }
 }
