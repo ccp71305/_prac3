@@ -9,36 +9,58 @@ ERROR MESSAGES:  (LOG ID: {{ rootWorkflowId }})
 --------------------------------------------------
 
 {{~#each ValidationErrors }}
-    {{# each this }}Error {{@key}}: {{this}}
-{{/each~}}
-{{~/each}}
+{{~# each this }}
+
+    Error {{@key}}: {{this}}
+{{~/each~}}
+{{~/each~}}
+
+{{!-- Clean line break --}}
+
 --------------------------------------------------
 TRANSACTION SUMMARY:
 --------------------------------------------------
-{{#if Contract.bookingStateValue }}
+{{~#if Contract.bookingStateValue }}
+
     Status:  {{Contract.bookingStateValue.displayCode}}
-{{/if ~}}
-{{#if format}}
+{{~/if ~}}
+
+{{~#if format}}
+
     Format:  {{format}}
-{{/if ~}}
-{{#if Contract.carrierReferenceNumber}}
+{{~/if ~}}
+
+{{!-- Start line break --}}
+{{!-- End line break --}}
+
+{{~#if Contract.carrierReferenceNumber}}
     Carrier Booking Number: {{Contract.carrierReferenceNumber}}
 {{~/if ~}}
-{{#if Contract.shipmentId}}
+
+{{~#if Contract.shipmentId}}
     Shipment ID:  {{Contract.shipmentId}}
 {{~/if ~}}
+
 {{~#if BillOfLadingNumber}}
     Bill of Lading Numbers: {{#each BillOfLadingNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
-{{/if ~}}
+{{~/if ~}}
+
 {{~#if ShipperReferenceNumber}}
     Shipper's Reference Numbers: {{#each ShipperReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
-{{/if ~}}
+{{~/if ~}}
+
 {{~#if FreightForwarderRefNumber}}
     Freight Forwarders Reference Numbers: {{#each FreightForwarderRefNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
-{{/if ~}}
-{{#if Contract.inttraReference}}
+{{~/if ~}}
+
+{{!-- Start line break --}}
+{{!-- End line break --}}
+
+{{~#if Contract.inttraReference}}
     INTTRA Reference Number:  {{Contract.inttraReference}}
-{{~/if}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
     EDI Details:
         EDI Message Creation Date:  {{Contract.creationDate.formattedDateWithTime}}
         Sender EDI ID:  {{ediId}}
@@ -49,62 +71,61 @@ TRANSACTION SUMMARY:
         Actual File Name:  {{fileName}}
 
     MESSAGE CONTACT(S)
-{{~#if transactionContact }}
+{{~#if transactionContact ~}}
     {{~#if transactionContact.name}}
-        Name: {{transactionContact.name ~}}
-    {{/if ~}}
-    {{#isNotEmpty transactionContact.emails }}
-        Email Address:  {{join transactionContact.emails ", " }}{{/isNotEmpty ~}}
-    {{#isNotEmpty transactionContact.phones }}
-        Phone Number:  {{join transactionContact.phones ", " }}{{/isNotEmpty ~}}
-    {{#isNotEmpty transactionContact.faxes }}
-        Fax Number:  {{join transactionContact.faxes ", " }}{{/isNotEmpty ~}}
-{{/if}}
-{{~#if true }}
+        Name: {{transactionContact.name }}
+    {{~/if ~}}
+    {{~#isNotEmpty transactionContact.emails }}
+        Email Address:  {{join transactionContact.emails ", " }}
+    {{~/isNotEmpty ~}}
+    {{~#isNotEmpty transactionContact.phones }}
+        Phone Number:  {{join transactionContact.phones ", " }}
+    {{~/isNotEmpty ~}}
+    {{~#isNotEmpty transactionContact.faxes }}
+        Fax Number:  {{join transactionContact.faxes ", " }}
+    {{~/isNotEmpty ~}}
+{{~ else }}
+    Not Provided
+{{~/if~}}
+
+{{!-- Clean line break --}}
+
 --------------------------------------------------
 PARTIES:
 --------------------------------------------------
-{{/if ~}}
-{{~#if true }}
 
     BOOKER
-{{~/if ~}}
 {{~#if Booker }}
-        {{#if Booker.partyAlias }}Company (Alias):  {{ Booker.partyAlias ~}}
-        {{else}}Company (INTTRA):  {{Booker.partyINTTRACompanyId}}{{/if}}
-        {{#if Booker.partyName}}Company Name: {{Booker.partyName}}{{/if}}
+  {{~#if Booker.partyAlias }}
+        Company (Alias):  {{ Booker.partyAlias }}
+  {{~else }}
+        Company (INTTRA):  {{ Booker.partyINTTRACompanyId }}
+  {{~/if ~}}
+
+  {{~#if Booker.partyName}}
+        Company Name: {{Booker.partyName}}
+  {{~/if ~}}
+{{~ else }}
+    Not Provided
 {{~/if ~}}
 
-{{~#if true }}
+{{!-- Clean line break --}}
 
     CARRIER
-{{~/if ~}}
 {{~#if Carrier }}
-        {{#if Carrier.partyAlias }}Company (Alias):  {{ Carrier.partyAlias ~}}
-        {{else}}Company (INTTRA):  {{Carrier.partyINTTRACompanyId}}{{/if}}
-        {{#if Carrier.partyName}}Company Name: {{Carrier.partyName}}{{/if}}
-{{~/if}}
+  {{~#if Carrier.partyAlias }}
+        Company (Alias):  {{ Carrier.partyAlias }}
+  {{~else }}
+        Company (INTTRA):  {{ Carrier.partyINTTRACompanyId }}
+  {{~/if ~}}
 
---------------------------------------------------
-Please make any necessary updates and resend your transaction to INTTRA. If you have additional questions, please Email us at service@inttra.com.
-Thank you for using INTTRA.
+  {{~#if Carrier.partyName}}
+        Company Name: {{Carrier.partyName}}
+  {{~/if ~}}
+{{~ else }}
+    Not Provided
+{{~/if~}}
 
-Kind regards,
-INTTRA Support Center
+{{!-- Clean line break --}}
 
-For further assistance, please go to:
-https://www.inttra.com/services/customer-service/
-
-INTTRA, INC. TERMS AND CONDITIONS
---------------------------------------------------
-
-This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
-
-1. The carrier reserves the right to substitute the named and/or performing
-vessel(s) with another vessel or vessels, at any time.
-2. Booking response/confirmation is subject to space and equipment availability.
-3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
-4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
-5. For bookings involving cargo destined for or carried/transshipped via the USA:
-Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
-6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
+{{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}
