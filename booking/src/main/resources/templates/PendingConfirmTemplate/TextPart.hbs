@@ -510,9 +510,76 @@ Not Provided
 {{!-- Clean line break --}}
 
 --------------------------------------------------
-5. CARGO DETAILS:   Not Provided (see carrier summary below)
+5. CARGO DETAILS:{{#isNotEmpty Contract.cargoLines}}{{else}}   Not Provided (see carrier summary below){{/isNotEmpty}}
 --------------------------------------------------
+{{#each Contract.cargoLines }}
+--------------------------------------------------
+OUTER PACK {{ @index_1 }} DETAILS:
+--------------------------------------------------
+   Cargo Item:  {{ @index_1 }}
+{{~#if outerPackage.packageDetails.count }}
+   Number of Packages:  {{ outerPackage.packageDetails.count }}
+{{~/if ~}}
 
+{{~#if outerPackage.packageDetails.typeDescription }}
+   Package Type:  {{ outerPackage.packageDetails.typeDescription }}
+{{~/if ~}}
+
+{{~#if outerPackage.packageDetails.goodsClassificationType }}
+   {{#equals 'SchedB' outerPackage.packageDetails.goodsClassificationType }}Schedule B Number:  {{ outerPackage.packageDetails.goodsClassificationValue }}{{/equals }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK {{@index_1 }}):
+   --------------------------------------------------
+{{~#if outerPackage.packageDetails.goodsDescription }}
+   {{ outerPackage.packageDetails.goodsDescription }}
+{{~else }}
+   Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+   --------------------------------------------------
+{{~#if outerPackage.packageDetails.goodsGrossWeight.weightValue }}
+   Cargo Weight (Excluding Tare):  {{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType.description }}
+{{~/if ~}}
+{{~#if outerPackage.packageDetails.goodsGrossVolume.volumeValue }}
+   Gross Volume:  {{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType.description }}
+{{~/if ~}}
+{{~#each outerPackage.packageDetails.goodsReferences }}{{#equals 'StockKeepingUnit' type }}
+   SKU Number:  {{ value }}
+{{~/equals}}{{/each ~}}
+
+{{!-- Clean line break --}}
+
+   OUT OF GAUGE CARGO DIMENSIONS
+{{~#if outerPackage.packageDetails.outOfGaugeDetails }}
+      Cargo Length:  {{ outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}
+      Cargo Width:  {{ outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}
+      Cargo Height:  {{ outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}
+{{~else }}
+   Not Provided
+{{/if ~}}
+
+{{!-- TODO: additional cargo demensions?? --}}
+{{#each outerPackage.packageDetails.splitGoodsDetailsList }}
+   --------------------------------------------------
+   {{upper equipmentIdentifier }} (OUTER PACK {{@../index_1 }}):
+   --------------------------------------------------
+      Number of Packages:  {{ packageCount }}
+{{~#if grossWeight.weightValue }}
+      Cargo Weight (Excluding Tare):  {{ grossWeight.weightValue }} {{ grossWeight.weightType.description }}
+{{~/if ~}}
+{{~#if grossVolume.volumeValue }}
+      Gross Volume:  {{ grossVolume.volumeValue }} {{ grossVolume.volumeType.description }}
+{{~/if ~}}
+{{/each ~}}
+{{/each ~}}
+
+{{#isNotEmpty Contract.cargoLines}}{{ else }}
 CARRIER CARGO SUMMARY
 {{~#each Contract.carrierCommoditySummary}}
 {{ this }}
@@ -528,7 +595,7 @@ CARRIER HAZARDOUS SUMMARY
 {{~ else }}
 Not Provided
 {{~/each~}}
-
+{{~/isNotEmpty ~}}
 {{!-- Clean line break --}}
 
 --------------------------------------------------
