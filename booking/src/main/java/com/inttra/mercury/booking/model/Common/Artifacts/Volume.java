@@ -19,6 +19,5 @@ public class Volume {
 
     private VolumeType volumeType;
 
-    @Size(max = 18, message = ERROR_999990)
     private double volumeValue;
 }

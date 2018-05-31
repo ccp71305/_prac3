@@ -27,7 +27,7 @@ public class PackageDetails {
 
     private Integer count;
 
-    @Size(max = 6, message = ERROR_999990)
+    @Size(max = 17, message = ERROR_999990)
     private String typeCode;
 
     @Size(max = 17, message = ERROR_999990)

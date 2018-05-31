@@ -69,7 +69,7 @@ public class CargoValidations {
                 && StringUtils.isNotBlank(packageDetails.getTypeValue())) {
             if (!referenceDataService.getPackageType(packageDetails.calcPackageTypeCodeType(), packageDetails.getTypeValue()).isPresent()) {
                 errors.add(ValidationError.builder(messages, ERROR_215079)
-                        .identifierValue(packageDetails.getTypeCode())
+                        .identifierValue(packageDetails.getTypeValue())
                         .actualLength(loopIndex + 1).build());
             }
         }

@@ -18,6 +18,5 @@ public class Dimension {
 
     private DimensionType type;
 
-    @Size(max = 18, message = ERROR_999990)
     private double value;
 }
