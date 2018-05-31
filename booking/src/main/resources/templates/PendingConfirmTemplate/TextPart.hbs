@@ -433,10 +433,10 @@ LOCAL BOOKING NUMBER(S)
 {{#equals 'PreCarriage' stage }}PRE CARRIAGE:{{/equals}}{{#equals 'MainCarriage' stage }}MAIN CARRIAGE:{{/equals}}{{#equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
 --------------------------------------------------
 {{~#if mode }}
-   Transport Mode:  {{ mode }}
+   Transport Mode:  {{ mode.description }}
 {{~/if ~}}
 {{~#if means }}
-   Conveyance Type:  {{ means }}{{!-- TODO: code to description --}}{{!-- TODO: Conveyance Type Description --}}
+   Conveyance Type:  {{ means.description }}
 {{~/if ~}}
 {{~#if carrierScac }}
    Carrier:  {{ carrierScac }}
@@ -630,6 +630,8 @@ Container Number:  {{#if identifierValue ~}}
 {{~/if ~}}
 {{~#equals 'ShipperSupplied' supplierType }}
    Equipment Supplier:  Shipper Supplied
+{{~else equals 'CarrierSupplied' supplierType }}
+   Equipment Supplier:  Carrier Supplied
 {{~/equals ~}}
 {{~#if fullIndicator }}
    Empty/Full:  {{#if fullIndicator }}Full{{/if }}

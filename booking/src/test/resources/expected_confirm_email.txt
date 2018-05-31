@@ -284,6 +284,7 @@ Container Number:  HLCU1234567 (Actual)
    Number of Containers:  1
    Net Weight:  256.958 Pounds
    Net Volume:  744.8370907279307 CubicFeet
+   Equipment Supplier:  Carrier Supplied
    Empty/Full:  Full
    Service Arrangement:  FCL/FCL
    Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
