@@ -176,7 +176,7 @@
   "transportLegs": [{
     "sequenceNumber": "SEQUENCENUMBER_QMUDRx",
     "stage": "MainCarriage",
-    "carrierScac": "Ev0yrZVOe",
+    "carrierScac": "Ev0y",
     "mode": "Road_WaterTransport",
     "means": "BulkCarrier",
     "vesselName": "LNAME",
@@ -226,7 +226,7 @@
   }, {
     "sequenceNumber": "SEQUENCENUMBER_Mq0nE",
     "stage": "MainCarriage",
-    "carrierScac": "CARRIERSCAC_xJRn6",
+    "carrierScac": "SCAC",
     "mode": "RailTransport",
     "means": "OceanVessel",
     "vesselName": "PwKaj",
