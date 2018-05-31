@@ -78,7 +78,7 @@ awsConfig:
   inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_inbound
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
-  exitOnEmptyQueue: true
+  exitOnEmptyQueue: false
   snsTopicArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
 
 s3WorkspaceBucket: inttra-int-workspace

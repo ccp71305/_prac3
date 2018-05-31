@@ -15,9 +15,12 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.QueueExceptionEventHandler;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventPublisher;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.SNSEventPublisher;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
+import com.inttra.mercury.oceanschedules.process.common.messaging.SNSClient;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
@@ -64,13 +67,20 @@ public class OceanSchedulesInboundProcessInjector extends AbstractModule {
 
     @Provides
     @Singleton
+    EventPublisher snsEventPublisher(final AmazonSNS amazonSNS) {
+        return new SNSEventPublisher(configuration.getAwsConfig().getSnsTopicArn(), new SNSClient(amazonSNS));
+    }
+
+    @Provides
+    @Singleton
     public SQSListener sqsListener(final SQSClient sqsClient, final ScheduleProcessorTask processorTask) {
         return new SQSListener(
                 sqsClient,
                 configuration.getAwsConfig().getWaitTimeSeconds(),
                 configuration.getAwsConfig().getMaxNumberOfMessages(),
                 configuration.getAwsConfig().getInQueueUrl(),
-                processorTask::process
+                processorTask::process,
+                configuration.getAwsConfig().getExitOnEmptyQueue()
         );
     }
 }
