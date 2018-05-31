@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.loader.config;
+package com.inttra.mercury.oceanschedules.process.common.config;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -9,7 +9,7 @@ import javax.validation.constraints.Size;
 
 @Setter
 @Getter
-public class AwsConfig {
+public class BaseAWSConfig {
     @NotNull
     @Size(min=1)
     private String inQueueUrl;
@@ -22,4 +22,8 @@ public class AwsConfig {
 
     @NotNull
     private Boolean exitOnEmptyQueue;
+
+    @NotNull
+    @Size(min=1)
+    private String snsTopicArn;
 }

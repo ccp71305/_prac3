@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.loader.config;
 
+import com.inttra.mercury.oceanschedules.process.common.config.BaseAWSConfig;
 import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
 import org.junit.Before;
 import org.junit.Test;
@@ -38,13 +39,13 @@ public class OceanSchedulesLoaderConfigTest {
     @Test
     public void testSetAwsConfig() {
         String fieldName = "awsConfig";
-        AwsConfig expectedValue = new AwsConfig();
+        BaseAWSConfig expectedValue = new BaseAWSConfig();
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
     @Test
     public void testGetAwsConfig() {
         String fieldName = "awsConfig";
-        AwsConfig expectedValue = new AwsConfig();
+        BaseAWSConfig expectedValue = new BaseAWSConfig();
         assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
     }
 

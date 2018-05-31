@@ -6,8 +6,8 @@ import com.google.inject.CreationException;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
+import com.inttra.mercury.oceanschedules.process.common.config.BaseAWSConfig;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
-import com.inttra.mercury.oceanschedules.process.loader.config.AwsConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.module.OceanSchedulesLoaderModule;
 import mockit.Deencapsulation;
@@ -20,7 +20,6 @@ import mockit.integration.junit4.JMockit;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.ValidationException;
 import javax.validation.Validator;
@@ -32,8 +31,6 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
 
 import static org.junit.Assert.assertTrue;
 
@@ -171,7 +168,7 @@ public class OceanSchedulesLoaderTest {
     public void testMissingIntValue() throws Exception {
         OceanSchedulesLoader osLoader = new OceanSchedulesLoader();
 
-        AwsConfig awsConfig = new AwsConfig();
+        BaseAWSConfig awsConfig = new BaseAWSConfig();
 
         OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig = new OceanSchedulesLoaderConfig();
         oceanSchedulesLoaderConfig.setAwsConfig(awsConfig);
@@ -190,7 +187,7 @@ public class OceanSchedulesLoaderTest {
     public void testMissingStringValue() throws Exception {
         OceanSchedulesLoader osLoader = new OceanSchedulesLoader();
 
-        AwsConfig awsConfig = new AwsConfig();
+        BaseAWSConfig awsConfig = new BaseAWSConfig();
         awsConfig.setMaxNumberOfMessages(1);
         awsConfig.setWaitTimeSeconds(1);
 
@@ -211,7 +208,7 @@ public class OceanSchedulesLoaderTest {
     public void testEmptyStringValue() throws Exception {
         OceanSchedulesLoader osLoader = new OceanSchedulesLoader();
 
-        AwsConfig awsConfig = new AwsConfig();
+        BaseAWSConfig awsConfig = new BaseAWSConfig();
         awsConfig.setMaxNumberOfMessages(1);
         awsConfig.setWaitTimeSeconds(1);
         awsConfig.setInQueueUrl("");

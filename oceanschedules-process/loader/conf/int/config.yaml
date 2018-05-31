@@ -3,6 +3,7 @@ awsConfig:
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
   exitOnEmptyQueue: true
+  snsTopicArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
 
 esConfig:
   endpointUrl: http://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com

@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.loader.config;
 
+import com.inttra.mercury.oceanschedules.process.common.config.BaseAWSConfig;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,7 +20,7 @@ public class OceanSchedulesLoaderConfig {
 
     @Valid
     @NotNull
-    private AwsConfig awsConfig;
+    private BaseAWSConfig awsConfig;
 
     @Valid
     @NotNull

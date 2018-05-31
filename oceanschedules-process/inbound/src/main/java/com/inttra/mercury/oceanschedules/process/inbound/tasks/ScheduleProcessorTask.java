@@ -8,6 +8,8 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventPublisher;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
@@ -35,6 +37,8 @@ public class ScheduleProcessorTask {
     private final FormatServiceImpl formatServiceImpl;
     private final PortPairPersister portPairPersister;
     private final ExceptionEventHandler exceptionEventHandler;
+    private final EventLogger eventLogger;
+    private final EventPublisher eventPublisher;
 
     @Inject
     public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler,
@@ -42,13 +46,17 @@ public class ScheduleProcessorTask {
                                  JsonMapper jsonMapper,
                                  PortPairGenerator portPairGenerator,
                                  FormatServiceImpl formatServiceImpl,
-                                 PortPairPersister portPairPersister) {
+                                 PortPairPersister portPairPersister,
+                                 EventLogger eventLogger,
+                                 EventPublisher eventPublisher) {
         this.exceptionEventHandler = exceptionEventHandler;
         this.s3WorkspaceService = s3WorkspaceService;
         this.jsonMapper = jsonMapper;
         this.portPairGenerator = portPairGenerator;
         this.formatServiceImpl = formatServiceImpl;
         this.portPairPersister = portPairPersister;
+        this.eventPublisher = eventPublisher;
+        this.eventLogger = eventLogger;
     }
 
     public void process(List<Message> messages) {
