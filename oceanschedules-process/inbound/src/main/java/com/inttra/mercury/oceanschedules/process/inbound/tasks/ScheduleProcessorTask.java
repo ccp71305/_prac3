@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.E
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventPublisher;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
@@ -20,6 +21,7 @@ import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
@@ -39,6 +41,7 @@ public class ScheduleProcessorTask {
     private final ExceptionEventHandler exceptionEventHandler;
     private final EventLogger eventLogger;
     private final EventPublisher eventPublisher;
+    private String runId = null;
 
     @Inject
     public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler,
@@ -59,11 +62,23 @@ public class ScheduleProcessorTask {
         this.eventLogger = eventLogger;
     }
 
+    /**
+     * Converts inbound Ocean Schedules data into Port-Pairs
+     * SQS Message contains a pointer to a JSON file
+     * JSON File contains an Ocean Schedule Structure mapped
+     * from Carrier source file (EDIFACT, ANSI, etc.)
+     *
+     * @param messages - List of SQS Messages, each pointing to a single file.
+     */
     public void process(List<Message> messages) {
         if (!messages.isEmpty()) {
             messages.forEach((Message message) -> {
                 try {
                     MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
+                    runId =  UUID.randomUUID().toString();
+
+                    final Event startRunEvent = publishStartRunEvent(metaData, message, queueUrl);
+
                     String bucketName = metaData.getBucket();
                     String fileName = metaData.getFileName();
                     String envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
@@ -90,5 +105,15 @@ public class ScheduleProcessorTask {
             envelopeCode = formatOptional.get().getEnvelopeCode();
         }
         return envelopeCode;
+    }
+
+    private Event publishStartRunEvent(final MetaData metaData, final Message message, final String queueUrl) {
+        return eventLogger.logStartRunEvent(
+                metaData,
+                runId,
+                message.getBody(),
+                queueUrl,
+                componentName
+        );
     }
 }
