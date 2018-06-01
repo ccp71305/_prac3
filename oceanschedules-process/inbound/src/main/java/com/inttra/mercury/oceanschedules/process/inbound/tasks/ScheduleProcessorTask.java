@@ -4,8 +4,10 @@ import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
@@ -15,9 +17,12 @@ import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.JsonMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -27,21 +32,18 @@ import java.util.UUID;
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
  */
 @Singleton
+@Slf4j
 public class ScheduleProcessorTask {
 
-    protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
-
-    private final S3WorkspaceService s3WorkspaceService;
+    protected final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
+    private final OceanSchedulesInboundProcessorConfiguration config;
     private final JsonMapper jsonMapper;
     private final PortPairGenerator portPairGenerator;
     private final FormatServiceImpl formatServiceImpl;
     private final PortPairPersister portPairPersister;
     private final ExceptionEventHandler exceptionEventHandler;
     private final EventLogger eventLogger;
-    private final EventPublisher eventPublisher;
-    private String runId = null;
+    private final S3WorkspaceService s3WorkspaceService;
 
     @Inject
     public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler,
@@ -51,15 +53,15 @@ public class ScheduleProcessorTask {
                                  FormatServiceImpl formatServiceImpl,
                                  PortPairPersister portPairPersister,
                                  EventLogger eventLogger,
-                                 EventPublisher eventPublisher) {
+                                 OceanSchedulesInboundProcessorConfiguration config) {
         this.exceptionEventHandler = exceptionEventHandler;
         this.s3WorkspaceService = s3WorkspaceService;
         this.jsonMapper = jsonMapper;
         this.portPairGenerator = portPairGenerator;
         this.formatServiceImpl = formatServiceImpl;
         this.portPairPersister = portPairPersister;
-        this.eventPublisher = eventPublisher;
         this.eventLogger = eventLogger;
+        this.config = config;
     }
 
     /**
@@ -72,29 +74,41 @@ public class ScheduleProcessorTask {
      */
     public void process(List<Message> messages) {
         if (!messages.isEmpty()) {
-            messages.forEach((Message message) -> {
+            for (Message message : messages) {
+                MetaData metaData = null;
+                String runId = null;
+                Event startRunEvent = null;
+                String bucketName  = null;
+                String fileName = null;
+                String envelopeCode = null;
+                boolean result = false;
+
                 try {
-                    MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
-                    runId =  UUID.randomUUID().toString();
+                    metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
+                    runId = UUID.randomUUID().toString();
+                    startRunEvent = publishStartRunEvent(metaData, message, config.getAwsConfig().getInQueueUrl(), runId);
 
-                    final Event startRunEvent = publishStartRunEvent(metaData, message, queueUrl);
-
-                    String bucketName = metaData.getBucket();
-                    String fileName = metaData.getFileName();
-                    String envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
+                    bucketName = metaData.getBucket();
+                    fileName = metaData.getFileName();
+                    envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
+                    log.info("Processing file: {}", fileName);
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                     List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString, envelopeCode);
                     if (canonicalSchedules != null) {
                         Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
                         portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
                     }
+                    log.info("Successfully processed file: {}", fileName);
+                    result = true;
                 } catch (Exception ex) {
-                    /*
-                     * TODO log error
-                     */
+                    log.error("Failed processing file: {}", fileName, ex);
                     exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
+                } finally {
+                    if (metaData != null && startRunEvent != null) {
+                        publishCloseRunEvent(metaData, startRunEvent, result);
+                    }
                 }
-            });
+            }
         }
     }
 
@@ -107,13 +121,30 @@ public class ScheduleProcessorTask {
         return envelopeCode;
     }
 
-    private Event publishStartRunEvent(final MetaData metaData, final Message message, final String queueUrl) {
+    private Event publishStartRunEvent(final MetaData metaData, final Message message, final String queueUrl, final String runId) {
         return eventLogger.logStartRunEvent(
                 metaData,
                 runId,
                 message.getBody(),
                 queueUrl,
-                componentName
+                config.getAwsConfig().getComponentName()
         );
     }
+
+    private void publishCloseRunEvent(final MetaData metaData,
+                                      final Event startRunEvent,
+                                      final boolean result) {
+        final Map<String, String> tokens = ImmutableMap.<String, String>builder()
+                .build();
+        eventLogger.logCloseRunEvent(
+                metaData,
+                startRunEvent,
+                startRunEvent.getRunId(),
+                ObjectMapperUtil.toJsonString(metaData),
+                config.getAwsConfig().getComponentName(),
+                result,
+                tokens
+        );
+    }
+
 }
