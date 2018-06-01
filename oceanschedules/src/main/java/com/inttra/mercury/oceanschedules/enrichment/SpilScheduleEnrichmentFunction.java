@@ -13,7 +13,7 @@ import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * This class handles enrichment of Wecc Lines schedule data
+ * This class handles enrichment of SPIL schedule data
  */
 @Slf4j
 public class SpilScheduleEnrichmentFunction implements EnrichmentFunction {

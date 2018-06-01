@@ -17,7 +17,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
- * Test class for WeccLinesScheduleEnrichmentFunction class
+ * Test class for SpilScheduleEnrichmentFunction class
  *
  */
 @RunWith(JMockit.class)
@@ -44,7 +44,7 @@ public class SpilScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of accept method, of class WeccLinesScheduleEnrichmentFunction.
+     * Test of accept method, of class SpilScheduleEnrichmentFunction.
      * null all
      */
     @Test(expected = NullPointerException.class)
@@ -54,7 +54,7 @@ public class SpilScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of accept method, of class WeccLinesScheduleEnrichmentFunction.
+     * Test of accept method, of class SpilScheduleEnrichmentFunction.
      * null scheduleData
      */
     @Test()
@@ -67,7 +67,7 @@ public class SpilScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of accept method, of class WeccLinesScheduleEnrichmentFunction.
+     * Test of accept method, of class SpilScheduleEnrichmentFunction.
      * null serviceDiscoveryConfig and originCityName not enriched
      */
     @Test(expected = NullPointerException.class)
@@ -84,7 +84,7 @@ public class SpilScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of accept method, of class WeccLinesScheduleEnrichmentFunction.
+     * Test of accept method, of class SpilScheduleEnrichmentFunction.
      * null serviceDiscoveryConfig and destinationCityName not enriched
      */
     @Test(expected = NullPointerException.class)
@@ -241,7 +241,7 @@ public class SpilScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of accept method, of class WeccLinesScheduleEnrichmentFunction.
+     * Test of accept method, of class SpilScheduleEnrichmentFunction.
      * null serviceDiscoveryConfig and terminalCutoff not enriched
      */
     @Test(expected = NullPointerException.class)
@@ -260,7 +260,7 @@ public class SpilScheduleEnrichmentFunctionTest {
     }
 
     /**
-     * Test of accept method, of class WeccLinesScheduleEnrichmentFunction.
+     * Test of accept method, of class SpilScheduleEnrichmentFunction.
      * success terminalCutoff enriched
      */
     @Test()

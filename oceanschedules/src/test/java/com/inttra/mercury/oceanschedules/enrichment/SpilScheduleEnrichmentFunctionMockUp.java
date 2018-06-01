@@ -13,7 +13,7 @@ import mockit.Mock;
 import mockit.MockUp;
 
 /**
- * holds mock ups for the WeccLinesScheduleEnrichmentFunctionTest class
+ * holds mock ups for the SpilScheduleEnrichmentFunctionTest class
  *
  */
 public class SpilScheduleEnrichmentFunctionMockUp extends MockUpBase {
