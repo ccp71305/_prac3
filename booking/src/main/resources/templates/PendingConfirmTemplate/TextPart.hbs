@@ -438,6 +438,9 @@ LOCAL BOOKING NUMBER(S)
 {{~#if means }}
    Conveyance Type:  {{ means.description }}
 {{~/if ~}}
+{{~#if meansDescription }}
+   Conveyance Type Description:  {{ meansDescription }}
+{{~/if ~}}
 {{~#if carrierScac }}
    Carrier:  {{ carrierScac }}
 {{~/if ~}}
@@ -457,10 +460,20 @@ LOCAL BOOKING NUMBER(S)
 {{!-- clean line break --}}
 
    START LOCATION
-      {{#if startLocation.locationResolvedAlias}}UNLOC (Alias):  {{ startLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' startLocation.identifierType}}{{startLocation.identifierValue}}{{/equals}}{{/if }}
+{{~#if startLocation.locationResolvedAlias}}
+      UNLOC (Alias):  {{ startLocation.locationResolvedAlias}}
+{{~else }}
+      UNLOC:  {{#equals 'UNLOC' startLocation.identifierType}}{{startLocation.identifierValue}}{{/equals}}
+{{~/if ~}}
+{{~#if startLocation.city }}
       Name:  {{ startLocation.city }}
+{{~/if ~}}
+{{~#if startLocation.country.countryCodeValue }}
       Country Code:  {{ startLocation.country.countryCodeValue }}
+{{~/if ~}}
+{{~#if startLocation.country.countryName }}
       Country Name:  {{ startLocation.country.countryName }}
+{{~/if ~}}
 {{~#if startLocation.subdivision }}
       Subdivision Name:  {{ startLocation.subdivision }}
 {{~/if ~}}
@@ -482,10 +495,20 @@ LOCAL BOOKING NUMBER(S)
 {{!-- Clean line break --}}
 
    END LOCATION
-      {{#if endLocation.locationResolvedAlias}}UNLOC (Alias):  {{ endLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' endLocation.identifierType}}{{endLocation.identifierValue}}{{/equals}}{{/if }}
+{{~#if endLocation.locationResolvedAlias}}
+      UNLOC (Alias):  {{ endLocation.locationResolvedAlias}}
+{{~else }}
+      UNLOC:  {{#equals 'UNLOC' endLocation.identifierType}}{{endLocation.identifierValue}}{{/equals}}
+{{~/if ~}}
+{{~#if endLocation.city }}
       Name:  {{ endLocation.city }}
+{{~/if ~}}
+{{~#if endLocation.country.countryCodeValue }}
       Country Code:  {{ endLocation.country.countryCodeValue }}
+{{~/if ~}}
+{{~#if endLocation.country.countryName }}
       Country Name:  {{ endLocation.country.countryName }}
+{{~/if ~}}
 {{~#if endLocation.subdivision }}
       Subdivision Name:  {{ endLocation.subdivision }}
 {{~/if ~}}
@@ -549,9 +572,30 @@ OUTER PACK {{ @index_1 }} DETAILS:
 {{~#if outerPackage.packageDetails.goodsGrossVolume.volumeValue }}
    Gross Volume:  {{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType.description }}
 {{~/if ~}}
-{{~#each outerPackage.packageDetails.goodsReferences }}{{#equals 'StockKeepingUnit' type }}
-   SKU Number:  {{ value }}
-{{~/equals}}{{/each ~}}
+
+{{~#each outerPackage.packageDetails.splittedGoodsReference ~}}
+{{~#equals 'StockKeepingUnit' @key }}
+   SKU Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'VehicleIdentificationNumber' @key }}
+   Vehicle Identification Number(s):  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'PurchaseOrderNumber' @key }}
+   Purchase Order Number(s):  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'ExportLicenseNumber' @key }}
+   {{~#each this }}
+   Export License Number:  {{ this.value }}
+   {{~#if this.issueDate }}
+      Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' this.issueDateLocalDateTime }}
+   {{~/if ~}}
+   {{~#if this.expiryDate }}
+      Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' this.expiryDateLocalDateTime }}
+   {{~/if ~}}
+   {{~/each ~}}
+{{~else equals 'CanadianCargoControlNumber' @key }}
+   Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'UniqueConsignmentNumber' @key }}
+   Unique Consignment Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~/equals ~}}
+{{~/each ~}}
 
 {{!-- Clean line break --}}
 

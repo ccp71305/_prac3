@@ -8,7 +8,7 @@ public enum TransportMeansType {
     OceanVessel("Ocean Vessel"),
     FeederVessel("Feeder Vessel"),
     Ship("Ship"),
-    Rail("Rail"),
+    Rail("Rail Express"),
     Road("Road"),
     RailOrRoad("Rail or Road"),
     Barge("Barge"),

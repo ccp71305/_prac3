@@ -1,12 +1,11 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
-import java.util.ArrayList;
-import java.util.List;
-
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.util.StringListPattern;
 import lombok.AllArgsConstructor;
@@ -16,6 +15,10 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Size;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Data
 @NoArgsConstructor
@@ -90,6 +93,25 @@ public class PackageDetails {
         } catch (RuntimeException e) {
             return null;
         }
+    }
+
+    /**
+     * Used by email template
+     */
+    @JsonIgnore
+    @DynamoDBIgnore
+    public Map<String, List<GoodsReference>> getSplittedGoodsReference() {
+        return this.goodsReferences.stream()
+            .collect(Collectors.toMap(
+                r -> r.getType().name(), // key mapper
+                r -> new ArrayList<GoodsReference>() {{ // value mapper
+                    add(r);
+                }},
+                (r1, r2) -> {  // merge if key is same
+                    r1.addAll(r2);
+                    return r1;
+                })
+            );
     }
 
 }
