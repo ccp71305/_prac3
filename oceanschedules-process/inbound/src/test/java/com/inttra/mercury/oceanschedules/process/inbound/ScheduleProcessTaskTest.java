@@ -3,9 +3,11 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.JsonMapper;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import java.io.IOException;
@@ -47,6 +49,12 @@ public class ScheduleProcessTaskTest {
 
     @Mocked
     private PortPairPersister portPairPersister;
+
+    @Mocked
+    private EventLogger eventLogger;
+
+    @Mocked
+    private OceanSchedulesInboundProcessorConfiguration config;
 
     private Format format = new Format();
 
@@ -114,8 +122,15 @@ public class ScheduleProcessTaskTest {
             }
         }).getMockInstance();
 
-        scheduleProcessorTask = new ScheduleProcessorTask(exceptionEventHandler, s3WorkspaceService, jsonMapper, portPairGenerator, formatServiceImpl,
-                portPairPersister);
+        scheduleProcessorTask = new ScheduleProcessorTask(
+                exceptionEventHandler,
+                s3WorkspaceService,
+                jsonMapper,
+                portPairGenerator,
+                formatServiceImpl,
+                portPairPersister,
+                eventLogger,
+                config);
         message = new Message();
         message.setBody("{  \n" +
                 "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
