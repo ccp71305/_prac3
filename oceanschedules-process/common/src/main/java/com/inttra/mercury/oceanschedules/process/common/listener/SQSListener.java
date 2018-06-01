@@ -86,13 +86,18 @@ public class SQSListener implements Listener {
 
     /**
      * List of messages will be a single message as per the Yaml
+     * Processes the list of messages and then deletes it.
+     * Assumes the taskProcessor will manage exception handling - Moving failed message to error queue
      *
-     * @param messages
+     * @param messages - List of messages to be processed (assumed to be one)
      */
     private void submitMessage(List<Message> messages) {
         if (!messages.isEmpty()) {
             taskProcessor.accept(messages);
-            sqs.deleteMessage(this.queueUrl, messages.get(0).getReceiptHandle());
+            // Always delete all messages in list
+            for (Message message: messages) {
+                sqs.deleteMessage(queueUrl, message.getReceiptHandle());
+            }
         } else if (exitOnEmptyQueue) {
             shutdown();
         }

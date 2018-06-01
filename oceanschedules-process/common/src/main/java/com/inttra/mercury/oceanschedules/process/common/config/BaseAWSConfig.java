@@ -26,4 +26,8 @@ public class BaseAWSConfig {
     @NotNull
     @Size(min=1)
     private String snsTopicArn;
+
+    @NotNull
+    @Size(min=1)
+    private String componentName;
 }
