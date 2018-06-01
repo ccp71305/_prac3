@@ -316,10 +316,20 @@ VEHICLE IDENTIFICATION NUMBER(S)
 {{!-- clean line break --}}
 
    START LOCATION
-      {{#if startLocation.locationResolvedAlias}}UNLOC (Alias):  {{ startLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' startLocation.identifierType}}{{startLocation.identifierValue}}{{/equals}}{{/if }}
+{{~#if startLocation.locationResolvedAlias}}
+      UNLOC (Alias):  {{ startLocation.locationResolvedAlias}}
+{{~else }}
+      UNLOC:  {{#equals 'UNLOC' startLocation.identifierType}}{{startLocation.identifierValue}}{{/equals}}
+{{~/if ~}}
+{{~#if startLocation.city }}
       Name:  {{ startLocation.city }}
+{{~/if ~}}
+{{~#if startLocation.country.countryCodeValue }}
       Country Code:  {{ startLocation.country.countryCodeValue }}
+{{~/if ~}}
+{{~#if startLocation.country.countryName }}
       Country Name:  {{ startLocation.country.countryName }}
+{{~/if ~}}
 {{~#if startLocation.subdivision }}
       Subdivision Name:  {{ startLocation.subdivision }}
 {{~/if ~}}
@@ -330,10 +340,20 @@ VEHICLE IDENTIFICATION NUMBER(S)
          {{ startLocation.locationDate.formattedDate }}{{/if }}
 
    END LOCATION
-      {{#if endLocation.locationResolvedAlias}}UNLOC (Alias):  {{ endLocation.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' endLocation.identifierType}}{{endLocation.identifierValue}}{{/equals}}{{/if }}
+{{~#if endLocation.locationResolvedAlias}}
+      UNLOC (Alias):  {{ endLocation.locationResolvedAlias}}
+{{~else }}
+      UNLOC:  {{#equals 'UNLOC' endLocation.identifierType}}{{endLocation.identifierValue}}{{/equals}}
+{{~/if ~}}
+{{~#if endLocation.city }}
       Name:  {{ endLocation.city }}
+{{~/if ~}}
+{{~#if endLocation.country.countryCodeValue }}
       Country Code:  {{ endLocation.country.countryCodeValue }}
+{{~/if ~}}
+{{~#if endLocation.country.countryName }}
       Country Name:  {{ endLocation.country.countryName }}
+{{~/if ~}}
 {{~#if endLocation.subdivision }}
       Subdivision Name:  {{ endLocation.subdivision }}
 {{~/if ~}}
