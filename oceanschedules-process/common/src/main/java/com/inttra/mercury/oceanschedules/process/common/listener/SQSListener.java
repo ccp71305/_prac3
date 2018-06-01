@@ -96,7 +96,7 @@ public class SQSListener implements Listener {
             taskProcessor.accept(messages);
             // Always delete all messages in list
             for (Message message: messages) {
-                sqs.deleteMessage(this.queueUrl, message.getReceiptHandle());
+                sqs.deleteMessage(queueUrl, message.getReceiptHandle());
             }
         } else if (exitOnEmptyQueue) {
             shutdown();
