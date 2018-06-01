@@ -111,7 +111,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
                     .collect(Collectors.toList());
 
             // filterout blacklisted email
-            List<String> filteredRecipients = blacklistEmailService.validate(recipients);
+            List<String> filteredRecipients = recipients == null || recipients.isEmpty() ? null : blacklistEmailService.validate(recipients);
             outboundEmailSender.sendSuccessEmail(copyOfContract, filteredRecipients, channel, emailReferences);
         }
     }
@@ -160,7 +160,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
                 }
                 List<String> emails = actions.stream().map(Action::getRefId).collect(Collectors.toList());
                 // filterout blacklisted email
-                List<String> filteredRecipients = blacklistEmailService.validate(emails);
+                List<String> filteredRecipients = emails == null || emails.isEmpty() ? null : blacklistEmailService.validate(emails);
                 outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile);
             }
         }

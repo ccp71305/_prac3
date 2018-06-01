@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
+import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.config.ServiceDefinition;
 import java.util.List;
 import javax.ws.rs.core.GenericType;
@@ -27,6 +28,8 @@ public class BlacklistEmailService {
     @ExternalCall
     public List<String> validate(List<String> sourceEmailAddressList) {
         String serviceUri = serviceDefinition.getUri() + "/validate";
-        return client.post(serviceUri, sourceEmailAddressList, new GenericType<List<String>>() {});
+        String payLoad = Json.toJsonString(sourceEmailAddressList);
+        log.info("Payload: "+ payLoad);
+        return client.post(serviceUri, payLoad, new GenericType<List<String>>(){});
     }
 }
