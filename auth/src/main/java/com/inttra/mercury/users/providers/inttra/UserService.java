@@ -1,5 +1,6 @@
 package com.inttra.mercury.users.providers.inttra;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.entitlements.model.Entitlement;
@@ -24,6 +25,10 @@ public class UserService {
     }
 
     public User getUser(String loginName) throws WebApplicationException {
+        if (Strings.isNullOrEmpty(loginName)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         User user = userDao.getUserbyLogin(loginName);
 
         if (user == null) {
