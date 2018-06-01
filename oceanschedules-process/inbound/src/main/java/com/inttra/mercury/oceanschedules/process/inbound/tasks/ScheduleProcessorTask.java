@@ -89,7 +89,7 @@ public class ScheduleProcessorTask {
                     metaData = getMetaData(message);
 
                     runId = UUID.randomUUID().toString();
-                    startRunEvent = publishStartRunEvent(metaData, message, config.getAwsConfig().getInQueueUrl(), runId);
+                    startRunEvent = publishStartRunEvent(metaData, message, runId);
 
                     bucketName = metaData.getBucket();
                     fileName = metaData.getFileName();
@@ -131,12 +131,12 @@ public class ScheduleProcessorTask {
         return envelopeCode;
     }
 
-    private Event publishStartRunEvent(final MetaData metaData, final Message message, final String queueUrl, final String runId) {
+    private Event publishStartRunEvent(final MetaData metaData, final Message message, final String runId) {
         return eventLogger.logStartRunEvent(
                 metaData,
                 runId,
                 message.getBody(),
-                queueUrl,
+                config.getAwsConfig().getInQueueUrl(),
                 config.getAwsConfig().getComponentName()
         );
     }
