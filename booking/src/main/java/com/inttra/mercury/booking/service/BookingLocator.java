@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import com.amazonaws.services.devicefarm.model.Resolution;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
