@@ -4,6 +4,7 @@ import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -23,6 +24,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -84,7 +86,8 @@ public class ScheduleProcessorTask {
                 boolean result = false;
 
                 try {
-                    metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
+                    metaData = getMetaData(message);
+
                     runId = UUID.randomUUID().toString();
                     startRunEvent = publishStartRunEvent(metaData, message, config.getAwsConfig().getInQueueUrl(), runId);
 
@@ -110,6 +113,13 @@ public class ScheduleProcessorTask {
                 }
             }
         }
+    }
+
+    private MetaData getMetaData(Message message) throws IOException, NullPointerException {
+        if (Strings.isNullOrEmpty(message.getBody())) {
+            throw new NullPointerException("Message Body is null or has no content");
+        }
+        return OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
     }
 
     private String getEnvelopeCode(String formatId) {
