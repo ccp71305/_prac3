@@ -69,6 +69,8 @@ serviceDefinitions:
     uri: https://localhost:8095/network/message/format
   - name: integration-profile
     uri: https://localhost:8095/network/participant/integrationProfile
+  - name: blacklist-email
+    uri: https://localhost:8095/network/blacklist-email
 
 dynamoDbConfig:
   # set these only when running the local Dynamo emulator

@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.booking.networkservices.format.FormatService;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
@@ -46,6 +47,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     private NetworkParticipantServiceImpl networkParticipantService;
     private FormatService formatService;
     private OutboundEmailSender outboundEmailSender;
+    private BlacklistEmailService blacklistEmailService;
 
     @Inject
     public OutboundServiceImpl(
@@ -55,7 +57,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             NetworkParticipantServiceImpl networkParticipantService,
             IntegrationProfileService integrationProfileService,
             FormatService formatService,
-            OutboundEmailSender outboundEmailSender) {
+            OutboundEmailSender outboundEmailSender,
+            BlacklistEmailService blacklistEmailService) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -64,6 +67,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         this.formatService = formatService;
         this.integrationProfileService = integrationProfileService;
         this.outboundEmailSender = outboundEmailSender;
+        this.blacklistEmailService = blacklistEmailService;
     }
 
     @Override
@@ -105,7 +109,10 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
                     .stream()
                     .map(Action::getRefId)
                     .collect(Collectors.toList());
-            outboundEmailSender.sendSuccessEmail(copyOfContract, recipients, channel, emailReferences);
+
+            // filterout blacklisted email
+            List<String> filteredRecipients = blacklistEmailService.validate(recipients);
+            outboundEmailSender.sendSuccessEmail(copyOfContract, filteredRecipients, channel, emailReferences);
         }
     }
 
@@ -152,7 +159,9 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
                     enrichedContract = Json.fromJsonString(contractJson, inputContract.getClass());
                 }
                 List<String> emails = actions.stream().map(Action::getRefId).collect(Collectors.toList());
-                outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, emails, metaData, format, profile);
+                // filterout blacklisted email
+                List<String> filteredRecipients = blacklistEmailService.validate(emails);
+                outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile);
             }
         }
     }

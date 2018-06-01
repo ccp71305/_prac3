@@ -1,0 +1,32 @@
+package com.inttra.mercury.booking.networkservices.blacklistemail;
+
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.google.inject.name.Named;
+import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
+import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
+import com.inttra.mercury.config.ServiceDefinition;
+import java.util.List;
+import javax.ws.rs.core.GenericType;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Singleton
+public class BlacklistEmailService {
+    private final NetworkServiceClient client;
+    private final ServiceDefinition serviceDefinition;
+    private final String NETWORK_SERVICE_KEY = "blacklist-email";
+
+    @Inject
+    public BlacklistEmailService(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
+                                   final NetworkServiceClient client) {
+        this.client = client;
+        this.serviceDefinition = serviceDefinition;
+    }
+
+    @ExternalCall
+    public List<String> validate(List<String> sourceEmailAddressList) {
+        String serviceUri = serviceDefinition.getUri() + "/validate";
+        return client.post(serviceUri, sourceEmailAddressList, new GenericType<List<String>>() {});
+    }
+}
