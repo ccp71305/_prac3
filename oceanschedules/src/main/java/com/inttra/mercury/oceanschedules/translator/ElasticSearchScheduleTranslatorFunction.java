@@ -4,6 +4,7 @@ import com.inttra.mercury.oceanschedules.util.*;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,25 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorFunction {
+
+    @Override
+    public List<Map> extractPayloadResults(List<Map> scheduleDataMap) {
+        if (null != scheduleDataMap && !scheduleDataMap.isEmpty()) {
+            Map scheduleData = scheduleDataMap.get(0);
+            if (mapContainsKey(scheduleData, InttraScheduleDataResponse.HITS.
+                    getAttribute())) {
+                HashMap outerHitsAttribute = (HashMap) scheduleData.get(
+                        InttraScheduleDataResponse.HITS.getAttribute());
+                if (mapContainsKey(outerHitsAttribute,
+                        InttraScheduleDataResponse.HITS.getAttribute())) {
+                    return (ArrayList) outerHitsAttribute.get(InttraScheduleDataResponse.HITS.
+                            getAttribute());
+                }
+            }
+        }
+        log.info("extractPayloadResults() -> no resolved schedules found in results");
+        return null;
+    }
 
     @Override
     public String getScac(Map scheduleDataHit) {
