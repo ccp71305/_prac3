@@ -2,6 +2,7 @@ package com.inttra.mercury.auth.providers.inttra;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.ContextSwitchRequest;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.TokenDao;
@@ -76,6 +77,22 @@ public class TokenService {
         }
 
         return token;
+    }
+
+    public Token setContextSwitch(String authorization, ContextSwitchRequest contextSwitchRequest) {
+        Token token = tokenDao.getToken(authorization.contains(TOKEN_TYPE_BEARER)?authorization.substring(7):authorization);
+        token.setSwitchCompanyId(contextSwitchRequest.getSwitchCompanyId());
+        token.setSwitchLoginName(contextSwitchRequest.getSwitchLoginName());
+        token.setContextSwitchType(contextSwitchRequest.getContextSwitchType().toString());
+        return tokenDao.updateToken(token);
+    }
+
+    public Token restoreContextSwitch(String authorization) {
+        Token token = tokenDao.getToken(authorization.contains(TOKEN_TYPE_BEARER)?authorization.substring(7):authorization);
+        token.setSwitchCompanyId(null);
+        token.setSwitchLoginName(null);
+        token.setContextSwitchType(null);
+        return tokenDao.updateToken(token);
     }
 
     public boolean invalidateToken(String authorization) {

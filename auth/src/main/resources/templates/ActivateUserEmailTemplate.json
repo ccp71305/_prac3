@@ -3,7 +3,7 @@
   "Template": {
     "TemplateName": "ActivateUserEmailTemplate",
     "SubjectPart": "Please Complete Your INTTRA User Account Activation",
-    "HtmlPart": "{{> templates/ChangePasswordConfirmationEmailTemplate/HtmlPart}}",
+    "HtmlPart": "{{> templates/ActivateUserEmailTemplate/HtmlPart}}",
     "TextPart": null
   }
 }

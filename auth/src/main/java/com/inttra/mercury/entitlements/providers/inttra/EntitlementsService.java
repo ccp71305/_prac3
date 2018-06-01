@@ -7,6 +7,7 @@ import com.inttra.mercury.entitlements.persistence.EntitlementsDao;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class EntitlementsService {
@@ -59,6 +60,15 @@ public class EntitlementsService {
 
     public List<Entitlement> getEntitlements(String inttraCompanyId) {
         return entitlementsDao.getEntitlements(inttraCompanyId);
+    }
+
+    public Set<String> getEntitlementModules(String inttraCompanyId) {
+        List<Entitlement> entitlements = entitlementsDao.getEntitlements(inttraCompanyId);
+        if (entitlements != null && entitlements.size() > 0) {
+            return entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet());
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
     }
 
 }

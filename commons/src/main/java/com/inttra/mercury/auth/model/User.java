@@ -13,7 +13,7 @@ import lombok.Builder;
 import lombok.Data;
 
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
-@JsonInclude(JsonInclude.Include.NON_DEFAULT)
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
 @Data
 @Builder
 public class User extends InttraPrincipal {

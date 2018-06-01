@@ -15,7 +15,7 @@ public interface PTUIUserMapper {
             "LU.DEPARTMENT as department, LU.PREFERRED_LANGUAGE as preferredLanguage, LU.COMPANY_ID as inttraCompanyId, " +
             "npi.networkParticipantId as networkParticipantId FROM Network.LEGACY_USERS LU " +
             "LEFT OUTER JOIN Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' " +
-            "where LU.LOGIN_NAME = #{loginName}")
+            "where LU.LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
     PTUIUserDetails getUserDetailsByLogin(String loginName);
 
     @Select("SELECT LU.USER_ID as userId, LU.PW_STATUS_CODE as pwStatus, LU.LOGIN_NAME as loginName, " +

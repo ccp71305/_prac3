@@ -7,7 +7,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
@@ -60,8 +59,18 @@ public class Token {
     @JsonIgnore
     private String userDetails;
 
+    @JsonProperty("switchCompanyId")
+    private Integer switchCompanyId;
+
+    @JsonProperty("switchLoginName")
+    private String switchLoginName;
+
+    @JsonProperty("contextSwitchType")
+    private String contextSwitchType;
+
     public Token(String clientId, int userId, String accessToken, String tokenType, String grantType, String tokenExpiryType,
-                 int tokenTtl, String scope, Date tokenGeneratedUtc, Date tokenLastAccessUtc, String userDetails) {
+                 int tokenTtl, String scope, Date tokenGeneratedUtc, Date tokenLastAccessUtc, String userDetails,
+                 Integer switchCompanyId, String switchLoginName, String contextSwitchType) {
         this.clientId = clientId;
         this.userId = userId;
         this.accessToken = accessToken;
@@ -73,6 +82,9 @@ public class Token {
         this.tokenGeneratedUtc = tokenGeneratedUtc;
         this.tokenLastAccessUtc = tokenLastAccessUtc;
         this.userDetails = userDetails;
+        this.switchCompanyId = switchCompanyId;
+        this.switchLoginName = switchLoginName;
+        this.contextSwitchType = contextSwitchType;
     }
 
     public Token() {
