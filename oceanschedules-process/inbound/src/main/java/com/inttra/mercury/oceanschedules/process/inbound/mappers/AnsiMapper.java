@@ -35,7 +35,6 @@ public class AnsiMapper extends BaseScheduleMapper {
         return null;
     }
 
-
     /**
      * This method will attempt to create list of ANSI Schedules
      * from the given content.
@@ -44,7 +43,7 @@ public class AnsiMapper extends BaseScheduleMapper {
      */
     public List<AnsiSchedule> mapStringToAnsiSchedules(String content) {
         if (Strings.isNullOrEmpty(content)) {
-            //TODO: log error event
+            addWarning("Content from ANSI to JSON Mapped file has no content");
             return null;
         }
         try {
@@ -52,15 +51,11 @@ public class AnsiMapper extends BaseScheduleMapper {
             if (ansiScheduleWrapper.getSchedules() != null) {
                 return ansiScheduleWrapper.getSchedules();
             } else {
-                //TODO: Log no schedules found in content
+                addWarning("No schedules were found in ANSI to JSON Mapped file");
             }
         } catch (IOException e) {
-            //TODO: log error event
-            log.error("Could not convert: {}",content,e );
-
+            addWarning(String.format("Could not convert ANSI to JSON Mapped file to AnsiScheduleWrapper class\n%s",e.getMessage()));
         }
-
-        //TODO: log error event
         return null;
     }
 
@@ -96,6 +91,7 @@ public class AnsiMapper extends BaseScheduleMapper {
 
     private List<Port> mapAnsiPorts(List<AnsiPort> ports) {
         if (ports == null) {
+            addWarning("No ports found");
             return null;
         }
         return ports.stream()
@@ -110,25 +106,25 @@ public class AnsiMapper extends BaseScheduleMapper {
         canonicalPort.setPortType(getCanonicalPortType(ansiPort.getPortTypeId()));
         if (ansiPort.getDates() != null) {
             for (AnsiDate ansiDate : ansiPort.getDates()) {
-                if (AnsiDateTypeId.ESTIMATED_DEPARTURE.getAttribute().equalsIgnoreCase(ansiDate.getDateType())) {
+                String dateType = ansiDate.getDateType();
+                if (AnsiDateTypeId.ESTIMATED_DEPARTURE.getAttribute().equalsIgnoreCase(dateType)) {
                     if (canonicalPort.getDepartureDate() != null) {
-                        //TODO: log warning about two dates of the same type were provided
-
+                        addWarning(String.format("Multiple departure dates were provided for one location %s.", ansiPort.getUnLocCode()));
                         if (canonicalPort.getActualDepartureIndicator()) {
                             continue;
                         }
                     }
                     canonicalPort.setActualDepartureIndicator(false);
                     canonicalPort.setDepartureDate(convertLocationDatetime(ansiDate.getDateValue()));
-                } else if (AnsiDateTypeId.ACTUAL_DEPARTURE.getAttribute().equalsIgnoreCase(ansiDate.getDateType())) {
+                } else if (AnsiDateTypeId.ACTUAL_DEPARTURE.getAttribute().equalsIgnoreCase(dateType)) {
                     if (canonicalPort.getDepartureDate() != null) {
-                        //TODO: log warning about two dates of the same type were provided
+                        addWarning(String.format("Multiple departure dates were provided for one location %s.", ansiPort.getUnLocCode()));
                     }
                     canonicalPort.setActualDepartureIndicator(true);
                     canonicalPort.setDepartureDate(convertLocationDatetime(ansiDate.getDateValue()));
-                } else if (AnsiDateTypeId.ESTIMATED_ARRIVAL.getAttribute().equalsIgnoreCase(ansiDate.getDateType())) {
+                } else if (AnsiDateTypeId.ESTIMATED_ARRIVAL.getAttribute().equalsIgnoreCase(dateType)) {
                     if (canonicalPort.getArrivalDate() != null) {
-                        //TODO: log warning about two dates of the same type were provided
+                        addWarning(String.format("Multiple arrival dates were provided for one location %s.", ansiPort.getUnLocCode()));
 
                         if (canonicalPort.getActualArrivalIndicator()) {
                             continue;
@@ -136,14 +132,14 @@ public class AnsiMapper extends BaseScheduleMapper {
                     }
                     canonicalPort.setActualArrivalIndicator(false);
                     canonicalPort.setArrivalDate(convertLocationDatetime(ansiDate.getDateValue()));
-                } else if (AnsiDateTypeId.ACTUAL_ARRIVAL.getAttribute().equalsIgnoreCase(ansiDate.getDateType())) {
+                } else if (AnsiDateTypeId.ACTUAL_ARRIVAL.getAttribute().equalsIgnoreCase(dateType)) {
                     if (canonicalPort.getArrivalDate() != null) {
-                        //TODO: log wanrning, but overwrite anyway
+                        addWarning(String.format("Multiple arrival dates were provided for one location %s.", ansiPort.getUnLocCode()));
                     }
                     canonicalPort.setActualArrivalIndicator(true);
                     canonicalPort.setArrivalDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else {
-                    // TODO: log warning
+                    addWarning(String.format("Invalid date type was received: %s", dateType ));
                 }
             }
         }
@@ -160,7 +156,7 @@ public class AnsiMapper extends BaseScheduleMapper {
         } else if (AnsiPortTypeId.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(ansiPortType)) {
             return CanonicalPortType.PLACE_OF_DELIVERY.name();
         } else {
-            // TODO: log warning
+            addWarning(String.format("Invalid port type was received: %s", ansiPortType) );
             return null;
         }
     }
