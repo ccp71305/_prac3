@@ -1,8 +1,8 @@
 package com.inttra.mercury.bouncebackemail.networkservices.blacklistemail;
 
+import com.amazonaws.util.StringUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.bouncebackemail.StringHelper;
 import com.inttra.mercury.bouncebackemail.networkservices.blacklistemail.model.BlacklistEmail;
 import com.inttra.mercury.bouncebackemail.networkservices.blacklistemail.model.Token;
 import java.io.IOException;
@@ -27,15 +27,15 @@ public class BlacklistService {
     private static final ObjectMapper om = new ObjectMapper();
 
     public BlacklistService() throws Exception {
-        if(StringHelper.isNullOrEmpty(NETWORK_SERVICE_URI)) {
+        if(StringUtils.isNullOrEmpty(NETWORK_SERVICE_URI)) {
             throw  new Exception("NETWORK_SERVICE_URI cannot be empty.");
         }
 
-        if(StringHelper.isNullOrEmpty(CLIENT_ID)) {
+        if(StringUtils.isNullOrEmpty(CLIENT_ID)) {
             throw  new Exception("CLIENT_ID cannot be empty.");
         }
 
-        if(StringHelper.isNullOrEmpty(CLIENT_SECRET)) {
+        if(StringUtils.isNullOrEmpty(CLIENT_SECRET)) {
             throw  new Exception("CLIENT_SECRET cannot be empty.");
         }
     }

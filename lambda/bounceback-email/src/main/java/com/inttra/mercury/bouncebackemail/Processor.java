@@ -8,10 +8,13 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.amazonaws.services.s3.model.PutObjectRequest;
+import com.amazonaws.util.StringUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.bouncebackemail.model.BounceNotification;
 import com.inttra.mercury.bouncebackemail.networkservices.blacklistemail.BlacklistService;
 import com.inttra.mercury.bouncebackemail.networkservices.blacklistemail.model.BlacklistEmail;
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,7 +39,7 @@ public class Processor {
 
     private void processSESMessage(SNS snsMessage, LambdaLogger logger) throws Exception {
 
-        if (!StringHelper.isNullOrEmpty(snsMessage.getMessage()) && !StringHelper.isNullOrEmpty(snsMessage.getMessageId())) {
+        if (!StringUtils.isNullOrEmpty(snsMessage.getMessage()) && !StringUtils.isNullOrEmpty(snsMessage.getMessageId())) {
             logger.log("SNS message received : " + snsMessage.getMessageId() + System.lineSeparator());
 
             try {
@@ -48,7 +51,7 @@ public class Processor {
                 logger.log("upload message to S3 & get url." + System.lineSeparator());
                 String url = uploadToS3(snsMessage, logger);
 
-                if (!StringHelper.isNullOrEmpty(url) && emailAddressList != null) {
+                if (!StringUtils.isNullOrEmpty(url) && emailAddressList != null) {
                     BlacklistService blacklistService = new BlacklistService();
 
                     for (String emailAddress : emailAddressList) {
@@ -67,19 +70,19 @@ public class Processor {
 
     private List<String> getEmailAddressList(SNS snsMessage, LambdaLogger logger) throws IOException {
         List<String> emailAddressList = new ArrayList<>();
-        if(!StringHelper.isNullOrEmpty(snsMessage.getMessage())){
+        if(!StringUtils.isNullOrEmpty(snsMessage.getMessage())){
             try {
                 BounceNotification bounceNotification = om.readValue(snsMessage.getMessage(), BounceNotification.class);
                 if(bounceNotification != null && bounceNotification.getBounce() != null && bounceNotification.getBounce().getBouncedRecipients() != null) {
                     bounceNotification.getBounce().getBouncedRecipients().stream().filter(Objects::nonNull).forEach(recipient -> {
-                        if(!StringHelper.isNullOrEmpty(recipient.getEmailAddress())) {
+                        if(!StringUtils.isNullOrEmpty(recipient.getEmailAddress())) {
                             emailAddressList.add(recipient.getEmailAddress());
                         }
                     });
                 }
                 else if(bounceNotification != null && bounceNotification.getComplaint() != null && bounceNotification.getComplaint().getComplainedRecipients() != null) {
                     bounceNotification.getComplaint().getComplainedRecipients().stream().filter(Objects::nonNull).forEach(recipient -> {
-                        if(!StringHelper.isNullOrEmpty(recipient.getEmailAddress())) {
+                        if(!StringUtils.isNullOrEmpty(recipient.getEmailAddress())) {
                             emailAddressList.add(recipient.getEmailAddress());
                         }
                     });
@@ -95,14 +98,14 @@ public class Processor {
         try {
             AmazonS3 s3Client = AmazonS3ClientBuilder.standard().build();
             String fileName = snsMessage.getMessageId() + ".json";
-
-            String s3BucketName = System.getenv("WORKSPACE_BUCKET_NAME");
-            if(StringHelper.isNullOrEmpty(s3BucketName)) {
+            String fileKey = System.getenv("S3_LOCATION_KEY");
+            String s3BucketName = System.getenv("S3_BUCKET_NAME");
+            if(StringUtils.isNullOrEmpty(s3BucketName)) {
                 throw  new Exception("S3 bucket name cannot be empty.");
             }
-
-            s3Client.putObject(s3BucketName, fileName, snsMessage.getMessage());
-            String url = "s3://" + s3BucketName + "/" + fileName;
+            fileKey = fileKey + "/" + fileName;
+            s3Client.putObject(s3BucketName, fileKey , snsMessage.getMessage());
+            String url = "s3://" + s3BucketName + "/" + fileKey ;
             logger.log("File uploaded to S3: "+  url + System.lineSeparator());
             return url;
         }
