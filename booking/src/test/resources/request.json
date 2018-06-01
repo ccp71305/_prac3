@@ -349,13 +349,13 @@
         },
         "goodsReferences": [{
           "type": "ExportLicenseNumber",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "value": "VALUE_aY2lPWm",
           "issueDate": "20180504",
           "expiryDate": "20181014"
         }, {
           "type": "StockKeepingUnit",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "value": "VALUE_KBwOD9uFR",
           "issueDate": "20180504",
           "expiryDate": "20181014"
@@ -429,7 +429,7 @@
           "expiryDate": "20181014"
         }, {
           "type": "VehicleIdentificationNumber",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "value": "VALUE_PHcOt",
           "issueDate": "20180504",
           "expiryDate": "20181014"

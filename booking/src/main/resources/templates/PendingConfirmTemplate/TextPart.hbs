@@ -572,9 +572,30 @@ OUTER PACK {{ @index_1 }} DETAILS:
 {{~#if outerPackage.packageDetails.goodsGrossVolume.volumeValue }}
    Gross Volume:  {{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType.description }}
 {{~/if ~}}
-{{~#each outerPackage.packageDetails.goodsReferences }}{{#equals 'StockKeepingUnit' type }}
-   SKU Number:  {{ value }}
-{{~/equals}}{{/each ~}}
+
+{{~#each outerPackage.packageDetails.splittedGoodsReference ~}}
+{{~#equals 'StockKeepingUnit' @key }}
+   SKU Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'VehicleIdentificationNumber' @key }}
+   Vehicle Identification Number(s):  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'PurchaseOrderNumber' @key }}
+   Purchase Order Number(s):  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'ExportLicenseNumber' @key }}
+   {{~#each this }}
+   Export License Number:  {{ this.value }}
+   {{~#if this.issueDate }}
+      Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' this.issueDateLocalDateTime }}
+   {{~/if ~}}
+   {{~#if this.expiryDate }}
+      Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' this.expiryDateLocalDateTime }}
+   {{~/if ~}}
+   {{~/each ~}}
+{{~else equals 'CanadianCargoControlNumber' @key }}
+   Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'UniqueConsignmentNumber' @key }}
+   Unique Consignment Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~/equals ~}}
+{{~/each ~}}
 
 {{!-- Clean line break --}}
 

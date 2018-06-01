@@ -126,6 +126,9 @@ OUTER PACK 1 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  617.0940752162867 Pounds
    Gross Volume:  504.3678477581147 CubicFeet
+   Export License Number:  VALUE_aY2lPWm
+      Issue Date:  2018-05-04
+      Expiry Date:  2018-10-14
    SKU Number:  VALUE_KBwOD9uFR
 
    OUT OF GAUGE CARGO DIMENSIONS
@@ -162,6 +165,10 @@ OUTER PACK 2 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  152.3198766200835 Pounds
    Gross Volume:  208.0530115233691 CubicFeet
+   Vehicle Identification Number(s):  VALUE_PHcOt
+   Export License Number:  VALUE_C0wDiekax
+      Issue Date:  2018-05-04
+      Expiry Date:  2018-10-14
 
    OUT OF GAUGE CARGO DIMENSIONS
       Cargo Length:  232.3198989213573 Meter

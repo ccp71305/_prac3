@@ -218,6 +218,14 @@ OUTER PACK 1 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  598.796 Pounds
    Gross Volume:  655.6088500839614 CubicFeet
+   Vehicle Identification Number(s):  VALUE_MzCte4p
+   Unique Consignment Number:  VALUE_phwxt1jrw
+   Purchase Order Number(s):  VALUE_MzCte4i
+   Export License Number:  VALUE_MzCte4e
+      Issue Date:  2018-05-04
+      Expiry Date:  2018-10-04
+   SKU Number:  VALUE_MzCte4h
+   Canadian Cargo Control Number:  VALUE_MzCte4g
 
    OUT OF GAUGE CARGO DIMENSIONS
       Cargo Length:  407.81579390505897 Meter
@@ -252,6 +260,7 @@ OUTER PACK 2 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  317.001 Pounds
    Gross Volume:  368.2041023057261 CubicFeet
+   Unique Consignment Number:  VALUE_EhEWDrH, VALUE_Gzndnui
 
    OUT OF GAUGE CARGO DIMENSIONS
       Cargo Length:  264.52645051055055 Feet

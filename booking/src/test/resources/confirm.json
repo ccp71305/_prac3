@@ -339,6 +339,30 @@
           "value": "VALUE_MzCte4p",
           "issueDate": "20180504",
           "expiryDate": "20181004"
+        }, {
+          "type": "ExportLicenseNumber",
+          "dateFormat": "CCYYMMDD",
+          "value": "VALUE_MzCte4e",
+          "issueDate": "20180504",
+          "expiryDate": "20181004"
+        }, {
+          "type": "PurchaseOrderNumber",
+          "dateFormat": "CCYYMMDD",
+          "value": "VALUE_MzCte4i",
+          "issueDate": "20180504",
+          "expiryDate": "20181004"
+        }, {
+          "type": "StockKeepingUnit",
+          "dateFormat": "CCYYMMDD",
+          "value": "VALUE_MzCte4h",
+          "issueDate": "20180504",
+          "expiryDate": "20181004"
+        }, {
+          "type": "CanadianCargoControlNumber",
+          "dateFormat": "CCYYMMDD",
+          "value": "VALUE_MzCte4g",
+          "issueDate": "20180504",
+          "expiryDate": "20181004"
         }
         ],
         "marks": ["_EHMhlXiy", "_xIDJEMa"],
