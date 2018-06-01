@@ -4,6 +4,7 @@ awsConfig:
   maxNumberOfMessages: 1
   exitOnEmptyQueue: true
   snsTopicArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
+  componentName: os-staging
   osLoaderQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_loader
 
 s3Config:
