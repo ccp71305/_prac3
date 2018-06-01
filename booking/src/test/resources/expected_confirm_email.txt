@@ -263,13 +263,13 @@ OUTER PACK 2 DETAILS:
    --------------------------------------------------
       Number of Packages:  1
       Cargo Weight (Excluding Tare):  30.030399986825216 Kilograms
-      Gross Volume:  940.2931357331463 CubicMetres
+      Gross Volume:  940.2931357331463 CubicMeters
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_0KJIVW (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  1
       Cargo Weight (Excluding Tare):  805.6892868031791 Pounds
-      Gross Volume:  470.7307505499008 CubicMetres
+      Gross Volume:  470.7307505499008 CubicMeters
 
 --------------------------------------------------
 6. CONTAINER DETAILS:
