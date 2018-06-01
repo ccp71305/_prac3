@@ -1,5 +1,14 @@
 package com.inttra.mercury.booking.outbound.email;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.ws.rs.core.MultivaluedHashMap;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+
 import com.amazonaws.util.CollectionUtils;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -9,8 +18,8 @@ import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
@@ -19,14 +28,8 @@ import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.TemplateEmailSender;
-import io.netty.util.internal.StringUtil;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 
 @Singleton
 @Slf4j
@@ -207,11 +210,11 @@ public class OutboundEmailSender {
         }
 
         String subjectLine = "INTTRA Booking 2.0 Error";
-        if (!StringUtil.isNullOrEmpty(contract.getCarrierReferenceNumber())) {
+        if (!StringUtils.isBlank(contract.getCarrierReferenceNumber())) {
             subjectLine += " Carrier Booking Number: " + contract.getCarrierReferenceNumber();
         }
 
-        if (!StringUtil.isNullOrEmpty(contract.getInttraReference())) {
+        if (!StringUtils.isBlank(contract.getInttraReference())) {
             subjectLine += " INTTRA Reference Number: " + contract.getInttraReference();
         }
 
