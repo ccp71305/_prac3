@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.SEARCH_DATE;
 import static com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria.WEEKS_OUT;
 import static com.inttra.mercury.oceanschedules.util.TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN;
+import static com.inttra.mercury.oceanschedules.util.TimeAttribute.ZONE_ID_UTC;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.time.ZoneId;
@@ -31,7 +32,7 @@ public class SpilScheduleRequestConfigurator implements ApiRequestConfiguratorFu
     private static final DateTimeFormatter DATE_TIME_FORMATTER = new DateTimeFormatterBuilder()
             .appendPattern(SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
             .parseDefaulting(ChronoField.NANO_OF_DAY, 0L)
-            .toFormatter().withZone(ZoneId.systemDefault());
+            .toFormatter().withZone(ZoneId.of(ZONE_ID_UTC.getAttribute()));
     private static final String REQUEST_PLATFORM = "inttra";
 
     @Override
