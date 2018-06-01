@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.config.ServiceDefinition;
+import java.util.ArrayList;
 import java.util.List;
 import javax.ws.rs.core.GenericType;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +28,9 @@ public class BlacklistEmailService {
 
     @ExternalCall
     public List<String> validate(List<String> sourceEmailAddressList) {
+        if(sourceEmailAddressList == null || sourceEmailAddressList.isEmpty()) {
+            return new ArrayList<>();
+        }
         String serviceUri = serviceDefinition.getUri() + "/validate";
         String payLoad = Json.toJsonString(sourceEmailAddressList);
         log.info("Payload: "+ payLoad);
