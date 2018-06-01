@@ -1085,4 +1085,54 @@ public class BookingTest {
     	Assert.assertNotNull(enrichedLocations);
     	Assert.assertEquals(enrichedLocations.size(), 4);
     }
+    
+    @Test
+    public void testCalcEnrichedParty() {
+
+    	BookingRequestContract request = Mockito.mock(BookingRequestContract.class);
+    	
+    	List<TransactionParty> requestEnrichedParties = CollectionSupport.list(
+				TransactionParty.builder()
+				.partyRole(String.valueOf(PartyRole.Carrier))
+				.partyName(TestSupport.genRandomString("CARRIER_"))
+				.partyScac(TestSupport.genRandomString("SCAC_"))
+				.build());
+    	EnrichedAttributes requestEnrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+    	Mockito.when(requestEnrichedAttributes.getTransactionPartyList()).thenReturn(requestEnrichedParties);
+
+    	BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
+    	Mockito.when(detail0.getPayload()).thenReturn(request);
+    	Mockito.when(detail0.getEnrichedAttributes()).thenReturn(requestEnrichedAttributes);
+
+    	ConfirmPendingMessage confirm = Mockito.mock(ConfirmPendingMessage.class);
+
+    	List<TransactionParty> confirmEnrichedParties = CollectionSupport.list(
+				TransactionParty.builder()
+				.partyRole(String.valueOf(PartyRole.Carrier))
+				.partyName(TestSupport.genRandomString("CARRIER_"))
+				.partyScac(TestSupport.genRandomString("SCAC_"))
+				.build());
+    	EnrichedAttributes confirmEnrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+    	Mockito.when(requestEnrichedAttributes.getTransactionPartyList()).thenReturn(confirmEnrichedParties);
+
+    	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail1.getState()).thenReturn(BookingState.CONFIRM);
+    	Mockito.when(detail1.getPayload()).thenReturn(confirm);
+    	Mockito.when(detail1.getEnrichedAttributes()).thenReturn(confirmEnrichedAttributes);
+
+    	BookingRequestContract amend = Mockito.mock(BookingRequestContract.class);
+    	
+    	BookingDetail detail2 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail2.getState()).thenReturn(BookingState.AMEND);
+    	Mockito.when(detail2.getPayload()).thenReturn(amend);
+
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1, detail2));
+    	
+    	TransactionParty carrier = booking.calcEnrichedParty(PartyRole.Carrier);
+    	
+    	Assert.assertNotNull(carrier);
+    	Assert.assertEquals(carrier, confirmEnrichedParties.get(0));
+    }
+
 }

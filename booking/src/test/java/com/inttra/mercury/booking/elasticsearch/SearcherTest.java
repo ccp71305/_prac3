@@ -13,6 +13,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.mockito.Mockito;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -26,6 +28,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -199,6 +202,18 @@ public class SearcherTest extends AbstractIntegrationTest {
 		InttraPrincipal carrierUser = TestSupport.genRandomUser(888999, "BOOKING_USER");
 		
 		Booking booking = genRandomBooking(bookingId, inttraReferenceNumber, carrierUser, parties);
+		Mockito.when(booking.calcEnrichedParty(Mockito.any(PartyRole.class))).thenAnswer(new Answer<TransactionParty>() {
+
+			@Override
+			public TransactionParty answer(InvocationOnMock invocation) throws Throwable {
+				PartyRole partyRole = invocation.getArgument(0);
+				return parties.stream()
+						.filter(x -> String.valueOf(partyRole).equals(x.getPartyRole()))
+						.findFirst()
+						.orElse(null);
+			}
+			
+		});
 		
 		ValidationContext validationContext = Mockito.mock(ValidationContext.class);
 		Mockito.when(validationContext.getResolvedParties()).thenReturn(parties.stream().collect(Collectors.toMap(Party::calcPartyRole, Function.identity())));
@@ -294,18 +309,17 @@ public class SearcherTest extends AbstractIntegrationTest {
 	public void testGet() throws Exception {
 
 		String bookingId = TestSupport.genRandomString("BOOKING_");
-		String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef");
+		String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
 
 		BookingAndValidationContext bookingAndValidationContext = genRandomBookingAndValidationContext(bookingId, inttraReferenceNumber);
 		
 		Indexer indexer = getInstance(Indexer.class);
-		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking(), 
-				bookingAndValidationContext.getValidationContext());
+		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking());
 		
 		Thread.sleep(3000);
 		
 		Searcher searcher = getInstance(Searcher.class);
-		JestResult result = searcher.get(bookingId);
+		JestResult result = searcher.get(indexedBooking0.getId());
 		
 		Assert.assertNotNull(result);
 		Assert.assertTrue(result.isSucceeded());
@@ -453,8 +467,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		BookingAndValidationContext bookingAndValidationContext = genRandomBookingAndValidationContext(bookingId, inttraReferenceNumber);
 		Indexer indexer = getInstance(Indexer.class);
-		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking(),
-				bookingAndValidationContext.getValidationContext());
+		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking());
 		
 		Thread.sleep(3000);
 		
@@ -630,8 +643,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 					Mockito.when(booking.calcPortOfDischargeEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
 					Mockito.when(booking.calcPortOfDischargeLatestDeliveryDate()).thenReturn(new LocationDate(LocationDateType.LatestDeliveryDate, now.plusDays(TestSupport.genRandomInt(-5, 30)).toLocalDateTime()));
 					
-					ValidationContext validationContext = Mockito.mock(ValidationContext.class);
-					records.add(indexer.index(booking, validationContext));
+					records.add(indexer.index(booking));
 				}
 			}
 		}
@@ -741,8 +753,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		Indexer indexer = getInstance(Indexer.class);
 
-		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking(),
-				bookingAndValidationContext.getValidationContext());
+		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking());
 		
 		Thread.sleep(3000);
 		
@@ -1084,8 +1095,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		Indexer indexer = getInstance(Indexer.class);
 
-		IndexedBooking indexedBooking = indexer.index(bookingAndValidationContext.getBooking(),
-				bookingAndValidationContext.getValidationContext());
+		IndexedBooking indexedBooking = indexer.index(bookingAndValidationContext.getBooking());
 		
 		Thread.sleep(3000);
 		
@@ -1117,8 +1127,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		Indexer indexer = getInstance(Indexer.class);
 
-		IndexedBooking indexedBooking = indexer.index(bookingAndValidationContext.getBooking(),
-				bookingAndValidationContext.getValidationContext());
+		IndexedBooking indexedBooking = indexer.index(bookingAndValidationContext.getBooking());
 		
 		Thread.sleep(3000);
 		
@@ -1151,8 +1160,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		Indexer indexer = getInstance(Indexer.class);
 
-		IndexedBooking indexedBooking = indexer.index(bookingAndValidationContext.getBooking(),
-				bookingAndValidationContext.getValidationContext());
+		IndexedBooking indexedBooking = indexer.index(bookingAndValidationContext.getBooking());
 		
 		Thread.sleep(3000);
 		
@@ -1174,8 +1182,6 @@ public class SearcherTest extends AbstractIntegrationTest {
 	@Test
 	public void testDateFieldsAndFormats() {
 
-		ValidationContext context = Mockito.mock(ValidationContext.class);
-
 		for (DateFormat dateFormat : DateFormat.values()) {
 
 			LocationDate locDate = TestSupport.genRandomLocationDate(null, dateFormat);
@@ -1195,7 +1201,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 			Mockito.when(booking.calcPortOfDischargeEstimatedArrivalDate()).thenReturn(locDate);
 			Mockito.when(booking.calcPortOfDischargeLatestDeliveryDate()).thenReturn(locDate);
 
-			IndexedBooking indexedBooking = new IndexedBooking(booking, context);
+			IndexedBooking indexedBooking = new IndexedBooking(booking);
 
 			assertDateFields(booking.calcPlaceOfReceiptEstimatedDepartureDate(), 
 					indexedBooking.getPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmitted(), 
