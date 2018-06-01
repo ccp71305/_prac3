@@ -10,13 +10,12 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.validation.ValidationContext;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -215,7 +214,7 @@ public class IndexedBooking implements Record {
 	
 	private boolean portOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent;
 
-	public IndexedBooking(Booking booking, ValidationContext context) {
+	public IndexedBooking(Booking booking) {
 		
 		expiresOn = booking.getExpiresOn();
 		companyIds = booking.calcAllParties().stream().map(x -> x.getPartyId()).collect(Collectors.toList());
@@ -369,7 +368,7 @@ public class IndexedBooking implements Record {
 		
 		containerTypes = booking.calcContainerTypes(); // 42
 		carrierIdAndName = calcNameAndDisplayName(booking.getCarrierId(), booking.getCarrierName()); // 43
-		Party resolvedCarrier = context.getResolvedParties().get(PartyRole.Carrier);
+		TransactionParty resolvedCarrier = booking.calcEnrichedParty(PartyRole.Carrier);
 		carrierScac = resolvedCarrier != null ? resolvedCarrier.getPartyScac() : null; // 44
 		carrierId = booking.getCarrierId(); // 45
 		channel = booking.getChannel(); // 46

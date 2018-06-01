@@ -1,12 +1,8 @@
 package com.inttra.mercury.booking.elasticsearch;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,13 +15,8 @@ import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.service.PartyLocator;
-import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.module.ApplicationConfigurationInjector;
 import com.inttra.mercury.module.JerseyClientModule;
-import com.inttra.mercury.util.CollectionSupport;
 
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
@@ -52,8 +43,6 @@ public class RebuildIndex extends ConfiguredCommand<BookingConfig> {
     					bootstrap.getClassLoader())),
         		new ApplicationConfigurationInjector<>(bookingConfig, BookingConfig.class));
     	
-    	PartyLocator partyLocator = injector.getInstance(PartyLocator.class);
-    	
     	Indexer indexer = injector.getInstance(Indexer.class);
     	
     	DynamoDBMapper mapper = injector.getInstance(DynamoDBMapper.class);
@@ -71,7 +60,7 @@ public class RebuildIndex extends ConfiguredCommand<BookingConfig> {
     		else {
     			Booking booking = new Booking(details);
     			try {
-    				indexer.index(booking, new ValidationContext(null, booking, resolveParties(booking, partyLocator), Collections.emptySet(), booking.getChannel()));
+    				indexer.index(booking);
         			count++;
     			} catch (Exception e) {
     				logger.error(String.format("Unable to reindex booking %s: %s", booking.getBookingId(), e.getMessage()), e);
@@ -84,7 +73,7 @@ public class RebuildIndex extends ConfiguredCommand<BookingConfig> {
     	if (!details.isEmpty()) {
 			Booking booking = new Booking(details);
 			try {
-				indexer.index(booking, new ValidationContext(null, booking, resolveParties(booking, partyLocator), Collections.emptySet(), booking.getChannel()));
+				indexer.index(booking);
 				count++;
 			} catch (Exception e) {
 				logger.error(String.format("Unable to reindex booking %s: %s", booking.getBookingId(), e.getMessage()), e);
@@ -97,12 +86,4 @@ public class RebuildIndex extends ConfiguredCommand<BookingConfig> {
     	
     }
     
-    private Set<TransactionParty> resolveParties(Booking booking, PartyLocator partyLocator) {
-    	Optional<TransactionParty> carrier = Optional.ofNullable(booking.getCarrierId()).map(x -> partyLocator.resolveInttraCompanyId(PartyRole.Carrier, booking.getCarrierId()));
-    	if (!carrier.isPresent()) {
-    		logger.warn(String.format("Didn't resolve carrier for booking %s", booking.getBookingId()));
-    	}
-    	return carrier.map(x -> CollectionSupport.set(x)).orElse(Collections.emptySet());
-    }
-
 }

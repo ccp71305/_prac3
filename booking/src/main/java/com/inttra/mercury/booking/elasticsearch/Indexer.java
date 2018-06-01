@@ -9,7 +9,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.JsonSupport;
 
 import io.searchbox.client.JestClient;
@@ -26,9 +25,9 @@ public class Indexer {
 		this.jestClient = jestClient;
 	}
 	
-	public IndexedBooking index(Booking booking, ValidationContext context) {
+	public IndexedBooking index(Booking booking) {
 		
-		IndexedBooking indexedBooking = new IndexedBooking(booking, context);
+		IndexedBooking indexedBooking = new IndexedBooking(booking);
 
 		String json = JsonSupport.toJson(indexedBooking);
 
@@ -36,7 +35,7 @@ public class Indexer {
 			jestClient.execute(new Index.Builder(json)
                     .index(ElasticsearchSupport.INDEX_NAME)
                     .type(ElasticsearchSupport.BOOKING_MAPPING_NAME)
-                    .id(booking.getBookingId())
+                    .id(indexedBooking.getId())
                     .build());
 		} catch (IOException e) {
 			throw new RuntimeIOException(e);

@@ -25,12 +25,8 @@ import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
 import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.service.BookingService;
-import com.inttra.mercury.booking.service.ValidationService;
 import com.inttra.mercury.booking.util.MessageSupport;
-import com.inttra.mercury.booking.validation.ValidationContext;
 
 import io.searchbox.core.SearchResult;
 import io.searchbox.core.search.aggregation.MetricAggregation;
@@ -53,14 +49,11 @@ public class SearchResource {
 	
 	private BookingService bookingService;
 	
-	private ValidationService validationService;
-	
 	@Inject
-	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService, ValidationService validationService) {
+	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService) {
 		this.searcher = searcher;
 		this.indexer = indexer;
 		this.bookingService = bookingService;
-		this.validationService = validationService;
 	}
 	
 	@GET
@@ -90,11 +83,7 @@ public class SearchResource {
 		Booking booking = bookingService.getBooking(actor, inttraReferenceNumber);
 
 		if (booking != null) {
-			List<BookingDetail> details = booking.getDetails();
-			BookingDetail lastDetail = details.get(details.size() - 1);
-			Contract lastContract = lastDetail.getPayload();
-			ValidationContext context = validationService.buildValidationContext(actor, lastContract, booking.getChannel());
-			return indexer.index(booking, context);
+			return indexer.index(booking);
 		}
 
 		throw new NotFoundException(

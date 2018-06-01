@@ -573,4 +573,25 @@ public class Booking {
 			return null;
 		}
 	}
+	
+	public TransactionParty calcEnrichedParty(PartyRole partyRole) {
+		for (int i = details.size() - 1; i >= 0; i--) {
+			BookingDetail detail = details.get(i);
+			EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
+			if (enrichedAttributes != null) {
+				List<TransactionParty> parties = enrichedAttributes.getTransactionPartyList();
+				if (parties != null) {
+					Optional<TransactionParty> carrier = parties.stream()
+							.filter(x -> String.valueOf(partyRole).equals(x.getPartyRole()))
+							.findFirst();
+					if (carrier.isPresent()) {
+						return carrier.get();
+					}
+				}
+			}
+		}
+		return null;
+	}
+	
+
 }

@@ -22,14 +22,14 @@ public class BookingEventRelay {
     public void bookingWasUpdated(Booking booking, ValidationContext context) {
     	if (elasticsearchConfig.isIndexingEnabled()) {
     		// XXX first-pass at writing to index; will move to DynamoDB trigger
-    		indexer.index(booking, context);
+    		indexer.index(booking);
     	}
     }
 
     public void bookingWasCreated(Booking booking, ValidationContext context) {
     	if (elasticsearchConfig.isIndexingEnabled()) {
     		// XXX first-pass at writing to index; will move to DynamoDB trigger
-    		indexer.index(booking, context);
+    		indexer.index(booking);
     	}
     }
     
