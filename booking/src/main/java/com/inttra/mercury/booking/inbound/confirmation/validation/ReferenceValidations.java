@@ -80,23 +80,29 @@ public class ReferenceValidations {
                         case "CanadianCargoControlNumber":
                             if (StringUtils.isNotBlank(reference.getReferenceValue()) && reference.getReferenceValue().length() > 45) {
                                 errors.add(ValidationError.builder(messages, ERROR_999990)
-                                        .identifierValue(BCReferenceType.valueOf(reference.calcReferenceType()).getDescription())
-                                        .actualLength(45).build());
+                                        .name(BCReferenceType.valueOf(reference.calcReferenceType()).getDescription())
+                                        .actualLength(45)
+                                        .identifierValue(reference.getReferenceValue().substring(0, 25))
+                                        .build());
                             }
                             break;
                         case "CarrierSourceBookingNumber":
                         case "BookingNumber":
                             if (StringUtils.isNotBlank(reference.getReferenceValue()) && reference.getReferenceValue().length() > 30) {
                                 errors.add(ValidationError.builder(messages, ERROR_999990)
-                                        .identifierValue(BCReferenceType.valueOf(reference.calcReferenceType()).getDescription())
-                                        .actualLength(30).build());
+                                        .name(BCReferenceType.valueOf(reference.calcReferenceType()).getDescription())
+                                        .actualLength(30)
+                                        .identifierValue(reference.getReferenceValue().substring(0, 25))
+                                        .build());
                             }
                             break;
                         default:
                             if (StringUtils.isNotBlank(reference.getReferenceValue()) && reference.getReferenceValue().length() > 35) {
                                 errors.add(ValidationError.builder(messages, ERROR_999990)
-                                        .identifierValue(BCReferenceType.valueOf(reference.calcReferenceType()).getDescription())
-                                        .actualLength(35).build());
+                                        .name(BCReferenceType.valueOf(reference.calcReferenceType()).getDescription())
+                                        .actualLength(35)
+                                        .identifierValue(reference.getReferenceValue().substring(0, 25))
+                                        .build());
                             }
                             break;
 
