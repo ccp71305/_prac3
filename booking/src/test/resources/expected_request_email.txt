@@ -180,7 +180,7 @@ OUTER PACK 2 DETAILS:
    --------------------------------------------------
       Number of Packages:  1957
       Cargo Weight (Excluding Tare):  273.436 Kilograms
-      Gross Volume:  216.7213551470115 CubicMetres
+      Gross Volume:  216.7213551470115 CubicMeters
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_RRPS2HBN (OUTER PACK 2):
    --------------------------------------------------
