@@ -1,40 +1,26 @@
 package com.inttra.mercury.booking.outbound.resources;
 
-import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.service.BookingService;
+import io.swagger.annotations.Api;
 import javax.inject.Inject;
 import javax.ws.rs.Consumes;
-import javax.ws.rs.POST;
 import javax.ws.rs.Path;
-import javax.ws.rs.container.AsyncResponse;
-import javax.ws.rs.container.Suspended;
+import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-import org.glassfish.jersey.server.ManagedAsync;
 
 @Path("/outbound")
 @Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Booking Outobund API")
 public class OutboundResource {
 
     private OutboundService outboundService;
+    private BookingService bookingService;
 
     @Inject
-    public OutboundResource(OutboundService outboundService) {
+    public OutboundResource(OutboundService outboundService, BookingService bookingService) {
         this.outboundService = outboundService;
-    }
-
-
-    @Timed
-    @POST
-    @Path("/")
-    @ManagedAsync
-    void ProcessBookingOutbound(Contract inputContract, EnrichedAttributes enrichedAttributes,
-                                Channel channel, EmailReferences emailReferences, @Suspended final AsyncResponse asyncResponse){
-        asyncResponse.resume(Response.ok().build());
-        outboundService.processOutbound(inputContract, enrichedAttributes, channel, emailReferences);
+        this.bookingService = bookingService;
     }
 }

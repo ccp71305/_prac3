@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.inbound.util;
+package com.inttra.mercury.oceanschedules.process.inbound.util.edifact;
 
 /**
  * This enum hold the different types of Ports

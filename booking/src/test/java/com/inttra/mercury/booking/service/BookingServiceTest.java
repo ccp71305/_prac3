@@ -11,7 +11,6 @@ import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidatio
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
-import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
 import com.inttra.mercury.booking.model.Booking;
@@ -144,6 +143,7 @@ public class BookingServiceTest {
 
     private BookingService bookingService;
 
+    @Mock
     private OutboundService outboundService;
 
     @Mock
@@ -172,7 +172,6 @@ public class BookingServiceTest {
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
         idGenerator = new IdGenerator(taskIdGenerator);
 
-        outboundService = Mockito.mock(OutboundService.class);
         bookingService = new BookingService(bookingDetailDao,
                 bookingLocator,
                 bookingEventRelay,
