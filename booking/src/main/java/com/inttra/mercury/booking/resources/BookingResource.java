@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.resources;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
@@ -284,8 +283,6 @@ public class BookingResource {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         return validationService.validate(actor, contract, calcDefaultChannel(actor));
     }
-    
-   
 
 
     /**

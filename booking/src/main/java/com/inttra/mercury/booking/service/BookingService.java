@@ -15,7 +15,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
+import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +38,7 @@ public class BookingService {
     private BookingLocator bookingLocator;
     private BookingEventRelay relay;
     private ValidationService validationService;
-    private OutboundServiceImpl outboundService;
+    private OutboundService outboundService;
     private IdGenerator idGenerator;
 
     @Inject
@@ -47,7 +47,7 @@ public class BookingService {
             BookingLocator bookingLocator,
             BookingEventRelay relay,
             ValidationService validationService,
-            OutboundServiceImpl outboundService,
+            OutboundService outboundService,
             IdGenerator idGenerator) {
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
