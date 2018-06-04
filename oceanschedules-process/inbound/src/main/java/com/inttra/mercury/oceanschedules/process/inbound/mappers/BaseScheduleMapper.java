@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /*
- * This class is a bse class containing common mapping methods
+ * This class is a base class containing common mapping methods
  */
 @Slf4j
 abstract class BaseScheduleMapper {
@@ -22,7 +22,7 @@ abstract class BaseScheduleMapper {
 
     LocalDateTime convertInterchangeTimestamp(String datetimeString) {
         if (Strings.isNullOrEmpty(datetimeString)) {
-            addWarning("Interchange date/time value is null or mossing");
+            addWarning("Interchange date/time value is null or missing");
         } else {
             String format = DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute();
             try {
@@ -36,7 +36,7 @@ abstract class BaseScheduleMapper {
 
     LocalDateTime convertLocationDatetime(String datetimeString) {
         if (Strings.isNullOrEmpty(datetimeString)) {
-            addWarning("Location date/time value is null or mossing");
+            addWarning("Location date/time value is null or missing");
             return null;
         }
 

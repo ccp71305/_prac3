@@ -9,6 +9,10 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactP
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactVoyage;
 import com.inttra.mercury.oceanschedules.process.inbound.util.*;
+import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactActionType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactDateType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactPortType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactVoyageType;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -70,13 +74,13 @@ public class EdifactCanonicalScheduleResolver {
     private BiConsumer<EdifactPort, Port> resolvePorts() {
         return (edifactPort, canonicalPort) -> {
             if ((EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(PortType.PLACE_OF_RECEIPT.getAttribute());
+                canonicalPort.setPortType(CanonicalPortType.PLACE_OF_RECEIPT.getAttribute());
             } else if ((EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(PortType.PORT_OF_LOAD.getAttribute());
+                canonicalPort.setPortType(CanonicalPortType.PORT_OF_LOAD.getAttribute());
             } else if ((EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(PortType.PLACE_OF_DELIVERY.getAttribute());
+                canonicalPort.setPortType(CanonicalPortType.PLACE_OF_DELIVERY.getAttribute());
             } else if ((EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(PortType.PORT_OF_DISCHARGE.getAttribute());
+                canonicalPort.setPortType(CanonicalPortType.PORT_OF_DISCHARGE.getAttribute());
             }
             if (edifactPort.getDates() != null) {
                 List<EdifactDate> dates = edifactPort.getDates();

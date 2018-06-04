@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.inbound.util;
+package com.inttra.mercury.oceanschedules.process.inbound.util.edifact;
 
 /**
  * This enum holds the different types of Voyage Numbers
