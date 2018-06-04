@@ -37,7 +37,7 @@ import java.util.Map;
  */
 public class SpilScheduleTranslatorFunction extends ScheduleTranslatorFunction {
 
-    private static final String SPIL_SCHEDULE_DATE_PATTERN = "MM/dd/yyyy hh:mm a";
+    private static final String SPIL_SCHEDULE_DATE_PATTERN = "dd/MM/yyyy hh:mm a";
 
     @Override
     public String getScac(Map<String, Object> scheduleData) {
