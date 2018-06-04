@@ -1,0 +1,109 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Description: >-
+  Sends streaming events from a DynamoDB table to a SNS
+  topic for consumption by multiple listeners
+
+Parameters:
+
+  TableStreamArn:
+    Description: ARN of the DynamoDB table to stream
+    Type: String
+    
+  LogGroupRetentionInDays:
+    Description: Retain Lambda logs for this many days
+    Type: Number
+    Default: 14
+
+  Environment:
+    Description: Environment component for resource names in this stack, e.g. inttra_int
+    Type: String
+
+  Application:
+    Description: Application-specific component for resource names in this stack, e.g. booking_BookingDetail
+    Type: String
+
+Resources:
+
+  SendLambdaLogGroup:
+    Type: "AWS::Logs::LogGroup"
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${SendLambda}"
+      RetentionInDays: !Ref LogGroupRetentionInDays
+      
+  SendLambdaRole:
+    Type: "AWS::IAM::Role"
+    Properties:
+      RoleName: !Sub "${Environment}_${Application}_SendLambdaRole"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - lambda.amazonaws.com
+            Action:
+              - sts:AssumeRole
+      Path: /
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: !Sub "${Environment}_${Application}_SendLambdaPolicy"
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:DescribeStream
+                  - dynamodb:GetRecords
+                  - dynamodb:GetShardIterator
+                  - dynamodb:ListStreams
+                Resource:
+                  - !Ref TableStreamArn
+              - Effect: Allow
+                Action:
+                  - sns:Publish
+                Resource:
+                  - !Ref TableStreamTopic
+                  
+  SendLambda:
+    Type: "AWS::Lambda::Function"
+    Properties:
+      FunctionName: !Sub "${Environment}_lambda_${Application}_SendLambda"
+      Runtime: python3.6
+      Handler: index.handler
+      Role: !GetAtt "SendLambdaRole.Arn"
+      Timeout: 5
+      Environment:
+        Variables:
+          topic_arn: !Ref TableStreamTopic
+      Code:
+        ZipFile : !Sub |
+          import boto3
+          import json
+          import os
+          def handler(event, context):
+            sns = boto3.client("sns")
+            sns.publish(TopicArn=os.environ["topic_arn"], Message=json.dumps(event))
+            return True
+
+  TableStreamEventSourceMapping:
+    Type: "AWS::Lambda::EventSourceMapping"
+    Properties:
+      BatchSize: 1
+      Enabled: True
+      EventSourceArn: !Ref TableStreamArn
+      FunctionName: !GetAtt "SendLambda.Arn"
+      StartingPosition: LATEST
+
+  TableStreamTopic:
+    Type: "AWS::SNS::Topic"
+    Properties:
+      TopicName: !Sub "${Environment}_sns_${Application}_TableStreamTopic"
+
+Outputs:
+
+  TableStreamTopicArn:
+    Value: !Ref TableStreamTopic
+    Export:
+      Name: !Sub "${AWS::StackName}-TableStreamTopicArn"
