@@ -60,6 +60,7 @@ securityResources:
   resetPasswordUri: https://login-alpha.inttra.com
   resetPasswordLinkExpiryDays: 7
   userMgmtCommEmailAddress: no-reply@login-alpha.inttra.com
+  cfastLandingPage: https://cfast-alpha.inttra.com/#!/dashboard
 
 oktaConfig:
   oktaUrl: https://dev-369520.oktapreview.com

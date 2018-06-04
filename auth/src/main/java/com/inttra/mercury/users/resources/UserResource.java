@@ -25,6 +25,7 @@ import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.binary.Base64;
 import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
@@ -67,6 +68,7 @@ public class UserResource {
     private final LegalAgreementDao legalAgreementDao;
     private final PTUIUserService ptuiUserService;
     private final PasswordValidationService passwordValidator;
+    private final String cfastLandingPage;
 
     @Inject
     public UserResource(ApplicationConfiguration applicationConfiguration,
@@ -82,6 +84,7 @@ public class UserResource {
         this.resetPasswordLink = applicationConfiguration.getSecurityResources().getResetPasswordUri();
         this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
         this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
+        this.cfastLandingPage = applicationConfiguration.getSecurityResources().getCfastLandingPage();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.legalAgreementDao = legalAgreementDao;
         this.ptuiUserService = ptuiUserService;
@@ -197,7 +200,8 @@ public class UserResource {
             tokenService.invalidateActiveOTTForUser(newUser.getUserId());
             Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
 
-            String activationLink = resetPasswordLink + "?token=" + token.getAccessToken() + "&activate=true";
+            String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
+                    + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(cfastLandingPage.getBytes());
             emailSender.sendUserActivationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
                     user.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
                     userMgmtCommEmailAddress);
@@ -231,7 +235,7 @@ public class UserResource {
             tokenService.invalidateActiveOTTForUser(inttraUser.getUserId());
             Token token = tokenService.generateOneTimeToken(inttraUser, resetTokenTTLSeconds);
 
-            String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken();
+            String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken() + "&redirect_url=" + Base64.encodeBase64URLSafeString(cfastLandingPage.getBytes());
             emailSender.sendResetPwdEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(),
                     oktaUser.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
                     userMgmtCommEmailAddress);
