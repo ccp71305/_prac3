@@ -75,11 +75,9 @@ public class LocationEnrichment {
                 getSingleLocationAdditionalInfo(location, enrichedAttributes);
             if (locationAdditionalInfo != null && locationAdditionalInfo.isResolved()) {
                 // override with enriched UNLOC
-                if (locationAdditionalInfo.getGeography() != null) {
-                    location.setIdentifierType(LocationIdentifierType.UNLOC);
-                    location.setIdentifierValue(locationAdditionalInfo.getGeography().getUnLocode());
-                }
-
+                location.setIdentifierType(LocationIdentifierType.UNLOC);
+                location.setIdentifierValue(locationAdditionalInfo.getGeography().getUnLocode());
+                
                 if (isLocationDetailsEmpty(location)) {
                     location.setCity(locationAdditionalInfo.getGeography().getLocationName());
                     location.setSubdivision(locationAdditionalInfo.getGeography().getSubdivisionName());
