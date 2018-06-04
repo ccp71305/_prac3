@@ -3,8 +3,8 @@ package com.inttra.mercury.oceanschedules.process.inbound.predicates;
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
-import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
-import com.inttra.mercury.oceanschedules.process.inbound.util.PortType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -72,12 +72,12 @@ public class CanonicalPredicates {
         boolean departurePortFlag = false;
         boolean arrivalPortFlag = false;
         for (Port port : ports) {
-            if (PortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType()) ||
-                    (PortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType()))) {
+            if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType()) ||
+                    (CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType()))) {
                 arrivalPortFlag = true;
             }
-            if (PortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(port.getPortType()) ||
-                    (PortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(port.getPortType()))) {
+            if (CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(port.getPortType()) ||
+                    (CanonicalPortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(port.getPortType()))) {
                 departurePortFlag = true;
             }
             if (arrivalPortFlag && departurePortFlag) {
@@ -88,9 +88,9 @@ public class CanonicalPredicates {
     }
 
     private static Boolean testActionValid(CanonicalSchedule canonicalSchedule) {
-        return ActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
-                ActionType.REPLACE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
-                ActionType.ORIGINAL.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
-                ActionType.REISSUE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType());
+        return CanonicalActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
+                CanonicalActionType.REPLACE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
+                CanonicalActionType.ORIGINAL.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
+                CanonicalActionType.REISSUE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType());
     }
 }

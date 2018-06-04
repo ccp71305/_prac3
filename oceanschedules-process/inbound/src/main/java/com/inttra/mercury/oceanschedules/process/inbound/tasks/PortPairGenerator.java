@@ -6,7 +6,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.util.PortType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.SerializationUtils;
 
@@ -50,11 +50,11 @@ public class PortPairGenerator {
         Set<Port> portsSet = new LinkedHashSet<>(canonicalSchedule.getPorts());
         List<Port> ports = new ArrayList<>(portsSet);
         for (int i = 0; i < ports.size(); i++) {
-            if (PortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(ports.get(i).getPortType()) ||
-                    (PortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(ports.get(i).getPortType()))) {
+            if (CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(ports.get(i).getPortType()) ||
+                    (CanonicalPortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(ports.get(i).getPortType()))) {
                 for (int c = i + 1; c < ports.size(); c++) {
-                    if (PortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(ports.get(c).getPortType()) ||
-                            (PortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(ports.get(c).getPortType()))) {
+                    if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(ports.get(c).getPortType()) ||
+                            (CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(ports.get(c).getPortType()))) {
                         originDeparturePermutations.put(ports.get(i), ports.get(c));
                     }
                 }

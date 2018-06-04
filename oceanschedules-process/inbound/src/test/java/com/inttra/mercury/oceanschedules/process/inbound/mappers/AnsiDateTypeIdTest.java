@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
-import com.inttra.mercury.oceanschedules.process.inbound.util.AnsiDateTypeId;
+import com.inttra.mercury.oceanschedules.process.inbound.util.asni.AnsiDateTypeId;
 import org.junit.Before;
 import org.junit.Test;
 

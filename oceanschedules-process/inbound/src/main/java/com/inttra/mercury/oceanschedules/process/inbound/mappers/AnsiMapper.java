@@ -7,9 +7,9 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiDate;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiScheduleWrapper;
-import com.inttra.mercury.oceanschedules.process.inbound.util.AnsiDateTypeId;
-import com.inttra.mercury.oceanschedules.process.inbound.util.AnsiPortTypeId;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.asni.AnsiDateTypeId;
+import com.inttra.mercury.oceanschedules.process.inbound.util.asni.AnsiPortTypeId;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -148,13 +148,13 @@ public class AnsiMapper extends BaseScheduleMapper {
 
     private String getCanonicalPortType(String ansiPortType) {
         if (AnsiPortTypeId.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(ansiPortType)) {
-            return CanonicalPortType.PORT_OF_LOAD.name();
+            return CanonicalPortType.PORT_OF_LOAD.getAttribute();
         } else if (AnsiPortTypeId.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(ansiPortType)) {
-            return CanonicalPortType.PLACE_OF_RECEIPT.name();
+            return CanonicalPortType.PLACE_OF_RECEIPT.getAttribute();
         } else if (AnsiPortTypeId.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(ansiPortType)) {
-            return CanonicalPortType.PORT_OF_DISCHARGE.name();
+            return CanonicalPortType.PORT_OF_DISCHARGE.getAttribute();
         } else if (AnsiPortTypeId.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(ansiPortType)) {
-            return CanonicalPortType.PLACE_OF_DELIVERY.name();
+            return CanonicalPortType.PLACE_OF_DELIVERY.getAttribute();
         } else {
             addWarning(String.format("Invalid port type was received: %s", ansiPortType) );
             return null;
