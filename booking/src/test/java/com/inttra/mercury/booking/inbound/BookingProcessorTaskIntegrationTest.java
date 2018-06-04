@@ -112,6 +112,9 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             processor.process(Collections.singletonList(message));
             
         } catch (Exception e) {
+            log.error(e.getMessage());
+            log.error(e.getLocalizedMessage());
+            log.error(e.toString());
             e.printStackTrace();
             fail();
         }

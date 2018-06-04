@@ -69,6 +69,8 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/message/format
   - name: integration-profile
     uri: https://api-test.inttra.com/network/participant/integrationProfile
+  - name: blacklist-email
+    uri: https://api-test.inttra.com/network/blacklist-email
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
