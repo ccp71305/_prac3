@@ -714,29 +714,56 @@ Container Number:  {{#if identifierValue ~}}
       Not Provided
 {{~/if~}}
 
-{{!-- TODO: REEFER SETTINGS: --}}
+{{!-- Clean line break --}}
 
    --------------------------------------------------
-{{#if specialServices }}   ADDITIONAL CONTAINER PREFERENCES{{!-- TODO: possible values? --}}
-{{#equals 'AboveDeck' specialServices.stowage }}   Above Deck
-{{/equals ~}}
-{{#equals 'BelowDeck' specialServices.stowage }}   Below Deck
-{{/equals ~}}
-{{#if specialServices.foodGradeEquipmentRequested}}   Food Grade Container Requested
-{{/if ~}}
-{{#if specialServices.fumigationRequested}}   Fumigation Requested
-{{/if ~}}
-{{#if specialServices.garmentOnHangersRequested}}   Garment On Hangers Requested
-{{/if ~}}
-{{#if specialServices.heavyWeightTestedRequested}}   Heavy Weight Tested Requested
-{{/if ~}}
-{{#if specialServices.sweptEquipmentRequested}}   Swept Container Requested
-{{/if ~}}
-{{#if specialServices.cleanEquipmentRequested}}   Clean Container Requested
-{{/if ~}}
-{{#if specialServices.equipmentSubstituted}}   Equipment Substituted
-{{/if ~}}
-{{/if }}
+   ADDITIONAL CONTAINER PREFERENCES
+{{~#if specialServices }}
+{{~#equals 'AboveDeck' specialServices.stowage }}
+      Above Deck
+{{~ else equals 'BelowDeck' specialServices.stowage }}
+      Below Deck
+{{~/equals ~}}
+{{~#if specialServices.foodGradeEquipmentRequested}}
+      Food Grade Container Requested
+{{~/if ~}}
+{{~#if specialServices.fumigationRequested}}
+      Fumigation Requested
+{{~/if ~}}
+{{~#if specialServices.garmentOnHangersRequested}}
+      Garment On Hangers Requested
+{{~/if ~}}
+{{~#if specialServices.heavyWeightTestedRequested}}
+      Heavy Weight Tested Requested
+{{~/if ~}}
+{{~#if specialServices.sweptEquipmentRequested}}
+      Swept Container Requested
+{{~/if ~}}
+{{~#if specialServices.cleanEquipmentRequested}}
+      Clean Container Requested
+{{~/if ~}}
+{{~#if specialServices.equipmentSubstituted}}
+      Equipment Substituted
+{{~/if ~}}
+{{~/if ~}}
+{{~#each splittedEquipmentReference }}
+{{~#equals 'CustomerLoadReference' @key }}
+      Customer Load Reference(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'VehicleIdentificationNumber' @key }}
+      Vehicle Identification Number(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'PurchaseOrderNumber' @key }}
+      Purchase Order Number(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'CanadianCargoControlNumber' @key }}
+      Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'UniqueConsignmentNumber' @key }}
+      Unique Consignment Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'ContainerReleaseNumber' @key }}
+      Container Release Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~/equals ~}}
+{{~/each ~}}
+
+{{!-- Clean line break --}}
+
    CONTAINER COMMENTS
 {{#each comments }}   {{ this }}
 {{else }}   Not Provided

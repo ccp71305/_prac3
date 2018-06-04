@@ -1,9 +1,11 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSupplierType;
@@ -19,6 +21,8 @@ import javax.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Data
 @NoArgsConstructor
@@ -81,5 +85,24 @@ public class Equipment {
                 .filter(value -> value.toString().equalsIgnoreCase(this.serviceType))
                 .findFirst()
                 .orElse(null);
+    }
+
+    /**
+     * Used by email template
+     */
+    @JsonIgnore
+    @DynamoDBIgnore
+    public Map<String, List<EquipmentReference>> getSplittedEquipmentReference() {
+        return this.references.stream()
+            .collect(Collectors.toMap(
+                r -> r.getEquipmentReferenceType(), // key mapper
+                r -> new ArrayList<EquipmentReference>() {{ // value mapper
+                    add(r);
+                }},
+                (r1, r2) -> {  // merge if key is same
+                    r1.addAll(r2);
+                    return r1;
+                })
+            );
     }
 }
