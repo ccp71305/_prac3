@@ -63,11 +63,15 @@ abstract class BaseScheduleMapper {
         return null;
     }
 
-    void addWarning(String message) {
+    protected void addWarning(String message) {
         warningList.add(message);
         log.warn(message);
     }
 
+    /**
+     * Get list of warnings generated during mapping inbound schedule to Canonical schedule
+     * @return
+     */
     public List<String> getWarningList() {
         return warningList;
     }
