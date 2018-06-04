@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.enrichment.WeccLinesScheduleEnrichmentF
 import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
 import com.inttra.mercury.oceanschedules.request.HamburgSudScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.WeccLinesScheduleRequestConfigurator;
+import com.inttra.mercury.oceanschedules.request.spil.SpilScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.translator.HamburgSudScheduleTranslatorFunction;
@@ -110,6 +111,19 @@ public class ApiAggregationStrategyTest {
     }
 
     /**
+     * Test of buildScheduleFunctionMapKey method, of class ApiAggregationStrategy. success WECC
+     * owner
+     */
+    @Test
+    public void testBuildScheduleFunctionMapKeySpilOwner() {
+        System.out.println("testBuildScheduleFunctionMapKeySpilOwner");
+        String owner = ResourceOwner.SPIL.getOwner();
+        String expected = owner + functionMapKeySchedulePart;
+        String result = ApiAggregationStrategy.buildScheduleFunctionMapKey(owner);
+        Assert.assertEquals(expected, result);
+    }
+
+    /**
      * Test of getApiConfigurationFunctionMap method, of class ApiAggregationStrategy. success size
      */
     @Test
@@ -117,7 +131,7 @@ public class ApiAggregationStrategyTest {
         System.out.println("getApiConfigurationFunctionMapSize");
         ImmutableMap<String, ApiRequestConfiguratorFunction> result = apiAggregationStrategy.
                 getApiConfigurationFunctionMap();
-        Assert.assertEquals("Size = 4 ", 4, result.size());
+        Assert.assertEquals("Size = 5 ", 5, result.size());
     }
 
     /**
@@ -202,6 +216,23 @@ public class ApiAggregationStrategyTest {
                 functionMapKey);
         Assert.assertTrue("ApiRequestConfigurator implementation is of type ",
                 apiRequestConfigurator instanceof WeccLinesScheduleRequestConfigurator);
+    }
+
+    /**
+     * Test of getApiConfigurationFunctionMap method, of class ApiAggregationStrategy. success get
+     * spil by key
+     */
+    @Test
+    public void testGetApiConfigurationFunctionMapGetSpilByKey() {
+        System.out.println("testGetApiConfigurationFunctionMapGetSpilByKey");
+        ImmutableMap<String, ApiRequestConfiguratorFunction> apiConfigurationFunctionMap =
+                apiAggregationStrategy.getApiConfigurationFunctionMap();
+        String functionMapKey = ApiAggregationStrategy.buildScheduleFunctionMapKey(
+                ApiAggregationStrategyMockUp.SPIL_OWNER);
+        ApiRequestConfiguratorFunction apiRequestConfigurator = apiConfigurationFunctionMap.get(
+                functionMapKey);
+        Assert.assertTrue("ApiRequestConfigurator implementation is of type ",
+                apiRequestConfigurator instanceof SpilScheduleRequestConfigurator);
     }
 
     /**
