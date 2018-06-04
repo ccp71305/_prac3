@@ -52,6 +52,7 @@ public class UserResource {
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
     public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
+    public static final String MISSING_USER_NAME = "Missing User's First or Sur Name";
 
     private final UserDao persistenceLayer;
     private final EmailValidator emailValidator;
@@ -405,18 +406,29 @@ public class UserResource {
         //TODO: Need to get requirements for Legacy Users & Mashup of User profile from IAM
 
         List<Integer> users = persistenceLayer.getUsersOfCompany(inttraCompanyId);
+        List<Integer> legacyUsers = ptuiUserService.listUsersOfCompany(inttraCompanyId);
 
         if (users == null || users.size() == 0) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
 
         List<User> userList = users.stream().map(persistenceLayer::getUserById).collect(Collectors.toList());
+        List<PTUIUserDetails> legacyUserList = legacyUsers.stream().map(ptuiUserService::getUserDetailsByUserId).collect(Collectors.toList());
+
+        for (PTUIUserDetails ptuiUserDetails : legacyUserList) {
+            userList.add(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails));
+        }
+
         return userList;
     }
 
     private void validateUserBeforeAdd(User user) {
         if (Strings.isNullOrEmpty(user.getLoginName())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (Strings.isNullOrEmpty(user.getFirstName()) || Strings.isNullOrEmpty(user.getSurName())) {
+            throwError(user, MISSING_USER_NAME);
         }
 
         if (user.getCompanyId() == null || user.getCompanyId() == 0) {
