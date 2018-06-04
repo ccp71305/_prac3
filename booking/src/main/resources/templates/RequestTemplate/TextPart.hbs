@@ -313,7 +313,7 @@ VEHICLE IDENTIFICATION NUMBER(S)
    Voyage Number:  {{ conveyanceNumber }}
 {{~/if ~}}
 
-{{!-- clean line break --}}
+{{~#if startLocation }}
 
    START LOCATION
 {{~#if startLocation.locationResolvedAlias}}
@@ -334,10 +334,15 @@ VEHICLE IDENTIFICATION NUMBER(S)
       Subdivision Name:  {{ startLocation.subdivision }}
 {{~/if ~}}
 
-{{#if startLocation.locationDate.dateValue }}
+{{!-- Clean line break --}}
+{{~#if startLocation.locationDate.dateValue }}
 
       ESTIMATED DEPARTURE DATE
-         {{ startLocation.locationDate.formattedDate }}{{/if }}
+         {{ startLocation.locationDate.formattedDate }}
+{{~/if ~}}
+{{~/if ~}}
+
+{{~#if endLocation }}
 
    END LOCATION
 {{~#if endLocation.locationResolvedAlias}}
@@ -358,10 +363,13 @@ VEHICLE IDENTIFICATION NUMBER(S)
       Subdivision Name:  {{ endLocation.subdivision }}
 {{~/if ~}}
 
-{{#if endLocation.locationDate.dateValue }}
+{{!-- Clean line break --}}
+{{~#if endLocation.locationDate.dateValue }}
 
       ESTIMATED ARRIVAL DATE
-         {{ endLocation.locationDate.formattedDate }}{{/if }}
+         {{ endLocation.locationDate.formattedDate }}
+{{~/if ~}}
+{{~/if ~}}
 {{~ else }}
 Not Provided
 {{/each ~}}

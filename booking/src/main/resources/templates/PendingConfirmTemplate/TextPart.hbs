@@ -457,7 +457,7 @@ LOCAL BOOKING NUMBER(S)
    Voyage Number:  {{ conveyanceNumber }}
 {{~/if ~}}
 
-{{!-- clean line break --}}
+{{~#if startLocation }}
 
    START LOCATION
 {{~#if startLocation.locationResolvedAlias}}
@@ -491,8 +491,9 @@ LOCAL BOOKING NUMBER(S)
       {{~/equals}}
          {{ this.formattedDate }}
 {{~/each ~}}
+{{~/if ~}}
 
-{{!-- Clean line break --}}
+{{~#if endLocation }}
 
    END LOCATION
 {{~#if endLocation.locationResolvedAlias}}
@@ -526,6 +527,7 @@ LOCAL BOOKING NUMBER(S)
       {{~/equals}}
          {{ this.formattedDate }}
 {{~/each ~}}
+{{~/if ~}}
 {{~ else }}
 Not Provided
 {{/each ~}}
