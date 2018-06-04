@@ -313,7 +313,7 @@ VEHICLE IDENTIFICATION NUMBER(S)
    Voyage Number:  {{ conveyanceNumber }}
 {{~/if ~}}
 
-{{!-- clean line break --}}
+{{~#if startLocation }}
 
    START LOCATION
 {{~#if startLocation.locationResolvedAlias}}
@@ -334,10 +334,15 @@ VEHICLE IDENTIFICATION NUMBER(S)
       Subdivision Name:  {{ startLocation.subdivision }}
 {{~/if ~}}
 
-{{#if startLocation.locationDate.dateValue }}
+{{!-- Clean line break --}}
+{{~#if startLocation.locationDate.dateValue }}
 
       ESTIMATED DEPARTURE DATE
-         {{ startLocation.locationDate.formattedDate }}{{/if }}
+         {{ startLocation.locationDate.formattedDate }}
+{{~/if ~}}
+{{~/if ~}}
+
+{{~#if endLocation }}
 
    END LOCATION
 {{~#if endLocation.locationResolvedAlias}}
@@ -358,10 +363,13 @@ VEHICLE IDENTIFICATION NUMBER(S)
       Subdivision Name:  {{ endLocation.subdivision }}
 {{~/if ~}}
 
-{{#if endLocation.locationDate.dateValue }}
+{{!-- Clean line break --}}
+{{~#if endLocation.locationDate.dateValue }}
 
       ESTIMATED ARRIVAL DATE
-         {{ endLocation.locationDate.formattedDate }}{{/if }}
+         {{ endLocation.locationDate.formattedDate }}
+{{~/if ~}}
+{{~/if ~}}
 {{~ else }}
 Not Provided
 {{/each ~}}
@@ -552,29 +560,56 @@ Container Number:  {{#if identifierValue ~}}
       Not Provided
 {{~/if~}}
 
-{{!-- TODO: REEFER SETTINGS: --}}
+{{!-- Clean line break --}}
 
    --------------------------------------------------
-{{#if specialServices }}   ADDITIONAL CONTAINER PREFERENCES{{!-- TODO: possible values? --}}
-{{#equals 'AboveDeck' specialServices.stowage }}   Above Deck
-{{/equals ~}}
-{{#equals 'BelowDeck' specialServices.stowage }}   Below Deck
-{{/equals ~}}
-{{#if specialServices.foodGradeEquipmentRequested}}   Food Grade Container Requested
-{{/if ~}}
-{{#if specialServices.fumigationRequested}}   Fumigation Requested
-{{/if ~}}
-{{#if specialServices.garmentOnHangersRequested}}   Garment On Hangers Requested
-{{/if ~}}
-{{#if specialServices.heavyWeightTestedRequested}}   Heavy Weight Tested Requested
-{{/if ~}}
-{{#if specialServices.sweptEquipmentRequested}}   Swept Container Requested
-{{/if ~}}
-{{#if specialServices.cleanEquipmentRequested}}   Clean Container Requested
-{{/if ~}}
-{{#if specialServices.equipmentSubstituted}}   Equipment Substituted
-{{/if ~}}
-{{/if }}
+   ADDITIONAL CONTAINER PREFERENCES
+{{~#if specialServices }}
+{{~#equals 'AboveDeck' specialServices.stowage }}
+      Above Deck
+{{~ else equals 'BelowDeck' specialServices.stowage }}
+      Below Deck
+{{~/equals ~}}
+{{~#if specialServices.foodGradeEquipmentRequested}}
+      Food Grade Container Requested
+{{~/if ~}}
+{{~#if specialServices.fumigationRequested}}
+      Fumigation Requested
+{{~/if ~}}
+{{~#if specialServices.garmentOnHangersRequested}}
+      Garment On Hangers Requested
+{{~/if ~}}
+{{~#if specialServices.heavyWeightTestedRequested}}
+      Heavy Weight Tested Requested
+{{~/if ~}}
+{{~#if specialServices.sweptEquipmentRequested}}
+      Swept Container Requested
+{{~/if ~}}
+{{~#if specialServices.cleanEquipmentRequested}}
+      Clean Container Requested
+{{~/if ~}}
+{{~#if specialServices.equipmentSubstituted}}
+      Equipment Substituted
+{{~/if ~}}
+{{~/if ~}}
+{{~#each splittedEquipmentReference }}
+{{~#equals 'CustomerLoadReference' @key }}
+      Customer Load Reference(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'VehicleIdentificationNumber' @key }}
+      Vehicle Identification Number(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'PurchaseOrderNumber' @key }}
+      Purchase Order Number(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'CanadianCargoControlNumber' @key }}
+      Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'UniqueConsignmentNumber' @key }}
+      Unique Consignment Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'ContainerReleaseNumber' @key }}
+      Container Release Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~/equals ~}}
+{{~/each ~}}
+
+{{!-- Clean line break --}}
+
    CONTAINER COMMENTS
 {{#each comments }}   {{ this }}
 {{else }}   Not Provided
