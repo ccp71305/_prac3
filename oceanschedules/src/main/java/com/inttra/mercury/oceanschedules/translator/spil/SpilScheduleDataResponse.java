@@ -6,8 +6,8 @@ package com.inttra.mercury.oceanschedules.translator.spil;
  */
 public enum SpilScheduleDataResponse {
 
-    DATA(""),
-    SERVICES(""),
+    DATA("data"),
+    SERVICES("services"),
     BK_CUTOFF("bkCutoff"),
     VGM_CUTOFF("vgmCutoff"),
     ORIGIN_TERMINAL("originTerminal"),

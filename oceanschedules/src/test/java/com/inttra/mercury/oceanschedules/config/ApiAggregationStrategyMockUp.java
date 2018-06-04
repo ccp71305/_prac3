@@ -23,7 +23,7 @@ public class ApiAggregationStrategyMockUp {
     public static final String ALIANCA_OWNER = "anrm";
     public static final String CCNI_OWNER = "ccnr";
     public static final String WECC_LINES_OWNER = "wecc";
-    public static final String SPIL_OWNER = "spil";
+    public static final String SPIL_OWNER = "spnu";
 
     public ServiceLocator initializeServiceLocatorAllCarriersMockUp() {
         return new MockUp<ServiceLocator>() {
