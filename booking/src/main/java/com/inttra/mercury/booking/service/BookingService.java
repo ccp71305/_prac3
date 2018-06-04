@@ -417,6 +417,7 @@ public class BookingService {
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.setTransactionLocationInfoList(context.getTransactionLocationAddInfoList().stream().collect(Collectors.toList()));
         enrichedAttributes.setTransactionPartyList(context.getResolvedParties().entrySet().stream().map(entry -> entry.getValue()).collect(Collectors.toList()));
+        enrichedAttributes.setLocationNetworkInfo(context.getLocationNetworkInfo());
         return enrichedAttributes;
     }
 

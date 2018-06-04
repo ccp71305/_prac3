@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.model;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.LocationNetworkInfo;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +27,7 @@ public class EnrichedAttributes {
     private List<LocationAdditionalInfo> transactionLocationInfoList = new ArrayList<>();
     private List<TransactionParty> transactionPartyList = new ArrayList<>();
     private List<PackageType> packageTypeList = new ArrayList<>();
+    private LocationNetworkInfo locationNetworkInfo = new LocationNetworkInfo();
 
     public void addTransactionLocationInfo(LocationAdditionalInfo locationAdditionalInfo){
         if(this.transactionLocationInfoList == null){
