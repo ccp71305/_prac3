@@ -18,6 +18,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateTy
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.booking.networkservices.format.FormatService;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -87,6 +88,7 @@ public class OutboundServiceTest {
     List<Subscription> subscriptionList;
     Channel channel;
     EmailReferences emailReferences;
+    BlacklistEmailService blacklistEmailService;
 
     @BeforeTest
     private void setUp() throws  Exception {
@@ -99,6 +101,7 @@ public class OutboundServiceTest {
         integrationProfileService = mock(IntegrationProfileService.class);
         formatService = mock(FormatService.class);
         outboundEmailSender = mock(OutboundEmailSender.class);
+        blacklistEmailService = mock(BlacklistEmailService.class);
     }
 
     private void setUpBookingRequest() {
@@ -205,10 +208,12 @@ public class OutboundServiceTest {
     public void testProcessBookingOutbound() throws Exception {
         OutboundServiceImpl outboundService =
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
-                    integrationProfileService, formatService, outboundEmailSender);
+                    integrationProfileService, formatService, outboundEmailSender, blacklistEmailService);
         outboundService.process(bookingRequestContract, enrichedAttributes, channel, emailReferences);
 
-
+        List<String> subErrorEmailList = subscriptionList.stream().map(Subscription::getErrorEmailActions)
+            .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
+        when(blacklistEmailService.validate(Mockito.anyList())).thenReturn(subErrorEmailList);
         subscriptionList.forEach(
                 s -> {
                     ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
@@ -239,7 +244,7 @@ public class OutboundServiceTest {
     public void testProcessValidationErrorOutbound() throws Exception {
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
-                        integrationProfileService, formatService, outboundEmailSender);
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService);
 
         MessageSupport messages = new MessageSupport("MessageSupportTest");
 
@@ -260,6 +265,8 @@ public class OutboundServiceTest {
 
         MultivaluedHashMap<String, String> errorsMap = new MultivaluedHashMap<>();
         errorsMap.putSingle(error.getCode(), error.getMessage());
+
+
 
         outboundService.processBusinessErrors(bookingRequestContract, enrichedAttributes, errorsMap, metadata);
 

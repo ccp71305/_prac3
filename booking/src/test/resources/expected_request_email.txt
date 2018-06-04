@@ -124,8 +124,11 @@ OUTER PACK 1 DETAILS:
    GOODSDESCRIPTION_kh4oRzSpo
 
    --------------------------------------------------
-   Cargo Weight (Excluding Tare):  617.0940752162867 Pounds
+   Cargo Weight (Excluding Tare):  617.094 Pounds
    Gross Volume:  504.3678477581147 CubicFeet
+   Export License Number:  VALUE_aY2lPWm
+      Issue Date:  2018-05-04
+      Expiry Date:  2018-10-14
    SKU Number:  VALUE_KBwOD9uFR
 
    OUT OF GAUGE CARGO DIMENSIONS
@@ -137,13 +140,13 @@ OUTER PACK 1 DETAILS:
    EQUIPMENTIDENTIFIER_F7YV48WSZ (OUTER PACK 1):
    --------------------------------------------------
       Number of Packages:  4601
-      Cargo Weight (Excluding Tare):  669.5268073524294 Pounds
+      Cargo Weight (Excluding Tare):  669.526 Pounds
       Gross Volume:  45.34543322430651 CubicFeet
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_TXTY7 (OUTER PACK 1):
    --------------------------------------------------
       Number of Packages:  3334
-      Cargo Weight (Excluding Tare):  752.2345275438463 Pounds
+      Cargo Weight (Excluding Tare):  752.234 Pounds
       Gross Volume:  489.6932730102699 CubicFeet
 
 --------------------------------------------------
@@ -160,8 +163,12 @@ OUTER PACK 2 DETAILS:
    GOODSDESCRIPTION_myKOrRPX
 
    --------------------------------------------------
-   Cargo Weight (Excluding Tare):  152.3198766200835 Pounds
+   Cargo Weight (Excluding Tare):  152.319 Pounds
    Gross Volume:  208.0530115233691 CubicFeet
+   Vehicle Identification Number(s):  VALUE_PHcOt
+   Export License Number:  VALUE_C0wDiekax
+      Issue Date:  2018-05-04
+      Expiry Date:  2018-10-14
 
    OUT OF GAUGE CARGO DIMENSIONS
       Cargo Length:  232.3198989213573 Meter
@@ -172,13 +179,13 @@ OUTER PACK 2 DETAILS:
    EQUIPMENTIDENTIFIER_DVAGNI (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  1957
-      Cargo Weight (Excluding Tare):  273.43631493751195 Kilograms
-      Gross Volume:  216.7213551470115 CubicMetres
+      Cargo Weight (Excluding Tare):  273.436 Kilograms
+      Gross Volume:  216.7213551470115 CubicMeters
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_RRPS2HBN (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  4984
-      Cargo Weight (Excluding Tare):  772.7853445591506 Pounds
+      Cargo Weight (Excluding Tare):  772.785 Pounds
       Gross Volume:  506.9144997476226 CubicFeet
 
 
@@ -194,7 +201,7 @@ Container Number:  20A0 (Actual)
 
    Number of Containers:  7702
    Net Weight:  17.913112586156576 Pounds
-   Net Volume:  294.0516239134917 CubicMetres
+   Net Volume:  294.0516239134917 CubicMeters
    Equipment Supplier:  Shipper Supplied
    Empty/Full:  Full
    Service Arrangement:  FCL/FCL
@@ -299,7 +306,7 @@ Container Number:  20B0 (Actual)
 
    Number of Containers:  6891
    Net Weight:  477.28358673794344 Kilograms
-   Net Volume:  7.338955590763696 CubicMetres
+   Net Volume:  7.338955590763696 CubicMeters
    Equipment Supplier:  Carrier Supplied
    Empty/Full:  Full
    Service Arrangement:  FCL/FCL

@@ -11,6 +11,8 @@ import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -94,6 +96,20 @@ public class HandlebarsEmailTemplate {
                 }
             } catch (Exception e) {
                 log.warn("Not able to format date", e);
+            }
+            return options.inverse();
+        }
+
+        public CharSequence formatDouble(String format, Options options) throws IOException {
+            try {
+                Object obj1 = options.param(0);
+                if (obj1 != null && obj1 instanceof Double) {
+                    Double val = (Double) obj1;
+                    NumberFormat formatter = new DecimalFormat(format);
+                    return formatter.format(val);
+                }
+            } catch (Exception e) {
+                log.warn("Not able to format double", e);
             }
             return options.inverse();
         }

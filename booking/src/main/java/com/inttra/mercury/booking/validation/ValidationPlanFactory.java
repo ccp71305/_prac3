@@ -73,6 +73,7 @@ public class ValidationPlanFactory {
 
     private com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations;
 
+    private com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations;
 
 	@Inject
 	public ValidationPlanFactory(
@@ -93,7 +94,8 @@ public class ValidationPlanFactory {
 			CargoValidations confirmPendingCargoValidations,
 	        HeaderValidations confirmPendingHeaderValidations,
             com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations,
-            com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations) {
+            com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations,
+            com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations) {
 
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
@@ -113,6 +115,7 @@ public class ValidationPlanFactory {
 		this.confirmPendingHeaderValidations = confirmPendingHeaderValidations;
 		this.declineHeaderValidations = declineHeaderValidations;
 		this.requestAmendEquipmentValidations = requestAmendEquipmentValidations;
+		this.requestAmendCargoValidations = requestAmendCargoValidations;
 	}
 
     public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -160,6 +163,7 @@ public class ValidationPlanFactory {
         }
 
         rules.add(requestAmendEquipmentValidations::checkForEquipmentSizeCode);
+        rules.add(requestAmendCargoValidations::checkForGrossWeight);
 
         return new ValidationPlan(rules);
     }

@@ -1,0 +1,141 @@
+server:
+  type: default
+  rootPath: /booking
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+    "com.amazonaws":
+      level: INFO
+
+securityResources:
+  ptuiAuthenticationUri: https://www.alpha.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com/auth
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: booking_app
+    clientSecret: ${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api-alpha.inttra.com
+  - name: network-participants
+    uri: https://api-alpha.inttra.com/network/reference/participants
+  - name: participants-alias
+    uri: https://api-alpha.inttra.com/network/participants/aliases
+  - name: connections
+    uri: https://api-alpha.inttra.com/network/connections
+  - name: geography
+    uri: https://api-alpha.inttra.com/network/reference/geography
+  - name: geography-alias
+    uri: https://api-alpha.inttra.com/network/geography/aliases
+  - name: alias
+    uri: https://api-alpha.inttra.com
+  - name: country
+    uri: https://api-alpha.inttra.com/network/reference/country
+  - name: subscription
+    uri: https://api-alpha.inttra.com/network/subscription
+  - name: reference-data-packagetype
+    uri: https://api-alpha.inttra.com/network/packagetype
+  - name: reference-data-containertype
+    uri: https://api-alpha.inttra.com/network/containertype
+  - name: format-service
+    uri: https://api-alpha.inttra.com/network/message/format
+  - name: integration-profile
+    uri: https://api-alpha.inttra.com/network/participant/integrationProfile
+  - name: blacklist-email
+    uri: https://api-beta.inttra.com/network/blacklist-email
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - booking-local                      # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      #excludes:                             # Optional. Defaults to (none).
+      prefix: inttra.local.booking          # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds
+
+dynamoDbConfig:
+  # set these only when running the local Dynamo emulator
+  #regionEndpoint: http://localhost:8000
+  #signingRegion: us-west-2
+
+  # specify read/write capacity, will be applied to all
+  readCapacityUnits: 25
+  writeCapacityUnits: 25
+
+  # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
+  environment: inttra_int_booking
+
+  # set this to enable encryption at rest
+  sseEnabled: false
+
+elasticsearchConfig:
+  endpointUrl: https://search-inttra-int-es-bk-search-nbigubh4436bqk67srjemj25uu.us-east-1.es.amazonaws.com
+  numberOfShards: 3
+  numberOfReplicas: 1
+
+  # set this to explicity specify a signing region when running in AWS
+  region: us-east-1
+  
+  # set these only when running Elasticsearch locally
+  #username: elastic
+  #password: changeme
+
+  # uncommment this to enable indexing
+  indexingEnabled: true
+
+# uncomment to enable the Swagger UI for this environment
+enableSwaggerUI: true
+
+
+appianWayConfig:
+  s3WorkSpaceLocation: inttra-int-workspace
+  transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_transformer_inbound
+  inQueueUrl: https://queue.amazonaws.com/081020446316/inttra_int_sqs_bk_inbound
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 1
+  listenerEnabled: false
+  outboundEnabled: false
+
+emailSenderConfig:
+  sourceEmail: no-reply@booking-alpha.inttra.com
+  internalEmails:
+    - appianway+bkdev@inttra.com
+
