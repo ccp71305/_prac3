@@ -1,12 +1,12 @@
 package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
-import com.inttra.mercury.oceanschedules.process.inbound.util.asni.AnsiPortTypeId;
+import com.inttra.mercury.oceanschedules.process.inbound.util.AnsiPortTypeId;
 import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
-public class AnsiCanonicalPortTypeIdTest {
+public class AnsiPortTypeIdTest {
 
     private AnsiPortTypeId ansiPortTypeId;
     @Before

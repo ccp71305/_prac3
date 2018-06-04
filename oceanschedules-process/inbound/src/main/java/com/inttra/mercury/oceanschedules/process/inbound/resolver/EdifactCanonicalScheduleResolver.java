@@ -36,9 +36,9 @@ public class EdifactCanonicalScheduleResolver {
             if (edifactSchedule.getVoyageNumbers() != null) {
                 List<EdifactVoyage> voyageNumbers = edifactSchedule.getVoyageNumbers();
                 for (EdifactVoyage voyageNumber : voyageNumbers) {
-                    if (edifact.EdifactVoyageType.VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(voyageNumber.getVoyageType())) {
+                    if (EdifactVoyageType.VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(voyageNumber.getVoyageType())) {
                         canonicalSchedule.setVoyageNumber(voyageNumber.getVoyageValue());
-                    } else if (edifact.EdifactVoyageType.ALTERNATE_VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(voyageNumber.getVoyageType())) {
+                    } else if (EdifactVoyageType.ALTERNATE_VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(voyageNumber.getVoyageType())) {
                         canonicalSchedule.setAlternateVoyageNumber(voyageNumber.getVoyageValue());
                     }
                 }
@@ -69,32 +69,32 @@ public class EdifactCanonicalScheduleResolver {
 
     private BiConsumer<EdifactPort, Port> resolvePorts() {
         return (edifactPort, canonicalPort) -> {
-            if ((edifact.EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(CanonicalPortType.PLACE_OF_RECEIPT.getAttribute());
-            } else if ((edifact.EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(CanonicalPortType.PORT_OF_LOAD.getAttribute());
-            } else if ((edifact.EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(CanonicalPortType.PLACE_OF_DELIVERY.getAttribute());
-            } else if ((edifact.EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(CanonicalPortType.PORT_OF_DISCHARGE.getAttribute());
+            if ((EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+                canonicalPort.setPortType(PortType.PLACE_OF_RECEIPT.getAttribute());
+            } else if ((EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+                canonicalPort.setPortType(PortType.PORT_OF_LOAD.getAttribute());
+            } else if ((EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+                canonicalPort.setPortType(PortType.PLACE_OF_DELIVERY.getAttribute());
+            } else if ((EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+                canonicalPort.setPortType(PortType.PORT_OF_DISCHARGE.getAttribute());
             }
             if (edifactPort.getDates() != null) {
                 List<EdifactDate> dates = edifactPort.getDates();
                 for (EdifactDate date : dates) {
-                    if (edifact.EdifactDateType.ESTIMATED_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
+                    if (EdifactDateType.ESTIMATED_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
                         if (canonicalPort.getActualArrivalIndicator() == null || !canonicalPort.getActualArrivalIndicator()) {
                             canonicalPort.setArrivalDate(resolveDate(date.getDateValue()));
                             canonicalPort.setActualArrivalIndicator(false);
                         }
-                    } else if (edifact.EdifactDateType.ACTUAL_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
+                    } else if (EdifactDateType.ACTUAL_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
                         canonicalPort.setArrivalDate(resolveDate(date.getDateValue()));
                         canonicalPort.setActualArrivalIndicator(true);
-                    } else if (edifact.EdifactDateType.ESTIMATED_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
+                    } else if (EdifactDateType.ESTIMATED_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
                         if (canonicalPort.getActualDepartureIndicator() == null || !canonicalPort.getActualDepartureIndicator()) {
                             canonicalPort.setDepartureDate(resolveDate(date.getDateValue()));
                             canonicalPort.setActualDepartureIndicator(false);
                         }
-                    } else if (edifact.EdifactDateType.ACTUAL_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
+                    } else if (EdifactDateType.ACTUAL_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
                         canonicalPort.setDepartureDate(resolveDate(date.getDateValue()));
                         canonicalPort.setActualDepartureIndicator(true);
                     }
@@ -118,14 +118,14 @@ public class EdifactCanonicalScheduleResolver {
 
     private BiConsumer<EdifactSchedule, CanonicalSchedule> resolveActionType() {
         return (edifactSchedule, canonicalSchedule) -> {
-            if (edifact.EdifactActionType.CANCELLATION.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
-                canonicalSchedule.setActionType(CanonicalActionType.CANCELLATION.getAttribute());
-            } else if (edifact.EdifactActionType.REPLACE.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
-                canonicalSchedule.setActionType(CanonicalActionType.REPLACE.getAttribute());
-            } else if (edifact.EdifactActionType.ORIGINAL.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
-                canonicalSchedule.setActionType(CanonicalActionType.ORIGINAL.getAttribute());
-            } else if (edifact.EdifactActionType.REISSUE.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
-                canonicalSchedule.setActionType(CanonicalActionType.REISSUE.getAttribute());
+            if (EdifactActionType.CANCELLATION.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
+                canonicalSchedule.setActionType(ActionType.CANCELLATION.getAttribute());
+            } else if (EdifactActionType.REPLACE.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
+                canonicalSchedule.setActionType(ActionType.REPLACE.getAttribute());
+            } else if (EdifactActionType.ORIGINAL.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
+                canonicalSchedule.setActionType(ActionType.ORIGINAL.getAttribute());
+            } else if (EdifactActionType.REISSUE.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
+                canonicalSchedule.setActionType(ActionType.REISSUE.getAttribute());
             }
         };
     }
