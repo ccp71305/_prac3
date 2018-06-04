@@ -39,6 +39,8 @@ public class JestClientBuilder {
                 //.defaultMaxTotalConnectionPerRoute(<YOUR_DESIRED_LEVEL_OF_CONCURRENCY_PER_ROUTE>)
                 // and no more 20 connections in total
                 //.maxTotalConnection(<YOUR_DESIRED_LEVEL_OF_CONCURRENCY_TOTAL>)
+                .readTimeout(15000)
+                .connTimeout(7500)
                 .build());
         return factory.getObject();
     }

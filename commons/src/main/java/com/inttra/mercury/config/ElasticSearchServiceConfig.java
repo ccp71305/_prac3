@@ -18,4 +18,15 @@ public interface ElasticSearchServiceConfig {
      * supports username/password authentication.
      */
     String getPassword();
+    
+    /**
+     * Optional, socket connect timeout in milliseconds.
+     */
+    int getConnTimeoutMillis();
+
+    /**
+     * Optional, socket read timeout in milliseconds.
+     */
+    int getReadTimeoutMillis();
+    
 }
