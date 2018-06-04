@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
@@ -72,8 +73,11 @@ public class LocationEnrichment {
         if(location != null) {
             LocationAdditionalInfo locationAdditionalInfo =
                 getSingleLocationAdditionalInfo(location, enrichedAttributes);
-            if (locationAdditionalInfo != null) {
-                if (isLocationDetailsEmpty(location) && locationAdditionalInfo.isResolved()) {
+            if (locationAdditionalInfo != null && locationAdditionalInfo.isResolved()) {
+                location.setIdentifierType(LocationIdentifierType.UNLOC);
+                location.setIdentifierValue(locationAdditionalInfo.getIdentifierValue());
+
+                if (isLocationDetailsEmpty(location)) {
                     location.setCity(locationAdditionalInfo.getGeography().getLocationName());
                     location.setSubdivision(locationAdditionalInfo.getGeography().getSubdivisionName());
                     location.setCountry(getCountryFromGeography(locationAdditionalInfo.getGeography()));
