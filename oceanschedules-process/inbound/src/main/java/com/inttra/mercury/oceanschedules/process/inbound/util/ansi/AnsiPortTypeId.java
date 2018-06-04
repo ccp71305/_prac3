@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.inbound.util;
+package com.inttra.mercury.oceanschedules.process.inbound.util.ansi;
 
 public enum AnsiPortTypeId {
     PORT_OF_LOAD("L"),
