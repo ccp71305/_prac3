@@ -209,7 +209,7 @@ public class BookingProcessorTaskTest {
         //Internal error no outbound service calls.
         processor.process(Collections.singletonList(message));
 
-        verify(outboundService).processInternalError(any(), any(), any(), any(MetaData.class));
+        verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
     }
 
     @Test
@@ -234,7 +234,7 @@ public class BookingProcessorTaskTest {
         //Internal error no outbound service calls.
         processor.process(Collections.singletonList(message));
 
-        verify(outboundService).processInternalError(any(), any(), any(), any(MetaData.class));
+        verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
     }
 
     @Test
@@ -259,7 +259,7 @@ public class BookingProcessorTaskTest {
         //Internal error no outbound service calls.
         processor.process(Collections.singletonList(message));
 
-        verify(outboundService).processInternalError(any(), any(), any(), any(MetaData.class));
+        verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
     }
 
     @Test
@@ -285,7 +285,7 @@ public class BookingProcessorTaskTest {
         when(bookingService.request(any(), any(), any())).thenThrow(NumberFormatException.class);
         processor.process(Collections.singletonList(message));
 
-        verify(outboundService).processInternalError(any(), any(), any(), any(MetaData.class));
+        verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
 
     }
 

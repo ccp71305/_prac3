@@ -4,6 +4,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
@@ -37,9 +38,14 @@ import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -89,6 +95,8 @@ public class OutboundServiceTest {
     Channel channel;
     EmailReferences emailReferences;
     BlacklistEmailService blacklistEmailService;
+    BookingDetail bookingDetail;
+
 
     @BeforeTest
     private void setUp() throws  Exception {
@@ -98,10 +106,24 @@ public class OutboundServiceTest {
         setUpNetworkParticipantService();
         setUpSubscriptionService();
         setUpTransformerRouterService();
+        setUpBookingDetail();
         integrationProfileService = mock(IntegrationProfileService.class);
         formatService = mock(FormatService.class);
         outboundEmailSender = mock(OutboundEmailSender.class);
         blacklistEmailService = mock(BlacklistEmailService.class);
+    }
+
+    private void setUpBookingDetail() {
+        String bookingID = TestSupport.genRandomString("BookingID_");
+        String inttraReferenceNumber = TestSupport.genRandomString("inttraRefNumber_");
+
+
+        bookingDetail = new BookingDetail(bookingID, inttraReferenceNumber, bookingRequestContract,
+            Date.from(OffsetDateTime.now(Clock.systemUTC()).plusDays(400).toInstant()));
+        bookingDetail.setEnrichedAttributes(enrichedAttributes);
+        bookingDetail.setCarrierId(carrierID);
+        bookingDetail.setBookerId(bookerID);
+        bookingDetail.setState(bookingRequestContract.getBookingStateValue());
     }
 
     private void setUpBookingRequest() {
@@ -209,7 +231,9 @@ public class OutboundServiceTest {
         OutboundServiceImpl outboundService =
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                     integrationProfileService, formatService, outboundEmailSender, blacklistEmailService);
-        outboundService.process(bookingRequestContract, enrichedAttributes, channel, emailReferences);
+        Booking newBooking = new Booking(bookingDetail);
+        outboundService.process(newBooking);
+
 
         List<String> subErrorEmailList = subscriptionList.stream().map(Subscription::getErrorEmailActions)
             .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());

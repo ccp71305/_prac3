@@ -158,7 +158,7 @@ public class Booking {
 	}
 
 	public Channel getChannel() {
-		return CollectionSupport.firstOrNull(details, BookingDetail::getChannel);
+		return CollectionSupport.lastOrNull(details, BookingDetail::getChannel);
 	}
 
 	public OffsetDateTime calcCreatedDateUtc() {
