@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
  */
 public class Retry<T, U> implements Function<T, U> {
 	
-	private static final Logger logger = LoggerFactory.getLogger(Retry.class);
+	static Logger logger = LoggerFactory.getLogger(Retry.class);
 
 	private int maxRetries;
 	
