@@ -26,6 +26,8 @@ import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessor
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import io.dropwizard.setup.Environment;
 
+import java.time.Clock;
+
 /**
  *
  */
@@ -57,6 +59,7 @@ public class OceanSchedulesInboundProcessInjector extends AbstractModule {
         bind(Listener.class).to(SQSListener.class);
         bind(EventHandlerConfig.class).toInstance(configuration.getEventHandlerConfig());
         bind(ExceptionEventHandler.class).to(QueueExceptionEventHandler.class);
+        bind(Clock.class).toInstance(Clock.systemUTC());
 
         this.configuration.getServiceDefinitions().forEach(serviceDefinition -> {
             bind(ServiceDefinition.class)
