@@ -95,7 +95,6 @@ public class OutboundServiceTest {
     Channel channel;
     EmailReferences emailReferences;
     BlacklistEmailService blacklistEmailService;
-    BookingViewService bookingViewService;
     BookingDetail bookingDetail;
 
 
@@ -112,7 +111,6 @@ public class OutboundServiceTest {
         formatService = mock(FormatService.class);
         outboundEmailSender = mock(OutboundEmailSender.class);
         blacklistEmailService = mock(BlacklistEmailService.class);
-        bookingViewService = new BookingViewService(enrichmentService);
     }
 
     private void setUpBookingDetail() {

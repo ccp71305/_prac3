@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.booking.networkservices.format.FormatService;
@@ -21,7 +22,6 @@ import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServi
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
-import com.inttra.mercury.booking.outbound.model.BookingKey;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
@@ -42,7 +42,6 @@ import java.util.stream.Collectors;
 @Slf4j
 public class OutboundServiceImpl<T extends Contract> implements OutboundService<T> {
 
-    private BookingViewService bookingViewService;
     private EnrichmentService enrichmentService;
     private SubscriptionServiceImpl subscriptionService;
     private TransformerService transformerService;
@@ -71,7 +70,6 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         this.integrationProfileService = integrationProfileService;
         this.outboundEmailSender = outboundEmailSender;
         this.blacklistEmailService = blacklistEmailService;
-        this.bookingViewService = bookingViewService;
 
     }
 
@@ -109,16 +107,12 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         for (Subscription subscription : subscriptionList) {
             Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
             
-            Contract copyOfContract = bookingViewService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+            Contract copyOfContract = enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
             // send to transformer
             transformerService.sendToTransformer(copyOfContract, subscription.getEDIActions(), copyOfContract.getBookingStateValue().getContextCode());
             log.info("Send to transformer (if any).");
 
-            
-            Map<String, String> bookingKeyStringMap = bookingViewService.getBookingView(booking);
-            EmailReferences emailReferences = getEmailReferences(bookingKeyStringMap);
-            // String html = bookingViewService.getBookingViewHTML(vars)
-            // Modify outbound email sender to accept vars, html.
+            EmailReferences emailReferences = getEmailReferences(booking);
             // send to email.
             List<String> recipients = subscription.getEmailActions()
                     .stream()
@@ -166,7 +160,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             if (actions != null && !actions.isEmpty()) {
                 Contract enrichedContract = null;
                 try {            
-                    enrichedContract = bookingViewService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+                    enrichedContract = enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
                 } catch (Exception e) {
                     // eat it. sending errors on a bad contract so enrichment might fail.
                     enrichedContract = inputContract;
@@ -238,11 +232,32 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         return null;
     }
 
-    private EmailReferences getEmailReferences(Map<String, String> bookingKeyStringMap) {
-        return EmailReferences.builder()
-            .shipmentID(bookingKeyStringMap.getOrDefault(BookingKey.ShipmentID.toString(), ""))
-            .shipperReferenceNumber(bookingKeyStringMap.getOrDefault(BookingKey.ShipperReferenceNumber.toString(), ""))
-            .freightForwarderRefNumber(bookingKeyStringMap.getOrDefault(BookingKey.FreightForwarderRefNumber.toString(), ""))
-            .build();
+    private EmailReferences getEmailReferences(Booking booking) {
+        // Add Shipment ID
+        String shipmentId = booking.calcLastReferenceValue(x ->
+            ReferenceType.ShipmentID.toString().equals(x.calcReferenceType()));
+
+        // Add ShipperReferenceNumber
+        String shipperReferenceNumber = booking.calcLastReferenceValue(x ->
+            ReferenceType.ShipperReferenceNumber.toString().equals(x.calcReferenceType()));
+
+        // Add FrieghtForwarderRefNumber
+        String frieghtForwarderRefNumber = booking.calcLastReferenceValue(x ->
+            ReferenceType.FreightForwarderRefNumber.toString().equals(x.calcReferenceType()));
+
+        return EmailReferences.builder().shipmentID(shipmentId).shipperReferenceNumber(shipperReferenceNumber)
+            .freightForwarderRefNumber(frieghtForwarderRefNumber).build();
+    }
+
+    private <T extends Contract> Contract enrich(T contract, EnrichedAttributes enrichedAttributes, int networkParticipantId, boolean convertContainerCodes) {
+        Contract copyOfContract = Json.fromJsonString(Json.toJsonString(contract), contract.getClass());
+
+        // enrichment for party
+        enrichmentService.contractEnrichment(copyOfContract,
+            enrichedAttributes,
+            networkParticipantId,
+            convertContainerCodes);
+        log.info("enrichment completed for participantId : {} ", networkParticipantId);
+        return copyOfContract;
     }
 }
