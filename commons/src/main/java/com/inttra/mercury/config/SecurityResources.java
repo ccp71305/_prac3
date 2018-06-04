@@ -23,4 +23,6 @@ public class SecurityResources {
 
     private String userMgmtCommEmailAddress;
 
+    private String cfastLandingPage;
+
 }

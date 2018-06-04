@@ -141,7 +141,7 @@ public class AuthResource {
             return generateTokenForUser(inttraUser, PASSWORD);
         } catch (WebApplicationException wae) {
             PTUIUserDetails ptuiUserDetails = ptuiUserService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
-            return generateTokenForUser(buildUserFromLegacyUser(ptuiUserDetails), PASSWORD);
+            return generateTokenForUser(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails), PASSWORD);
         }
     }
 
@@ -473,7 +473,7 @@ public class AuthResource {
                 throw new WebApplicationException(Response.Status.NOT_FOUND);
             }
 
-            User user = buildUserFromLegacyUser(ptuiUserDetails);
+            User user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
             user.setId(user.getUserId().toString());
             user.setChannel(WEB_CHANNEL);
             user.setPrincipalType(USER_PRINCIPAL_TYPE);
@@ -481,19 +481,4 @@ public class AuthResource {
         }
     }
 
-    private User buildUserFromLegacyUser(PTUIUserDetails ptuiUserDetails) {
-        User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
-                .userId(ptuiUserDetails.getUserId()).loginName(ptuiUserDetails.getLoginName())
-                .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId())).networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
-                .primaryPhone(ptuiUserDetails.getPrimaryPhone()).mobilePhone(ptuiUserDetails.getMobilePhone())
-                .emailAddress(ptuiUserDetails.getEmailAddress())
-                .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname()).middleName(ptuiUserDetails.getMiddleName())
-                .position(ptuiUserDetails.getPosition()).department(ptuiUserDetails.getDepartment())
-                .preferredLanguage(ptuiUserDetails.getPreferredLanguage()).lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId())
-                .build();
-        inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
-        inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
-        inttraUser.setLegacyUser(true);
-        return inttraUser;
-    }
 }

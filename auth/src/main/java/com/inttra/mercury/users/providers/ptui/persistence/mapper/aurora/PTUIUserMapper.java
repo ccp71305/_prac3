@@ -4,6 +4,8 @@ import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.List;
+
 public interface PTUIUserMapper {
 
     @Select("SELECT LU.USER_ID as userId, LU.PW_STATUS_CODE as pwStatus, LU.LOGIN_NAME as loginName, " +
@@ -32,4 +34,8 @@ public interface PTUIUserMapper {
 
     @Insert("UPDATE Network.LEGACY_USERS SET LAST_LEGAL_AGREEMENT_ID = #{lastLegalAgreementId}, LAST_LEGAL_AGREEMENT_DATE = #{lastLegalAgreementDate} where USER_ID = #{userId} ")
     void updatePTUIUserLegalAgreement(PTUIUserDetails ptuiUserDetails);
+
+    @Select("SELECT LU.USER_ID as userId from Network.LEGACY_USERS LU where LU.COMPANY_ID = #{inttraCompanyId}")
+    List<Integer> listUsersOfCompany(String inttraCompanyId);
+
 }
