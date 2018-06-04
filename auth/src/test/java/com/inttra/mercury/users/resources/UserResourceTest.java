@@ -129,7 +129,7 @@ public class UserResourceTest {
 
     @Test
     public void validateBeforeCreate() throws Exception {
-        User user = User.builder().secondaryEmailAddress("test")
+        User user = User.builder().firstName("test").surName("me").secondaryEmailAddress("test")
                 .primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
         try {
             instance.addUser(user);
