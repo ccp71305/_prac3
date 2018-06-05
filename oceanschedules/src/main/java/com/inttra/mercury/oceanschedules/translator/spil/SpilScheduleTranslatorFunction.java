@@ -46,17 +46,18 @@ public class SpilScheduleTranslatorFunction extends ScheduleTranslatorFunction {
 
     @Override
     public List<Map> extractPayloadResults(List<Map> scheduleDataMap) {
-        if (null != scheduleDataMap && !scheduleDataMap.isEmpty()) {
-            Map scheduleDataMapObject = scheduleDataMap.get(0);
-            for (Object scheduleDataMapObjectKey : scheduleDataMapObject.keySet()) {
-                if (scheduleDataMapObjectKey != null && scheduleDataMapObjectKey.toString().equals(DATA.getAttribute())) {
-                    List dataList = (ArrayList) scheduleDataMapObject.get(DATA.getAttribute());
-                    for (Object data : dataList) {
-                        Map attributeMap = (HashMap) data;
-                        for (Object attributeMapKey : attributeMap.keySet()) {
-                            if (attributeMapKey != null && attributeMapKey.toString().equals(SERVICES.getAttribute())) {
-                                return (ArrayList) attributeMap.get(SERVICES.getAttribute());
-                            }
+        if (null == scheduleDataMap || scheduleDataMap.isEmpty()) {
+            return null;
+        }
+        Map scheduleDataMapObject = scheduleDataMap.get(0);
+        for (Object scheduleDataMapObjectKey : scheduleDataMapObject.keySet()) {
+            if (scheduleDataMapObjectKey != null && scheduleDataMapObjectKey.toString().equals(DATA.getAttribute())) {
+                List dataList = (ArrayList) scheduleDataMapObject.get(DATA.getAttribute());
+                for (Object data : dataList) {
+                    Map attributeMap = (HashMap) data;
+                    for (Object attributeMapKey : attributeMap.keySet()) {
+                        if (attributeMapKey != null && attributeMapKey.toString().equals(SERVICES.getAttribute())) {
+                            return (ArrayList) attributeMap.get(SERVICES.getAttribute());
                         }
                     }
                 }
