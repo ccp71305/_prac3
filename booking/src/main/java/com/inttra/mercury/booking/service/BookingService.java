@@ -211,7 +211,8 @@ public class BookingService {
             }
             return bookingResult;
         } else {
-            return create(contract, attributes, context, BookingState.CONFIRM, channel);
+            //Ignore non-inttra bookings for now. 
+            return ignore(BookingState.CONFIRM, booking);
         }
     }
     
