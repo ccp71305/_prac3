@@ -1,6 +1,6 @@
-BOOKING REQUEST
+BOOKING {{#if 'REQUEST' Contract.bookingStateValue }}REQUEST{{else}}AMEND{{/if}}
 --------------------------------------------------
-The following Booking Request was processed by INTTRA on {{ProcessedTimeInGMT }}
+The following Booking was {{ Contract.bookingStateValue.displayCode }} by INTTRA on {{ProcessedTimeInGMT }}
 
 --------------------------------------------------
 1. BOOKING SUMMARY:

@@ -68,11 +68,11 @@ public class OutboundEmailSender {
 
         Map<String, Object> vars;
         switch (contract.getBookingStateValue()) {
-            case REQUEST:
+            case REQUEST: case AMEND:
                 BookingRequestContract request = (BookingRequestContract) contract;
                 vars = requestEmailVariablesConverter.convert(request, channel, version);
                 subjectLineGenerator.populateSubject(vars);
-                templateEmailSender.sendTemplateEmail("RequestTemplate", recipients, vars);
+                templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
 
             case PENDING:
@@ -83,9 +83,6 @@ public class OutboundEmailSender {
                 vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, emailReferences, version);
                 subjectLineGenerator.populateSubject(vars);
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
-                break;
-
-            case AMEND:
                 break;
 
             case DECLINE:
