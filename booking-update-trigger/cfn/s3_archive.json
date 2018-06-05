@@ -1,0 +1,203 @@
+{
+    "AWSTemplateFormatVersion": "2010-09-09",
+    "Description": "Copies BookingDetail payload data to an S3 bucket for archiving",
+    "Parameters": {
+        "TableStreamTopicArn": {
+            "Description": "ARN of the topic that publishes streaming events",
+            "Type": "String"
+        },
+        "LogGroupRetentionInDays": {
+            "Description": "Retain Lambda logs for this many days",
+            "Type": "Number",
+            "Default": 14
+        },
+        "Environment": {
+            "Description": "Environment component for resource names in this stack, e.g. inttra_int",
+            "Type": "String"
+        },
+        "Application": {
+            "Description": "Application-specific component for resource names in this stack, e.g. booking_BookingDetail",
+            "Type": "String"
+        },
+        "CodeS3Bucket": {
+            "Description": "S3 bucket containing the code assets",
+            "Type": "String"
+        },
+        "CodeS3Key": {
+            "Description": "Name of the JAR file containing Lambda code",
+            "Type": "String",
+            "Default": "booking-1.0.jar"
+        },
+        "Timeout": {
+            "Description": "Timeout for Lambda invocation",
+            "Type": "Number",
+            "Default": 30
+        },
+        "MemorySize": {
+            "Description": "Memory in MB for Lambda code",
+            "Type": "Number",
+            "Default": 512
+        },
+	"S3ArchiveBucketExpirationInDays": {
+	    "Description": "Days before S3 objects are deleted",
+	    "Type":"Number",
+	    "Default" : 2556
+	}
+    },
+    "Resources": {
+        "S3ArchiveLambdaLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+                "LogGroupName": {
+                    "Fn::Sub": "/aws/lambda/${S3ArchiveLambda}"
+                },
+                "RetentionInDays": {
+                    "Ref": "LogGroupRetentionInDays"
+                }
+            }
+        },
+        "S3ArchiveLambdaRole": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+                "RoleName": {
+                    "Fn::Sub": "${Environment}_${Application}_S3ArchiveLambdaRole"
+                },
+                "AssumeRolePolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                        {
+                            "Effect": "Allow",
+                            "Principal": {
+                                "Service": [
+                                    "lambda.amazonaws.com"
+                                ]
+                            },
+                            "Action": [
+                                "sts:AssumeRole"
+                            ]
+                        }
+                    ]
+                },
+                "Path": "/",
+                "ManagedPolicyArns": [
+                    "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+                ],
+                "Policies": [
+                    {
+                        "PolicyName": {
+                            "Fn::Sub": "${Environment}_${Application}_S3ArchiveLambdaPolicy"
+                        },
+                        "PolicyDocument": {
+                            "Version": "2012-10-17",
+                            "Statement": [
+				{ 
+				    "Effect": "Allow",
+				    "Action": "s3:ListAllMyBuckets",
+				    "Resource": "arn:aws:s3:::*"
+				},
+                                {
+                                    "Effect": "Allow",
+                                    "Action": [
+                                        "s3:Get*",
+					"s3:List*",
+					"s3:PutObject"
+                                    ],
+                                    "Resource": [
+					{ "Fn::Sub": "arn:aws:s3:::${S3ArchiveBucket}/*" },
+					{ "Fn::Sub": "arn:aws:s3:::${S3ArchiveBucket}" }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+	"S3ArchiveBucket": {
+	    "Type": "AWS::S3::Bucket",
+	    "Properties" : {
+		"BucketName" : {
+		    "Fn::Sub": "${Environment}-s3-${Application}-s3archive"
+		},
+		"LifecycleConfiguration": {
+		    "Rules" : [
+			{
+			    "ExpirationInDays": {
+				"Ref" : "S3ArchiveBucketExpirationInDays"
+			    },
+			    "Status" : "Enabled"
+			}
+		    ]
+		}
+	    }
+	},
+        "S3ArchiveLambda": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+                "FunctionName": {
+                    "Fn::Sub": "${Environment}_lambda_${Application}_S3ArchiveLambda"
+                },
+                "Runtime": "java8",
+                "Handler": "com.inttra.mercury.booking.lambda.S3ArchiveHandler::handle",
+                "Role": {
+                    "Fn::GetAtt": [
+                        "S3ArchiveLambdaRole",
+                        "Arn"
+                    ]
+                },
+                "Timeout": {
+                    "Ref": "Timeout"
+                },
+                "MemorySize": {
+                    "Ref": "MemorySize"
+                },
+                "Environment": {
+                    "Variables": {
+                        "s3ArchiveBucket": {
+                            "Ref": "S3ArchiveBucket"
+                        }
+                    }
+                },
+                "Code": {
+                    "S3Bucket": {
+                        "Ref": "CodeS3Bucket"
+                    },
+                    "S3Key": {
+                        "Ref": "CodeS3Key"
+                    }
+                }
+            }
+        },
+        "TableStreamTopicSubscription": {
+            "Type": "AWS::SNS::Subscription",
+            "Properties": {
+                "Endpoint": {
+                    "Fn::GetAtt": [
+                        "S3ArchiveLambda",
+                        "Arn"
+                    ]
+                },
+                "Protocol": "lambda",
+                "TopicArn": {
+                    "Ref": "TableStreamTopicArn"
+                }
+            }
+        },
+        "TableStreamTopicInvokeS3ArchiveLambdaPermission": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+                "Action": "lambda:InvokeFunction",
+                "Principal": "sns.amazonaws.com",
+                "SourceArn": {
+                    "Ref": "TableStreamTopicArn"
+                },
+                "FunctionName": {
+                    "Fn::GetAtt": [
+                        "S3ArchiveLambda",
+                        "Arn"
+                    ]
+                }
+            }
+        }
+    }
+}
