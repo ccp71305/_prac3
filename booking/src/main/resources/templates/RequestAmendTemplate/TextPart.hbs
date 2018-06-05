@@ -1,4 +1,4 @@
-BOOKING {{#if 'REQUEST' Contract.bookingStateValue }}REQUEST{{else}}AMEND{{/if}}
+BOOKING {{#equals 'REQUEST' Contract.bookingStateValue }}REQUEST{{else equals 'AMEND' Contract.bookingStateValue }}AMENDMENT{{/equals}}
 --------------------------------------------------
 The following Booking was {{lower Contract.bookingStateValue.displayCode }} by INTTRA on {{ProcessedTimeInGMT }}
 
