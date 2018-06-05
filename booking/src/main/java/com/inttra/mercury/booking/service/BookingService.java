@@ -98,11 +98,6 @@ public class BookingService {
 
     BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
                                    BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel) {
-
-    	if (channel == null) {
-    		throw new IllegalArgumentException("Must specify channel when adding booking detail");
-    	}
-
         BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, contract, expiresOn);
 
         detail.setAudit(a);
