@@ -44,7 +44,6 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 
-import io.searchbox.client.JestResult;
 import io.searchbox.core.SearchResult;
 import io.searchbox.core.search.aggregation.MetricAggregation;
 import io.searchbox.core.search.aggregation.TermsAggregation.Entry;
@@ -136,7 +135,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 	}
 	
-	private Set<SimpleParty> genRandomParties(PartyRole... roles) {
+	static Set<SimpleParty> genRandomParties(PartyRole... roles) {
 		
 		Set<SimpleParty> parties = new HashSet<>();
 		
@@ -152,7 +151,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		return parties;
 	}
 	
-	private Location genRandomLocation(LocationType locationType, String prefix) {
+	static Location genRandomLocation(LocationType locationType, String prefix) {
 		Location location = new Location();
 		location.setLocationType(locationType);
 		location.setCity(TestSupport.genRandomString(prefix, 15, TestSupport.ALPHABET_WITH_LATIN_1_ACCENTED));
@@ -167,7 +166,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		return location;
 	}
 	
-	private BookingAndValidationContext genRandomBookingAndValidationContext(String bookingId, String inttraReferenceNumber) {
+	static BookingAndValidationContext genRandomBookingAndValidationContext(String bookingId, String inttraReferenceNumber) {
 		
 		String carrierName = TestSupport.genRandomString("CARRIER-", 5, TestSupport.ALPHABET_WITH_LATIN_1_ACCENTED);
 		String carrierId = "888999";
@@ -197,7 +196,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 	}
 	
-	private BookingAndValidationContext genRandomBookingAndValidationContext(String bookingId, String inttraReferenceNumber, Set<SimpleParty> parties) {
+	static BookingAndValidationContext genRandomBookingAndValidationContext(String bookingId, String inttraReferenceNumber, Set<SimpleParty> parties) {
 
 		InttraPrincipal carrierUser = TestSupport.genRandomUser(888999, "BOOKING_USER");
 		
@@ -222,11 +221,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 	}
 
-	private Booking genRandomBooking(String bookingId, String inttraReferenceNumber, InttraPrincipal actor, Set<SimpleParty> parties) {
+	static Booking genRandomBooking(String bookingId, String inttraReferenceNumber, InttraPrincipal actor, Set<SimpleParty> parties) {
 		return genRandomBooking(bookingId, inttraReferenceNumber, actor, parties, TestSupport.genRandomString("BOOKING_"), CollectionSupport.list(TestSupport.genRandomString("BOOKING_"), TestSupport.genRandomString("BOOKING_")));
 	}
 	
-	private Booking genRandomBooking(String bookingId, String inttraReferenceNumber, InttraPrincipal actor, Set<SimpleParty> parties, String parentBookingId, List<String> childBookingIds) {
+	static Booking genRandomBooking(String bookingId, String inttraReferenceNumber, InttraPrincipal actor, Set<SimpleParty> parties, String parentBookingId, List<String> childBookingIds) {
 
 		OffsetDateTime now = OffsetDateTime.now();
 
@@ -305,160 +304,6 @@ public class SearcherTest extends AbstractIntegrationTest {
 		return booking;
 	}
 
-	@Test(groups = { "integration" })
-	public void testGet() throws Exception {
-
-		String bookingId = TestSupport.genRandomString("BOOKING_");
-		String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
-
-		BookingAndValidationContext bookingAndValidationContext = genRandomBookingAndValidationContext(bookingId, inttraReferenceNumber);
-		
-		Indexer indexer = getInstance(Indexer.class);
-		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking());
-		
-		Thread.sleep(3000);
-		
-		Searcher searcher = getInstance(Searcher.class);
-		JestResult result = searcher.get(indexedBooking0.getId());
-		
-		Assert.assertNotNull(result);
-		Assert.assertTrue(result.isSucceeded());
-
-		IndexedBooking indexedBooking1 = JsonSupport.fromJson(result.getSourceAsString(), IndexedBooking.class);
-		
-		Assert.assertNotNull(indexedBooking1);
-		
-		Assert.assertNotNull(indexedBooking1.getExpiresOn());
-		Assert.assertNotNull(indexedBooking1.getCompanyIds());
-		
-		Assert.assertNotNull(indexedBooking1.getCreatedDateUtc());
-		Assert.assertNotNull(indexedBooking1.getLastModifiedDateUtc());
-		Assert.assertNotNull(indexedBooking1.getState());
-		
-		Assert.assertNotNull(indexedBooking1.getBookerName());
-		Assert.assertNotNull(indexedBooking1.getShipperName());
-		Assert.assertNotNull(indexedBooking1.getForwarderName());
-		Assert.assertNotNull(indexedBooking1.getConsigneeName());
-		Assert.assertNotNull(indexedBooking1.getContractPartyName());
-		Assert.assertNotNull(indexedBooking1.getCarrierName());
-		
-		Assert.assertNotNull(indexedBooking1.getInttraReferenceNumber());
-		Assert.assertNotNull(indexedBooking1.getContractNumber());
-		Assert.assertNotNull(indexedBooking1.getCarrierReferenceNumber());
-		Assert.assertNotNull(indexedBooking1.getShipperReferenceNumbers());
-		Assert.assertFalse(indexedBooking1.getShipperReferenceNumbers().isEmpty());
-		Assert.assertNotNull(indexedBooking1.getForwarderReferenceNumbers());
-		Assert.assertFalse(indexedBooking1.getForwarderReferenceNumbers().isEmpty());
-		Assert.assertNotNull(indexedBooking1.getPurchaseOrderNumbers());
-		Assert.assertFalse(indexedBooking1.getPurchaseOrderNumbers().isEmpty());
-		Assert.assertNotNull(indexedBooking1.getBillOfLadingNumbers());
-		Assert.assertFalse(indexedBooking1.getBillOfLadingNumbers().isEmpty());
-		Assert.assertNotNull(indexedBooking1.getTariffNumber());
-		Assert.assertNotNull(indexedBooking1.getContractPartyReferenceNumbers());
-		Assert.assertFalse(indexedBooking1.getContractPartyReferenceNumbers().isEmpty());
-		Assert.assertNotNull(indexedBooking1.getConsigneeReferenceNumbers());
-		Assert.assertFalse(indexedBooking1.getConsigneeReferenceNumbers().isEmpty());
-		
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceipt());
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEarliestDepartureDate());
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEarliestDepartureDateAsSubmitted());
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat());
-		Assert.assertTrue(indexedBooking1.isPlaceOfCarrierReceiptEarliestDepartureDateAsSubmittedHasTimeComponent());
-		
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEstimatedDepartureDate());
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmitted());
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat());
-		Assert.assertTrue(indexedBooking1.isPlaceOfCarrierReceiptEstimatedDepartureDateAsSubmittedHasTimeComponent());
-		
-		Assert.assertNotNull(indexedBooking1.getFirstLegCutoffDate());
-		Assert.assertNotNull(indexedBooking1.getFirstLegCutoffDateAsSubmitted());
-		Assert.assertNotNull(indexedBooking1.getFirstLegCutoffDateAsSubmittedFormat());
-		Assert.assertTrue(indexedBooking1.isFirstLegCutoffDateAsSubmittedHasTimeComponent());
-
-		Assert.assertNotNull(indexedBooking1.getPortOfLoad());
-		Assert.assertNotNull(indexedBooking1.getPortOfLoadEstimatedDepartureDate());
-		Assert.assertNotNull(indexedBooking1.getPortOfLoadEstimatedDepartureDateAsSubmitted());
-		Assert.assertNotNull(indexedBooking1.getPortOfLoadEstimatedDepartureDateAsSubmittedFormat());
-		Assert.assertTrue(indexedBooking1.isPortOfLoadEstimatedDepartureDateAsSubmittedHasTimeComponent());
-		Assert.assertNotNull(indexedBooking1.getPortOfLoadEarliestDepartureDate());
-		Assert.assertNotNull(indexedBooking1.getPortOfLoadEarliestDepartureDateAsSubmitted());
-		Assert.assertNotNull(indexedBooking1.getPortOfLoadEarliestDepartureDateAsSubmittedFormat());
-		Assert.assertTrue(indexedBooking1.isPortOfLoadEarliestDepartureDateAsSubmittedHasTimeComponent());
-
-		Assert.assertNotNull(indexedBooking1.getMainCarriageCutoffDate());
-		Assert.assertNotNull(indexedBooking1.getMainCarriageCutoffDateAsSubmitted());
-		Assert.assertNotNull(indexedBooking1.getMainCarriageCutoffDateAsSubmittedFormat());
-		Assert.assertTrue(indexedBooking1.isMainCarriageCutoffDateAsSubmittedHasTimeComponent());
-		
-		Assert.assertNotNull(indexedBooking1.getMainCarriageVesselName());
-		Assert.assertNotNull(indexedBooking1.getMainCarriageConveyanceNumber());
-		Assert.assertNotNull(indexedBooking1.getFirstLegVesselName());
-		Assert.assertNotNull(indexedBooking1.getFirstLegConveyanceNumber());
-
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDelivery());
-
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryEstimatedArrivalDate());
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryEstimatedArrivalDateAsSubmitted());
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat());
-		Assert.assertTrue(indexedBooking1.isPlaceOfCarrierDeliveryEstimatedArrivalDateAsSubmittedHasTimeComponent());
-		
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryLatestDeliveryDate());
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryLatestDeliveryDateAsSubmitted());
-		Assert.assertNotNull(indexedBooking1.getPlaceOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat());
-		Assert.assertTrue(indexedBooking1.isPlaceOfCarrierDeliveryLatestDeliveryDateAsSubmittedHasTimeComponent());
-
-		Assert.assertNotNull(indexedBooking1.getShipmentId());
-
-		Assert.assertNotNull(indexedBooking1.getParentInttraReferenceNumber());
-		Assert.assertNotNull(indexedBooking1.getChildInttraReferenceNumbers());
-		Assert.assertFalse(indexedBooking1.getChildInttraReferenceNumbers().isEmpty());
-
-		Assert.assertNotNull(indexedBooking1.getLastModifiedBy());
-
-		Assert.assertNotNull(indexedBooking1.getVgmCutoffDate());
-		Assert.assertNotNull(indexedBooking1.getVgmCutoffDateAsSubmitted());
-		Assert.assertNotNull(indexedBooking1.getVgmCutoffDateAsSubmittedFormat());
-		Assert.assertFalse(indexedBooking1.isVgmCutoffDateAsSubmittedHasTimeComponent()); // specified as CCYYMMDD above
-		
-		Assert.assertNotNull(indexedBooking1.getDocumentationCutoffDate());
-		Assert.assertNotNull(indexedBooking1.getDocumentationCutoffDateAsSubmitted());
-		Assert.assertNotNull(indexedBooking1.getDocumentationCutoffDateAsSubmittedFormat());
-		Assert.assertTrue(indexedBooking1.isDocumentationCutoffDateAsSubmittedHasTimeComponent());
-		
-		Assert.assertNotNull(indexedBooking1.getFullContainerDropoffLocation());
-		Assert.assertNotNull(indexedBooking1.getNumContainers());
-		
-		Assert.assertNotNull(indexedBooking1.getFullContainerDropoffLocationCutoffDate());
-		Assert.assertNotNull(indexedBooking1.getFullContainerDropoffLocationCutoffDateAsSubmitted());
-		Assert.assertNotNull(indexedBooking1.getFullContainerDropoffLocationCutoffDateAsSubmittedFormat());
-		Assert.assertNotNull(indexedBooking1.isFullContainerDropoffLocationCutoffDateAsSubmittedHasTimeComponent());
-		
-		Assert.assertNotNull(indexedBooking1.getContainerTypes());
-		
-		Assert.assertNotNull(indexedBooking1.getCarrierScac());
-
-		Assert.assertNotNull(indexedBooking1.getCarrierIdAndName());
-		Assert.assertNotNull(indexedBooking1.getCarrierId());
-		Assert.assertNotNull(indexedBooking1.getChannel());
-		
-		Assert.assertNotNull(indexedBooking1.getCreatedBy());
-		Assert.assertNotNull(indexedBooking1.getCreatedByAndFullName());
-		
-		Assert.assertNotNull(indexedBooking1.getPortOfDischarge());
-		Assert.assertNotNull(indexedBooking1.getPortOfDischargeEstimatedArrivalDate());
-		Assert.assertNotNull(indexedBooking1.getPortOfDischargeEstimatedArrivalDateAsSubmitted());
-		Assert.assertNotNull(indexedBooking1.getPortOfDischargeEstimatedArrivalDateAsSubmittedFormat());
-		Assert.assertTrue(indexedBooking1.isPortOfDischargeEstimatedArrivalDateAsSubmittedHasTimeComponent());
-		Assert.assertNotNull(indexedBooking1.getPortOfDischargeLatestDeliveryDate());
-		Assert.assertNotNull(indexedBooking1.getPortOfDischargeLatestDeliveryDateAsSubmitted());
-		Assert.assertNotNull(indexedBooking1.getPortOfDischargeLatestDeliveryDateAsSubmittedFormat());
-		Assert.assertTrue(indexedBooking1.isPortOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent());
-
-		
-		Assert.assertEquals(indexedBooking1, indexedBooking0);
-		
-	}
-	
 	@Test(groups = { "integration" })
 	public void testSimpleSearch() throws Exception {
 		
@@ -1283,14 +1128,14 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 	@Data
 	@AllArgsConstructor
-	private static final class BookingAndValidationContext {
+	static final class BookingAndValidationContext {
 		private Booking booking;
 		private ValidationContext validationContext;
 	}
 	
 	@Data
 	@AllArgsConstructor
-	private static final class FilterRecordsSpec {
+	static final class FilterRecordsSpec {
 		private OffsetDateTime now;
 		private List<String> carrierIds;
 		private List<String> carrierNames;

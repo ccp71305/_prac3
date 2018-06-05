@@ -142,11 +142,11 @@ public class IndexerHandler {
 		for (SNSRecord snsRecord : snsEvent.getRecords()) {
 			DynamodbEvent dynamoDbEvent = extractEvent(snsRecord);
 			for (DynamodbStreamRecord dynamoDbRecord : dynamoDbEvent.getRecords()) {
+				Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
+				String bookingId = keys.get("bookingId").getS();
 				switch (OperationType.fromValue(dynamoDbRecord.getEventName())) {
 				case INSERT:
 				case MODIFY:
-					Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
-					String bookingId = keys.get("bookingId").getS();
 					new Retry<String, IndexedBooking>(maxRetries, new Function<String, IndexedBooking>() {
 						public IndexedBooking apply(String bookingId) {
 							Booking booking = getBooking(bookingId);
@@ -155,7 +155,13 @@ public class IndexerHandler {
 					}).apply(bookingId);
 					break;
 				case REMOVE:
-					logger.info(String.valueOf(dynamoDbRecord.getDynamodb().getKeys()));
+					new Retry<String, Boolean>(maxRetries, new Function<String, Boolean>() {
+						public Boolean apply(String bookingId) {
+							Booking booking = getBooking(bookingId);
+							indexer.delete(booking.getInttraReferenceNumber());
+							return true;
+						}
+					}).apply(bookingId);
 					break;
 				}
 			}
