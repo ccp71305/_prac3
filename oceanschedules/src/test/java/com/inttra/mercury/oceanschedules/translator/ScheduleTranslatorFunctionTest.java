@@ -1,7 +1,13 @@
 package com.inttra.mercury.oceanschedules.translator;
 
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
+import static com.inttra.mercury.oceanschedules.translator.ScheduleTranslatorFunctionMockUp.ELASTIC_PAYLOAD_EXAMPLE_JSON_FILE_PATH;
+import java.io.File;
+import java.io.IOException;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -239,6 +245,50 @@ public class ScheduleTranslatorFunctionTest {
     }
 
     /**
+     * Test of extractDefaultCarrierScheduleResultHits method, of class
+     * TranslatorService. null all
+     */
+    @Test
+    public void testExtractDefaultCarrierScheduleResultHitsNullAll() {
+        System.out.println("testExtractDefaultCarrierScheduleResultHitsNullAll");
+        List<Map> list = null;
+        List<Map> result = Deencapsulation.invoke(defaultScheduleTranslatorFunction,
+                "extractPayloadResults",
+                new Class<?>[]{List.class}, list);
+        org.junit.Assert.assertEquals("Expected null result ", null, result);
+    }
+
+    /**
+     * Test of extractDefaultCarrierScheduleResultHits method, of class
+     * TranslatorService. empty scheduleDataMap
+     */
+    @Test
+    public void testExtractDefaultCarrierScheduleResultHitsEmptyMap() {
+        System.out.println("testExtractDefaultCarrierScheduleResultHitsEmptyMap");
+        List<Map> scheduleDataMap = new ArrayList<>();
+        List<Map> result = defaultScheduleTranslatorFunction.extractPayloadResults(scheduleDataMap);
+        org.junit.Assert.assertEquals("Expected empty result ", 0, result.size());
+    }
+
+    /**
+     * Test of extractDefaultCarrierScheduleResultHits method, of class
+     * TranslatorService. success
+     */
+    @Test
+    public void testExtractDefaultCarrierScheduleResultHitsSuccess() {
+        System.out.println("testExtractDefaultCarrierScheduleResultHitsSuccess");
+        ObjectMapper objectMapper = scheduleTranslatorFunctionMockUp.getObjectMapper();
+        JavaType type = objectMapper.getTypeFactory().constructCollectionType(List.class, Map.class);
+        try {
+            List<Map> scheduleDataMap = objectMapper.readValue(new File(getRelativePath(ELASTIC_PAYLOAD_EXAMPLE_JSON_FILE_PATH)), type);
+            List<Map> result = defaultScheduleTranslatorFunction.extractPayloadResults(scheduleDataMap);
+            org.junit.Assert.assertEquals("Expected 1 hit returned in result ", 1, result.size());
+        } catch (IOException ex) {
+            org.junit.Assert.fail("IOException occurred reading json file -> " + ex.getMessage());
+        }
+    }
+
+    /**
      * Test of extractScheduleTranslation method, of class ScheduleTranslatorFunction. null
      * scheduleMap
      */
@@ -392,5 +442,14 @@ public class ScheduleTranslatorFunctionTest {
                 scheduleTranslatorFunctionMockUp.getTransportLegListOfMaps());
         Assert.assertEquals("Expected added transport legs in result ",
                 scheduleTranslatorFunctionMockUp.getDummyTransportLegList(), schedule.getLegs());
+    }
+
+    private String getRelativePath(String fileName) {
+        ClassLoader classLoader = getClass().getClassLoader();
+        URL resource = classLoader.getResource(fileName);
+        if (resource == null) {
+            throw new RuntimeException(String.format("Can't find resource '%s' in directory '%s'", fileName, classLoader.getResource(".")));
+        }
+        return resource.getPath();
     }
 }

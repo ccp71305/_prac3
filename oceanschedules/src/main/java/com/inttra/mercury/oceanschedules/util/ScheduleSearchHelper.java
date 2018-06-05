@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.util;
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
-import static com.inttra.mercury.oceanschedules.util.TimeAttribute.WEC_LINES_SCHEDULE_DATE_PATTERN;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.convertToZonedDateTimeByPattern;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.text.ParseException;
@@ -67,7 +66,7 @@ public class ScheduleSearchHelper {
     public static ZonedDateTime verifyAndParseDate(String terminalCutoff, TimeAttribute datePattern) {
         if (enforceDatePattern(terminalCutoff, datePattern)) {
             return convertToZonedDateTimeByPattern().apply(terminalCutoff,
-                    WEC_LINES_SCHEDULE_DATE_PATTERN);
+                    datePattern);
         }
         return null;
     }

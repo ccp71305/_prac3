@@ -18,6 +18,7 @@ import com.inttra.mercury.oceanschedules.translator.ElasticSearchScheduleTransla
 import com.inttra.mercury.oceanschedules.translator.HamburgSudScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.translator.ScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.translator.WecLinesScheduleTranslatorFunction;
+import com.inttra.mercury.oceanschedules.translator.spil.SpilScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
 import lombok.Data;
@@ -89,6 +90,8 @@ public final class ApiAggregationStrategy {
                         hamburgSudScheduleTranslatorFunction)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.WECC_LINES.getOwner()),
                         new WecLinesScheduleTranslatorFunction())
+                .put(buildScheduleFunctionMapKey(ResourceOwner.SPIL.getOwner()),
+                        new SpilScheduleTranslatorFunction())
                 .build();
     }
 

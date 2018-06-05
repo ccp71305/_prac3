@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * handles translation of schedule objects based on provided ScheduleTranslator ScheduleTranslator
@@ -16,6 +17,7 @@ import java.util.Objects;
  * @param <T>
  * @param <R>
  */
+@Slf4j
 public class ScheduleTranslatorFunction implements
         TranslatorFunction<List<Map>, List<Schedule>> {
 
@@ -102,6 +104,16 @@ public class ScheduleTranslatorFunction implements
                 translatedSchedule.setLegs(Collections.EMPTY_LIST);
             }
         }
+    }
+
+    /**
+     * Override this method to add custom extraction logic around complex carrier payloads
+     *
+     * @param scheduleDataMap
+     * @return
+     */
+    public List<Map> extractPayloadResults(List<Map> scheduleDataMap) {
+        return scheduleDataMap;
     }
 
     public String getScac(Map<String, Object> object) {
