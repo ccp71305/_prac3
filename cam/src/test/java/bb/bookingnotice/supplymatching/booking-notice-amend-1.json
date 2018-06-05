@@ -1,0 +1,18 @@
+[
+  {
+    "state": "Amend",
+    "createdDateTimeUTC": "2018-04-17T03:00:00.000",
+    "containers": [
+      {
+        "containerISOCode": "P5G0",
+        "count": 79
+      }
+    ],
+    "references": [
+      {
+        "type": "FFReferenceNumber",
+        "value": "FFREF1"
+      }
+    ]
+  }
+]
