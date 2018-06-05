@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @Slf4j
 public class AllocationMatchingBBTest {
-    private static final String PAYLOAD_DIR = "src/test/java/bb/bookingnotice/payload/";
+    private static final String PAYLOAD_DIR = "src/test/java/bb/bookingnotice/allocationmatching/";
     private static final String ACCESS_TOKEN = "Bearer {{user_access_token}}";
     private static final double TEU_SIZE_P5G0 = 2.65;
 

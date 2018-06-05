@@ -37,6 +37,11 @@ public final class YearAndWeek {
         this.year = localDateTime.getYear();
     }
 
+    public YearAndWeek(LocalDate localDate) {
+        this.week = localDate.get(WeekFields.ISO.weekOfYear());
+        this.year = localDate.getYear();
+    }
+
     public static YearAndWeek valueOf(Integer yearAndWeek) {
         if (yearAndWeek == null || !PATTERN.matcher(String.valueOf(yearAndWeek)).matches()) {
             throw new InvalidWeekAndYearException();
