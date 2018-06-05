@@ -9,11 +9,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.Getter;
-import org.mybatis.guice.configuration.settings.CallSettersOnNullsConfigurationSetting;
 
 public class SubscriptionHelper {
 
     private static String keyNameFormat = "%s_%s";
+
     private static final Map<String, String> conditionRuleNameMap = getConditionRuleNameMap();
 
     public static String getFormatFromActionType(ActionType actionType) {
@@ -36,6 +36,7 @@ public class SubscriptionHelper {
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKING_OFFICE, ValueType.UNLOC), ConditionEvaluator.CONDITION_BOOKING_OFFICE_UNLOC);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKING_OFFICE, ValueType.COUNTRY_CODE), ConditionEvaluator.CONDITION_BOOKING_OFFICE_COUNTRY_CODE);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKERS_LOCATION, ValueType.COUNTRY_CODE), ConditionEvaluator.CONDITION_BOOKERS_LOCATION_COUNTRY_CODE);
+        conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKERS_LOCATION, ValueType.UNLOC), ConditionEvaluator.CONDITION_BOOKERS_LOCATION_UNLOC);
         return conditionRuleNames;
     }
 
