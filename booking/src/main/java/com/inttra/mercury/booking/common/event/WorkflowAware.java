@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.util;
+package com.inttra.mercury.booking.common.event;
 
 public interface WorkflowAware {
 

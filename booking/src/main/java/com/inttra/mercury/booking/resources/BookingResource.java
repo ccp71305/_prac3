@@ -18,6 +18,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 
+import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import org.apache.commons.lang3.StringUtils;
@@ -64,6 +65,8 @@ public class BookingResource {
     private ValidationService validationService;
 
     private NetworkParticipantService participantService;
+    
+    private EventLogger eventLogger;
 
     @Inject
     public BookingResource(BookingService bookingService,
@@ -107,7 +110,7 @@ public class BookingResource {
             contract.addTransactionParty(party);
         }
         setBooker(actor, party);
-        return calcResponse(bookingService.request((InttraPrincipal) actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.request((InttraPrincipal) actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed
@@ -132,7 +135,7 @@ public class BookingResource {
                                  ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return calcResponse(bookingService.confirm((InttraPrincipal) actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.confirm((InttraPrincipal) actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed
@@ -159,7 +162,7 @@ public class BookingResource {
                                BookingRequestContract contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return calcResponse(bookingService.amend((InttraPrincipal) actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.amend((InttraPrincipal) actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed
@@ -186,7 +189,7 @@ public class BookingResource {
                                 CancelMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return calcResponse(bookingService.cancel(actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.cancel(actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed
@@ -213,7 +216,7 @@ public class BookingResource {
                                  DeclineMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return calcResponse(bookingService.decline(actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.decline(actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed
@@ -240,7 +243,7 @@ public class BookingResource {
                                  ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return calcResponse(bookingService.replace(actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.replace(actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed
@@ -267,7 +270,7 @@ public class BookingResource {
                                      ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return calcResponse(bookingService.pending(actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.pending(actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed

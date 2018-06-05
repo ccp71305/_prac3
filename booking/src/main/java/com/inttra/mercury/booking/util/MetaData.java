@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+import com.inttra.mercury.booking.common.event.WorkflowAware;
 import com.inttra.mercury.booking.util.Json;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,6 +14,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Singular;
 import lombok.ToString;
 
 import java.time.LocalDateTime;
@@ -41,6 +43,7 @@ public class MetaData implements WorkflowAware {
     private String exitStatus;
     @JsonFormat(pattern = Json.DEFAULT_DATE_TIME_PATTERN)
     private LocalDateTime timestamp;
+    @Singular
     private Map<String, String> projections = new HashMap<>();
 
     @JsonIgnore

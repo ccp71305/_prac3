@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
@@ -230,7 +231,7 @@ public class OutboundServiceTest {
     public void testProcessBookingOutbound() throws Exception {
         OutboundServiceImpl outboundService =
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
-                    integrationProfileService, formatService, outboundEmailSender, blacklistEmailService);
+                    integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class));
         Booking newBooking = new Booking(bookingDetail);
         outboundService.process(newBooking);
 
@@ -268,7 +269,7 @@ public class OutboundServiceTest {
     public void testProcessValidationErrorOutbound() throws Exception {
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
-                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService);
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class));
 
         MessageSupport messages = new MessageSupport("MessageSupportTest");
 

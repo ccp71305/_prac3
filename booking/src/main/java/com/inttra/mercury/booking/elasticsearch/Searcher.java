@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.elasticsearch;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -184,25 +185,15 @@ public class Searcher {
 	}
 	
 	public Optional<CompositeQuery> buildCompanyIdQuery(InttraPrincipal actor) {
-		if (actor.getRoles().contains("BOOKING_ADMIN")) {
-			return Optional.empty();
-		}
-		else {
+		List<String> companyIds = Collections.singletonList(actor.getCompanyId().toString());
 
-			List<String> companyIds = networkParticipantService
-					.getOrganizations(actor.getCompanyId().toString())
-					.stream()
-					.map(x -> x.getInttraCompanyId())
-					.collect(Collectors.toList());
-
-			return Optional.of(new CompositeQuery(new Bool(
-					null, 
-					companyIds
+		return Optional.of(new CompositeQuery(new Bool(
+				null,
+				companyIds
 						.stream()
 						.map(y -> new Term<String>("companyIds", y))
 						.collect(Collectors.toList()),
-					null)));
-		}
+				null)));
 	}
 	
 	public JestResult get(String bookingId) throws Exception {

@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.common.event.Event;
+import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
@@ -17,6 +19,7 @@ import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.util.IdGenerator;
+import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import lombok.extern.slf4j.Slf4j;
 
@@ -40,6 +43,7 @@ public class BookingService {
     private ValidationService validationService;
     private OutboundService outboundService;
     private IdGenerator idGenerator;
+    private EventLogger eventLogger;
 
     @Inject
     public BookingService(
@@ -48,19 +52,21 @@ public class BookingService {
             BookingEventRelay relay,
             ValidationService validationService,
             OutboundService outboundService,
-            IdGenerator idGenerator) {
+            IdGenerator idGenerator,
+            EventLogger eventLogger) {
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
         this.relay = relay;
         this.validationService = validationService;
         this.outboundService = outboundService;
         this.idGenerator = idGenerator;
+        this.eventLogger = eventLogger;
     }
 
     /**
      * Compute a 400 day expiry date from the given instant.
      */
-    public static final Date calcExpiresOn(OffsetDateTime odt) {
+    static final Date calcExpiresOn(OffsetDateTime odt) {
         OffsetDateTime expiresOn = odt.plusDays(400);
         return Date.from(expiresOn.toInstant());
     }
@@ -68,7 +74,7 @@ public class BookingService {
     /**
      * Generate a new booking ID as a 32 character hex string without dashes.
      */
-    public String calcBookingId() {
+    String calcBookingId() {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
 
@@ -184,7 +190,7 @@ public class BookingService {
         }
     }
     
-    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
+    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         EnrichedAttributes attributes = getEnrichedAttributes(context);
@@ -211,7 +217,7 @@ public class BookingService {
         }
     }
     
-    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
+    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         EnrichedAttributes attributes = getEnrichedAttributes(context);
@@ -232,7 +238,7 @@ public class BookingService {
         }
     }
             
-    public BookingResult decline(InttraPrincipal actor, DeclineMessage contract, Channel channel) {
+    public BookingResult decline(InttraPrincipal actor, DeclineMessage contract, Channel channel, MetaData metaData) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         EnrichedAttributes attributes = getEnrichedAttributes(context);
@@ -259,7 +265,7 @@ public class BookingService {
         }
     }
 
-    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel) {
+    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel, MetaData metaData) {
         ValidationContext context = validationService.validate(actor, contract, channel);
 
         EnrichedAttributes attributes = getEnrichedAttributes(context);
@@ -281,7 +287,7 @@ public class BookingService {
         return bookingResult;
     }
 
-    public BookingResult cancel(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel) {
+    public BookingResult cancel(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel, MetaData metaData) {
 
         if (channel == Channel.WEB) {
             final Booking booking = bookingLocator.findByInttraReferenceNumber(cancelMessage.getInttraReference());
@@ -318,7 +324,7 @@ public class BookingService {
         }
     }
 
-    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel) {
+    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         EnrichedAttributes attributes = getEnrichedAttributes(context);
@@ -338,7 +344,7 @@ public class BookingService {
         }
     }
     
-    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel) {
+    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel, MetaData metaData) {
         final ValidationContext context = validationService.validate(actor, contract, channel);
 
         EnrichedAttributes attributes = getEnrichedAttributes(context);
@@ -354,53 +360,7 @@ public class BookingService {
         }
         return bookingResult;
     }
-
-/*    private void initiateOutbound(Contract contract, ValidationContext context,
-                                  EnrichedAttributes enrichedAttributes, List<BookingDetail> bookingDetails) {
-
-        EmailReferences emailReferences = new EmailReferences();
-
-        if (contract.getBookingStateValue().isCarrierStatus()) {
-            // get all bookings for RequestAmend state
-            List<BookingDetail> requestAmendbookingDetails =
-                    bookingDetails.stream()
-                            .filter(bookingDetail -> !bookingDetail.getPayload().getBookingStateValue().isCarrierStatus())
-                            .collect(Collectors.toList());
-
-            if (!requestAmendbookingDetails.isEmpty()) {
-                // find most recent booking in Request Amend state
-                BookingDetail mostRecentRequestAmendDetail = requestAmendbookingDetails.get(requestAmendbookingDetails.size() - 1);
-                BookingRequestContract bookingRequestContract = (BookingRequestContract) mostRecentRequestAmendDetail.getPayload();
-
-                // add reference data from most recent request/Amend payload
-                for (BRReference brReference : bookingRequestContract.getReferences()) {
-
-                    if (brReference.getReferenceType() == BRReferenceType.FreightForwarderRefNumber) {
-                        emailReferences.setFreightForwarderRefNumber(brReference.getReferenceValue());
-                    }
-                    if (brReference.getReferenceType() == BRReferenceType.ShipperReferenceNumber) {
-                        emailReferences.setShipperReferenceNumber(brReference.getReferenceValue());
-                    }
-                    if (brReference.getReferenceType() == BRReferenceType.ShipmentID) {
-                        emailReferences.setShipmentID(brReference.getReferenceValue());
-                    }
-                }
-            }
-        }
-        try {
-            // get Channel from current booking versions details
-            Channel channel = null;
-            if (!bookingDetails.isEmpty()) {
-                channel = bookingDetails.get(bookingDetails.size() - 1).getChannel();
-            }
-            outboundService.processOutbound(contract, enrichedAttributes, channel, emailReferences);
-        } catch (Exception ex) {
-            log.error(ex.getMessage());
-            outboundService.processInternalError(contract, enrichedAttributes,
-                    new InternalException("Error in Outbound Service", ex), null);
-        }
-    }*/
-
+    
     private EnrichedAttributes getEnrichedAttributes(ValidationContext context){
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.setTransactionLocationInfoList(context.getTransactionLocationAddInfoList().stream().collect(Collectors.toList()));

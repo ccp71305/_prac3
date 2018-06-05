@@ -27,6 +27,11 @@ public class DummyOutboundService<T extends Contract> implements OutboundService
     }
 
     @Override
+    public void processOutbound(Booking booking, MetaData metaData) {
+        logger.info("OutboundService disabled, not handling processBookingOutbound()");
+    }
+
+    @Override
 	public void processBusinessErrors(T inputContract, EnrichedAttributes enrichedAttributes,
 									  MultivaluedHashMap<String, String> list, MetaData metaData) {
 		logger.info("OutboundService disabled, not handling processBusinessErrors()");
