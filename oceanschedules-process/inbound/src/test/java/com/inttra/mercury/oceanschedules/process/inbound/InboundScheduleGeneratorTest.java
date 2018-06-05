@@ -28,7 +28,7 @@ import static com.inttra.mercury.oceanschedules.process.inbound.predicates.Filte
 import static com.inttra.mercury.oceanschedules.process.inbound.predicates.PortPredicates.buildPortValidator;
 
 @RunWith(JMockit.class)
-public class JsonMapperTest {
+public class InboundScheduleGeneratorTest {
 
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
@@ -70,8 +70,8 @@ public class JsonMapperTest {
     }
 
     @Test
-    public void testGetCanonicalObjectSuccess() throws Exception {
-        System.out.println("testGetCanonicalObjectSuccess");
+    public void testgetCanonicalSchedulesSuccess() throws Exception {
+        System.out.println("testgetCanonicalSchedulesSuccess");
         String responseString = "{\n" +
                 "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
@@ -113,14 +113,14 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}";
 
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         Assert.assertEquals("Expected Schedule Object to be returned", 1, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetCanonicalObjectInterchangeDateFailure() throws IOException {
-        System.out.println("testGetCanonicalObjectInterchangeDateFailure");
+    public void testgetCanonicalSchedulesInterchangeDateFailure() throws IOException {
+        System.out.println("testgetCanonicalSchedulesInterchangeDateFailure");
         String responseString = "{\n" +
                 "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"\",\n" +
@@ -162,15 +162,15 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}";
 
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
         Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetCanonicalObjectActionTypeFailure() throws IOException {
-        System.out.println("testGetCanonicalObjectActionTypeFailure");
+    public void testgetCanonicalSchedulesActionTypeFailure() throws IOException {
+        System.out.println("testgetCanonicalSchedulesActionTypeFailure");
         String responseString = "{\n" +
                 "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
@@ -211,15 +211,15 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
         Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetCanonicalObjectScacCodeFailure() throws IOException {
-        System.out.println("testGetCanonicalObjectScacCodeFailure");
+    public void testgetCanonicalSchedulesScacCodeFailure() throws IOException {
+        System.out.println("testgetCanonicalSchedulesScacCodeFailure");
         String responseString = "{\n" +
                 "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
@@ -260,15 +260,15 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
         Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetCanonicalObjectConveyanceReferenceNummberFailure() throws IOException {
-        System.out.println("testGetCanonicalObjectConveyanceReferenceNummberFailure");
+    public void testgetCanonicalSchedulesConveyanceReferenceNummberFailure() throws IOException {
+        System.out.println("testgetCanonicalSchedulesConveyanceReferenceNummberFailure");
         String responseString = "{\n" +
                 "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
@@ -309,15 +309,15 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
         Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetCanonicalObjectVoyageNumberFailure() throws IOException {
-        System.out.println("testGetCanonicalObjectVoyageNumberFailure");
+    public void testgetCanonicalSchedulesVoyageNumberFailure() throws IOException {
+        System.out.println("testgetCanonicalSchedulesVoyageNumberFailure");
         String responseString = "{\n" +
                 "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
@@ -358,15 +358,15 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
         Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
     }
 
     @Test
-    public void testGetCanonicalObjectOriginDeparturePortFailure() throws IOException {
-        System.out.println("testGetCanonicalObjectOriginDeparturePortFailure");
+    public void testgetCanonicalSchedulesOriginDeparturePortFailure() throws IOException {
+        System.out.println("testgetCanonicalSchedulesOriginDeparturePortFailure");
         String responseString = "{\n" +
                 "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
@@ -407,7 +407,7 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
         Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
@@ -456,7 +456,7 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
         List<Port> ports = canonicalScheduleList.get(0).getPorts();
@@ -515,7 +515,7 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
         List<Port> ports = canonicalScheduleList.get(0).getPorts();
@@ -574,7 +574,7 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
         List<Port> ports = canonicalScheduleList.get(0).getPorts();
@@ -633,7 +633,7 @@ public class JsonMapperTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
         List<Port> ports = canonicalScheduleList.get(0).getPorts();

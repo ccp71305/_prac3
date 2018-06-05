@@ -2,7 +2,9 @@ package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
+import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactActionType;
 import mockit.Deencapsulation;
 import org.junit.Before;
 import org.junit.Test;
@@ -375,7 +377,8 @@ public class AnsiMapperTest {
      */
     @Test
     public void simpleMapStringToAnsiSchedules() {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(simpleValidContent);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", simpleValidContent);
         assertNotNull(ansiSchedules);
         assertEquals(ansiSchedules.size(), 1);
     }
@@ -385,7 +388,9 @@ public class AnsiMapperTest {
      */
     @Test
     public void complexMapStringToAnsiSchedules() {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(complexValid);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", complexValid);
+
         assertNotNull(ansiSchedules);
         assertEquals(ansiSchedules.get(0).getPorts().size(), 4);
     }
@@ -393,9 +398,11 @@ public class AnsiMapperTest {
     /**
      * Test invalid JSON content
      */
-    @Test
+    @Test(expected = IOException.class)
     public void invalidJSONMapStringToAnsiSchedules() throws IOException {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(invalidJSON);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", invalidJSON);
+
         assertNull(ansiSchedules);
     }
 
@@ -404,8 +411,10 @@ public class AnsiMapperTest {
      */
     @Test
     public void testNullValueMapStringToAnsiSchedules() throws IOException {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(null);
-        assertNull(ansiSchedules);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", String.class);
+
+        assertTrue(ansiSchedules.size() == 0);
     }
 
     /**
@@ -413,7 +422,9 @@ public class AnsiMapperTest {
      */
     @Test
     public void missingContentMapStringToAnsiSchedules() throws IOException {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(noPorts);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", noPorts);
+
         assertNotNull(ansiSchedules);
         assertNull(ansiSchedules.get(0).getPorts());
     }
@@ -423,11 +434,15 @@ public class AnsiMapperTest {
      */
     @Test
     public void sampleMapAnsiToCanonical() {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(simpleValidContent);
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.mapAnsiToCanonical(ansiSchedules);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", simpleValidContent);
+
+        List<CanonicalSchedule> canonicalSchedules = Deencapsulation.invoke(ansiMapper,
+                "mapAnsiToCanonical", ansiSchedules);
+
         assertNotNull(canonicalSchedules);
         assertEquals(canonicalSchedules.size(),1);
-        assertEquals(canonicalSchedules.get(0).getActionType(),ansiSchedules.get(0).getActionType());
+        assertEquals(canonicalSchedules.get(0).getActionType(), ActionType.ORIGINAL.getAttribute());
         assertEquals(canonicalSchedules.get(0).getAlternateVoyageNumber(),ansiSchedules.get(0).getAlternateVoyageNumber());
         assertEquals(canonicalSchedules.get(0).getConveyanceReferenceNumber(),ansiSchedules.get(0).getConveyanceReferenceNumber());
         assertEquals(canonicalSchedules.get(0).getLloydsNumber(),ansiSchedules.get(0).getLloydsNumber());
@@ -533,8 +548,12 @@ public class AnsiMapperTest {
      */
     @Test
     public void complexMapAnsiToCanonical() {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(complexValid);
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.mapAnsiToCanonical(ansiSchedules);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", complexValid);
+
+        List<CanonicalSchedule> canonicalSchedules = Deencapsulation.invoke(ansiMapper,
+                "mapAnsiToCanonical", ansiSchedules);
+
         assertNotNull(canonicalSchedules);
         assertEquals(canonicalSchedules.size(),2);
     }
@@ -544,8 +563,12 @@ public class AnsiMapperTest {
      */
     @Test
     public void noPortsMapAnsiToCanonical() {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(noPorts);
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.mapAnsiToCanonical(ansiSchedules);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", noPorts);
+
+        List<CanonicalSchedule> canonicalSchedules = Deencapsulation.invoke(ansiMapper,
+                "mapAnsiToCanonical", ansiSchedules);
+
         assertNotNull(canonicalSchedules);
         assertEquals(canonicalSchedules.size(),1);
         assertNull(canonicalSchedules.get(0).getPorts());
@@ -556,8 +579,12 @@ public class AnsiMapperTest {
      */
     @Test
     public void noPortDatesMapAnsiToCanonical() {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(noPortDates);
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.mapAnsiToCanonical(ansiSchedules);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", noPortDates);
+
+        List<CanonicalSchedule> canonicalSchedules = Deencapsulation.invoke(ansiMapper,
+                "mapAnsiToCanonical", ansiSchedules);
+
         assertNotNull(canonicalSchedules);
         assertEquals(canonicalSchedules.size(),1);
         assertEquals(canonicalSchedules.get(0).getPorts().size(),1);
@@ -570,8 +597,12 @@ public class AnsiMapperTest {
      */
     @Test
     public void invalidInterchangeDateMapAnsiToCanonical() {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(invalidInterchangeDate);
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.mapAnsiToCanonical(ansiSchedules);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", invalidInterchangeDate);
+
+        List<CanonicalSchedule> canonicalSchedules = Deencapsulation.invoke(ansiMapper,
+                "mapAnsiToCanonical", ansiSchedules);
+
         assertNotNull(canonicalSchedules);
         assertEquals(canonicalSchedules.size(),1);
         assertNull(canonicalSchedules.get(0).getDocumentTimestamp());
@@ -582,8 +613,12 @@ public class AnsiMapperTest {
      */
     @Test
     public void invalidPortDateMapAnsiToCanonical() {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(invalidPortDatedContent);
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.mapAnsiToCanonical(ansiSchedules);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", invalidPortDatedContent);
+
+        List<CanonicalSchedule> canonicalSchedules = Deencapsulation.invoke(ansiMapper,
+                "mapAnsiToCanonical", ansiSchedules);
+
         assertNotNull(canonicalSchedules);
         assertEquals(canonicalSchedules.size(),1);
         assertNull(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate());
@@ -595,11 +630,15 @@ public class AnsiMapperTest {
      */
     @Test
     public void mapStringToAnsiSchedules() {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(simpleValidContent);
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(simpleValidContent);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", simpleValidContent);
+
+        List<CanonicalSchedule> canonicalSchedules = Deencapsulation.invoke(ansiMapper,
+                "mapAnsiToCanonical", ansiSchedules);
+
         assertNotNull(canonicalSchedules);
         assertEquals(canonicalSchedules.size(),1);
-        assertEquals(canonicalSchedules.get(0).getActionType(),ansiSchedules.get(0).getActionType());
+        assertEquals(canonicalSchedules.get(0).getActionType(),ActionType.ORIGINAL.getAttribute());
         assertEquals(canonicalSchedules.get(0).getAlternateVoyageNumber(),ansiSchedules.get(0).getAlternateVoyageNumber());
         assertEquals(canonicalSchedules.get(0).getConveyanceReferenceNumber(),ansiSchedules.get(0).getConveyanceReferenceNumber());
         assertEquals(canonicalSchedules.get(0).getLloydsNumber(),ansiSchedules.get(0).getLloydsNumber());
@@ -628,8 +667,8 @@ public class AnsiMapperTest {
     /**
      * Invalid content test using convenience method
      */
-    @Test
-    public void invalidContentMapStringToAnsiSchedules() {
+    @Test(expected = IOException.class)
+    public void invalidContentMapStringToAnsiSchedules() throws IOException {
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(invalidJSON);
         assertNull(canonicalSchedules);
     }
@@ -639,7 +678,9 @@ public class AnsiMapperTest {
      */
     @Test
     public void noSchedulesMapStringToAnsiSchedules() {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(noSchedules);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", noSchedules);
+
         assertNotNull(ansiSchedules);
         assertEquals(ansiSchedules.size(), 0);
     }
@@ -649,8 +690,10 @@ public class AnsiMapperTest {
      */
     @Test
     public void emptyScheduleContentMapStringToAnsiSchedules() {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(emptyContent);
-        assertNull(ansiSchedules);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", emptyContent);
+
+        assertEquals(ansiSchedules.size(), 0);
     }
 
     /**
@@ -658,16 +701,19 @@ public class AnsiMapperTest {
      */
     @Test
     public void testNoContentMapStringToAnsiSchedules() {
-        List<AnsiSchedule> ansiSchedules = ansiMapper.mapStringToAnsiSchedules(noContent);
-        assertNull(ansiSchedules);
+        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
+                "getInboundSchedulesFromString", noContent);
+
+        assertEquals(ansiSchedules.size(), 0);
     }
 
     /**
      * Test two estimated departure dates
      */
     @Test
-    public void twoEstimatedDepartureDateTypes() {
+    public void twoEstimatedDepartureDateTypes() throws IOException {
         String content = twoDatesContent.replace("DATE-TYPE-1", "369").replace("DATE-TYPE-2", "369");
+
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
@@ -680,7 +726,7 @@ public class AnsiMapperTest {
      * Test estimated and then actual dates
      */
     @Test
-    public void estimatedThenActualDepartureDateTypes() {
+    public void estimatedThenActualDepartureDateTypes() throws IOException {
         String content = twoDatesContent.replace("DATE-TYPE-1", "369").replace("DATE-TYPE-2", "370");
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
@@ -694,7 +740,7 @@ public class AnsiMapperTest {
      * Test actual, then estimated departure dates
      */
     @Test
-    public void actualThenEstimatedDepartureDateTypes() {
+    public void actualThenEstimatedDepartureDateTypes() throws IOException {
         String content = twoDatesContent.replace("DATE-TYPE-1", "370").replace("DATE-TYPE-2", "369");
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
@@ -708,7 +754,7 @@ public class AnsiMapperTest {
      * Test two actual departure dates
      */
     @Test
-    public void twoActualDepartureDateTypes() {
+    public void twoActualDepartureDateTypes() throws IOException {
         String content = twoDatesContent.replace("DATE-TYPE-1", "370").replace("DATE-TYPE-2", "370");
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
@@ -718,13 +764,11 @@ public class AnsiMapperTest {
         assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualDepartureIndicator());
     }
 
-
-
     /**
      * Test two estimated arrival dates
      */
     @Test
-    public void twoEstimatedArrivalDateTypes() {
+    public void twoEstimatedArrivalDateTypes() throws IOException {
         String content = twoDatesContent.replace("DATE-TYPE-1", "371").replace("DATE-TYPE-2", "371");
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
@@ -738,7 +782,7 @@ public class AnsiMapperTest {
      * Test estimated then actual arrival dates
      */
     @Test
-    public void estimatedThenActualArrivalDateTypes() {
+    public void estimatedThenActualArrivalDateTypes() throws IOException {
         String content = twoDatesContent.replace("DATE-TYPE-1", "371").replace("DATE-TYPE-2", "372");
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
@@ -752,7 +796,7 @@ public class AnsiMapperTest {
      * Test actual, then estimated arrival dates
      */
     @Test
-    public void actualThenEstimatedArrivalDateTypes() {
+    public void actualThenEstimatedArrivalDateTypes() throws IOException {
         String content = twoDatesContent.replace("DATE-TYPE-1", "372").replace("DATE-TYPE-2", "371");
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
@@ -766,7 +810,7 @@ public class AnsiMapperTest {
      * Test two actual arrival dates
      */
     @Test
-    public void twoActualArrivalDateTypes() {
+    public void twoActualArrivalDateTypes() throws IOException {
         String content = twoDatesContent.replace("DATE-TYPE-1", "372").replace("DATE-TYPE-2", "372");
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
@@ -780,7 +824,7 @@ public class AnsiMapperTest {
      * Test invalid dat types
      */
     @Test
-    public void twoInvalidDateTypes() {
+    public void twoInvalidDateTypes() throws IOException {
         String content = twoDatesContent.replace("DATE-TYPE-1", "444").replace("DATE-TYPE-2", "555");
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
@@ -792,7 +836,7 @@ public class AnsiMapperTest {
      * Test invalid port type
      */
     @Test
-    public void testInvalidPortType() {
+    public void testInvalidPortType() throws IOException {
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(invalidPortType);
 
         assertNull(canonicalSchedules.get(0).getPorts().get(0).getPortType());

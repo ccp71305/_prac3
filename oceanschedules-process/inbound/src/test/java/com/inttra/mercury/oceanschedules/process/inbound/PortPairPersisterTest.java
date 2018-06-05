@@ -131,7 +131,7 @@ public class PortPairPersisterTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
         writeSuccessful = portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
@@ -181,7 +181,7 @@ public class PortPairPersisterTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList.clear();
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);

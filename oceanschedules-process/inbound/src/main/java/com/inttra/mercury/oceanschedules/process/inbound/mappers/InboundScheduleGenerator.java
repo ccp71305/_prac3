@@ -24,24 +24,30 @@ import java.util.function.Predicate;
  * for oceanschedules inbound EDI
  */
 @Singleton
-public class JsonMapper {
+public class InboundScheduleGenerator {
 
     private final CanonicalScheduleResolver canonicalScheduleResolver;
     private final EdifactMapper edifactMapper;
+    private final AnsiMapper ansiMapper;
     private final Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalScheduleValidator();
     private final Predicate<Port> portPredicate = buildPortValidator();
 
     @Inject
-    public JsonMapper(CanonicalScheduleResolver canonicalScheduleResolver, EdifactMapper edifactMapper) {
+    public InboundScheduleGenerator(CanonicalScheduleResolver canonicalScheduleResolver,
+                                    EdifactMapper edifactMapper,
+                                    AnsiMapper ansiMapper) {
         this.canonicalScheduleResolver = canonicalScheduleResolver;
         this.edifactMapper = edifactMapper;
+        this.ansiMapper = ansiMapper;
     }
 
     public List<CanonicalSchedule> getCanonicalObject(String responseString, String envelopeCode) throws IOException, IllegalAccessException, InvocationTargetException {
         if (responseString != null) {
             List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
             if (MessageType.EDIFACT.getAttribute().equalsIgnoreCase(envelopeCode)) {
-                canonicalSchedules = edifactMapper.getCanonicalObject(responseString);
+                canonicalSchedules = edifactMapper.getCanonicalSchedules(responseString);
+            } else if (MessageType.ANSI.getAttribute().equalsIgnoreCase(envelopeCode)) {
+                canonicalSchedules = ansiMapper.getCanonicalSchedules(responseString);
             }
             if (canonicalSchedules != null) {
                 canonicalSchedules.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());

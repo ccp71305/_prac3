@@ -17,8 +17,8 @@ import java.util.List;
  */
 @Slf4j
 abstract class BaseScheduleMapper {
-    final ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
-    List<String> warningList = new ArrayList<>();
+    protected final ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
+    private List<String> warningList = new ArrayList<>();
 
     LocalDateTime convertInterchangeTimestamp(String datetimeString) {
         if (Strings.isNullOrEmpty(datetimeString)) {

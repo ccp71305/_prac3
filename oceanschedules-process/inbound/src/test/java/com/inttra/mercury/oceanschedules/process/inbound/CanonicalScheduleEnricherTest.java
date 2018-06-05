@@ -89,7 +89,7 @@ public class CanonicalScheduleEnricherTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
         canonicalScheduleList.forEach(enrichCanonicalSchedule());
@@ -139,7 +139,7 @@ public class CanonicalScheduleEnricherTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
         canonicalScheduleList.forEach(enrichCanonicalSchedule());
@@ -189,7 +189,7 @@ public class CanonicalScheduleEnricherTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
         canonicalScheduleList.forEach(enrichCanonicalSchedule());

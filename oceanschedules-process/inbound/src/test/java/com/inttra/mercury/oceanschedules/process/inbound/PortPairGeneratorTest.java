@@ -85,7 +85,7 @@ public class PortPairGeneratorTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
         Assert.assertEquals("Expect Port Pair Schedules size to be 1", 1, portPairSchedulesByScacCode.values().size());
@@ -134,7 +134,7 @@ public class PortPairGeneratorTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList.clear();
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
@@ -193,7 +193,7 @@ public class PortPairGeneratorTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
         Assert.assertEquals("Expect Port Pair Schedules size to be 2", 2, portPairSchedulesByScacCode.values().iterator().next().size());
@@ -297,7 +297,7 @@ public class PortPairGeneratorTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
         Assert.assertEquals("Expect Port Pair Schedules size to be 4", 4, portPairSchedulesByScacCode.values().iterator().next().size());
@@ -401,7 +401,7 @@ public class PortPairGeneratorTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
         Assert.assertEquals("Expect Port Pair Schedules size to be 2", 2, portPairSchedulesByScacCode.values().iterator().next().size());
