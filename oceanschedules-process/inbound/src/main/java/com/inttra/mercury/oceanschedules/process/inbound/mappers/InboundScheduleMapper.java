@@ -46,6 +46,8 @@ public class InboundScheduleMapper {
             List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
             if (MessageType.EDIFACT.getAttribute().equalsIgnoreCase(envelopeCode)) {
                 canonicalSchedules = edifactMapper.getCanonicalSchedules(responseString);
+            } else if (MessageType.ANSI.getAttribute().equalsIgnoreCase(envelopeCode)) {
+                canonicalSchedules = ansiMapper.getCanonicalSchedules(responseString);
             }
             if (canonicalSchedules != null) {
                 canonicalSchedules.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
