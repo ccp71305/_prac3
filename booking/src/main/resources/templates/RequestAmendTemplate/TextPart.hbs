@@ -27,6 +27,19 @@ First Main Carriage (Vessel):   {{FirstMainCarriage.vesselName}}
 First Main Carriage (Voyage):  {{FirstMainCarriage.conveyanceNumber}}
 {{~/if ~}}
 
+{{~#equals 'AMEND' Contract.bookingState }}
+
+--------------------------------------------------
+CUSTOMER CHANGE SUMMARY:
+--------------------------------------------------
+   CUSTOMER CHANGE SUMMARY
+{{~#each Contract.customerChangeSummary }}
+   {{ this }}
+{{~ else }}
+   Not Provided
+{{~/each ~}}
+{{~/equals ~}}
+
 {{!-- Clean line break --}}
 
 BOOKING OFFICE
