@@ -193,19 +193,6 @@ public class BookingServiceTest {
         testCreate(Carrier, BookingState.CONFIRM);
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Must specify channel.*")
-    public void testCreateFromConfirmNoChannel() throws Exception {
-        User actor = Mockito.mock(User.class);
-        ConfirmPendingMessage confirmPendingMessage = Mockito.mock(ConfirmPendingMessage.class);
-        Mockito.when(confirmPendingMessage.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
-        Mockito.when(confirmPendingMessage.getCarrier()).thenReturn(new SimpleParty());
-        Mockito.when(confirmPendingMessage.getBooker()).thenReturn(new SimpleParty());
-        Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
-
-        bookingService.confirm(actor, confirmPendingMessage, null);
-    }
-
-
     @Test
     public void testCreateFromRequest() throws Exception {
         testCreate(PartyRole.Carrier_CounterParty, BookingState.REQUEST);
