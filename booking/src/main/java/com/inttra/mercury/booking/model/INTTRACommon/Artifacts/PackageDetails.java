@@ -44,7 +44,7 @@ public class PackageDetails {
 
     private GoodsClassificationType goodsClassificationType;
 
-    @Size(max = 512, message = ERROR_999990)
+    @Size(max = 35, message = ERROR_999990)
     private String goodsClassificationValue;
 
     @Valid

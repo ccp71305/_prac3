@@ -92,7 +92,7 @@ _Og6ngzAbv
 AMS FILING INFORMATION:
 --------------------------------------------------
    Customer Filing:  Customer to Perform AMS Filing
-   NVOCC Filing US Customs AMS:  FILERID_XUKHS
+   NVOCC Filing US Customs AMS:  FILE
 
    --------------------------------------------------
    FOREIGN PLACE/PORT OF ACCEPTANCE
