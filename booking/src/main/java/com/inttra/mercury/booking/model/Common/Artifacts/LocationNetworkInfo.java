@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
@@ -18,7 +17,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 @DynamoDBDocument
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class LocationNetworkInfo {
 
     private static final String KEY_STR = "%s_%s";
