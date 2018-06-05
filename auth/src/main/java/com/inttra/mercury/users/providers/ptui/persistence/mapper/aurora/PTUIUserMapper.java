@@ -3,7 +3,9 @@ package com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
+import java.util.Date;
 import java.util.List;
 
 public interface PTUIUserMapper {
@@ -38,4 +40,6 @@ public interface PTUIUserMapper {
     @Select("SELECT LU.USER_ID as userId from Network.LEGACY_USERS LU where LU.COMPANY_ID = #{inttraCompanyId}")
     List<Integer> listUsersOfCompany(String inttraCompanyId);
 
+    @Update("Update Network.LEGACY_USERS set LAST_ACCESS = #{lastAccess} where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    void updateLastLoginDate(PTUIUserDetails ptuiUserDetails);
 }

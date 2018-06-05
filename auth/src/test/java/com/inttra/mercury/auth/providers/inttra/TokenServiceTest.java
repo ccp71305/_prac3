@@ -3,6 +3,8 @@ package com.inttra.mercury.auth.providers.inttra;
 import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
+import com.inttra.mercury.users.persistence.UserDao;
+import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
@@ -33,6 +35,7 @@ import org.junit.*;
 import javax.ws.rs.client.ClientBuilder;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.mock;
@@ -86,6 +89,8 @@ public class TokenServiceTest {
     @BeforeClass
     public static void before() {
         ClientDao clientDao = databaseRule.getInstance(ClientDao.class);
+        UserDao userDao = databaseRule.getInstance(UserDao.class);
+        EntitlementsService entitlementsService = databaseRule.getInstance(EntitlementsService.class);
         ApplicationConfiguration applicationConfiguration = new ApplicationConfiguration();
         applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         EmailClient emailClient = new EmailClient(applicationConfiguration);
@@ -93,7 +98,10 @@ public class TokenServiceTest {
 
         tokenService = databaseRule.getInstance(TokenService.class);
         clientService = databaseRule.getInstance(ClientService.class);
-        userService = databaseRule.getInstance(UserService.class);
+        OktaUserService oktaUserService = mock(OktaUserService.class);
+
+        when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).build());
+        userService = new UserService(userDao, entitlementsService, oktaUserService);
         rolesDao = databaseRule.getInstance(RolesDao.class);
 
         entitlementsDao = mock(EntitlementsDao.class);

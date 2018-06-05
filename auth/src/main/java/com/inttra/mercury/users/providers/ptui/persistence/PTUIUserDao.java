@@ -28,4 +28,8 @@ public class PTUIUserDao {
     public List<Integer> listUsersOfCompany(String inttraCompanyId) {
         return mapper.listUsersOfCompany(inttraCompanyId);
     }
+
+    public void updateLastLoginDate(String loginName) {
+        mapper.updateLastLoginDate(PTUIUserDetails.builder().loginName(loginName).lastAccess(new Date()).build());
+    }
 }

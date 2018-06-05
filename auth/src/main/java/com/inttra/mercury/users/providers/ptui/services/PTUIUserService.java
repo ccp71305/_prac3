@@ -71,10 +71,15 @@ public class PTUIUserService {
                 .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname()).middleName(ptuiUserDetails.getMiddleName())
                 .position(ptuiUserDetails.getPosition()).department(ptuiUserDetails.getDepartment())
                 .preferredLanguage(ptuiUserDetails.getPreferredLanguage()).lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId())
+                .lastLogin(ptuiUserDetails.getLastAccess())
                 .build();
         inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
         inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
         inttraUser.setLegacyUser(true);
         return inttraUser;
+    }
+
+    public void setLastLogin(String loginName) {
+        ptuiUserDao.updateLastLoginDate(loginName);
     }
 }

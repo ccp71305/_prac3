@@ -7,6 +7,7 @@ import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
+import com.inttra.mercury.users.providers.okta.OktaUserService;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -17,11 +18,13 @@ public class UserService {
 
     private final UserDao userDao;
     private final EntitlementsService entitlementsService;
+    private final OktaUserService oktaUserService;
 
     @Inject
-    public UserService(UserDao userDao, EntitlementsService entitlementsService) {
+    public UserService(UserDao userDao, EntitlementsService entitlementsService, OktaUserService oktaUserService) {
         this.userDao = userDao;
         this.entitlementsService = entitlementsService;
+        this.oktaUserService = oktaUserService;
     }
 
     public User getUser(String loginName) throws WebApplicationException {
@@ -35,6 +38,8 @@ public class UserService {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
 
+        User oktaUser = oktaUserService.getUser(loginName);
+        user.setLastLogin(oktaUser.getLastLogin());
         return getUserEntitlementsAndRoles(user);
     }
 
@@ -45,6 +50,8 @@ public class UserService {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
 
+        User oktaUser = oktaUserService.getUser(user.getLoginName());
+        user.setLastLogin(oktaUser.getLastLogin());
         return getUserEntitlementsAndRoles(user);
     }
 
