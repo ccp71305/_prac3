@@ -1,0 +1,73 @@
+package com.inttra.mercury.booking.networkservices.subscription;
+
+import com.google.common.base.Strings;
+import com.inttra.mercury.booking.networkservices.subscription.model.Operator;
+import java.util.List;
+
+public class ConditionEvaluator {
+
+    public static final String CONDITION_PLACE_OF_RECEIPT_UNLOC = "CONDITION_POR_UNLOC";
+    public static final String CONDITION_PLACE_OF_RECEIPT_COUNTRY_CODE = "CONDITION_POR_CC";
+    public static final String CONDITION_PORT_OF_LOAD_UNLOC = "CONDITION_POL_UNLOC";
+    public static final String CONDITION_PORT_OF_LOAD_COUNTRY_CODE = "CONDITION_POL_CC";
+    public static final String CONDITION_BOOKING_OFFICE_UNLOC = "CONDITION_BO_UNLOC";
+    public static final String CONDITION_BOOKING_OFFICE_COUNTRY_CODE = "CONDITION_BO_CC";
+    public static final String CONDITION_BOOKERS_LOCATION_COUNTRY_CODE = "CONDITION_BL_CC";
+    public static final String CONDITION_BOOKERS_LOCATION_UNLOC = "CONDITION_BL_UNLOC";
+
+    public static boolean placeofCarrierReceiptUnlocEvaluation(String unloc , Operator operator, List<String> configuredValues) {
+        return evaluateValue(unloc, operator, configuredValues);
+    }
+
+    public static boolean placeOfCarrierReceiptCountryCodeEvaluation(String countryCode, Operator operator, List<String> configuredValues) {
+        return evaluateValue(countryCode, operator, configuredValues);
+    }
+
+    public static boolean portOfLoadUnlocEvaluation(String unloc , Operator operator, List<String> configuredValues) {
+        return evaluateValue(unloc, operator, configuredValues);
+    }
+
+    public static boolean portOfLoadCountryCodeEvaluation(String countryCode, Operator operator, List<String> configuredValues) {
+        return evaluateValue(countryCode, operator, configuredValues);
+    }
+
+    public static boolean bookingOfficeUnlocEvaluation(String unloc , Operator operator, List<String> configuredValues) {
+        return evaluateValue(unloc, operator, configuredValues);
+    }
+
+    public static boolean bookingOfficeCountryCodeEvaluation(String countryCode, Operator operator, List<String> configuredValues) {
+        return evaluateValue(countryCode, operator, configuredValues);
+    }
+
+    public static boolean bookerLocationUnlocEvaluation(String unloc , Operator operator, List<String> configuredValues) {
+        return evaluateValue(unloc, operator, configuredValues);
+    }
+
+    public static boolean bookerLocationCountryCodeEvaluation(String countryCode, Operator operator, List<String> configuredValues) {
+        return evaluateValue(countryCode, operator, configuredValues);
+    }
+
+    private static boolean evaluateValue(String sourceValue, Operator operator, List<String> configuredValues) {
+        if (Strings.isNullOrEmpty(sourceValue)) {
+            return false;
+        }
+        switch (operator) {
+            case EQ:
+            case IN:
+                return configuredValues.contains(sourceValue);
+
+            case CONTAINS:
+                return configuredValues.stream().anyMatch(val -> val.contains(sourceValue));
+
+            case NOT_EQ:
+            case NOT_IN:
+                return !configuredValues.contains(sourceValue);
+
+            case STARTS_WITH:
+                return configuredValues.stream().anyMatch(val -> val.startsWith(sourceValue));
+
+            default:
+                return false;
+        }
+    }
+}
