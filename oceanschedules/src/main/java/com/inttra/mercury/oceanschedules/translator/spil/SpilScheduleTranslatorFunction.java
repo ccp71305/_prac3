@@ -20,6 +20,7 @@ import static com.inttra.mercury.oceanschedules.translator.spil.SpilScheduleData
 import static com.inttra.mercury.oceanschedules.translator.spil.SpilScheduleDataResponse.SERVICE_NAME;
 import static com.inttra.mercury.oceanschedules.translator.spil.SpilScheduleDataResponse.SI_CUTOFF;
 import static com.inttra.mercury.oceanschedules.translator.spil.SpilScheduleDataResponse.TERMINAL_CUTOFF;
+import static com.inttra.mercury.oceanschedules.translator.spil.SpilScheduleDataResponse.TRANSIT_DURATION;
 import static com.inttra.mercury.oceanschedules.translator.spil.SpilScheduleDataResponse.VESSEL_NAME;
 import static com.inttra.mercury.oceanschedules.translator.spil.SpilScheduleDataResponse.VGM_CUTOFF;
 import static com.inttra.mercury.oceanschedules.translator.spil.SpilScheduleDataResponse.VOYAGE_NUMBER;
@@ -173,6 +174,10 @@ public class SpilScheduleTranslatorFunction extends ScheduleTranslatorFunction {
 
     @Override
     public Integer getTotalDuration(Map scheduleDataHit) {
+        String transitDuration = extractSingleMapAttribute().apply(scheduleDataHit, TRANSIT_DURATION.getAttribute());
+        if (transitDuration != null) {
+            return Integer.parseInt(transitDuration);
+        }
         return calculateTransitDuration().apply(getOriginDepartureDate(
                 scheduleDataHit), getDestinationArrivalDate(scheduleDataHit));
     }
