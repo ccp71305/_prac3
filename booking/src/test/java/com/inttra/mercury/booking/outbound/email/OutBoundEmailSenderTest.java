@@ -136,7 +136,7 @@ public class OutBoundEmailSenderTest {
             .withDestination(new Destination()
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
-                .withSubject(new Content().withData("Booking Amended, IR=null, REV=1, CARR=888999, " +
+                .withSubject(new Content().withData("Booking Amended, IR=null, REV=2, CARR=888999, " +
                     "SR=NUMBER_234, BPC=999999, PLR=AEDAS, PLD=ADCAN, MT=DP, SH=QATest-Booking-Shipper, " +
                     "BP=QATest-Booking-Booker1"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
@@ -144,7 +144,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
         outboundEmailSender.sendSuccessEmail(requestContract, Collections.singletonList("xin.wang@inttra.com"),
-            channel, null);
+            channel, null, 2);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
