@@ -117,7 +117,7 @@ public class OutBoundEmailSenderTest {
             .withDestination(new Destination()
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
-                .withSubject(new Content().withData("Booking Request, IR=null, REV=1, CARR=888999, " +
+                .withSubject(new Content().withData("Booking Request, IR=null, REV=3, CARR=888999, " +
                     "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
                     "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, MT=DP, " +
                     "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
@@ -126,7 +126,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         outboundEmailSender.sendSuccessEmail(requestContract, Collections.singletonList("xin.wang@inttra.com"),
-            channel, null);
+            channel, null, 3);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
@@ -145,14 +145,14 @@ public class OutBoundEmailSenderTest {
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("Your Booking Confirmed, IR=16282-161441519-358590514, " +
-                    "REV=1, CARR=888999, BN=ExportLicenseNumber_12345_conf, BM=LadingNumber_12345_conf, " +
+                    "REV=2, CARR=888999, BN=ExportLicenseNumber_12345_conf, BM=LadingNumber_12345_conf, " +
                     "SID=1, SR=2, FFR=3, BPC=999999, POL=CNSHA, POD=USSAV, VES=CLEVEL, MT=DP, BP=PARTYNAME_6ne1E18nD"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, Collections.singletonList("xin.wang@inttra.com"),
-            channel, emailReferences);
+            channel, emailReferences, 2);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);

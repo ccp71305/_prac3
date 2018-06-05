@@ -42,7 +42,7 @@ class SubjectLineGenerator {
         List<String> subjectDetails = new ArrayList<>();
         Contract contract = (Contract) vars.get("Contract");
         subjectDetails.add("IR=" + contract.getInttraReference());
-        subjectDetails.add("REV=1");
+        subjectDetails.add("REV=" + vars.get("Version"));
         TransactionParty carrierParty = (TransactionParty) vars.get("Carrier");
         if (carrierParty != null) {
             // Display alias or scac or company id

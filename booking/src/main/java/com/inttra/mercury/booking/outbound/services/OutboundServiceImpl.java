@@ -121,7 +121,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
 
             // filterout blacklisted email
             List<String> filteredRecipients = blacklistEmailService.validate(recipients);
-            outboundEmailSender.sendSuccessEmail(copyOfContract, filteredRecipients, channel, emailReferences);
+            outboundEmailSender.sendSuccessEmail(copyOfContract, filteredRecipients, channel, emailReferences, booking.getDetails().size());
         }
     }
 
