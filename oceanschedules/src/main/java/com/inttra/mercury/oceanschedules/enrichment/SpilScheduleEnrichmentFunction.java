@@ -7,9 +7,11 @@ import com.inttra.mercury.oceanschedules.enrichment.type.GeographyEnricher;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -22,7 +24,7 @@ public class SpilScheduleEnrichmentFunction implements EnrichmentFunction {
     private final CutoffOffsetService cutoffOffsetService;
 
     public SpilScheduleEnrichmentFunction(GeographyClient geographyClient,
-                                               CutoffOffsetService cutoffOffsetService) {
+                                          CutoffOffsetService cutoffOffsetService) {
         this.geographyClient = geographyClient;
         this.cutoffOffsetService = cutoffOffsetService;
     }
@@ -34,6 +36,11 @@ public class SpilScheduleEnrichmentFunction implements EnrichmentFunction {
                 geographyClient.buildGeographyMap(unLocationCodes), serviceDiscoveryConfig.
                         getHandledRequestParameters());
         GeographyEnricher.applyGeographyEnrichment(scheduleData, unLocationCodeMap);
+        for (Schedule schedule : scheduleData) {
+            if (schedule.getBkCutoff() != null) {
+                schedule.setTerminalCutoff(schedule.getBkCutoff());
+            }
+        }
         CutoffOffsetTerminalEnricher.applyCutOffOffsetTerminal(cutoffOffsetService, scheduleData);
     }
 }

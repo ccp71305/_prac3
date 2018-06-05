@@ -282,4 +282,26 @@ public class SpilScheduleEnrichmentFunctionTest {
                 ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME),
                 schedule.getEstimatedTerminalCutoff());
     }
+
+    @Test()
+    public void testTerminalCutOffEnriched() {
+        System.out.println("testTerminalCutOffEnriched");
+        spilScheduleEnrichmentFunctionMockUp.initializeApplyCutOffOffsetTerminalSuccessMockUp();
+        List<Schedule> scheduleData = new ArrayList<>();
+        Schedule schedule = new Schedule();
+        schedule.setScac("myScac");
+        schedule.setOriginDepartureDate(ZonedDateTime.parse("2016-01-03T00:00:00Z",
+                DateTimeFormatter.ISO_DATE_TIME));
+        schedule.setBkCutoff(ZonedDateTime.parse("2016-01-03T00:00:00Z",
+                DateTimeFormatter.ISO_DATE_TIME));
+        scheduleData.add(schedule);
+        Map<String, Object> requestQueryParams = null;
+        ServiceDiscoveryConfig serviceDiscoveryConfig = new ServiceDiscoveryConfig();
+        serviceDiscoveryConfig.setHandledRequestParameters(requestQueryParams);
+
+        spilScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
+        Assert.assertEquals("Expected terminalCutoff value to be 2016-01-03T00:00:00Z",
+                ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME),
+                schedule.getTerminalCutoff());
+    }
 }
