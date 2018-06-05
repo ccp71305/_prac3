@@ -28,7 +28,6 @@ import java.util.stream.Collectors;
 public class PackageDetails {
     public static final String ERROR_999990 = "999990";
 
-    @Size(max = 8, message = ERROR_999990)
     private Integer count;
 
     @Size(max = 17, message = ERROR_999990)
