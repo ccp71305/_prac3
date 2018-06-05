@@ -9,18 +9,17 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiDate;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiScheduleWrapper;
-import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiDateTypeId;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiPortTypeId;
-import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactActionType;
+
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 /*
@@ -164,13 +163,13 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
     }
 
     private String getActionType(String inboundActionType) {
-        if (EdifactActionType.CANCELLATION.getAttribute().equalsIgnoreCase(inboundActionType)) {
+        if (AnsiActionType.CANCELLATION.getAttribute().equalsIgnoreCase(inboundActionType)) {
             return ActionType.CANCELLATION.getAttribute();
-        } else if (EdifactActionType.REPLACE.getAttribute().equalsIgnoreCase(inboundActionType)) {
+        } else if (AnsiActionType.REPLACE.getAttribute().equalsIgnoreCase(inboundActionType)) {
             return ActionType.REPLACE.getAttribute();
-        } else if (EdifactActionType.ORIGINAL.getAttribute().equalsIgnoreCase(inboundActionType)) {
+        } else if (AnsiActionType.ORIGINAL.getAttribute().equalsIgnoreCase(inboundActionType)) {
             return ActionType.ORIGINAL.getAttribute();
-        } else if (EdifactActionType.REISSUE.getAttribute().equalsIgnoreCase(inboundActionType)) {
+        } else if (AnsiActionType.REISSUE.getAttribute().equalsIgnoreCase(inboundActionType)) {
             return ActionType.REISSUE.getAttribute();
         } else {
             addWarning(String.format("Invalid action type was provided: %s", inboundActionType) );
