@@ -5,6 +5,7 @@ import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUse
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 
 import java.util.Date;
+import java.util.List;
 
 public class PTUIUserDao {
 
@@ -22,5 +23,9 @@ public class PTUIUserDao {
     public void updateUserLegalAgreement(PTUIUserDetails ptuiUserDetails) {
         ptuiUserDetails.setLastLegalAgreementDate(new Date());
         mapper.updatePTUIUserLegalAgreement(ptuiUserDetails);
+    }
+
+    public List<Integer> listUsersOfCompany(String inttraCompanyId) {
+        return mapper.listUsersOfCompany(inttraCompanyId);
     }
 }

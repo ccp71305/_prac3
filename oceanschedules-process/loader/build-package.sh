@@ -24,30 +24,30 @@ cd ${app_dir}/target
 mv os-loader-1.0.jar ${rel_name}.jar
 gzip -c ${rel_name}.jar > /app/${rel_name}.jar.gz
 
-# create deployment config in target dir
-config_name=${app}-latest
-mkdir -p ${config_name}
+# create temp dir for config file
+mkdir -p config_temp
+cd config_temp
 
-# deploy home
+# deploy home on target machine
 app_home=/app/${app}
 
 echo -e \
 "mkdir -p ${app_home}\n"\
-"aws s3 cp --quiet s3://${jar_s3_key} ${app_home}/\n"\
+"s3_download.py ${jar_s3_key} ${app_home}/\n"\
 "gzip -d ${app_home}/${rel_name}.jar.gz\n"\
-"cp /tmp/${config_name}/config.yaml ${app_home}/\n"\
-"rm -rf /tmp/${config_name}*\n"\
+"cp config.yaml ${app_home}/\n"\
 "cd ${app_home}/\n"\
 "java -Xms512m -Xmx6144m -jar ${rel_name}.jar ./config.yaml\n"\
-> ${config_name}/install.sh
+> install.sh
+
 
 for i in int qa stress cvt prod
 do
   if [[ -f ${src_dir}/${app_dir}/conf/${i}/config.yaml ]]; then
-    /bin/cp -f ${src_dir}/${app_dir}/conf/${i}/config.yaml ${config_name}/config.yaml
+    /bin/cp -f ${src_dir}/${app_dir}/conf/${i}/config.yaml config.yaml
 
     if [[ $i == "int" ]]; then i=dev; fi
-    tar -czf /app/${rel_name}-${i}.tar.gz ${config_name}
+    tar -czf /app/${rel_name}-${i}.tar.gz *
   fi
 done
 

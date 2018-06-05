@@ -2,6 +2,7 @@ package com.inttra.mercury.users.providers.ptui.services;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.providers.ptui.persistence.PTUIUserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.utils.MD5Util;
@@ -9,6 +10,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
 
 @Slf4j
 public class PTUIUserService {
@@ -52,5 +56,25 @@ public class PTUIUserService {
 
     public void updateUserLegalAgreement(PTUIUserDetails ptuiUserDetails) {
         ptuiUserDao.updateUserLegalAgreement(ptuiUserDetails);
+    }
+
+    public List<Integer> listUsersOfCompany(String inttraCompanyId) {
+        return ptuiUserDao.listUsersOfCompany(inttraCompanyId);
+    }
+
+    public User buildUserFromLegacyUser(PTUIUserDetails ptuiUserDetails) {
+        User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
+                .userId(ptuiUserDetails.getUserId()).loginName(ptuiUserDetails.getLoginName())
+                .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId())).networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
+                .primaryPhone(ptuiUserDetails.getPrimaryPhone()).mobilePhone(ptuiUserDetails.getMobilePhone())
+                .emailAddress(ptuiUserDetails.getEmailAddress())
+                .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname()).middleName(ptuiUserDetails.getMiddleName())
+                .position(ptuiUserDetails.getPosition()).department(ptuiUserDetails.getDepartment())
+                .preferredLanguage(ptuiUserDetails.getPreferredLanguage()).lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId())
+                .build();
+        inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
+        inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
+        inttraUser.setLegacyUser(true);
+        return inttraUser;
     }
 }

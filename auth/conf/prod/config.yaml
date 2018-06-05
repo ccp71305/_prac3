@@ -67,6 +67,7 @@ securityResources:
   resetPasswordUri: https://login.inttra.com/reset-password
   resetPasswordLinkExpiryDays: 7
   userMgmtCommEmailAddress: no-reply@login.inttra.com
+  cfastLandingPage: https://cfast.inttra.com/#!/dashboard
 
 oktaConfig:
   oktaUrl: https://inttra.okta.com
