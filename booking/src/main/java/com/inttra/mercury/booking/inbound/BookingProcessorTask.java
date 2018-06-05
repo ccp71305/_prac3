@@ -109,9 +109,6 @@ public class BookingProcessorTask {
                         case CPD:
                             RawFieldValidations rawFieldValidations = new RawFieldValidations(responseString, ConfirmPendingMessage.class);
                             BookingValidationException bookingValidationException = rawFieldValidations.validator();
-                            if (!bookingValidationException.getErrors().isEmpty()) {
-                                throw bookingValidationException;
-                            }
                             ConfirmPendingMessage carrierRequest = convertFromJson(responseString, ConfirmPendingMessage.class);
                             switch (carrierRequest.getBookingState()) {
                                 case CONFIRM:
@@ -130,6 +127,9 @@ public class BookingProcessorTask {
                                 default:
                                     throw new InternalException("In context: " + contextCode +
                                             ", unrecognized message: " + responseString);
+                            }
+                            if (!bookingValidationException.getErrors().isEmpty()) {
+                                throw bookingValidationException;
                             }
                             break;
                         default:
