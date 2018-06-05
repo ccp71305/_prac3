@@ -18,5 +18,9 @@ public class ElasticSearchConfig implements ElasticSearchServiceConfig {
     private String username;
     
     private String password;
+
+    private int readTimeoutMillis = 3000;
+
+    private int connTimeoutMillis = 3000;
     
 }
