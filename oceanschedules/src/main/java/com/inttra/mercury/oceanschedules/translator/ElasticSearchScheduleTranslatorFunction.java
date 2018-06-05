@@ -18,7 +18,7 @@ public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorF
 
     @Override
     public List<Map> extractPayloadResults(List<Map> scheduleDataMap) {
-        if (null != scheduleDataMap && !scheduleDataMap.isEmpty()) {
+        if (scheduleDataMap != null && !scheduleDataMap.isEmpty()) {
             Map scheduleData = scheduleDataMap.get(0);
             if (mapContainsKey(scheduleData, InttraScheduleDataResponse.HITS.
                     getAttribute())) {
