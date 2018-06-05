@@ -133,6 +133,30 @@ public class OutBoundEmailSenderTest {
     }
 
     @Test
+    public void testAmendEmail() throws Exception {
+        // expected
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_amend_email.txt");
+        SendEmailRequest request = new SendEmailRequest()
+            .withSource("no-reply@booking-alpha.inttra.com")
+            .withDestination(new Destination()
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
+            .withMessage(new Message()
+                .withSubject(new Content().withData("Booking Amended, IR=null, REV=1, CARR=888999, " +
+                    "SR=NUMBER_234, BPC=999999, PLR=AEDAS, PLD=ADCAN, MT=DP, SH=QATest-Booking-Shipper, " +
+                    "BP=QATest-Booking-Booker1"))
+                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+
+        // Send email
+        BookingRequestContract requestContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
+        outboundEmailSender.sendSuccessEmail(requestContract, Collections.singletonList("xin.wang@inttra.com"),
+            channel, null);
+
+        // verify
+        verify(amazonSimpleEmailService).sendEmail(request);
+    }
+
+    @Test
     public void testConfirmEmail() throws Exception {
         // expected
         EmailReferences emailReferences = new EmailReferences("1",
