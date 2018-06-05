@@ -16,7 +16,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.format.F
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
-import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleMapper;
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import lombok.extern.slf4j.Slf4j;
@@ -36,7 +36,7 @@ public class ScheduleProcessorTask {
 
     protected final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
     private final OceanSchedulesInboundProcessorConfiguration config;
-    private final InboundScheduleMapper inboundScheduleMapper;
+    private final InboundScheduleGenerator inboundScheduleGenerator;
     private final PortPairGenerator portPairGenerator;
     private final FormatServiceImpl formatServiceImpl;
     private final PortPairPersister portPairPersister;
@@ -47,7 +47,7 @@ public class ScheduleProcessorTask {
     @Inject
     public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler,
                                  S3WorkspaceService s3WorkspaceService,
-                                 InboundScheduleMapper inboundScheduleMapper,
+                                 InboundScheduleGenerator inboundScheduleGenerator,
                                  PortPairGenerator portPairGenerator,
                                  FormatServiceImpl formatServiceImpl,
                                  PortPairPersister portPairPersister,
@@ -55,7 +55,7 @@ public class ScheduleProcessorTask {
                                  OceanSchedulesInboundProcessorConfiguration config) {
         this.exceptionEventHandler = exceptionEventHandler;
         this.s3WorkspaceService = s3WorkspaceService;
-        this.inboundScheduleMapper = inboundScheduleMapper;
+        this.inboundScheduleGenerator = inboundScheduleGenerator;
         this.portPairGenerator = portPairGenerator;
         this.formatServiceImpl = formatServiceImpl;
         this.portPairPersister = portPairPersister;
@@ -93,7 +93,7 @@ public class ScheduleProcessorTask {
                     envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
                     log.info("Processing file: {}", fileName);
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
-                    List<CanonicalSchedule> canonicalSchedules = inboundScheduleMapper.getCanonicalObject(responseString, envelopeCode);
+                    List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalObject(responseString, envelopeCode);
                     if (canonicalSchedules != null) {
                         Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
                         portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);

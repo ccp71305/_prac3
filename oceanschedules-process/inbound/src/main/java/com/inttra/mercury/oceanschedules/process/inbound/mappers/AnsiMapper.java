@@ -29,12 +29,13 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Singleton
-public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonicalScheduleMapper<AnsiSchedule>  {
+public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonicalScheduleMapper {
     /**
      * Convenience method for generating Canonical Schedules from a string
      * @param content - String content containing ANSI formatted schedules
      * @return - List of CanonicalSchedule (list may be empty)
      */
+    @Override
     public List<CanonicalSchedule> getCanonicalSchedules(String content) throws IOException {
         List<AnsiSchedule> ansiSchedules = getInboundSchedulesFromString(content);
         return mapAnsiToCanonical(ansiSchedules);

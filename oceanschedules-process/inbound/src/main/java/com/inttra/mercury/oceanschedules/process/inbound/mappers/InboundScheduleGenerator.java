@@ -24,7 +24,7 @@ import java.util.function.Predicate;
  * for oceanschedules inbound EDI
  */
 @Singleton
-public class InboundScheduleMapper {
+public class InboundScheduleGenerator {
 
     private final CanonicalScheduleResolver canonicalScheduleResolver;
     private final EdifactMapper edifactMapper;
@@ -33,9 +33,9 @@ public class InboundScheduleMapper {
     private final Predicate<Port> portPredicate = buildPortValidator();
 
     @Inject
-    public InboundScheduleMapper(CanonicalScheduleResolver canonicalScheduleResolver,
-                                 EdifactMapper edifactMapper,
-                                 AnsiMapper ansiMapper) {
+    public InboundScheduleGenerator(CanonicalScheduleResolver canonicalScheduleResolver,
+                                    EdifactMapper edifactMapper,
+                                    AnsiMapper ansiMapper) {
         this.canonicalScheduleResolver = canonicalScheduleResolver;
         this.edifactMapper = edifactMapper;
         this.ansiMapper = ansiMapper;

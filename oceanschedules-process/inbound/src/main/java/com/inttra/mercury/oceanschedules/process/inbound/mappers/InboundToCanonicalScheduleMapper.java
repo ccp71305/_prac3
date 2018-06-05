@@ -12,6 +12,6 @@ import java.util.List;
  * @param <S>
  */
 @FunctionalInterface
-public interface InboundToCanonicalScheduleMapper<S> {
+public interface InboundToCanonicalScheduleMapper {
     public List<CanonicalSchedule> getCanonicalSchedules(String content) throws IOException;
 }

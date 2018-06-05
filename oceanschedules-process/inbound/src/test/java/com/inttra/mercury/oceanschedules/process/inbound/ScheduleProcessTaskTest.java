@@ -8,7 +8,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.format.F
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
-import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleMapper;
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleGenerator;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import java.io.IOException;
 import java.util.List;
@@ -33,7 +33,7 @@ public class ScheduleProcessTaskTest {
     private Message message;
 
     @Mocked
-    private InboundScheduleMapper inboundScheduleMapper;
+    private InboundScheduleGenerator inboundScheduleGenerator;
 
     @Mocked
     private ExceptionEventHandler exceptionEventHandler;
@@ -151,7 +151,7 @@ public class ScheduleProcessTaskTest {
         scheduleProcessorTask = new ScheduleProcessorTask(
                 exceptionEventHandler,
                 s3WorkspaceService,
-                inboundScheduleMapper,
+                inboundScheduleGenerator,
                 portPairGenerator,
                 formatServiceImpl,
                 portPairPersister,

@@ -28,7 +28,7 @@ import static com.inttra.mercury.oceanschedules.process.inbound.predicates.Filte
 import static com.inttra.mercury.oceanschedules.process.inbound.predicates.PortPredicates.buildPortValidator;
 
 @RunWith(JMockit.class)
-public class InboundScheduleMapperTest {
+public class InboundScheduleGeneratorTest {
 
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)

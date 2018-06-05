@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Singleton
-public class EdifactMapper implements InboundToCanonicalScheduleMapper<EdifactSchedule> {
+public class EdifactMapper implements InboundToCanonicalScheduleMapper {
 
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
