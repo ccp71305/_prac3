@@ -125,6 +125,10 @@ public class BookingRequestContract implements Contract {
 
     @JsonProperty
     @Valid
+    private List<String> customerChangeSummary = new ArrayList<String>();
+
+    @JsonProperty
+    @Valid
     private List<String> routingInstructions = new ArrayList<String>();
 
     @Valid
@@ -280,6 +284,13 @@ public class BookingRequestContract implements Contract {
             this.transactionLocations = new ArrayList<Location>();
         }
         this.transactionLocations.add(transactionLocation);
+    }
+
+    public void addCustomerChangeSummary(String changeSummary) {
+        if (this.customerChangeSummary == null) {
+            this.customerChangeSummary = new ArrayList<String>();
+        }
+        this.customerChangeSummary.add(changeSummary);
     }
 
     @Override
