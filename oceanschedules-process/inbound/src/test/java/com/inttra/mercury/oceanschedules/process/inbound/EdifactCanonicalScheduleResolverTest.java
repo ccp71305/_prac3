@@ -66,7 +66,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         Assert.assertEquals("Expected Voyage Number to be 129AJS", "129AJS", canonicalScheduleList.get(0).getVoyageNumber());
     }
 
@@ -113,7 +113,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         Assert.assertEquals("Expected Document Timestamp to be 2018-01-04T02:55", "2018-01-04T02:55", canonicalScheduleList.get(0).getDocumentTimestamp().toString());
     }
 
@@ -160,7 +160,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         List<Port> ports = canonicalScheduleList.get(0).getPorts();
         Assert.assertEquals("Expected Arrival Date to be 2018-02-07T00:00", "2018-02-07T00:00", ports.get(1).getArrivalDate().toString());
     }
@@ -208,7 +208,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         List<Port> ports = canonicalScheduleList.get(0).getPorts();
         Assert.assertTrue("Expected Actual Arrival Indicator to be true", ports.get(1).getActualArrivalIndicator());
     }
@@ -256,7 +256,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         List<Port> ports = canonicalScheduleList.get(0).getPorts();
         Assert.assertEquals("Expected Arrival Date to be 2018-02-07T00:00", "2018-02-07T00:00", ports.get(1).getArrivalDate().toString());
     }

@@ -1,9 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.inbound.tasks;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
@@ -12,14 +10,13 @@ import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
-import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventPublisher;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
-import com.inttra.mercury.oceanschedules.process.inbound.mappers.JsonMapper;
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +36,7 @@ public class ScheduleProcessorTask {
 
     protected final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
     private final OceanSchedulesInboundProcessorConfiguration config;
-    private final JsonMapper jsonMapper;
+    private final InboundScheduleMapper inboundScheduleMapper;
     private final PortPairGenerator portPairGenerator;
     private final FormatServiceImpl formatServiceImpl;
     private final PortPairPersister portPairPersister;
@@ -50,7 +47,7 @@ public class ScheduleProcessorTask {
     @Inject
     public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler,
                                  S3WorkspaceService s3WorkspaceService,
-                                 JsonMapper jsonMapper,
+                                 InboundScheduleMapper inboundScheduleMapper,
                                  PortPairGenerator portPairGenerator,
                                  FormatServiceImpl formatServiceImpl,
                                  PortPairPersister portPairPersister,
@@ -58,7 +55,7 @@ public class ScheduleProcessorTask {
                                  OceanSchedulesInboundProcessorConfiguration config) {
         this.exceptionEventHandler = exceptionEventHandler;
         this.s3WorkspaceService = s3WorkspaceService;
-        this.jsonMapper = jsonMapper;
+        this.inboundScheduleMapper = inboundScheduleMapper;
         this.portPairGenerator = portPairGenerator;
         this.formatServiceImpl = formatServiceImpl;
         this.portPairPersister = portPairPersister;
@@ -96,7 +93,7 @@ public class ScheduleProcessorTask {
                     envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
                     log.info("Processing file: {}", fileName);
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
-                    List<CanonicalSchedule> canonicalSchedules = jsonMapper.getCanonicalObject(responseString, envelopeCode);
+                    List<CanonicalSchedule> canonicalSchedules = inboundScheduleMapper.getCanonicalObject(responseString, envelopeCode);
                     if (canonicalSchedules != null) {
                         Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
                         portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);

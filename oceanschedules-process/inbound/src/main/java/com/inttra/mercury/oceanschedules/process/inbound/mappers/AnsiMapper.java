@@ -1,19 +1,26 @@
 package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
 import com.google.common.base.Strings;
+import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiDate;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiScheduleWrapper;
+import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiDateTypeId;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiPortTypeId;
+import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactActionType;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 /*
@@ -21,42 +28,36 @@ import java.util.stream.Collectors;
  * ANSI Schedules and ANSI schedules into Canonical schedules
  */
 @Slf4j
-public class AnsiMapper extends BaseScheduleMapper {
+@Singleton
+public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonicalScheduleMapper<AnsiSchedule>  {
     /**
      * Convenience method for generating Canonical Schedules from a string
      * @param content - String content containing ANSI formatted schedules
-     * @return - List<CanonicalSchedule> or null if unable to convert
+     * @return - List of CanonicalSchedule (list may be empty)
      */
-    public List<CanonicalSchedule> getCanonicalSchedules(String content) {
-        List<AnsiSchedule> ansiSchedules = mapStringToAnsiSchedules(content);
-        if (ansiSchedules != null) {
-            return mapAnsiToCanonical(ansiSchedules);
-        }
-        return null;
+    public List<CanonicalSchedule> getCanonicalSchedules(String content) throws IOException {
+        List<AnsiSchedule> ansiSchedules = getInboundSchedulesFromString(content);
+        return mapAnsiToCanonical(ansiSchedules);
     }
 
     /**
-     * This method will attempt to create list of ANSI Schedules
+     * This method will create list of inbound ANSI Schedules
      * from the given content.
      * @param content - JSON string representing a list of ANSI Schedules
-     * @return - List<AnsiSchedule> or null if unable to convert
+     * @return - List of AnsiSchedule (list may be empty)
      */
-    public List<AnsiSchedule> mapStringToAnsiSchedules(String content) {
+    private List<AnsiSchedule> getInboundSchedulesFromString(String content) throws IOException {
         if (Strings.isNullOrEmpty(content)) {
             addWarning("Content from ANSI to JSON Mapped file has no content");
-            return null;
+            content = ObjectMapperUtil.EMPTY_OBJ;
         }
-        try {
-            AnsiScheduleWrapper ansiScheduleWrapper = OBJECT_MAPPER.readValue(content, AnsiScheduleWrapper.class);
-            if (ansiScheduleWrapper.getSchedules() != null) {
-                return ansiScheduleWrapper.getSchedules();
-            } else {
-                addWarning("No schedules were found in ANSI to JSON Mapped file");
-            }
-        } catch (IOException e) {
-            addWarning(String.format("Could not convert ANSI to JSON Mapped file to AnsiScheduleWrapper class\n%s",e.getMessage()));
+        AnsiScheduleWrapper ansiScheduleWrapper = OBJECT_MAPPER.readValue(content, AnsiScheduleWrapper.class);
+        if (ansiScheduleWrapper.getSchedules() != null) {
+            return ansiScheduleWrapper.getSchedules();
+        } else {
+            addWarning("No schedules were found in ANSI to JSON Mapped file");
+            return new ArrayList<>();
         }
-        return null;
     }
 
     /**
@@ -65,7 +66,7 @@ public class AnsiMapper extends BaseScheduleMapper {
      * @param ansiSchedules - List of ANSISchedule
      * @return List of CanonicalSchedule
      */
-    public List<CanonicalSchedule> mapAnsiToCanonical(List<AnsiSchedule> ansiSchedules) {
+    private List<CanonicalSchedule> mapAnsiToCanonical(List<AnsiSchedule> ansiSchedules) {
         return ansiSchedules.parallelStream()
                 .map(this::createCanonicalSchedule)
                 .collect(Collectors.toList());
@@ -74,8 +75,8 @@ public class AnsiMapper extends BaseScheduleMapper {
     private CanonicalSchedule createCanonicalSchedule(AnsiSchedule ansiSchedule) {
         CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
         canonicalSchedule.setInterchangeTimestamp(convertInterchangeTimestamp(ansiSchedule.getInterchangeTimestamp()));
-        canonicalSchedule.setDocumentTimestamp(convertInterchangeTimestamp(ansiSchedule.getInterchangeTimestamp()));
-        canonicalSchedule.setActionType(ansiSchedule.getActionType());
+        canonicalSchedule.setDocumentTimestamp(canonicalSchedule.getInterchangeTimestamp());
+        canonicalSchedule.setActionType(getActionType(ansiSchedule.getActionType()));
         canonicalSchedule.setScacCode(ansiSchedule.getScacCode());
         canonicalSchedule.setConveyanceReferenceNumber(ansiSchedule.getConveyanceReferenceNumber());
         canonicalSchedule.setVesselOwner(ansiSchedule.getVesselOwner());
@@ -157,6 +158,21 @@ public class AnsiMapper extends BaseScheduleMapper {
             return CanonicalPortType.PLACE_OF_DELIVERY.getAttribute();
         } else {
             addWarning(String.format("Invalid port type was received: %s", ansiPortType) );
+            return null;
+        }
+    }
+
+    private String getActionType(String inboundActionType) {
+        if (EdifactActionType.CANCELLATION.getAttribute().equalsIgnoreCase(inboundActionType)) {
+            return ActionType.CANCELLATION.getAttribute();
+        } else if (EdifactActionType.REPLACE.getAttribute().equalsIgnoreCase(inboundActionType)) {
+            return ActionType.REPLACE.getAttribute();
+        } else if (EdifactActionType.ORIGINAL.getAttribute().equalsIgnoreCase(inboundActionType)) {
+            return ActionType.ORIGINAL.getAttribute();
+        } else if (EdifactActionType.REISSUE.getAttribute().equalsIgnoreCase(inboundActionType)) {
+            return ActionType.REISSUE.getAttribute();
+        } else {
+            addWarning(String.format("Invalid action type was provided: %s", inboundActionType) );
             return null;
         }
     }
