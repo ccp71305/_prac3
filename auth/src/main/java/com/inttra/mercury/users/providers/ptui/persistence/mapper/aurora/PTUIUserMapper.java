@@ -42,4 +42,10 @@ public interface PTUIUserMapper {
 
     @Update("Update Network.LEGACY_USERS set LAST_ACCESS = #{lastAccess} where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
     void updateLastLoginDate(PTUIUserDetails ptuiUserDetails);
+
+    @Update("Update Network.LEGACY_USERS set LOGIN_FAILURE = LOGIN_FAILURE + 1 where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    void incrementLoginFailCounter(String loginName);
+
+    @Update("Update Network.LEGACY_USERS set LOGIN_FAILURE = 0 where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    void resetLoginFailCounter(String loginName);
 }

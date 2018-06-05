@@ -17,6 +17,9 @@ import java.util.List;
 @Slf4j
 public class PTUIUserService {
 
+    public static final String LEGACY_USER_STATUS_ACTIVE = "ACT";
+    public static final String LEGACY_USER_STATUS_SUSPENDED = "SUS";
+    public static final String LEGACY_USER_STATUS_LOCKED_OUT = "LKD";
     private final PTUIUserDao ptuiUserDao;
 
     @Inject
@@ -35,6 +38,10 @@ public class PTUIUserService {
     public PTUIUserDetails validateUserLogin(String loginName, String password) {
         PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
         if (ptuiUserDetails != null && !(Strings.isNullOrEmpty(ptuiUserDetails.getPassword()))) {
+            if ((!ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE)) && ptuiUserDetails.getLoginFailure() >= 10) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+
             boolean passwordMatch = false;
 
             try {
@@ -45,8 +52,10 @@ public class PTUIUserService {
             }
 
             if (passwordMatch) {
+                resetLoginFailCounter(loginName);
                 return ptuiUserDetails;
             } else {
+                incrementLoginFailCounter(loginName);
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
         } else {
@@ -81,5 +90,12 @@ public class PTUIUserService {
 
     public void setLastLogin(String loginName) {
         ptuiUserDao.updateLastLoginDate(loginName);
+    }
+
+    private void incrementLoginFailCounter(String loginName) {
+        ptuiUserDao.incrementLoginFailCounter(loginName);
+    }
+    private void resetLoginFailCounter(String loginName) {
+        ptuiUserDao.resetLoginFailCounter(loginName);
     }
 }

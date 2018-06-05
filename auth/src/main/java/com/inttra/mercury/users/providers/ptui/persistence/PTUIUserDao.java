@@ -32,4 +32,12 @@ public class PTUIUserDao {
     public void updateLastLoginDate(String loginName) {
         mapper.updateLastLoginDate(PTUIUserDetails.builder().loginName(loginName).lastAccess(new Date()).build());
     }
+
+    public void incrementLoginFailCounter(String loginName) {
+        mapper.incrementLoginFailCounter(loginName);
+    }
+
+    public void resetLoginFailCounter(String loginName) {
+        mapper.resetLoginFailCounter(loginName);
+    }
 }
