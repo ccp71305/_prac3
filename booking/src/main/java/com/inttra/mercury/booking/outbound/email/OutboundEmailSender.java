@@ -57,7 +57,11 @@ public class OutboundEmailSender {
         this.emailSenderConfig = emailSenderConfig;
     }
 
-    public void sendSuccessEmail(Contract contract, List<String> recipients, Channel channel, EmailReferences emailReferences) {
+    public void sendSuccessEmail(Contract contract,
+                                 List<String> recipients,
+                                 Channel channel,
+                                 EmailReferences emailReferences,
+                                 int version) {
         if (recipients == null || recipients.isEmpty()) {
             return;
         }
@@ -66,7 +70,7 @@ public class OutboundEmailSender {
         switch (contract.getBookingStateValue()) {
             case REQUEST:
                 BookingRequestContract request = (BookingRequestContract) contract;
-                vars = requestEmailVariablesConverter.convert(request, channel);
+                vars = requestEmailVariablesConverter.convert(request, channel, version);
                 subjectLineGenerator.populateSubject(vars);
                 templateEmailSender.sendTemplateEmail("RequestTemplate", recipients, vars);
                 break;
@@ -76,7 +80,7 @@ public class OutboundEmailSender {
 
             case CONFIRM:
                 ConfirmPendingMessage confirm = (ConfirmPendingMessage) contract;
-                vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, emailReferences);
+                vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, emailReferences, version);
                 subjectLineGenerator.populateSubject(vars);
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
@@ -111,12 +115,12 @@ public class OutboundEmailSender {
             case REQUEST:
             case AMEND:
                 BookingRequestContract request = (BookingRequestContract) contract;
-                vars = requestEmailVariablesConverter.convert(request, null);
+                vars = requestEmailVariablesConverter.convert(request, null, null);
                 break;
             case PENDING:
             case CONFIRM:
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-                vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null);
+                vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null, null);
                 vars.put("subject", generateValidateEmailSubject(confirmPendingMessage));
                 vars.put("submitter", confirmPendingMessage.getCarrier());
                 break;
@@ -168,12 +172,12 @@ public class OutboundEmailSender {
                 case REQUEST:
                 case AMEND:
                     BookingRequestContract request = (BookingRequestContract) contract;
-                    vars = requestEmailVariablesConverter.convert(request, Channel.EDI);
+                    vars = requestEmailVariablesConverter.convert(request, Channel.EDI, null);
                     break;
                 case PENDING:
                 case CONFIRM:
                     ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, Channel.EDI, null);
+                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, Channel.EDI, null, null);
                     vars.put("submitter", confirmPendingMessage.getCarrier());
                     break;
                 case DECLINE:
