@@ -370,6 +370,44 @@ public class ElasticSearchUtilTest {
     }
 
     /**
+     * test delete index - Fail
+     */
+    @Test(expected = IOException.class)
+    public void deleteIndexFailed() {
+        new Expectations() {{
+            jestResult.isSucceeded();
+            result = false;
+        }};
+
+        Deencapsulation.invoke(elasticSearchUtil
+                ,"deleteIndex"
+                , scac);
+
+        new Verifications() {{
+            jestResult.isSucceeded(); times = 1;
+        }};
+    }
+
+    /**
+     * test delete index - Fail
+     */
+    @Test
+    public void deleteIndexPassed() {
+        new Expectations() {{
+            jestResult.isSucceeded();
+            result = true;
+        }};
+
+        Deencapsulation.invoke(elasticSearchUtil
+                ,"deleteIndex"
+                , scac);
+
+        new Verifications() {{
+            jestResult.isSucceeded(); times = 1;
+        }};
+    }
+
+    /**
      * test removeAliasFromIndices - Passed
      */
     @Test
