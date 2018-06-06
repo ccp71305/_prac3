@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -18,14 +19,16 @@ public class CargoValidations {
     private ReferenceDataService referenceDataService;
     private static final String ERROR_215094 = "215094";
     private static final String ERROR_215079 = "215079";
+    private static final String ERROR_999990 = "999990";
 
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
-    List<ValidationError> errors;
+    private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
+    private List<ValidationError> errors;
 
     @Inject
     public CargoValidations(ReferenceDataService referenceDataService) {
         this.referenceDataService = referenceDataService;
-        errors = new ArrayList<>();
+        this.errors = new ArrayList<>();
     }
 
     public List<ValidationError> executeCargoValidations(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
@@ -37,6 +40,7 @@ public class CargoValidations {
                         && cargoLineList.get(i).getOuterPackage().getPackageDetails() != null) {
                     checkPackageType(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i);
                     checkGrossWeight(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i);
+                    checkReferenceLength(cargoLineList.get(i).getOuterPackage().getPackageDetails());
                 }
             }
         }
@@ -74,6 +78,38 @@ public class CargoValidations {
                         .actualLength(loopIndex + 1).build());
             }
         }
+    }
+
+    public List<ValidationError> checkReferenceLength(PackageDetails packageDetails) {
+        List<ValidationError> errors = new ArrayList<>();
+        if (packageDetails.getGoodsReferences() != null) {
+            packageDetails.getGoodsReferences().stream().forEach(reference -> {
+                        switch (reference.getType().toString()) {
+                            case "UniqueConsignmentNumber":
+                            case "CanadianCargoControlNumber":
+                                if (StringUtils.isNotBlank(reference.getValue()) && reference.getValue().length() > 45) {
+                                    errors.add(ValidationError.builder(referenceMessages, ERROR_999990)
+                                            .name(reference.getType().getDescription())
+                                            .actualLength(45)
+                                            .identifierValue(reference.getValue().substring(0, 25))
+                                            .build());
+                                }
+                                break;
+                            default:
+                                if (StringUtils.isNotBlank(reference.getValue()) && reference.getValue().length() > 35) {
+                                    errors.add(ValidationError.builder(referenceMessages, ERROR_999990)
+                                            .name(reference.getType().getDescription())
+                                            .actualLength(35)
+                                            .identifierValue(reference.getValue().substring(0, 25))
+                                            .build());
+                                }
+                                break;
+
+                        }
+                    }
+            );
+        }
+        return errors;
     }
 
 }
