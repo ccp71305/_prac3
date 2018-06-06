@@ -304,7 +304,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             .freightForwarderRefNumber(frieghtForwarderRefNumber).build();
     }
 
-    private String getReferenceValue(BookingDetail bookingDetail, ReferenceType referenceType){
+    private String getReferenceValue(BookingDetail bookingDetail, ReferenceType referenceType) {
         if(bookingDetail != null && bookingDetail.getPayload() != null){
             return bookingDetail.getPayload().calcTransactionReferences().stream()
                     .filter(x -> referenceType.toString().equals(x.calcReferenceType()))
