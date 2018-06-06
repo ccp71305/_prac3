@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.common.event;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.booking.common.messaging.SNSClient;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.util.Json;
@@ -13,6 +14,7 @@ public class SNSEventPublisher implements EventPublisher {
     private final String topicArn;
     private final SNSClient messageSender;
 
+    @Inject
     public SNSEventPublisher(AppianWayConfig appianWayConfig, SNSClient snsClient) {
         this.topicArn = appianWayConfig.getSnsTopicARN();
         this.messageSender = snsClient;
