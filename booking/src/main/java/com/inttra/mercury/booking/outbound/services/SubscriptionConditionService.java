@@ -40,17 +40,14 @@ public class SubscriptionConditionService {
 
     private GeographyService geographyService;
     private NetworkParticipantServiceImpl networkParticipantService;
-    private PartyLocator partyLocator;
 
     @Inject
-    public SubscriptionConditionService(GeographyService geographyService, NetworkParticipantServiceImpl networkParticipantService,
-                                        PartyLocator partyLocator) {
+    public SubscriptionConditionService(GeographyService geographyService, NetworkParticipantServiceImpl networkParticipantService) {
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
-        this.partyLocator = partyLocator;
     }
 
-    public List<Subscription> evuluateSubscriptionConditions(List<Subscription> subscriptionList , Booking booking) {
+    public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Booking booking) {
         List<Subscription> resultSubscriptionList = new ArrayList<>();
         if(subscriptionList.stream().map(Subscription::getConditions).count() == 0) {
             return subscriptionList;
