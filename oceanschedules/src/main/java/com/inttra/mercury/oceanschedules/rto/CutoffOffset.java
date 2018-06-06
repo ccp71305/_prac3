@@ -12,5 +12,5 @@ public class CutoffOffset implements Serializable {
 
     private String scac;		    // Carrier's scac code
     private String unloc;		// UNECE Location code
-    private int terminalCutoff;     // Terminal Cutoff Offset
+    private int terminalCutoffOffset;     // Terminal Cutoff Offset
 }

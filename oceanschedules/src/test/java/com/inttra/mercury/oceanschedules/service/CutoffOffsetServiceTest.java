@@ -1,23 +1,17 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.inttra.mercury.oceanschedules.domain.ScheduleCutoffOffset;
-import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
 import com.inttra.mercury.oceanschedules.persistence.ScheduleCutoffOffsetDao;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
-import com.inttra.mercury.oceanschedules.rto.VesselDetails;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import org.junit.Before;
+import org.junit.Test;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -37,113 +31,113 @@ public class CutoffOffsetServiceTest {
     public void setUp() throws Exception {
         mockMapper = mock(ScheduleCutoffOffsetMapper.class);
         service = new CutoffOffsetService(new ScheduleCutoffOffsetDao(mockMapper));
-        testCutoffOffset =ScheduleCutoffOffset.builder()
+        testCutoffOffset = ScheduleCutoffOffset.builder()
                 .Id(1)
                 .scac("ANNU")
                 .unloc("USNYC")
                 .terminalCutoff(2)
                 .build();
-        testList.add( testCutoffOffset );
+        testList.add(testCutoffOffset);
 
-        testList.add( ScheduleCutoffOffset.builder()
+        testList.add(ScheduleCutoffOffset.builder()
                 .Id(1)
                 .scac("ANNU")
                 .unloc("SGSIN")
                 .terminalCutoff(3)
-                .build() );
+                .build());
 
-        testList.add( ScheduleCutoffOffset.builder()
+        testList.add(ScheduleCutoffOffset.builder()
                 .Id(1)
                 .scac("ANNU")
                 .unloc("CHSHA")
                 .terminalCutoff(1)
-                .build() );
+                .build());
 
-        testList.add( ScheduleCutoffOffset.builder()
+        testList.add(ScheduleCutoffOffset.builder()
                 .Id(1)
                 .scac("ANNU")
                 .unloc("USLAX")
                 .terminalCutoff(4)
-                .build() );
+                .build());
     }
 
     /**
      * Get all cutoff offsets
      */
     @Test
-    public void getAllCutoffOffsets()  {
-            when(mockMapper.selectAll())
-                    .thenReturn(testList);
-            Optional<List<CutoffOffset>> cutoffOffsetList = service.getAll();
-            assertTrue(cutoffOffsetList.isPresent());
-            assertEquals("Execpted count is 4", 4,cutoffOffsetList.get().size());
+    public void getAllCutoffOffsets() {
+        when(mockMapper.selectAll())
+                .thenReturn(testList);
+        Optional<List<CutoffOffset>> cutoffOffsetList = service.getAll();
+        assertTrue(cutoffOffsetList.isPresent());
+        assertEquals("Execpted count is 4", 4, cutoffOffsetList.get().size());
     }
 
     /**
      * Get all cutoff offsets for a given SCAC
      */
     @Test
-    public void getCutoffOffsetsByScac()  {
-            when(mockMapper.selectByScac("ANNU"))
-                    .thenReturn(testList);
-            Optional<List<CutoffOffset>> cutoffOffsetList = service.getByScac("ANNU");
-            assertTrue(cutoffOffsetList.isPresent());
-            assertEquals("Execpted count is 4", 4,cutoffOffsetList.get().size());
+    public void getCutoffOffsetsByScac() {
+        when(mockMapper.selectByScac("ANNU"))
+                .thenReturn(testList);
+        Optional<List<CutoffOffset>> cutoffOffsetList = service.getByScac("ANNU");
+        assertTrue(cutoffOffsetList.isPresent());
+        assertEquals("Execpted count is 4", 4, cutoffOffsetList.get().size());
     }
 
     /**
      * Get cutoff offset for a given SCAC and UNLOC
      */
     @Test
-    public void getCutoffOffsetsByScacAndUnloc()  {
-            when(mockMapper.selectByScacAndLoc("ANNU", "USNYC"))
-                    .thenReturn(testCutoffOffset);
-            Optional<CutoffOffset> cutoffOffset = service.getByScacAndLocation("ANNU", "USNYC");
-            assertTrue(cutoffOffset.isPresent());
-            assertEquals("Execpted cutoff value is 2", 2,cutoffOffset.get().getTerminalCutoff());
+    public void getCutoffOffsetsByScacAndUnloc() {
+        when(mockMapper.selectByScacAndLoc("ANNU", "USNYC"))
+                .thenReturn(testCutoffOffset);
+        Optional<CutoffOffset> cutoffOffset = service.getByScacAndLocation("ANNU", "USNYC");
+        assertTrue(cutoffOffset.isPresent());
+        assertEquals("Execpted cutoff value is 2", 2, cutoffOffset.get().getTerminalCutoffOffset());
     }
 
     /**
      * Null should be returned as no scac was provided
      */
     @Test
-    public void getCutoffOffsetsByNullScac()  {
-            when(mockMapper.selectByScac(null))
-                    .thenReturn(null);
-            Optional<List<CutoffOffset>> cutoffOffsetList = service.getByScac(null);
-            assertFalse(cutoffOffsetList.isPresent());
+    public void getCutoffOffsetsByNullScac() {
+        when(mockMapper.selectByScac(null))
+                .thenReturn(null);
+        Optional<List<CutoffOffset>> cutoffOffsetList = service.getByScac(null);
+        assertFalse(cutoffOffsetList.isPresent());
     }
 
     /**
      * Null should be returned as no scac was provided
      */
     @Test
-    public void getCutoffOffsetsByEmptyScac()  {
-            when(mockMapper.selectByScac(""))
-                    .thenReturn(null);
-            Optional<List<CutoffOffset>> cutoffOffsetList = service.getByScac("");
-            assertFalse(cutoffOffsetList.isPresent());
+    public void getCutoffOffsetsByEmptyScac() {
+        when(mockMapper.selectByScac(""))
+                .thenReturn(null);
+        Optional<List<CutoffOffset>> cutoffOffsetList = service.getByScac("");
+        assertFalse(cutoffOffsetList.isPresent());
     }
 
     /**
      * Null should be returned as no scac was provided
      */
     @Test
-    public void getCutoffOffsetsByEmptyScacValidUnloc()  {
-            when(mockMapper.selectByScacAndLoc("", "USNYC"))
-                    .thenReturn(null);
-            Optional<CutoffOffset> cutoffOffset = service.getByScacAndLocation("", "IDJKT");
-            assertFalse(cutoffOffset.isPresent());
+    public void getCutoffOffsetsByEmptyScacValidUnloc() {
+        when(mockMapper.selectByScacAndLoc("", "USNYC"))
+                .thenReturn(null);
+        Optional<CutoffOffset> cutoffOffset = service.getByScacAndLocation("", "IDJKT");
+        assertFalse(cutoffOffset.isPresent());
     }
 
     /**
      * Null should be returned as no unloc was provided
      */
     @Test
-    public void getCutoffOffsetsByValidScacNullUnloc()  {
-            when(mockMapper.selectByScacAndLoc("ANNU", null))
-                    .thenReturn(null);
-            Optional<CutoffOffset> cutoffOffset = service.getByScacAndLocation("ANNU", null);
-            assertFalse(cutoffOffset.isPresent());
+    public void getCutoffOffsetsByValidScacNullUnloc() {
+        when(mockMapper.selectByScacAndLoc("ANNU", null))
+                .thenReturn(null);
+        Optional<CutoffOffset> cutoffOffset = service.getByScacAndLocation("ANNU", null);
+        assertFalse(cutoffOffset.isPresent());
     }
 }
