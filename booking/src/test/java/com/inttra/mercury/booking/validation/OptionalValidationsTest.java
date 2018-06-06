@@ -25,6 +25,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.service.BookingDisposition;
@@ -106,17 +107,17 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		Weight weight0 = new Weight();
 		weight0.setWeightType(WeightType.KGM);
 		weight0.setWeightValue("0.0");
-		Assert.assertTrue(OptionalValidations.check(Optional.of(weight0)));
+		Assert.assertTrue(OptionalValidations.checkWeight(Optional.of(weight0)));
 		
 		// no weight value
 		Weight weight1 = new Weight();
-		Assert.assertFalse(OptionalValidations.check(Optional.of(weight1)));
+		Assert.assertFalse(OptionalValidations.checkWeight(Optional.of(weight1)));
 		
 		// empty
-		Assert.assertFalse(OptionalValidations.check(Optional.empty()));
+		Assert.assertFalse(OptionalValidations.checkWeight(Optional.empty()));
 		
 		// null
-		Assert.assertFalse(OptionalValidations.check((Optional<Weight>)null));
+		Assert.assertFalse(OptionalValidations.checkWeight((Optional<Weight>)null));
 	}
 	
 	@Test
@@ -133,23 +134,23 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		OuterPackage outerPackage0 = new OuterPackage();
 		outerPackage0.setPackageDetails(packageDetails0);
 		
-		Assert.assertTrue(OptionalValidations.check(outerPackage0));
+		Assert.assertTrue(OptionalValidations.checkWeight(outerPackage0));
 		
 		// no weight
 		PackageDetails packageDetails1 = new PackageDetails();
 		OuterPackage outerPackage1 = new OuterPackage();
 		outerPackage1.setPackageDetails(packageDetails1);
 		
-		Assert.assertFalse(OptionalValidations.check(outerPackage1));
+		Assert.assertFalse(OptionalValidations.checkWeight(outerPackage1));
 		
 		// no package details
 		OuterPackage outerPackage2 = new OuterPackage();
 		
 		// empty
-		Assert.assertFalse(OptionalValidations.check(outerPackage2));
+		Assert.assertFalse(OptionalValidations.checkWeight(outerPackage2));
 		
 		// null
-		Assert.assertFalse(OptionalValidations.check((OuterPackage)null));
+		Assert.assertFalse(OptionalValidations.checkWeight((OuterPackage)null));
 	}
 	
 	private SplitGoodsDetails newSplitGoodsDetails(Double weight) {
@@ -167,18 +168,18 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 	public void testCheckWeightSplitGoodsDetails() {
 		// split goods details with weight
 		SplitGoodsDetails splitGoodsDetails0 = newSplitGoodsDetails(TestSupport.genRandomDouble() * 10000);
-		Assert.assertTrue(OptionalValidations.check(splitGoodsDetails0));
+		Assert.assertTrue(OptionalValidations.checkWeight(splitGoodsDetails0));
 
 		// no weight value
 		SplitGoodsDetails splitGoodsDetails1 = newSplitGoodsDetails(null);
-		Assert.assertFalse(OptionalValidations.check(splitGoodsDetails1));
+		Assert.assertFalse(OptionalValidations.checkWeight(splitGoodsDetails1));
 				
 		// empty
 		SplitGoodsDetails splitGoodsDetails2 = new SplitGoodsDetails();
-		Assert.assertFalse(OptionalValidations.check(splitGoodsDetails2));
+		Assert.assertFalse(OptionalValidations.checkWeight(splitGoodsDetails2));
 
 		// null
-		Assert.assertFalse(OptionalValidations.check((SplitGoodsDetails)null));
+		Assert.assertFalse(OptionalValidations.checkWeight((SplitGoodsDetails)null));
 	}
 	
 	@Test
@@ -189,27 +190,27 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 				newSplitGoodsDetails(TestSupport.genRandomDouble() * 10000),
 				newSplitGoodsDetails(TestSupport.genRandomDouble() * 10000),
 				newSplitGoodsDetails(TestSupport.genRandomDouble() * 10000));
-		Assert.assertTrue(OptionalValidations.check(splitGoodsDetailsList0));
+		Assert.assertTrue(OptionalValidations.checkWeight(splitGoodsDetailsList0));
 		
 		// at least one checks
 		List<SplitGoodsDetails> splitGoodsDetailsList1 = CollectionSupport.list(
 				newSplitGoodsDetails(null),
 				newSplitGoodsDetails(TestSupport.genRandomDouble() * 10000),
 				newSplitGoodsDetails(null));
-		Assert.assertTrue(OptionalValidations.check(splitGoodsDetailsList1));
+		Assert.assertTrue(OptionalValidations.checkWeight(splitGoodsDetailsList1));
 
 		// none check
 		List<SplitGoodsDetails> splitGoodsDetailsList2 = CollectionSupport.list(
 				newSplitGoodsDetails(null),
 				newSplitGoodsDetails(null),
 				newSplitGoodsDetails(null));
-		Assert.assertFalse(OptionalValidations.check(splitGoodsDetailsList2));
+		Assert.assertFalse(OptionalValidations.checkWeight(splitGoodsDetailsList2));
 
 		// empty
-		Assert.assertTrue(OptionalValidations.check(Collections.emptyList()));
+		Assert.assertTrue(OptionalValidations.checkWeight(Collections.emptyList()));
 
 		// null
-		Assert.assertTrue(OptionalValidations.check((List<SplitGoodsDetails>)null));
+		Assert.assertTrue(OptionalValidations.checkWeight((List<SplitGoodsDetails>)null));
 	}
 	
 	@Test
@@ -238,7 +239,7 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		Assert.assertTrue(errors.get(0).getMessage().contains("12345"));
 	}
 	
-	private void createCargoWeightRequiredRuleIfNecessary() throws Exception {
+	private void createRuleIfNecessary(String ruleName) throws Exception {
 
 		User admin = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
 		
@@ -246,14 +247,14 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		
 		Optional<CarrierRule> rule = configService.getCarrierRules("888999")
 				.stream()
-				.filter(x -> x.getRuleName().equals("cargoWeightRequired"))
+				.filter(x -> x.getRuleName().equals(ruleName))
 				.findFirst();
 
 		if (!rule.isPresent()) {
 			
 			configService.createCarrierRule(admin, 
 					"888999", 
-					"cargoWeightRequired", 
+					ruleName,
 					CollectionSupport.list(
 							Condition.builder()
 							.target(ConditionTarget.CHANNEL)
@@ -269,7 +270,7 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		
 	}	
 	
-	private void deleteCargoWeightRequiredRuleIfNecessary() throws Exception {
+	private void deleteRuleIfNecessary(String ruleName) throws Exception {
 		
 		User admin = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
 		
@@ -277,7 +278,7 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		
 		Optional<CarrierRule> rule = configService.getCarrierRules("888999")
 				.stream()
-				.filter(x -> x.getRuleName().equals("cargoWeightRequired"))
+				.filter(x -> x.getRuleName().equals(ruleName))
 				.findFirst();
 
 		if (rule.isPresent()) {
@@ -286,12 +287,13 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		
 	}
 	
+	@SuppressWarnings("rawtypes")
 	@Test(groups = {"integration"})
-	public void testRequestWithCheckWeight() throws Exception {
+	public void testRequestWithCargoWeightRequired() throws Exception {
 		
 		try {
 			
-			createCargoWeightRequiredRuleIfNecessary();
+			createRuleIfNecessary("cargoWeightRequired");
 			
 			User booker = Mockito.mock(User.class);
 			Mockito.when(booker.getCompanyId()).thenReturn(999999);
@@ -322,9 +324,136 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		}
 		finally {
 			
-			deleteCargoWeightRequiredRuleIfNecessary();
+			deleteRuleIfNecessary("cargoWeightRequired");
 		}
  
 	}
 	
+	@Test
+	public void testCheckHsCode() {
+		
+		// Schedule B
+		CargoLine cargoLine0 = new CargoLine();
+
+		OuterPackage outerPackage0 = new OuterPackage();
+		cargoLine0.setOuterPackage(outerPackage0);
+		
+		PackageDetails packageDetails0 = new PackageDetails();
+		outerPackage0.setPackageDetails(packageDetails0);
+		
+		packageDetails0.setGoodsClassificationType(GoodsClassificationType.SchedB);
+		packageDetails0.setGoodsClassificationValue("SomeValue");
+		
+		Assert.assertTrue(OptionalValidations.checkHsCode(cargoLine0));
+		
+		// WCO
+		CargoLine cargoLine1 = new CargoLine();
+
+		OuterPackage outerPackage1 = new OuterPackage();
+		cargoLine1.setOuterPackage(outerPackage1);
+		
+		PackageDetails packageDetails1 = new PackageDetails();
+		outerPackage1.setPackageDetails(packageDetails1);
+		
+		packageDetails1.setGoodsClassificationType(GoodsClassificationType.WCO);
+		packageDetails1.setGoodsClassificationValue("SomeValue");
+
+		Assert.assertTrue(OptionalValidations.checkHsCode(cargoLine1));
+
+		// type no value
+		CargoLine cargoLine2 = new CargoLine();
+
+		OuterPackage outerPackage2 = new OuterPackage();
+		cargoLine2.setOuterPackage(outerPackage2);
+		
+		PackageDetails packageDetails2 = new PackageDetails();
+		outerPackage2.setPackageDetails(packageDetails2);
+		
+		packageDetails2.setGoodsClassificationType(GoodsClassificationType.WCO);
+
+		Assert.assertFalse(OptionalValidations.checkHsCode(cargoLine2));
+		
+		// value no type
+		CargoLine cargoLine3 = new CargoLine();
+
+		OuterPackage outerPackage3 = new OuterPackage();
+		cargoLine3.setOuterPackage(outerPackage3);
+		
+		PackageDetails packageDetails3 = new PackageDetails();
+		outerPackage3.setPackageDetails(packageDetails3);
+		
+		packageDetails3.setGoodsClassificationValue("SomeValue");
+
+		Assert.assertFalse(OptionalValidations.checkHsCode(cargoLine3));
+
+	}
+	
+	@Test
+	public void testHsCodeRequired() {
+		BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+		CargoLine cargoLine = new CargoLine();
+		cargoLine.setLineNumber(12345);
+		OuterPackage outerPackage = new OuterPackage();
+		cargoLine.setOuterPackage(outerPackage);
+		PackageDetails packageDetails = new PackageDetails();
+		outerPackage.setPackageDetails(packageDetails);
+		Mockito.when(contract.getCargoLines()).thenReturn(CollectionSupport.list(cargoLine));
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+		
+		OptionalValidations optional = new OptionalValidations();
+		
+		List<ValidationError<BookingRequestContract>> errors = optional.hsCodeRequired(contract, context);
+		
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201228);
+
+		errors.get(0).calcMessage(contract, context);
+		Assert.assertTrue(errors.get(0).getMessage().contains("12345"));
+	}
+
+	@SuppressWarnings("rawtypes")
+	@Test(groups = {"integration"})
+	public void testRequestWithHsCodeRequired() throws Exception {
+		
+		try {
+			
+			createRuleIfNecessary("hsCodeRequired");
+			
+			User booker = Mockito.mock(User.class);
+			Mockito.when(booker.getCompanyId()).thenReturn(999999);
+
+			BookingService bookingService = getInstance(BookingService.class);
+
+			// valid request; rule is triggered and passes as each cargo line has a schedule B code
+			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+
+			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
+			Assert.assertNotNull(res0);
+			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
+
+			// invalid request; rule is triggered and fails
+			BookingRequestContract req1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+			req1.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().setGoodsClassificationValue(null));
+
+			try {
+				bookingService.request(booker, req1, Channel.WEB, null);
+				Assert.fail();
+			}
+			catch (BookingValidationException e) {
+				List<ValidationError> errors = e.getErrors();
+				Assert.assertNotNull(errors);
+				Assert.assertEquals(errors.size(), 2);
+			}
+
+		}
+		finally {
+			
+			deleteRuleIfNecessary("hsCodeRequired");
+		}
+ 
+	}
+
 }
