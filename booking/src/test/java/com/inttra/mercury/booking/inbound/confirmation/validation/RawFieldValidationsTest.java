@@ -21,7 +21,7 @@ public class RawFieldValidationsTest {
 
     @Test
     public void testName() throws BookingValidationException , IOException{
-        BookingValidationException bookingValidationException = rawFieldValidations.validator();
+        BookingValidationException bookingValidationException = rawFieldValidations.validateBeforeDeserialization();
         Assert.assertTrue(bookingValidationException.getErrors().size() > 0);
         //throw bookingValidationException;
     }

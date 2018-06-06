@@ -45,7 +45,7 @@ public class RawFieldValidations {
         this.clazz = clazz;
     }
 
-    public BookingValidationException validator() throws IOException {
+    public BookingValidationException validateBeforeDeserialization() throws IOException {
         List<ValidationError> errors = new ArrayList<>();
 
         if (clazz == ConfirmPendingMessage.class) {
@@ -71,18 +71,14 @@ public class RawFieldValidations {
                             else {
                                 parentName = parser.getParsingContext().getParent().getCurrentName();
                             }
-                            System.out.println(parentName);
                             String finalParentName = String.valueOf(parentName);
-                            Class<? extends Enum<?>> relevantClass =
-                                    enumFieldsMap.get(fieldName).stream()
-                                            .filter(item ->
-                                                    item.containsKey(finalParentName))
-                                            .map(item -> item
-                                                    .get(finalParentName))
-                                            .findFirst()
-                                            .orElse(null);
+                            enumFieldsMap.get(fieldName).stream()
+                                    .filter(item ->
+                                            item.containsKey(finalParentName))
+                                    .map(item -> item
+                                            .get(finalParentName))
+                                    .findFirst().ifPresent(relevantClass -> validateEnumFields(fieldName, fieldValue, relevantClass, errors));
 
-                            validateEnumFields(fieldName, fieldValue, relevantClass, errors);
                         }
                         else {
                             // list size is one, get first item from list, then get first key value of map.
@@ -101,18 +97,17 @@ public class RawFieldValidations {
     }
 
     private void validateEnumFields(String fieldName, String fieldValue, Class<? extends Enum<?>> clazz, List<ValidationError> errors) {
-        if (clazz != null) {
-            List<String> validEnumValues =
-                    Arrays.stream(clazz.getEnumConstants())
-                            .map(Enum::name)
-                            .collect(Collectors.toList());
 
-            if (!validEnumValues.contains(fieldValue)) {
-                errors.add(ValidationError.builder(messages, ERROR_333333)
-                        .invalidFieldName(fieldName)
-                        .invalidFieldValue(fieldValue)
-                        .build());
-            }
+        List<String> validEnumValues =
+                Arrays.stream(clazz.getEnumConstants())
+                        .map(Enum::name)
+                        .collect(Collectors.toList());
+
+        if (!validEnumValues.contains(fieldValue)) {
+            errors.add(ValidationError.builder(messages, ERROR_333333)
+                    .invalidFieldName(fieldName)
+                    .invalidFieldValue(fieldValue)
+                    .build());
         }
     }
 

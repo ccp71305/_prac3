@@ -108,7 +108,7 @@ public class BookingProcessorTask {
                             break;
                         case CPD:
                             RawFieldValidations rawFieldValidations = new RawFieldValidations(responseString, ConfirmPendingMessage.class);
-                            BookingValidationException bookingValidationException = rawFieldValidations.validator();
+                            BookingValidationException bookingValidationException = rawFieldValidations.validateBeforeDeserialization();
                             ConfirmPendingMessage carrierRequest = convertFromJson(responseString, ConfirmPendingMessage.class);
                             switch (carrierRequest.getBookingState()) {
                                 case CONFIRM:
