@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.common.event;
 
-import com.inttra.mercury.booking.common.messaging.MessageSender;
 import com.inttra.mercury.booking.common.messaging.SNSClient;
+import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.util.Json;
 import lombok.extern.slf4j.Slf4j;
 
@@ -11,10 +11,10 @@ import java.util.List;
 public class SNSEventPublisher implements EventPublisher {
 
     private final String topicArn;
-    private final MessageSender messageSender;
+    private final SNSClient messageSender;
 
-    public SNSEventPublisher(String topicArn, SNSClient snsClient) {
-        this.topicArn = topicArn;
+    public SNSEventPublisher(AppianWayConfig appianWayConfig, SNSClient snsClient) {
+        this.topicArn = appianWayConfig.getSnsTopicARN();
         this.messageSender = snsClient;
     }
 

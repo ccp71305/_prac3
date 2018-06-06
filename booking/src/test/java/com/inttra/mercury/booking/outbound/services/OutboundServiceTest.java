@@ -233,7 +233,7 @@ public class OutboundServiceTest {
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                     integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class));
         Booking newBooking = new Booking(bookingDetail);
-        outboundService.process(newBooking);
+        outboundService.process(newBooking, mock(MetaData.class));
 
 
         List<String> subErrorEmailList = subscriptionList.stream().map(Subscription::getErrorEmailActions)

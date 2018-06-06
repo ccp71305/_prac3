@@ -20,6 +20,10 @@ public class AppianWayConfig {
     @NotNull
     @NotEmpty
     private String inQueueUrl;
+    
+    @NotNull
+    @NotEmpty
+    private String snsTopicARN;
 
     private int waitTimeSeconds;
     private int maxNumberOfMessages;
@@ -27,4 +31,5 @@ public class AppianWayConfig {
     private boolean listenerEnabled = true;
     
     private boolean outboundEnabled = true;
+    
 }

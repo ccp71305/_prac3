@@ -17,8 +17,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-import static com.inttra.mercury.booking.common.event.EventGenerator.DROP_OFF_QUEUE;
-
 @Singleton
 @Slf4j
 public class EventLogger {

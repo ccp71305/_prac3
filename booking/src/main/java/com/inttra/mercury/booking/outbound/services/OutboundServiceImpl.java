@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.outbound.services;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.booking.common.event.Event;
+import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.event.WorkflowAware;
 import com.inttra.mercury.booking.exceptions.InternalException;
@@ -33,6 +35,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -74,6 +77,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         this.integrationProfileService = integrationProfileService;
         this.outboundEmailSender = outboundEmailSender;
         this.blacklistEmailService = blacklistEmailService;
+        this.eventLogger = eventLogger;
     }
 
     @Override
@@ -82,7 +86,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             MetaData newMetaData = metaData;
             try {
                 newMetaData = eventLogger.logStartSubWorkflowEvent(metaData, true);
-                process(booking);
+                process(booking, metaData);
                 eventLogger.logCloseWorkflowEvent(newMetaData, true);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
@@ -101,7 +105,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             MetaData metaData = null;
             try {
                 metaData = eventLogger.logStartRootWorkflowEvent(true);
-                process(booking);
+                process(booking, metaData);
                 eventLogger.logCloseWorkflowEvent(metaData, true);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
@@ -114,9 +118,21 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         });
     }
 
-    void process(Booking booking) {
+    void process(Booking booking, MetaData metaData) {
+        Event event = eventLogger.logStartRunEvent(metaData);
+        
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
         Contract inputContract = detail.getPayload();
+        
+        Map<String, String> tokenAccumalator = new HashMap<>();
+        tokenAccumalator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, booking.getInttraReferenceNumber());
+        tokenAccumalator.put(EventGenerator.TOKEN_BOOKING_ID, booking.getBookingId());
+        tokenAccumalator.put(EventGenerator.TOKEN_SHIPMENT_ID, booking.getShipmentId());
+        tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_REF, booking.getCarrierReferenceNumber());
+        tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, booking.getBookerName());
+        tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_NAME, booking.getCarrierName());
+        tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_COMPANY_ID, booking.getBookerId());
+        tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_ID, booking.getCarrierId());
         
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
         Channel channel = booking.getChannel();
@@ -147,6 +163,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             List<String> filteredRecipients = blacklistEmailService.validate(recipients);
             outboundEmailSender.sendSuccessEmail(copyOfContract, filteredRecipients, channel, emailReferences, booking.getDetails().size());
         }
+        
+        eventLogger.logCloseRunEvent(metaData, event, true, tokenAccumalator);
     }
 
     @Override

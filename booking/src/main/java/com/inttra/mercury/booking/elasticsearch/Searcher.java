@@ -186,7 +186,6 @@ public class Searcher {
 	
 	public Optional<CompositeQuery> buildCompanyIdQuery(InttraPrincipal actor) {
 		List<String> companyIds = Collections.singletonList(actor.getCompanyId().toString());
-
 		return Optional.of(new CompositeQuery(new Bool(
 				null,
 				companyIds

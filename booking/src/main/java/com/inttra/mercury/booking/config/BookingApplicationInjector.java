@@ -6,15 +6,20 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.amazonaws.services.sns.AmazonSNS;
+import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Names;
+import com.inttra.mercury.booking.common.event.DummyEventPublisher;
+import com.inttra.mercury.booking.common.event.EventPublisher;
+import com.inttra.mercury.booking.common.event.SNSEventPublisher;
 import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.SQSListener;
-import com.inttra.mercury.booking.common.messaging.MessageSender;
+import com.inttra.mercury.booking.common.messaging.SNSClient;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
@@ -37,7 +42,7 @@ public class BookingApplicationInjector extends AbstractModule {
     public static BookingApplicationInjector generator(BookingConfig bc, Environment environment) {
         return new BookingApplicationInjector(bc);
     }
-
+    
     @Provides
     @Singleton
     public SQSListener sqsListener( final SQSClient sqsClient, final BookingProcessorTask processorTask) {
@@ -76,19 +81,22 @@ public class BookingApplicationInjector extends AbstractModule {
 
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
+        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
 
-        bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
-        
+
         bind(ElasticsearchConfig.class).toInstance(bookingConfig.getElasticsearchConfig());
         bind(EmailSenderConfig.class).toInstance(bookingConfig.getEmailSenderConfig());
         
+        
         AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
+        bind(AppianWayConfig.class).toInstance(appianWayConfig);
         if (appianWayConfig.isOutboundEnabled()) {
         	bind(OutboundService.class).to(OutboundServiceImpl.class);
-        }
-        else {
+        	bind(EventPublisher.class).to(SNSEventPublisher.class);
+        } else {
         	bind(OutboundService.class).to(DummyOutboundService.class);
+            bind(EventPublisher.class).to(DummyEventPublisher.class);
         }
         
     }

@@ -11,25 +11,35 @@ import java.util.Map;
 @Singleton
 public class EventGenerator {
 
-    public static final String START_RUN = "startRun";
-    public static final String CLOSE_RUN = "closeRun";
-    public static final String START_WORKLOW = "startWorkflow";
-    public static final String CLOSE_WORKLOW = "closeWorkflow";
-    public static final String TRANSFORMATION_SUPPLEMENT_TOKEN = "transformationSupplement";
-    public static final String DROP_OFF_QUEUE = "dropOffQueue";
-    public static final String NEXT_RETRY_TIME = "nextRetry";
+    private static final String START_RUN = "startRun";
+    private static final String CLOSE_RUN = "closeRun";
+    private static final String START_WORKLOW = "startWorkflow";
+    private static final String CLOSE_WORKLOW = "closeWorkflow";
+    private static final String TRANSFORMATION_SUPPLEMENT_TOKEN = "transformationSupplement";
+    private static final String DROP_OFF_QUEUE = "dropOffQueue";
+    private static final String NEXT_RETRY_TIME = "nextRetry";
     private static final String PICK_UP_QUEUE = "pickupQueue";
     private static final String SYSTEM = "system";
     private static final String STATUS_SUCCESS = "success";
     private static final String STATUS_FAILURE = "failure";
     private static final String RUN_POSTFIX = "Run";
+    
+    
+    public static final String TOKEN_INTTRA_REFERENCE_NUMBER = "inttraReferenceNumber";
+    public static final String TOKEN_BOOKING_ID = "bookingId";
+    public static final String TOKEN_SHIPMENT_ID = "shipmentId";
+    public static final String TOKEN_CARRIER_REF = "carrierReferenceNumber";
+    public static final String TOKEN_BOOKER_NAME = "bookerName";
+    public static final String TOKEN_BOOKER_COMPANY_ID = "bookerId";
+    public static final String TOKEN_CARRIER_NAME = "carrierName";
+    public static final String TOKEN_CARRIER_ID = "carrierId";
 
     private final Clock clock;
     private final RandomGenerator randomGenerator;
 
     @Inject
-    public EventGenerator(final Clock clock, final RandomGenerator randomGenerator) {
-        this.clock = clock;
+    public EventGenerator(final RandomGenerator randomGenerator) {
+        this.clock = Clock.systemUTC();
         this.randomGenerator = randomGenerator;
     }
 

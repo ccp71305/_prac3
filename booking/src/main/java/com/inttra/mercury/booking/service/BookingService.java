@@ -74,16 +74,8 @@ public class BookingService {
     /**
      * Generate a new booking ID as a 32 character hex string without dashes.
      */
-    String calcBookingId() {
+    private String calcBookingId() {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
-    }
-
-    /**
-     *
-     * Generate Inttra Reference Number using IdGenerator
-     */
-    public String calcInttraReferenceNumber() {
-        return idGenerator.getUniqueId();
     }
 
     Audit newAudit(InttraPrincipal actor) {
@@ -153,7 +145,7 @@ public class BookingService {
     	
     	log.debug("Creating booking in state {}", to);
         Audit a = newAudit(context.getActor());
-        String inttraReferenceNumber = calcInttraReferenceNumber();
+        String inttraReferenceNumber = idGenerator.getUniqueId();
         contract.setInttraReference(inttraReferenceNumber);
         BookingDetail detail = newBookingDetail(contract, attributes, context, to, calcBookingId(),
                 inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, channel);
