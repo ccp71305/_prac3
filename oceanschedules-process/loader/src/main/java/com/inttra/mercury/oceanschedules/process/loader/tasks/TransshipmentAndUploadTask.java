@@ -1,5 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.loader.tasks;
 
+import com.amazonaws.services.s3.model.ObjectListing;
+import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
@@ -71,12 +73,14 @@ public class TransshipmentAndUploadTask {
             // TODO: Make this an event for event tracking api
             log.info("OS Loader Processor - Started");
             final LocalDateTime processDateTime = LocalDateTime.now();
-
-            final String newIndexName = elasticsearchUtil.createCarrierDatetimeIndex(scac, processDateTime);
-
-            createTransshipmentsAndUploadToES(scac, newIndexName);
-            elasticsearchUtil.assignAliasToMostRecentIndex(scac);
-            elasticsearchUtil.deleteExpiredIndices(scac);
+            final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
+            final String carrierCurrentFolder = concatenateByS3PathDelimiter(oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath(), scac);
+            if (carrierHasData(s3WorkspaceBucket, carrierCurrentFolder)) {
+                final String newIndexName = elasticsearchUtil.createCarrierDatetimeIndex(scac, processDateTime);
+                createTransshipmentsAndUploadToES(scac, newIndexName);
+                elasticsearchUtil.assignAliasToMostRecentIndex(scac);
+                elasticsearchUtil.deleteExpiredIndices(scac);
+            }
 
             // TODO: Make this an event for event tracking api
             log.info("OS Loader Processor - Completed");
@@ -85,6 +89,17 @@ public class TransshipmentAndUploadTask {
             log.info("OS Loader Processor - Failed");
             throw e;
         }
+    }
+
+    private boolean carrierHasData(String sourceBucket,
+                                   String carrierFolder) {
+        ObjectListing s3CarrierObjects = s3WorkspaceService.getObjectListing(sourceBucket, carrierFolder, null);
+        if (s3CarrierObjects == null || s3CarrierObjects.getObjectSummaries().size() == 0) {
+            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierFolder);
+            log.warn("Could not find files in S3 Path {}",s3Location);
+            return false;
+        }
+        return true;
     }
 
     private void createTransshipmentsAndUploadToES(String scac, String newIndexName) throws FileNotFoundException {
