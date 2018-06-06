@@ -77,7 +77,10 @@ public class RawFieldValidations {
                                     enumFieldsMap.get(fieldName).stream()
                                             .filter(item ->
                                                     item.containsKey(finalParentName))
-                                            .map(item -> item.get(finalParentName)).findFirst().get();
+                                            .map(item -> item
+                                                    .get(finalParentName))
+                                            .findFirst()
+                                            .orElse(null);
 
                             validateEnumFields(fieldName, fieldValue, relevantClass, errors);
                         }
@@ -98,6 +101,7 @@ public class RawFieldValidations {
     }
 
     private void validateEnumFields(String fieldName, String fieldValue, Class<? extends Enum<?>> clazz, List<ValidationError> errors) {
+        if (clazz != null) {
             List<String> validEnumValues =
                     Arrays.stream(clazz.getEnumConstants())
                             .map(Enum::name)
@@ -110,6 +114,7 @@ public class RawFieldValidations {
                         .build());
             }
         }
+    }
 
      private void validateNumberFields(String fieldName, String fieldValue, Class clazz, List<ValidationError> errors) {
          boolean isError = false;
