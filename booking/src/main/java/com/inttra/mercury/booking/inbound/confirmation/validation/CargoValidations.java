@@ -20,11 +20,12 @@ public class CargoValidations {
     private static final String ERROR_215079 = "215079";
 
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
-    List<ValidationError> errors = new ArrayList<>();
+    List<ValidationError> errors;
 
     @Inject
     public CargoValidations(ReferenceDataService referenceDataService) {
         this.referenceDataService = referenceDataService;
+        errors = new ArrayList<>();
     }
 
     public List<ValidationError> executeCargoValidations(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
