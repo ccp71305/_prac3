@@ -5,12 +5,10 @@ import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
-
+import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-
-import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import mockit.Mock;
 import mockit.MockUp;
 
@@ -59,7 +57,7 @@ public class ElasticSearchScheduleEnrichmentFunctionMockUp extends MockUpBase {
         CutoffOffset cutoffOffset = new CutoffOffset();
         cutoffOffset.setScac("scac1");
         cutoffOffset.setUnloc("myUnLocCode");
-        cutoffOffset.setTerminalCutoff(2);
+        cutoffOffset.setTerminalCutoffOffset(2);
         return Optional.of(cutoffOffset);
     }
 }

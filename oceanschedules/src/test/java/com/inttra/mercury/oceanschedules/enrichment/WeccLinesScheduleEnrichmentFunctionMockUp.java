@@ -41,7 +41,7 @@ public class WeccLinesScheduleEnrichmentFunctionMockUp extends MockUpBase {
                 CutoffOffset cutoffOffset = new CutoffOffset();
                 cutoffOffset.setScac("scac1");
                 cutoffOffset.setUnloc("myUnLocCode");
-                cutoffOffset.setTerminalCutoff(2);
+                cutoffOffset.setTerminalCutoffOffset(2);
                 return Optional.of(cutoffOffset);
             }
         };
