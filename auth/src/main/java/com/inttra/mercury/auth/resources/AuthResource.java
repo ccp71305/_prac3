@@ -137,11 +137,14 @@ public class AuthResource {
 
         try {
             User inttraUser = userService.getUser(authRequest.getUsername());
-            oktaAuthenticator.loginUser(inttraUser.getLoginName(), authRequest.getPassword());
+            User oktaUser = oktaAuthenticator.loginUser(inttraUser.getLoginName(), authRequest.getPassword());
+            inttraUser.setLastLogin(oktaUser.getLastLogin());
             return generateTokenForUser(inttraUser, PASSWORD);
         } catch (WebApplicationException wae) {
             PTUIUserDetails ptuiUserDetails = ptuiUserService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
-            return generateTokenForUser(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails), PASSWORD);
+            Token token = generateTokenForUser(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails), PASSWORD);
+            ptuiUserService.setLastLogin(ptuiUserDetails.getLoginName());
+            return token;
         }
     }
 

@@ -259,30 +259,39 @@ public class UserResource {
     @Timed
     @Path("/unlock")
     public void unlockUser(User user){
-        if (Strings.isNullOrEmpty(user.getLoginName()) || (!(emailValidator.validate(user.getLoginName())))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        User targetUser = getUserByLogin(user.getLoginName());
+
+        if (targetUser.isLegacyUser()) {
+            ptuiUserService.unlockUser(user.getLoginName());
+        } else {
+            oktaUserService.unlockUser(user.getLoginName());
         }
-        oktaUserService.unlockUser(user.getLoginName());
     }
 
     @POST
     @Timed
     @Path("/suspend")
     public void suspendUser(User user){
-        if (Strings.isNullOrEmpty(user.getLoginName()) || (!(emailValidator.validate(user.getLoginName())))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        User targetUser = getUserByLogin(user.getLoginName());
+
+        if (targetUser.isLegacyUser()) {
+            ptuiUserService.suspendUser(user.getLoginName());
+        } else {
+            oktaUserService.suspendUser(user.getLoginName());
         }
-        oktaUserService.suspendUser(user.getLoginName());
     }
 
     @POST
     @Timed
     @Path("/unsuspend")
     public void unsuspendUser(User user){
-        if (Strings.isNullOrEmpty(user.getLoginName()) || (!(emailValidator.validate(user.getLoginName())))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        User targetUser = getUserByLogin(user.getLoginName());
+
+        if (targetUser.isLegacyUser()) {
+            ptuiUserService.unsuspend(user.getLoginName());
+        } else {
+            oktaUserService.unsuspendUser(user.getLoginName());
         }
-        oktaUserService.unsuspendUser(user.getLoginName());
     }
 
     @POST
@@ -423,6 +432,13 @@ public class UserResource {
             userList.add(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails));
         }
 
+        for (User user : userList) {
+            User oktaUser = oktaUserService.getUser(user.getLoginName());
+            System.out.println(user.getLoginName());
+            user.setLastLogin(oktaUser.getLastLogin());
+            user.setUserStatus(oktaUser.getUserStatus());
+        }
+
         return userList;
     }
 
@@ -500,4 +516,23 @@ public class UserResource {
         return validationSuccess.get();
     }
 
+    private User getUserByLogin(String loginName) {
+        if (Strings.isNullOrEmpty(loginName)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        User user = persistenceLayer.getUserbyLogin(loginName);
+
+        if (user == null) {
+            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByLogin(loginName);
+
+            if (ptuiUserDetails == null) {
+                throw new WebApplicationException(Response.Status.NOT_FOUND);
+            }
+
+            user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
+        }
+
+        return user;
+    }
 }
