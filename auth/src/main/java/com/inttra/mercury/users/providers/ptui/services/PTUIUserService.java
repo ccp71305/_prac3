@@ -12,6 +12,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.InputMismatchException;
 import java.util.List;
 
 @Slf4j
@@ -55,7 +56,7 @@ public class PTUIUserService {
                 resetLoginFailCounter(loginName);
                 return ptuiUserDetails;
             } else {
-                incrementLoginFailCounter(loginName);
+                incrementLoginFailCounterAndLockUser(loginName);
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
         } else {
@@ -81,6 +82,7 @@ public class PTUIUserService {
                 .position(ptuiUserDetails.getPosition()).department(ptuiUserDetails.getDepartment())
                 .preferredLanguage(ptuiUserDetails.getPreferredLanguage()).lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId())
                 .lastLogin(ptuiUserDetails.getLastAccess())
+                .userStatus(getUserStatus(ptuiUserDetails.getUserAccountStatus()))
                 .build();
         inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
         inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
@@ -88,14 +90,40 @@ public class PTUIUserService {
         return inttraUser;
     }
 
+    private String getUserStatus(String userAccountStatus) {
+        if (userAccountStatus.equals(LEGACY_USER_STATUS_ACTIVE)) {
+            return "ACTIVE";
+        }
+        if (userAccountStatus.equals(LEGACY_USER_STATUS_LOCKED_OUT)) {
+            return "LOCKED_OUT";
+        }
+        if (userAccountStatus.equals(LEGACY_USER_STATUS_SUSPENDED)) {
+            return "SUSPENDED";
+        }
+        throw new InputMismatchException();
+    }
+
     public void setLastLogin(String loginName) {
         ptuiUserDao.updateLastLoginDate(loginName);
     }
 
-    private void incrementLoginFailCounter(String loginName) {
-        ptuiUserDao.incrementLoginFailCounter(loginName);
+    private void incrementLoginFailCounterAndLockUser (String loginName) {
+        ptuiUserDao.incrementLoginFailCounterAndLockUser(loginName);
     }
+
     private void resetLoginFailCounter(String loginName) {
         ptuiUserDao.resetLoginFailCounter(loginName);
+    }
+
+    public void suspendUser(String loginName) {
+        ptuiUserDao.suspendUser(loginName);
+    }
+
+    public void unsuspend(String loginName) {
+        ptuiUserDao.unsuspendUser(loginName);
+    }
+
+    public void unlockUser(String loginName) {
+        ptuiUserDao.unlockUser(loginName);
     }
 }

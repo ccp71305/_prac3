@@ -33,11 +33,24 @@ public class PTUIUserDao {
         mapper.updateLastLoginDate(PTUIUserDetails.builder().loginName(loginName).lastAccess(new Date()).build());
     }
 
-    public void incrementLoginFailCounter(String loginName) {
+    public void incrementLoginFailCounterAndLockUser(String loginName) {
         mapper.incrementLoginFailCounter(loginName);
+        mapper.lockUser(loginName);
     }
 
     public void resetLoginFailCounter(String loginName) {
         mapper.resetLoginFailCounter(loginName);
+    }
+
+    public void suspendUser(String loginName) {
+        mapper.suspendUser(loginName);
+    }
+
+    public void unsuspendUser(String loginName) {
+        mapper.activateUser(loginName);
+    }
+
+    public void unlockUser(String loginName) {
+        mapper.activateUser(loginName);
     }
 }

@@ -33,12 +33,12 @@ public class UserService {
         }
 
         User user = userDao.getUserbyLogin(loginName);
+        User oktaUser = oktaUserService.getUser(loginName);
 
-        if (user == null) {
+        if (user == null || oktaUser == null) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
 
-        User oktaUser = oktaUserService.getUser(loginName);
         user.setLastLogin(oktaUser.getLastLogin());
         return getUserEntitlementsAndRoles(user);
     }

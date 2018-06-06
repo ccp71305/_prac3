@@ -88,6 +88,9 @@ public class UserResourceTest {
     public static void setUp() throws Exception {
         userDao = databaseRule.getInstance(UserDao.class);
         oktaUserService = mock(OktaUserService.class);
+        when(oktaUserService.getUser("joecoder@dev.org")).thenReturn(User.builder().loginName("joecoder@dev.org").lastLogin(new Date()).userStatus("ACTIVE").build());
+        when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
+
         emailValidator = new EmailValidator();
         legalAgreementDao = databaseRule.getInstance(LegalAgreementDao.class);
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
@@ -113,7 +116,7 @@ public class UserResourceTest {
                 templateEmailSender, legalAgreementDao, ptuiUserService, passwordValidator);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
-                .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
+                .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
 
         userRoles.add("NETWORK_USER");
         userRoles.add("OCEANSCHEDULE_USER");

@@ -100,7 +100,7 @@ public class TokenServiceTest {
         clientService = databaseRule.getInstance(ClientService.class);
         OktaUserService oktaUserService = mock(OktaUserService.class);
 
-        when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).build());
+        when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
         userService = new UserService(userDao, entitlementsService, oktaUserService);
         rolesDao = databaseRule.getInstance(RolesDao.class);
 
