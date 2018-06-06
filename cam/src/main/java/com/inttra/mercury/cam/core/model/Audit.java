@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.core.model;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.cam.core.converter.LocalDateWithOptionalTimeTypeConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,17 +24,17 @@ public class Audit {
 
     @DynamoDBTypeConverted(converter = LocalDateWithOptionalTimeTypeConverter.class)
     @JsonFormat(pattern = "yyyy-MM-dd['T']HH:mm:ss")
-    protected LocalDateTime createdDateUtc;
+    private LocalDateTime createdDateUtc;
 
-    protected String lastModifiedBy;
+    private String lastModifiedBy;
 
     @DynamoDBTypeConverted(converter = LocalDateWithOptionalTimeTypeConverter.class)
     @JsonFormat(pattern = "yyyy-MM-dd['T']HH:mm:ss")
-    protected LocalDateTime lastModifiedDateUtc;
+    private LocalDateTime lastModifiedDateUtc;
 
     public Map<String, Object> toMap() {
         final LocalDateWithOptionalTimeTypeConverter localDateWithOptionalTimeTypeConverter = new LocalDateWithOptionalTimeTypeConverter();
-        return new HashMap<String, Object>(){{
+        return new HashMap<String, Object>() {{
             put("createdBy", createdBy);
             put("createdDateUtc", localDateWithOptionalTimeTypeConverter.convert(createdDateUtc));
             put("lastModifiedBy", lastModifiedBy);

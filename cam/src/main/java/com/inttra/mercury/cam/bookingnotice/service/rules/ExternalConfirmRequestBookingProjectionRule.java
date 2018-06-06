@@ -20,17 +20,19 @@ public class ExternalConfirmRequestBookingProjectionRule extends AbstractActivat
     @Override
     public Optional<BookingProjection> getBookingProjection(List<BookingNotice> bookingNotices) {
         Optional<BookingNotice> bookingNotice = bookingNotices.stream()
+                .filter(BookingNotice::isValid)
                 .filter(this::isExternalSource)
                 .filter(this::isConfirm)
                 .findFirst();
 
         if (bookingNotice.isPresent()) {
             return bookingNotices.stream()
+                    .filter(BookingNotice::isValid)
                     .filter(this::isExternalSource)
                     .filter(this::isRequest)
-                    .filter(bkNotice -> Objects.nonNull(bkNotice.getAllocationId()) || Objects.nonNull(bkNotice.getSupplyId()))
+                    .filter(bookingNoticeRequest -> Objects.nonNull(bookingNoticeRequest.getAllocationRefs()) || Objects.nonNull(bookingNoticeRequest.getSupplyId()))
                     .findFirst()
-                    .map(bNotice -> new BookingProjection(super.calculateTotalTEU(bNotice.getContainers()), Confirmed));
+                    .map(bookingNoticeRequest -> new BookingProjection(super.calculateTotalTEU(bookingNoticeRequest.getContainers()), Confirmed));
         }
         return Optional.empty();
     }

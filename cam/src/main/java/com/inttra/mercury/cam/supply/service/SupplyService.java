@@ -12,6 +12,7 @@ import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
@@ -57,6 +58,17 @@ public class SupplyService {
         this.auditService = auditService;
     }
 
+    public Optional<Supply> findOne(TenantContext context, String supplyId) {
+        Optional<Supply> supplyOptional = supplyDao.findOne(supplyId)
+                .filter(s -> s.getGlobalParticipantId() == context.getGlobalParticipantId());
+        supplyOptional.ifPresent(supplyOutboundEnricher::enrich);
+        return supplyOptional;
+    }
+
+    /**
+     * Use {@link TenantContext}
+     */
+    @Deprecated
     public Optional<Supply> findOne(Integer inttraCompanyId, String supplyId) {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         Optional<Supply> supplyOptional = supplyDao.findOne(supplyId)

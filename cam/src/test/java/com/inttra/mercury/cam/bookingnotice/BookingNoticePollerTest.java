@@ -5,6 +5,7 @@ import com.inttra.mercury.cam.audit.mapper.AuditRepository;
 import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.config.BookingNoticePollerConfig;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -44,6 +45,8 @@ public class BookingNoticePollerTest {
     private LockItem lockItemMock;
     @Mock
     private BookingNoticePollerConfig configMock;
+    @Mock
+    private TenantContextFactory tenantContextFactory;
 
     private BookingNoticePoller poller;
 
@@ -51,7 +54,7 @@ public class BookingNoticePollerTest {
     public void setUp() {
         initConfigMock();
         given(lockClientMock.tryAcquireLock(LOCK_NAME)).willReturn(Optional.of(lockItemMock));
-        poller = new BookingNoticePoller(lockClientMock, auditRepositoryMock, bookingLoaderServiceMock, bookingSubmitServiceMock, configMock);
+        poller = new BookingNoticePoller(lockClientMock, auditRepositoryMock, bookingLoaderServiceMock, bookingSubmitServiceMock, configMock, tenantContextFactory);
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
+import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.cam.allocation.model.AllocationRef;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
@@ -30,7 +32,7 @@ public class ExternalConfirmBookingRequestAllocationRuleTest {
             .createdDateTimeUTC(LocalDateTime.now())
             .source("External")
             .state("Request")
-            .allocationId("123456")
+            .allocationRefs(ImmutableList.of(AllocationRef.builder().allocationId("A").build()))
             .containers(Collections.singletonList(new Container("22G0", 2)))
             .build();
     private BookingNotice ExternalConfirmBookingNotice = BookingNotice.builder()
@@ -54,7 +56,8 @@ public class ExternalConfirmBookingRequestAllocationRuleTest {
         //given
         given(containerTypeService.getContainerType(any())).willReturn(Optional.of(
                 ContainerType.builder()
-                        .typeCode("22G0").height(8.5d).length(20d).shortDescription("20 Standard Dry").teu(1)
+                        .typeCode("22G0").height(8.5d)
+                        .length(20d).shortDescription("20 Standard Dry").teu(1)
                         .build()));
 
         List<BookingNotice> bookingNotices = Arrays.asList(ExternalRequestBookingNotice, ExternalConfirmBookingNotice);

@@ -5,6 +5,8 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 
 import javax.inject.Inject;
 import javax.ws.rs.BadRequestException;
@@ -23,12 +25,13 @@ import java.util.Objects;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public class BookingNoticeLoadResource {
-
+    private final TenantContextFactory tenantContextFactory;
     private final BookingLoaderService bookingLoadService;
     private final BookingNoticeSubmitterService bookingNoticeService;
 
     @Inject
-    public BookingNoticeLoadResource(BookingNoticeSubmitterService bookingNoticeService, BookingLoaderService bookingLoadService) {
+    public BookingNoticeLoadResource(TenantContextFactory tenantContextFactory, BookingNoticeSubmitterService bookingNoticeService, BookingLoaderService bookingLoadService) {
+        this.tenantContextFactory = tenantContextFactory;
         this.bookingNoticeService = bookingNoticeService;
         this.bookingLoadService = bookingLoadService;
     }
@@ -37,13 +40,12 @@ public class BookingNoticeLoadResource {
     @Timed
     public String loadBookingsTrigger(@Context SecurityContext securityContext,
                                       @QueryParam("processId") List<Integer> processIds) {
-
-        final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
+        final TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
 
         verifyQuery(processIds);
 
         List<BookingNotice> notices = bookingLoadService.loadBookings(processIds);
-        return bookingNoticeService.submitBookingNoticesSync(principal, notices);
+        return bookingNoticeService.submitBookingNoticesSync(tenantContext, notices);
     }
 
     private void verifyQuery(List<Integer> processIds) {

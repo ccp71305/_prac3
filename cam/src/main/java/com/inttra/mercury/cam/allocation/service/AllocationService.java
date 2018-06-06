@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.exceptions.ForecastSupplyNotFoundException;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.model.AllocationDetails;
+import com.inttra.mercury.cam.allocation.model.AllocationRef;
 import com.inttra.mercury.cam.allocation.model.RichAllocation;
 import com.inttra.mercury.cam.allocation.model.RichAllocationToAllocationDetailsMapper;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
@@ -16,6 +17,7 @@ import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;
@@ -145,22 +147,25 @@ public class AllocationService {
                 (consignorKey != null && consignorKey.equals(forecastCustomerKey)));
     }
 
-    public void updateAllocationsWithBookingInfo(final Allocation allocation,
-                                                 final int inttraCompanyId) {
-        final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        final Optional<Allocation> optionalAllocation = this.allocationDao.findOne(allocation.getForecastId(), allocation.getDistinguishedName());
+    public void updateAllocationsWithBookingInfo(TenantContext tenantContext, AllocationRef allocationRef, String ffRef, String inttraRef) {
+        final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationRef.getForecastId(), allocationRef.getDistinguishedName())
+                .filter(allocation -> tenantContext.getGlobalParticipantId() == allocation.getGlobalParticipantId());
 
-        if (!optionalAllocation.isPresent() || globalParticipantId != optionalAllocation.get().getGlobalParticipantId()) {
-            throw new ForecastSupplyNotFoundException(allocation.getForecastId(), allocation.getSupplyId());
-        }
-        if (allocation.getBookedTeu() == TERMINATING_INDICATOR) {
-            allocation.setFFReferenceNumber(null);
-            allocation.setInttraReferenceNumber(null);
-            allocation.setBookedTeu(0);
-        }
-        auditService.fillAuditInfo(allocation);
-        allocationDao.updateBookingFields(allocation);
+        if (optionalAllocation.isPresent()) {
+            Allocation allocation = optionalAllocation.get();
+            if (allocation.getBookedTeu() == TERMINATING_INDICATOR) {
+                allocation.setFFReferenceNumber(null);
+                allocation.setInttraReferenceNumber(null);
+                allocation.setBookedTeu(0);
+            } else {
+                allocation.setFFReferenceNumber(ffRef);
+                allocation.setInttraReferenceNumber(inttraRef);
+                allocation.setBookedTeu(0);
+            }
 
+            auditService.fillAuditInfo(allocation);
+            allocationDao.updateBookingFields(allocation);
+        }
     }
 
     public List<AllocationDetails> getAllocationDetails(InttraPrincipal user, YearAndWeek yearAndWeekFrom, YearAndWeek yearAndWeekTo) {

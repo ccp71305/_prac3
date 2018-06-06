@@ -19,19 +19,21 @@ public class ExternalConfirmAmendBookingProjectionRule extends AbstractActivatin
 
     @Override
     public Optional<BookingProjection> getBookingProjection(List<BookingNotice> bookingNotices) {
-        Optional<BookingNotice> bookingNotice = bookingNotices.stream()
+        Optional<BookingNotice> bookingNoticeConfirm = bookingNotices.stream()
+                .filter(BookingNotice::isValid)
                 .filter(this::isExternalSource)
                 .filter(this::isConfirm)
                 .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
 
-        if (bookingNotice.isPresent()) {
+        if (bookingNoticeConfirm.isPresent()) {
             return bookingNotices.stream()
+                    .filter(BookingNotice::isValid)
                     .filter(this::isExternalSource)
                     .filter(this::isAmend)
-                    .filter(bNotice ->  (bNotice.getCreatedDateTimeUTC().isBefore(bookingNotice.get().getCreatedDateTimeUTC()) ||
-                                         bNotice.getCreatedDateTimeUTC().isEqual(bookingNotice.get().getCreatedDateTimeUTC())))
+                    .filter(bookingNoticeAmend ->  (bookingNoticeAmend.getCreatedDateTimeUTC().isBefore(bookingNoticeConfirm.get().getCreatedDateTimeUTC()) ||
+                                         bookingNoticeAmend.getCreatedDateTimeUTC().isEqual(bookingNoticeConfirm.get().getCreatedDateTimeUTC())))
                     .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC))
-                    .map(bNotice -> new BookingProjection(calculateTotalTEU(bNotice.getContainers()), Confirmed));
+                    .map(amend -> new BookingProjection(calculateTotalTEU(amend.getContainers()), Confirmed));
         }
         return Optional.empty();
     }

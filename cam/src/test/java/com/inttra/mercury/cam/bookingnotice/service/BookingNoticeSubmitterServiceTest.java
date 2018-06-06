@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeError;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -29,8 +30,7 @@ import static org.mockito.Mockito.verifyZeroInteractions;
 @RunWith(MockitoJUnitRunner.class)
 public class BookingNoticeSubmitterServiceTest {
 
-    @Mock
-    private InttraPrincipal inttraPrincipal;
+    private TenantContext tenantContext = TenantContext.builder().build();
 
     @Mock
     private BookingNoticeValidator bookingNoticeValidator;
@@ -40,14 +40,15 @@ public class BookingNoticeSubmitterServiceTest {
 
     @Mock
     private BookingNoticeDao bookingNoticeDao;
+
     @Mock
-    private AuditService auditServiceMock;
+    private BookingNoticeStore bookingNoticeStore;
 
     private BookingNoticeSubmitterService bookingNoticeService;
 
     @Before
     public void setUp() {
-        bookingNoticeService = new BookingNoticeSubmitterService(bookingNoticeValidator, auditServiceMock, bookingNoticeMatcher, bookingNoticeDao, Runnable::run);
+        bookingNoticeService = new BookingNoticeSubmitterService(bookingNoticeValidator, bookingNoticeMatcher, bookingNoticeStore, Runnable::run);
     }
 
     @Test
@@ -56,7 +57,7 @@ public class BookingNoticeSubmitterServiceTest {
         List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
 
         //when
-        String response = bookingNoticeService.submitBookingNoticesAsync(inttraPrincipal, bookingNotices);
+        String response = bookingNoticeService.submitBookingNoticesAsync(tenantContext, bookingNotices);
 
         //then
         assertThat(response).hasSize(36);
@@ -69,7 +70,7 @@ public class BookingNoticeSubmitterServiceTest {
         List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
 
         //when
-        String response = bookingNoticeService.submitBookingNoticesAsync(inttraPrincipal, bookingNotices);
+        String response = bookingNoticeService.submitBookingNoticesAsync(tenantContext, bookingNotices);
 
         //then
         verify(bookingNoticeMatcher).match(any(), any());
@@ -91,31 +92,6 @@ public class BookingNoticeSubmitterServiceTest {
 
         //then
         verifyZeroInteractions(bookingNoticeDao);
-    }
-
-    @Test
-    public void shouldInvokeBookingNoticeDaoWithFreightForwardReference() {
-        // when
-        bookingNoticeService.getBookingNoticesByFreightForwarderRef("test");
-
-        // then
-        verify(bookingNoticeDao).getBookingNoticesByFreightForwarderRef(any(String.class));
-    }
-
-    @Test
-    public void shouldAttachAuditToBookingNoticeRecord() {
-        //given
-        BookingNotice bookingNotice = new BookingNotice();
-        InttraPrincipal user = User.builder().companyId(1).networkParticipantId(1).build();
-        Audit audit = new Audit();
-
-        given(auditServiceMock.generateAudit(bookingNotice, user.getName())).willReturn(audit);
-
-        //when
-        bookingNoticeService.submitBookingNoticesAsync(user, singletonList(bookingNotice));
-
-        //then
-        assertThat(bookingNotice.getAudit()).isSameAs(audit);
     }
 
 }

@@ -13,6 +13,7 @@ public class TerminatingStateBookingProjectionRule implements BookingProjectionR
     @Override
     public Optional<BookingProjection> getBookingProjection(List<BookingNotice> bookingNotices) {
         return bookingNotices.stream()
+                .filter(BookingNotice::isValid)
                 .filter(this::isTerminatingState)
                 .findFirst()
                 .map(bNotice -> new BookingProjection(AllocationService.TERMINATING_INDICATOR,

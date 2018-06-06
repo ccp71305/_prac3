@@ -38,6 +38,7 @@ public class BookingNoticeValidator {
         validateCarrierAndAddErrors(data.getCarrier(), index, errors);
         validatePortOfLoadUNLocAndAddErrors(data, index, errors);
         validatePortOfDischargeUNLocAndAddErrors(data, index, errors);
+        data.setValid(errors.isEmpty());
         return errors;
     }
 

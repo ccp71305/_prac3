@@ -22,6 +22,7 @@ public class INTTRAConfirmBookingProjectionRule extends AbstractActivatingStateB
     @Override
     public Optional<BookingProjection> getBookingProjection(List<BookingNotice> bookingNotices) {
         return bookingNotices.stream()
+                .filter(BookingNotice::isValid)
                 .filter(this::isINTTRASource)
                 .filter(this::isConfirm)
                 .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC))

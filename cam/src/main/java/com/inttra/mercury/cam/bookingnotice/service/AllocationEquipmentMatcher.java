@@ -8,10 +8,11 @@ import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
 import lombok.Data;
+import lombok.NonNull;
 import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.annotation.Nonnull;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -28,10 +29,10 @@ public class AllocationEquipmentMatcher {
         this.cachingContainerTypeService = cachingContainerTypeService;
     }
 
-    public List<AllocationContainerMatch> getBestMatches(@Nonnull List<RichAllocation> allocationsMatchedByBNHeader,
-                                                         @Nonnull BookingNotice bookingNotice) {
+    public List<AllocationContainerMatch> getBestMatches(@NonNull List<RichAllocation> allocationsMatchedByBNHeader,
+                                                         @NonNull BookingNotice bookingNotice) {
         if (allocationsMatchedByBNHeader.isEmpty()) {
-            throw new RuntimeException("The allocations matched by header list cannot be empty.");
+            return Collections.emptyList();
         }
 
         final List<ExtendedAllocation> extendedAllocations = allocationsMatchedByBNHeader.stream()
