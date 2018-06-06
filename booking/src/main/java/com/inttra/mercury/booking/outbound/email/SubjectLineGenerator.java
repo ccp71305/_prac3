@@ -86,13 +86,13 @@ class SubjectLineGenerator {
             // References values for SID, SR and FFR must be promoted from latest customer version if available.
             EmailReferences referenceNumberFromRequest = (EmailReferences) vars.get("ReferenceNumberFromRequest");
             if (referenceNumberFromRequest != null) {
-                if (referenceNumberFromRequest.getShipmentID() != null) {
+                if (StringUtils.isNotEmpty(referenceNumberFromRequest.getShipmentID())) {
                     subjectDetails.add("SID=" + referenceNumberFromRequest.getShipmentID());
                 }
-                if (referenceNumberFromRequest.getShipperReferenceNumber() != null) {
+                if (StringUtils.isNotEmpty(referenceNumberFromRequest.getShipperReferenceNumber())) {
                     subjectDetails.add("SR=" + referenceNumberFromRequest.getShipperReferenceNumber());
                 }
-                if (referenceNumberFromRequest.getFreightForwarderRefNumber() != null) {
+                if (StringUtils.isNotEmpty(referenceNumberFromRequest.getFreightForwarderRefNumber())) {
                     subjectDetails.add("FFR=" + referenceNumberFromRequest.getFreightForwarderRefNumber());
                 }
             }
@@ -101,7 +101,7 @@ class SubjectLineGenerator {
         TransactionParty bookerParty = (TransactionParty) vars.get("Booker");
         if (bookerParty != null) {
             String displayValue = getAliasScacOrCompanyId(bookerParty);
-            if (displayValue != null) {
+            if (StringUtils.isNotEmpty(displayValue)) {
                 subjectDetails.add("BPC=" + displayValue);
             }
         }
@@ -145,10 +145,10 @@ class SubjectLineGenerator {
         if (firstMainCarriage != null) {
             String vesselName = firstMainCarriage.getVesselName();
             String conveyanceNumber = firstMainCarriage.getConveyanceNumber();
-            if (vesselName != null) {
+            if (StringUtils.isNotEmpty(vesselName)) {
                 subjectDetails.add("VES=" + vesselName);
             }
-            if (conveyanceNumber != null) {
+            if (StringUtils.isNotEmpty(conveyanceNumber)) {
                 subjectDetails.add("VOY=" + conveyanceNumber);
             }
         }
