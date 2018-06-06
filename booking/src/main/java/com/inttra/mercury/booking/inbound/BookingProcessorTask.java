@@ -129,7 +129,7 @@ public class BookingProcessorTask {
                                             ", unrecognized message: " + responseString);
                             }
                             if (!bookingValidationException.getErrors().isEmpty()) {
-                                //throw bookingValidationException;
+                                throw bookingValidationException;
                             }
                             break;
                         default:
