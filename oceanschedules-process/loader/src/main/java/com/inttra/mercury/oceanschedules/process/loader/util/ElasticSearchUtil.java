@@ -35,6 +35,8 @@ public class ElasticSearchUtil {
     public static final String OCEANSCHEDULES_ALIAS_NAME = "oceanschedulesdata";
     public static final String OCEANSCHEDULES_INDEX_PREFIX = "oceanschedulesdata";
     public static final String OCEANSCHEDULES_RESOURCE_TYPE = "oceanschedules";
+    public static final Integer READ_TIMEOUT_MILLS = 3000;
+    public static final Integer COUNT_TIMEOUT_MILLS = 3000;
     public static final String INDEX_SEPARATOR = "-";
     public static final String INDEX_DATE_FORMAT = "yyyyMMddhhmmss";
     public static final DateTimeFormatter INDEX_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(INDEX_DATE_FORMAT);
@@ -194,12 +196,22 @@ public class ElasticSearchUtil {
     public void deleteExpiredIndices(String scac) throws IOException {
         List<String> indicesToDelete = getExpiredIndices(scac);
         for (String indexName : indicesToDelete) {
-            JestResult deleteResult = jestClient.execute(new DeleteIndex.Builder(indexName).build());
-            if (!deleteResult.isSucceeded()) {
-                throw new IOException(String.format("Unable to delete index %s, due to %s", indexName, deleteResult.getErrorMessage()));
-            }
-            log.info("Deleted expired index {}", indexName);
+            deleteIndex(indexName);
         }
+    }
+
+    /**
+     * Delete specified index
+     *
+     * @param indexName - Index to be deleted
+     * @throws IOException
+     */
+    public void deleteIndex(String indexName) throws IOException {
+        JestResult deleteResult = jestClient.execute(new DeleteIndex.Builder(indexName).build());
+        if (!deleteResult.isSucceeded()) {
+            throw new IOException(String.format("Unable to delete index %s, due to %s", indexName, deleteResult.getErrorMessage()));
+        }
+        log.info("Deleted expired index {}", indexName);
     }
 
     /**

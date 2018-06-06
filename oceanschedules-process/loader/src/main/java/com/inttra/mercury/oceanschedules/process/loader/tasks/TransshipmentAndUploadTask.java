@@ -77,7 +77,14 @@ public class TransshipmentAndUploadTask {
             final String carrierCurrentFolder = concatenateByS3PathDelimiter(oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath(), scac);
             if (carrierHasData(s3WorkspaceBucket, carrierCurrentFolder)) {
                 final String newIndexName = elasticsearchUtil.createCarrierDatetimeIndex(scac, processDateTime);
-                createTransshipmentsAndUploadToES(scac, newIndexName);
+
+                // delete index is exception is thrown
+                try {
+                    createTransshipmentsAndUploadToES(scac, newIndexName);
+                } catch (Exception e) {
+                    elasticsearchUtil.deleteIndex(newIndexName);
+                    throw e;
+                }
                 elasticsearchUtil.assignAliasToMostRecentIndex(scac);
                 elasticsearchUtil.deleteExpiredIndices(scac);
             }

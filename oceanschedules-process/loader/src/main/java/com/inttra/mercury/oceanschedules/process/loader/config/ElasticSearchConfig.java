@@ -47,4 +47,10 @@ public class ElasticSearchConfig implements ElasticSearchServiceConfig {
     @NotNull
     @Size(min = 1)
     private String esResourceType = ElasticSearchUtil.OCEANSCHEDULES_RESOURCE_TYPE;
+
+    private int connTimeoutMillis = ElasticSearchUtil.COUNT_TIMEOUT_MILLS;
+
+    private int readTimeoutMillis = ElasticSearchUtil.READ_TIMEOUT_MILLS;
+
+
 }
