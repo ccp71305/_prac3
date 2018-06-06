@@ -22,12 +22,12 @@ import java.util.TimeZone;
 import java.util.stream.Collectors;
 
 @Singleton
-public class RequestEmailVariablesConverter {
+public class RequestAmendEmailVariablesConverter {
 
     private EmailSenderConfig emailSenderConfig;
 
     @Inject
-    public RequestEmailVariablesConverter(EmailSenderConfig emailSenderConfig) {
+    public RequestAmendEmailVariablesConverter(EmailSenderConfig emailSenderConfig) {
         this.emailSenderConfig = emailSenderConfig;
     }
 

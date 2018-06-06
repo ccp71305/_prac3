@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.outbound.email;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
@@ -27,7 +28,11 @@ class SubjectLineGenerator {
 
         Contract contract = (Contract) vars.get("Contract");
         if (contract instanceof BookingRequestContract) {
-            subjectDetails.add("Booking Request");
+            if (contract.getBookingStateValue() == BookingState.REQUEST) {
+                subjectDetails.add("Booking Request");
+            } else if (contract.getBookingStateValue() == BookingState.AMEND) {
+                subjectDetails.add("Booking Amended");
+            }
         } else if (contract instanceof ConfirmPendingMessage) {
             subjectDetails.add("Your Booking Confirmed");
         }

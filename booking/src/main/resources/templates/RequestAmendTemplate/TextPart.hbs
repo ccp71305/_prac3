@@ -1,6 +1,6 @@
-BOOKING REQUEST
+BOOKING {{#equals 'REQUEST' Contract.bookingStateValue }}REQUEST{{else equals 'AMEND' Contract.bookingStateValue }}AMENDMENT{{/equals}}
 --------------------------------------------------
-The following Booking Request was processed by INTTRA on {{ProcessedTimeInGMT }}
+The following Booking {{#equals 'REQUEST' Contract.bookingStateValue }}Request{{else equals 'AMEND' Contract.bookingStateValue }}Amendment{{/equals}} was processed by INTTRA on {{ProcessedTimeInGMT }}
 
 --------------------------------------------------
 1. BOOKING SUMMARY:
@@ -26,6 +26,19 @@ First Main Carriage (Vessel):   {{FirstMainCarriage.vesselName}}
 {{~#if FirstMainCarriage.conveyanceNumber}}
 First Main Carriage (Voyage):  {{FirstMainCarriage.conveyanceNumber}}
 {{~/if ~}}
+
+{{~#equals 'AMEND' Contract.bookingState }}
+
+--------------------------------------------------
+CUSTOMER CHANGE SUMMARY:
+--------------------------------------------------
+   CUSTOMER CHANGE SUMMARY
+{{~#each Contract.customerChangeSummary }}
+   {{ this }}
+{{~ else }}
+   Not Provided
+{{~/each ~}}
+{{~/equals ~}}
 
 {{!-- Clean line break --}}
 
