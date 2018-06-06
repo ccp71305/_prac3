@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
-
-import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import org.junit.Assert;

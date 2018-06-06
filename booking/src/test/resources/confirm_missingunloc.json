@@ -42,7 +42,7 @@
       "identifierValue": "USBOS",
       "city": "BOSTON",
       "locationType": "FirstUSPort",
-      "locationDate": {
+      "locationDates": {
         "dateValue": "201804120800",
         "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedArrivalDate"
@@ -52,7 +52,7 @@
       "identifierValue": "HKHKG",
       "city": "HONG KONG",
       "locationType": "FinalPortForAMSDocumentation",
-      "locationDate": {
+      "locationDates": {
         "dateValue": "20180414",
         "dateFormat": "CCYYMMDD",
         "type": "AMSFilingDueDate"
