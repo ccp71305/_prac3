@@ -29,6 +29,7 @@ import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
+import java.util.Arrays;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -56,6 +57,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     private OutboundEmailSender outboundEmailSender;
     private BlacklistEmailService blacklistEmailService;
     private EventLogger eventLogger;
+    private static final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
+
 
     @Inject
     public OutboundServiceImpl(
@@ -275,20 +278,40 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     }
 
     private EmailReferences getEmailReferences(Booking booking) {
+
+        if(!booking.calcState().isCarrierStatus()){
+            return EmailReferences.builder().build();
+        }
+
+        // get Latest Active Booking Details (Request, Amend)
+        List<BookingDetail> bookingDetailList = booking.getDetails().stream()
+            .filter(x -> requestAmendStateList.contains(x.getState())).collect(Collectors.toList());
+        BookingDetail latestBookingDetail = bookingDetailList != null && !bookingDetailList.isEmpty() ?
+            bookingDetailList.get(bookingDetailList.size() -1) : null;
         // Add Shipment ID
-        String shipmentId = booking.calcLastReferenceValue(x ->
-            ReferenceType.ShipmentID.toString().equals(x.calcReferenceType()));
+        String shipmentId = getReferenceValue(latestBookingDetail, ReferenceType.ShipmentID);
+        log.debug(String.format("EmailReference : ShipmentId : %s" ,shipmentId));
 
         // Add ShipperReferenceNumber
-        String shipperReferenceNumber = booking.calcLastReferenceValue(x ->
-            ReferenceType.ShipperReferenceNumber.toString().equals(x.calcReferenceType()));
+        String shipperReferenceNumber = getReferenceValue(latestBookingDetail, ReferenceType.ShipperReferenceNumber);
+        log.debug(String.format("EmailReference : ShipperReferenceNumber : %s" ,shipperReferenceNumber));
 
         // Add FrieghtForwarderRefNumber
-        String frieghtForwarderRefNumber = booking.calcLastReferenceValue(x ->
-            ReferenceType.FreightForwarderRefNumber.toString().equals(x.calcReferenceType()));
+        String frieghtForwarderRefNumber = getReferenceValue(latestBookingDetail, ReferenceType.FreightForwarderRefNumber);
+        log.debug(String.format("EmailReference : FrieghtForwarderRefNumber : %s" ,frieghtForwarderRefNumber));
 
         return EmailReferences.builder().shipmentID(shipmentId).shipperReferenceNumber(shipperReferenceNumber)
             .freightForwarderRefNumber(frieghtForwarderRefNumber).build();
+    }
+
+    private String getReferenceValue(BookingDetail bookingDetail, ReferenceType referenceType) {
+        if(bookingDetail != null && bookingDetail.getPayload() != null){
+            return bookingDetail.getPayload().calcTransactionReferences().stream()
+                    .filter(x -> referenceType.toString().equals(x.calcReferenceType()))
+                    .map(x -> x.getReferenceValue()).findFirst().orElse("");
+        }
+
+        return "";
     }
 
     private <T extends Contract> Contract enrich(T contract, EnrichedAttributes enrichedAttributes, int networkParticipantId, boolean convertContainerCodes) {
