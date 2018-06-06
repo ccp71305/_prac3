@@ -10,29 +10,25 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.*;
+
 public class EquipmentValidations {
 
     private static final MessageSupport messages = new MessageSupport("EquipmentValidations");
     private static final MessageSupport haulageLocationTypes = new MessageSupport("HaulageLocationType");
+    private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
 
     private final List<HaulageDateType> dateTypeListForValidation = Arrays.asList(HaulageDateType.EstimatedDoorDeliveryDate,
         HaulageDateType.EarliestDropOffDate, HaulageDateType.ClosingDate, HaulageDateType.EmptyPositioningDate,
@@ -53,6 +49,7 @@ public class EquipmentValidations {
     static final String ERROR_224143 = "224143";
     static final String ERROR_224145 = "224145";
     static final String ERROR_224147 = "224147";
+    private static final String ERROR_999990 = "999990";
 
     private ReferenceDataService referenceDataService;
     private ValidationHelper validationHelper;
@@ -256,5 +253,39 @@ public class EquipmentValidations {
             Arrays.asList(PartyRole.FullDropOFF), ERROR_224147));
 
         return haulageDateValidationParamsList;
+    }
+
+    public List<ValidationError> checkReferenceLength(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
+        List<ValidationError> errors = new ArrayList<>();
+        confirmPendingMessage.calcEquipment().stream().forEach(equipment -> {
+            if(equipment.getReferences() != null){
+                equipment.getReferences().stream().forEach(reference -> {
+                    switch (reference.getEquipmentReferenceType().toString()) {
+                        case "UniqueConsignmentNumber":
+                        case "CanadianCargoControlNumber":
+                            if (StringUtils.isNotBlank(reference.getEquipmentReferenceValue()) && reference.getEquipmentReferenceValue().length() > 45) {
+                                errors.add(ValidationError.builder(referenceMessages, ERROR_999990)
+                                        .name(EquipmentReferenceType.valueOf(reference.getEquipmentReferenceType()).getDescription())
+                                        .actualLength(45)
+                                        .identifierValue(reference.getEquipmentReferenceValue().substring(0, 25))
+                                        .build());
+                            }
+                            break;
+                        default:
+                            if (StringUtils.isNotBlank(reference.getEquipmentReferenceValue()) && reference.getEquipmentReferenceValue().length() > 35) {
+                                errors.add(ValidationError.builder(referenceMessages, ERROR_999990)
+                                        .name(EquipmentReferenceType.valueOf(reference.getEquipmentReferenceType()).getDescription())
+                                        .actualLength(35)
+                                        .identifierValue(reference.getEquipmentReferenceValue().substring(0, 25))
+                                        .build());
+                            }
+                            break;
+
+                    }
+                });
+            }
+        });
+
+        return errors;
     }
 }
