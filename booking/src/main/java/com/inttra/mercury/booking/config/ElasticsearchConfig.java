@@ -30,4 +30,8 @@ public class ElasticsearchConfig implements ElasticSearchServiceConfig {
 	
 	private boolean indexingEnabled = false;
 	
+	private int connTimeoutMillis = 3000;
+	
+	private int readTimeoutMillis = 3000;
+	
 }

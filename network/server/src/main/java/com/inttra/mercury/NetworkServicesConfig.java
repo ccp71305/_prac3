@@ -62,6 +62,14 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     	return getTxTrackingElasticSearch().getPassword();
     }
 
+    public int getConnTimeoutMillis() {
+	return getTxTrackingElasticSearch().getConnTimeoutMillis();
+    }
+
+    public int getReadTimeoutMillis() {
+	return getTxTrackingElasticSearch().getReadTimeoutMillis();
+    }
+
     public DynamoDbConfig getDynamoDbConfig() {
         return this.dynamoDbConfig;
     }
