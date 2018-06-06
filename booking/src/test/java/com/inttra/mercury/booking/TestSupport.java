@@ -24,6 +24,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Scanner;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -166,6 +167,14 @@ public final class TestSupport {
     public static final InputStream getResource(String resource) {
         return TestSupport.class.getClassLoader().getResourceAsStream(resource);
     }
+
+	@SuppressWarnings("resource")
+	public static final String getResourceAsString(String resource) throws IOException {
+		try (InputStream inputStream = TestSupport.class.getClassLoader().getResourceAsStream(resource); 
+				Scanner scanner = new Scanner(inputStream).useDelimiter("\\A")) {
+			return scanner.hasNext() ? scanner.next() : "";
+		}
+	}
 
     public static final <E> E getJsonResource(String resource, Class<E> clazz) throws IOException {
     	return JsonSupport.OBJECT_MAPPER.readValue(getResource(resource), clazz);
