@@ -26,11 +26,13 @@ import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -49,21 +51,15 @@ public class SubscriptionConditionService {
 
     public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Booking booking) {
         List<Subscription> resultSubscriptionList = new ArrayList<>();
-        if(subscriptionList.stream().map(Subscription::getConditions).count() == 0) {
+        if(subscriptionList.stream().filter(Objects::nonNull).map(Subscription::getConditions)
+            .filter(Objects::nonNull).map(List::stream).collect(Collectors.toList()).size() == 0) {
             return subscriptionList;
         }
         Map<String, String> conditionValueMap = getValuesForConditionEvaluation(booking);
-        log.debug(Json.toJsonString(conditionValueMap));
-        boolean subscriptionStatus = true; // default
         for (Subscription subcription : subscriptionList ) {
-            subscriptionStatus = true;
-            if(subcription.getConditions() != null && !subcription.getConditions().isEmpty()) {
-                for (Condition condition : subcription.getConditions() ) {
-                    if(!subscriptionStatus) {
-                        break;
-                    }
-                    subscriptionStatus = condition.evaluateCondition(conditionValueMap);
-                }
+            if(subcription != null && subcription.getConditions() != null && !subcription.getConditions().isEmpty()) {
+                boolean subscriptionStatus = subcription.getConditions().stream().map(condition -> condition.evaluateCondition(conditionValueMap))
+                    .reduce((statusX, statusY) -> statusX && statusY).orElse(false);
                 if(subscriptionStatus) {
                     resultSubscriptionList.add(subcription);
                 }
@@ -71,8 +67,8 @@ public class SubscriptionConditionService {
             else{
                 resultSubscriptionList.add(subcription);
             }
-        }
 
+        }
         return resultSubscriptionList;
     }
 
@@ -93,7 +89,7 @@ public class SubscriptionConditionService {
         valuesMap.put(ConditionEvaluator.CONDITION_PORT_OF_LOAD_UNLOC, getUnlocCode(portOfLoad));
 
         // PortOfLoad Country Code
-        valuesMap.put(ConditionEvaluator.CONDITION_PLACE_OF_RECEIPT_COUNTRY_CODE, getCountryCode(portOfLoad));
+        valuesMap.put(ConditionEvaluator.CONDITION_PORT_OF_LOAD_COUNTRY_CODE, getCountryCode(portOfLoad));
 
         // BookingOffice UNLOC
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_OFFICE_UNLOC, getUnlocCode(bookingOffice));
@@ -123,7 +119,7 @@ public class SubscriptionConditionService {
     private String getCountryCode(Location location) {
         if(location != null && location.getCountry() != null &&
             location.getCountry().getCountryCodeType() != null &&
-            location.getCountry().getCountryCodeType() == CountryCodeType.ISO.toString()) {
+            CountryCodeType.ISO.toString().equals(location.getCountry().getCountryCodeType())) {
             return  location.getCountry().getCountryCodeValue();
         }
         return "";

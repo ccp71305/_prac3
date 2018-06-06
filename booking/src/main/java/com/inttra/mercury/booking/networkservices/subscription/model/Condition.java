@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.networkservices.subscription.SubscriptionHelpe
 import java.util.List;
 import java.util.Map;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 @AllArgsConstructor
 @NoArgsConstructor
 @Slf4j
+@Builder
 public class Condition {
     protected static final String STR_EMPTY = "";
     private TargetType targetType;

@@ -59,14 +59,14 @@ public class ConditionEvaluator {
                 return configuredValues.contains(sourceValue);
 
             case CONTAINS:
-                return configuredValues.stream().anyMatch(val -> val.contains(sourceValue));
+                return configuredValues.stream().anyMatch(val -> sourceValue.contains(val));
 
             case NOT_EQ:
             case NOT_IN:
                 return !configuredValues.contains(sourceValue);
 
             case STARTS_WITH:
-                return configuredValues.stream().anyMatch(val -> val.startsWith(sourceValue));
+                return configuredValues.stream().anyMatch(val -> sourceValue.startsWith(val));
 
             default:
                 return false;
