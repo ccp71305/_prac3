@@ -301,7 +301,7 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 			// valid request; rule is triggered and passes as each cargo line has a weight
 			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
-			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB);
+			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
 			Assert.assertNotNull(res0);
 			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
 
@@ -310,7 +310,7 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 			req1.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().getGoodsGrossWeight().setWeightValue(null));
 
 			try {
-				bookingService.request(booker, req1, Channel.WEB);
+				bookingService.request(booker, req1, Channel.WEB, null);
 				Assert.fail();
 			}
 			catch (BookingValidationException e) {

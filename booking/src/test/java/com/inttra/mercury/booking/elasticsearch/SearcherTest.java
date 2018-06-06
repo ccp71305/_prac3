@@ -52,21 +52,6 @@ import lombok.Data;
 
 public class SearcherTest extends AbstractIntegrationTest {
 	
-	@Test(groups = { "integration"})
-	public void testBuildCompanyIdQueryAdmin() {
-		
-		Searcher searcher = getInstance(Searcher.class);
-		
-		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_ADMIN"));
-		
-		Optional<CompositeQuery> companyIds = searcher.buildCompanyIdQuery(actor);
-		
-		Assert.assertNotNull(companyIds);
-		Assert.assertFalse(companyIds.isPresent());
-		
-	}
-	
 	@Test(groups = { "integration" })
 	public void testBuildCompanyIdQueryNoChildren() {
 		
@@ -105,13 +90,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		List<QueryComponent<?>> should = companyIds.get().getBool().getShould();
 		
 		Assert.assertNotNull(should);
-		Assert.assertEquals(should.size(), 4);
-		Assert.assertTrue(should.contains(new Term<String>("companyIds", "999997")));
-		Assert.assertTrue(should.contains(new Term<String>("companyIds", "999996")));
-		Assert.assertTrue(should.contains(new Term<String>("companyIds", "999995")));
-		Assert.assertTrue(should.contains(new Term<String>("companyIds", "999994")));
-		
-
+		Assert.assertEquals(should.size(), 1);
 	}
 
 	@Test(groups = { "integration" })
@@ -131,8 +110,6 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(should);
 		Assert.assertEquals(should.size(), 1);
 		Assert.assertEquals(should.get(0), new Term<String>("companyIds", "999994"));
-		
-
 	}
 	
 	static Set<SimpleParty> genRandomParties(PartyRole... roles) {
@@ -610,12 +587,6 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Optional<IndexedBooking> indexedBooking1 = extractBooking(result1, indexedBooking0);
 		Assert.assertTrue(indexedBooking1.isPresent());
 		
-		InttraPrincipal adminActor = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
-	
-		SearchResult result2 = searcher.findByInttraReferenceNumber(adminActor, inttraReferenceNumber);
-		Optional<IndexedBooking> indexedBooking2 = extractBooking(result2, indexedBooking0);
-		Assert.assertTrue(indexedBooking2.isPresent());
-
 		InttraPrincipal unrelatedActor = TestSupport.genRandomUser(999996, "BOOKING_USER");
 	
 		SearchResult result3 = searcher.findByInttraReferenceNumber(unrelatedActor, inttraReferenceNumber);

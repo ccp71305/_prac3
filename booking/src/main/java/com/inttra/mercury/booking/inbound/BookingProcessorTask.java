@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
@@ -52,14 +53,16 @@ public class BookingProcessorTask {
     private BookingService bookingService;
     private PartyLocator partyLocator;
     private OutboundService outboundService;
+    private EventLogger eventLogger;
 
     @Inject
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
-                                PartyLocator partyLocator, OutboundService outboundService) {
+                                PartyLocator partyLocator, OutboundService outboundService, EventLogger eventLogger) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.bookingService = bookingService;
         this.partyLocator = partyLocator;
         this.outboundService = outboundService;
+        this.eventLogger = eventLogger;
     }
 
     public boolean process(List<Message> messages) {
@@ -69,6 +72,7 @@ public class BookingProcessorTask {
                 MetaData metaData = null;
                 try {
                     metaData = Json.fromJsonString(message.getBody(), MetaData.class);
+                    MetaData newMetaData = eventLogger.logStartSubWorkflowEvent(metaData, true);
                     String bucketName = metaData.getBucket();
                     String fileName = metaData.getFileName();
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
@@ -90,14 +94,14 @@ public class BookingProcessorTask {
                             BookingRequestContract customerRequest = convertFromJson(responseString, BookingRequestContract.class);
                             switch (customerRequest.getBookingStateValue()) {
                                 case REQUEST:
-                                    applyService(customerRequest, PartyRole.Booker, bookingService::request, BookingState.REQUEST);
+                                    applyService(customerRequest, PartyRole.Booker, bookingService::request, BookingState.REQUEST, metaData);
                                     break;
                                 case AMEND:
-                                    applyService(customerRequest, PartyRole.Booker, bookingService::amend, BookingState.AMEND);
+                                    applyService(customerRequest, PartyRole.Booker, bookingService::amend, BookingState.AMEND, metaData);
                                     break;
                                 case CANCEL:
                                     CancelMessage cancelMessage = convertFromJson(responseString, CancelMessage.class);
-                                    applyService(cancelMessage, PartyRole.Booker, bookingService::cancel, BookingState.CANCEL);
+                                    applyService(cancelMessage, PartyRole.Booker, bookingService::cancel, BookingState.CANCEL, metaData);
                                     break;
                                 default:
                                     throw new InternalException("In context: " + contextCode +
@@ -108,17 +112,17 @@ public class BookingProcessorTask {
                             ConfirmPendingMessage carrierRequest = convertFromJson(responseString, ConfirmPendingMessage.class);
                             switch (carrierRequest.getBookingState()) {
                                 case CONFIRM:
-                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM);
+                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM, metaData);
                                     break;
                                 case PENDING:
-                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING);
+                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING, metaData);
                                     break;
                                 case REPLACE:
-                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE);
+                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
                                     break;
                                 case DECLINE:
                                     DeclineMessage declineMessage = convertFromJson(responseString, DeclineMessage.class);
-                                    applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE);
+                                    applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE, metaData);
                                     break;
                                 default:
                                     throw new InternalException("In context: " + contextCode +
@@ -155,7 +159,7 @@ public class BookingProcessorTask {
     }
 
     private <T extends Contract> void applyService(T message, PartyRole role,
-                                                   BookingServiceFunction<T> service, BookingState validState) {
+                                                   BookingServiceFunction<T> service, BookingState validState, MetaData metaData) {
         InttraPrincipal principal = Client.builder().clientId(EDI_CLIENT).build();
 
         Party party = partyLocator.resolveParty(message.getParty(role), INTTRA_ID);
@@ -164,7 +168,7 @@ public class BookingProcessorTask {
             throw new RuntimeException("No submitter found.");
         }
         principal.setCompanyId(Integer.parseInt(party.getPartyId()));
-        final BookingResult result = service.accept(principal, message, Channel.EDI);
+        final BookingResult result = service.accept(principal, message, Channel.EDI, metaData);
 
     }
 
@@ -174,7 +178,7 @@ public class BookingProcessorTask {
 
     @FunctionalInterface
     public interface BookingServiceFunction<T extends Contract> {
-        BookingResult accept(InttraPrincipal t, T u, Channel v);
+        BookingResult accept(InttraPrincipal t, T u, Channel v, MetaData m);
     }
 
     private <T extends CodedException> MultivaluedHashMap<String, String> codedToResponse(CodedException coded) {
