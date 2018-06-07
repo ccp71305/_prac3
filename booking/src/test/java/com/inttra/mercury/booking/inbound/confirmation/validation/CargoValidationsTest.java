@@ -13,6 +13,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -34,6 +35,7 @@ public class CargoValidationsTest {
 
     @Test
     public void checkGrossWeight() {
+        List<ValidationError> errors =  new ArrayList<>();
 
 
         PackageDetails packageDetails;
@@ -47,7 +49,7 @@ public class CargoValidationsTest {
 
         packageDetails = new PackageDetails();
         packageDetails.setGoodsGrossWeight(weight);
-        cargoValidations.checkGrossWeight(packageDetails, 1);
+        errors.addAll(cargoValidations.checkGrossWeight(packageDetails, 1));
 
 
         weight = new Weight();
@@ -57,7 +59,7 @@ public class CargoValidationsTest {
 
         packageDetails = new PackageDetails();
         packageDetails.setGoodsGrossWeight(weight);
-        cargoValidations.checkGrossWeight(packageDetails, 1);
+        errors.addAll(cargoValidations.checkGrossWeight(packageDetails, 1));
 
 
         weight = new Weight();
@@ -67,7 +69,7 @@ public class CargoValidationsTest {
 
         packageDetails = new PackageDetails();
         packageDetails.setGoodsGrossWeight(weight);
-        cargoValidations.checkGrossWeight(packageDetails, 1);
+        errors.addAll(cargoValidations.checkGrossWeight(packageDetails, 1));
 
 
         weight = new Weight();
@@ -77,7 +79,7 @@ public class CargoValidationsTest {
 
         packageDetails = new PackageDetails();
         packageDetails.setGoodsGrossWeight(weight);
-        cargoValidations.checkGrossWeight(packageDetails, 1);
+        errors.addAll(cargoValidations.checkGrossWeight(packageDetails, 1));
 
 
         weight = new Weight();
@@ -87,7 +89,7 @@ public class CargoValidationsTest {
 
         packageDetails = new PackageDetails();
         packageDetails.setGoodsGrossWeight(weight);
-        List<ValidationError> errors =  cargoValidations.checkGrossWeight(packageDetails, 1);
+        errors.addAll(cargoValidations.checkGrossWeight(packageDetails, 1));
 
 
         Assert.assertNotNull(errors);
