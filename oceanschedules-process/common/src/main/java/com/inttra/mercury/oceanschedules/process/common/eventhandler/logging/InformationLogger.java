@@ -7,7 +7,7 @@ import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import lombok.extern.slf4j.Slf4j;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -27,7 +27,7 @@ public class InformationLogger {
     }
 
     private String createFilename(String folder) {
-        String processDate = LocalDateTime.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
+        String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
         String filename = UUID.randomUUID().toString();
         return folder +
                 S3WorkspaceService.S3_PATH_DELIMITER +
