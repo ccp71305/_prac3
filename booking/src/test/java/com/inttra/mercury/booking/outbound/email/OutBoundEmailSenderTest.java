@@ -113,7 +113,7 @@ public class OutBoundEmailSenderTest {
             .withMessage(new Message()
                 .withSubject(new Content().withData("Booking Request, IR=null, REV=3, CARR=888999, " +
                     "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
-                    "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, MT=DP, " +
+                    "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, MT=DP, " +
                     "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 

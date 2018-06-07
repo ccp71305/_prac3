@@ -11,7 +11,8 @@ Provided Via:  INTTRA Web
 Carrier/NVOCC/Booking Agent:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
 
 BOOKING OFFICE
-    Not Provided
+    City:  ADSCO/ADSCO_CITY_gepRaqP
+    Country:  AD/ADSCO_CNTRY_NAME
 
 PLACE OF RECEIPT
     City:  ADSCO/ADSCO_CITY_gepRaqP
@@ -54,6 +55,12 @@ CUSTOMER COMMENTS
    _2VpgLla
    _0ep3PAte0
 
+--------------------------------------------------
+BOOKING OFFICE
+   UNLOC:  ADSCO
+   Name:  ADSCO_CITY_gepRaqP
+   Country Code:  AD
+   Subdivision Name:  ADSCO_SUBDIVISION_SjKtkVfK
 --------------------------------------------------
 PLACE OF RECEIPT
    UNLOC:  ADSCO
