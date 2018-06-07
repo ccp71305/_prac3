@@ -75,10 +75,7 @@ public class OutboundEmailSender {
                 templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
 
-            case PENDING:
-                break;
-
-            case CONFIRM:
+            case PENDING: case CONFIRM:
                 ConfirmPendingMessage confirm = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, emailReferences, version);
                 subjectLineGenerator.populateSubject(vars);

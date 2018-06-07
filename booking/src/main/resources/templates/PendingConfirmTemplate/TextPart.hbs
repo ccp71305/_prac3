@@ -1,13 +1,13 @@
-BOOKING CONFIRMATION
+BOOKING {{#equals 'CONFIRM' Contract.bookingStateValue }}CONFIRMATION{{else equals 'PENDING' Contract.bookingStateValue }}PENDING{{/equals}}
 --------------------------------------------------
-The following Booking Confirmation was processed by INTTRA on {{ProcessedTimeInGMT }}
+The following Booking {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmation{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}} was processed by INTTRA on {{ProcessedTimeInGMT }}
 
 --------------------------------------------------
 1. BOOKING SUMMARY:
 --------------------------------------------------
 
-Booking Status:  Confirmed
-Carrier Response Type:  Confirmed - Accepted
+Booking Status:  {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmed{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}}
+Carrier Response Type:  {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmed{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}}
 
 {{!-- Clean line break --}}
 {{~#if Contract.shipmentId }}

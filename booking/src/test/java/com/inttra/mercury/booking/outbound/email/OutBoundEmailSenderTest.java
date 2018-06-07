@@ -177,6 +177,32 @@ public class OutBoundEmailSenderTest {
     }
 
     @Test
+    public void testPendingEmail() throws Exception {
+        // expected
+        EmailReferences emailReferences = new EmailReferences("1",
+            "2", "3");
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_pending_email.txt");
+        SendEmailRequest request = new SendEmailRequest()
+            .withSource("no-reply@booking-alpha.inttra.com")
+            .withDestination(new Destination()
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
+            .withMessage(new Message()
+                .withSubject(new Content().withData("Your Booking in Pending Status, " +
+                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, BN=null, SID=1, SR=2, FFR=3, " +
+                    "BPC=999999, POL=ADORD, POD=ADORD, VES=LNAME, VOY=Byd9hX, MT=DP, BP=PARTYNAME_6ne1E18nD"))
+                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+
+        // Send email
+        ConfirmPendingMessage pending = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);
+        outboundEmailSender.sendSuccessEmail(pending, Collections.singletonList("xin.wang@inttra.com"),
+            channel, emailReferences, 2);
+
+        // verify
+        verify(amazonSimpleEmailService).sendEmail(request);
+    }
+
+    @Test
     public void testInternalError() throws Exception {
         ConfirmPendingMessage confirmPendingMessage = TestSupport.getJsonResource("confirm_ca2000.json", ConfirmPendingMessage.class);
 
