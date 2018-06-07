@@ -32,7 +32,7 @@ public class PortPairScheduleTest {
 
     @Test
     public void getScheduleId() {
-        assertEquals(portPairSchedule.getScheduleId(), longValue);
+        assertEquals(portPairSchedule.getShortenedScheduleId(), longValue);
     }
 
     @Test
@@ -294,9 +294,9 @@ public class PortPairScheduleTest {
         portPairSchedule.setLoadPortUnLocCode(stringValue);
         portPairSchedule.setNetworkParticipantId(intValue);
         portPairSchedule.setScacCode(stringValue);
-        portPairSchedule.setScheduleId(longValue);
+        portPairSchedule.setShortenedScheduleId(longValue);
         portPairSchedule.setServiceName(stringValue);
-        portPairSchedule.setShortenedScheduleId(stringValue);
+        portPairSchedule.setHashString(stringValue);
         portPairSchedule.setVesselName(stringValue);
         portPairSchedule.setVesselOwner(stringValue);
         portPairSchedule.setVoyageNumber(stringValue);

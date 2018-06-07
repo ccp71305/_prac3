@@ -2,6 +2,9 @@ package com.inttra.mercury.oceanschedules.process.inbound.tasks;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
+import com.google.common.hash.HashCode;
+import com.google.common.hash.Hashing;
+import com.google.common.base.Charsets;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
@@ -72,10 +75,20 @@ public class PortPairGenerator {
                     PortPairSchedule portPairScheduleClone = SerializationUtils.clone(portPairSchedule);
                     setOriginPortPairScheduleValues(origin, portPairScheduleClone);
                     setDestinationPortPairScheduleValues(destination, portPairScheduleClone);
+                    setScheduleId(portPairScheduleClone);
                     portPairSchedules.add(portPairScheduleClone);
                 });
             });
         }
+    }
+
+    private void setScheduleId(PortPairSchedule portPairScheduleClone) {
+        String hashString = portPairScheduleClone.getCarrierId() + portPairScheduleClone.getVesselName() +
+                portPairScheduleClone.getVoyageNumber() + portPairScheduleClone.getLoadPortLocationId() +
+                portPairScheduleClone.getDestinationPortLocationId();
+        HashCode md5 = Hashing.md5().hashString(hashString, Charsets.UTF_8);
+        portPairScheduleClone.setShortenedScheduleId(md5.asLong() >>> 1);
+        portPairScheduleClone.setHashString(md5.toString());
     }
 
     private void setOriginPortPairScheduleValues(Port origin, PortPairSchedule portPairScheduleClone) {
