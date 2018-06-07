@@ -37,7 +37,7 @@ public class MenuResource {
 
     @Inject
     public MenuResource(ApplicationConfiguration applicationConfiguration) {
-        try {
+/*        try {
             ObjectMapper objectMapper = new ObjectMapper();
             String menuItemsResponseString = new String(Files.readAllBytes(Paths.get(ClassLoader.getSystemResource("menus/menuItemsResponse.json").toURI())));
             menuItemsResponse = objectMapper.readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
@@ -45,7 +45,7 @@ public class MenuResource {
             headerItemsResponse = objectMapper.readValue(headerItemsResponseString, new TypeReference<List<Menu>>(){});
         } catch (IOException | URISyntaxException e) {
             e.printStackTrace();
-        }
+        }*/
     }
 
     @GET
