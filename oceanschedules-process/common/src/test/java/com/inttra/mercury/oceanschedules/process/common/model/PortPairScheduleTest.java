@@ -31,12 +31,12 @@ public class PortPairScheduleTest {
     }
 
     @Test
-    public void getScheduleId() {
+    public void getShortenedScheduleId() {
         assertEquals(portPairSchedule.getShortenedScheduleId(), longValue);
     }
 
     @Test
-    public void getShortenedScheduleId() {
+    public void getHashString() {
         assertEquals(portPairSchedule.getHashString(), stringValue);
     }
 
