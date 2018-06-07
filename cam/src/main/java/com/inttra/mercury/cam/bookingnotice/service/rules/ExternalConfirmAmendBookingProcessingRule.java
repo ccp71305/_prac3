@@ -1,0 +1,61 @@
+package com.inttra.mercury.cam.bookingnotice.service.rules;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.service.ContainerCalculator;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.redshift.model.BookingState;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
+public class ExternalConfirmAmendBookingProcessingRule implements BookingProcessingRule {
+    private final ContainerCalculator containerCalculator;
+    private final Clock clock;
+
+    @Inject
+    public ExternalConfirmAmendBookingProcessingRule(ContainerCalculator containerCalculator, Clock clock) {
+        this.containerCalculator = containerCalculator;
+        this.clock = clock;
+    }
+
+    @Override
+    public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> bookingNotices) {
+        Optional<BookingNotice> bookingNoticeConfirm = bookingNotices.stream()
+                .filter(BookingNotice::isValid)
+                .filter(BookingState::isExternalSource)
+                .filter(BookingState::isConfirm)
+                .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
+
+        if (bookingNoticeConfirm.isPresent()) {
+            Optional<BookingNotice> amend = bookingNotices.stream()
+                    .filter(BookingNotice::isValid)
+                    .filter(BookingState::isExternalSource)
+                    .filter(BookingState::isAmend)
+                    .filter(bookingNoticeAmend -> (bookingNoticeAmend.getCreatedDateTimeUTC().isBefore(bookingNoticeConfirm.get().getCreatedDateTimeUTC()) ||
+                            bookingNoticeAmend.getCreatedDateTimeUTC().isEqual(bookingNoticeConfirm.get().getCreatedDateTimeUTC())))
+                    .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
+
+            if (amend.isPresent()) {
+                BookingNotice bookingNoticeAmend = amend.get();
+                List<Integer> teuQuantities = containerCalculator.getTeuQuantities(bookingNoticeAmend.getContainers());
+                int totalTeu = containerCalculator.getTotalTeuQuantity(bookingNoticeAmend.getContainers());
+                BookingEvent.AmendConfirmed event = BookingEvent.AmendConfirmed.builder()
+                        .globalParticipantId(tenantContext.getGlobalParticipantId())
+                        .parentBookingRequestId(request.getUniqueId())
+                        .sourceBookingNoticeId(bookingNoticeAmend.getUniqueId())
+                        .bookedTeuQuantity(totalTeu)
+                        .containers(bookingNoticeAmend.getContainers())
+                        .containerTeus(teuQuantities)
+                        .created(LocalDateTime.now(clock))
+                        .build();
+                return Optional.of(event);
+            }
+        }
+        return Optional.empty();
+    }
+}

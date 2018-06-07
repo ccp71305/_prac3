@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.bookingnotice.service;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
-import com.inttra.mercury.cam.bookingnotice.service.rules.INTTRAConfirmBookingProjectionRule;
+import com.inttra.mercury.cam.bookingnotice.service.rules.INTTRAConfirmBookingProcessingRule;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.service.external.ContainerTypeServiceClient;
 import org.junit.Test;
@@ -24,7 +24,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
 @RunWith(MockitoJUnitRunner.class)
-public class INTTRAConfirmBookingProjectionRuleTest {
+public class INTTRAConfirmBookingProcessingRuleTest {
 
     BookingNotice INTTRARequestBookingNotice = BookingNotice.builder()
             .createdDateTimeUTC(LocalDateTime.now().minus(2, ChronoUnit.MINUTES))
@@ -53,14 +53,14 @@ public class INTTRAConfirmBookingProjectionRuleTest {
     private ContainerTypeServiceClient containerTypeService;
 
     @InjectMocks
-    private INTTRAConfirmBookingProjectionRule inttraConfirmBookingAllocationRule;
+    private INTTRAConfirmBookingProcessingRule inttraConfirmBookingAllocationRule;
 
     private void execute(List<BookingNotice> bookingNotices) {
         //given
         given(containerTypeService.getContainerType(any())).willReturn(Optional.of(ContainerType.builder().typeCode("22G0").height(8.5d).length(20d).shortDescription("20 Standard Dry").teu(1).build()));
 
         //when
-        Optional<BookingProjection> bookingAllocation = inttraConfirmBookingAllocationRule.getBookingProjection(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = inttraConfirmBookingAllocationRule.applyToRequest(request, bookingNotices);
 
         //then
         assertThat(bookingAllocation.get().getTeu()).isEqualTo(4);
@@ -83,7 +83,7 @@ public class INTTRAConfirmBookingProjectionRuleTest {
         List<BookingNotice> bookingNotices = Arrays.asList(INTTRARequestBookingNotice);
 
         //when
-        Optional<BookingProjection> bookingAllocation = inttraConfirmBookingAllocationRule.getBookingProjection(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = inttraConfirmBookingAllocationRule.applyToRequest(request, bookingNotices);
 
         //then
         assertThat(bookingAllocation).isNotPresent();
@@ -95,7 +95,7 @@ public class INTTRAConfirmBookingProjectionRuleTest {
         List<BookingNotice> bookingNotices = Arrays.asList(INTTRARequestBookingNotice, EXTERNALConfirmBookingNotice);
 
         //when
-        Optional<BookingProjection> bookingAllocation = inttraConfirmBookingAllocationRule.getBookingProjection(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = inttraConfirmBookingAllocationRule.applyToRequest(request, bookingNotices);
 
         //then
         assertThat(bookingAllocation).isNotPresent();

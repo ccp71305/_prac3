@@ -75,8 +75,12 @@ public class Allocation implements Auditable, TypedEntity {
             if (supplyId == null) {
                 throw new RuntimeException("supplyId should not be null");
             }
-            return  TypedEntity.ALLOCATION_ENTITY_TYPE + "_" + this.supplyId;
+            return getSortKey(supplyId);
         }
+    }
+
+    public static String getSortKey(String supplyId) {
+        return TypedEntity.ALLOCATION_ENTITY_TYPE + "_" + supplyId;
     }
 
     public void setDistinguishedName(String distinguishedName) {

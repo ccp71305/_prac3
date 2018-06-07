@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.bookingnotice.service;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
-import com.inttra.mercury.cam.bookingnotice.service.rules.ExternalConfirmAmendBookingProjectionRule;
+import com.inttra.mercury.cam.bookingnotice.service.rules.ExternalConfirmAmendBookingProcessingRule;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.service.external.ContainerTypeServiceClient;
 import org.junit.Test;
@@ -52,7 +52,7 @@ public class ExternalConfirmBookingAmendAllocationRuleTest {
     @Mock
     private ContainerTypeServiceClient containerTypeService;
     @InjectMocks
-    private ExternalConfirmAmendBookingProjectionRule externalConfirmBookingAmendAllocationRule;
+    private ExternalConfirmAmendBookingProcessingRule externalConfirmBookingAmendAllocationRule;
 
     @Test
     public void shouldReturnTeusFromAmendment() {
@@ -60,7 +60,7 @@ public class ExternalConfirmBookingAmendAllocationRuleTest {
         List<BookingNotice> bookingNotices = Arrays.asList(ExternalRequestBookingNotice, ExternalConfirmBookingNotice, ExternalAmendBookingNotice, ExternalConfirmBookingNotice_2);
         given(containerTypeService.getContainerType(any())).willReturn(Optional.of(ContainerType.builder().typeCode("22G0").height(8.5d).length(20d).shortDescription("20 Standard Dry").teu(1).build()));
         //when
-        Optional<BookingProjection> bookingAllocation = externalConfirmBookingAmendAllocationRule.getBookingProjection(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = externalConfirmBookingAmendAllocationRule.applyToRequest(request, bookingNotices);
 
         //then
         assertThat(bookingAllocation.get().getTeu()).isEqualTo(4);
@@ -72,7 +72,7 @@ public class ExternalConfirmBookingAmendAllocationRuleTest {
         List<BookingNotice> bookingNotices = Arrays.asList(ExternalRequestBookingNotice, ExternalConfirmBookingNotice);
 
         //when
-        Optional<BookingProjection> bookingAllocation = externalConfirmBookingAmendAllocationRule.getBookingProjection(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = externalConfirmBookingAmendAllocationRule.applyToRequest(request, bookingNotices);
 
         //then
         assertThat(bookingAllocation.isPresent()).isFalse();

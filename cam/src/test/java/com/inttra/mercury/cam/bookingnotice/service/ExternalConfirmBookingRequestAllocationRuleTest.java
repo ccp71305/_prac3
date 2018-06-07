@@ -5,7 +5,7 @@ import com.inttra.mercury.cam.allocation.model.AllocationRef;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
-import com.inttra.mercury.cam.bookingnotice.service.rules.ExternalConfirmRequestBookingProjectionRule;
+import com.inttra.mercury.cam.bookingnotice.service.rules.ExternalConfirmRequestBookingProcessingRule;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.service.external.ContainerTypeServiceClient;
 import org.junit.Test;
@@ -49,7 +49,7 @@ public class ExternalConfirmBookingRequestAllocationRuleTest {
     @Mock
     private ContainerTypeServiceClient containerTypeService;
     @InjectMocks
-    private ExternalConfirmRequestBookingProjectionRule externalConfirmBookingAllocationRule;
+    private ExternalConfirmRequestBookingProcessingRule externalConfirmBookingAllocationRule;
 
     @Test
     public void shouldReturnConfirmedStateWithTeus() {
@@ -63,7 +63,7 @@ public class ExternalConfirmBookingRequestAllocationRuleTest {
         List<BookingNotice> bookingNotices = Arrays.asList(ExternalRequestBookingNotice, ExternalConfirmBookingNotice);
 
         //when
-        Optional<BookingProjection> bookingAllocation = externalConfirmBookingAllocationRule.getBookingProjection(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = externalConfirmBookingAllocationRule.applyToRequest(request, bookingNotices);
 
         //then
         assertThat(bookingAllocation.get().getTeu()).isEqualTo(2);
@@ -76,7 +76,7 @@ public class ExternalConfirmBookingRequestAllocationRuleTest {
         List<BookingNotice> bookingNotices = Collections.singletonList(ExternalRequestBookingNotice);
 
         //when
-        Optional<BookingProjection> bookingAllocation = externalConfirmBookingAllocationRule.getBookingProjection(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = externalConfirmBookingAllocationRule.applyToRequest(request, bookingNotices);
 
         //then
         assertThat(bookingAllocation.isPresent()).isFalse();
@@ -88,7 +88,7 @@ public class ExternalConfirmBookingRequestAllocationRuleTest {
         List<BookingNotice> bookingNotices = Arrays.asList(ExternalRequestBookingNotice, INTTRAConfirmBookingNotice);
 
         //when
-        Optional<BookingProjection> bookingAllocation = externalConfirmBookingAllocationRule.getBookingProjection(bookingNotices);
+        Optional<BookingProjection> bookingAllocation = externalConfirmBookingAllocationRule.applyToRequest(request, bookingNotices);
 
         //then
         assertThat(bookingAllocation.isPresent()).isFalse();
