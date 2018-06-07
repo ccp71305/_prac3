@@ -187,6 +187,7 @@ public class ValidationPlanFactory {
         rules.add(confirmPendingHeaderValidations::checkForVGMCutOffDate);
         rules.add(confirmPendingEquipmentValidations::checkForContainerNetWeight);
         rules.add(confirmPendingEquipmentValidations::checkForHaulageDate);
+		rules.add(confirmPendingEquipmentValidations::checkReferenceLength);
 		rules.add(confirmPendingHeaderValidations::checkResponseType);
 
         return new ValidationPlan(rules);
