@@ -7,7 +7,7 @@ The following Booking {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmat
 --------------------------------------------------
 
 Booking Status:  {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmed{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}}
-Carrier Response Type:  {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmed{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}}
+Carrier Response Type:  {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmed - Accepted{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}}
 
 {{!-- Clean line break --}}
 {{~#if Contract.shipmentId }}
