@@ -6,7 +6,11 @@ import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, DynamoHashKey<String>> {
 
@@ -19,5 +23,13 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                 .domainType(Subscription.class)
                 .build()
         );
+    }
+    
+    public List<Subscription> findAll(ModuleType moduleType) {
+        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_INDEX, moduleType.name(), null, "moduleType = :hashKeyValue" );
+        return subscriptions
+                .stream()
+                .map(s -> findOne(s).orElse(null)).collect(Collectors.toList());
+                
     }
 }
