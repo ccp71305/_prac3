@@ -23,7 +23,7 @@ public class CargoValidations {
 
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
-    private List<ValidationError> errors;
+    List<ValidationError> errors;
 
     @Inject
     public CargoValidations(ReferenceDataService referenceDataService) {
