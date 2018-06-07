@@ -334,18 +334,17 @@ public class UserResource {
     @Timed
     @Path("/activate")
     public void activateUser(ChangePasswordRequest changePasswordRequest){
-        if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) ||
-                Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
+        if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
                 !(validatePassword(changePasswordRequest.getNewPassword())) ||
                 Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        User user = getUser(changePasswordRequest.getLoginName());
         Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
+        User user = persistenceLayer.getUserById(tokenObj.getUserId());
 
         if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
-            oktaUserService.activateUser(changePasswordRequest.getLoginName(), changePasswordRequest.getNewPassword());
+            oktaUserService.activateUser(user.getLoginName(), changePasswordRequest.getNewPassword());
             tokenService.invalidateToken(changePasswordRequest.getToken());
             emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
         } else {
