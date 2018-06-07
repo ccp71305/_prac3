@@ -3,10 +3,7 @@ package com.inttra.mercury.networkparticipant.persistence;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.Address;
-import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.*;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.mysql.jdbc.StringUtils;
 import lombok.extern.java.Log;
@@ -87,6 +84,13 @@ public class NetworkParticipantDao {
             }
         }
 
+        if (networkParticipant.getModuleStatus() != null) {
+            for (ParticipantModule participantModule : networkParticipant.getModuleStatus()) {
+                participantModule.setNetworkParticipantId(networkParticipant.getId());
+                mapper.upsertParticipantModule(participantModule);
+            }
+        }
+
         if (networkParticipant.getNetworkFunction() != null) {
             for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
                 networkFunction.setNetworkParticipantId(networkParticipant.getId());
@@ -133,6 +137,13 @@ public class NetworkParticipantDao {
             }
         }
 
+        if (networkParticipant.getModuleStatus() != null) {
+            for (ParticipantModule participantModule : networkParticipant.getModuleStatus()) {
+                participantModule.setNetworkParticipantId(networkParticipant.getId());
+                mapper.upsertParticipantModule(participantModule);
+            }
+        }
+
         if (networkParticipant.getNetworkFunction() != null) {
             for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
                 networkFunction.setNetworkParticipantId(networkParticipant.getId());
@@ -149,6 +160,7 @@ public class NetworkParticipantDao {
         mapper.deleteAddress(id);
         mapper.deleteNetworkFunction(id);
         mapper.deleteContact(id);
+        mapper.deleteParticipantModule(id);
         return mapper.delete(id);
     }
 }
