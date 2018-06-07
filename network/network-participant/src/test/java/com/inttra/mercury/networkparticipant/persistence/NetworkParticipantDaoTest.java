@@ -15,10 +15,7 @@ import org.junit.experimental.categories.Category;
 import java.io.IOException;
 import java.text.ParseException;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 import static com.google.common.primitives.Ints.asList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -100,6 +97,7 @@ public class NetworkParticipantDaoTest {
         System.out.println(networkParticipants.size());
         NetworkParticipant actualNetworkParticipant = networkParticipants.get(0);
         assertEquals(networkParticipant1.getId(), actualNetworkParticipant.getId());
+        System.out.println(actualNetworkParticipant.getModuleStatus().get(0).getMigrated());
         assertThat(actualNetworkParticipant.isRegistered()).isTrue();
     }
 
@@ -170,6 +168,9 @@ public class NetworkParticipantDaoTest {
                 .fax("+1 111 111 1111").primaryPhone("+1 111 111 1111").mobilePhone("+1 111 111 1111").preferredLanguage("English")
                 .lastModifiedBy("Admin").build();
 
+        ParticipantModule participantModule = ParticipantModule.builder().module("Booking").migrated(true).build();
+        List<ParticipantModule> participantModules = Arrays.asList(participantModule);
+
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier1 = new Identifier<>();
         networkParticipantIdentifierTypeIdentifier1.setType(NetworkParticipantIdentifierType.inttraCompanyId);
         networkParticipantIdentifierTypeIdentifier1.setLastModifiedBy("Admin");
@@ -201,6 +202,7 @@ public class NetworkParticipantDaoTest {
         np.setContact(contact);
         np.setIdentifier(identifiers);
         np.setNetworkFunction(networkFunctions);
+        np.setModuleStatus(participantModules);
         np.setStatus("Active");
         np.setRegistered(true);
         return np;
