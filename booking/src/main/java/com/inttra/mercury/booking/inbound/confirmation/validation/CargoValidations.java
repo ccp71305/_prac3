@@ -80,7 +80,6 @@ public class CargoValidations {
     }
 
     public List<ValidationError> checkReferenceLength(PackageDetails packageDetails) {
-        List<ValidationError> errors = new ArrayList<>();
         if (packageDetails.getGoodsReferences() != null) {
             packageDetails.getGoodsReferences().stream().forEach(reference -> {
                         switch (reference.getType().toString()) {
