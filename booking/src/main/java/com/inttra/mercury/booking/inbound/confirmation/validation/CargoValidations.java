@@ -37,17 +37,16 @@ public class CargoValidations {
             for (int i = 0; i < cargoLineList.size(); i++) {
                 if (cargoLineList.get(i).getOuterPackage() != null
                         && cargoLineList.get(i).getOuterPackage().getPackageDetails() != null) {
-                    errors.addAll(checkPackageType(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i));
-                    errors.addAll(checkGrossWeight(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i));
-                    errors.addAll(checkReferenceLength(cargoLineList.get(i).getOuterPackage().getPackageDetails()));
+                    checkPackageType(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i, errors);
+                    checkGrossWeight(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i, errors);
+                    checkReferenceLength(cargoLineList.get(i).getOuterPackage().getPackageDetails(), errors);
                 }
             }
         }
         return errors;
     }
 
-    public List<ValidationError> checkGrossWeight(PackageDetails packageDetails, int loopIndex) {
-        List<ValidationError> errors = new ArrayList<>();
+    public List<ValidationError> checkGrossWeight(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors) {
         double weight;
         if (packageDetails.getGoodsGrossWeight() != null
                 && StringUtils.isNotBlank(packageDetails.getGoodsGrossWeight().getWeightValue())) {
@@ -68,8 +67,7 @@ public class CargoValidations {
         return errors;
     }
 
-    public List<ValidationError> checkPackageType(PackageDetails packageDetails, int loopIndex) {
-        List<ValidationError> errors = new ArrayList<>();
+    public void checkPackageType(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors) {
         if (packageDetails.calcPackageTypeCodeType() != null
                 && StringUtils.isNotBlank(packageDetails.calcPackageTypeCodeType().name())
                 && StringUtils.isNotBlank(packageDetails.getTypeValue())) {
@@ -79,11 +77,9 @@ public class CargoValidations {
                         .actualLength(loopIndex + 1).build());
             }
         }
-        return  errors;
     }
 
-    public List<ValidationError> checkReferenceLength(PackageDetails packageDetails) {
-        List<ValidationError> errors = new ArrayList<>();
+    public List<ValidationError> checkReferenceLength(PackageDetails packageDetails, List<ValidationError> errors) {
         if (packageDetails.getGoodsReferences() != null) {
             packageDetails.getGoodsReferences().stream().forEach(reference -> {
                         switch (reference.getType().toString()) {

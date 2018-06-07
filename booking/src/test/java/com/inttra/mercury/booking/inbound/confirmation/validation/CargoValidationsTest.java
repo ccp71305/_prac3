@@ -49,7 +49,7 @@ public class CargoValidationsTest {
 
         packageDetails = new PackageDetails();
         packageDetails.setGoodsGrossWeight(weight);
-        errors.addAll(cargoValidations.checkGrossWeight(packageDetails, 1));
+        cargoValidations.checkGrossWeight(packageDetails, 1, errors);
 
 
         weight = new Weight();
@@ -59,7 +59,7 @@ public class CargoValidationsTest {
 
         packageDetails = new PackageDetails();
         packageDetails.setGoodsGrossWeight(weight);
-        errors.addAll(cargoValidations.checkGrossWeight(packageDetails, 1));
+        cargoValidations.checkGrossWeight(packageDetails, 1, errors);
 
 
         weight = new Weight();
@@ -69,7 +69,7 @@ public class CargoValidationsTest {
 
         packageDetails = new PackageDetails();
         packageDetails.setGoodsGrossWeight(weight);
-        errors.addAll(cargoValidations.checkGrossWeight(packageDetails, 1));
+        cargoValidations.checkGrossWeight(packageDetails, 1, errors);
 
 
         weight = new Weight();
@@ -79,7 +79,7 @@ public class CargoValidationsTest {
 
         packageDetails = new PackageDetails();
         packageDetails.setGoodsGrossWeight(weight);
-        errors.addAll(cargoValidations.checkGrossWeight(packageDetails, 1));
+        cargoValidations.checkGrossWeight(packageDetails, 1, errors);
 
 
         weight = new Weight();
@@ -89,7 +89,7 @@ public class CargoValidationsTest {
 
         packageDetails = new PackageDetails();
         packageDetails.setGoodsGrossWeight(weight);
-        errors.addAll(cargoValidations.checkGrossWeight(packageDetails, 1));
+        cargoValidations.checkGrossWeight(packageDetails, 1, errors);
 
 
         Assert.assertNotNull(errors);
