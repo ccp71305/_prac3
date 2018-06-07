@@ -12,7 +12,6 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.InternalException;
-import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
@@ -34,21 +33,16 @@ import org.apache.commons.lang.StringUtils;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 import org.testng.Assert;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.InputStream;
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -72,7 +66,7 @@ public class OutBoundEmailSenderTest {
 
     private TemplateEmailSender templateEmailSender;
 
-    private RequestEmailVariablesConverter requestEmailVariablesConverter;
+    private RequestAmendEmailVariablesConverter requestAmendEmailVariablesConverter;
 
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
     
@@ -92,14 +86,14 @@ public class OutBoundEmailSenderTest {
         bookingConfig = new BookingConfig();
         subjectLineGenerator = new SubjectLineGenerator();
         bookingConfig.setEmailSenderConfig(emailSenderConfig);
-        requestEmailVariablesConverter = spy(new RequestEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
+        requestAmendEmailVariablesConverter = spy(new RequestAmendEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         metadataVariablesConverter = spy(new MetadataVariableConverter());
-        outboundEmailSender = spy(new OutboundEmailSender(templateEmailSender, requestEmailVariablesConverter,
+        outboundEmailSender = spy(new OutboundEmailSender(templateEmailSender, requestAmendEmailVariablesConverter,
             confirmPendingEmailVariablesConverter,  subjectLineGenerator, metadataVariablesConverter, emailSenderConfig));
 
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
-        when(requestEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
+        when(requestAmendEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(confirmPendingEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(metadataVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(emailSenderConfig.getSourceEmail()).thenReturn("no-reply@booking-alpha.inttra.com");
@@ -127,6 +121,30 @@ public class OutBoundEmailSenderTest {
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         outboundEmailSender.sendSuccessEmail(requestContract, Collections.singletonList("xin.wang@inttra.com"),
             channel, null, 3);
+
+        // verify
+        verify(amazonSimpleEmailService).sendEmail(request);
+    }
+
+    @Test
+    public void testAmendEmail() throws Exception {
+        // expected
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_amend_email.txt");
+        SendEmailRequest request = new SendEmailRequest()
+            .withSource("no-reply@booking-alpha.inttra.com")
+            .withDestination(new Destination()
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
+            .withMessage(new Message()
+                .withSubject(new Content().withData("Booking Amended, IR=null, REV=2, CARR=888999, " +
+                    "SR=NUMBER_234, BPC=999999, PLR=AEDAS, PLD=ADCAN, MT=DP, SH=QATest-Booking-Shipper, " +
+                    "BP=QATest-Booking-Booker1"))
+                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+
+        // Send email
+        BookingRequestContract requestContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
+        outboundEmailSender.sendSuccessEmail(requestContract, Collections.singletonList("xin.wang@inttra.com"),
+            channel, null, 2);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);

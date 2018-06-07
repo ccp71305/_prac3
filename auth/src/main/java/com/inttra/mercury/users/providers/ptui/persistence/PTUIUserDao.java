@@ -28,4 +28,29 @@ public class PTUIUserDao {
     public List<Integer> listUsersOfCompany(String inttraCompanyId) {
         return mapper.listUsersOfCompany(inttraCompanyId);
     }
+
+    public void updateLastLoginDate(String loginName) {
+        mapper.updateLastLoginDate(PTUIUserDetails.builder().loginName(loginName).lastAccess(new Date()).build());
+    }
+
+    public void incrementLoginFailCounterAndLockUser(String loginName) {
+        mapper.incrementLoginFailCounter(loginName);
+        mapper.lockUser(loginName);
+    }
+
+    public void resetLoginFailCounter(String loginName) {
+        mapper.resetLoginFailCounter(loginName);
+    }
+
+    public void suspendUser(String loginName) {
+        mapper.suspendUser(loginName);
+    }
+
+    public void unsuspendUser(String loginName) {
+        mapper.activateUser(loginName);
+    }
+
+    public void unlockUser(String loginName) {
+        mapper.activateUser(loginName);
+    }
 }

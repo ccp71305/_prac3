@@ -1,6 +1,10 @@
 package com.inttra.mercury.booking.outbound.services;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.booking.common.event.Event;
+import com.inttra.mercury.booking.common.event.EventGenerator;
+import com.inttra.mercury.booking.common.event.EventLogger;
+import com.inttra.mercury.booking.common.event.WorkflowAware;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -25,12 +29,14 @@ import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
+import java.util.Arrays;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -50,6 +56,9 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     private FormatService formatService;
     private OutboundEmailSender outboundEmailSender;
     private BlacklistEmailService blacklistEmailService;
+    private EventLogger eventLogger;
+    private static final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
+
 
     @Inject
     public OutboundServiceImpl(
@@ -60,7 +69,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             IntegrationProfileService integrationProfileService,
             FormatService formatService,
             OutboundEmailSender outboundEmailSender,
-            BlacklistEmailService blacklistEmailService) {
+            BlacklistEmailService blacklistEmailService,
+            EventLogger eventLogger) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -70,33 +80,66 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         this.integrationProfileService = integrationProfileService;
         this.outboundEmailSender = outboundEmailSender;
         this.blacklistEmailService = blacklistEmailService;
-
+        this.eventLogger = eventLogger;
     }
 
     @Override
-    public void processOutbound(Booking booking) {
+    public void processOutbound(Booking booking, MetaData metaData) {
         CompletableFuture.runAsync(() -> {
+            MetaData newMetaData = metaData;
             try {
-                process(booking);
+                newMetaData = eventLogger.logStartSubWorkflowEvent(metaData, true);
+                process(booking, metaData);
+                eventLogger.logCloseWorkflowEvent(newMetaData, true);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
                 Contract inputContract = detail.getPayload();
+                eventLogger.logCloseWorkflowEvent(newMetaData, false);
                 processInternalError(booking,
                         new InternalException("Error in Outbound Service", ex), null);
             }
         });
     }
 
-    void process(Booking booking) {
+    @Override
+    public void processOutbound(Booking booking) {
+        CompletableFuture.runAsync(() -> {
+            MetaData metaData = null;
+            try {
+                metaData = eventLogger.logStartRootWorkflowEvent(true);
+                process(booking, metaData);
+                eventLogger.logCloseWorkflowEvent(metaData, true);
+            } catch (Exception ex) {
+                log.error(ex.getMessage());
+                BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
+                Contract inputContract = detail.getPayload();
+                eventLogger.logCloseWorkflowEvent(metaData, false);
+                processInternalError(booking,
+                        new InternalException("Error in Outbound Service", ex), null);
+            }
+        });
+    }
+
+    void process(Booking booking, MetaData metaData) {
+        Event event = eventLogger.logStartRunEvent(metaData);
+        
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
         Contract inputContract = detail.getPayload();
+        
+        Map<String, String> tokenAccumalator = new HashMap<>();
+        tokenAccumalator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, booking.getInttraReferenceNumber());
+        tokenAccumalator.put(EventGenerator.TOKEN_BOOKING_ID, booking.getBookingId());
+        tokenAccumalator.put(EventGenerator.TOKEN_SHIPMENT_ID, booking.getShipmentId());
+        tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_REF, booking.getCarrierReferenceNumber());
+        tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, booking.getBookerName());
+        tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_NAME, booking.getCarrierName());
+        tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_COMPANY_ID, booking.getBookerId());
+        tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_ID, booking.getCarrierId());
         
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
         Channel channel = booking.getChannel();
         EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
-
-        
         // get subscriptions
         List<Subscription> subscriptionList = getSubscriptions(inputContract.getParties(),
                 enrichedAttributes.getTransactionPartyList(),
@@ -123,6 +166,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             List<String> filteredRecipients = blacklistEmailService.validate(recipients);
             outboundEmailSender.sendSuccessEmail(copyOfContract, filteredRecipients, channel, emailReferences, booking.getDetails().size());
         }
+        
+        eventLogger.logCloseRunEvent(metaData, event, true, tokenAccumalator);
     }
 
     @Override
@@ -233,20 +278,40 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     }
 
     private EmailReferences getEmailReferences(Booking booking) {
+
+        if(!booking.calcState().isCarrierStatus()){
+            return EmailReferences.builder().build();
+        }
+
+        // get Latest Active Booking Details (Request, Amend)
+        List<BookingDetail> bookingDetailList = booking.getDetails().stream()
+            .filter(x -> requestAmendStateList.contains(x.getState())).collect(Collectors.toList());
+        BookingDetail latestBookingDetail = bookingDetailList != null && !bookingDetailList.isEmpty() ?
+            bookingDetailList.get(bookingDetailList.size() -1) : null;
         // Add Shipment ID
-        String shipmentId = booking.calcLastReferenceValue(x ->
-            ReferenceType.ShipmentID.toString().equals(x.calcReferenceType()));
+        String shipmentId = getReferenceValue(latestBookingDetail, ReferenceType.ShipmentID);
+        log.debug(String.format("EmailReference : ShipmentId : %s" ,shipmentId));
 
         // Add ShipperReferenceNumber
-        String shipperReferenceNumber = booking.calcLastReferenceValue(x ->
-            ReferenceType.ShipperReferenceNumber.toString().equals(x.calcReferenceType()));
+        String shipperReferenceNumber = getReferenceValue(latestBookingDetail, ReferenceType.ShipperReferenceNumber);
+        log.debug(String.format("EmailReference : ShipperReferenceNumber : %s" ,shipperReferenceNumber));
 
         // Add FrieghtForwarderRefNumber
-        String frieghtForwarderRefNumber = booking.calcLastReferenceValue(x ->
-            ReferenceType.FreightForwarderRefNumber.toString().equals(x.calcReferenceType()));
+        String frieghtForwarderRefNumber = getReferenceValue(latestBookingDetail, ReferenceType.FreightForwarderRefNumber);
+        log.debug(String.format("EmailReference : FrieghtForwarderRefNumber : %s" ,frieghtForwarderRefNumber));
 
         return EmailReferences.builder().shipmentID(shipmentId).shipperReferenceNumber(shipperReferenceNumber)
             .freightForwarderRefNumber(frieghtForwarderRefNumber).build();
+    }
+
+    private String getReferenceValue(BookingDetail bookingDetail, ReferenceType referenceType) {
+        if(bookingDetail != null && bookingDetail.getPayload() != null){
+            return bookingDetail.getPayload().calcTransactionReferences().stream()
+                    .filter(x -> referenceType.toString().equals(x.calcReferenceType()))
+                    .map(x -> x.getReferenceValue()).findFirst().orElse("");
+        }
+
+        return "";
     }
 
     private <T extends Contract> Contract enrich(T contract, EnrichedAttributes enrichedAttributes, int networkParticipantId, boolean convertContainerCodes) {

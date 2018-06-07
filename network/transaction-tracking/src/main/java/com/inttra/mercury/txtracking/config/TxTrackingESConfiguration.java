@@ -25,4 +25,10 @@ public class TxTrackingESConfiguration {
     
     @JsonProperty
     private String password;
+
+    @JsonProperty
+    private int readTimeoutMillis = 3000;
+
+    @JsonProperty
+    private int connTimeoutMillis = 3000;
 }

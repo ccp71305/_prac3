@@ -61,12 +61,12 @@ public class AllocationEquipmentMatcher {
 
     private ExtendedAllocation getBestMatch(List<ExtendedAllocation> extendedAllocations,
                                             ExtendedContainer extendedContainer) {
-        final Comparator<ExtendedAllocation> comparator = createOrderComparator();
+        final Comparator<ExtendedAllocation> equipmentComparator = createEquipmentComparator();
 
         final Optional<ExtendedAllocation> exactEquipment = extendedAllocations.stream()
                 .filter(allocation -> Objects.equals(allocation.getContainerType().getTypeCode(),
                         extendedContainer.getContainerType().getTypeCode()))
-                .max(comparator);
+                .max(equipmentComparator);
         if (exactEquipment.isPresent()) {
             return exactEquipment.get();
         }
@@ -74,7 +74,7 @@ public class AllocationEquipmentMatcher {
         final Optional<ExtendedAllocation> relatedEquipment = extendedAllocations.stream()
                 .filter(allocation -> Objects.equals(allocation.getContainerType().getDisplayCategory(),
                         extendedContainer.getContainerType().getDisplayCategory()))
-                .max(comparator);
+                .max(equipmentComparator);
         if (relatedEquipment.isPresent()) {
             return relatedEquipment.get();
         }
@@ -82,25 +82,30 @@ public class AllocationEquipmentMatcher {
         final Optional<ExtendedAllocation> genericEquipment = extendedAllocations.stream()
                 .filter(allocation -> Objects.equals(allocation.getContainerType().getTypeCode(),
                         ContainerType.GENERIC_CONTAINER_CODE))
-                .max(comparator);
+                .max(equipmentComparator);
         if (genericEquipment.isPresent()) {
             return genericEquipment.get();
         }
 
         final Optional<ExtendedAllocation> noEquipment = extendedAllocations.stream()
-                .max(comparator);
+                .max(createTeuQuantityComparator());
         return noEquipment.get();
     }
 
-    private Comparator<ExtendedAllocation> createOrderComparator() {
+    private Comparator<ExtendedAllocation> createTeuQuantityComparator() {
+        return Comparator
+                .comparingInt(allocation -> allocation.getAllocation().getQuantity());
+    }
+
+    private Comparator<ExtendedAllocation> createIsNotMatchedComparator() {
         Comparator<ExtendedAllocation> byIsMatched = (a1, a2) ->
                 Boolean.compare(a1.isMatched, a2.isMatched);
+        return byIsMatched.reversed();
+    }
 
-        Comparator<ExtendedAllocation> byTeuQuantity = Comparator
-                .comparingInt(allocation -> allocation.getAllocation().getQuantity());
-
-        return byIsMatched.reversed()
-                .thenComparing(byTeuQuantity);
+    private Comparator<ExtendedAllocation> createEquipmentComparator() {
+        return createIsNotMatchedComparator()
+                .thenComparing(createTeuQuantityComparator());
     }
 
     private Optional<ExtendedAllocation> tryCreateExtendedAllocation(RichAllocation richAllocation) {

@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.enrichment.type;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
@@ -36,8 +37,12 @@ public class CutoffOffsetTerminalEnricher {
 
     private static void setEstimatedTerminalCutoffOffset(Schedule schedule,
             CutoffOffset cutOffOffset) {
-        schedule.setEstimatedTerminalCutoff(schedule.getOriginDepartureDate().minusDays(
-                cutOffOffset.getTerminalCutoff()));
+        ZonedDateTime originDepartureDate = schedule.getOriginDepartureDate();
+        int terminalCutoffOffset = cutOffOffset.getTerminalCutoffOffset();
+        if (originDepartureDate != null) {
+            schedule.setEstimatedTerminalCutoff(originDepartureDate.minusDays(
+                    terminalCutoffOffset));
+        }
     }
 
 }

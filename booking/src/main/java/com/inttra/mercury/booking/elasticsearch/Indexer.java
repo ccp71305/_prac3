@@ -12,6 +12,9 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.util.JsonSupport;
 
 import io.searchbox.client.JestClient;
+import io.searchbox.client.JestResult;
+import io.searchbox.core.Delete;
+import io.searchbox.core.Get;
 import io.searchbox.core.Index;
 
 public class Indexer {
@@ -45,6 +48,30 @@ public class Indexer {
 		
 		return indexedBooking;
 		
+	}
+	
+	public JestResult get(String bookingId) throws Exception {
+		
+		Get get = new Get.Builder(ElasticsearchSupport.INDEX_NAME, bookingId)
+				.type(ElasticsearchSupport.BOOKING_MAPPING_NAME)
+				.build();
+
+		JestResult result = jestClient.execute(get);
+		
+		return result;
+	}
+
+	public JestResult delete(String id) {
+		try {
+			JestResult result = jestClient.execute(new Delete.Builder(id)
+					.index(ElasticsearchSupport.INDEX_NAME)
+					.type(ElasticsearchSupport.BOOKING_MAPPING_NAME)
+					.build());
+			logger.info(String.format("Deleted booking %s", id));
+			return result;
+		} catch (IOException e) {
+			throw new RuntimeIOException(e);
+		}
 	}
 
 }

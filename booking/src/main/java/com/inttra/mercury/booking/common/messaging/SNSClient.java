@@ -12,7 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Singleton
-public class SNSClient implements MessageSender {
+public class SNSClient {
 
     private final AmazonSNS amazonSNS;
 
@@ -21,10 +21,9 @@ public class SNSClient implements MessageSender {
         this.amazonSNS = amazonSNS;
     }
 
-    @Override
     @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public void sendMessage(String target, String content) {
-
+        
         PublishRequest publishRequest = new PublishRequest();
         publishRequest.setTopicArn(target);
         publishRequest.setMessage(content);

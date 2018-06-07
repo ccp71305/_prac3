@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
+import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
@@ -171,13 +172,15 @@ public class BookingServiceTest {
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
         idGenerator = new IdGenerator(taskIdGenerator);
+        EventLogger eventLogger = Mockito.mock(EventLogger.class);
 
         bookingService = new BookingService(bookingDetailDao,
                 bookingLocator,
                 bookingEventRelay,
                 validationService,
                 outboundService,
-                idGenerator);
+                idGenerator,
+                eventLogger);
     }
 
     @Test(expectedExceptions = NullPointerException.class)
@@ -185,14 +188,14 @@ public class BookingServiceTest {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         BookingRequestContract input = new BookingRequestContract();
-        bookingService.request(actor, input, Channel.WEB);
+        bookingService.request(actor, input, Channel.WEB, null);
     }
 
     @Test
     public void testCreateFromConfirm() throws Exception {
         testCreate(Carrier, BookingState.CONFIRM);
     }
-
+    
     @Test
     public void testCreateFromRequest() throws Exception {
         testCreate(PartyRole.Carrier_CounterParty, BookingState.REQUEST);
@@ -206,7 +209,7 @@ public class BookingServiceTest {
 
         Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
 
-        bookingService.request(actor, request, null);
+        bookingService.request(actor, request, null, null);
     }
 
     void testCreate(PartyRole role, BookingState expectedState) throws Exception {
@@ -369,16 +372,16 @@ public class BookingServiceTest {
         BookingResult res = null;
         switch (state) {
             case PENDING:
-                res = bookingService.pending(actor,(ConfirmPendingMessage)input, Channel.WEB);
+                res = bookingService.pending(actor,(ConfirmPendingMessage)input, Channel.WEB, null);
                 break;
             case DECLINE:
-                res = bookingService.decline(actor,(DeclineMessage)input, Channel.WEB);
+                res = bookingService.decline(actor,(DeclineMessage)input, Channel.WEB, null);
                 break;
             case REPLACE:
-                res = bookingService.replace(actor,(ConfirmPendingMessage)input, Channel.WEB);
+                res = bookingService.replace(actor,(ConfirmPendingMessage)input, Channel.WEB, null);
                 break;
             case CANCEL:
-                res = bookingService.cancel(actor,(CancelMessage) input, Channel.WEB);
+                res = bookingService.cancel(actor,(CancelMessage) input, Channel.WEB, null);
                 break;
         }
 
@@ -611,22 +614,22 @@ public class BookingServiceTest {
         BookingResult res = null;
         switch (expectedState) {
             case CONFIRM:
-                res = bookingService.confirm(actor,(ConfirmPendingMessage) input, Channel.WEB);
+                res = bookingService.confirm(actor,(ConfirmPendingMessage) input, Channel.WEB, null);
                 break;
             case PENDING:
-                res = bookingService.pending(actor,(ConfirmPendingMessage) input, Channel.WEB);
+                res = bookingService.pending(actor,(ConfirmPendingMessage) input, Channel.WEB, null);
                 break;
             case DECLINE:
-                res = bookingService.decline(actor,(DeclineMessage) input, Channel.WEB);
+                res = bookingService.decline(actor,(DeclineMessage) input, Channel.WEB, null);
                 break;
             case REPLACE:
-                res = bookingService.replace(actor,(ConfirmPendingMessage) input, Channel.WEB);
+                res = bookingService.replace(actor,(ConfirmPendingMessage) input, Channel.WEB, null);
                 break;
             case AMEND:
-                res = bookingService.amend(actor,(BookingRequestContract) input, Channel.WEB);
+                res = bookingService.amend(actor,(BookingRequestContract) input, Channel.WEB, null);
                 break;
             case CANCEL:
-                res = bookingService.cancel(actor,(CancelMessage) input, Channel.WEB);
+                res = bookingService.cancel(actor,(CancelMessage) input, Channel.WEB, null);
                 break;
         }
 

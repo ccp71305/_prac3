@@ -60,6 +60,8 @@ public class OktaUserService {
                     .surName(oktaUser.getProfile().getLastName())
                     .loginName(oktaUser.getProfile().getLogin())
                     .emailAddress(oktaUser.getProfile().getEmail())
+                    .lastLogin(oktaUser.getLastLogin())
+                    .userStatus(oktaUser.getStatus().toString())
                     .build();
         } catch (ResourceException | IllegalArgumentException e) {
             throw new WebApplicationException(MISSING_USER_ERROR_MESSAGE, Response.Status.BAD_REQUEST);

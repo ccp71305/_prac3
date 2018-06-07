@@ -57,7 +57,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         requestContract.setBookingState(BookingRequestStateType.BookingRequest);
 
         BookingDetail detail0 = newBookingDetail(bookingId, inttraReference, BookingState.REQUEST, requestContract,
-                BookingService.calcExpiresOn(now));
+               Date.from(now.plusDays(400).toInstant()));
         bookingDetailDao.save(detail0);
 
         List<BookingDetail> bds0 = bookingDetailDao.findByInttraReferenceNumber(inttraReference);
@@ -90,8 +90,8 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         requestContract.getParties().add(TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(String.valueOf(PartyRole.Booker)).build());
 
 
-        BookingDetail detail0 = newBookingDetail(bookingId, inttraReferenceNumber, BookingState.REQUEST, requestContract,
-                BookingService.calcExpiresOn(now));
+        BookingDetail detail0 = newBookingDetail(bookingId, inttraReferenceNumber, BookingState.REQUEST, requestContract, 
+                Date.from(now.plusDays(400).toInstant()));
         detail0.setCarrierId(carrierId);
         detail0.setBookerId(bookerId);
         detail0.setShipmentId(shipmentId);
@@ -106,7 +106,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         Thread.sleep(10);
 
         BookingDetail detail1 = newBookingDetail(bookingId, inttraReferenceNumber, BookingState.CONFIRM,
-                confirmPendingMessage, BookingService.calcExpiresOn(now));
+                confirmPendingMessage,  Date.from(now.plusDays(400).toInstant()));
         detail1.setCarrierId(carrierId);
         detail1.setCarrierReferenceNumber(carrierReferenceNumber);
 
