@@ -10,6 +10,7 @@ import com.inttra.mercury.clients.resources.ClientResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.legalagreement.resources.LegalAgreementResource;
+import com.inttra.mercury.menus.resources.MenuResource;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.resources.UserResource;
@@ -40,7 +41,8 @@ public class AuthService {
                 ClientResource.class,
                 UserResource.class,
                 AuthResource.class,
-                LegalAgreementResource.class));
+                LegalAgreementResource.class,
+                MenuResource.class));
 
         InttraServer<AuthServiceConfig> server = InttraServer.<AuthServiceConfig>builder()
                 .configurationClass(AuthServiceConfig.class)
