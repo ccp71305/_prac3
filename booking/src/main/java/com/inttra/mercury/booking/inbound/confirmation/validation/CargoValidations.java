@@ -22,32 +22,32 @@ public class CargoValidations {
 
     private static final MessageSupport cargoMessages = new MessageSupport("CargoValidations");
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
-    List<ValidationError> errors;
+
 
     @Inject
     public CargoValidations(ReferenceDataService referenceDataService) {
         this.referenceDataService = referenceDataService;
-        this.errors = new ArrayList<>();
     }
 
     public List<ValidationError> executeCargoValidations(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
         List<CargoLine> cargoLineList = confirmPendingMessage.getCargoLines();
+        List<ValidationError> errors = new ArrayList<>();
 
         if (cargoLineList != null) {
             for (int i = 0; i < cargoLineList.size(); i++) {
                 if (cargoLineList.get(i).getOuterPackage() != null
                         && cargoLineList.get(i).getOuterPackage().getPackageDetails() != null) {
-                    checkPackageType(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i);
-                    checkGrossWeight(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i);
-                    checkReferenceLength(cargoLineList.get(i).getOuterPackage().getPackageDetails());
+                    errors.addAll(checkPackageType(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i));
+                    errors.addAll(checkGrossWeight(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i));
+                    errors.addAll(checkReferenceLength(cargoLineList.get(i).getOuterPackage().getPackageDetails()));
                 }
             }
         }
         return errors;
     }
 
-    public void checkGrossWeight(PackageDetails packageDetails, int loopIndex) {
-
+    public List<ValidationError> checkGrossWeight(PackageDetails packageDetails, int loopIndex) {
+        List<ValidationError> errors = new ArrayList<>();
         double weight;
         if (packageDetails.getGoodsGrossWeight() != null
                 && StringUtils.isNotBlank(packageDetails.getGoodsGrossWeight().getWeightValue())) {
@@ -65,9 +65,11 @@ public class CargoValidations {
                         .actualLength(loopIndex + 1).build());
             }
         }
+        return errors;
     }
 
-    public void checkPackageType(PackageDetails packageDetails, int loopIndex) {
+    public List<ValidationError> checkPackageType(PackageDetails packageDetails, int loopIndex) {
+        List<ValidationError> errors = new ArrayList<>();
         if (packageDetails.calcPackageTypeCodeType() != null
                 && StringUtils.isNotBlank(packageDetails.calcPackageTypeCodeType().name())
                 && StringUtils.isNotBlank(packageDetails.getTypeValue())) {
@@ -77,9 +79,11 @@ public class CargoValidations {
                         .actualLength(loopIndex + 1).build());
             }
         }
+        return  errors;
     }
 
     public List<ValidationError> checkReferenceLength(PackageDetails packageDetails) {
+        List<ValidationError> errors = new ArrayList<>();
         if (packageDetails.getGoodsReferences() != null) {
             packageDetails.getGoodsReferences().stream().forEach(reference -> {
                         switch (reference.getType().toString()) {

@@ -7,10 +7,13 @@ import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationError;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
+
+import java.util.List;
 
 
 public class CargoValidationsTest {
@@ -84,10 +87,10 @@ public class CargoValidationsTest {
 
         packageDetails = new PackageDetails();
         packageDetails.setGoodsGrossWeight(weight);
-        cargoValidations.checkGrossWeight(packageDetails, 1);
+        List<ValidationError> errors =  cargoValidations.checkGrossWeight(packageDetails, 1);
 
 
-        Assert.assertNotNull(cargoValidations.errors);
-        Assert.assertEquals(cargoValidations.errors.size(), 3);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 3);
     }
 }
