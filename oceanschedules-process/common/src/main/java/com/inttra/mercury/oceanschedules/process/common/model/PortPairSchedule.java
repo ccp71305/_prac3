@@ -15,8 +15,8 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 public class PortPairSchedule implements Serializable {
-    private Long scheduleId;
-    private String shortenedScheduleId;
+    private Long shortenedScheduleId;
+    private String hashString;
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime interchangeTimestamp;
