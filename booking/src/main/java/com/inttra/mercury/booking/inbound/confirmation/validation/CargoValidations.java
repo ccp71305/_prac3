@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -21,7 +20,7 @@ public class CargoValidations {
     private static final String ERROR_215079 = "215079";
     private static final String ERROR_999990 = "999990";
 
-    private static final MessageSupport messages = new MessageSupport("CargoValidations");
+    private static final MessageSupport cargoMessages = new MessageSupport("CargoValidations");
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     List<ValidationError> errors;
 
@@ -58,10 +57,10 @@ public class CargoValidations {
                         || packageDetails.getGoodsGrossWeight().getWeightValue().contains(",")
                         || (packageDetails.getGoodsGrossWeight().getWeightValue().contains(".")
                         && (packageDetails.getGoodsGrossWeight().getWeightValue().length() - packageDetails.getGoodsGrossWeight().getWeightValue().indexOf(".") - 1) > 3)) {
-                    errors.add(ValidationError.builder(messages, ERROR_215094).identifierValue(packageDetails.getGoodsGrossWeight().getWeightValue()).actualLength(loopIndex + 1).build());
+                    errors.add(ValidationError.builder(cargoMessages, ERROR_215094).identifierValue(packageDetails.getGoodsGrossWeight().getWeightValue()).actualLength(loopIndex + 1).build());
                 }
             } catch (Exception ex) {
-                errors.add(ValidationError.builder(messages, ERROR_215094)
+                errors.add(ValidationError.builder(cargoMessages, ERROR_215094)
                         .identifierValue(packageDetails.getGoodsGrossWeight().getWeightValue())
                         .actualLength(loopIndex + 1).build());
             }
@@ -73,7 +72,7 @@ public class CargoValidations {
                 && StringUtils.isNotBlank(packageDetails.calcPackageTypeCodeType().name())
                 && StringUtils.isNotBlank(packageDetails.getTypeValue())) {
             if (!referenceDataService.getPackageType(packageDetails.calcPackageTypeCodeType(), packageDetails.getTypeValue()).isPresent()) {
-                errors.add(ValidationError.builder(messages, ERROR_215079)
+                errors.add(ValidationError.builder(cargoMessages, ERROR_215079)
                         .identifierValue(packageDetails.getTypeValue())
                         .actualLength(loopIndex + 1).build());
             }
