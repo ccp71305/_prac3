@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
@@ -103,6 +104,7 @@ public class OutBoundEmailSenderTest {
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
         when(requestAmendEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(confirmPendingEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
+        when(declineEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(metadataVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(emailSenderConfig.getSourceEmail()).thenReturn("no-reply@booking-alpha.inttra.com");
         when(emailSenderConfig.getInternalEmails()).thenReturn(Collections.singletonList("pritesh.motipara+spam@inttra.com"));
@@ -213,23 +215,21 @@ public class OutBoundEmailSenderTest {
     @Test
     public void testDeclineEmail() throws Exception {
         // expected
-        EmailReferences emailReferences = new EmailReferences("1",
-            "2", "3");
+        EmailReferences emailReferences = new EmailReferences("1","2", "3");
         Channel channel = Channel.WEB;
-        String expectedEmailContent = loadExpectedEmailContent("expected_confirm_email.txt");
+        String expectedEmailContent = loadExpectedEmailContent("expected_decline_email.txt");
         SendEmailRequest request = new SendEmailRequest()
             .withSource("no-reply@booking-alpha.inttra.com")
             .withDestination(new Destination()
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
-                .withSubject(new Content().withData("Your Booking Confirmed, IR=16282-161441519-358590514, " +
-                    "REV=2, CARR=888999, BN=ExportLicenseNumber_12345_conf, BM=LadingNumber_12345_conf, " +
-                    "SID=1, SR=2, FFR=3, BPC=999999, POL=CNSHA, POD=USSAV, VES=CLEVEL, MT=DP, BP=PARTYNAME_6ne1E18nD"))
+                .withSubject(new Content().withData("Your Booking Declined, " +
+                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
-        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
-        outboundEmailSender.sendSuccessEmail(confirm, Collections.singletonList("xin.wang@inttra.com"),
+        DeclineMessage decline = TestSupport.getJsonResource("decline.json", DeclineMessage.class);
+        outboundEmailSender.sendSuccessEmail(decline, Collections.singletonList("xin.wang@inttra.com"),
             channel, emailReferences, 2);
 
         // verify

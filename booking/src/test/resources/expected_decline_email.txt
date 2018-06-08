@@ -1,0 +1,87 @@
+BOOKING DECLINED
+--------------------------------------------------
+The following Booking Declined was processed by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT
+
+--------------------------------------------------
+BOOKING DECLINED SUMMARY:
+--------------------------------------------------
+Booking Status:  Declined
+Customer Shipment ID:  Parties_Test_031
+
+Carrier Response Date:  2018-04-13 07:05 VGM Cut-Off Date:  2018-05-13 07:05 INTTRA Reference Number:  107364 Carrier Booking Number:  pjpendso243 Carrier Source Booking Number:  Reference numberReferencenumb
+
+
+CARRIER
+   Company ID (Alias):  CA20XX
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+   Postal Code:  Postal code inden
+   Country Code:  US
+
+SPLIT REASON
+Container Release
+Documentation
+Roll
+
+SPLIT SPECIFICS
+Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+
+CARRIER COMMENTS
+Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+
+MESSAGE CONTACT(S)
+   Name:  Carrier Contact NameNAN35
+   Email Address:  johanna.mugavero@inttra.com, johanna.mugavero@inttra.com, archana.nair@inttra.com
+   Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d
+   Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 23 456 7890 123 456
+
+--------------------------------------------------
+CUSTOMER PROVIDED REFERENCES:
+--------------------------------------------------
+Tariff Number:  Not Provided
+Contract Number:  Not Provided
+INTTRA Reference Number:  107364
+Carrier Booking Number:  pjpendso243
+Export License Number:  Export License number1 35char long
+   Issue Date:  2018-03-08
+
+--------------------------------------------------
+FREIGHT FORWARDER'S REFERENCE NUMBER(S)
+FRIEGHT_FORWAR
+
+
+
+--------------------------------------------------
+INTTRA, INC. TERMS AND CONDITIONS
+--------------------------------------------------
+
+This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+
+   1. The carrier reserves the right to substitute the named and/or performing
+vessel(s) with another vessel or vessels, at any time.
+   2. Booking response/confirmation is subject to space and equipment availability.
+   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
+   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
+
+If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
+http://www.inttra.com
+
+Thank you for using INTTRA.
+
+Kind regards,
+
+INTTRA Support Center
+
+For further assistance, please go to:
+https://www.inttra.com/services/customer-service/

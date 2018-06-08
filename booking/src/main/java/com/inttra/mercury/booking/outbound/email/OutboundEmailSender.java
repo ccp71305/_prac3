@@ -89,7 +89,7 @@ public class OutboundEmailSender {
                 DeclineMessage decline = (DeclineMessage) contract;
                 vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
                 subjectLineGenerator.populateSubject(vars);
-                templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
+                templateEmailSender.sendTemplateEmail("DeclineTemplate", recipients, vars);
                 break;
 
             case CANCEL:
