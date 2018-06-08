@@ -97,6 +97,7 @@ public class BookingNoticeMatcher {
                             .uniqueMatchId(UUID.randomUUID().toString())
                             .freightForwarderReference(bookingNoticeRequest.getFreightForwarderReference())
                             .allocationId(match.getAllocation().getAllocationId())
+                            .allocationTeuQuantity(match.getAllocation().getQuantity())
                             .supplyId(match.getAllocation().getSupplyId())
                             .forecastId(match.getAllocation().getForecastId())
                             .contractId(match.getSupply().getDetails().getContractId())

@@ -144,7 +144,7 @@ public class BookingRequestPostProcessor implements BookingEventHandler {
     private void confirmOneReleaseRest(BookingNotice bookingNoticeRequest, int bookedTeuQuantity, String sourceBookingNoticeId) {
         List<BookingEvent.AllocationMatched> allocationMatches = bookingNoticeRequest.recover().getAllocationMatches();
         Optional<BookingEvent.AllocationMatched> amendmentMatch = allocationMatches.stream()
-                .max(Comparator.comparingInt(BookingEvent.AllocationMatched::getBookedTeuQuantity));
+                .max(Comparator.comparingInt(BookingEvent.AllocationMatched::getAllocationTeuQuantity));
         amendmentMatch.ifPresent(match -> {
             BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed = BookingEvent.AllocationMatchConfirmed.builder()
                     .tenantContext(match.getTenantContext())

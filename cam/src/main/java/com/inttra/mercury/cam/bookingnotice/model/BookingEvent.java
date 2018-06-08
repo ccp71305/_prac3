@@ -60,6 +60,7 @@ public interface BookingEvent extends TenantSpecific {
         private String contractId;
         private ContainerType containerType;
         private Container container;
+        private int allocationTeuQuantity;
         private int bookedTeuQuantity;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
