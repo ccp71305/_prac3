@@ -39,6 +39,7 @@ public class OutboundEmailSender {
     private RequestAmendEmailVariablesConverter requestAmendEmailVariablesConverter;
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
     private DeclineEmailVariablesConverter declineEmailVariablesConverter;
+    private CancelEmailVariablesConverter cancelEmailVariablesConverter;
     private SubjectLineGenerator subjectLineGenerator;
     private MetadataVariableConverter metadataVariableConverter;
     private EmailSenderConfig emailSenderConfig;
@@ -48,6 +49,7 @@ public class OutboundEmailSender {
                                RequestAmendEmailVariablesConverter requestAmendEmailVariablesConverter,
                                ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter,
                                DeclineEmailVariablesConverter declineEmailVariablesConverter,
+                               CancelEmailVariablesConverter cancelEmailVariablesConverter,
                                SubjectLineGenerator subjectLineGenerator,
                                MetadataVariableConverter metadataVariableConverter,
                                EmailSenderConfig emailSenderConfig) {
@@ -55,6 +57,7 @@ public class OutboundEmailSender {
         this.requestAmendEmailVariablesConverter = requestAmendEmailVariablesConverter;
         this.confirmPendingEmailVariablesConverter = confirmPendingEmailVariablesConverter;
         this.declineEmailVariablesConverter = declineEmailVariablesConverter;
+        this.cancelEmailVariablesConverter = cancelEmailVariablesConverter;
         this.subjectLineGenerator = subjectLineGenerator;
         this.metadataVariableConverter = metadataVariableConverter;
         this.emailSenderConfig = emailSenderConfig;
@@ -93,6 +96,10 @@ public class OutboundEmailSender {
                 break;
 
             case CANCEL:
+                CancelMessage cancel = (CancelMessage) contract;
+                vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
+                subjectLineGenerator.populateSubject(vars);
+                templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
             case REPLACE:
