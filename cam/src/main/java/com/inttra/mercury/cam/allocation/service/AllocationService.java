@@ -213,14 +213,14 @@ public class AllocationService implements BookingEventHandler {
     }
 
     private void removeBookingFromContract(Allocation latestAllocation, String contractId) {
-//        if (latestAllocation.getFFReferenceNumber() != null || latestAllocation.getInttraReferenceNumber() != null) {
-//            contractService.updateContracts(contractId, AllocationBooking.builder()
-//                    .fFReferenceNumber(latestAllocation.getFFReferenceNumber())
-//                    .inttraReferenceNumber(latestAllocation.getInttraReferenceNumber())
-//                    .allocationId(latestAllocation.getAllocationId())
-//                    .bookedTeu(TERMINATING_INDICATOR)
-//                    .build());
-//        }
+        if (latestAllocation.getFFReferenceNumber() != null || latestAllocation.getInttraReferenceNumber() != null) {
+            contractService.updateContracts(contractId, AllocationBooking.builder()
+                    .fFReferenceNumber(latestAllocation.getFFReferenceNumber())
+                    .inttraReferenceNumber(latestAllocation.getInttraReferenceNumber())
+                    .allocationId(latestAllocation.getAllocationId())
+                    .bookedTeu(TERMINATING_INDICATOR)
+                    .build());
+        }
     }
 
     public void onAllocationMatched(BookingEvent.AllocationMatched allocationMatched) {
@@ -274,6 +274,21 @@ public class AllocationService implements BookingEventHandler {
             bookings.add(allocationBooking);
 
             auditService.fillAuditInfo(allocation);
+            allocationDao.save(allocation);
+        }
+    }
+
+    @Override
+    public void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
+        final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationMatchReleased.getForecastId(),
+                Allocation.getSortKey(allocationMatchReleased.getSupplyId()))
+                .filter(allocation -> allocationMatchReleased.getGlobalParticipantId() == allocation.getGlobalParticipantId());
+
+        if (optionalAllocation.isPresent()) {
+            Allocation allocation = optionalAllocation.get();
+            if (allocation.getBookings() != null) {
+                allocation.getBookings().removeIf(releasedBooking -> allocationMatchReleased.getUniqueMatchId().equals(releasedBooking.getMatchId()));
+            }
             allocationDao.save(allocation);
         }
     }

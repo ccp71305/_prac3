@@ -22,26 +22,32 @@ public class BookingEventsAttacher {
     }
 
     public void attach(BookingEventHandler handler, String bookingNoticeId, List<? extends BookingEvent> events) {
-        Optional<BookingNotice> bookingNoticeOptional = bookingNoticeDao.findOne(bookingNoticeId);
-        if (bookingNoticeOptional.isPresent()) {
-            BookingNotice bookingNotice = bookingNoticeOptional.get();
-            List<BookingEvent> bookingEvents = bookingNotice.getBookingEvents();
-            if (bookingEvents == null) {
-                bookingEvents = new ArrayList<>();
-                bookingNotice.setBookingEvents(bookingEvents);
+        if (!events.isEmpty()) {
+            Optional<BookingNotice> bookingNoticeOptional = bookingNoticeDao.findOne(bookingNoticeId);
+            if (bookingNoticeOptional.isPresent()) {
+                BookingNotice bookingNotice = bookingNoticeOptional.get();
+                attachPersisting(events, bookingNotice);
+                events.forEach(event -> event.visit(handler));
+            } else {
+                throw new RuntimeException("AllocationBooking notice event cannot be attached.");
             }
-            for (BookingEvent event : events) {
-                if (isAttachable(bookingNotice, event)) {
-                    bookingEvents.add(event);
-                } else {
-                    throw new RuntimeException("AllocationBooking notice event cannot be attached.");
-                }
-            }
-            bookingNoticeDao.save(bookingNotice);
-            events.forEach(event -> event.visit(handler));
-        } else {
-            throw new RuntimeException("AllocationBooking notice event cannot be attached.");
         }
+    }
+
+    private void attachPersisting(List<? extends BookingEvent> events, BookingNotice bookingNotice) {
+        List<BookingEvent> bookingEvents = bookingNotice.getBookingEvents();
+        if (bookingEvents == null) {
+            bookingEvents = new ArrayList<>();
+            bookingNotice.setBookingEvents(bookingEvents);
+        }
+        for (BookingEvent event : events) {
+            if (isAttachable(bookingNotice, event)) {
+                bookingEvents.add(event);
+            } else {
+                throw new RuntimeException("AllocationBooking notice event cannot be attached.");
+            }
+        }
+        bookingNoticeDao.save(bookingNotice);
     }
 
     private boolean isAttachable(BookingNotice bookingNotice, BookingEvent event) {

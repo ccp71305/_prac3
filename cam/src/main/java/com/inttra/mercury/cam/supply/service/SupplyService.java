@@ -4,6 +4,8 @@ import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
+import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.model.BookingEventHandler;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
@@ -17,16 +19,19 @@ import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.NotFoundException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Singleton
-public class SupplyService {
+public class SupplyService implements BookingEventHandler {
     private final SupplyDao supplyDao;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final SupplyExternalDataCollector supplyExternalDataCollector;
@@ -139,6 +144,64 @@ public class SupplyService {
         removeBookingsFromContract(supply);
         supplyDao.delete(supplyId);
         contractTrackerService.deleteBySupplyId(supply.getUniqueId());
+    }
+
+    @Override
+    public void onSupplyMatched(BookingEvent.SupplyMatched supplyMatched) {
+        Optional<Supply> supplyOptional = supplyDao.findOne(supplyMatched.getSupplyId())
+                .filter(supplyMatched.getTenantContext());
+        if (supplyOptional.isPresent()) {
+            Supply supply = supplyOptional.get();
+            if (supply.getBookings() == null) {
+                supply.setBookings(new ArrayList<>());
+            }
+            List<SupplyBooking> bookings = supply.getBookings();
+            SupplyBooking supplyBooking = SupplyBooking.builder()
+                    .bookingRequestId(supplyMatched.getParentBookingRequestId())
+                    .supplyId(supplyMatched.getSupplyId())
+                    .fFReferenceNumber(supplyMatched.getFreightForwarderReference())
+                    .build();
+            bookings.removeIf(bookingToRemove -> Objects.equals(supplyBooking.getBookingRequestId(), bookingToRemove.getBookingRequestId()));
+            bookings.add(supplyBooking);
+            supplyDao.save(supply);
+        }
+    }
+
+    @Override
+    public void onSupplyMatchConfirmed(BookingEvent.SupplyMatchConfirmed supplyMatchConfirmed) {
+        Optional<Supply> supplyOptional = supplyDao.findOne(supplyMatchConfirmed.getSupplyId())
+                .filter(supplyMatchConfirmed.getTenantContext());
+        if (supplyOptional.isPresent()) {
+            Supply supply = supplyOptional.get();
+            if (supply.getBookings() == null) {
+                supply.setBookings(new ArrayList<>());
+            }
+            List<SupplyBooking> bookings = supply.getBookings();
+            SupplyBooking supplyBooking = SupplyBooking.builder()
+                    .bookingRequestId(supplyMatchConfirmed.getParentBookingRequestId())
+                    .supplyId(supplyMatchConfirmed.getSupplyId())
+                    .fFReferenceNumber(supplyMatchConfirmed.getFreightForwarderReference())
+                    .bookedTeu(supplyMatchConfirmed.getBookedTeuQuantity())
+                    .build();
+            bookings.removeIf(bookingToRemove -> Objects.equals(supplyBooking.getBookingRequestId(), bookingToRemove.getBookingRequestId()));
+            bookings.add(supplyBooking);
+            supplyDao.save(supply);
+        }
+    }
+
+    @Override
+    public void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
+        Optional<Supply> supplyOptional = supplyDao.findOne(supplyMatchReleased.getSupplyId())
+                .filter(supplyMatchReleased.getTenantContext());
+        if (supplyOptional.isPresent()) {
+            Supply supply = supplyOptional.get();
+            List<SupplyBooking> bookings = supply.getBookings();
+            if (bookings != null) {
+                bookings.removeIf(bookingToRemove ->
+                        Objects.equals(supplyMatchReleased.getParentBookingRequestId(), bookingToRemove.getBookingRequestId()));
+                supplyDao.save(supply);
+            }
+        }
     }
 
     private void removeBookingsFromContract(Supply supply) {

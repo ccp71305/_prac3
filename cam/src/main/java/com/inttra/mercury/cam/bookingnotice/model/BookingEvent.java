@@ -103,7 +103,6 @@ public interface BookingEvent extends TenantSpecific {
         private String supplyId;
         private String forecastId;
         private String freightForwarderReference;
-        private int bookedTeuQuantity;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
 
@@ -120,6 +119,7 @@ public interface BookingEvent extends TenantSpecific {
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
         private String supplyId;
+        private String freightForwarderReference;
         private int bookedTeuQuantity;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
@@ -127,6 +127,40 @@ public interface BookingEvent extends TenantSpecific {
         @Override
         public void visit(BookingEventHandler handler) {
             handler.onSupplyMatched(this);
+        }
+    }
+
+    @Data
+    @Builder
+    class SupplyMatchConfirmed implements BookingEvent {
+        private TenantContext tenantContext;
+        private String parentBookingRequestId;
+        private String sourceBookingNoticeId;
+        private String supplyId;
+        private String freightForwarderReference;
+        private int bookedTeuQuantity;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
+        private LocalDateTime created;
+
+        @Override
+        public void visit(BookingEventHandler handler) {
+            handler.onSupplyMatchConfirmed(this);
+        }
+    }
+
+    @Data
+    @Builder
+    class SupplyMatchReleased implements BookingEvent {
+        private TenantContext tenantContext;
+        private String parentBookingRequestId;
+        private String sourceBookingNoticeId;
+        private String supplyId;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
+        private LocalDateTime created;
+
+        @Override
+        public void visit(BookingEventHandler handler) {
+            handler.onSupplyMatchReleased(this);
         }
     }
 

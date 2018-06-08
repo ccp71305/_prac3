@@ -91,6 +91,7 @@ public class BookingNotice implements TenantSpecific, Versioned, Auditable {
     public static class RecoveredState implements BookingEventHandler {
         private boolean terminated;
         private List<BookingEvent.AllocationMatched> allocationMatches = new ArrayList<>();
+        private List<BookingEvent.SupplyMatched> supplyMatches = new ArrayList<>();
 
         @Override
         public void onTerminated(BookingEvent.Terminated terminated) {
@@ -100,6 +101,23 @@ public class BookingNotice implements TenantSpecific, Versioned, Auditable {
         @Override
         public void onAllocationMatched(BookingEvent.AllocationMatched allocationMatched) {
             allocationMatches.add(allocationMatched);
+        }
+
+        @Override
+        public void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
+            allocationMatches.removeIf(match ->
+                    match.getUniqueMatchId().equals(allocationMatchReleased.getUniqueMatchId()));
+        }
+
+        @Override
+        public void onSupplyMatched(BookingEvent.SupplyMatched supplyMatched) {
+            supplyMatches.add(supplyMatched);
+        }
+
+        @Override
+        public void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
+            supplyMatches.removeIf(match ->
+                    match.getParentBookingRequestId().equals(supplyMatchReleased.getParentBookingRequestId()));
         }
     }
 }

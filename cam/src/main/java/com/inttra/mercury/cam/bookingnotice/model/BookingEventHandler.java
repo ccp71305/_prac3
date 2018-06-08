@@ -24,4 +24,10 @@ public interface BookingEventHandler {
 
     default void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
     }
+
+    default void onSupplyMatchConfirmed(BookingEvent.SupplyMatchConfirmed supplyMatchConfirmed) {
+    }
+
+    default void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
+    }
 }
