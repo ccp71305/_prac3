@@ -5,6 +5,7 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingEventHandler;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
+import com.inttra.mercury.cam.contract.service.ContractService;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -17,14 +18,21 @@ import java.util.stream.Collectors;
 @Singleton
 public class BookingRequestPostProcessor implements BookingEventHandler {
     private final AllocationService allocationService;
+    private final ContractService contractService;
     private final BookingNoticeDao bookingNoticeDao;
     private final BookingEventsAttacher bookingEventsAttacher;
     private final Clock clock;
 
     @Inject
-    BookingRequestPostProcessor(AllocationService allocationService, BookingNoticeDao bookingNoticeDao, BookingEventsAttacher bookingEventsAttacher, BookingEventsAttacher bookingEventsAttacher1, Clock clock) {
+    BookingRequestPostProcessor(AllocationService allocationService,
+                                BookingNoticeDao bookingNoticeDao,
+                                BookingEventsAttacher bookingEventsAttacher,
+                                ContractService contractService,
+                                BookingEventsAttacher bookingEventsAttacher1,
+                                Clock clock) {
         this.allocationService = allocationService;
         this.bookingNoticeDao = bookingNoticeDao;
+        this.contractService = contractService;
         this.bookingEventsAttacher = bookingEventsAttacher1;
         this.clock = clock;
     }
@@ -59,6 +67,7 @@ public class BookingRequestPostProcessor implements BookingEventHandler {
                             .allocationId(allocationMatched.getAllocationId())
                             .supplyId(allocationMatched.getSupplyId())
                             .forecastId(allocationMatched.getForecastId())
+                            .contractId(allocationMatched.getContractId())
                             .bookedTeuQuantity(allocationMatched.getBookedTeuQuantity())
                             .parentBookingRequestId(allocationMatched.getParentBookingRequestId())
                             .sourceBookingNoticeId(allocationMatched.getSourceBookingNoticeId())
@@ -82,6 +91,7 @@ public class BookingRequestPostProcessor implements BookingEventHandler {
     @Override
     public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
         allocationService.onAllocationMatchConfirmed(allocationMatchConfirmed);
+        contractService.onAllocationMatchConfirmed(allocationMatchConfirmed);
     }
 
     @Override

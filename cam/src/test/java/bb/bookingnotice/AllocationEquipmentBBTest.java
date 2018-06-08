@@ -17,6 +17,8 @@ import org.junit.Test;
 import java.util.Arrays;
 import java.util.List;
 
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 // Based on slides found at https://inttra.atlassian.net/wiki/spaces/CAM/pages/234979329/Booking+Reconciliation+Scenarios
@@ -106,7 +108,8 @@ public class AllocationEquipmentBBTest {
 
         //then
         assertIsBooked(
-                createBooking(allocation1, 11)
+                createBooking(allocation1, 5),
+                createBooking(allocation1, 6)
         );
     }
 
@@ -125,7 +128,8 @@ public class AllocationEquipmentBBTest {
 
         //then
         assertIsBooked(
-                createBooking(allocation1, 9)
+                createBooking(allocation1, 5),
+                createBooking(allocation1, 4)
         );
     }
 
@@ -177,10 +181,16 @@ public class AllocationEquipmentBBTest {
 
     private void assertIsBooked(AllocationBooking... bookings) {
         final List<AllocationDetails> actualAllocations = bookingNoticeUtils.getAllocations(YEAR_AND_WEEK_FROM, YEAR_AND_WEEK_TO);
-        Arrays.stream(bookings).forEach(booking ->
-            assertThat(actualAllocations)
-                    .anySatisfy(allocation -> assertBookedAllocation(allocation, booking))
-        );
+        //TODO change to implementation with containsExactly
+        Arrays.stream(bookings)
+                .collect(groupingBy(AllocationBooking::getAllocationId))
+                .forEach((allocationId, bookingsForAllocation) -> {
+                    final int totalBookedTeu = bookingsForAllocation.stream()
+                            .mapToInt(AllocationBooking::getBookedTeu)
+                            .sum();
+                    assertThat(actualAllocations)
+                            .anySatisfy(allocation -> assertBookedAllocation(allocation, allocationId, totalBookedTeu));
+                });
 
         final List<Supply> actualSupplies = bookingNoticeUtils.getSupplies(YEAR_AND_WEEK_FROM, YEAR_AND_WEEK_TO);
         assertNoBookedSupplies(actualSupplies);
@@ -191,7 +201,11 @@ public class AllocationEquipmentBBTest {
     }
 
     private void assertBookedContract(Contract contract, AllocationBooking... bookings) {
-        assertThat(contract.getBookings()).containsExactly(bookings);
+        final List<AllocationBooking> actualBookingsCleaned = contract.getBookings().stream()
+                .map(this::cleanAllocationBooking)
+                .collect(toList());
+        assertThat(actualBookingsCleaned).containsExactlyInAnyOrder(bookings);
+
         assertThat(contract.getSupplyBookings()).isNullOrEmpty();
     }
 
@@ -200,10 +214,19 @@ public class AllocationEquipmentBBTest {
                 assertThat(supply.getBookings()).isNullOrEmpty());
     }
 
-    private void assertBookedAllocation(AllocationDetails allocation, AllocationBooking booking) {
-        assertThat(allocation.getAllocationId()).isEqualTo(booking.getAllocationId());
-        assertThat(allocation.getBookedTeu()).isEqualTo(booking.getBookedTeu());
+    private void assertBookedAllocation(AllocationDetails allocation, String allocationId, int bookedTeu) {
+        assertThat(allocation.getAllocationId()).isEqualTo(allocationId);
+        assertThat(allocation.getBookedTeu()).isEqualTo(bookedTeu);
         assertThat(allocation.getFFReferenceNumber()).isEqualTo(FF_REF);
+    }
+
+    private AllocationBooking cleanAllocationBooking(AllocationBooking allocationBooking) {
+        return AllocationBooking.builder()
+                .allocationId(allocationBooking.getAllocationId())
+                .fFReferenceNumber(allocationBooking.getFFReferenceNumber())
+                .inttraReferenceNumber(allocationBooking.getInttraReferenceNumber())
+                .bookedTeu(allocationBooking.getBookedTeu())
+                .build();
     }
 
     private AllocationBooking createBooking(Allocation allocation, int teuQuantity) {

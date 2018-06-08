@@ -4,6 +4,8 @@ import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.model.BookingEventHandler;
 import com.inttra.mercury.cam.contract.exceptions.AccountIsNotFoundException;
 import com.inttra.mercury.cam.contract.exceptions.CannotAddContractException;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
@@ -41,7 +43,7 @@ import static java.util.stream.Collectors.toList;
 
 @Singleton
 @Slf4j
-public class ContractService {
+public class ContractService implements BookingEventHandler {
     private final ContractDao contractDao;
     private final AuditService auditService;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
@@ -290,5 +292,31 @@ public class ContractService {
         return results.stream()
                 .filter(a -> !a.equals(booking))
                 .collect(toList());
+    }
+
+    public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
+        final Optional<Contract> contractOptional = contractDao.findOne(allocationMatchConfirmed.getContractId());
+        if (contractOptional.isPresent()) {
+            final Contract contract = contractOptional.get();
+
+            final AllocationBooking allocationBooking = AllocationBooking.builder()
+                    .matchId(allocationMatchConfirmed.getUniqueMatchId())
+                    .allocationId(allocationMatchConfirmed.getAllocationId())
+                    .bookingRequestId(allocationMatchConfirmed.getParentBookingRequestId())
+                    .bookedTeu(allocationMatchConfirmed.getBookedTeuQuantity())
+                    .fFReferenceNumber(allocationMatchConfirmed.getFreightForwarderReference())
+                    .build();
+
+            if (contract.getBookings() == null) {
+                contract.setBookings(new ArrayList<>());
+            }
+
+            List<AllocationBooking> bookings = contract.getBookings();
+            bookings.removeIf(oldBooking -> allocationBooking.getMatchId().equals(oldBooking.getMatchId()));
+            bookings.add(allocationBooking);
+
+            auditService.fillAuditInfo(contract);
+            contractDao.save(contract);
+        }
     }
 }

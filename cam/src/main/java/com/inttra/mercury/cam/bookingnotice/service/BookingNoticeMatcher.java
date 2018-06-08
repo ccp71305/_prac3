@@ -99,6 +99,7 @@ public class BookingNoticeMatcher {
                             .allocationId(match.getAllocation().getAllocationId())
                             .supplyId(match.getAllocation().getSupplyId())
                             .forecastId(match.getAllocation().getForecastId())
+                            .contractId(match.getSupply().getDetails().getContractId())
                             .container(match.getBookingContainer())
                             .containerType(match.getBookingContainerType())
                             .bookedTeuQuantity(TeuUtil.calculateRoundedUpTeu(match.getBookingContainerType(), match.getBookingContainer().getCount()))

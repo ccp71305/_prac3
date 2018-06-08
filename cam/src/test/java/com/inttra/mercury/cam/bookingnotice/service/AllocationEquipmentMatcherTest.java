@@ -93,6 +93,7 @@ public class AllocationEquipmentMatcherTest {
         assertThat(bestMatches).containsExactly(
                 AllocationContainerMatch.builder()
                         .allocation(exactMatchAllocation.getAllocation())
+                        .supply(exactMatchAllocation.getSupply())
                         .bookingContainerType(CONTAINER_TYPE_42G1)
                         .bookingContainer(bookingNotice.getContainers().get(0))
                         .bookingNotice(bookingNotice)
@@ -117,6 +118,7 @@ public class AllocationEquipmentMatcherTest {
         assertThat(bestMatches).containsExactly(
                 AllocationContainerMatch.builder()
                         .allocation(relatedMatchAllocation.getAllocation())
+                        .supply(relatedMatchAllocation.getSupply())
                         .bookingContainerType(CONTAINER_TYPE_42G1)
                         .bookingContainer(bookingNotice.getContainers().get(0))
                         .bookingNotice(bookingNotice)
@@ -140,6 +142,7 @@ public class AllocationEquipmentMatcherTest {
         assertThat(bestMatches).containsExactly(
                 AllocationContainerMatch.builder()
                         .allocation(genericMatchAllocation.getAllocation())
+                        .supply(genericMatchAllocation.getSupply())
                         .bookingContainerType(CONTAINER_TYPE_42G1)
                         .bookingContainer(bookingNotice.getContainers().get(0))
                         .bookingNotice(bookingNotice)
@@ -162,6 +165,7 @@ public class AllocationEquipmentMatcherTest {
         assertThat(bestMatches).containsExactly(
                 AllocationContainerMatch.builder()
                         .allocation(noMatchAllocation.getAllocation())
+                        .supply(noMatchAllocation.getSupply())
                         .bookingContainerType(CONTAINER_TYPE_42G1)
                         .bookingContainer(bookingNotice.getContainers().get(0))
                         .bookingNotice(bookingNotice)
@@ -187,12 +191,14 @@ public class AllocationEquipmentMatcherTest {
         assertThat(bestMatches).containsExactly(
                 AllocationContainerMatch.builder()
                         .allocation(allocation2.getAllocation())
+                        .supply(allocation2.getSupply())
                         .bookingContainerType(CONTAINER_TYPE_42G1)
                         .bookingContainer(bookingNotice.getContainers().get(0))
                         .bookingNotice(bookingNotice)
                         .build(),
                 AllocationContainerMatch.builder()
                         .allocation(allocation2.getAllocation())
+                        .supply(allocation2.getSupply())
                         .bookingContainerType(CONTAINER_TYPE_62G1)
                         .bookingContainer(bookingNotice.getContainers().get(1))
                         .bookingNotice(bookingNotice)
@@ -219,18 +225,21 @@ public class AllocationEquipmentMatcherTest {
         assertThat(bestMatches).containsExactly(
                 AllocationContainerMatch.builder()
                         .allocation(allocation1.getAllocation())
+                        .supply(allocation1.getSupply())
                         .bookingContainerType(CONTAINER_TYPE_42G1)
                         .bookingContainer(bookingNotice.getContainers().get(0))
                         .bookingNotice(bookingNotice)
                         .build(),
                 AllocationContainerMatch.builder()
                         .allocation(allocation2.getAllocation())
+                        .supply(allocation2.getSupply())
                         .bookingContainerType(CONTAINER_TYPE_42G1)
                         .bookingContainer(bookingNotice.getContainers().get(1))
                         .bookingNotice(bookingNotice)
                         .build(),
                 AllocationContainerMatch.builder()
                         .allocation(allocation1.getAllocation())
+                        .supply(allocation1.getSupply())
                         .bookingContainerType(CONTAINER_TYPE_42G1)
                         .bookingContainer(bookingNotice.getContainers().get(2))
                         .bookingNotice(bookingNotice)
@@ -253,19 +262,6 @@ public class AllocationEquipmentMatcherTest {
     }
 
     @Test
-    public void shouldThrowExceptionWhenAllocationsEmpty() {
-        //given
-        final BookingNotice bookingNotice = createBookingNotice(new Container(CONTAINER_TYPE_22G0.getTypeCode(), 10));
-
-        //when
-        final ThrowableAssert.ThrowingCallable throwingCallable = () ->
-                allocationEquipmentMatcher.getBestMatches(Collections.emptyList(), bookingNotice);
-
-        //then
-        assertThatThrownBy(throwingCallable).isInstanceOf(RuntimeException.class);
-    }
-
-    @Test
     public void shouldIgnoreAllocationIfContainerTypeCannotBeResolved() {
         //given
         final BookingNotice bookingNotice = createBookingNotice(new Container(CONTAINER_TYPE_22G0.getTypeCode(), 10));
@@ -281,6 +277,7 @@ public class AllocationEquipmentMatcherTest {
         assertThat(bestMatches).containsExactly(
                 AllocationContainerMatch.builder()
                         .allocation(allocation1.getAllocation())
+                        .supply(allocation1.getSupply())
                         .bookingContainerType(CONTAINER_TYPE_22G0)
                         .bookingContainer(bookingNotice.getContainers().get(0))
                         .bookingNotice(bookingNotice)

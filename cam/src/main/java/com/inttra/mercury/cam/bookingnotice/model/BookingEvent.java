@@ -57,6 +57,7 @@ public interface BookingEvent extends TenantSpecific {
         private String supplyId;
         private String forecastId;
         private String freightForwarderReference;
+        private String contractId;
         private ContainerType containerType;
         private Container container;
         private int bookedTeuQuantity;
@@ -80,6 +81,7 @@ public interface BookingEvent extends TenantSpecific {
         private String supplyId;
         private String forecastId;
         private String freightForwarderReference;
+        private String contractId;
         private int bookedTeuQuantity;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
