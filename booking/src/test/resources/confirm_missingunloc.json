@@ -9,7 +9,7 @@
     "dateFormat": "CCYYMMDDHHMM"
   },
   "inttraReference": "02912912702080007",
-  "bookingResponseType": "Accepted",
+  "bookingResponseType": "AcceptedU",
   "carrierReferenceNumber": "CABKNUM001",
   "siDueDate": {
     "dateValue": "201804121900",

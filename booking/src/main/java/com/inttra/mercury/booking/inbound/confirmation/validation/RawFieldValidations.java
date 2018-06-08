@@ -7,9 +7,6 @@ import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.confirmation.types.BCPendingReasonType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -17,10 +14,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.commons.lang3.EnumUtils;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -57,7 +52,7 @@ public class RawFieldValidations {
             JsonParser parser = factory.createParser(responseString);
             while (!parser.isClosed()) {
                 JsonToken jsonToken = parser.nextToken();
-                if (JsonToken.VALUE_STRING.equals(jsonToken)) {
+                if (JsonToken.VALUE_STRING.equals(jsonToken) || JsonToken.VALUE_NUMBER_INT.equals(jsonToken)) {
                     String fieldName = parser.getCurrentName();
                     String fieldValue = parser.getValueAsString();
 
