@@ -1,8 +1,26 @@
 package com.inttra.mercury.booking.inbound;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.testng.Assert.fail;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.mockito.Mockito;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -18,24 +36,8 @@ import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
+
 import lombok.extern.slf4j.Slf4j;
-import org.mockito.Mockito;
-import org.testng.annotations.BeforeClass;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
-
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.testng.Assert.fail;
 
 /**
  *
@@ -189,7 +191,39 @@ public class BookingProcessorTaskTest {
 
     }
 
+    @Test
+    public void testInvalidStateTransitionExternalError() {
+        //Given
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
 
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        log.error(Json.toJsonString(confirm));
+        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+
+        StateTransitionException ex = new StateTransitionException(BookingState.ERROR_213001, "Message", confirm, enrichedAttributes);
+
+        //External Error call Outbound Service process validation errors test.
+        when(bookingService.confirm(any(), any(), any(), any())).thenThrow(ex);
+        processor.process(Collections.singletonList(message));
+
+        verify(outboundService).processBusinessErrors(eq(confirm), eq(enrichedAttributes),
+                any(), any(MetaData.class));
+
+    }
+
+    
     @Test
     public void testNoValidContextProvided() {
         //Given

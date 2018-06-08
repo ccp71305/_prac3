@@ -3,11 +3,13 @@ package com.inttra.mercury.booking.model;
 import java.util.Optional;
 import java.util.Set;
 
+import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.util.CollectionSupport;
 
 public class BookingStateTest {
@@ -61,7 +63,9 @@ public class BookingStateTest {
 		try {
 			BookingState.calcTransition(Optional.of(fromState), 
 					partyRole, 
-					toState);
+					toState,
+					Mockito.mock(Contract.class), 
+					Mockito.mock(EnrichedAttributes.class));
 			Assert.fail();
 		}
 		catch (StateTransitionException e) {
@@ -77,7 +81,11 @@ public class BookingStateTest {
         for (BookingState from : CollectionSupport.list(BookingState.CONFIRM, BookingState.PENDING)) {
             Assert.assertEquals(
                 BookingState.calcTransition(
-                    Optional.of(from), PartyRole.Carrier_CounterParty, BookingState.AMEND),
+                    Optional.of(from), 
+                    PartyRole.Carrier_CounterParty, 
+                    BookingState.AMEND, 
+                    Mockito.mock(Contract.class), 
+                    Mockito.mock(EnrichedAttributes.class)),
                 Optional.of(BookingState.AMEND));
         }
 
@@ -88,7 +96,11 @@ public class BookingStateTest {
         for (BookingState from : notAllowed) {
             try {
                 BookingState.calcTransition(
-                    Optional.of(from), PartyRole.Carrier_CounterParty, BookingState.AMEND);
+                    Optional.of(from), 
+                    PartyRole.Carrier_CounterParty, 
+                    BookingState.AMEND, 
+                    Mockito.mock(Contract.class), 
+                    Mockito.mock(EnrichedAttributes.class));
                 Assert.fail(String.format("Expected transition failure %s"));
             } catch (IllegalArgumentException e) {
                 String message = e.getMessage();
@@ -110,7 +122,11 @@ public class BookingStateTest {
                 BookingState.REQUEST, BookingState.AMEND, BookingState.PENDING, BookingState.CONFIRM)) {
             Assert.assertEquals(
                 BookingState.calcTransition(
-                    Optional.of(from), PartyRole.Carrier_CounterParty, BookingState.CANCEL),
+                    Optional.of(from), 
+                    PartyRole.Carrier_CounterParty, 
+                    BookingState.CANCEL, 
+                    Mockito.mock(Contract.class), 
+                    Mockito.mock(EnrichedAttributes.class)),
                 Optional.of(BookingState.CANCEL));
         }
 
@@ -119,7 +135,11 @@ public class BookingStateTest {
         for (BookingState from : BookingState.INACTIVE) {
             Assert.assertEquals(
                 BookingState.calcTransition(
-                    Optional.of(from), PartyRole.Carrier_CounterParty, BookingState.CANCEL),
+                    Optional.of(from), 
+                    PartyRole.Carrier_CounterParty, 
+                    BookingState.CANCEL, 
+                    Mockito.mock(Contract.class), 
+                    Mockito.mock(EnrichedAttributes.class)),
                 Optional.of(from));
         }
     }
@@ -136,7 +156,12 @@ public class BookingStateTest {
         for (BookingState state : notAllowed) {
             for (BookingState from : BookingState.values()) {
                 try {
-                    BookingState.calcTransition(Optional.of(from), PartyRole.Carrier_CounterParty, state);
+                    BookingState.calcTransition(
+                    		Optional.of(from), 
+                    		PartyRole.Carrier_CounterParty, 
+                    		state, 
+                    		Mockito.mock(Contract.class), 
+                    		Mockito.mock(EnrichedAttributes.class));
                     Assert.fail(String.format("Expected transition failure for %s on %s", state, from));
                 } catch (IllegalArgumentException e) {
                     String message = e.getMessage();
@@ -158,7 +183,12 @@ public class BookingStateTest {
             CollectionSupport.set(
                 BookingState.REQUEST, BookingState.AMEND, BookingState.PENDING, BookingState.CONFIRM)) {
             Assert.assertEquals(
-                BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.DECLINE),
+                BookingState.calcTransition(
+                		Optional.of(from), 
+                		PartyRole.Carrier, 
+                		BookingState.DECLINE, 
+                		Mockito.mock(Contract.class), 
+                		Mockito.mock(EnrichedAttributes.class)),
                 Optional.of(BookingState.DECLINE));
         }
 
@@ -167,7 +197,12 @@ public class BookingStateTest {
 
         for (BookingState from : CollectionSupport.set(BookingState.CANCEL, BookingState.DECLINE)) {
             Assert.assertEquals(
-                BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.DECLINE),
+                BookingState.calcTransition(
+                		Optional.of(from), 
+                		PartyRole.Carrier, 
+                		BookingState.DECLINE, 
+                		Mockito.mock(Contract.class), 
+                		Mockito.mock(EnrichedAttributes.class)),
                 Optional.of(from));
         }
 
@@ -175,7 +210,11 @@ public class BookingStateTest {
 
         try {
             BookingState.calcTransition(
-                Optional.of(BookingState.REPLACE), PartyRole.Carrier, BookingState.DECLINE);
+                Optional.of(BookingState.REPLACE), 
+                PartyRole.Carrier, 
+                BookingState.DECLINE, 
+                Mockito.mock(Contract.class), 
+                Mockito.mock(EnrichedAttributes.class));
             Assert.fail(
                 String.format(
                     "Expected transition failure for %s on %s",
@@ -195,7 +234,7 @@ public class BookingStateTest {
             CollectionSupport.set(
                 BookingState.REQUEST, BookingState.AMEND, BookingState.PENDING, BookingState.CONFIRM)) {
             Assert.assertEquals(
-                BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.CONFIRM),
+                BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.CONFIRM, Mockito.mock(Contract.class), Mockito.mock(EnrichedAttributes.class)),
                 Optional.of(BookingState.CONFIRM));
         }
 
@@ -203,7 +242,12 @@ public class BookingStateTest {
 
         for (BookingState from : BookingState.INACTIVE) {
             try {
-                BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.CONFIRM);
+                BookingState.calcTransition(
+                		Optional.of(from), 
+                		PartyRole.Carrier, 
+                		BookingState.CONFIRM, 
+                		Mockito.mock(Contract.class), 
+                		Mockito.mock(EnrichedAttributes.class));
                 Assert.fail(
                     String.format("Expected transition failure for %s on %s", BookingState.CONFIRM, from));
             } catch (IllegalArgumentException e) {
@@ -224,7 +268,12 @@ public class BookingStateTest {
         for (BookingState from : BookingState.ACTIVE) {
             if (from == BookingState.CONFIRM) {
                 try {
-                    BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.PENDING);
+                    BookingState.calcTransition(
+                    		Optional.of(from), 
+                    		PartyRole.Carrier, 
+                    		BookingState.PENDING, 
+                    		Mockito.mock(Contract.class), 
+                    		Mockito.mock(EnrichedAttributes.class));
                     Assert.fail(
                         String.format(
                             "Expected transition failure for %s on %s", BookingState.PENDING, from));
@@ -237,7 +286,12 @@ public class BookingStateTest {
                 }
             } else {
                 Assert.assertEquals(
-                    BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.PENDING),
+                    BookingState.calcTransition(
+                    		Optional.of(from), 
+                    		PartyRole.Carrier, 
+                    		BookingState.PENDING, 
+                    		Mockito.mock(Contract.class), 
+                    		Mockito.mock(EnrichedAttributes.class)),
                     Optional.of(BookingState.PENDING));
             }
         }
@@ -246,7 +300,12 @@ public class BookingStateTest {
 
         for (BookingState from : BookingState.INACTIVE) {
             try {
-                BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.PENDING);
+                BookingState.calcTransition(
+                		Optional.of(from), 
+                		PartyRole.Carrier, 
+                		BookingState.PENDING, 
+                		Mockito.mock(Contract.class),
+                		Mockito.mock(EnrichedAttributes.class));
                 Assert.fail(
                     String.format("Expected transition failure for %s on %s", BookingState.PENDING, from));
             } catch (IllegalArgumentException e) {
@@ -268,7 +327,12 @@ public class BookingStateTest {
             CollectionSupport.set(
                 BookingState.REQUEST, BookingState.AMEND, BookingState.PENDING, BookingState.CONFIRM)) {
             Assert.assertEquals(
-                BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.REPLACE),
+                BookingState.calcTransition(
+                		Optional.of(from), 
+                		PartyRole.Carrier, 
+                		BookingState.REPLACE, 
+                		Mockito.mock(Contract.class), 
+                		Mockito.mock(EnrichedAttributes.class)),
                 Optional.of(BookingState.REPLACE));
         }
 
@@ -276,7 +340,12 @@ public class BookingStateTest {
 
         for (BookingState from : BookingState.INACTIVE) {
             try {
-                BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, BookingState.REPLACE);
+                BookingState.calcTransition(
+                		Optional.of(from), 
+                		PartyRole.Carrier, 
+                		BookingState.REPLACE, 
+                		Mockito.mock(Contract.class), 
+                		Mockito.mock(EnrichedAttributes.class));
             } catch (IllegalArgumentException e) {
                 String message = e.getMessage();
                 Assert.assertNotNull(message);
@@ -303,7 +372,12 @@ public class BookingStateTest {
         for (BookingState state : notAllowed) {
             for (BookingState from : BookingState.values()) {
                 try {
-                    BookingState.calcTransition(Optional.of(from), PartyRole.Carrier, state);
+                    BookingState.calcTransition(
+                    		Optional.of(from), 
+                    		PartyRole.Carrier, 
+                    		state, 
+                    		Mockito.mock(Contract.class), 
+                    		Mockito.mock(EnrichedAttributes.class));
                     Assert.fail();
                 } catch (IllegalArgumentException e) {
                     String message = e.getMessage();

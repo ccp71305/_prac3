@@ -9,11 +9,11 @@ import java.util.stream.Collectors;
 
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MessageSupport;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
-import lombok.Getter;
 
 public enum BookingState {
 	
@@ -189,20 +189,20 @@ public enum BookingState {
      * IllegalArgumentException if no transition is defined.
      */
     public static final Optional<BookingState> calcTransition(
-        Optional<BookingState> fromState, PartyRole pr, BookingState toState) {
+        Optional<BookingState> fromState, PartyRole pr, BookingState toState, Contract contract, EnrichedAttributes enrichedAttributes) {
         Transition bst = new Transition(fromState, pr, toState);
         TransitionResult result = transitions.get(bst);
         if (result == null) {
             throw new IllegalArgumentException(
                 String.format("No transition from %s to %s for (%s)", fromState, toState, pr));
         } else {
-            return result.getState();
+            return result.calcState(contract, enrichedAttributes);
         }
     }
 
     public static final Optional<BookingState> calcTransition(
-        BookingState fromState, PartyRole pr, BookingState toState) {
-        return calcTransition(Optional.of(fromState), pr, toState);
+        BookingState fromState, PartyRole pr, BookingState toState, Contract contract, EnrichedAttributes enrichedAttributes) {
+        return calcTransition(Optional.of(fromState), pr, toState, contract, enrichedAttributes);
     };
 
     public boolean isActive() {
@@ -233,14 +233,17 @@ public enum BookingState {
     }
     
     private static abstract class TransitionResult {
-    	public abstract Optional<BookingState> getState();
+    	public abstract Optional<BookingState> calcState(Contract contract, EnrichedAttributes enrichedAttributes);
     };
 
     private static final class Success extends TransitionResult {
-    	@Getter
     	private Optional<BookingState> state;
     	public Success(BookingState state) {
     		this.state = Optional.of(state);
+    	}
+    	@Override
+    	public Optional<BookingState> calcState(Contract contract, EnrichedAttributes enrichedAttributes) {
+    		return state;
     	}
     }
     
@@ -254,17 +257,19 @@ public enum BookingState {
     		this.message = message;
     	}
     	@Override
-    	public Optional<BookingState> getState() {
+    	public Optional<BookingState> calcState(Contract contract, EnrichedAttributes enrichedAttributes) {
     		throw new StateTransitionException(message, 
     				messages.resolveMessage(message, 
     						MessageSupport.newELContext("fromState", fromState.getDisplayCode(), 
-    								"toState", toState.getDisplayCode())));
+    								"toState", toState.getDisplayCode())),
+    				contract,
+    				enrichedAttributes);
     	}
     }
     
     public static final class Ignore extends TransitionResult {
     	@Override
-    	public Optional<BookingState> getState() {
+    	public Optional<BookingState> calcState(Contract contract, EnrichedAttributes enrichedAttributes) {
     		return Optional.empty();
     	}
     }

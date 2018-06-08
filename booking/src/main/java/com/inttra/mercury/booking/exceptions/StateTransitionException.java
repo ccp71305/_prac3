@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.exceptions;
 
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+
 import lombok.Getter;
 
 public class StateTransitionException extends RuntimeException implements CodedException {
@@ -12,9 +15,17 @@ public class StateTransitionException extends RuntimeException implements CodedE
 	@Getter
 	private String message;
 	
-	public StateTransitionException(String code, String message) {
+	@Getter
+	private Contract contract;
+	
+	@Getter
+	private EnrichedAttributes enrichedAttributes;
+	
+	public StateTransitionException(String code, String message, Contract contract, EnrichedAttributes enrichedAttributes) {
 		this.code = code;
 		this.message = message;
+		this.contract = contract;
+		this.enrichedAttributes = enrichedAttributes;
 	}
 
 }

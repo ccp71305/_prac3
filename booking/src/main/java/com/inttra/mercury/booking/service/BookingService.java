@@ -196,7 +196,11 @@ public class BookingService {
         if (booking != null) {
             Optional<BookingState> to =
                     BookingState.calcTransition(
-                            booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
+                            booking.calcState(), 
+                            PartyRole.Carrier, 
+                            contract.getBookingStateValue(),
+                            contract,
+                            attributes);
             BookingResult bookingResult =  update(contract, attributes, context, to.get(), channel);
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
@@ -223,7 +227,11 @@ public class BookingService {
         if (booking != null) {
             Optional<BookingState> to =
                     BookingState.calcTransition(
-                            booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
+                            booking.calcState(), 
+                            PartyRole.Carrier, 
+                            contract.getBookingStateValue(),
+                            contract,
+                            attributes);
             return update(contract, attributes, context, to.get(), channel);
         } else {
             return ignore(BookingState.PENDING, booking);
@@ -249,7 +257,12 @@ public class BookingService {
                 return ignore(BookingState.DECLINE, booking);
             } else {
                 Optional<BookingState> to =
-                        BookingState.calcTransition(state, PartyRole.Carrier, contract.getBookingStateValue());
+                        BookingState.calcTransition(
+                        		state, 
+                        		PartyRole.Carrier, 
+                        		contract.getBookingStateValue(),
+                        		contract,
+                        		attributes);
                 return update(contract, attributes, context, to.get(), channel);
             }
         } else {
@@ -270,7 +283,11 @@ public class BookingService {
         Booking booking = context.getBooking();
         Optional<BookingState> to =
                 BookingState.calcTransition(
-                        booking.calcState(), PartyRole.Carrier_CounterParty, contract.getBookingStateValue());
+                        booking.calcState(), 
+                        PartyRole.Carrier_CounterParty, 
+                        contract.getBookingStateValue(),
+                        contract,
+                        attributes);
         BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
@@ -299,7 +316,12 @@ public class BookingService {
 
         BookingState state = booking.calcState();
         Optional<BookingState> to =
-                BookingState.calcTransition(state, PartyRole.Carrier_CounterParty, cancelMessage.getBookingStateValue());
+                BookingState.calcTransition(
+                		state, 
+                		PartyRole.Carrier_CounterParty, 
+                		cancelMessage.getBookingStateValue(),
+                		cancelMessage,
+                		attributes);
 
         if (state == BookingState.CANCEL
                 || state == BookingState.DECLINE
@@ -329,7 +351,11 @@ public class BookingService {
         if (booking != null) {
             Optional<BookingState> to =
                     BookingState.calcTransition(
-                            booking.calcState(), PartyRole.Carrier, contract.getBookingStateValue());
+                            booking.calcState(), 
+                            PartyRole.Carrier, 
+                            contract.getBookingStateValue(),
+                            contract,
+                            attributes);
             return update(contract, attributes, context, to.get(), channel);
         } else {
             return ignore(BookingState.REPLACE, booking);

@@ -1,5 +1,11 @@
 package com.inttra.mercury.booking.inbound;
 
+import java.util.List;
+
+import javax.ws.rs.core.MultivaluedHashMap;
+
+import org.apache.commons.lang3.StringUtils;
+
 import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -12,6 +18,7 @@ import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
+import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.validation.RawFieldValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
@@ -20,8 +27,8 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
@@ -30,15 +37,8 @@ import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-import java.io.IOException;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
@@ -155,6 +155,9 @@ public class BookingProcessorTask {
                 } catch (InternalException e) {
                     log.error(e.getMessage());
                     outboundService.processInternalError(e.getContract(), e, metaData);
+                } catch (StateTransitionException e) {
+                    log.error(e.getMessage());
+                    outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
                 } catch (Exception e) {
                     log.error("Unexpected exception occurred", e);
                     InternalException internalException = new InternalException("Unexpected exception occurred.", e);
