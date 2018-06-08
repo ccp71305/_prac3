@@ -38,5 +38,6 @@
         <module>oceanschedules-process/staging</module>
         <module>network/referencedata</module>
         <module>shipment</module>
+        <module>rates</module>
     </modules>
 </project>
