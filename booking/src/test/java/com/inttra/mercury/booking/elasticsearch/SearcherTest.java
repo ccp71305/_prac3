@@ -349,6 +349,46 @@ public class SearcherTest extends AbstractIntegrationTest {
 		}
 	}
 	
+	private void assertSimpleSearchDoesNotFind(InttraPrincipal actor, IndexedBooking indexedBooking0) throws Exception {
+		
+		Searcher searcher = getInstance(Searcher.class);
+
+		SearchResult searchResult0 = searcher.simpleSearch(actor, 
+				ElasticsearchSupport.DEFAULT_FROM, 
+				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
+				Optional.empty(), 
+				Optional.empty(),
+				new ArrayList<>());
+
+		Assert.assertNotNull(searchResult0);
+		Assert.assertTrue(searchResult0.isSucceeded(), searchResult0.getErrorMessage());
+		Assert.assertEquals(searchResult0.getTotal(), new Long(0));
+
+	}
+	
+	private void assertSimpleSearchFinds(InttraPrincipal actor, IndexedBooking indexedBooking0) throws Exception {
+		
+		Searcher searcher = getInstance(Searcher.class);
+
+		SearchResult searchResult0 = searcher.simpleSearch(actor, 
+				ElasticsearchSupport.DEFAULT_FROM, 
+				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
+				Optional.empty(), 
+				Optional.empty(),
+				new ArrayList<>());
+
+		Assert.assertNotNull(searchResult0);
+		Assert.assertTrue(searchResult0.isSucceeded(), searchResult0.getErrorMessage());
+		Assert.assertTrue(searchResult0.getTotal() > 0);
+
+		Optional<IndexedBooking> indexedBooking1 = extractBooking(searchResult0, indexedBooking0);
+		
+		Assert.assertTrue(indexedBooking1.isPresent(),
+				String.format("Searched for booking %s using default query, no results found",
+						indexedBooking0.getInttraReferenceNumber()));
+
+	}
+	
 	private void assertSimpleSearchFinds(InttraPrincipal actor, String query, IndexedBooking indexedBooking0) throws Exception {
 
 		Searcher searcher = getInstance(Searcher.class);
@@ -359,7 +399,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 				ElasticsearchSupport.DEFAULT_FROM, 
 				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
 				Optional.empty(), 
-				query, 
+				Optional.ofNullable(query),
 				new ArrayList<>());
 
 		Assert.assertNotNull(searchResult0);
@@ -384,7 +424,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 				ElasticsearchSupport.DEFAULT_FROM, 
 				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
 				Optional.empty(), 
-				x,
+				Optional.ofNullable(x),
 				new ArrayList<>());
 		
 		Assert.assertNotNull(searchResult1);
@@ -492,7 +532,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 				ElasticsearchSupport.DEFAULT_FROM, 
 				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
 				Optional.empty(), 
-				spec.getShipperName(),
+				Optional.ofNullable(spec.getShipperName()),
 				new ArrayList<>());
 
 		Assert.assertNotNull(searchResult);
@@ -601,7 +641,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 				ElasticsearchSupport.DEFAULT_FROM, 
 				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
 				Optional.empty(), 
-				query,
+				Optional.ofNullable(query),
 				Searcher.calcQueryComponents(searchFilters));
 
 		Assert.assertNotNull(searchResult0);
@@ -872,7 +912,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 				ElasticsearchSupport.DEFAULT_FROM, 
 				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
 				Optional.empty(), 
-				spec.getShipperId(),
+				Optional.ofNullable(spec.getShipperId()),
 				new ArrayList<>());
 
 		Assert.assertNotNull(searchResult0);
@@ -1085,6 +1125,54 @@ public class SearcherTest extends AbstractIntegrationTest {
 					indexedBooking.isPortOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent());
 			
 		}
+		
+	}
+	
+	@Test(groups={"integration"})
+	public void testSimpleSearchWithDefaultBehavior() throws Exception {
+
+
+		SimpleParty shipper = genRandomParties(PartyRole.Shipper).stream().findAny().get();
+
+		Set<SimpleParty> parties0 = genRandomParties(PartyRole.Carrier, PartyRole.Booker);
+		parties0.add(shipper);
+		
+		Set<SimpleParty> parties1 = genRandomParties(PartyRole.Carrier, PartyRole.Booker);
+		parties1.add(shipper);
+		
+		SimpleParty other = genRandomParties(PartyRole.Shipper).stream().findAny().get();
+
+		Indexer indexer = getInstance(Indexer.class);
+
+		String bookingId0 = TestSupport.genRandomString("BOOKING_");
+		String inttraReferenceNumber0 = TestSupport.genRandomString("INTTRA_");
+		BookingAndValidationContext bookingAndValidationContext0 = genRandomBookingAndValidationContext(bookingId0, inttraReferenceNumber0, parties0);
+		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext0.getBooking());
+		
+		String bookingId1 = TestSupport.genRandomString("BOOKING_");
+		String inttraReferenceNumber1 = TestSupport.genRandomString("INTTRA_");
+		BookingAndValidationContext bookingAndValidationContext1 = genRandomBookingAndValidationContext(bookingId1, inttraReferenceNumber1, parties1);
+		IndexedBooking indexedBooking1 = indexer.index(bookingAndValidationContext1.getBooking());
+		
+		Thread.sleep(3000);
+		
+		for (SimpleParty party : parties0) {
+			InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(party.getPartyId()), "BOOKING_USER");
+			assertSimpleSearchFinds(actor, indexedBooking0);
+		}
+
+		for (SimpleParty party : parties1) {
+			InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(party.getPartyId()), "BOOKING_USER");
+			assertSimpleSearchFinds(actor, indexedBooking1);
+		}
+		
+		InttraPrincipal shipperActor = TestSupport.genRandomUser(Integer.parseInt(shipper.getPartyId()), "BOOKING_USER");
+		assertSimpleSearchFinds(shipperActor, indexedBooking0);
+		assertSimpleSearchFinds(shipperActor, indexedBooking1);
+		
+		InttraPrincipal otherActor = TestSupport.genRandomUser(Integer.parseInt(other.getPartyId()), "BOOKING_USER");
+		assertSimpleSearchDoesNotFind(otherActor, indexedBooking0);
+		assertSimpleSearchDoesNotFind(otherActor, indexedBooking1);
 		
 	}
 	
