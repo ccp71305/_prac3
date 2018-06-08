@@ -97,6 +97,7 @@ public class OutboundServiceTest {
     EmailReferences emailReferences;
     BlacklistEmailService blacklistEmailService;
     BookingDetail bookingDetail;
+    SubscriptionConditionService subscriptionConditionService;
 
 
     @BeforeTest
@@ -112,6 +113,7 @@ public class OutboundServiceTest {
         formatService = mock(FormatService.class);
         outboundEmailSender = mock(OutboundEmailSender.class);
         blacklistEmailService = mock(BlacklistEmailService.class);
+        subscriptionConditionService = mock(SubscriptionConditionService.class);
     }
 
     private void setUpBookingDetail() {
@@ -231,7 +233,8 @@ public class OutboundServiceTest {
     public void testProcessBookingOutbound() throws Exception {
         OutboundServiceImpl outboundService =
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
-                    integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class));
+                    integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class),
+                    subscriptionConditionService);
         Booking newBooking = new Booking(bookingDetail);
         outboundService.process(newBooking, mock(MetaData.class));
 
@@ -269,7 +272,8 @@ public class OutboundServiceTest {
     public void testProcessValidationErrorOutbound() throws Exception {
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
-                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class));
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class),
+                        subscriptionConditionService);
 
         MessageSupport messages = new MessageSupport("MessageSupportTest");
 

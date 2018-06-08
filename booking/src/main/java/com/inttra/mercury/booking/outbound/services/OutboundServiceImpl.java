@@ -57,6 +57,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     private OutboundEmailSender outboundEmailSender;
     private BlacklistEmailService blacklistEmailService;
     private EventLogger eventLogger;
+    private SubscriptionConditionService subscriptionConditionService;
     private static final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
 
 
@@ -70,7 +71,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             FormatService formatService,
             OutboundEmailSender outboundEmailSender,
             BlacklistEmailService blacklistEmailService,
-            EventLogger eventLogger) {
+            EventLogger eventLogger,
+            SubscriptionConditionService subscriptionConditionService) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -81,6 +83,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         this.outboundEmailSender = outboundEmailSender;
         this.blacklistEmailService = blacklistEmailService;
         this.eventLogger = eventLogger;
+        this.subscriptionConditionService = subscriptionConditionService;
     }
 
     @Override
@@ -146,6 +149,10 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
                 inputContract.getBookingStateValue());
 
         log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
+
+        // Condition evaluation is performed only for Success processing.
+        subscriptionList = subscriptionConditionService.evaluateSubscriptionConditions(subscriptionList, booking);
+        log.info("Subscriptions count after condition evaluation {} ", subscriptionList == null ? 0 : subscriptionList.size());
         
         for (Subscription subscription : subscriptionList) {
             Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
