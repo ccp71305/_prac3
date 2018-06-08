@@ -34,7 +34,11 @@ class SubjectLineGenerator {
                 subjectDetails.add("Booking Amended");
             }
         } else if (contract instanceof ConfirmPendingMessage) {
-            subjectDetails.add("Your Booking Confirmed");
+            if (contract.getBookingStateValue() == BookingState.CONFIRM) {
+                subjectDetails.add("Your Booking Confirmed");
+            } else if (contract.getBookingStateValue() == BookingState.PENDING) {
+                subjectDetails.add("Your Booking in Pending Status");
+            }
         }
 
         subjectDetails.addAll(generateLabels(vars));
