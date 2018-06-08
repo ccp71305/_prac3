@@ -14,6 +14,7 @@ import javax.ws.rs.core.MultivaluedMap;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class GetWorkflowsResolver {
@@ -79,11 +80,10 @@ public class GetWorkflowsResolver {
         return searchSourceBuilder;
     }
 
-    GetWorkflowsResult buildResponse(SearchResult result, int from, int size) {
+    GetWorkflowsResult buildResponse(SearchResult result) {
         List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
         List<Map> workflowMap = hits.stream().map(hit -> hit.source).collect(Collectors.toList());
         workflowMap.forEach(x -> x.keySet().remove("es_metadata_id"));
-        return new GetWorkflowsResult(workflowMap.size() > 0 ?
-                result.getTotal() : 0, from, size, workflowMap);
+        return new GetWorkflowsResult(Optional.ofNullable(result.getTotal()).orElse(0), workflowMap);
     }
 }

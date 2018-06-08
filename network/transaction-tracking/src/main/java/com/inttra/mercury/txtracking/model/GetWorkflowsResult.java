@@ -11,7 +11,5 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetWorkflowsResult {
     private int total;
-    private int from;
-    private int size;
     private List workflows;
 }

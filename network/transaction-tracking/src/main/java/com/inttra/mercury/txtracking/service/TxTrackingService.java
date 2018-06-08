@@ -39,13 +39,13 @@ public class TxTrackingService {
     public GetWorkflowsResult getWorkflows(GetWorkflowsRequest getWorkflowsRequest) {
         SearchSourceBuilder searchSourceBuilder = workflowResolver.buildESRequestToGetWorkflowList(getWorkflowsRequest);
         SearchResult results = invoke(searchSourceBuilder, SEARCH_ATTRIBUTE_TYPE);
-        return workflowResolver.buildResponse(results, searchSourceBuilder.from(), searchSourceBuilder.size());
+        return workflowResolver.buildResponse(results);
     }
 
     public GetWorkflowsResult getWorkflowsByFullText(String q) {
         SearchSourceBuilder searchSourceBuilder = workflowResolver.buildESRequestToGetWorkflowListFullTextSearch(q);
         SearchResult results = invoke(searchSourceBuilder, SEARCH_ATTRIBUTE_TYPE);
-        return workflowResolver.buildResponse(results, searchSourceBuilder.from(), searchSourceBuilder.size());
+        return workflowResolver.buildResponse(results);
     }
 
     public GetWorkflowDetailsResult getWorkflowDetails(GetWorkflowDetailsRequest request) {
