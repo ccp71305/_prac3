@@ -46,21 +46,33 @@ public class SubscriptionConditionService {
 
     public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Booking booking) {
         List<Subscription> resultSubscriptionList = new ArrayList<>();
-        if(subscriptionList.stream().filter(Objects::nonNull).map(Subscription::getConditions)
-            .filter(Objects::nonNull).map(List::stream).collect(Collectors.toList()).size() == 0) {
+        List<Subscription> subscriptionListWithConditions = new ArrayList<>();
+
+        // get Subscriptions with Conditon
+        if(subscriptionList != null && !subscriptionList.isEmpty()) {
+            for (Subscription subscription : subscriptionList) {
+                if(subscription != null && subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
+                    subscriptionListWithConditions.add(subscription);
+                }
+            }
+        }
+
+        // If no conditions exist return SubscriptionList.
+        if(subscriptionListWithConditions.isEmpty()){
             return subscriptionList;
         }
+
         Map<String, String> conditionValueMap = getValuesForConditionEvaluation(booking);
-        for (Subscription subcription : subscriptionList ) {
-            if(subcription != null && subcription.getConditions() != null && !subcription.getConditions().isEmpty()) {
-                boolean subscriptionStatus = subcription.getConditions().stream().map(condition -> condition.evaluateCondition(conditionValueMap))
+        for (Subscription subscription : subscriptionList ) {
+            if(subscription != null && subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
+                boolean subscriptionStatus = subscription.getConditions().stream().map(condition -> condition.evaluateCondition(conditionValueMap))
                     .reduce((statusX, statusY) -> statusX && statusY).orElse(false);
                 if(subscriptionStatus) {
-                    resultSubscriptionList.add(subcription);
+                    resultSubscriptionList.add(subscription);
                 }
             }
             else{
-                resultSubscriptionList.add(subcription);
+                resultSubscriptionList.add(subscription);
             }
 
         }
