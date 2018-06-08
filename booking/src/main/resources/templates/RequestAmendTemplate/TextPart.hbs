@@ -426,8 +426,10 @@ OUTER PACK {{ @index_1 }} DETAILS:
    Package Type:  {{ outerPackage.packageDetails.typeDescription }}
 {{~/if ~}}
 
-{{~#if outerPackage.packageDetails.goodsClassificationType }}
-   {{#equals 'SchedB' outerPackage.packageDetails.goodsClassificationType }}Schedule B Number:  {{ outerPackage.packageDetails.goodsClassificationValue }}{{/equals }}
+{{~#if outerPackage.packageDetails.goodsClassificationValue }}
+   {{#equals 'SchedB' outerPackage.packageDetails.goodsClassificationType }}Schedule B Number:
+   {{~ else equals 'WCO' outerPackage.packageDetails.goodsClassificationType }}Harmonized Code:
+   {{~/equals }}  {{ outerPackage.packageDetails.goodsClassificationValue }}
 {{~/if ~}}
 
 {{!-- Clean line break --}}
