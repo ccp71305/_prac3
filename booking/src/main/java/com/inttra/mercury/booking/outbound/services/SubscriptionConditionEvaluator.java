@@ -33,13 +33,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 @Slf4j
-public class SubscriptionConditionService {
+public class SubscriptionConditionEvaluator {
 
     private GeographyService geographyService;
     private NetworkParticipantServiceImpl networkParticipantService;
 
     @Inject
-    public SubscriptionConditionService(GeographyService geographyService, NetworkParticipantServiceImpl networkParticipantService) {
+    public SubscriptionConditionEvaluator(GeographyService geographyService, NetworkParticipantServiceImpl networkParticipantService) {
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
     }

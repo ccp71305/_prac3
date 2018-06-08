@@ -30,13 +30,12 @@ import java.util.List;
 import java.util.Optional;
 import org.mockito.Mockito;
 import org.testng.Assert;
-import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
-public class SubscriptionConditionServiceIntegrationTest extends AbstractIntegrationTest {
+public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractIntegrationTest {
 
     List<Subscription> subscriptionList;
-    SubscriptionConditionService subscriptionConditionService;
+    SubscriptionConditionEvaluator subscriptionConditionEvaluator;
     GeographyService geographyService;
     NetworkParticipantServiceImpl networkParticipantService;
     String unlocCode;
@@ -45,7 +44,7 @@ public class SubscriptionConditionServiceIntegrationTest extends AbstractIntegra
   public void setUp() {
       geographyService = Mockito.mock(GeographyService.class);
       networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
-      subscriptionConditionService = new SubscriptionConditionService(geographyService, networkParticipantService);
+      subscriptionConditionEvaluator = new SubscriptionConditionEvaluator(geographyService, networkParticipantService);
       unlocCode = "ADSCO";
       countryCode = "AD";
       Geography geography = Geography.builder().locationId(TestSupport.getRandomNumber())
@@ -98,7 +97,7 @@ public class SubscriptionConditionServiceIntegrationTest extends AbstractIntegra
 
       subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL));
 
-      List<Subscription> resultSubscriptionList = subscriptionConditionService.evaluateSubscriptionConditions(subscriptionList, booking);
+      List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
       Assert.assertNotNull(resultSubscriptionList);
       Assert.assertEquals(resultSubscriptionList.size(),4);
 
@@ -144,7 +143,7 @@ public class SubscriptionConditionServiceIntegrationTest extends AbstractIntegra
 
         subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL));
 
-        List<Subscription> resultSubscriptionList = subscriptionConditionService.evaluateSubscriptionConditions(subscriptionList, booking);
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(resultSubscriptionList.size(),2);
 
@@ -193,7 +192,7 @@ public class SubscriptionConditionServiceIntegrationTest extends AbstractIntegra
         subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL));
 
 
-        List<Subscription> resultSubscriptionList = subscriptionConditionService.evaluateSubscriptionConditions(subscriptionList, booking);
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(0, resultSubscriptionList.size());
 
@@ -209,7 +208,7 @@ public class SubscriptionConditionServiceIntegrationTest extends AbstractIntegra
         subscriptionList.add(Subscription.builder().build());
         subscriptionList.add(null);
 
-        List<Subscription> resultSubscriptionList = subscriptionConditionService.evaluateSubscriptionConditions(subscriptionList, booking);
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(4, resultSubscriptionList.size());
 

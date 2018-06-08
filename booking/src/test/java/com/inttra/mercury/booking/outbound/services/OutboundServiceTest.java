@@ -40,12 +40,9 @@ import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.time.Clock;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -97,7 +94,7 @@ public class OutboundServiceTest {
     EmailReferences emailReferences;
     BlacklistEmailService blacklistEmailService;
     BookingDetail bookingDetail;
-    SubscriptionConditionService subscriptionConditionService;
+    SubscriptionConditionEvaluator subscriptionConditionEvaluator;
 
 
     @BeforeTest
@@ -113,7 +110,7 @@ public class OutboundServiceTest {
         formatService = mock(FormatService.class);
         outboundEmailSender = mock(OutboundEmailSender.class);
         blacklistEmailService = mock(BlacklistEmailService.class);
-        subscriptionConditionService = mock(SubscriptionConditionService.class);
+        subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
     }
 
     private void setUpBookingDetail() {
@@ -235,12 +232,12 @@ public class OutboundServiceTest {
         List<String> subErrorEmailList = subscriptionList.stream().map(Subscription::getErrorEmailActions)
             .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
         when(blacklistEmailService.validate(Mockito.anyList())).thenReturn(subErrorEmailList);
-        when(subscriptionConditionService.evaluateSubscriptionConditions(Mockito.any(), Mockito.any())).thenReturn(subscriptionList);
+        when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(Mockito.any(), Mockito.any())).thenReturn(subscriptionList);
 
         OutboundServiceImpl outboundService =
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                     integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class),
-                    subscriptionConditionService);
+                subscriptionConditionEvaluator);
         Booking newBooking = new Booking(bookingDetail);
         outboundService.process(newBooking, mock(MetaData.class));
 
@@ -277,7 +274,7 @@ public class OutboundServiceTest {
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class),
-                        subscriptionConditionService);
+                    subscriptionConditionEvaluator);
 
         MessageSupport messages = new MessageSupport("MessageSupportTest");
 

@@ -4,7 +4,6 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
-import com.inttra.mercury.booking.common.event.WorkflowAware;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -57,7 +56,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     private OutboundEmailSender outboundEmailSender;
     private BlacklistEmailService blacklistEmailService;
     private EventLogger eventLogger;
-    private SubscriptionConditionService subscriptionConditionService;
+    private SubscriptionConditionEvaluator subscriptionConditionEvaluator;
     private static final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
 
 
@@ -72,7 +71,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             OutboundEmailSender outboundEmailSender,
             BlacklistEmailService blacklistEmailService,
             EventLogger eventLogger,
-            SubscriptionConditionService subscriptionConditionService) {
+            SubscriptionConditionEvaluator subscriptionConditionEvaluator) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -83,7 +82,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         this.outboundEmailSender = outboundEmailSender;
         this.blacklistEmailService = blacklistEmailService;
         this.eventLogger = eventLogger;
-        this.subscriptionConditionService = subscriptionConditionService;
+        this.subscriptionConditionEvaluator = subscriptionConditionEvaluator;
     }
 
     @Override
@@ -151,7 +150,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
 
         // Condition evaluation is performed only for Success processing.
-        subscriptionList = subscriptionConditionService.evaluateSubscriptionConditions(subscriptionList, booking);
+        subscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
         log.info("Subscriptions count after condition evaluation {} ", subscriptionList == null ? 0 : subscriptionList.size());
         
         for (Subscription subscription : subscriptionList) {
