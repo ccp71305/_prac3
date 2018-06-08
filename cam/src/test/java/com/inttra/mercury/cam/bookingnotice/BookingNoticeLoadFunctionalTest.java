@@ -75,9 +75,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
             .build();
 
     private TenantContext getTenantContext() {
-        InttraPrincipal inttraPrincipal = new InttraPrincipal();
-        inttraPrincipal.setCompanyId(COMPANY_ID);
-        return TenantContext.builder().principal(inttraPrincipal).build();
+        return TenantContext.builder().companyId(COMPANY_ID).build();
     }
 
     @Test

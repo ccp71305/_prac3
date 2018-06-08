@@ -6,6 +6,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.inttra.mercury.cam.core.converter.JacksonConvertedJson;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.TenantSpecific;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import lombok.Builder;
 import lombok.Data;
 
@@ -28,16 +30,26 @@ import static com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME;
 })
 @JacksonConvertedJson(targetType = BookingEvent.class)
 public interface BookingEvent extends TenantSpecific {
+    TenantContext getTenantContext();
+
     String getParentBookingRequestId();
 
     String getSourceBookingNoticeId();
 
     void visit(BookingEventHandler handler);
 
+    @Override
+    default int getGlobalParticipantId() {
+        if (getTenantContext() != null) {
+            return getTenantContext().getGlobalParticipantId();
+        }
+        return TenantContextFactory.SYSTEM_TENANT_ID;
+    }
+
     @Data
     @Builder
-    class AllocationMatched implements BookingEvent  {
-        private int globalParticipantId;
+    class AllocationMatched implements BookingEvent {
+        private TenantContext tenantContext;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
         private String uniqueMatchId;
@@ -60,7 +72,7 @@ public interface BookingEvent extends TenantSpecific {
     @Data
     @Builder
     class AllocationMatchConfirmed implements BookingEvent {
-        private int globalParticipantId;
+        private TenantContext tenantContext;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
         private String uniqueMatchId;
@@ -81,7 +93,7 @@ public interface BookingEvent extends TenantSpecific {
     @Data
     @Builder
     class AllocationMatchReleased implements BookingEvent {
-        private int globalParticipantId;
+        private TenantContext tenantContext;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
         private String uniqueMatchId;
@@ -102,7 +114,7 @@ public interface BookingEvent extends TenantSpecific {
     @Data
     @Builder
     class SupplyMatched implements BookingEvent {
-        private int globalParticipantId;
+        private TenantContext tenantContext;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
         private String supplyId;
@@ -119,7 +131,7 @@ public interface BookingEvent extends TenantSpecific {
     @Data
     @Builder
     class Terminated implements BookingEvent {
-        private int globalParticipantId;
+        private TenantContext tenantContext;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
@@ -134,7 +146,7 @@ public interface BookingEvent extends TenantSpecific {
     @Data
     @Builder
     class InttraConfirmed implements BookingEvent {
-        private int globalParticipantId;
+        private TenantContext tenantContext;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
         private int bookedTeuQuantity;
@@ -152,7 +164,7 @@ public interface BookingEvent extends TenantSpecific {
     @Data
     @Builder
     class ExternallyConfirmed implements BookingEvent {
-        private int globalParticipantId;
+        private TenantContext tenantContext;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
@@ -167,7 +179,7 @@ public interface BookingEvent extends TenantSpecific {
     @Data
     @Builder
     class AmendConfirmed implements BookingEvent {
-        private int globalParticipantId;
+        private TenantContext tenantContext;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
         private int bookedTeuQuantity;

@@ -19,10 +19,20 @@ import java.util.function.Predicate;
 @Builder
 public class TenantContext implements Predicate<TenantSpecific> {
     private final int globalParticipantId;
-    private final InttraPrincipal principal;
+    private final Integer networkParticipantId;
+    private final Integer companyId;
+    private final String companyName;
+
+    //User specific
+    private Integer userId;
+    private String loginName;
+    private String emailAddress;
+    private String firstName;
+    private String surName;
 
     @Override
     public boolean test(TenantSpecific tenantSpecific) {
-        return globalParticipantId == tenantSpecific.getGlobalParticipantId();
+        return globalParticipantId == tenantSpecific.getGlobalParticipantId()
+                || tenantSpecific.getGlobalParticipantId() == TenantContextFactory.SYSTEM_TENANT_ID;
     }
 }

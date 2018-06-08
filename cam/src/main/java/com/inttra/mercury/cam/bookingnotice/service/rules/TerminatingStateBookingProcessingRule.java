@@ -32,7 +32,7 @@ public class TerminatingStateBookingProcessingRule implements BookingProcessingR
             if (terminatingStateOptional.isPresent()) {
                 BookingNotice terminatingState = terminatingStateOptional.get();
                 BookingEvent.Terminated terminated = BookingEvent.Terminated.builder()
-                        .globalParticipantId(tenantContext.getGlobalParticipantId())
+                        .tenantContext(tenantContext)
                         .parentBookingRequestId(request.getUniqueId())
                         .sourceBookingNoticeId(terminatingState.getUniqueId())
                         .created(LocalDateTime.now(clock))

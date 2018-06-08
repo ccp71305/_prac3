@@ -91,7 +91,7 @@ public class BookingNoticeMatcher {
         if (!allocationContainerMatches.isEmpty()) {
             List<BookingEvent.AllocationMatched> allocationsMatches = allocationContainerMatches.stream()
                     .map(match -> BookingEvent.AllocationMatched.builder()
-                            .globalParticipantId(tenantContext.getGlobalParticipantId())
+                            .tenantContext(tenantContext)
                             .parentBookingRequestId(bookingNoticeRequest.getUniqueId())
                             .sourceBookingNoticeId(bookingNoticeRequest.getUniqueId())
                             .uniqueMatchId(UUID.randomUUID().toString())
@@ -107,10 +107,10 @@ public class BookingNoticeMatcher {
                     .collect(Collectors.toList());
             bookingEventsAttacher.attach(bookingRequestPostProcessor, bookingNoticeRequest.getUniqueId(), allocationsMatches);
         } else {
-            Optional<Supply> bestMatchSupply = supplyMatcher.getBestMatchSupply(tenantContext.getPrincipal().getCompanyId(), bookingNoticeRequest);
+            Optional<Supply> bestMatchSupply = supplyMatcher.getBestMatchSupply(tenantContext.getCompanyId(), bookingNoticeRequest);
             bestMatchSupply.ifPresent(supply -> {
                 BookingEvent.SupplyMatched supplyMatched = BookingEvent.SupplyMatched.builder()
-                        .globalParticipantId(tenantContext.getGlobalParticipantId())
+                        .tenantContext(tenantContext)
                         .parentBookingRequestId(bookingNoticeRequest.getUniqueId())
                         .sourceBookingNoticeId(bookingNoticeRequest.getUniqueId())
                         .bookedTeuQuantity(containerCalculator.getTotalTeuQuantity(bookingNoticeRequest.getContainers()))

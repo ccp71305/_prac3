@@ -45,7 +45,7 @@ public class ExternalConfirmAmendBookingProcessingRule implements BookingProcess
                 List<Integer> teuQuantities = containerCalculator.getTeuQuantities(bookingNoticeAmend.getContainers());
                 int totalTeu = containerCalculator.getTotalTeuQuantity(bookingNoticeAmend.getContainers());
                 BookingEvent.AmendConfirmed event = BookingEvent.AmendConfirmed.builder()
-                        .globalParticipantId(tenantContext.getGlobalParticipantId())
+                        .tenantContext(tenantContext)
                         .parentBookingRequestId(request.getUniqueId())
                         .sourceBookingNoticeId(bookingNoticeAmend.getUniqueId())
                         .bookedTeuQuantity(totalTeu)

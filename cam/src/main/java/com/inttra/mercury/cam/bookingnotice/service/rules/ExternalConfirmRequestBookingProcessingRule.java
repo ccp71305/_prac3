@@ -29,7 +29,7 @@ public class ExternalConfirmRequestBookingProcessingRule implements BookingProce
 
         if (confirm.isPresent()) {
             BookingEvent.ExternallyConfirmed event = BookingEvent.ExternallyConfirmed.builder()
-                    .globalParticipantId(tenantContext.getGlobalParticipantId())
+                    .tenantContext(tenantContext)
                     .parentBookingRequestId(request.getUniqueId())
                     .sourceBookingNoticeId(confirm.get().getUniqueId())
                     .created(LocalDateTime.now(clock))

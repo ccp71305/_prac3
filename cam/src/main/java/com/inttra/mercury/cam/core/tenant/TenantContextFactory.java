@@ -21,19 +21,29 @@ public class TenantContextFactory {
     public TenantContext from(Principal principal) {
         final InttraPrincipal inttraPrincipal = (InttraPrincipal) principal;
         final int globalParticipantId = companyToParticipantResolver.getGlobalParticipantId(inttraPrincipal.getCompanyId());
-        return TenantContext.builder()
+        TenantContext.TenantContextBuilder tenantContextBuilder = TenantContext.builder()
                 .globalParticipantId(globalParticipantId)
-                .principal(inttraPrincipal)
+                .networkParticipantId(inttraPrincipal.getNetworkParticipantId())
+                .companyId(inttraPrincipal.getCompanyId())
+                .companyName(inttraPrincipal.getCompanyName());
+
+        if (inttraPrincipal instanceof User) {
+            User user = (User) inttraPrincipal;
+            tenantContextBuilder.userId(user.getUserId())
+                    .emailAddress(user.getEmailAddress())
+                    .loginName(user.getLoginName())
+                    .firstName(user.getFirstName())
+                    .surName(user.getSurName());
+        }
+        return tenantContextBuilder
                 .build();
     }
 
     public TenantContext getSystemContext() {
         return TenantContext.builder()
-                .principal(User.builder()
-                        .loginName("SYSTEM")
-                        .firstName("SYSTEM")
-                        .surName("")
-                        .build())
+                .loginName("SYSTEM")
+                .firstName("SYSTEM")
+                .surName("")
                 .globalParticipantId(SYSTEM_TENANT_ID)
                 .build();
     }

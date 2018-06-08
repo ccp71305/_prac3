@@ -101,35 +101,5 @@ public class BookingNotice implements TenantSpecific, Versioned, Auditable {
         public void onAllocationMatched(BookingEvent.AllocationMatched allocationMatched) {
             allocationMatches.add(allocationMatched);
         }
-
-        @Override
-        public void onInttraConfirmed(BookingEvent.InttraConfirmed confirmed) {
-
-        }
-
-        @Override
-        public void onExternallyConfirmed(BookingEvent.ExternallyConfirmed confirmed) {
-
-        }
-
-        @Override
-        public void onAmendConfirmed(BookingEvent.AmendConfirmed amendConfirmed) {
-
-        }
-
-        @Override
-        public void onSupplyMatched(BookingEvent.SupplyMatched supplyMatched) {
-
-        }
-
-        @Override
-        public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
-
-        }
-
-        @Override
-        public void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
-
-        }
     }
 }

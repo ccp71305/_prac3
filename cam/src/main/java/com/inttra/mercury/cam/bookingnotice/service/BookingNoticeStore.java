@@ -26,7 +26,7 @@ public class BookingNoticeStore {
         for (BookingNotice bookingNotice : bookingNotices) {
             bookingNotice.setTrackingId(trackingId);
             bookingNotice.setGlobalParticipantId(context.getGlobalParticipantId());
-            bookingNotice.setBookerParticipantId(context.getPrincipal().getNetworkParticipantId());
+            bookingNotice.setBookerParticipantId(context.getNetworkParticipantId());
             if (bookingNotice.getSource() == null) {
                 bookingNotice.setSource(BookingNoticeSourceType.External.toString());
             }

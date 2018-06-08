@@ -66,7 +66,7 @@ public class Allocation implements Auditable, TypedEntity {
     }
 
     @DynamoDBIgnore
-    public String getFFReferenceNumber() {
+    public String getfFReferenceNumber() {
         if (bookings == null) {
             return null;
         }

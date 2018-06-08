@@ -43,7 +43,7 @@ public class INTTRAConfirmBookingProcessingRule implements BookingProcessingRule
 
             int totalTeu = containerCalculator.getTotalTeuQuantity(containers);
             BookingEvent.InttraConfirmed event = BookingEvent.InttraConfirmed.builder()
-                    .globalParticipantId(tenantContext.getGlobalParticipantId())
+                    .tenantContext(tenantContext)
                     .parentBookingRequestId(request.getUniqueId())
                     .sourceBookingNoticeId(inttraConfirm.getUniqueId())
                     .bookedTeuQuantity(totalTeu)

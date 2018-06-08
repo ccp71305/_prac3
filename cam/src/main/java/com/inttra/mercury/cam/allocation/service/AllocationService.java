@@ -12,6 +12,7 @@ import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.allocation.search.PortOfDischargePredicate;
 import com.inttra.mercury.cam.allocation.search.PortOfLoadPredicate;
 import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.model.BookingEventHandler;
 import com.inttra.mercury.cam.contract.model.AllocationBooking;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
@@ -35,7 +36,7 @@ import static java.util.stream.Collectors.toList;
 
 @Singleton
 @Slf4j
-public class AllocationService {
+public class AllocationService implements BookingEventHandler {
 
     public static final int TERMINATING_INDICATOR = -1;
     private final SupplyService supplyService;
