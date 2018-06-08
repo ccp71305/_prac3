@@ -177,6 +177,9 @@ CARRIER
 {{~ else }}
    Not Provided
 {{~/each ~}}
+{{else }}
+   Not Provided
+{{~/if ~}}
 
 {{!-- Clean line break --}}
 MESSAGE CONTACT(S)
@@ -191,9 +194,6 @@ MESSAGE CONTACT(S)
 {{/isNotEmpty ~}}
 {{~ else }}
 Not Provided
-{{~/if ~}}
-{{else }}
-   Not Provided
 {{~/if ~}}
 
 {{!-- Clean line break --}}

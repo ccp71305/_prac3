@@ -6,58 +6,46 @@ The following Booking Declined was processed by INTTRA on Friday, Apr 20, 2018 a
 BOOKING DECLINED SUMMARY:
 --------------------------------------------------
 Booking Status:  Declined
-Customer Shipment ID:  Parties_Test_031
 
-Carrier Response Date:  2018-04-13 07:05 VGM Cut-Off Date:  2018-05-13 07:05 INTTRA Reference Number:  107364 Carrier Booking Number:  pjpendso243 Carrier Source Booking Number:  Reference numberReferencenumb
-
+Carrier Response Date:  2018-01-26 00:00
+INTTRA Reference Number:  INTTRAREFERENCE_G5tHXHX
+Carrier Booking Number:  CARRIERREFERENCENUMBER_QGQjpmJMj
 
 CARRIER
-   Company ID (Alias):  CA20XX
-   Company Name:  Name and Address 35 charactersfield
-
+   Company ID (INTTRA):  888999
+   Company Name:  PARTYNAME_6ne1E18nD
    COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
+      UNSTRUCTUREDADDRESS01_EBUVMG
+      UNSTRUCTUREDADDRESS02_0FC1Dditj
+      UNSTRUCTUREDADDRESS03_HypIfY
+      UNSTRUCTUREDADDRESS04_YcVt1FAsh
+      STREET01_9u6I3I
+      STREET02_wbPdxiA4m
 
-   Postal Code:  Postal code inden
-   Country Code:  US
+   Postal Code:  POSTALCODE_x
+   Country Code:  DE
 
 SPLIT REASON
-Container Release
-Documentation
-Roll
+Not Provided
 
 SPLIT SPECIFICS
-Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+Not Provided
 
 CARRIER COMMENTS
-Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+   _Hac1T
+   _Og6ngzAbv
 
 MESSAGE CONTACT(S)
-   Name:  Carrier Contact NameNAN35
-   Email Address:  johanna.mugavero@inttra.com, johanna.mugavero@inttra.com, archana.nair@inttra.com
-   Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d
-   Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 23 456 7890 123 456
+   Name:  NAME_DXWG4jO
+   Email Address:  _gj0QyGQ59, _akFW2ZyxF
+   Phone Number:  _lqxUU, _yud9MJP
+   Fax Number:  _lfaZKHA9, _Woh3bbM5H
 
 --------------------------------------------------
 CUSTOMER PROVIDED REFERENCES:
 --------------------------------------------------
-Tariff Number:  Not Provided
-Contract Number:  Not Provided
-INTTRA Reference Number:  107364
-Carrier Booking Number:  pjpendso243
-Export License Number:  Export License number1 35char long
-   Issue Date:  2018-03-08
-
---------------------------------------------------
-FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-FRIEGHT_FORWAR
-
-
+INTTRA Reference Number:  INTTRAREFERENCE_G5tHXHX
+Carrier Booking Number:  CARRIERREFERENCENUMBER_QGQjpmJMj
 
 --------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS

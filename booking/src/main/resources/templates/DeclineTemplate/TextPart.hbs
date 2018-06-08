@@ -6,56 +6,116 @@ The following Booking Declined was processed by INTTRA on {{ProcessedTimeInGMT }
 BOOKING DECLINED SUMMARY:
 --------------------------------------------------
 Booking Status:  Declined
-Customer Shipment ID:  Parties_Test_031
+{{~#if Contract.shipmentId }}
+Customer Shipment ID:  {{Contract.shipmentId}}
+{{~/if ~}}
 
-Carrier Response Date:  2018-04-13 07:05 VGM Cut-Off Date:  2018-05-13 07:05 INTTRA Reference Number:  107364 Carrier Booking Number:  pjpendso243 Carrier Source Booking Number:  Reference numberReferencenumb
+{{!-- Start line break --}}
+{{!-- End line break --}}
 
+{{~#if Contract.creationDate }}
+Carrier Response Date:  {{ Contract.creationDate.formattedDateWithTime }}
+{{~/if ~}}
+{{~#if Contract.vgmDueDate }}
+VGM Cut-Off Date:  {{ Contract.vgmDueDate.formattedDateWithTime }}
+{{~/if ~}}
+{{~#if Contract.inttraReference }}
+INTTRA Reference Number:  {{ Contract.inttraReference }}
+{{~/if ~}}
+{{~#if Contract.carrierReferenceNumber}}
+Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
+{{~/if ~}}
+{{~#if CarrierSourceBookingNumber }}
+Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
 CARRIER
-   Company ID (Alias):  CA20XX
-   Company Name:  Name and Address 35 charactersfield
+{{~#if Carrier }}
+{{~#if Carrier.partyResolvedAlias }}
+   Company ID (Alias):  {{ Carrier.partyResolvedAlias }}{{~#if Carrier.partyScac}}/{{Carrier.partyScac}}{{/if ~}}
+{{~ else if Carrier.partyINTTRACompanyId}}
+   Company ID (INTTRA):  {{Carrier.partyINTTRACompanyId}}
+{{~ else ~}}{{~/if }}
 
+{{~#if Carrier.partyName }}
+   Company Name:  {{ Carrier.partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
    COMPANY ADDRESS
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Name and Address 35 charactersfield
-      Street and number 35 characterfield
-      Street and number 35 characterfield
+{{~#if Carrier.address.unstructuredAddress01 }}
+      {{ Carrier.address.unstructuredAddress01 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress02 }}
+      {{ Carrier.address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress03 }}
+      {{ Carrier.address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress04 }}
+      {{ Carrier.address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if Carrier.address.street01 }}
+      {{ Carrier.address.street01 }}
+{{~/if ~}}
+{{~#if Carrier.address.street02 }}
+      {{ Carrier.address.street02 }}
+{{~/if ~}}
 
-   Postal Code:  Postal code inden
-   Country Code:  US
+{{~#if Carrier.address.postalCode }}
+
+   Postal Code:  {{ Carrier.address.postalCode }}
+{{~/if ~}}
+{{~#if  Carrier.address.country.countryCodeValue }}
+   Country Code:  {{ Carrier.address.country.countryCodeValue }}
+{{~/if ~}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
 SPLIT REASON
-Container Release
-Documentation
-Roll
+Not Provided
 
 SPLIT SPECIFICS
-Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+Not Provided
 
 CARRIER COMMENTS
-Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo
+{{#each Contract.carrierComments }}   {{ this }}
+{{else }}Not Provided
+{{/each ~}}
 
+{{!-- Clean line break --}}
 MESSAGE CONTACT(S)
-   Name:  Carrier Contact NameNAN35
-   Email Address:  johanna.mugavero@inttra.com, johanna.mugavero@inttra.com, archana.nair@inttra.com
-   Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d
-   Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 23 456 7890 123 456
+{{~#if Contract.transactionContact }}
+{{~#if Contract.transactionContact.name}}
+   Name:  {{Contract.transactionContact.name}}
+{{~/if ~}}
+{{~#isNotEmpty Contract.transactionContact.emails }}
+   Email Address:  {{join Contract.transactionContact.emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty Contract.transactionContact.phones }}
+   Phone Number:  {{join Contract.transactionContact.phones ", " }}
+{{~/isNotEmpty ~}}
+{{#isNotEmpty Contract.transactionContact.faxes }}
+   Fax Number:  {{join Contract.transactionContact.faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~ else }}
+Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
 --------------------------------------------------
 CUSTOMER PROVIDED REFERENCES:
 --------------------------------------------------
-Tariff Number:  Not Provided
-Contract Number:  Not Provided
-INTTRA Reference Number:  107364
-Carrier Booking Number:  pjpendso243
-Export License Number:  Export License number1 35char long
-   Issue Date:  2018-03-08
-
---------------------------------------------------
-FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-FRIEGHT_FORWAR
+{{~#if Contract.inttraReference }}
+INTTRA Reference Number:  {{ Contract.inttraReference }}
+{{~/if ~}}
+{{~#if Contract.carrierReferenceNumber}}
+Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
+{{~/if ~}}
 
 {{!-- Clean line break --}}
 
