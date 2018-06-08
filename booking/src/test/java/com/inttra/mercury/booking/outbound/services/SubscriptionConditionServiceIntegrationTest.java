@@ -41,10 +41,7 @@ public class SubscriptionConditionServiceIntegrationTest extends AbstractIntegra
     NetworkParticipantServiceImpl networkParticipantService;
     String unlocCode;
     String countryCode;
-    User booker;
-    User carrier;
 
-  @BeforeMethod
   public void setUp() {
       geographyService = Mockito.mock(GeographyService.class);
       networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
@@ -61,13 +58,14 @@ public class SubscriptionConditionServiceIntegrationTest extends AbstractIntegra
       Mockito.when(geographyService.getGeographyById(Mockito.anyInt())).thenReturn(Optional.of(geography));
       Mockito.when(geographyService.getCountryById(Mockito.anyInt())).thenReturn(Optional.of(country));
       Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.anyString())).thenReturn(Optional.of(networkParticipant));
-      booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
-      carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
   }
 
   @Test(groups = {"integration"})
   public void testEvaluateSubscriptionConditions() throws IOException {
 
+      setUp();
+      User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+      User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
       BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
       ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
       BookingService bookingService = newBookingService();
@@ -109,6 +107,9 @@ public class SubscriptionConditionServiceIntegrationTest extends AbstractIntegra
     @Test(groups = {"integration"})
     public void testEvaluateSubscriptionConditions_Negative() throws IOException {
 
+        setUp();
+        User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         BookingService bookingService = newBookingService();
