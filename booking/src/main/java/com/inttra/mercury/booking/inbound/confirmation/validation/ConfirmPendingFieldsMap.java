@@ -98,7 +98,7 @@ public final class ConfirmPendingFieldsMap {
         // Add all Integer
         map.put("quantity", Integer.class);
         map.put("lineNumber", Long.class);
-        map.put("count", Integer.class);
+        //map.put("count", Integer.class); - would be handled with Business Validation
         map.put("volumeValue", Double.class);
         map.put("value", Double.class);
         map.put("packageCount", Integer.class);
