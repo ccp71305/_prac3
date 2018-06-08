@@ -87,7 +87,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = {"integration"})
     public void testRequestWebChannel() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -106,7 +106,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration" })
     public void testRequestEdiChannel() throws Exception {
 
-    	Client booker = TestSupport.genRandomClient(999999, "BOOKING_USER");
+    	Client booker = TestSupport.genRandomClient(999999);
 
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -125,7 +125,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = {"integration"})
     public void testFindBooking() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999);
 
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -149,7 +149,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = {"integration"})
     public void testMultipleRequestSameBooker_DiffShipmentId() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         // Create bookingrequest with ShipmentID
         BookingRequestContract request1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
@@ -187,7 +187,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         // This test case is for testing if BookerID & ShipmentID
         // can be re-used only when there is no active booking.
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         // Create bookingrequest with ShipmentID
         BookingRequestContract request1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
@@ -235,7 +235,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = {"integration"})
     public void testRequestWithCarrierScac() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request =
             TestSupport.getJsonResource("request_scac.json", BookingRequestContract.class);
@@ -255,7 +255,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = {"integration"})
     public void testRequestWithBookerAlias() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request =
             TestSupport.getJsonResource("request_alias.json", BookingRequestContract.class);
@@ -273,7 +273,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = {"integration"}, enabled = false)
     public void testRequestWithBookerAliasAndCarrierScac() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request =
             TestSupport.getJsonResource("request_alias_scac.json", BookingRequestContract.class);
@@ -326,7 +326,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration" })
     public void testRequestAcknowledge() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -334,7 +334,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
 
-        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
         ConfirmPendingMessage acknowledge =
             TestSupport.getJsonResource("acknowledge.json", ConfirmPendingMessage.class);
@@ -348,7 +348,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration" })
     public void testRequestAcknowledgeMin() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request_min.json", BookingRequestContract.class);
 
@@ -358,7 +358,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         
         verifyRequested(bookingService, booker, request, res0);
 
-        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
         ConfirmPendingMessage acknowledge =
             TestSupport.getJsonResource("pending_min.json", ConfirmPendingMessage.class);
@@ -374,7 +374,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration"}, enabled = false) // XXX FIXME when this is implemented again
     public void testRequestAcknowledgeWithCarrierReferenceNumber() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -382,7 +382,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
         
-        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
         ConfirmPendingMessage acknowledge =
             TestSupport.getJsonResource(
@@ -401,7 +401,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration" })
     public void testRequestAcknowledgeCancel() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999,  "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999,  "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -409,7 +409,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
 
-        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
         ConfirmPendingMessage acknowledge =
             TestSupport.getJsonResource("acknowledge.json", ConfirmPendingMessage.class);
@@ -430,7 +430,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration" })
     public void testRequestCancelByInttraReference() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -478,7 +478,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration" })
     public void testRequestAcknowledgeAmend() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -486,7 +486,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
 
-        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
         ConfirmPendingMessage acknowledge =
             TestSupport.getJsonResource("acknowledge.json", ConfirmPendingMessage.class);
@@ -540,7 +540,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration" })
     public void testChildRequestParentAmend() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999994, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999994, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request_child.json", BookingRequestContract.class);
 
@@ -548,7 +548,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
 
-        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_RAC");
 
         ConfirmPendingMessage acknowledge =
             TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
@@ -558,7 +558,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
-        User bookerParent = TestSupport.genRandomUser(999997, "BOOKING_USER");
+        User bookerParent = TestSupport.genRandomUser(999997, "BOOKING_RAC");
 
         BookingRequestContract amend = TestSupport.getJsonResource("amend_child.json", BookingRequestContract.class);
         amend.setInttraReference(res0.getBooking().getInttraReferenceNumber());
@@ -571,7 +571,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration"})
     public void testChildRequestParentCancel() throws Exception {
     	
-    	User booker = TestSupport.genRandomUser(999994, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999994, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request_child.json", BookingRequestContract.class);
 
@@ -579,7 +579,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
 
-        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_RAC");
 
         ConfirmPendingMessage acknowledge =
             TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
@@ -589,7 +589,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
-        User bookerParent = TestSupport.genRandomUser(999997, "BOOKING_USER");
+        User bookerParent = TestSupport.genRandomUser(999997, "BOOKING_RAC");
 
         CancelMessage cancel = TestSupport.getJsonResource("cancel_child.json", CancelMessage.class);
         cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
@@ -602,7 +602,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration" })
     public void testAuthorizedAmend() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999997, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999997, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request_child.json", BookingRequestContract.class);
 
@@ -610,7 +610,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
 
-        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_RAC");
 
         ConfirmPendingMessage acknowledge =
                 TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
@@ -620,7 +620,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
-        User bookerParent = TestSupport.genRandomUser(999993, "BOOKING_USER");
+        User bookerParent = TestSupport.genRandomUser(999993, "BOOKING_RAC");
 
         BookingRequestContract amend = TestSupport.getJsonResource("amend_child.json", BookingRequestContract.class);
         amend.setInttraReference(res0.getBooking().getInttraReferenceNumber());
@@ -632,7 +632,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration" }, expectedExceptions = AuthorizationException.class, expectedExceptionsMessageRegExp = ".* is not authorized to amend this booking\\.")
     public void testUnauthorizedAmend() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999994, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999994, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request_child.json", BookingRequestContract.class);
 
@@ -640,7 +640,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
 
-        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
         ConfirmPendingMessage acknowledge =
             TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
@@ -650,7 +650,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
-        User bookerParent = TestSupport.genRandomUser(999996, "BOOKING_USER");
+        User bookerParent = TestSupport.genRandomUser(999996, "BOOKING_RAC");
 
         BookingRequestContract amend = TestSupport.getJsonResource("amend_child.json", BookingRequestContract.class);
         amend.setInttraReference(res0.getBooking().getInttraReferenceNumber());
@@ -662,7 +662,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration" }, expectedExceptions = AuthorizationException.class, expectedExceptionsMessageRegExp = ".* is not authorized to cancel this booking\\.")
     public void testUnauthorizedCancel() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999994, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999994, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request_child.json", BookingRequestContract.class);
 
@@ -670,7 +670,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
 
-        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
         ConfirmPendingMessage acknowledge =
             TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
@@ -680,7 +680,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
-        User bookerParent = TestSupport.genRandomUser(999996, "BOOKING_USER");
+        User bookerParent = TestSupport.genRandomUser(999996, "BOOKING_RAC");
 
         CancelMessage cancel = TestSupport.getJsonResource("cancel_child.json", CancelMessage.class);
         cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
@@ -702,7 +702,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = {"integration"})
     public void testRequestDecline() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -730,7 +730,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
     private void testRequestResponse(String bookingRequestFileName, String bookingConfirmFileName) throws Exception{
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource(bookingRequestFileName, BookingRequestContract.class);
 
@@ -761,7 +761,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = {"integration"})
     public void testRequestLocationEnrichment() throws Exception {
 
-        User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+        User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request_loc.json", BookingRequestContract.class);
 
@@ -828,7 +828,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = {"integration"})
     public void testRequestConfirmLocationEnrichment() throws Exception {
     	
-        User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+        User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request_loc.json", BookingRequestContract.class);
 
@@ -838,7 +838,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyRequested(bookingService, booker, request, res0);
         
-        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_loc.json", ConfirmPendingMessage.class);
         confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());

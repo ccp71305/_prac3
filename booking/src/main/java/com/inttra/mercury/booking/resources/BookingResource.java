@@ -98,12 +98,12 @@ public class BookingResource {
     @Timed
     @POST
     @Path("/request")
+    @RolesAllowed({"BOOKING_RAC"})
     @ApiOperation(value = "Submit a new booking request", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response request(@Context SecurityContext sc, BookingRequestContract contract) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
 
-        //Will need to revisit for Amend Cancel etc...
         TransactionParty party = contract.getParty(PartyRole.Booker);
         if ( party == null ) {
             party = new TransactionParty();
@@ -128,6 +128,7 @@ public class BookingResource {
     @Timed
     @POST
     @Path("{inttraReferenceId}/confirm")
+    @RolesAllowed({"BOOKING_CPD"})
     @ApiOperation(value = "Confirm a submitted booking", notes = "Carrier operation", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response confirm(@Context SecurityContext sc,
@@ -155,6 +156,7 @@ public class BookingResource {
     @Timed
     @POST
     @Path("{inttraReferenceId}/amend")
+    @RolesAllowed({"BOOKING_RAC"})
     @ApiOperation(value = "Amend a submitted booking", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response amend(@Context SecurityContext sc,
@@ -182,6 +184,7 @@ public class BookingResource {
     @Timed
     @POST
     @Path("{inttraReferenceId}/cancel")
+    @RolesAllowed({"BOOKING_RAC"})
     @ApiOperation(value = "Cancel a submitted booking", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response cancel(@Context SecurityContext sc,
@@ -209,6 +212,7 @@ public class BookingResource {
     @Timed
     @POST
     @Path("{inttraReferenceId}/decline")
+    @RolesAllowed({"BOOKING_CPD"})
     @ApiOperation(value = "Decline a submitted booking", notes = "Carrier operation", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response decline(@Context SecurityContext sc,
@@ -236,6 +240,7 @@ public class BookingResource {
     @Timed
     @POST
     @Path("{inttraReferenceId}/replace")
+    @RolesAllowed({"BOOKING_CPD"})
     @ApiOperation(value = "Replace a submitted booking", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response replace(@Context SecurityContext sc,
@@ -263,6 +268,7 @@ public class BookingResource {
     @Timed
     @POST
     @Path("{inttraReferenceId}/acknowledge")
+    @RolesAllowed({"BOOKING_CPD"})
     @ApiOperation(value = "Acknowledge a submitted booking", notes = "Carrier operation", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response acknowledge(@Context SecurityContext sc,

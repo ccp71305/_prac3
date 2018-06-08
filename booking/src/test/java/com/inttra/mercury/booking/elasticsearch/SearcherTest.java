@@ -58,7 +58,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Searcher searcher = getInstance(Searcher.class);
 		
 		User actor = Mockito.mock(User.class);
-		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_USER"));
+		Mockito.when(actor.getRoles()).thenReturn(CollectionSupport.set("BOOKING_RAC"));
 		Mockito.when(actor.getCompanyId()).thenReturn(999999);
 		
 		Optional<CompositeQuery> companyIds = searcher.buildCompanyIdQuery(actor);
@@ -80,7 +80,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		Searcher searcher = getInstance(Searcher.class);
 		
-		InttraPrincipal actor = TestSupport.genRandomUser(999997, "BOOKING_USER");
+		InttraPrincipal actor = TestSupport.genRandomUser(999997, "BOOKING_RAC");
 		
 		Optional<CompositeQuery> companyIds = searcher.buildCompanyIdQuery(actor);
 		
@@ -98,7 +98,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		Searcher searcher = getInstance(Searcher.class);
 		
-		InttraPrincipal actor = TestSupport.genRandomUser(999994, "BOOKING_USER");
+		InttraPrincipal actor = TestSupport.genRandomUser(999994, "BOOKING_RAC");
 		
 		Optional<CompositeQuery> companyIds = searcher.buildCompanyIdQuery(actor);
 		
@@ -175,7 +175,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 	
 	static BookingAndValidationContext genRandomBookingAndValidationContext(String bookingId, String inttraReferenceNumber, Set<SimpleParty> parties) {
 
-		InttraPrincipal carrierUser = TestSupport.genRandomUser(888999, "BOOKING_USER");
+		InttraPrincipal carrierUser = TestSupport.genRandomUser(888999, "BOOKING_RAC");
 		
 		Booking booking = genRandomBooking(bookingId, inttraReferenceNumber, carrierUser, parties);
 		Mockito.when(booking.calcEnrichedParty(Mockito.any(PartyRole.class))).thenAnswer(new Answer<TransactionParty>() {
