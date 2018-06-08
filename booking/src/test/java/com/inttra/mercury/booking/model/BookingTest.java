@@ -1,10 +1,22 @@
 package com.inttra.mercury.booking.model;
 
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
@@ -30,14 +42,6 @@ import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.util.CollectionSupport;
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.util.List;
-import java.util.Set;
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 public class BookingTest {
 
@@ -1133,6 +1137,76 @@ public class BookingTest {
     	
     	Assert.assertNotNull(carrier);
     	Assert.assertEquals(carrier, confirmEnrichedParties.get(0));
+    }
+    
+    @Test
+    public void testCalcAllCompanyIdsWithAccess() {
+    	
+    	// request
+    	List<TransactionParty> reqParties = CollectionSupport.list(
+    			TransactionParty.builder().partyINTTRACompanyId("123").build(),
+    			TransactionParty.builder().partyINTTRACompanyId("456").build());
+    	BookingRequestContract req = new BookingRequestContract();
+    	req.setBookingState(BookingRequestStateType.BookingRequest);
+    	req.setParties(reqParties);
+    	
+    	// pending
+    	List<TransactionParty> pendingParties = CollectionSupport.list(
+    			TransactionParty.builder().partyINTTRACompanyId("123").build(),
+    			TransactionParty.builder().partyINTTRACompanyId("456").build(),
+    			TransactionParty.builder().partyINTTRACompanyId("789").build());
+    	ConfirmPendingMessage pending = new ConfirmPendingMessage();
+    	pending.setBookingState(BookingState.PENDING);
+    	pending.setParties(pendingParties);
+    	
+    	// confirm
+    	List<TransactionParty> confParties = CollectionSupport.list(
+    			TransactionParty.builder().partyINTTRACompanyId("123").build(),
+    			TransactionParty.builder().partyINTTRACompanyId("456").build(),
+    			TransactionParty.builder().partyINTTRACompanyId("789").build(),
+    			TransactionParty.builder().partyINTTRACompanyId("001").build());
+    	ConfirmPendingMessage conf = new ConfirmPendingMessage();
+    	conf.setBookingState(BookingState.CONFIRM);
+    	conf.setParties(confParties);
+
+    	// confirm
+    	List<TransactionParty> amendParties = CollectionSupport.list(
+    			TransactionParty.builder().partyINTTRACompanyId("002").build());
+    	BookingRequestContract amend = new BookingRequestContract();
+    	amend.setBookingState(BookingRequestStateType.BookingAmendment);
+    	amend.setParties(amendParties);
+    	
+    	// cancel
+    	List<TransactionParty> cancelParties = CollectionSupport.list(
+    			TransactionParty.builder().partyINTTRACompanyId("999").build());
+    	CancelMessage cancel = new CancelMessage();
+    	cancel.setParties(cancelParties);
+    	
+    	
+    	// decline
+    	List<TransactionParty> declineParties = CollectionSupport.list(
+    			TransactionParty.builder().partyINTTRACompanyId("888").build());
+    	DeclineMessage decline = new DeclineMessage();
+    	decline.setParties(declineParties);
+
+    	List<Contract> contracts = CollectionSupport.list(req, pending, conf, amend, cancel, decline);
+    	
+    	List<BookingDetail> details = contracts.stream()
+    			.map(x -> { BookingDetail detail = new BookingDetail(); detail.setPayload(x); return detail; })
+    			.collect(Collectors.toList());
+    	
+    	Booking booking = new Booking(details);
+    	
+    	Set<String> companyIds = booking.calcAllCompanyIdsWithAccess();
+    	
+    	Assert.assertNotNull(companyIds);
+    	Assert.assertEquals(companyIds.size(), 5);
+    	Assert.assertTrue(companyIds.contains("123"));
+    	Assert.assertTrue(companyIds.contains("456"));
+    	Assert.assertTrue(companyIds.contains("789"));
+    	Assert.assertTrue(companyIds.contains("001"));
+    	Assert.assertTrue(companyIds.contains("002"));
+    	
     }
 
 }
