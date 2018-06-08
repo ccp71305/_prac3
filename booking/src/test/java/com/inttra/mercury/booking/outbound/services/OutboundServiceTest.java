@@ -231,6 +231,12 @@ public class OutboundServiceTest {
 
     @Test
     public void testProcessBookingOutbound() throws Exception {
+
+        List<String> subErrorEmailList = subscriptionList.stream().map(Subscription::getErrorEmailActions)
+            .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
+        when(blacklistEmailService.validate(Mockito.anyList())).thenReturn(subErrorEmailList);
+        when(subscriptionConditionService.evaluateSubscriptionConditions(Mockito.any(), Mockito.any())).thenReturn(subscriptionList);
+
         OutboundServiceImpl outboundService =
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                     integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class),
@@ -239,9 +245,7 @@ public class OutboundServiceTest {
         outboundService.process(newBooking, mock(MetaData.class));
 
 
-        List<String> subErrorEmailList = subscriptionList.stream().map(Subscription::getErrorEmailActions)
-            .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
-        when(blacklistEmailService.validate(Mockito.anyList())).thenReturn(subErrorEmailList);
+
         subscriptionList.forEach(
                 s -> {
                     ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
