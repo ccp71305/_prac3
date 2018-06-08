@@ -88,7 +88,7 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
     }
 
     /**
-     * Use lower level API to update the Booking fields without worry about race condition
+     * Use lower level API to update the AllocationBooking fields without worry about race condition
      */
     public void updateBookingFields(final Allocation allocation) {
         final Table table = dynamoDB.getTable(tableName);

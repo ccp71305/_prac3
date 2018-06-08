@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static java.util.Collections.singletonList;
@@ -28,6 +29,7 @@ public class BookingNoticeMatcher {
     private final BookingEventsAttacher bookingEventsAttacher;
     private final ContainerCalculator containerCalculator;
     private final Clock clock;
+    private final BookingRequestPostProcessor bookingRequestPostProcessor;
 
     @Inject
     public BookingNoticeMatcher(AllocationMatchingService allocationMatchingService,
@@ -36,7 +38,7 @@ public class BookingNoticeMatcher {
                                 SupplyMatcher supplyMatcher,
                                 BookingEventsAttacher bookingEventsAttacher,
                                 ContainerCalculator containerCalculator,
-                                Clock clock) {
+                                Clock clock, BookingRequestPostProcessor bookingRequestPostProcessor) {
         this.allocationMatchingService = allocationMatchingService;
         this.bookingNoticeDao = bookingNoticeDao;
         this.bookingProcessingService = bookingProcessingService;
@@ -44,6 +46,7 @@ public class BookingNoticeMatcher {
         this.bookingEventsAttacher = bookingEventsAttacher;
         this.containerCalculator = containerCalculator;
         this.clock = clock;
+        this.bookingRequestPostProcessor = bookingRequestPostProcessor;
     }
 
     public void matchAll(TenantContext tenantContext, List<BookingNotice> bookingNotices) {
@@ -78,7 +81,7 @@ public class BookingNoticeMatcher {
         List<BookingNotice> relatedNotices = bookingNoticeDao.getBookingNoticesByFreightForwarderRef(bookingNotice.getFreightForwarderReference());
         relatedNotices.sort(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
         bookingProcessingService.getBookingProjection(tenantContext, bookingNotice, relatedNotices).ifPresent(event -> {
-            bookingEventsAttacher.attach(tenantContext, bookingNotice.getUniqueId(), singletonList(event));
+            bookingEventsAttacher.attach(bookingRequestPostProcessor, bookingNotice.getUniqueId(), singletonList(event));
         });
     }
 
@@ -91,6 +94,8 @@ public class BookingNoticeMatcher {
                             .globalParticipantId(tenantContext.getGlobalParticipantId())
                             .parentBookingRequestId(bookingNoticeRequest.getUniqueId())
                             .sourceBookingNoticeId(bookingNoticeRequest.getUniqueId())
+                            .uniqueMatchId(UUID.randomUUID().toString())
+                            .freightForwarderReference(bookingNoticeRequest.getFreightForwarderReference())
                             .allocationId(match.getAllocation().getAllocationId())
                             .supplyId(match.getAllocation().getSupplyId())
                             .forecastId(match.getAllocation().getForecastId())
@@ -100,7 +105,7 @@ public class BookingNoticeMatcher {
                             .created(LocalDateTime.now(clock))
                             .build())
                     .collect(Collectors.toList());
-            bookingEventsAttacher.attach(tenantContext, bookingNoticeRequest.getUniqueId(), allocationsMatches);
+            bookingEventsAttacher.attach(bookingRequestPostProcessor, bookingNoticeRequest.getUniqueId(), allocationsMatches);
         } else {
             Optional<Supply> bestMatchSupply = supplyMatcher.getBestMatchSupply(tenantContext.getPrincipal().getCompanyId(), bookingNoticeRequest);
             bestMatchSupply.ifPresent(supply -> {
@@ -112,7 +117,7 @@ public class BookingNoticeMatcher {
                         .supplyId(supply.getUniqueId())
                         .created(LocalDateTime.now(clock))
                         .build();
-                bookingEventsAttacher.attach(tenantContext, bookingNoticeRequest.getUniqueId(), singletonList(supplyMatched));
+                bookingEventsAttacher.attach(bookingRequestPostProcessor, bookingNoticeRequest.getUniqueId(), singletonList(supplyMatched));
             });
         }
     }

@@ -4,7 +4,7 @@ import com.inttra.mercury.cam.allocation.model.AllocationRef;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingProjection;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
-import com.inttra.mercury.cam.contract.model.Booking;
+import com.inttra.mercury.cam.contract.model.AllocationBooking;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
@@ -37,22 +37,22 @@ public class AllocationMatcher {
         this.contractService = contractService;
         this.networkParticipantClient = networkParticipantClient;
     }
-
-    void updateContracts(TenantContext tenantContext, BookingProjection bookingProjection, List<AllocationRef> allocationRefs, String ffRef, String inttraRef) {
-        for (AllocationRef ref : allocationRefs) {
-            Optional<Supply> supply = supplyService.findOne(tenantContext, ref.getSupplyId());
-            if (supply.isPresent()) {
-                String contractId = supply.get().getDetails().getContractId();
-                if (BookingAllocationStateType.Terminated.equals(bookingProjection.getState())) {
-                    Booking booking = new Booking(ref.getAllocationId(), ffRef, inttraRef, TERMINATING_INDICATOR);
-                    contractService.updateContracts(contractId, booking);
-                } else if (BookingAllocationStateType.Confirmed.equals(bookingProjection.getState())) {
-                    Booking booking = new Booking(ref.getAllocationId(), ffRef, inttraRef, ref.getTeuQuantity());
-                    contractService.updateContracts(contractId, booking);
-                }
-            }
-        }
-    }
+//
+//    void updateContracts(TenantContext tenantContext, BookingProjection bookingProjection, List<AllocationRef> allocationRefs, String ffRef, String inttraRef) {
+//        for (AllocationRef ref : allocationRefs) {
+//            Optional<Supply> supply = supplyService.findOne(tenantContext, ref.getSupplyId());
+//            if (supply.isPresent()) {
+//                String contractId = supply.get().getDetails().getContractId();
+//                if (BookingAllocationStateType.Terminated.equals(bookingProjection.getState())) {
+//                    AllocationBooking booking = new AllocationBooking(ref.getAllocationId(), ffRef, inttraRef, TERMINATING_INDICATOR);
+//                    contractService.updateContracts(contractId, booking);
+//                } else if (BookingAllocationStateType.Confirmed.equals(bookingProjection.getState())) {
+//                    AllocationBooking booking = new AllocationBooking(ref.getAllocationId(), ffRef, inttraRef, ref.getTeuQuantity());
+//                    contractService.updateContracts(contractId, booking);
+//                }
+//            }
+//        }
+//    }
 
     Optional<String> getInttraRefFromFFRefUsingCarrierBN(String freightForwarderRef) {
         Optional<String> carrierBN = getBookingNoticesByFFRef(freightForwarderRef).stream()

@@ -6,18 +6,17 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.exceptions.ForecastSupplyNotFoundException;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.model.AllocationDetails;
-import com.inttra.mercury.cam.allocation.model.AllocationRef;
 import com.inttra.mercury.cam.allocation.model.RichAllocation;
 import com.inttra.mercury.cam.allocation.model.RichAllocationToAllocationDetailsMapper;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.allocation.search.PortOfDischargePredicate;
 import com.inttra.mercury.cam.allocation.search.PortOfLoadPredicate;
-import com.inttra.mercury.cam.contract.model.Booking;
+import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
+import com.inttra.mercury.cam.contract.model.AllocationBooking;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
-import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;
@@ -147,27 +146,6 @@ public class AllocationService {
                 (consignorKey != null && consignorKey.equals(forecastCustomerKey)));
     }
 
-    public void updateAllocationsWithBookingInfo(TenantContext tenantContext, AllocationRef allocationRef, String ffRef, String inttraRef) {
-        final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationRef.getForecastId(), allocationRef.getDistinguishedName())
-                .filter(allocation -> tenantContext.getGlobalParticipantId() == allocation.getGlobalParticipantId());
-
-        if (optionalAllocation.isPresent()) {
-            Allocation allocation = optionalAllocation.get();
-            if (allocation.getBookedTeu() == TERMINATING_INDICATOR) {
-                allocation.setFFReferenceNumber(null);
-                allocation.setInttraReferenceNumber(null);
-                allocation.setBookedTeu(0);
-            } else {
-                allocation.setFFReferenceNumber(ffRef);
-                allocation.setInttraReferenceNumber(inttraRef);
-                allocation.setBookedTeu(0);
-            }
-
-            auditService.fillAuditInfo(allocation);
-            allocationDao.updateBookingFields(allocation);
-        }
-    }
-
     public List<AllocationDetails> getAllocationDetails(InttraPrincipal user, YearAndWeek yearAndWeekFrom, YearAndWeek yearAndWeekTo) {
         final int globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
         List<Forecast> forecasts = forecastService.findAllocated(globalParticipantId, yearAndWeekFrom, yearAndWeekTo);
@@ -234,13 +212,68 @@ public class AllocationService {
     }
 
     private void removeBookingFromContract(Allocation latestAllocation, String contractId) {
-        if (latestAllocation.getFFReferenceNumber() != null || latestAllocation.getInttraReferenceNumber() != null) {
-            contractService.updateContracts(contractId, Booking.builder()
-                    .fFReferenceNumber(latestAllocation.getFFReferenceNumber())
-                    .inttraReferenceNumber(latestAllocation.getInttraReferenceNumber())
-                    .allocationId(latestAllocation.getAllocationId())
-                    .bookedTeu(TERMINATING_INDICATOR)
-                    .build());
+//        if (latestAllocation.getFFReferenceNumber() != null || latestAllocation.getInttraReferenceNumber() != null) {
+//            contractService.updateContracts(contractId, AllocationBooking.builder()
+//                    .fFReferenceNumber(latestAllocation.getFFReferenceNumber())
+//                    .inttraReferenceNumber(latestAllocation.getInttraReferenceNumber())
+//                    .allocationId(latestAllocation.getAllocationId())
+//                    .bookedTeu(TERMINATING_INDICATOR)
+//                    .build());
+//        }
+    }
+
+    public void onAllocationMatched(BookingEvent.AllocationMatched allocationMatched) {
+        final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationMatched.getForecastId(),
+                Allocation.getSortKey(allocationMatched.getSupplyId()))
+                .filter(allocation -> allocationMatched.getGlobalParticipantId() == allocation.getGlobalParticipantId());
+
+        if (optionalAllocation.isPresent()) {
+            Allocation allocation = optionalAllocation.get();
+            AllocationBooking allocationBooking = AllocationBooking.builder()
+                    .matchId(allocationMatched.getUniqueMatchId())
+                    .allocationId(allocation.getAllocationId())
+                    .bookingRequestId(allocationMatched.getParentBookingRequestId())
+                    .fFReferenceNumber(allocationMatched.getFreightForwarderReference())
+                    .build();
+
+            if (allocation.getBookings() == null) {
+                allocation.setBookings(new ArrayList<>());
+            }
+
+            List<AllocationBooking> bookings = allocation.getBookings();
+            bookings.removeIf(oldBooking -> allocationBooking.getMatchId().equals(oldBooking.getMatchId()));
+            bookings.add(allocationBooking);
+
+            auditService.fillAuditInfo(allocation);
+            allocationDao.save(allocation);
+        }
+    }
+
+    public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
+        final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationMatchConfirmed.getForecastId(),
+                Allocation.getSortKey(allocationMatchConfirmed.getSupplyId()))
+                .filter(allocation -> allocationMatchConfirmed.getGlobalParticipantId() == allocation.getGlobalParticipantId());
+
+        if (optionalAllocation.isPresent()) {
+            Allocation allocation = optionalAllocation.get();
+            AllocationBooking allocationBooking = AllocationBooking.builder()
+                    .matchId(allocationMatchConfirmed.getUniqueMatchId())
+                    .allocationId(allocation.getAllocationId())
+                    .bookingRequestId(allocationMatchConfirmed.getParentBookingRequestId())
+                    .bookedTeu(allocationMatchConfirmed.getBookedTeuQuantity())
+                    .fFReferenceNumber(allocationMatchConfirmed.getFreightForwarderReference())
+                    .build();
+
+            if (allocation.getBookings() == null) {
+                allocation.setBookings(new ArrayList<>());
+            }
+
+            List<AllocationBooking> bookings = allocation.getBookings();
+            bookings.removeIf(oldBooking -> allocationBooking.getMatchId().equals(oldBooking.getMatchId()));
+            bookings.add(allocationBooking);
+
+            auditService.fillAuditInfo(allocation);
+            allocationDao.save(allocation);
         }
     }
 }

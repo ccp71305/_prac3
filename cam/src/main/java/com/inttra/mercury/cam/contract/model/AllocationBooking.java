@@ -15,7 +15,10 @@ import lombok.NoArgsConstructor;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDBDocument
 @EqualsAndHashCode(of = {"allocationId"})
-public class Booking {
+public class AllocationBooking {
+    private String matchId;
+
+    private String bookingRequestId;
 
     private String allocationId;
 
@@ -23,5 +26,5 @@ public class Booking {
 
     private String inttraReferenceNumber;
 
-    private double bookedTeu;
+    private int bookedTeu;
 }

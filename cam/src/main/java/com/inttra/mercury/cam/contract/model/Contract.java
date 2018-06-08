@@ -105,7 +105,7 @@ public class Contract implements Versioned, Auditable {
     private List<Commitment> commitments;
 
     @DynamoDBAttribute(attributeName = "bookings")
-    private List<Booking> bookings;
+    private List<AllocationBooking> bookings;
 
     @DynamoDBAttribute(attributeName = "supplyBookings")
     private List<SupplyBooking> supplyBookings;
@@ -113,11 +113,11 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBIgnore
     @JsonGetter("totalBookedTeu")
     public int totalBookedTeu() {
-        List<Booking> allocationBookingsList = defaultIfNull(bookings, emptyList());
+        List<AllocationBooking> allocationBookingsList = defaultIfNull(bookings, emptyList());
         List<SupplyBooking> supplyBookingsList = defaultIfNull(supplyBookings, emptyList());
 
         int allocationBookedTeuTotal = allocationBookingsList.stream()
-                .mapToInt(booking -> (int) booking.getBookedTeu()).sum();
+                .mapToInt(AllocationBooking::getBookedTeu).sum();
 
         int supplyBookedTeuTotal = supplyBookingsList.stream()
                 .mapToInt(SupplyBooking::getBookedTeu).sum();

@@ -12,4 +12,8 @@ public interface BookingEventHandler {
     void onAmendConfirmed(BookingEvent.AmendConfirmed amendConfirmed);
 
     void onSupplyMatched(BookingEvent.SupplyMatched supplyMatched);
+
+    void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed);
+
+    void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased);
 }

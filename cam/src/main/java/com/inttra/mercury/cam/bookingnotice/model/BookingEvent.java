@@ -1,31 +1,54 @@
 package com.inttra.mercury.cam.bookingnotice.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.inttra.mercury.cam.core.converter.JacksonConvertedJson;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.TenantSpecific;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static com.fasterxml.jackson.annotation.JsonTypeInfo.As.PROPERTY;
+import static com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME;
+
+@JsonTypeInfo(use = NAME, include = PROPERTY)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = BookingEvent.AllocationMatched.class, name = "AllocationMatched"),
+        @JsonSubTypes.Type(value = BookingEvent.AllocationMatchConfirmed.class, name = "AllocationMatchConfirmed"),
+        @JsonSubTypes.Type(value = BookingEvent.AllocationMatchReleased.class, name = "AllocationMatchReleased"),
+        @JsonSubTypes.Type(value = BookingEvent.SupplyMatched.class, name = "SupplyMatched"),
+        @JsonSubTypes.Type(value = BookingEvent.Terminated.class, name = "Terminated"),
+        @JsonSubTypes.Type(value = BookingEvent.AmendConfirmed.class, name = "AmendConfirmed"),
+        @JsonSubTypes.Type(value = BookingEvent.ExternallyConfirmed.class, name = "ExternallyConfirmed"),
+        @JsonSubTypes.Type(value = BookingEvent.InttraConfirmed.class, name = "InttraConfirmed"),
+})
+@JacksonConvertedJson(targetType = BookingEvent.class)
 public interface BookingEvent extends TenantSpecific {
     String getParentBookingRequestId();
+
     String getSourceBookingNoticeId();
 
     void visit(BookingEventHandler handler);
 
-    @Value
+    @Data
     @Builder
-    class AllocationMatched implements BookingEvent {
+    class AllocationMatched implements BookingEvent  {
         private int globalParticipantId;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
+        private String uniqueMatchId;
         private String allocationId;
         private String supplyId;
         private String forecastId;
+        private String freightForwarderReference;
         private ContainerType containerType;
         private Container container;
         private int bookedTeuQuantity;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
 
         @Override
@@ -34,8 +57,49 @@ public interface BookingEvent extends TenantSpecific {
         }
     }
 
+    @Data
+    @Builder
+    class AllocationMatchConfirmed implements BookingEvent {
+        private int globalParticipantId;
+        private String parentBookingRequestId;
+        private String sourceBookingNoticeId;
+        private String uniqueMatchId;
+        private String allocationId;
+        private String supplyId;
+        private String forecastId;
+        private String freightForwarderReference;
+        private int bookedTeuQuantity;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
+        private LocalDateTime created;
 
-    @Value
+        @Override
+        public void visit(BookingEventHandler handler) {
+            handler.onAllocationMatchConfirmed(this);
+        }
+    }
+
+    @Data
+    @Builder
+    class AllocationMatchReleased implements BookingEvent {
+        private int globalParticipantId;
+        private String parentBookingRequestId;
+        private String sourceBookingNoticeId;
+        private String uniqueMatchId;
+        private String allocationId;
+        private String supplyId;
+        private String forecastId;
+        private String freightForwarderReference;
+        private int bookedTeuQuantity;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
+        private LocalDateTime created;
+
+        @Override
+        public void visit(BookingEventHandler handler) {
+            handler.onAllocationMatchReleased(this);
+        }
+    }
+
+    @Data
     @Builder
     class SupplyMatched implements BookingEvent {
         private int globalParticipantId;
@@ -43,6 +107,7 @@ public interface BookingEvent extends TenantSpecific {
         private String sourceBookingNoticeId;
         private String supplyId;
         private int bookedTeuQuantity;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
 
         @Override
@@ -51,12 +116,13 @@ public interface BookingEvent extends TenantSpecific {
         }
     }
 
-    @Value
+    @Data
     @Builder
     class Terminated implements BookingEvent {
         private int globalParticipantId;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
 
         @Override
@@ -65,16 +131,17 @@ public interface BookingEvent extends TenantSpecific {
         }
     }
 
-    @Value
+    @Data
     @Builder
     class InttraConfirmed implements BookingEvent {
         private int globalParticipantId;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
-        private LocalDateTime created;
         private int bookedTeuQuantity;
         private List<Integer> containerTeus;
         private List<Container> containers;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
+        private LocalDateTime created;
 
         @Override
         public void visit(BookingEventHandler handler) {
@@ -82,12 +149,13 @@ public interface BookingEvent extends TenantSpecific {
         }
     }
 
-    @Value
+    @Data
     @Builder
     class ExternallyConfirmed implements BookingEvent {
         private int globalParticipantId;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
 
         @Override
@@ -96,16 +164,17 @@ public interface BookingEvent extends TenantSpecific {
         }
     }
 
-    @Value
+    @Data
     @Builder
     class AmendConfirmed implements BookingEvent {
         private int globalParticipantId;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
-        private LocalDateTime created;
         private int bookedTeuQuantity;
         private List<Integer> containerTeus;
         private List<Container> containers;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
+        private LocalDateTime created;
 
         @Override
         public void visit(BookingEventHandler handler) {

@@ -3,12 +3,14 @@ package com.inttra.mercury.cam.allocation.model;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.inttra.mercury.cam.contract.model.AllocationBooking;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.model.TypedEntity;
@@ -19,6 +21,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 @Data
 @Builder
@@ -31,7 +35,6 @@ import lombok.NoArgsConstructor;
 @JsonIgnoreProperties({"distinguishedName", "entityType"})
 public class Allocation implements Auditable, TypedEntity {
 
-    @DynamoDBAttribute
     private String allocationId;
 
     @DynamoDBIndexHashKey(attributeName = "supplyId", globalSecondaryIndexName = "supplyId-index")
@@ -40,20 +43,37 @@ public class Allocation implements Auditable, TypedEntity {
     @DynamoDBHashKey(attributeName = "uniqueId")
     private String forecastId;
 
-    @DynamoDBAttribute
     private int quantity;
 
-    @DynamoDBAttribute
-    private double bookedTeu;
-
-    @DynamoDBAttribute(attributeName = "fFReferenceNumber")
-    private String fFReferenceNumber;
-
-    @DynamoDBAttribute
     private String inttraReferenceNumber;
 
-    @DynamoDBAttribute
     private Audit audit;
+
+    private List<AllocationBooking> bookings;
+
+    @DynamoDBAttribute
+    public int getBookedTeu() {
+        if (bookings == null) {
+            return 0;
+        }
+        return bookings.stream()
+                .mapToInt(AllocationBooking::getBookedTeu)
+                .sum();
+    }
+
+    public void setBookedTeu(int teu) {
+        // ignore
+    }
+
+    @DynamoDBIgnore
+    public String getFFReferenceNumber() {
+        if (bookings == null) {
+            return null;
+        }
+        return bookings.stream()
+                .map(AllocationBooking::getFFReferenceNumber)
+                .findFirst().orElse(null);
+    }
 
     /**
      * Attributes used for index

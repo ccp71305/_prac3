@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.core.model;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.core.Status;
@@ -15,6 +16,7 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@DynamoDBDocument
 public class ContainerType {
     public static final String GENERIC_CONTAINER_CODE = "TEU";
     public static final String CFAST_GENERIC_TEU = "Generic (TEU)";

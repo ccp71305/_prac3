@@ -2,10 +2,10 @@ package com.inttra.mercury.cam.redshift.model;
 
 public enum ReferenceType {
     TariffNumber(1, "TariffNumber", "Tariff Number"),
-    BookingAgentReference(2, "BookingAgentReference", "Booking Agent Reference"),
-    CarrierBookingNumber(3, "CarrierBookingNumber", "Carrier Booking Reference"),
-    CarrierSourceBookingNumber(4, "CarrierSourceBookingNumber", "Carrier Source Booking Number"),
-    LocalBookingNumber(5, "LocalBookingNumber", "Local Booking Number"),
+    BookingAgentReference(2, "BookingAgentReference", "AllocationBooking Agent Reference"),
+    CarrierBookingNumber(3, "CarrierBookingNumber", "Carrier AllocationBooking Reference"),
+    CarrierSourceBookingNumber(4, "CarrierSourceBookingNumber", "Carrier Source AllocationBooking Number"),
+    LocalBookingNumber(5, "LocalBookingNumber", "Local AllocationBooking Number"),
     CarrierContractNumber(6, "CarrierContractNumber", "Contract Number"),
     ContractPartyReference(8, "ContractPartyReference", "Contract Party Reference"),
     BillOfLanding(9, "BillOfLanding", "Bill of Lading"),

@@ -11,7 +11,7 @@ import com.inttra.mercury.cam.contract.exceptions.CarrierIsNotConnectedException
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
 import com.inttra.mercury.cam.contract.model.Account;
-import com.inttra.mercury.cam.contract.model.Booking;
+import com.inttra.mercury.cam.contract.model.AllocationBooking;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
@@ -252,7 +252,7 @@ public class ContractService {
         saveAll(singletonList(contract));
     }
 
-    public void updateContracts(String contractId, Booking booking) {
+    public void updateContracts(String contractId, AllocationBooking booking) {
         List<Contract> contracts = getContractsByIds(singletonList(contractId));
         Contract contract = contracts.get(0);
 
@@ -265,10 +265,10 @@ public class ContractService {
         saveAll(singletonList(contract));
     }
 
-    public List<Booking> updateBookings(final List<Booking> bookings,
-                                        final Booking booking) {
-        final List<Booking> results = bookings == null ? new ArrayList<>() : bookings;
-        final Optional<Booking> optionalBooking = results.stream()
+    public List<AllocationBooking> updateBookings(final List<AllocationBooking> bookings,
+                                                  final AllocationBooking booking) {
+        final List<AllocationBooking> results = bookings == null ? new ArrayList<>() : bookings;
+        final Optional<AllocationBooking> optionalBooking = results.stream()
                 .filter(a -> a.equals(booking))
                 .findFirst();
         optionalBooking.ifPresent(b -> {
@@ -284,9 +284,9 @@ public class ContractService {
         return results;
     }
 
-    public List<Booking> deleteBookings(final List<Booking> bookings,
-                                        final Booking booking) {
-        final List<Booking> results = bookings == null ? new ArrayList<>() : bookings;
+    public List<AllocationBooking> deleteBookings(final List<AllocationBooking> bookings,
+                                                  final AllocationBooking booking) {
+        final List<AllocationBooking> results = bookings == null ? new ArrayList<>() : bookings;
         return results.stream()
                 .filter(a -> !a.equals(booking))
                 .collect(toList());

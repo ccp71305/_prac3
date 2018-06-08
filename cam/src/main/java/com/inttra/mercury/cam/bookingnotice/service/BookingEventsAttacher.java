@@ -1,10 +1,10 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.model.BookingEventHandler;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
-import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.redshift.model.BookingState;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -15,28 +15,37 @@ import java.util.Optional;
 @Singleton
 public class BookingEventsAttacher {
     private final BookingNoticeDao bookingNoticeDao;
-    private final BookingRequestPostProcessor bookingRequestPostProcessor;
 
     @Inject
-    public BookingEventsAttacher(BookingNoticeDao bookingNoticeDao, BookingRequestPostProcessor bookingRequestPostProcessor) {
+    public BookingEventsAttacher(BookingNoticeDao bookingNoticeDao) {
         this.bookingNoticeDao = bookingNoticeDao;
-        this.bookingRequestPostProcessor = bookingRequestPostProcessor;
     }
 
-    public void attach(TenantContext tenantContext, String bookingNoticeId, List<? extends BookingEvent> events) {
-        Optional<BookingNotice> bookingNoticeOptional = bookingNoticeDao.findOne(bookingNoticeId)
-                .filter(tenantContext)
-                .filter(BookingState::isRequest);
+    public void attach(BookingEventHandler handler, String bookingNoticeId, List<? extends BookingEvent> events) {
+        Optional<BookingNotice> bookingNoticeOptional = bookingNoticeDao.findOne(bookingNoticeId);
         if (bookingNoticeOptional.isPresent()) {
             BookingNotice bookingNotice = bookingNoticeOptional.get();
             List<BookingEvent> bookingEvents = bookingNotice.getBookingEvents();
             if (bookingEvents == null) {
                 bookingEvents = new ArrayList<>();
+                bookingNotice.setBookingEvents(bookingEvents);
             }
-            bookingEvents.addAll(events);
+            for (BookingEvent event : events) {
+                if (isAttachable(bookingNotice, event)) {
+                    bookingEvents.add(event);
+                } else {
+                    throw new RuntimeException("AllocationBooking notice event cannot be attached.");
+                }
+            }
             bookingNoticeDao.save(bookingNotice);
-            events.forEach(event-> event.visit(bookingRequestPostProcessor));
+            events.forEach(event -> event.visit(handler));
+        } else {
+            throw new RuntimeException("AllocationBooking notice event cannot be attached.");
         }
-        throw new RuntimeException("Booking notice cannot be attached.");
+    }
+
+    private boolean isAttachable(BookingNotice bookingNotice, BookingEvent event) {
+        return event.getGlobalParticipantId() == bookingNotice.getGlobalParticipantId()
+                || event.getGlobalParticipantId() == TenantContextFactory.SYSTEM_TENANT_ID;
     }
 }

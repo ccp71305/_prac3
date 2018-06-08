@@ -8,23 +8,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class SupplyTest {
 
-    @Test
-    public void shouldReturnTotalBookedTeu() {
-        //given
-        final SupplyBooking supplyBooking = createSupplyBooking(5);
-        final Allocation allocation = Allocation.builder().bookedTeu(5).build();
-
-        final Supply supply = Supply.builder()
-                .bookings(singletonList(supplyBooking))
-                .allocations(singletonList(allocation))
-                .build();
-
-        //when
-        final double totalBookedTeu = supply.getTeuBooked();
-
-        //then
-        assertThat(totalBookedTeu).isEqualTo(10);
-    }
+//    @Test
+//    public void shouldReturnTotalBookedTeu() {
+//        //given
+//        final SupplyBooking supplyBooking = createSupplyBooking(5);
+//        final Allocation allocation = Allocation.builder().bookedTeu(5).build();
+//
+//        final Supply supply = Supply.builder()
+//                .bookings(singletonList(supplyBooking))
+//                .allocations(singletonList(allocation))
+//                .build();
+//
+//        //when
+//        final double totalBookedTeu = supply.getTeuBooked();
+//
+//        //then
+//        assertThat(totalBookedTeu).isEqualTo(10);
+//    }
 
     @Test
     public void shouldReturnZeroTotalBookedTeuIfNoBookings() {

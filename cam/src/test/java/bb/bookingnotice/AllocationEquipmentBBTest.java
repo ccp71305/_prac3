@@ -3,7 +3,7 @@ package bb.bookingnotice;
 import bb.BlackBoxRule;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.model.AllocationDetails;
-import com.inttra.mercury.cam.contract.model.Booking;
+import com.inttra.mercury.cam.contract.model.AllocationBooking;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -175,7 +175,7 @@ public class AllocationEquipmentBBTest {
         );
     }
 
-    private void assertIsBooked(Booking... bookings) {
+    private void assertIsBooked(AllocationBooking... bookings) {
         final List<AllocationDetails> actualAllocations = bookingNoticeUtils.getAllocations(YEAR_AND_WEEK_FROM, YEAR_AND_WEEK_TO);
         Arrays.stream(bookings).forEach(booking ->
             assertThat(actualAllocations)
@@ -190,7 +190,7 @@ public class AllocationEquipmentBBTest {
                 assertBookedContract(actualContract, bookings));
     }
 
-    private void assertBookedContract(Contract contract, Booking... bookings) {
+    private void assertBookedContract(Contract contract, AllocationBooking... bookings) {
         assertThat(contract.getBookings()).containsExactly(bookings);
         assertThat(contract.getSupplyBookings()).isNullOrEmpty();
     }
@@ -200,14 +200,14 @@ public class AllocationEquipmentBBTest {
                 assertThat(supply.getBookings()).isNullOrEmpty());
     }
 
-    private void assertBookedAllocation(AllocationDetails allocation, Booking booking) {
+    private void assertBookedAllocation(AllocationDetails allocation, AllocationBooking booking) {
         assertThat(allocation.getAllocationId()).isEqualTo(booking.getAllocationId());
         assertThat(allocation.getBookedTeu()).isEqualTo(booking.getBookedTeu());
         assertThat(allocation.getFFReferenceNumber()).isEqualTo(FF_REF);
     }
 
-    private Booking createBooking(Allocation allocation, int teuQuantity) {
-        return Booking.builder()
+    private AllocationBooking createBooking(Allocation allocation, int teuQuantity) {
+        return AllocationBooking.builder()
                 .allocationId(allocation.getAllocationId())
                 .fFReferenceNumber(FF_REF)
                 .bookedTeu(teuQuantity)

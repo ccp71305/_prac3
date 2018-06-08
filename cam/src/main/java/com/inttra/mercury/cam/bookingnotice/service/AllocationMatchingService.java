@@ -63,9 +63,9 @@ public class AllocationMatchingService {
         List<AllocationContainerMatch> allocationContainerMatches = matchAllocation(requestNotice);
         for (AllocationContainerMatch allocationContainerMatch : allocationContainerMatches) {
             Allocation allocation = allocationContainerMatch.getAllocation();
-            log.info("Booking Notice Request Matched Allocation -> FFRef : {} , ForecastId :{} , AllocationId :{}",
+            log.info("AllocationBooking Notice Request Matched Allocation -> FFRef : {} , ForecastId :{} , AllocationId :{}",
                     requestNotice.getFreightForwarderReference(), allocation.getForecastId(), allocation.getAllocationId());
-            allocation.setFFReferenceNumber(requestNotice.getFreightForwarderReference());
+//            allocation.setFFReferenceNumber(requestNotice.getFreightForwarderReference());
             allocation.setInttraReferenceNumber(requestNotice.getInttraReference());
         }
         return allocationContainerMatches;
