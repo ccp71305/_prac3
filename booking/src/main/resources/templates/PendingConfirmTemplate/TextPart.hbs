@@ -598,6 +598,8 @@ OUTER PACK {{ @index_1 }} DETAILS:
    Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
 {{~else equals 'UniqueConsignmentNumber' @key }}
    Unique Consignment Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'LogicalContainerNumber' @key }}
+   Logical Container Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
 {{~/equals ~}}
 {{~/each ~}}
 
