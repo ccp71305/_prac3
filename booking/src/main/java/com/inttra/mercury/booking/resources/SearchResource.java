@@ -58,7 +58,6 @@ public class SearchResource {
 	
 	@GET
 	@Path("{inttraReferenceNumber}")
-	@RolesAllowed({"BOOKING_USER", "BOOKING_ADMIN"})
 	@ApiOperation(value = "Fetch a booking reecord by its INTTRA reference number")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	public SearchResponse findByInttraReferenceNumber(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber) throws Exception {
@@ -73,7 +72,7 @@ public class SearchResource {
 	
 	@POST
 	@Path("/{inttraReferenceNumber}/reindex")
-	@RolesAllowed({"BOOKING_USER", "BOOKING_ADMIN"})
+	@RolesAllowed({"BOOKING_ADMIN"})
 	@ApiOperation(value = "Reindex a booking record given its INTTRA reference number")
 	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	public IndexedBooking reindex(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber) throws Exception {
@@ -96,7 +95,6 @@ public class SearchResource {
 	
 	@POST
 	@Path("/simple")
-	@RolesAllowed({"BOOKING_USER", "BOOKING_ADMIN"})
 	@ApiOperation(value = "Perform a simple search")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	public SearchResponse simpleSearch(@Context SecurityContext sc, SimpleSearchRequest req) throws Exception { 
