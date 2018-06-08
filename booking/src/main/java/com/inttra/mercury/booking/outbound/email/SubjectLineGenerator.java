@@ -2,8 +2,10 @@ package com.inttra.mercury.booking.outbound.email;
 
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
@@ -11,6 +13,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -18,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 class SubjectLineGenerator {
 
     private static int MAX_SUBJECT_LENGTH = 256;
@@ -39,6 +43,12 @@ class SubjectLineGenerator {
             } else if (contract.getBookingStateValue() == BookingState.PENDING) {
                 subjectDetails.add("Your Booking in Pending Status");
             }
+        } else if (contract instanceof DeclineMessage) {
+            subjectDetails.add("Your Booking Declined");
+        } else if (contract instanceof CancelMessage) {
+            subjectDetails.add("Booking Cancelled");
+        } else {
+            log.error("No contract type matched when generate subject lines");
         }
 
         subjectDetails.addAll(generateLabels(vars));

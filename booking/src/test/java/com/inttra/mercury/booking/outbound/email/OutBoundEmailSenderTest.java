@@ -69,7 +69,9 @@ public class OutBoundEmailSenderTest {
     private RequestAmendEmailVariablesConverter requestAmendEmailVariablesConverter;
 
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
-    
+
+    private DeclineEmailVariablesConverter declineEmailVariablesConverter;
+
     private MetadataVariableConverter metadataVariablesConverter;
 
     private SubjectLineGenerator subjectLineGenerator;
@@ -88,9 +90,15 @@ public class OutBoundEmailSenderTest {
         bookingConfig.setEmailSenderConfig(emailSenderConfig);
         requestAmendEmailVariablesConverter = spy(new RequestAmendEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
+        declineEmailVariablesConverter = spy(new DeclineEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         metadataVariablesConverter = spy(new MetadataVariableConverter());
-        outboundEmailSender = spy(new OutboundEmailSender(templateEmailSender, requestAmendEmailVariablesConverter,
-            confirmPendingEmailVariablesConverter,  subjectLineGenerator, metadataVariablesConverter, emailSenderConfig));
+        outboundEmailSender = spy(new OutboundEmailSender(templateEmailSender,
+            requestAmendEmailVariablesConverter,
+            confirmPendingEmailVariablesConverter,
+            declineEmailVariablesConverter,
+            subjectLineGenerator,
+            metadataVariablesConverter,
+            emailSenderConfig));
 
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
         when(requestAmendEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
@@ -203,6 +211,32 @@ public class OutBoundEmailSenderTest {
     }
 
     @Test
+    public void testDeclineEmail() throws Exception {
+        // expected
+        EmailReferences emailReferences = new EmailReferences("1",
+            "2", "3");
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_confirm_email.txt");
+        SendEmailRequest request = new SendEmailRequest()
+            .withSource("no-reply@booking-alpha.inttra.com")
+            .withDestination(new Destination()
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
+            .withMessage(new Message()
+                .withSubject(new Content().withData("Your Booking Confirmed, IR=16282-161441519-358590514, " +
+                    "REV=2, CARR=888999, BN=ExportLicenseNumber_12345_conf, BM=LadingNumber_12345_conf, " +
+                    "SID=1, SR=2, FFR=3, BPC=999999, POL=CNSHA, POD=USSAV, VES=CLEVEL, MT=DP, BP=PARTYNAME_6ne1E18nD"))
+                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+
+        // Send email
+        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        outboundEmailSender.sendSuccessEmail(confirm, Collections.singletonList("xin.wang@inttra.com"),
+            channel, emailReferences, 2);
+
+        // verify
+        verify(amazonSimpleEmailService).sendEmail(request);
+    }
+
+    @Test
     public void testInternalError() throws Exception {
         ConfirmPendingMessage confirmPendingMessage = TestSupport.getJsonResource("confirm_ca2000.json", ConfirmPendingMessage.class);
 
@@ -215,15 +249,15 @@ public class OutBoundEmailSenderTest {
         projections.put(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER, "ICN_2394234");
 
         MetaData metadata = MetaData.builder()
-                .rootWorkflowId("rootWorkflowGuid")
-                .fileName("edialltheway.edi")
-                .projections(projections).build();
+            .rootWorkflowId("rootWorkflowGuid")
+            .fileName("edialltheway.edi")
+            .projections(projections).build();
 
         InternalException exception = new InternalException("Error occurred in processing message");
 
         outboundEmailSender.sendInternalErrorEmail(confirmPendingMessage, exception,
-                metadata, Format.builder().description("format").build(),
-                IntegrationProfile.builder().name("CU2000").build());
+            metadata, Format.builder().description("format").build(),
+            IntegrationProfile.builder().name("CU2000").build());
 
         ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
         verify(amazonSimpleEmailService).sendEmail(actual.capture());
@@ -246,15 +280,15 @@ public class OutBoundEmailSenderTest {
         projections.put(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER, "ICN_2394234");
 
         MetaData metadata = MetaData.builder()
-                .rootWorkflowId("rootWorkflowGuid")
-                .fileName("edialltheway.edi")
-                .projections(projections).build();
+            .rootWorkflowId("rootWorkflowGuid")
+            .fileName("edialltheway.edi")
+            .projections(projections).build();
 
         InternalException exception = new InternalException("Error occurred in processing message");
 
         outboundEmailSender.sendInternalErrorEmail(null, exception,
-                metadata, Format.builder().description("format").build(),
-                IntegrationProfile.builder().name("CU2000").build());
+            metadata, Format.builder().description("format").build(),
+            IntegrationProfile.builder().name("CU2000").build());
 
         ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
         verify(amazonSimpleEmailService).sendEmail(actual.capture());
@@ -272,8 +306,8 @@ public class OutBoundEmailSenderTest {
         InternalException exception = new InternalException("Error occurred in processing message");
 
         outboundEmailSender.sendInternalErrorEmail(null, exception,
-                null, Format.builder().description("format").build(),
-                IntegrationProfile.builder().name("CU2000").build());
+            null, Format.builder().description("format").build(),
+            IntegrationProfile.builder().name("CU2000").build());
 
         ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
         verify(amazonSimpleEmailService).sendEmail(actual.capture());
@@ -325,8 +359,8 @@ public class OutBoundEmailSenderTest {
         errorsMap.add(error1.getCode(), error1.getMessage());
 
         outboundEmailSender.sendValidationErrorEmail(confirmPendingMessage, errorsMap,
-        Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
-        IntegrationProfile.builder().name("CU2000").build());
+            Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
+            IntegrationProfile.builder().name("CU2000").build());
 
         ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
         verify(amazonSimpleEmailService, times(2)).sendEmail(actual.capture());
@@ -340,7 +374,7 @@ public class OutBoundEmailSenderTest {
         Assert.assertNotNull(actualEmail.getMessage());
 
         System.out.println("index: " + StringUtils.difference(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent));
-        
+
         Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
     }
 

@@ -38,6 +38,7 @@ public class OutboundEmailSender {
     private TemplateEmailSender templateEmailSender;
     private RequestAmendEmailVariablesConverter requestAmendEmailVariablesConverter;
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
+    private DeclineEmailVariablesConverter declineEmailVariablesConverter;
     private SubjectLineGenerator subjectLineGenerator;
     private MetadataVariableConverter metadataVariableConverter;
     private EmailSenderConfig emailSenderConfig;
@@ -46,12 +47,14 @@ public class OutboundEmailSender {
     public OutboundEmailSender(TemplateEmailSender templateEmailSender,
                                RequestAmendEmailVariablesConverter requestAmendEmailVariablesConverter,
                                ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter,
+                               DeclineEmailVariablesConverter declineEmailVariablesConverter,
                                SubjectLineGenerator subjectLineGenerator,
                                MetadataVariableConverter metadataVariableConverter,
                                EmailSenderConfig emailSenderConfig) {
         this.templateEmailSender = templateEmailSender;
         this.requestAmendEmailVariablesConverter = requestAmendEmailVariablesConverter;
         this.confirmPendingEmailVariablesConverter = confirmPendingEmailVariablesConverter;
+        this.declineEmailVariablesConverter = declineEmailVariablesConverter;
         this.subjectLineGenerator = subjectLineGenerator;
         this.metadataVariableConverter = metadataVariableConverter;
         this.emailSenderConfig = emailSenderConfig;
@@ -83,6 +86,10 @@ public class OutboundEmailSender {
                 break;
 
             case DECLINE:
+                DeclineMessage decline = (DeclineMessage) contract;
+                vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
+                subjectLineGenerator.populateSubject(vars);
+                templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
 
             case CANCEL:
