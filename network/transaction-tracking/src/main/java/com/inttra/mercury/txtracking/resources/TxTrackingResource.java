@@ -8,10 +8,12 @@ import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
+import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
 import com.inttra.mercury.txtracking.service.TxTrackingService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -55,11 +57,13 @@ public class TxTrackingResource {
     @Timed
     @Path("/workflow/search")
     public GetWorkflowsResult getWorkflowsByText(@QueryParam("q") String search,
-                                                 @QueryParam("fromDateTime") String fromDateTime,
-                                                 @QueryParam("toDateTime") String toDateTime) {
+                                                 @DefaultValue("10")
+                                                 @QueryParam("size") int size,
+                                                 @DefaultValue("0")
+                                                 @QueryParam("from") int from) {
         GetWorkflowsResult response;
         try {
-            response = service.getWorkflowsByFullText(search);
+            response = service.getWorkflowsByFullText(new GetWorkflowsTextSearchRequest(search, from, size));
         } catch (Exception e) {
             throw new TxTrackingException(e);
         }

@@ -6,6 +6,7 @@ import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
+import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
@@ -42,8 +43,8 @@ public class TxTrackingService {
         return workflowResolver.buildResponse(results);
     }
 
-    public GetWorkflowsResult getWorkflowsByFullText(String q) {
-        SearchSourceBuilder searchSourceBuilder = workflowResolver.buildESRequestToGetWorkflowListFullTextSearch(q);
+    public GetWorkflowsResult getWorkflowsByFullText(GetWorkflowsTextSearchRequest getWorkflowsTextSearchRequest) {
+        SearchSourceBuilder searchSourceBuilder = workflowResolver.buildESRequestToGetWorkflowListFullTextSearch(getWorkflowsTextSearchRequest);
         SearchResult results = invoke(searchSourceBuilder, SEARCH_ATTRIBUTE_TYPE);
         return workflowResolver.buildResponse(results);
     }

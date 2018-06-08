@@ -1,6 +1,7 @@
 package com.inttra.mercury.txtracking.service;
 
 import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
+import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -56,7 +57,8 @@ public class GetWorkflowsResolverTest {
         GetWorkflowsResolver resolver = new GetWorkflowsResolver();
 
         //when
-        SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetWorkflowListFullTextSearch("test");
+        SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetWorkflowListFullTextSearch(
+                new GetWorkflowsTextSearchRequest("test", 0, 10));
 
         //then
         JSONAssert.assertEquals(getFileContents("GetWorkflowRequestForFullTextSearch.json"), searchSourceBuilder.toString(), true);

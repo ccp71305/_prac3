@@ -2,6 +2,7 @@ package com.inttra.mercury.txtracking.service;
 
 import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
+import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
 import io.searchbox.core.SearchResult;
 import org.apache.commons.lang3.StringUtils;
 import org.elasticsearch.index.query.BoolQueryBuilder;
@@ -72,10 +73,12 @@ public class GetWorkflowsResolver {
                 toDateTime);
     }
 
-    SearchSourceBuilder buildESRequestToGetWorkflowListFullTextSearch(String q) {
+    SearchSourceBuilder buildESRequestToGetWorkflowListFullTextSearch(GetWorkflowsTextSearchRequest getWorkflowsTextSearchRequest) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.size(10);
-        MultiMatchQueryBuilder queryBuilder = QueryBuilders.multiMatchQuery(q, "_all");
+        searchSourceBuilder.size(getWorkflowsTextSearchRequest.getSize());
+        searchSourceBuilder.from(getWorkflowsTextSearchRequest.getFrom());
+        MultiMatchQueryBuilder queryBuilder = QueryBuilders.multiMatchQuery(getWorkflowsTextSearchRequest.getSearch(),
+                "_all");
         searchSourceBuilder.query(queryBuilder);
         return searchSourceBuilder;
     }
