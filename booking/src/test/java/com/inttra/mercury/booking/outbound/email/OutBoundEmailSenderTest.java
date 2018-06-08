@@ -213,6 +213,7 @@ public class OutBoundEmailSenderTest {
         projections.put(MetaData.Projection.MFT_ID, "FTPFTPFTP");
         projections.put(MetaData.Projection.FORMAT_ID, "FORMATID");
         projections.put(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER, "ICN_2394234");
+        projections.put(MetaData.Projection.PICKUP_FILENAME, "edialltheway.edi");
 
         MetaData metadata = MetaData.builder()
                 .rootWorkflowId("rootWorkflowGuid")
@@ -244,6 +245,7 @@ public class OutBoundEmailSenderTest {
         projections.put(MetaData.Projection.MFT_ID, "FTPFTPFTP");
         projections.put(MetaData.Projection.FORMAT_ID, "FORMATID");
         projections.put(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER, "ICN_2394234");
+        projections.put(MetaData.Projection.PICKUP_FILENAME, "edialltheway.edi");
 
         MetaData metadata = MetaData.builder()
                 .rootWorkflowId("rootWorkflowGuid")
@@ -313,6 +315,7 @@ public class OutBoundEmailSenderTest {
         projections.put(MetaData.Projection.MFT_ID, "FTPFTPFTP");
         projections.put(MetaData.Projection.FORMAT_ID, "FORMATID");
         projections.put(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER, "ICN_2394234");
+        projections.put(MetaData.Projection.PICKUP_FILENAME, "edialltheway.edi");
 
         MetaData metadata = MetaData.builder()
             .rootWorkflowId("rootWorkflowGuid")

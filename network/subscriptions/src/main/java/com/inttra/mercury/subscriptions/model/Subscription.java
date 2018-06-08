@@ -2,6 +2,7 @@ package com.inttra.mercury.subscriptions.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -16,6 +17,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.joining;
@@ -27,6 +29,8 @@ import static java.util.stream.Collectors.joining;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDBTable(tableName = "subscriptions")
 public class Subscription implements DynamoHashKey<String> {
+    
+    public static final String SUBSCRIPTION_MODULE_INDEX = "module_index";
 
     @NotNull
     @DynamoDBAttribute
@@ -35,6 +39,7 @@ public class Subscription implements DynamoHashKey<String> {
     @NotNull
     @DynamoDBTypeConvertedEnum
     @DynamoDBAttribute
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = SUBSCRIPTION_MODULE_INDEX)
     private ModuleType moduleType; // part of hashKey
 
     @NotNull
@@ -43,7 +48,6 @@ public class Subscription implements DynamoHashKey<String> {
     private ContextCode contextCode; // part of hashKey
 
     @Valid
-    @NotEmpty
     @DynamoDBAttribute(attributeName = "conditions")
     private List<Condition> conditions;
 
@@ -51,10 +55,10 @@ public class Subscription implements DynamoHashKey<String> {
     @NotEmpty
     @DynamoDBAttribute(attributeName = "actions")
     private List<Action> actions;
-
+    
     @Valid
     @DynamoDBAttribute
-    private boolean convertContainerCodes;
+    private Map<String, String> preferences;
 
     @JsonIgnore
     @DynamoDBHashKey(attributeName = "hashKey")

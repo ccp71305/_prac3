@@ -41,10 +41,26 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         final String prefix = dynamoDbConfig.getEnvironment() + "_";
         final DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
                 .withTableNameOverride(withTableNamePrefix(prefix))
+                .withTableNameResolver(DynamoDBMapperConfig.DefaultTableNameResolver.INSTANCE)
                 .build();
         final DynamoDBMapper dynamoDBMapper = new DynamoDBMapper(client, dynamoDBMapperConfig);
 
         command.run(client, dynamoDBMapper);
+    }
+
+    protected void execute(CommandWithDynamoDBConfig command, DynamoDbConfig dynamoDbConfig) throws InterruptedException {
+        if (StringUtils.isNullOrEmpty(dynamoDbConfig.getEnvironment())) {
+            throw new IllegalArgumentException("Prefix can not be empty");
+        }
+        final AmazonDynamoDB client = newClient(dynamoDbConfig.getRegionEndpoint(),dynamoDbConfig.getSigningRegion());
+        final String prefix = dynamoDbConfig.getEnvironment() + "_";
+        final DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
+                .withTableNameOverride(withTableNamePrefix(prefix))
+                .withTableNameResolver(DynamoDBMapperConfig.DefaultTableNameResolver.INSTANCE)
+                .build();
+        final DynamoDBMapper dynamoDBMapper = new DynamoDBMapper(client, dynamoDBMapperConfig);
+
+        command.run(client, dynamoDBMapper, dynamoDBMapperConfig);
     }
 
     private  final AmazonDynamoDB newClient(String regionEndpoint, String signingRegion) {
@@ -68,7 +84,11 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         final ProvisionedThroughput throughput = new ProvisionedThroughput(5L, 5L);
         final CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(clazz)
                 .withProvisionedThroughput(throughput);
-
+        
+        if (createTableRequest.getGlobalSecondaryIndexes() != null) {
+            createTableRequest.getGlobalSecondaryIndexes().forEach(gsi -> gsi.setProvisionedThroughput(throughput));
+        }
+            
         final boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
         if (created) {
             TableUtils.waitUntilActive(client, createTableRequest.getTableName());
@@ -133,5 +153,14 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         void run(
                 AmazonDynamoDB client,
                 DynamoDBMapper dynamoDBMapper) throws InterruptedException;
+    }
+
+    @FunctionalInterface
+    protected interface CommandWithDynamoDBConfig {
+
+        void run(
+                AmazonDynamoDB client,
+                DynamoDBMapper dynamoDBMapper,
+                DynamoDBMapperConfig dynamoDBMapperConfig) throws InterruptedException;
     }
 }

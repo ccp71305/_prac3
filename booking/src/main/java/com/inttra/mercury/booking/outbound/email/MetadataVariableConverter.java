@@ -20,7 +20,7 @@ public class MetadataVariableConverter {
             vars.put("ediId", metaData.getProjections().get(MetaData.Projection.EDIID));
             vars.put("ftpId", metaData.getProjections().get(MetaData.Projection.MFT_ID));
             vars.put("interchangeControlNumber", metaData.getProjections().get(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER));
-            vars.put("fileName", metaData.getFileName());
+            vars.put("fileName", metaData.getProjections().get(MetaData.Projection.PICKUP_FILENAME));
         }
         
         vars.put("ProcessedTimeInGMT", generateProcessedTime());

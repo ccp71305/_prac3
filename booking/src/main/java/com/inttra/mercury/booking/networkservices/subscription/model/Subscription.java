@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.networkservices.subscription.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,6 +9,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import static com.inttra.mercury.booking.networkservices.subscription.BookingSubscriptionPreferences.CONVERTCONTAINERCODES;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
@@ -24,7 +27,7 @@ public class Subscription {
     private String contextCode;
     private List<Condition> conditions;
     private List<Action> actions;
-    private boolean convertContainerCodes;
+    private Map<String, String> preferences;
 
     public List<Action> getEDIActions(){
         return actions.stream()
@@ -42,5 +45,16 @@ public class Subscription {
         return  actions.stream()
                 .filter(action -> action.getActionType().equals(ActionType.ERROR_EMAIL))
                 .collect(Collectors.toList());
+    }
+    
+    public boolean isConvertContainerCodes() {
+        try {
+            String convertContainerCodes = preferences.get(CONVERTCONTAINERCODES);
+            if (convertContainerCodes != null) {
+                return Boolean.valueOf(convertContainerCodes);
+            }
+        } finally {
+            return false;
+        }
     }
 }
