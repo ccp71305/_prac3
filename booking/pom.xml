@@ -318,11 +318,6 @@
             <version>2.4.3</version>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>org.datanucleus</groupId>
-            <artifactId>datanucleus-core</artifactId>
-            <version>RELEASE</version>
-        </dependency>
     </dependencies>
     <build>
         <finalName>booking-${project.version}</finalName>
