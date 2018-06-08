@@ -53,7 +53,10 @@ public class Booking {
 		details.add(detail);
 	}
 
-	public Set<Party> calcAllParties() {
+	/**
+	 * Compute all of the parties indexed for search.
+	 */
+	public Set<Party> calcAllIndexedParties() {
 		return CollectionSupport.list(
 				SimpleParty.builder().partyRole(PartyRole.Shipper).partyId(getShipperId()).partyName(getShipperName()).build(),
 				SimpleParty.builder().partyRole(PartyRole.Forwarder).partyId(getForwarderId()).partyName(getForwarderName()).build(),
@@ -593,5 +596,16 @@ public class Booking {
 		return null;
 	}
 	
+	public Set<String> calcAllCompanyIdsWithAccess() {
+		final Set<BookingState> states = CollectionSupport.set(BookingState.REQUEST, BookingState.PENDING, BookingState.CONFIRM, BookingState.AMEND);
+		return details.stream()
+		.map(BookingDetail::getPayload)
+		.filter(x -> states.contains(x.getBookingStateValue()))
+		.map(Contract::getParties)
+		.flatMap(List::stream)
+		.map(Party::getPartyId)
+		.filter(x -> x != null)
+		.collect(Collectors.toSet());
+	}
 
 }

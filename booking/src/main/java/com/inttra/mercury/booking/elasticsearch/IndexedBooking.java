@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -28,7 +28,7 @@ public class IndexedBooking implements Record {
 	
 	private java.util.Date expiresOn;
 	
-	private List<String> companyIds;
+	private Set<String> companyIds;
 	
 	private OffsetDateTime createdDateUtc;
 	
@@ -217,7 +217,7 @@ public class IndexedBooking implements Record {
 	public IndexedBooking(Booking booking) {
 		
 		expiresOn = booking.getExpiresOn();
-		companyIds = booking.calcAllParties().stream().map(x -> x.getPartyId()).collect(Collectors.toList());
+		companyIds = booking.calcAllCompanyIdsWithAccess();
 
 		// refer to numbered data elements defined at 
 		// https://inttra.atlassian.net/wiki/spaces/TRIR/pages/101155090/Booking+Search

@@ -3,7 +3,7 @@ package com.inttra.mercury.booking.elasticsearch;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -210,7 +210,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Booking booking = Mockito.mock(Booking.class);
 		Mockito.when(booking.getExpiresOn()).thenReturn(java.util.Date.from(now.plusDays(400).toInstant()));
 		Mockito.when(booking.getInttraReferenceNumber()).thenReturn(inttraReferenceNumber);
-		Mockito.when(booking.calcAllParties()).thenReturn(Collections.unmodifiableSet(parties));
+		Mockito.when(booking.calcAllCompanyIdsWithAccess()).thenReturn(parties.stream().map(x -> x.getPartyINTTRACompanyId()).collect(Collectors.toSet()));
 
 		Mockito.when(booking.calcCreatedDateUtc()).thenReturn(now.plusDays(TestSupport.genRandomInt(-5, 5)));
 		Mockito.when(booking.calcLastModifiedDateUtc()).thenReturn(now.plusDays(TestSupport.genRandomInt(7, 15)));
@@ -343,7 +343,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		assertSimpleSearchFinds(actor, location.getCountryCodeValue(), indexedBooking0);
 	}
 	
-	private void assertSimpleSearchFinds(InttraPrincipal actor, List<String> queries, IndexedBooking indexedBooking0) throws Exception {
+	private void assertSimpleSearchFinds(InttraPrincipal actor, Collection<String> queries, IndexedBooking indexedBooking0) throws Exception {
 		for (String query : queries) {
 			assertSimpleSearchFinds(actor, query, indexedBooking0);
 		}
@@ -474,10 +474,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 					String carrierId = carrierIds.get(i);
 					String carrierName = carrierNames.get(i);
 					Booking booking = Mockito.mock(Booking.class);
-					Mockito.when(booking.calcAllParties()).thenReturn(
-							CollectionSupport.set(
-									SimpleParty.builder().partyRole(PartyRole.Carrier).partyId(carrierId).partyName(carrierId).build(),
-									SimpleParty.builder().partyRole(PartyRole.Shipper).partyId(shipperId).partyName(shipperName).build()));
+					Mockito.when(booking.calcAllCompanyIdsWithAccess()).thenReturn(
+							CollectionSupport.set(carrierId, shipperId));
 					Mockito.when(booking.getBookingId()).thenReturn(bookingId);
 					Mockito.when(booking.getInttraReferenceNumber()).thenReturn(inttraReferenceNumber);
 					Mockito.when(booking.getCarrierId()).thenReturn(carrierId);
