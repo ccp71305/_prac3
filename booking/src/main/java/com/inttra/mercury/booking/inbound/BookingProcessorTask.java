@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.validation.RawFieldValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -33,6 +34,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -109,6 +111,8 @@ public class BookingProcessorTask {
                             }
                             break;
                         case CPD:
+                            RawFieldValidations rawFieldValidations = new RawFieldValidations(responseString, ConfirmPendingMessage.class);
+                            BookingValidationException bookingValidationException = rawFieldValidations.validateBeforeDeserialization();
                             ConfirmPendingMessage carrierRequest = convertFromJson(responseString, ConfirmPendingMessage.class);
                             switch (carrierRequest.getBookingState()) {
                                 case CONFIRM:
@@ -127,6 +131,9 @@ public class BookingProcessorTask {
                                 default:
                                     throw new InternalException("In context: " + contextCode +
                                             ", unrecognized message: " + responseString);
+                            }
+                            if (!bookingValidationException.getErrors().isEmpty()) {
+                                throw bookingValidationException;
                             }
                             break;
                         default:
