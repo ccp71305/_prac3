@@ -65,14 +65,17 @@ public class Allocation implements Auditable, TypedEntity {
         // ignore
     }
 
-    @DynamoDBIgnore
-    public String getfFReferenceNumber() {
+    public String getFFReferenceNumber() {
         if (bookings == null) {
             return null;
         }
         return bookings.stream()
                 .map(AllocationBooking::getFFReferenceNumber)
                 .findFirst().orElse(null);
+    }
+
+    public void setFFReferenceNumber(String ffReferenceNumber) {
+        // ignore
     }
 
     /**

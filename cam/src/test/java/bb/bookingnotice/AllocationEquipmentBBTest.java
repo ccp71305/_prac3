@@ -57,8 +57,8 @@ public class AllocationEquipmentBBTest {
         //given
         final Forecast forecast = bookingNoticeUtils.saveForecasts(customer, "multiforecast-teu.json").get(0);
         final List<Supply> supplies = bookingNoticeUtils.saveSupplies(contract, "multisupply-10-12.json");
-        final Allocation allocation1 = bookingNoticeUtils.allocate(forecast, supplies.get(0)).get(0);
-        final Allocation allocation2 = bookingNoticeUtils.allocate(forecast, supplies.get(1)).get(0);
+        final Allocation allocation1 = bookingNoticeUtils.allocate(forecast, supplies.get(0), 10);
+        final Allocation allocation2 = bookingNoticeUtils.allocate(forecast, supplies.get(1), 12);
 
         //when
         bookingNoticeUtils.saveBookingNotice("booking-notice-request-22G0-42G0.json");
@@ -77,8 +77,8 @@ public class AllocationEquipmentBBTest {
         final Forecast forecast1 = bookingNoticeUtils.saveForecasts(customer, "multiforecast-22G0.json").get(0);
         final Forecast forecast2 = bookingNoticeUtils.saveForecasts(customer, "multiforecast-42G0.json").get(0);
         final List<Supply> supplies = bookingNoticeUtils.saveSupplies(contract, "multisupply-5-4.json");
-        final Allocation allocation1 = bookingNoticeUtils.allocate(forecast1, supplies.get(0)).get(0);
-        final Allocation allocation2 = bookingNoticeUtils.allocate(forecast2, supplies.get(1)).get(0);
+        final Allocation allocation1 = bookingNoticeUtils.allocate(forecast1, supplies.get(0), 5);
+        final Allocation allocation2 = bookingNoticeUtils.allocate(forecast2, supplies.get(1), 4);
 
         //when
         bookingNoticeUtils.saveBookingNotice("booking-notice-request-22G0-42G0.json");
@@ -97,8 +97,8 @@ public class AllocationEquipmentBBTest {
         final Forecast forecast1 = bookingNoticeUtils.saveForecasts(customer, "multiforecast-22G0.json").get(0);
         final Forecast forecast2 = bookingNoticeUtils.saveForecasts(customer, "multiforecast-42R1.json").get(0);
         final List<Supply> supplies = bookingNoticeUtils.saveSupplies(contract, "multisupply-5-4.json");
-        final Allocation allocation1 = bookingNoticeUtils.allocate(forecast1, supplies.get(0)).get(0);
-        final Allocation allocation2 = bookingNoticeUtils.allocate(forecast2, supplies.get(1)).get(0);
+        final Allocation allocation1 = bookingNoticeUtils.allocate(forecast1, supplies.get(0), 5);
+        final Allocation allocation2 = bookingNoticeUtils.allocate(forecast2, supplies.get(1), 4);
 
         //when
         bookingNoticeUtils.saveBookingNotice("booking-notice-request-22G0-42G0.json");
@@ -116,8 +116,8 @@ public class AllocationEquipmentBBTest {
         final Forecast forecast1 = bookingNoticeUtils.saveForecasts(customer, "multiforecast-22G0.json").get(0);
         final Forecast forecast2 = bookingNoticeUtils.saveForecasts(customer, "multiforecast-42G0.json").get(0);
         final List<Supply> supplies = bookingNoticeUtils.saveSupplies(contract, "multisupply-5-4.json");
-        final Allocation allocation1 = bookingNoticeUtils.allocate(forecast1, supplies.get(0)).get(0);
-        final Allocation allocation2 = bookingNoticeUtils.allocate(forecast2, supplies.get(1)).get(0);
+        final Allocation allocation1 = bookingNoticeUtils.allocate(forecast1, supplies.get(0), 5);
+        final Allocation allocation2 = bookingNoticeUtils.allocate(forecast2, supplies.get(1), 4);
 
         //when
         bookingNoticeUtils.saveBookingNotice("booking-notice-request-22G0-42R1.json");
@@ -137,9 +137,9 @@ public class AllocationEquipmentBBTest {
         final Forecast forecast3 = bookingNoticeUtils.saveForecasts(customer, "multiforecast-teu.json").get(0);
         final List<Supply> supplies1 = bookingNoticeUtils.saveSupplies(contract, "multisupply-5-4.json");
         final List<Supply> supplies2 = bookingNoticeUtils.saveSupplies(contract, "multisupply-2.json");
-        final Allocation allocation1 = bookingNoticeUtils.allocate(forecast1, supplies1.get(0)).get(0);
-        final Allocation allocation2 = bookingNoticeUtils.allocate(forecast2, supplies1.get(1)).get(0);
-        final Allocation allocation3 = bookingNoticeUtils.allocate(forecast3, supplies2.get(0)).get(0);
+        final Allocation allocation1 = bookingNoticeUtils.allocate(forecast1, supplies1.get(0), 5);
+        final Allocation allocation2 = bookingNoticeUtils.allocate(forecast2, supplies1.get(1), 4);
+        final Allocation allocation3 = bookingNoticeUtils.allocate(forecast3, supplies2.get(0), 2);
 
         //when
         bookingNoticeUtils.saveBookingNotice("booking-notice-request-22G0-42V0.json");
@@ -160,9 +160,9 @@ public class AllocationEquipmentBBTest {
         final Forecast forecast3 = bookingNoticeUtils.saveForecasts(customer, "multiforecast-teu.json").get(0);
         final List<Supply> supplies1 = bookingNoticeUtils.saveSupplies(contract, "multisupply-5-4.json");
         final List<Supply> supplies2 = bookingNoticeUtils.saveSupplies(contract, "multisupply-2.json");
-        final Allocation allocation1 = bookingNoticeUtils.allocate(forecast1, supplies1.get(0)).get(0);
-        final Allocation allocation2 = bookingNoticeUtils.allocate(forecast2, supplies1.get(1)).get(0);
-        final Allocation allocation3 = bookingNoticeUtils.allocate(forecast3, supplies2.get(0)).get(0);
+        final Allocation allocation1 = bookingNoticeUtils.allocate(forecast1, supplies1.get(0), 5);
+        final Allocation allocation2 = bookingNoticeUtils.allocate(forecast2, supplies1.get(1), 4);
+        final Allocation allocation3 = bookingNoticeUtils.allocate(forecast3, supplies2.get(0), 2);
         bookingNoticeUtils.saveBookingNotice("booking-notice-request-22G0-42V0.json");
 
         //when

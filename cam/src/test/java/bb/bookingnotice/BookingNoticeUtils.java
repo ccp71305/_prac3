@@ -72,17 +72,20 @@ public final class BookingNoticeUtils {
         );
     }
 
-    public List<Allocation> allocate(Forecast forecast, Supply supply) {
-        return Arrays.asList(
-                RestAssured.given()
-                        .contentType("application/json")
-                        .header(HttpHeaders.AUTHORIZATION, accessToken)
-                        .param("forecastId", forecast.getUniqueId())
-                        .param("supplyId", supply.getUniqueId())
-                        .param("quantity", 7)
-                        .when().put("/cam/allocations/allocate-teu")
-                        .then().statusCode(200).extract().body().as(Allocation[].class)
-        );
+    public Allocation allocate(Forecast forecast, Supply supply, int teuQuantity) {
+        Allocation[] allocations = RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .param("forecastId", forecast.getUniqueId())
+                .param("supplyId", supply.getUniqueId())
+                .param("quantity", teuQuantity)
+                .when().put("/cam/allocations/allocate-teu")
+                .then().statusCode(200).extract().body().as(Allocation[].class);
+        return Arrays.stream(allocations)
+                .filter(allocation -> allocation.getForecastId().equals(forecast.getUniqueId())
+                        && allocation.getSupplyId().equals(supply.getUniqueId()))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Allocation not created/found."));
     }
 
     public BookingNotice saveBookingNotice(String bnRequestFile) {

@@ -48,7 +48,7 @@ public class AllocationSupplyHeaderBBTest {
         final Customer customer = bookingNoticeUtils.saveCustomer("consignor-customer.json");
         final List<Forecast> forecasts = bookingNoticeUtils.saveForecasts(customer, "multiforecast.json");
         final List<Supply> supplies = bookingNoticeUtils.saveSupplies(contract, "multisupply.json");
-        bookingNoticeUtils.allocate(forecasts.get(0), supplies.get(0));
+        bookingNoticeUtils.allocate(forecasts.get(0), supplies.get(0), 7);
     }
 
     @Test
