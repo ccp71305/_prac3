@@ -153,6 +153,7 @@ public class BookingRequestPostProcessor implements BookingEventHandler {
                     .freightForwarderReference(match.getFreightForwarderReference())
                     .uniqueMatchId(match.getUniqueMatchId())
                     .forecastId(match.getForecastId())
+                    .contractId(match.getContractId())
                     .supplyId(match.getSupplyId())
                     .allocationId(match.getAllocationId())
                     .bookedTeuQuantity(bookedTeuQuantity)
