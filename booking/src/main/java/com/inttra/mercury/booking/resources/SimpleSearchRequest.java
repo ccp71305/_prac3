@@ -2,10 +2,6 @@ package com.inttra.mercury.booking.resources;
 
 import java.util.List;
 
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.validator.constraints.NotEmpty;
-
 import com.inttra.mercury.booking.elasticsearch.ElasticsearchSupport;
 import com.inttra.mercury.booking.elasticsearch.FieldSortSpec;
 
@@ -33,9 +29,7 @@ public class SimpleSearchRequest {
 	@ApiModelProperty(value = "Additional filters", required = false)
 	private SearchFilters filters;
 	
-	@NotNull
-	@NotEmpty
-	@ApiModelProperty(value = "Query string", required = true)
+	@ApiModelProperty(value = "Query string, omit or leave blank for default behavior")
 	private String query;
 
 }

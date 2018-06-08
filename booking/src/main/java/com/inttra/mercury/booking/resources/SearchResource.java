@@ -18,6 +18,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -99,7 +100,7 @@ public class SearchResource {
 	@RolesAllowed({"BOOKING_USER", "BOOKING_ADMIN"})
 	@ApiOperation(value = "Perform a simple search")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-	public SearchResponse simpleSearch(@Context SecurityContext sc, SimpleSearchRequest req) throws Exception { 
+	public SearchResponse simpleSearch(@Context SecurityContext sc, @NotNull SimpleSearchRequest req) throws Exception { 
 
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
 
@@ -107,7 +108,7 @@ public class SearchResource {
 				req.getFrom(), 
 				req.getSize(), 
 				Optional.ofNullable(req.getSort()), 
-				req.getQuery(), 
+				StringUtils.isBlank(req.getQuery()) ? Optional.empty() : Optional.of(req.getQuery()),
 				Searcher.calcQueryComponents(req.getFilters()));
 		
 		return newSearchResponse(result, req.getFrom());
