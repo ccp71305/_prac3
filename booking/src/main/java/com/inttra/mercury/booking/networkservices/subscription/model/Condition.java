@@ -3,14 +3,20 @@ package com.inttra.mercury.booking.networkservices.subscription.model;
 import com.inttra.mercury.booking.networkservices.subscription.ConditionEvaluator;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionHelper;
 import java.util.List;
+import java.util.Map;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Slf4j
+@Builder
 public class Condition {
+    protected static final String STR_EMPTY = "";
     private TargetType targetType;
 
     private Operator operator;
@@ -20,36 +26,50 @@ public class Condition {
     private List<String> values;
 
 
-    public boolean evaluateCondition(String sourceValue) {
+    public boolean evaluateCondition(Map<String, String> sourceValueMap) {
         final String ruleName = SubscriptionHelper.getRuleName(targetType, valueType);
+        String sourceValue = sourceValueMap.getOrDefault(ruleName, STR_EMPTY);
+        boolean result = false;
         switch (ruleName) {
             case  ConditionEvaluator.CONDITION_PLACE_OF_RECEIPT_UNLOC:
-                return ConditionEvaluator.placeofCarrierReceiptUnlocEvaluation(sourceValue, operator, values);
+                result = ConditionEvaluator.placeofCarrierReceiptUnlocEvaluation(sourceValue, operator, values);
+                break;
 
             case ConditionEvaluator.CONDITION_PLACE_OF_RECEIPT_COUNTRY_CODE:
-                return ConditionEvaluator.placeOfCarrierReceiptCountryCodeEvaluation(sourceValue, operator, values);
+                result = ConditionEvaluator.placeOfCarrierReceiptCountryCodeEvaluation(sourceValue, operator, values);
+                break;
 
             case ConditionEvaluator.CONDITION_PORT_OF_LOAD_UNLOC:
-                return ConditionEvaluator.portOfLoadUnlocEvaluation(sourceValue, operator, values);
+                result = ConditionEvaluator.portOfLoadUnlocEvaluation(sourceValue, operator, values);
+                break;
 
             case ConditionEvaluator.CONDITION_PORT_OF_LOAD_COUNTRY_CODE:
-                return ConditionEvaluator.portOfLoadCountryCodeEvaluation(sourceValue, operator, values);
+                result = ConditionEvaluator.portOfLoadCountryCodeEvaluation(sourceValue, operator, values);
+                break;
 
             case ConditionEvaluator.CONDITION_BOOKING_OFFICE_UNLOC:
-                return ConditionEvaluator.bookingOfficeUnlocEvaluation(sourceValue, operator, values);
+                result = ConditionEvaluator.bookingOfficeUnlocEvaluation(sourceValue, operator, values);
+                break;
 
             case ConditionEvaluator.CONDITION_BOOKING_OFFICE_COUNTRY_CODE:
-                return ConditionEvaluator.bookingOfficeCountryCodeEvaluation(sourceValue, operator, values);
+                result = ConditionEvaluator.bookingOfficeCountryCodeEvaluation(sourceValue, operator, values);
+                break;
 
             case ConditionEvaluator.CONDITION_BOOKERS_LOCATION_UNLOC:
-                return ConditionEvaluator.bookerLocationUnlocEvaluation(sourceValue, operator, values);
+                result = ConditionEvaluator.bookerLocationUnlocEvaluation(sourceValue, operator, values);
+                break;
 
             case ConditionEvaluator.CONDITION_BOOKERS_LOCATION_COUNTRY_CODE:
-                return ConditionEvaluator.bookerLocationCountryCodeEvaluation(sourceValue, operator, values);
+                result = ConditionEvaluator.bookerLocationCountryCodeEvaluation(sourceValue, operator, values);
+                break;
 
-                default:
-                    return false;
+            default:
+                result = false;
+                break;
         }
+        log.info(String.format("Condition %s evaulation ; Source value %s ; TargetType %s ; Operator %s ; ValueType %s ; ConfiguredValues %s ; Result %s",
+            ruleName, sourceValue, targetType, operator, valueType, String.join(",", values), result));
+        return result;
     }
 
 }

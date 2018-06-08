@@ -92,6 +92,23 @@
         "countryName": "ADSCO_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
+  }, {
+    "locationType": "BookingOffice",
+    "locationDate": {
+      "type": "BLReleaseDate",
+      "dateValue": "20180104",
+      "dateFormat": "CCYYMMDD"
+    },
+    "identifierType": "UNLOC",
+    "identifierValue": "ADSCO",
+    "city": "ADSCO_CITY_gepRaqP",
+    "subdivision": "ADSCO_SUBDIVISION_SjKtkVfK",
+    "country": {
+      "countryCodeType": "ISO",
+      "countryCodeValue": "AD",
+      "countryName": "ADSCO_CNTRY_NAME"
+    },
+    "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }
   ],
   "references": [{

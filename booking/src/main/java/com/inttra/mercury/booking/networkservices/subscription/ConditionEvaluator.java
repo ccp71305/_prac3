@@ -3,7 +3,9 @@ package com.inttra.mercury.booking.networkservices.subscription;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.networkservices.subscription.model.Operator;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class ConditionEvaluator {
 
     public static final String CONDITION_PLACE_OF_RECEIPT_UNLOC = "CONDITION_POR_UNLOC";
@@ -57,14 +59,14 @@ public class ConditionEvaluator {
                 return configuredValues.contains(sourceValue);
 
             case CONTAINS:
-                return configuredValues.stream().anyMatch(val -> val.contains(sourceValue));
+                return configuredValues.stream().anyMatch(val -> sourceValue.contains(val));
 
             case NOT_EQ:
             case NOT_IN:
                 return !configuredValues.contains(sourceValue);
 
             case STARTS_WITH:
-                return configuredValues.stream().anyMatch(val -> val.startsWith(sourceValue));
+                return configuredValues.stream().anyMatch(val -> sourceValue.startsWith(val));
 
             default:
                 return false;
