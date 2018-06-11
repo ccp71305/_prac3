@@ -23,7 +23,7 @@ public class Rate {
 
 
     @DynamoDBHashKey(attributeName = "inttraId")
-    private String inttraId;
+    private String Id;
 
     @DynamoDBAttribute(attributeName = "carrierRateId")
     private String carrierRateId;

@@ -12,7 +12,7 @@
     </xs:annotation>
     <xs:complexType>
       <xs:sequence>
-        <xs:element name="InttraId" type="xs:string" minOccurs="0" /> <!-- INTTRA System Generated Unique ID of the Rate -->
+        <xs:element name="Id" type="xs:string" minOccurs="0" /> <!-- INTTRA System Generated Unique ID of the Rate -->
         <xs:element name="CarrierRateId" type="xs:string" minOccurs="0" /> <!-- Id of the Rate in the publisher (carrier) system-->
         <xs:element name="ContractNumber" type="xs:string" minOccurs="1"/><!-- Contract number that defines this rate -->
         <xs:element name="AmendmentVersion" type="xs:string" minOccurs="0"/><!-- Amendment version for the Contract number that defines this rate -->
