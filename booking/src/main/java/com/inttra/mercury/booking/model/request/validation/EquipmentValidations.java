@@ -32,18 +32,20 @@ public class EquipmentValidations {
     }
 
     public List<ValidationError> checkForEquipmentSizeCode(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
+        List<ValidationError> errors = new ArrayList<>();
+
         for(int index = 0; index < bookingRequestContract.calcEquipment().size(); index++){
             Equipment equipment = bookingRequestContract.calcEquipment().get(index);
             if(equipment != null) {
                 String equipmentSizeCode = getEquipmentSizeCodeValue(equipment);
                 if(!referenceDataService.getContainerGroupType(equipmentSizeCode).isPresent()) {
-                    return Arrays.asList(ValidationError.builder(messages, ERROR_215171)
+                     errors.add(ValidationError.builder(messages, ERROR_215171)
                         .identifierValue(equipmentSizeCode)
                         .actualLength(index + 1).build());
                 }
             }
         }
-        return Collections.emptyList();
+        return errors;
     }
 
     public List<ValidationError> equipmentCountChecks(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
