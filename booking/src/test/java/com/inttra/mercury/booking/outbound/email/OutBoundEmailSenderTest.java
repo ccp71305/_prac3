@@ -224,7 +224,7 @@ public class OutBoundEmailSenderTest {
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("Your Booking Declined, " +
-                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999"))
+                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, SID=1, SR=2, FFR=3"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email

@@ -92,27 +92,31 @@ class SubjectLineGenerator {
             if (forwardReferenceNumber != null && forwardReferenceNumber.size() > 0) {
                 subjectDetails.add("FFR=" + forwardReferenceNumber.get(0).getReferenceValue());
             }
-        } else if (contract instanceof ConfirmPendingMessage) {
-            List<BCReference> carrierBookingNumber = (List<BCReference>) vars.get("BookingNumber");
-            if (carrierBookingNumber != null && carrierBookingNumber.size() == 1) {
-                subjectDetails.add("BN=" + carrierBookingNumber.get(0).getReferenceValue());
-            }
-            List<BCReference> billOfLadingNumbers = (List<BCReference>) vars.get("BillOfLadingNumber");
-            if (billOfLadingNumbers != null && billOfLadingNumbers.size() == 1) {
-                subjectDetails.add("BM=" + billOfLadingNumbers.get(0).getReferenceValue());
+        } else if (contract instanceof ConfirmPendingMessage || contract instanceof DeclineMessage) {
+
+            // TODO : Need confirm that booking number for decline/cancel need to come from last customer version
+            if (contract instanceof ConfirmPendingMessage) {
+                List<BCReference> carrierBookingNumber = (List<BCReference>) vars.get("BookingNumber");
+                if (carrierBookingNumber != null && carrierBookingNumber.size() == 1) {
+                    subjectDetails.add("BN=" + carrierBookingNumber.get(0).getReferenceValue());
+                }
+                List<BCReference> billOfLadingNumbers = (List<BCReference>) vars.get("BillOfLadingNumber");
+                if (billOfLadingNumbers != null && billOfLadingNumbers.size() == 1) {
+                    subjectDetails.add("BM=" + billOfLadingNumbers.get(0).getReferenceValue());
+                }
             }
 
             // References values for SID, SR and FFR must be promoted from latest customer version if available.
-            EmailReferences referenceNumberFromRequest = (EmailReferences) vars.get("ReferenceNumberFromRequest");
-            if (referenceNumberFromRequest != null) {
-                if (StringUtils.isNotEmpty(referenceNumberFromRequest.getShipmentID())) {
-                    subjectDetails.add("SID=" + referenceNumberFromRequest.getShipmentID());
+            EmailReferences referenceNumberFromRequestAmend = (EmailReferences) vars.get("ReferenceNumberFromRequestAmend");
+            if (referenceNumberFromRequestAmend != null) {
+                if (StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getShipmentID())) {
+                    subjectDetails.add("SID=" + referenceNumberFromRequestAmend.getShipmentID());
                 }
-                if (StringUtils.isNotEmpty(referenceNumberFromRequest.getShipperReferenceNumber())) {
-                    subjectDetails.add("SR=" + referenceNumberFromRequest.getShipperReferenceNumber());
+                if (StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getShipperReferenceNumber())) {
+                    subjectDetails.add("SR=" + referenceNumberFromRequestAmend.getShipperReferenceNumber());
                 }
-                if (StringUtils.isNotEmpty(referenceNumberFromRequest.getFreightForwarderRefNumber())) {
-                    subjectDetails.add("FFR=" + referenceNumberFromRequest.getFreightForwarderRefNumber());
+                if (StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getFreightForwarderRefNumber())) {
+                    subjectDetails.add("FFR=" + referenceNumberFromRequestAmend.getFreightForwarderRefNumber());
                 }
             }
         }

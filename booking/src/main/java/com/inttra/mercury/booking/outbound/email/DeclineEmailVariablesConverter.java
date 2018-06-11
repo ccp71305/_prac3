@@ -22,7 +22,7 @@ public class DeclineEmailVariablesConverter {
 
     public Map<String, Object> convert(DeclineMessage contract,
                                        Channel channel,
-                                       EmailReferences referenceNumberFromRequest,
+                                       EmailReferences referenceNumberFromRequestAmend,
                                        Integer version) {
         Map<String, Object> vars = new HashMap<>();
 
@@ -30,7 +30,7 @@ public class DeclineEmailVariablesConverter {
         vars.put("ProcessedTimeInGMT", generateProcessedTime());
         vars.put("Contract", contract);
         vars.put("Channel", channel);
-        vars.put("ReferenceNumberFromRequest", referenceNumberFromRequest);
+        vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequestAmend);
         vars.put("transactionContact", contract.getTransactionContact());
         vars.put("Version", version);
 
