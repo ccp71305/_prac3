@@ -6,8 +6,8 @@ The following Booking Declined was processed by INTTRA on {{ProcessedTimeInGMT }
 BOOKING DECLINED SUMMARY:
 --------------------------------------------------
 Booking Status:  Declined
-{{~#if Contract.shipmentId }}
-Customer Shipment ID:  {{Contract.shipmentId}}
+{{~#if ReferenceNumberFromRequestAmend.shipmentID }}
+Customer Shipment ID:  {{ReferenceNumberFromRequestAmend.shipmentID}}
 {{~/if ~}}
 
 {{!-- Start line break --}}
@@ -110,12 +110,28 @@ Not Provided
 --------------------------------------------------
 CUSTOMER PROVIDED REFERENCES:
 --------------------------------------------------
+Tariff Number:  Not Provided
+Contract Number:  Not Provided
 {{~#if Contract.inttraReference }}
 INTTRA Reference Number:  {{ Contract.inttraReference }}
 {{~/if ~}}
 {{~#if Contract.carrierReferenceNumber}}
 Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
 {{~/if ~}}
+
+{{~#if ShowMultipleReference }}
+
+--------------------------------------------------
+{{~#if ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}
+FREIGHT FORWARDER'S REFERENCE NUMBER(s):
+{{ ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}
+{{/if ~}}
+
+{{~#if ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
+SHIPPER'S REFERENCE NUMBER(S)
+{{ ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
+{{/if ~}}
+{{~/if~}}
 
 {{!-- Clean line break --}}
 

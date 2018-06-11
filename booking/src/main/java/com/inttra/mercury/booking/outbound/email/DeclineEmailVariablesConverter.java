@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.email.module.EmailSenderConfig;
+import org.apache.commons.lang3.StringUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.HashMap;
@@ -33,6 +34,9 @@ public class DeclineEmailVariablesConverter {
         vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequestAmend);
         vars.put("transactionContact", contract.getTransactionContact());
         vars.put("Version", version);
+
+        vars.put("ShowMultipleReference", StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getFreightForwarderRefNumber())
+            || StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getShipperReferenceNumber()));
 
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);
