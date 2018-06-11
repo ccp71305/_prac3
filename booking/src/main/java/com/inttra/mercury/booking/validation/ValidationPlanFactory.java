@@ -163,6 +163,7 @@ public class ValidationPlanFactory {
         }
 
         rules.add(requestAmendEquipmentValidations::checkForEquipmentSizeCode);
+        rules.add(requestAmendEquipmentValidations::equipmentCountChecks);
         rules.add(requestAmendCargoValidations::checkForGrossWeight);
 
         return new ValidationPlan(rules);
