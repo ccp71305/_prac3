@@ -115,7 +115,7 @@ public class HeaderLocationValidations {
 
     //200030 -- Error Code
     private void placeOfReceiptIsRequired(Contract contract, List<ValidationError> errors) {
-        if (contract !=null && getSpecificLocationType(contract.getTransactionLocations(),LocationType.PlaceOfReceipt).isEmpty()) {
+        if (contract != null && getSpecificLocationType(contract.getTransactionLocations(),LocationType.PlaceOfReceipt).isEmpty()) {
             errors.add(ValidationError.builder(messages, ERROR_200030).build());
         }
     }
