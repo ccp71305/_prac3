@@ -26,6 +26,8 @@ public class BookingRequestPostProcessor implements BookingEventHandler {
     private final BookingNoticeDao bookingNoticeDao;
     private final BookingEventsAttacher bookingEventsAttacher;
     private final Clock clock;
+    private final BookingTerminationHandler bookingTerminationHandler;
+    private final ExternalConfirmationHandler externalConfirmationHandler;
 
     @Inject
     BookingRequestPostProcessor(AllocationService allocationService,
@@ -33,13 +35,15 @@ public class BookingRequestPostProcessor implements BookingEventHandler {
                                 ContractService contractService,
                                 BookingEventsAttacher bookingEventsAttacher,
                                 SupplyService supplyService,
-                                Clock clock) {
+                                Clock clock, BookingTerminationHandler bookingTerminationHandler, ExternalConfirmationHandler externalConfirmationHandler) {
         this.allocationService = allocationService;
         this.bookingNoticeDao = bookingNoticeDao;
         this.contractService = contractService;
         this.bookingEventsAttacher = bookingEventsAttacher;
         this.supplyService = supplyService;
         this.clock = clock;
+        this.bookingTerminationHandler = bookingTerminationHandler;
+        this.externalConfirmationHandler = externalConfirmationHandler;
     }
 
     @Override
@@ -48,23 +52,8 @@ public class BookingRequestPostProcessor implements BookingEventHandler {
         Optional<BookingNotice> optionalBookingNotice = bookingNoticeDao.findOne(terminated.getParentBookingRequestId());
         if (optionalBookingNotice.isPresent()) {
             BookingNotice bookingNoticeRequest = optionalBookingNotice.get();
-
-            List<BookingEvent.AllocationMatched> allocationMatches = bookingNoticeRequest.recover().getAllocationMatches();
-
-            List<BookingEvent.AllocationMatchReleased> allocationMatchReleases = allocationMatches.stream()
-                    .map(allocationMatched -> BookingEvent.AllocationMatchReleased.builder()
-                            .tenantContext(allocationMatched.getTenantContext())
-                            .uniqueMatchId(allocationMatched.getUniqueMatchId())
-                            .freightForwarderReference(allocationMatched.getFreightForwarderReference())
-                            .allocationId(allocationMatched.getAllocationId())
-                            .supplyId(allocationMatched.getSupplyId())
-                            .forecastId(allocationMatched.getForecastId())
-                            .parentBookingRequestId(allocationMatched.getParentBookingRequestId())
-                            .sourceBookingNoticeId(allocationMatched.getSourceBookingNoticeId())
-                            .created(LocalDateTime.now(clock))
-                            .build())
-                    .collect(Collectors.toList());
-            bookingEventsAttacher.attach(this, bookingNoticeRequest.getUniqueId(), allocationMatchReleases);
+            List<BookingEvent> bookingEvents = bookingTerminationHandler.handle(bookingNoticeRequest.recover(), terminated);
+            bookingEventsAttacher.attach(this, bookingNoticeRequest.getUniqueId(), bookingEvents);
         }
     }
 
@@ -87,22 +76,8 @@ public class BookingRequestPostProcessor implements BookingEventHandler {
         Optional<BookingNotice> optionalBookingNotice = bookingNoticeDao.findOne(confirmed.getParentBookingRequestId());
         if (optionalBookingNotice.isPresent()) {
             BookingNotice bookingNoticeRequest = optionalBookingNotice.get();
-            List<BookingEvent.AllocationMatched> allocationMatches = bookingNoticeRequest.recover().getAllocationMatches();
-            List<BookingEvent.AllocationMatchConfirmed> allocationMatchConfirms = allocationMatches.stream()
-                    .map(allocationMatched -> BookingEvent.AllocationMatchConfirmed.builder()
-                            .tenantContext(allocationMatched.getTenantContext())
-                            .uniqueMatchId(allocationMatched.getUniqueMatchId())
-                            .freightForwarderReference(allocationMatched.getFreightForwarderReference())
-                            .allocationId(allocationMatched.getAllocationId())
-                            .supplyId(allocationMatched.getSupplyId())
-                            .forecastId(allocationMatched.getForecastId())
-                            .contractId(allocationMatched.getContractId())
-                            .bookedTeuQuantity(allocationMatched.getBookedTeuQuantity())
-                            .parentBookingRequestId(allocationMatched.getParentBookingRequestId())
-                            .sourceBookingNoticeId(allocationMatched.getSourceBookingNoticeId())
-                            .created(LocalDateTime.now(clock))
-                            .build())
-                    .collect(Collectors.toList());
+            BookingNotice.RecoveredState recoveredState = bookingNoticeRequest.recover();
+            List<BookingEvent> allocationMatchConfirms = externalConfirmationHandler.getMatchConfirms(recoveredState, confirmed);
             bookingEventsAttacher.attach(this, bookingNoticeRequest.getUniqueId(), allocationMatchConfirms);
         }
     }
@@ -123,11 +98,13 @@ public class BookingRequestPostProcessor implements BookingEventHandler {
     @Override
     public void onSupplyMatchConfirmed(BookingEvent.SupplyMatchConfirmed supplyMatchConfirmed) {
         supplyService.onSupplyMatchConfirmed(supplyMatchConfirmed);
+        contractService.onSupplyMatchConfirmed(supplyMatchConfirmed);
     }
 
     @Override
     public void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
         supplyService.onSupplyMatchReleased(supplyMatchReleased);
+        contractService.onSupplyMatchReleased(supplyMatchReleased);
     }
 
     @Override
@@ -169,6 +146,7 @@ public class BookingRequestPostProcessor implements BookingEventHandler {
                             .freightForwarderReference(allocationMatched.getFreightForwarderReference())
                             .allocationId(allocationMatched.getAllocationId())
                             .supplyId(allocationMatched.getSupplyId())
+                            .contractId(allocationMatched.getContractId())
                             .forecastId(allocationMatched.getForecastId())
                             .parentBookingRequestId(allocationMatched.getParentBookingRequestId())
                             .sourceBookingNoticeId(allocationMatched.getSourceBookingNoticeId())
@@ -177,5 +155,22 @@ public class BookingRequestPostProcessor implements BookingEventHandler {
                     .collect(Collectors.toList());
             bookingEventsAttacher.attach(this, bookingNoticeRequest.getUniqueId(), allocationMatchReleases);
         });
+
+
+        List<BookingEvent.SupplyMatched> supplyMatches = bookingNoticeRequest.recover().getSupplyMatches();
+        if (!supplyMatches.isEmpty()) {
+            List<BookingEvent> supplyConfirms = supplyMatches.stream().map(supplyMatch -> BookingEvent.SupplyMatchConfirmed.builder()
+                    .tenantContext(supplyMatch.getTenantContext())
+                    .parentBookingRequestId(bookingNoticeRequest.getUniqueId())
+                    .freightForwarderReference(supplyMatch.getFreightForwarderReference())
+                    .contractId(supplyMatch.getContractId())
+                    .supplyId(supplyMatch.getSupplyId())
+                    .bookedTeuQuantity(bookedTeuQuantity)
+                    .sourceBookingNoticeId(sourceBookingNoticeId)
+                    .created(LocalDateTime.now(clock))
+                    .build())
+                    .collect(Collectors.toList());
+            bookingEventsAttacher.attach(this, bookingNoticeRequest.getUniqueId(), supplyConfirms);
+        }
     }
 }

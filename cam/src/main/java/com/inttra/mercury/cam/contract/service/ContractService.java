@@ -295,7 +295,8 @@ public class ContractService implements BookingEventHandler {
     }
 
     public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
-        final Optional<Contract> contractOptional = contractDao.findOne(allocationMatchConfirmed.getContractId());
+        final Optional<Contract> contractOptional = contractDao.findOne(allocationMatchConfirmed.getContractId())
+                .filter(allocationMatchConfirmed.getTenantContext());
         if (contractOptional.isPresent()) {
             final Contract contract = contractOptional.get();
 
@@ -317,6 +318,63 @@ public class ContractService implements BookingEventHandler {
 
             auditService.fillAuditInfo(contract);
             contractDao.save(contract);
+        }
+    }
+
+    @Override
+    public void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
+        final Optional<Contract> contractOptional = contractDao.findOne(allocationMatchReleased.getContractId())
+                .filter(allocationMatchReleased.getTenantContext());
+        if (contractOptional.isPresent()) {
+            final Contract contract = contractOptional.get();
+
+            if (contract.getBookings() != null) {
+                contract.getBookings().removeIf(oldBooking -> allocationMatchReleased.getUniqueMatchId().equals(oldBooking.getMatchId()));
+                auditService.fillAuditInfo(contract);
+                contractDao.save(contract);
+            }
+        }
+    }
+
+    @Override
+    public void onSupplyMatchConfirmed(BookingEvent.SupplyMatchConfirmed supplyMatchConfirmed) {
+        final Optional<Contract> contractOptional = contractDao.findOne(supplyMatchConfirmed.getContractId())
+                .filter(supplyMatchConfirmed.getTenantContext());
+        if (contractOptional.isPresent()) {
+            final Contract contract = contractOptional.get();
+
+            final SupplyBooking supplyBooking = SupplyBooking.builder()
+                    .supplyId(supplyMatchConfirmed.getSupplyId())
+                    .bookingRequestId(supplyMatchConfirmed.getParentBookingRequestId())
+                    .bookedTeu(supplyMatchConfirmed.getBookedTeuQuantity())
+                    .fFReferenceNumber(supplyMatchConfirmed.getFreightForwarderReference())
+                    .build();
+
+            if (contract.getSupplyBookings() == null) {
+                contract.setSupplyBookings(new ArrayList<>());
+            }
+
+            List<SupplyBooking> supplyBookings = contract.getSupplyBookings();
+            supplyBookings.removeIf(oldBooking -> supplyBooking.getBookingRequestId().equals(oldBooking.getBookingRequestId()));
+            supplyBookings.add(supplyBooking);
+
+            auditService.fillAuditInfo(contract);
+            contractDao.save(contract);
+        }
+    }
+
+    @Override
+    public void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
+        final Optional<Contract> contractOptional = contractDao.findOne(supplyMatchReleased.getContractId())
+                .filter(supplyMatchReleased.getTenantContext());
+        if (contractOptional.isPresent()) {
+            final Contract contract = contractOptional.get();
+
+            if (contract.getBookings() != null) {
+                contract.getBookings().removeIf(oldBooking -> supplyMatchReleased.getParentBookingRequestId().equals(oldBooking.getBookingRequestId()));
+                auditService.fillAuditInfo(contract);
+                contractDao.save(contract);
+            }
         }
     }
 }

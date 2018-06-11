@@ -117,6 +117,8 @@ public class BookingNoticeMatcher {
                         .sourceBookingNoticeId(bookingNoticeRequest.getUniqueId())
                         .bookedTeuQuantity(containerCalculator.getTotalTeuQuantity(bookingNoticeRequest.getContainers()))
                         .supplyId(supply.getUniqueId())
+                        .freightForwarderReference(bookingNoticeRequest.getFreightForwarderReference())
+                        .contractId(supply.getDetails().getContractId())
                         .created(LocalDateTime.now(clock))
                         .build();
                 bookingEventsAttacher.attach(bookingRequestPostProcessor, bookingNoticeRequest.getUniqueId(), singletonList(supplyMatched));

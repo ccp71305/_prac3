@@ -30,6 +30,7 @@ public class BlackBoxRule implements TestRule {
     private static final String TABLE_PREFIX = "test_";
     private static final String LOCALHOST = "http://127.0.0.1:";
     private static final String BB_TEST_ROOT = "src/test/java/bb";
+    public static final String ES_ROOT = "/es";
     private LocalDynamoDBServerRule dynamoDbServerRule;
     private ElasticSearchNodeRule elasticSearchNodeRule;
     private final int appPort = SocketUtils.findFreePort();
@@ -37,14 +38,23 @@ public class BlackBoxRule implements TestRule {
     private final String appUrl = LOCALHOST + appPort;
     private final String appAdminUrl = LOCALHOST + adminPort;
 
-    public final TestRule ruleChain;
+    public final RuleChain ruleChain;
     private final WireMockConfiguration wireMockOptions;
+    private final boolean runElasticSearchServer;
+
+    /**
+     * Does not spin up the ES server
+     */
+    public BlackBoxRule(String wireMockSubdirectory) {
+        this(wireMockSubdirectory, false);
+    }
 
     /**
      * @param wireMockSubdirectory - directory path starting after `src/test/java/bb`,
      *                             e.g. /bookingnotice/wiremock for stubs
      */
-    public BlackBoxRule(String wireMockSubdirectory) {
+    public BlackBoxRule(String wireMockSubdirectory, boolean runElasticSearchServer) {
+        this.runElasticSearchServer = runElasticSearchServer;
         wireMockOptions = wireMockConfig()
                 .mappingSource(new JsonFileMappingsSource(
                         new SingleRootFileSource(BB_TEST_ROOT)
@@ -52,10 +62,16 @@ public class BlackBoxRule implements TestRule {
                 .notifier(new ConsoleNotifier(true))
                 .port(SocketUtils.findFreePort());
 
-        ruleChain = RuleChain.outerRule(new WireMockRule(wireMockOptions))
-                .around(dynamoDbServerRule = getDynamoDbServerRule())
-                .around(elasticSearchNodeRule = createElasticSearchRule())
-                .around(createAppRule());
+        if (runElasticSearchServer) {
+            ruleChain = RuleChain.outerRule(new WireMockRule(wireMockOptions))
+                    .around(dynamoDbServerRule = getDynamoDbServerRule())
+                    .around(elasticSearchNodeRule = createElasticSearchRule())
+                    .around(createAppRule());
+        } else {
+            ruleChain = RuleChain.outerRule(new WireMockRule(wireMockOptions))
+                    .around(dynamoDbServerRule = getDynamoDbServerRule())
+                    .around(createAppRule());
+        }
     }
 
     @Override
@@ -70,7 +86,11 @@ public class BlackBoxRule implements TestRule {
     private DropwizardAppRule<ContainerAllocationConfig> createAppRule() {
         final String wireMockEndpoint = LOCALHOST + wireMockOptions.portNumber();
         log.info("Endpoint info DynamoDB: " + dynamoDbServerRule.getServiceEndpoint());
-        log.info("Endpoint info ElasticSearch: " + elasticSearchNodeRule.getServerUri());
+        if (runElasticSearchServer) {
+            log.info("Endpoint info ElasticSearch: " + elasticSearchNodeRule.getServerUri());
+        } else {
+            log.info("Using wiremock to mock ElasticSearch");
+        }
         log.info("Endpoint info WireMock: " + wireMockEndpoint);
         log.info("Endpoint info app: " + appUrl);
         log.info("Endpoint info admin app: " + appAdminUrl);
@@ -82,7 +102,7 @@ public class BlackBoxRule implements TestRule {
                 ConfigOverride.config("securityResources.oauthTokenValidationUri", wireMockEndpoint + "/auth/validate"),
                 ConfigOverride.config("securityResources.userInfoUri", wireMockEndpoint + "/auth/validate-user"),
                 ConfigOverride.config("securityResources.userPrincipalUri", wireMockEndpoint + "/auth/principal"),
-                ConfigOverride.config("elasticSearchServiceConfig.endpointUrl", elasticSearchNodeRule.getServerUri()),
+                ConfigOverride.config("elasticSearchServiceConfig.endpointUrl", runElasticSearchServer ? elasticSearchNodeRule.getServerUri() : wireMockEndpoint + ES_ROOT),
                 ConfigOverride.config("server.applicationConnectors[0].port", String.valueOf(appPort)),
                 ConfigOverride.config("server.adminConnectors[0].port", String.valueOf(adminPort)),
                 ConfigOverride.config("serviceDefinitions[0].uri", wireMockEndpoint),

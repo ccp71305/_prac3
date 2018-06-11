@@ -23,6 +23,8 @@ import static com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME;
         @JsonSubTypes.Type(value = BookingEvent.AllocationMatchConfirmed.class, name = "AllocationMatchConfirmed"),
         @JsonSubTypes.Type(value = BookingEvent.AllocationMatchReleased.class, name = "AllocationMatchReleased"),
         @JsonSubTypes.Type(value = BookingEvent.SupplyMatched.class, name = "SupplyMatched"),
+        @JsonSubTypes.Type(value = BookingEvent.SupplyMatchConfirmed.class, name = "SupplyMatchConfirmed"),
+        @JsonSubTypes.Type(value = BookingEvent.SupplyMatchReleased.class, name = "SupplyMatchReleased"),
         @JsonSubTypes.Type(value = BookingEvent.Terminated.class, name = "Terminated"),
         @JsonSubTypes.Type(value = BookingEvent.AmendConfirmed.class, name = "AmendConfirmed"),
         @JsonSubTypes.Type(value = BookingEvent.ExternallyConfirmed.class, name = "ExternallyConfirmed"),
@@ -103,6 +105,7 @@ public interface BookingEvent extends TenantSpecific {
         private String allocationId;
         private String supplyId;
         private String forecastId;
+        private String contractId;
         private String freightForwarderReference;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
@@ -120,6 +123,7 @@ public interface BookingEvent extends TenantSpecific {
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
         private String supplyId;
+        private String contractId;
         private String freightForwarderReference;
         private int bookedTeuQuantity;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
@@ -138,6 +142,7 @@ public interface BookingEvent extends TenantSpecific {
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
         private String supplyId;
+        private String contractId;
         private String freightForwarderReference;
         private int bookedTeuQuantity;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
@@ -156,6 +161,7 @@ public interface BookingEvent extends TenantSpecific {
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
         private String supplyId;
+        private String contractId;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
 
