@@ -31,7 +31,7 @@ public class ConfirmPendingEmailVariablesConverter {
 
     public Map<String, Object> convert(ConfirmPendingMessage contract,
                                        Channel channel,
-                                       EmailReferences referenceNumberFromRequest,
+                                       EmailReferences referenceNumberFromRequestAmend,
                                        Integer version) {
         Map<String, Object> vars = new HashMap<>();
 
@@ -39,7 +39,7 @@ public class ConfirmPendingEmailVariablesConverter {
         vars.put("ProcessedTimeInGMT", generateProcessedTime());
         vars.put("Contract", contract);
         vars.put("Channel", channel);
-        vars.put("ReferenceNumberFromRequest", referenceNumberFromRequest);
+        vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequestAmend);
         vars.put("transactionContact", contract.getTransactionContact());
         vars.put("Version", version);
 

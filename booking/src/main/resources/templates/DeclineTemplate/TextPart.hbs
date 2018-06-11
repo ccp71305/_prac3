@@ -1,0 +1,122 @@
+BOOKING DECLINED
+--------------------------------------------------
+The following Booking Declined was processed by INTTRA on {{ProcessedTimeInGMT }}
+
+--------------------------------------------------
+BOOKING DECLINED SUMMARY:
+--------------------------------------------------
+Booking Status:  Declined
+{{~#if Contract.shipmentId }}
+Customer Shipment ID:  {{Contract.shipmentId}}
+{{~/if ~}}
+
+{{!-- Start line break --}}
+{{!-- End line break --}}
+
+{{~#if Contract.creationDate }}
+Carrier Response Date:  {{ Contract.creationDate.formattedDateWithTime }}
+{{~/if ~}}
+{{~#if Contract.vgmDueDate }}
+VGM Cut-Off Date:  {{ Contract.vgmDueDate.formattedDateWithTime }}
+{{~/if ~}}
+{{~#if Contract.inttraReference }}
+INTTRA Reference Number:  {{ Contract.inttraReference }}
+{{~/if ~}}
+{{~#if Contract.carrierReferenceNumber}}
+Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
+{{~/if ~}}
+{{~#if CarrierSourceBookingNumber }}
+Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+CARRIER
+{{~#if Carrier }}
+{{~#if Carrier.partyResolvedAlias }}
+   Company ID (Alias):  {{ Carrier.partyResolvedAlias }}{{~#if Carrier.partyScac}}/{{Carrier.partyScac}}{{/if ~}}
+{{~ else if Carrier.partyINTTRACompanyId}}
+   Company ID (INTTRA):  {{Carrier.partyINTTRACompanyId}}
+{{~ else ~}}{{~/if }}
+
+{{~#if Carrier.partyName }}
+   Company Name:  {{ Carrier.partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+   COMPANY ADDRESS
+{{~#if Carrier.address.unstructuredAddress01 }}
+      {{ Carrier.address.unstructuredAddress01 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress02 }}
+      {{ Carrier.address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress03 }}
+      {{ Carrier.address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress04 }}
+      {{ Carrier.address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if Carrier.address.street01 }}
+      {{ Carrier.address.street01 }}
+{{~/if ~}}
+{{~#if Carrier.address.street02 }}
+      {{ Carrier.address.street02 }}
+{{~/if ~}}
+
+{{~#if Carrier.address.postalCode }}
+
+   Postal Code:  {{ Carrier.address.postalCode }}
+{{~/if ~}}
+{{~#if  Carrier.address.country.countryCodeValue }}
+   Country Code:  {{ Carrier.address.country.countryCodeValue }}
+{{~/if ~}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+SPLIT REASON
+Not Provided
+
+SPLIT SPECIFICS
+Not Provided
+
+CARRIER COMMENTS
+{{#each Contract.carrierComments }}   {{ this }}
+{{else }}Not Provided
+{{/each ~}}
+
+{{!-- Clean line break --}}
+MESSAGE CONTACT(S)
+{{~#if Contract.transactionContact }}
+{{~#if Contract.transactionContact.name}}
+   Name:  {{Contract.transactionContact.name}}
+{{~/if ~}}
+{{~#isNotEmpty Contract.transactionContact.emails }}
+   Email Address:  {{join Contract.transactionContact.emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty Contract.transactionContact.phones }}
+   Phone Number:  {{join Contract.transactionContact.phones ", " }}
+{{~/isNotEmpty ~}}
+{{#isNotEmpty Contract.transactionContact.faxes }}
+   Fax Number:  {{join Contract.transactionContact.faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~ else }}
+Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+--------------------------------------------------
+CUSTOMER PROVIDED REFERENCES:
+--------------------------------------------------
+{{~#if Contract.inttraReference }}
+INTTRA Reference Number:  {{ Contract.inttraReference }}
+{{~/if ~}}
+{{~#if Contract.carrierReferenceNumber}}
+Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+{{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}

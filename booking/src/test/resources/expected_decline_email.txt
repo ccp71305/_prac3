@@ -1,0 +1,75 @@
+BOOKING DECLINED
+--------------------------------------------------
+The following Booking Declined was processed by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT
+
+--------------------------------------------------
+BOOKING DECLINED SUMMARY:
+--------------------------------------------------
+Booking Status:  Declined
+
+Carrier Response Date:  2018-01-26 00:00
+INTTRA Reference Number:  INTTRAREFERENCE_G5tHXHX
+Carrier Booking Number:  CARRIERREFERENCENUMBER_QGQjpmJMj
+
+CARRIER
+   Company ID (INTTRA):  888999
+   Company Name:  PARTYNAME_6ne1E18nD
+   COMPANY ADDRESS
+      UNSTRUCTUREDADDRESS01_EBUVMG
+      UNSTRUCTUREDADDRESS02_0FC1Dditj
+      UNSTRUCTUREDADDRESS03_HypIfY
+      UNSTRUCTUREDADDRESS04_YcVt1FAsh
+      STREET01_9u6I3I
+      STREET02_wbPdxiA4m
+
+   Postal Code:  POSTALCODE_x
+   Country Code:  DE
+
+SPLIT REASON
+Not Provided
+
+SPLIT SPECIFICS
+Not Provided
+
+CARRIER COMMENTS
+   _Hac1T
+   _Og6ngzAbv
+
+MESSAGE CONTACT(S)
+   Name:  NAME_DXWG4jO
+   Email Address:  _gj0QyGQ59, _akFW2ZyxF
+   Phone Number:  _lqxUU, _yud9MJP
+   Fax Number:  _lfaZKHA9, _Woh3bbM5H
+
+--------------------------------------------------
+CUSTOMER PROVIDED REFERENCES:
+--------------------------------------------------
+INTTRA Reference Number:  INTTRAREFERENCE_G5tHXHX
+Carrier Booking Number:  CARRIERREFERENCENUMBER_QGQjpmJMj
+
+--------------------------------------------------
+INTTRA, INC. TERMS AND CONDITIONS
+--------------------------------------------------
+
+This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+
+   1. The carrier reserves the right to substitute the named and/or performing
+vessel(s) with another vessel or vessels, at any time.
+   2. Booking response/confirmation is subject to space and equipment availability.
+   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
+   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
+
+If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
+http://www.inttra.com
+
+Thank you for using INTTRA.
+
+Kind regards,
+
+INTTRA Support Center
+
+For further assistance, please go to:
+https://www.inttra.com/services/customer-service/
