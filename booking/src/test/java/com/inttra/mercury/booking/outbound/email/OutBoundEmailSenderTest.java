@@ -178,7 +178,7 @@ public class OutBoundEmailSenderTest {
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("Your Booking Confirmed, IR=16282-161441519-358590514, " +
-                    "REV=2, CARR=888999, BN=ExportLicenseNumber_12345_conf, BM=LadingNumber_12345_conf, " +
+                    "REV=2, CARR=888999, BN=CARRIERREFERENCENUMBER_QGQjpmJMj, BM=LadingNumber_12345_conf, " +
                     "SID=1, SR=2, FFR=3, BPC=999999, POL=CNSHA, POD=USSAV, VES=CLEVEL, MT=DP, BP=PARTYNAME_6ne1E18nD"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
@@ -204,7 +204,8 @@ public class OutBoundEmailSenderTest {
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("Your Booking in Pending Status, " +
-                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, BN=null, SID=1, SR=2, FFR=3, " +
+                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, " +
+                    "BN=CARRIERREFERENCENUMBER_QGQjpmJMj, SID=1, SR=2, FFR=3, " +
                     "BPC=999999, POL=ADORD, POD=ADORD, VES=LNAME, VOY=Byd9hX, MT=DP, BP=PARTYNAME_6ne1E18nD"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
@@ -229,7 +230,8 @@ public class OutBoundEmailSenderTest {
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("Your Booking Declined, " +
-                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, SID=1, SR=2, FFR=3"))
+                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, " +
+                    "BN=CARRIERREFERENCENUMBER_QGQjpmJMj, SID=1, SR=2, FFR=3"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
