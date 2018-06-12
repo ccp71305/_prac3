@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.bookingnotice.model;
+package com.inttra.mercury.cam.bookingnotice.events;
 
 public interface BookingEventHandler {
     default void onTerminated(BookingEvent.Terminated terminated) {

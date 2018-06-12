@@ -1,7 +1,5 @@
-package com.inttra.mercury.cam.bookingnotice.service;
+package com.inttra.mercury.cam.bookingnotice.events;
 
-import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
-import com.inttra.mercury.cam.bookingnotice.model.BookingEventHandler;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 

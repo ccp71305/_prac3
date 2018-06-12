@@ -1,7 +1,7 @@
 package com.inttra.mercury.cam.bookingnotice.service.rules;
 
-import com.inttra.mercury.cam.bookingnotice.ViewRecovery;
-import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.redshift.model.BookingState;

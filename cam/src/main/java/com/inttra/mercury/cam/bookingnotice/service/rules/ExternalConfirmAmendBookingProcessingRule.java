@@ -1,7 +1,7 @@
 package com.inttra.mercury.cam.bookingnotice.service.rules;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.ContainerCalculator;
 import com.inttra.mercury.cam.core.tenant.TenantContext;

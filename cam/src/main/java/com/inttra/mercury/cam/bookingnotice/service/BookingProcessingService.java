@@ -2,7 +2,7 @@ package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.google.common.collect.ImmutableList;
 import com.google.inject.Inject;
-import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.rules.BookingProcessingRule;
 import com.inttra.mercury.cam.bookingnotice.service.rules.ExternalConfirmAmendBookingProcessingRule;

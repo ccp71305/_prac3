@@ -1,12 +1,10 @@
-package com.inttra.mercury.cam.bookingnotice.service;
+package com.inttra.mercury.cam.bookingnotice.commands;
 
-import com.inttra.mercury.cam.bookingnotice.ViewRecovery;
-import com.inttra.mercury.cam.bookingnotice.model.BookingCommand;
-import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
-import com.inttra.mercury.cam.bookingnotice.service.BookingEventsAttacher;
 
 import java.util.Collections;
 import java.util.List;

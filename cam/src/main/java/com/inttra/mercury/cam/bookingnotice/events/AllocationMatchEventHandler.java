@@ -1,8 +1,6 @@
-package com.inttra.mercury.cam.bookingnotice.service;
+package com.inttra.mercury.cam.bookingnotice.events;
 
 import com.inttra.mercury.cam.allocation.service.AllocationService;
-import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
-import com.inttra.mercury.cam.bookingnotice.model.BookingEventHandler;
 import com.inttra.mercury.cam.contract.service.ContractService;
 
 import javax.inject.Inject;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.bookingnotice.model;
+package com.inttra.mercury.cam.bookingnotice.commands;
 
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import lombok.Builder;

@@ -1,5 +1,7 @@
 package com.inttra.mercury.cam.bookingnotice.model;
 
+import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEventHandler;
 import lombok.Getter;
 
 import java.util.ArrayList;

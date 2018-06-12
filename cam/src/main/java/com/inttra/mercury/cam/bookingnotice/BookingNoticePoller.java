@@ -10,7 +10,6 @@ import com.inttra.mercury.cam.config.BookingNoticePollerConfig;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;

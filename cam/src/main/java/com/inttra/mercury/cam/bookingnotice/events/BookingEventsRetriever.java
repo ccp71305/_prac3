@@ -1,6 +1,5 @@
-package com.inttra.mercury.cam.bookingnotice.service;
+package com.inttra.mercury.cam.bookingnotice.events;
 
-import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 
 import javax.inject.Singleton;

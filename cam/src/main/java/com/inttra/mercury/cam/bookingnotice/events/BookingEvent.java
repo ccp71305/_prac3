@@ -1,8 +1,9 @@
-package com.inttra.mercury.cam.bookingnotice.model;
+package com.inttra.mercury.cam.bookingnotice.events;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.core.converter.JacksonConvertedJson;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.TenantSpecific;
