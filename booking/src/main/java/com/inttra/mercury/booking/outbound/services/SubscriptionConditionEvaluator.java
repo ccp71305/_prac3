@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
@@ -21,6 +22,7 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.networkservices.subscription.ConditionEvaluator;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -117,7 +119,7 @@ public class SubscriptionConditionEvaluator {
 
 
     private String getUnlocCode(Location location) {
-        if(location != null && location.getIdentifierType() != null && location.getIdentifierType() == LocationIdentifierType.UNLOC) {
+        if(location != null) {
             return location.getIdentifierValue();
         }
         return "";
@@ -218,29 +220,53 @@ public class SubscriptionConditionEvaluator {
     }
 
     private Location getLocationFromTransportLegs(Booking booking, List<BookingState> bookingStateList) {
-        List<Contract> contractList = booking.getDetails().stream()
-            .filter(x -> bookingStateList.contains(x.getState()))
-            .map(BookingDetail::getPayload).collect(Collectors.toList());
+        List<BookingDetail> filteredBookingDetails = booking.getDetails().stream()
+            .filter(x -> bookingStateList.contains(x.getState())).collect(Collectors.toList());
+        if(filteredBookingDetails != null && !filteredBookingDetails.isEmpty()){
+            Contract contract = filteredBookingDetails.get(filteredBookingDetails.size() -1).getPayload();
+            EnrichedAttributes enrichedAttributes = filteredBookingDetails.get(filteredBookingDetails.size() -1).getEnrichedAttributes();
 
-        if(contractList != null && !contractList.isEmpty()){
-            Contract contract = contractList.get(contractList.size() -1);
             Optional<TransportLeg> mainCarriageTransLeg = contract.calcTrasnportLegs().stream()
                 .filter(x -> TransportStageType.MainCarriage.equals(x.getStage())).findFirst();
 
-            return mainCarriageTransLeg.map(TransportLeg::getStartLocation).orElse(null);
+            return resolveLocation(mainCarriageTransLeg.map(TransportLeg::getStartLocation).orElse(null), enrichedAttributes);
         }
 
         return null;
     }
 
     private Location getTransactionLocation(Booking booking, List<BookingState> bookingStateList, LocationType locationType) {
-        List<Location> filteredLocations = booking.calcTransactionLocations(x -> bookingStateList.contains(x.getState()))
-            .stream()
-            .filter(x -> locationType.equals(x.getLocationType()))
-            .collect(Collectors.toList());
+        List<BookingDetail> filteredBookingDetails = booking.getDetails().stream()
+            .filter(x -> bookingStateList.contains(x.getState())).collect(Collectors.toList());
+        if(filteredBookingDetails != null && !filteredBookingDetails.isEmpty()) {
+            Contract latestContract = filteredBookingDetails.get(filteredBookingDetails.size() -1).getPayload();
+            EnrichedAttributes enrichedAttributes = filteredBookingDetails.get(filteredBookingDetails.size() -1).getEnrichedAttributes();
+            if(latestContract != null) {
+                Location location = latestContract.getTransactionLocations().stream()
+                    .filter(x -> locationType.equals(x.getLocationType())).findFirst().orElse(null);
+                return resolveLocation(location,enrichedAttributes);
+            }
+        }
 
-        if(filteredLocations != null && !filteredLocations.isEmpty()) {
-            return filteredLocations.get(filteredLocations.size() - 1);
+        return null;
+    }
+
+    private Location resolveLocation(Location sourceLocation, EnrichedAttributes enrichedAttributes) {
+        if(sourceLocation != null) {
+            if(LocationIdentifierType.UNLOC.equals(sourceLocation.getIdentifierType())) {
+                return  sourceLocation;
+            }
+            else if(LocationIdentifierType.PartnerAlias.equals(sourceLocation.getLocationType()) &&
+                enrichedAttributes != null && enrichedAttributes.getTransactionLocationInfoList() != null) {
+                Optional<LocationAdditionalInfo> locationAdditionalInfo =  enrichedAttributes.getTransactionLocationInfoList().stream()
+                    .filter(x -> x.getLocationType().equals(sourceLocation.getLocationType())
+                        && x.getIdentifierValue().equals(sourceLocation.getIdentifierValue()))
+                    .findFirst();
+                if(locationAdditionalInfo.isPresent()) {
+                    String unlocCode = locationAdditionalInfo.map(LocationAdditionalInfo::getGeography).map(Geography::getUnLocode).orElse("");
+                    return Location.builder().identifierType(LocationIdentifierType.UNLOC).identifierValue(unlocCode).build();
+                }
+            }
         }
         return null;
     }
