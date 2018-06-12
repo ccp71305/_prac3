@@ -6,8 +6,7 @@ public enum PaymentType {
 
     PREPAID("Prepaid"),
     COLLECT("Collect"),
-    PAYABLEELSEWHERE("Payable elswhere"),
-    THIRDPARTYTOPAY("ThirdPartyToPay");
+    PAYABLEELSEWHERE("Payable elswhere");
 
     @Getter
     private String description;

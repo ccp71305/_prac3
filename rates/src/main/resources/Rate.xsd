@@ -44,7 +44,7 @@
 
   <xs:complexType name="Location">
     <xs:sequence>
-      <xs:element name ="UnLockode" minOccurs="1"/>
+      <xs:element name ="UNLOCODE" minOccurs="1"/>
       <xs:element name ="CarrierLocationAlias" minOccurs="0"/>
       <xs:element name ="LocationName" minOccurs="0"/>
     </xs:sequence>
@@ -53,7 +53,7 @@
   <xs:complexType name="NetworkParticipant">
     <xs:sequence>
       <xs:element name="Name" minOccurs="0"/>
-      <xs:element name="Id" minOccurs="0"/>
+      <xs:element name="InttraCompanyId" minOccurs="0"/>
       <xs:element name="Alias" minOccurs="1"/>
       <xs:element name="Scac" minOccurs="0"/>
     </xs:sequence>
@@ -135,7 +135,6 @@
       <xs:enumeration value="Prepaid"/>
       <xs:enumeration value="Collect"/>
       <xs:enumeration value="PayableElsewhere"/>
-      <xs:enumeration value="ThirdPartyToPay"/>
     </xs:restriction>
   </xs:simpleType>
 

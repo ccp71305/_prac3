@@ -49,13 +49,13 @@ public class RatesService {
         NetworkParticipant carrier = new NetworkParticipant();
         carrier.setScac("SUDU");
         carrier.setName("Hamburg Süd");
-        carrier.setId(132);
+        carrier.setInttraCompanyId(132);
         aRate1.setCarrier(carrier);
 
         NetworkParticipant forwarder = new NetworkParticipant();
         forwarder.setAlias("ST1");
         forwarder.setName("Speedy and Timely");
-        forwarder.setId(310);
+        forwarder.setInttraCompanyId(310);
         aRate1.setRateOwner(forwarder);
 
         NetworkParticipant party1 = new NetworkParticipant();
@@ -84,10 +84,10 @@ public class RatesService {
         List<String> commodityInclusions =  new ArrayList<>(Arrays.asList("FAK"));
 
         Location locationFrom = new Location();
-        locationFrom.setUnlocCode("BEANR");
+        locationFrom.setUnloCode("BEANR");
 
         Location locationTo = new Location();
-        locationTo.setUnlocCode("USNYC");
+        locationTo.setUnloCode("USNYC");
 
         aRate1.setLocationTo(locationTo);
         aRate1.setLocationFrom(locationFrom);

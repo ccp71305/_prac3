@@ -18,8 +18,8 @@ public class NetworkParticipant {
     @DynamoDBAttribute(attributeName = "name")
     private String name;
 
-    @DynamoDBAttribute(attributeName = "id")
-    private Integer id;
+    @DynamoDBAttribute(attributeName = "inttraCompanyId")
+    private Integer inttraCompanyId;
 
     @NotNull
     @DynamoDBAttribute(attributeName = "alias")
