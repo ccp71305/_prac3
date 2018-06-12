@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -237,7 +238,7 @@ public class OutboundServiceTest {
         OutboundServiceImpl outboundService =
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                     integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class),
-                subscriptionConditionEvaluator);
+                subscriptionConditionEvaluator, mock(BookingDetailDao.class));
         Booking newBooking = new Booking(bookingDetail);
         outboundService.process(newBooking, mock(MetaData.class));
 
@@ -274,7 +275,7 @@ public class OutboundServiceTest {
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class),
-                    subscriptionConditionEvaluator);
+                    subscriptionConditionEvaluator, mock(BookingDetailDao.class));
 
         MessageSupport messages = new MessageSupport("MessageSupportTest");
 
