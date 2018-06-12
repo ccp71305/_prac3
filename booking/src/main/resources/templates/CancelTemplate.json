@@ -1,0 +1,9 @@
+{
+  "Source": "{{ sourceEmail }}",
+  "Template": {
+    "TemplateName": "CancelTemplate",
+    "SubjectPart": "{{{ Subject }}}",
+    "HtmlPart": null,
+    "TextPart": "{{> templates/CancelTemplate/TextPart }}"
+  }
+}
