@@ -10,6 +10,12 @@ Provided Via:  INTTRA Web
 
 Carrier/NVOCC/Booking Agent:  QATest-Booking-Carrier2 QATest-Booking-Carrier2
 
+--------------------------------------------------
+CHANGE SUMMARY:
+--------------------------------------------------
+   CUSTOMER CHANGE SUMMARY
+   Not Provided
+
 BOOKING OFFICE
     Not Provided
 
