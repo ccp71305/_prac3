@@ -37,7 +37,7 @@ public class OutboundServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(BookingDisposition.APPLIED, confResult.getDisposition());
 
         OutboundService outboundService = getInstance(OutboundServiceImpl.class);
-        BookingDetail bookingDetail = outboundService.getBookingDetail(booker,inttraReferenceNumber,1);
+        BookingDetail bookingDetail = outboundService.getBookingDetail(booker, inttraReferenceNumber,1);
         Assert.assertNotNull(bookingDetail);
         Assert.assertEquals(BookingState.REQUEST, bookingDetail.getState());
         Assert.assertNotNull(bookingDetail.getPayload());
