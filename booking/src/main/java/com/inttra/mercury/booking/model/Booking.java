@@ -4,6 +4,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -155,7 +156,7 @@ public class Booking {
 	public String getContractPartyId() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getContractPartyId);
 	}
-	
+
 	public String getContractPartyName() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getContractPartyName);
 	}
@@ -242,7 +243,7 @@ public class Booking {
 				.filter(x -> x.getStage() == TransportStageType.MainCarriage)
 				.findFirst();
 		return mainCarriageLeg.map(TransportLeg::getEndLocation).orElse(null);
-	}  
+	}
 
 	public LocationDate calcPortOfDischargeEstimatedArrivalDate() {
 		return calcLocationDate(calcPortOfDischarge(), LocationDateType.EstimatedArrivalDate);
@@ -270,7 +271,7 @@ public class Booking {
 	public String calcMainCarriageVesselName() {
 		return calcMainCarriageTransportLeg().map(TransportLeg::getVesselName).orElse(null);
 	}
-	
+
 	public String calcFirstLegVesselName() {
 		return calcFirstTransportLeg().map(TransportLeg::getVesselName).orElse(null);
 	}
@@ -287,7 +288,7 @@ public class Booking {
 		BookingState state = calcState();
 		return calcPlaceOfReceipt(state);
 	}
-	
+
 	public Location calcPlaceOfReceipt(BookingState state) {
 		switch (state) {
 		case REQUEST:
@@ -332,7 +333,7 @@ public class Booking {
 	public LocationDate calcPlaceOfReceiptEarliestDepartureDate() {
 		return calcLocationDate(calcPlaceOfReceipt(), LocationDateType.EarliestDepartureDate);
 	}
-	
+
 	public LocationDate calcPlaceOfReceiptEstimatedDepartureDate() {
 		return calcLocationDate(calcPlaceOfReceipt(), LocationDateType.EstimatedDepartureDate);
 	}
@@ -389,17 +390,11 @@ public class Booking {
 	public LocationDate calcPlaceOfDeliveryLatestDeliveryDate() {
 		return calcLocationDate(calcPlaceOfDelivery(), LocationDateType.LatestDeliveryDate);
 	}
-	
+
 	private LocationDate calcLocationDate(Location location, LocationDateType locationDateType) {
 		if (location != null) {
-			List<LocationDate> locationDates = CollectionSupport.mutableList(location.getLocationDate());
-			if (location.getLocationDates() != null) {
-				locationDates.addAll(location.getLocationDates());
-			}
-			for (LocationDate locationDate : locationDates) {
-				if (locationDate != null && locationDate.getType() == locationDateType) {
-					return locationDate;
-				}
+			if (location.getLocationDate() != null && location.getLocationDate().getType() == locationDateType) {
+				return location.getLocationDate();
 			}
 		}
 		return null;
@@ -408,75 +403,83 @@ public class Booking {
 	public String calcLegSequenceNumber() {
 		return calcMainCarriageTransportLeg().map(TransportLeg::getConveyanceNumber).orElse(null);
 	}
-	
+
 	public String calcContractNumber() {
-		return calcLastReferenceValue(x -> BCReferenceType.ContractNumber.toString().equals(x.calcReferenceType()) || 
-				BRReferenceType.ContractNumber.toString().equals(x.calcReferenceType())); 
+		return calcLastReferenceValue(x -> BCReferenceType.ContractNumber.toString().equals(x.calcReferenceType()) ||
+				BRReferenceType.ContractNumber.toString().equals(x.calcReferenceType()));
 	}
-	
+
 	public List<String> calcShipperReferenceNumbers() {
-		return calcReferenceValues(x -> BCReferenceType.ShipperReferenceNumber.toString().equals(x.calcReferenceType()) || 
-				BRReferenceType.ShipperReferenceNumber.toString().equals(x.calcReferenceType())); 
+		return calcReferenceValues(x -> BCReferenceType.ShipperReferenceNumber.toString().equals(x.calcReferenceType()) ||
+				BRReferenceType.ShipperReferenceNumber.toString().equals(x.calcReferenceType()));
 	}
-	
+
 	public List<String> calcForwarderReferenceNumbers() {
-		return calcReferenceValues(x -> BCReferenceType.FreightForwarderRefNumber.toString().equals(x.calcReferenceType()) || 
-				BRReferenceType.FreightForwarderRefNumber.toString().equals(x.calcReferenceType())); 
+		return calcReferenceValues(x -> BCReferenceType.FreightForwarderRefNumber.toString().equals(x.calcReferenceType()) ||
+				BRReferenceType.FreightForwarderRefNumber.toString().equals(x.calcReferenceType()));
 	}
-	
+
 	public List<String> calcPurchaseOrderNumbers() {
-		return calcReferenceValues(x -> BCReferenceType.PurchaseOrderNumber.toString().equals(x.calcReferenceType()) || 
+		return calcReferenceValues(x -> BCReferenceType.PurchaseOrderNumber.toString().equals(x.calcReferenceType()) ||
 				BRReferenceType.PurchaseOrderNumber.toString().equals(x.calcReferenceType()));
 	}
-	
+
 	public List<String> calcBillOfLadingNumbers() {
-		return calcReferenceValues(x -> BCReferenceType.BillOfLadingNumber.toString().equals(x.calcReferenceType()) || 
+		return calcReferenceValues(x -> BCReferenceType.BillOfLadingNumber.toString().equals(x.calcReferenceType()) ||
 				BRReferenceType.BillOfLadingNumber.toString().equals(x.calcReferenceType()));
 	}
-	
+
 	public String calcTariffNumber() {
-		return calcLastReferenceValue(x -> BCReferenceType.FreightTariffNumber.toString().equals(x.calcReferenceType()) || 
+		return calcLastReferenceValue(x -> BCReferenceType.FreightTariffNumber.toString().equals(x.calcReferenceType()) ||
 				BRReferenceType.FreightTariffNumber.toString().equals(x.calcReferenceType()));
 	}
-	
+
 	public List<String> calcContractPartyReferenceNumbers() {
-		return calcReferenceValues(x -> BCReferenceType.ContractPartyReferenceNumber.toString().equals(x.calcReferenceType()) || 
+		return calcReferenceValues(x -> BCReferenceType.ContractPartyReferenceNumber.toString().equals(x.calcReferenceType()) ||
 				BRReferenceType.ContractPartyReferenceNumber.toString().equals(x.calcReferenceType()));
 	}
-	
+
 	public List<String> calcConsigneeReferenceNumbers() {
-		return calcReferenceValues(x -> BCReferenceType.ConsigneeReferenceNumber.toString().equals(x.calcReferenceType()) || 
+		return calcReferenceValues(x -> BCReferenceType.ConsigneeReferenceNumber.toString().equals(x.calcReferenceType()) ||
 				BRReferenceType.ConsigneeReferenceNumber.toString().equals(x.calcReferenceType()));
 	}
-	
+
 	public LocationDate calcFirstLegCutoffDate() {
-		return calcFirstTransportLeg().map(TransportLeg::getStartLocation).map(Location::getLocationDate).filter(x -> x.getType() == LocationDateType.EarliestDepartureDate).orElse(null); // XXX
+		return calcFirstTransportLeg()
+				.map(TransportLeg::getStartLocation)
+				.map(Location::getLocationDate)
+				.filter(x -> x.getType() == LocationDateType.EarliestDepartureDate)
+				.orElse(null); // XXX
 	}
-	
+
 	public LocationDate calcMainCarriageCutoffDate() {
-		return calcFirstTransportLeg().map(TransportLeg::getStartLocation).map(Location::getLocationDate).filter(x -> x.getType() == LocationDateType.EarliestDepartureDate).orElse(null); // XXX
+		return calcFirstTransportLeg()
+				.map(TransportLeg::getStartLocation)
+				.map(Location::getLocationDate)
+				.filter(x -> x.getType() == LocationDateType.EarliestDepartureDate)
+				.orElse(null); // XXX
 	}
-	
+
 	public String calcParentInttraReferenceNumber() {
 		return null; // XXX
 	}
-	
+
 	public List<String> calcChildInttraReferenceNumbers() {
 		return null; // XXX
 	}
-	
+
 	public Date calcVgmCutoffDate() {
 		return CollectionSupport.lastOrNull(details.stream().
 				map(BookingDetail::getPayload)
 				.collect(Collectors.toList()), Contract::calcVgmDueDate);
 	}
-	
+
 	public Date calcDocumentationCutoffDate() {
 		return CollectionSupport.lastOrNull(details.stream().
 				map(BookingDetail::getPayload)
 				.collect(Collectors.toList()), Contract::calcSiDueDate);
 	}
-	
+
 	public String calcFullContainerDropoffLocation() {
 		List<Equipment> equipment = CollectionSupport.lastOrNull(details.stream()
 				.map(BookingDetail::getPayload)
@@ -497,14 +500,14 @@ public class Booking {
 		}
 		return null;
 	}
-	
+
 	public Integer calcNumContainers() {
 		List<Equipment> equipment = CollectionSupport.lastOrNull(details.stream()
 				.map(BookingDetail::getPayload)
 				.collect(Collectors.toList()), Contract::calcEquipment);
 		return equipment.stream().collect(Collectors.summingInt(x -> x.getCount() != null ? x.getCount() : 0));
 	}
-	
+
 	public Date calcFullContainerDropoffLocationCutoffDate() {
 		List<Equipment> equipment = CollectionSupport.lastOrNull(details.stream()
 				.map(BookingDetail::getPayload)
@@ -532,7 +535,7 @@ public class Booking {
 		}
 		return null;
 	}
-	
+
 	public List<String> calcContainerTypes() {
 		List<Equipment> equipment = CollectionSupport.lastOrNull(details.stream()
 				.map(BookingDetail::getPayload)
@@ -544,29 +547,29 @@ public class Booking {
 				.map(x -> x.getEquipmentSizeCode().getSizeCodeDescription())
 				.collect(Collectors.toList());
 	}
-	
+
 	public String calcCreatedBy() {
 		return CollectionSupport.firstOrNull(details, BookingDetail::getAudit).getCreatedBy();
 	}
-	
+
 	public String calcCreatedByFullName() {
 		return CollectionSupport.firstOrNull(details, BookingDetail::getAudit).getCreatedByFullName();
 	}
-		
+
 	public List<LocationAdditionalInfo> calcEnrichedLocations() {
 		return CollectionSupport.flatten(
 				CollectionSupport.allOrEmptyList(
 						CollectionSupport.allOrEmptyList(details, BookingDetail::getEnrichedAttributes),
 						EnrichedAttributes::getTransactionLocationInfoList));
 	}
-	
+
 	public LocationAdditionalInfo calcEnrichedLocation(Location location) {
 		if (location != null) {
 		List<LocationAdditionalInfo> enrichedLocations = calcEnrichedLocations();
 		return Optional.ofNullable(enrichedLocations)
 				.orElse(Collections.emptyList())
 				.stream()
-				.filter(x -> x.getIdentifierValue() != null && 
+				.filter(x -> x.getIdentifierValue() != null &&
 				x.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()) &&
 				x.getLocationType() == location.getLocationType())
 				.findFirst()
@@ -576,7 +579,7 @@ public class Booking {
 			return null;
 		}
 	}
-	
+
 	public TransactionParty calcEnrichedParty(PartyRole partyRole) {
 		for (int i = details.size() - 1; i >= 0; i--) {
 			BookingDetail detail = details.get(i);
@@ -595,7 +598,7 @@ public class Booking {
 		}
 		return null;
 	}
-	
+
 	public Set<String> calcAllCompanyIdsWithAccess() {
 		final Set<BookingState> states = CollectionSupport.set(BookingState.REQUEST, BookingState.PENDING, BookingState.CONFIRM, BookingState.AMEND);
 		return details.stream()

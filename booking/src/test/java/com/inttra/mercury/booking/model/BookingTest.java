@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -381,7 +382,7 @@ public class BookingTest {
     private Location newLocation(LocationType locationType, LocationDate locationDate, String locationIdentifier) {
     	Location placeOfReceipt0 = new Location();
     	placeOfReceipt0.setLocationType(locationType);
-    	placeOfReceipt0.setLocationDate(locationDate);
+    	placeOfReceipt0.setLocationDates(Collections.singletonList(locationDate));
     	placeOfReceipt0.setIdentifierValue(locationIdentifier);
     	return placeOfReceipt0;
     }

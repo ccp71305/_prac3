@@ -17,6 +17,7 @@ import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -41,7 +42,7 @@ public class RequestLegValidationsTest {
       LocationDate locationDate1 = new LocationDate();
       locationDate1.setType(LocationDateType.EstimatedArrivalDate);
       TransportLocation transportLocation1 = new TransportLocation();
-      transportLocation1.setLocationDate(locationDate1);
+      transportLocation1.setLocationDates(Collections.singletonList(locationDate1));
       transportLocation1.setLocationType(LocationType.PlaceOfDischarge);
       transportLocation1.setIdentifierValue("999999");
       Leg brLeg1 = new Leg();
@@ -79,7 +80,7 @@ public class RequestLegValidationsTest {
       locationDate.setDateFormat(DateFormat.CCYYMMDDHHMM);
       locationDate.setDateValue("201803082302");
       TransportLocation transportLocation = new TransportLocation();
-      transportLocation.setLocationDate(locationDate);
+      transportLocation.setLocationDates(Collections.singletonList(locationDate));
       Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation);
       brLeg.setEndLocation(transportLocation);
@@ -100,7 +101,7 @@ public class RequestLegValidationsTest {
         locationDate.setDateFormat(DateFormat.CCYYMMDD);
         locationDate.setDateValue("20180308");
         TransportLocation transportLocation = new TransportLocation();
-        transportLocation.setLocationDate(locationDate);
+        transportLocation.setLocationDates(Collections.singletonList(locationDate));
         Leg brLeg = new Leg();
         brLeg.setStartLocation(transportLocation);
         List<Leg> brLegs = new ArrayList<>();
@@ -120,7 +121,7 @@ public class RequestLegValidationsTest {
       locationDate.setDateFormat(DateFormat.CCYYMMDDHHMM);
       locationDate.setDateValue("2018030823");
       TransportLocation transportLocation = new TransportLocation();
-      transportLocation.setLocationDate(locationDate);
+      transportLocation.setLocationDates(Collections.singletonList(locationDate));
       Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation);
       List<Leg> brLegs = new ArrayList<>();
@@ -139,7 +140,7 @@ public class RequestLegValidationsTest {
         LocationDate locationDate = new LocationDate();
         locationDate.setType(LocationDateType.EstimatedArrivalDate);
         TransportLocation transportLocation = new TransportLocation();
-        transportLocation.setLocationDate(locationDate);
+        transportLocation.setLocationDates(Collections.singletonList(locationDate));
         transportLocation.setLocationType(LocationType.PlaceOfReceipt);
         Leg brLeg = new Leg();
         brLeg.setStartLocation(transportLocation);
@@ -159,7 +160,7 @@ public class RequestLegValidationsTest {
       LocationDate locationDate = new LocationDate();
       locationDate.setType(LocationDateType.EstimatedDepartureDate);
       TransportLocation transportLocation = new TransportLocation();
-      transportLocation.setLocationDate(locationDate);
+      transportLocation.setLocationDates(Collections.singletonList(locationDate));
       transportLocation.setLocationType(LocationType.PlaceOfReceipt);
       Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation);
@@ -180,7 +181,7 @@ public class RequestLegValidationsTest {
       locationDate.setDateValue("20160101");
       locationDate.setDateFormat(DateFormat.CCYYMMDD);
       TransportLocation transportLocation = new TransportLocation();
-      transportLocation.setLocationDate(locationDate);
+      transportLocation.setLocationDates(Collections.singletonList(locationDate));
       Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation);
       List<Leg> brLegs = new ArrayList<>();
@@ -200,7 +201,7 @@ public class RequestLegValidationsTest {
       locationDate.setDateValue("20160101");
       locationDate.setDateFormat(DateFormat.CCYYMMDD);
       TransportLocation transportLocation = new TransportLocation();
-      transportLocation.setLocationDate(locationDate);
+      transportLocation.setLocationDates(Collections.singletonList(locationDate));
       Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation);
       List<Leg> brLegs = new ArrayList<>();
@@ -221,13 +222,13 @@ public class RequestLegValidationsTest {
       locationDate1.setDateValue("20180401");
       locationDate1.setDateFormat(DateFormat.CCYYMMDD);
       TransportLocation transportLocation1 = new TransportLocation();
-      transportLocation1.setLocationDate(locationDate1);
+      transportLocation1.setLocationDates(Collections.singletonList(locationDate1));
       LocationDate locationDate2 = new LocationDate();
       locationDate2.setType(LocationDateType.EstimatedArrivalDate);
       locationDate2.setDateValue("20180301");
       locationDate2.setDateFormat(DateFormat.CCYYMMDD);
       TransportLocation transportLocation2 = new TransportLocation();
-      transportLocation2.setLocationDate(locationDate2);
+      transportLocation2.setLocationDates(Collections.singletonList(locationDate2));
       Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation1);
       brLeg.setEndLocation(transportLocation2);
@@ -249,14 +250,14 @@ public class RequestLegValidationsTest {
       locationDate1.setDateValue("20180401");
       locationDate1.setDateFormat(DateFormat.CCYYMMDD);
       TransportLocation transportLocation1 = new TransportLocation();
-      transportLocation1.setLocationDate(locationDate1);
+      transportLocation1.setLocationDates(Collections.singletonList(locationDate1));
       transportLocation1.setLocationType(LocationType.PlaceOfDischarge);
       LocationDate locationDate2 = new LocationDate();
       locationDate2.setType(LocationDateType.EstimatedArrivalDate);
       locationDate2.setDateValue("20180301");
       locationDate2.setDateFormat(DateFormat.CCYYMMDD);
       TransportLocation transportLocation2 = new TransportLocation();
-      transportLocation2.setLocationDate(locationDate2);
+      transportLocation2.setLocationDates(Collections.singletonList(locationDate2));
       transportLocation2.setLocationType(LocationType.PlaceOfDischarge);
       Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation1);

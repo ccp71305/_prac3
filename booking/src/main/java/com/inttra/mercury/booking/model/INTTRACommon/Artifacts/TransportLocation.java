@@ -18,7 +18,7 @@ public class TransportLocation extends Location {
 		setCountry(location.getCountry());
 		setIdentifierType(location.getIdentifierType());
 		setIdentifierValue(location.getIdentifierValue());
-		setLocationDate(location.getLocationDate());
+		setLocationDates(location.getLocationDates());
 		setLocationResolvedAlias(location.getLocationResolvedAlias());
 		setLocationSystemLiteral(location.getLocationSystemLiteral());
 		setLocationType(location.getLocationType());

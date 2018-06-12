@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
@@ -18,6 +19,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
 @Data
 @Builder
@@ -40,9 +42,7 @@ public class Location {
 
     private LocationType locationType;
 
-    private LocationDate locationDate; // request
-
-    private List<LocationDate> locationDates; // pending confirm
+    private List<LocationDate> locationDates;
 
     private LocationIdentifierType identifierType;
 
@@ -87,5 +87,10 @@ public class Location {
                 .findFirst();
         // If LocationAdditionalInfo is found but not resolved.
         return (locationAdditionalInfo.isPresent() && locationAdditionalInfo.get().isResolved());
+    }
+
+    @JsonIgnore
+    public LocationDate getLocationDate() {
+        return !(locationDates == null || locationDates.isEmpty()) ? locationDates.get(0) : null;
     }
 }
