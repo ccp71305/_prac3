@@ -22,9 +22,13 @@ import com.inttra.mercury.rates.utilities.LocalDateTypeConverter;
 public class Rate {
 
 
-    @DynamoDBHashKey(attributeName = "uniqueId")
-    private String uniqueId;
-    
+    @DynamoDBHashKey(attributeName = "inttraId")
+    private String Id;
+
+    @DynamoDBAttribute(attributeName = "carrierRateId")
+    private String carrierRateId;
+
+    @NotNull
     @DynamoDBAttribute(attributeName = "contractNumber")
     private String contractNumber;
 
@@ -41,50 +45,30 @@ public class Rate {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate effectiveUntil;
 
-    //customer for which nac rate has been established
-    @DynamoDBAttribute(attributeName = "nacCustomerName")
-    private String nacCustomerName;
-
-
-    @DynamoDBAttribute(attributeName = "nacCustomerAlias")
-    private String nacCustomerAlias;
-
-    //data owner
     @NotNull
-    @DynamoDBAttribute(attributeName = "networkParticipantId")
-    private Integer networkParticipantId;
+    @DynamoDBAttribute(attributeName = "carrier")
+    private NetworkParticipant carrier;
 
-    @DynamoDBAttribute(attributeName = "networkParticipantName")
-    private String networkParticipantName;
-
-    @DynamoDBAttribute(attributeName = "networkParticipantAlias")
-    private String networkParticipantAlias;
+    @NotNull
+    @DynamoDBAttribute(attributeName = "rateOwner")
+    private NetworkParticipant rateOwner;
 
     //can view
     @DynamoDBAttribute(attributeName = "partiesWithViewRights")
-    private List<String> partiesWithViewRights = new ArrayList<>();
+    private List<NetworkParticipant> partiesWithViewRights = new ArrayList<>();
 
-    @NotNull
-    @DynamoDBAttribute(attributeName = "carrierParticipantId")
-    private Integer carrierParticipantId;
-
-    @NotNull
-    @DynamoDBAttribute(attributeName = "carrierName")
-    private String carrierName;
-
-    @NotNull
-    @DynamoDBAttribute(attributeName = "scac")
-    private String scac;
-
-    @DynamoDBAttribute(attributeName = "tradeLaneName")
-    private String tradeLaneName;
+    //customer for which nac rate has been established
+    @DynamoDBAttribute(attributeName = "nacCustomer")
+    private NetworkParticipant nacCustomer;
 
     @DynamoDBAttribute(attributeName = "serviceName")
     private String serviceName;
 
+    @DynamoDBAttribute(attributeName = "tradeLaneName")
+    private String tradeLaneName;
+
     @DynamoDBAttribute(attributeName = "serviceMode")
     private MoveType serviceMode;
-
 
     @NotNull
     private Location locationFrom;
@@ -92,49 +76,37 @@ public class Rate {
     @NotNull
     private Location locationTo;
 
-    @DynamoDBAttribute(attributeName = "includedCommodityTypeNames")
-    private List<String> includedCommodityTypeNames = new ArrayList<String>();
-
-    @DynamoDBAttribute(attributeName = "excludedCommodityTypeNames")
-    private List<String> excludedCommodityTypeNames = new ArrayList<String>();
-
-    @DynamoDBAttribute(attributeName = "freightType")
-    private String freightType;
-
-    @DynamoDBAttribute(attributeName = "containerTypeCode")
-    private String containerTypeCode;
-
+    @DynamoDBAttribute(attributeName = "transitTimeInDays")
+    private int transitTimeInDays;
 
     @DynamoDBAttribute(attributeName = "baseRate")
     private double baseRate;
 
-    @DynamoDBAttribute(attributeName = "transitTimeInDays")
-    private int transitTimeInDays;
-
-    @DynamoDBAttribute(attributeName = "currencyCode")
-    private CurrencyCodeType currencyCode;
-
-    @DynamoDBAttribute(attributeName = "areTransshipmentsAllowed")
-    private boolean areTransshipmentsAllowed;
-
-    @DynamoDBAttribute(attributeName = "comments")
-    private String comments;
+    @DynamoDBAttribute(attributeName = "baseRateCurrency")
+    private CurrencyCodeType baseRateCurrency;
 
     @DynamoDBAttribute(attributeName = "charges")
     private List<Charge> charges = new ArrayList<Charge>();
 
-    @DynamoDBAttribute(attributeName = "calculationType")
-    private CalculationType calculationType;
+    @DynamoDBAttribute(attributeName = "containerType")
+    private String containerType;
+
+    @DynamoDBAttribute(attributeName = "isTransshipmentAllowed")
+    private boolean isTransshipmentAllowed;
 
     @DynamoDBAttribute(attributeName = "rateBasis")
     private RateBasisType rateBasis;
 
-    @DynamoDBAttribute(attributeName = "tarrifCategory")
-    private TariffCategoryType tariffCategory;
+    @DynamoDBAttribute(attributeName = "calculationType")
+    private CalculationType calculationType;
+
+    @DynamoDBAttribute(attributeName = "comments")
+    private String comments;
+
+    @DynamoDBAttribute(attributeName = "freeTimeExceptions")
+    private List<FreeTime> freeTimeExceptions;
 
     @DynamoDBVersionAttribute
     private Integer version;
-
-
 
 }

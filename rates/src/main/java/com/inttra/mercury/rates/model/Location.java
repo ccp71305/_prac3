@@ -27,9 +27,9 @@ public class Location {
     private int locationId;
 
     /**
-     * Corresponding UNLOC code, optional
+     * Corresponding UNLOCODE code, optional
      */
-    private String unlocCode;
+    private String unloCode;
 
     private int countryId;
 
