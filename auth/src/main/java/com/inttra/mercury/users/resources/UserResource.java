@@ -9,6 +9,7 @@ import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
@@ -107,7 +108,7 @@ public class UserResource {
             user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
         }
 
-        List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId());
+        List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId(), user.getCompanyId());
         if (userRoles != null) {
             user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
         }
@@ -371,7 +372,7 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public void addUserRole(@PathParam("userId") int userId, List<UserRole> userRoles) {
         for (UserRole userRole : userRoles) {
-            if (!(userRole.getUserId() == userId)) {
+            if (!(userRole.getUserId() == userId) && userRole.getInttraCompanyId().equals(0)) {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
         }
@@ -385,8 +386,16 @@ public class UserResource {
     @Timed
     @Path("/{userId}/roles")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public List<UserRole> getUserRoles(@PathParam("userId") int userId) {
-        return persistenceLayer.getUserRoles(userId);
+    public List<UserRole> getUserRoles(@PathParam("userId") int userId, @QueryParam("inttraCompanyId") Integer inttraCompanyId) {
+        return persistenceLayer.getUserRoles(userId, inttraCompanyId);
+    }
+
+    @GET
+    @Timed
+    @Path("/{userId}/companies")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public List<UserCompany> getUserCompanies(@PathParam("userId") int userId) {
+        return persistenceLayer.getUserCompanies(userId);
     }
 
     @DELETE

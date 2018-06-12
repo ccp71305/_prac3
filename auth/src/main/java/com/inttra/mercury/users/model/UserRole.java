@@ -18,6 +18,8 @@ public class UserRole {
 
     int userId;
 
+    Integer inttraCompanyId;
+
     String role;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
