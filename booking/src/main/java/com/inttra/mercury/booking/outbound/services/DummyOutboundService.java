@@ -1,7 +1,9 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.util.MetaData;
 import org.slf4j.Logger;
@@ -40,6 +42,12 @@ public class DummyOutboundService<T extends Contract> implements OutboundService
     @Override
     public void processInternalError(T inputContract, InternalException exception, MetaData metaData) {
         logger.info("OutboundService disabled, not handling processBookingOutbound()");
+    }
+
+    @Override
+    public BookingDetail getBookingDetail(InttraPrincipal actor, String inttraReferenceNumber, Integer versionNumber) {
+        logger.info("OutboundService disabled, not handling getBookingDetail()");
+        return null;
     }
 
 }

@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.outbound.services;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
@@ -26,6 +27,7 @@ import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import java.util.Arrays;
@@ -57,6 +59,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     private BlacklistEmailService blacklistEmailService;
     private EventLogger eventLogger;
     private SubscriptionConditionEvaluator subscriptionConditionEvaluator;
+    private BookingLocator bookingLocator;
     private static final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
 
 
@@ -71,7 +74,8 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             OutboundEmailSender outboundEmailSender,
             BlacklistEmailService blacklistEmailService,
             EventLogger eventLogger,
-            SubscriptionConditionEvaluator subscriptionConditionEvaluator) {
+            SubscriptionConditionEvaluator subscriptionConditionEvaluator,
+            BookingLocator bookingLocator) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -83,6 +87,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         this.blacklistEmailService = blacklistEmailService;
         this.eventLogger = eventLogger;
         this.subscriptionConditionEvaluator = subscriptionConditionEvaluator;
+        this.bookingLocator = bookingLocator;
     }
 
     @Override
@@ -229,6 +234,24 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
         outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile);
+    }
+
+    @Override
+    public BookingDetail getBookingDetail(InttraPrincipal actor, String inttraReferenceNumber, Integer versionNumber) {
+        Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReferenceNumber);
+        int bookingDetailMaxSize = booking.getDetails().size();
+
+        // if version number is higher than the size of Booking detail list, send the latest BookingDetail
+        versionNumber = versionNumber > bookingDetailMaxSize ? bookingDetailMaxSize - 1 : versionNumber - 1;
+
+        // if verion number is less than 1 , send the first booking detail.
+        versionNumber = versionNumber < 1 ? 0 : versionNumber;
+        BookingDetail bookingDetail = booking.getDetails().get(versionNumber);
+
+        // enrich the contract.
+        Contract contract = enrich(bookingDetail.getPayload(), bookingDetail.getEnrichedAttributes(), actor.getNetworkParticipantId(), false);
+        bookingDetail.setPayload(contract);
+        return bookingDetail;
     }
 
     private void processInternalError(Booking booking, InternalException exception, MetaData metaData) {

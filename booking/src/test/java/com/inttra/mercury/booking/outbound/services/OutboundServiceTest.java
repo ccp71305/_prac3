@@ -39,6 +39,7 @@ import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.service.BookingLocator;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -237,7 +238,7 @@ public class OutboundServiceTest {
         OutboundServiceImpl outboundService =
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                     integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class),
-                subscriptionConditionEvaluator);
+                subscriptionConditionEvaluator, mock(BookingLocator.class));
         Booking newBooking = new Booking(bookingDetail);
         outboundService.process(newBooking, mock(MetaData.class));
 
@@ -274,7 +275,7 @@ public class OutboundServiceTest {
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, mock(EventLogger.class),
-                    subscriptionConditionEvaluator);
+                    subscriptionConditionEvaluator, mock(BookingLocator.class));
 
         MessageSupport messages = new MessageSupport("MessageSupportTest");
 

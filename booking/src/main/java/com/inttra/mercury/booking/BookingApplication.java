@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking;
 
+import com.inttra.mercury.booking.outbound.resources.OutboundResource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -155,7 +156,8 @@ public class BookingApplication {
             .resources(CollectionSupport.list(
             		BookingResource.class, 
             		ConfigurationResource.class,
-            		SearchResource.class)) // Jersey Resources
+            		SearchResource.class,
+                    OutboundResource.class)) // Jersey Resources
             .postSetupHook(BookingApplication::configureSwagger)
                 .postSetupHook(BookingApplication::startListener)
             .build();

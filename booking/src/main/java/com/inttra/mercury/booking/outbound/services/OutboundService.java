@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -23,5 +24,7 @@ public interface OutboundService<T extends Contract> {
 									  MultivaluedHashMap<String, String> errors, MetaData metaData);
 
 	public void processInternalError(T inputContract, InternalException exception, MetaData metaData);
+
+    public BookingDetail getBookingDetail(InttraPrincipal actor, String inttraReferenceNumber, Integer versionNumber);
 
 }
