@@ -392,14 +392,10 @@ public class Booking {
 	
 	private LocationDate calcLocationDate(Location location, LocationDateType locationDateType) {
 		if (location != null) {
-			List<LocationDate> locationDates = CollectionSupport.mutableList(location.getLocationDate());
-			if (location.getLocationDates() != null) {
-				locationDates.addAll(location.getLocationDates());
-			}
-			for (LocationDate locationDate : locationDates) {
-				if (locationDate != null && locationDate.getType() == locationDateType) {
-					return locationDate;
-				}
+			if (location.getLocationDate() != null
+					&& location.getLocationDate().getType() != null
+					&& location.getLocationDate().getType() == locationDateType) {
+				return location.getLocationDate();
 			}
 		}
 		return null;
