@@ -7,6 +7,8 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.menus.model.Menu;
+import com.inttra.mercury.utils.templateengine.TemplateEngine;
+import freemarker.template.TemplateException;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.Consumes;
@@ -23,10 +25,12 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Singleton
-@Path("/users")
+@Path("/")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
@@ -35,17 +39,25 @@ public class MenuResource {
     private List<Menu> menuItemsResponse;
     private List<Menu> headerItemsResponse;
 
+    private TemplateEngine templateEngine;
+
     @Inject
-    public MenuResource(ApplicationConfiguration applicationConfiguration) {
-/*        try {
+    public MenuResource(ApplicationConfiguration applicationConfiguration, TemplateEngine templateEngine) {
+        this.templateEngine = templateEngine;
+
+        //TODO: Load from property
+        Map<String, String> urlMap = new HashMap<>();
+        urlMap.put("ship", "https://ship.inttra.com");
+
+        try {
             ObjectMapper objectMapper = new ObjectMapper();
-            String menuItemsResponseString = new String(Files.readAllBytes(Paths.get(ClassLoader.getSystemResource("menus/menuItemsResponse.json").toURI())));
+            String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(urlMap);
             menuItemsResponse = objectMapper.readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
-            String headerItemsResponseString = new String(Files.readAllBytes(Paths.get(ClassLoader.getSystemResource("menus/headerItemsResponse.json").toURI())));
+            String headerItemsResponseString = templateEngine.prepareheaderItemsResponseTemplate(urlMap);
             headerItemsResponse = objectMapper.readValue(headerItemsResponseString, new TypeReference<List<Menu>>(){});
-        } catch (IOException | URISyntaxException e) {
+        } catch (IOException | TemplateException e) {
             e.printStackTrace();
-        }*/
+        }
     }
 
     @GET
